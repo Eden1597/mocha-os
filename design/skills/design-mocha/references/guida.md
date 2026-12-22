@@ -3,6 +3,19 @@
 Versione per chi scrive il codice. Quella per Cristiano: https://claude.ai/artifact/SadAvbHTbwJpYo91SyacfW
 Stato: proposta del 22/12/2026, in attesa della sua approvazione.
 
+## Gusto di Cristiano
+
+Gli piacciono (22/12/2026): Material Design, macOS, Dux Shell (duxlabs-dev), e i siti Autopilot, Baseline Studio, Dwell. Principio comune, da applicare senza copiarne l'aspetto:
+
+- **Un protagonista per vista.** Il resto è più piccolo o più tenue.
+- **Una griglia sola** per finestra o widget; il vuoto è voluto e sta tra i gruppi, non dentro.
+- **Numero grande, etichetta piccola** quando c'è un dato da mostrare.
+- **Vetro fuori, riquadri tonali dentro:** mai una seconda sfocatura dentro una finestra.
+- **Icone di azione a linea, di un colore solo;** a colori solo le app e i file.
+- **Foto e copertine** a piena larghezza, con cornice di 1 pixel.
+- **Titoli sottili (Light, da 48 in su)** solo a tutto schermo: Benvenuto, Mocha TV, Il tuo Mocha. Nelle finestre 24 Bold.
+- Niente caratteri con le grazie nell'interfaccia.
+
 ## Colori (`Mocha/Theme.qml`)
 
 | Ruolo | Valore |
