@@ -100,7 +100,7 @@ Window {
                                 ColumnLayout { Layout.fillWidth: true; spacing: 1
                                     Txt { Layout.fillWidth: true; text: riga.modelData.nome; size: 14; font.weight: Font.DemiBold }
                                     Txt { Layout.fillWidth: true; size: 12; alpha: 0.6; text: "Dal " + riga.modelData.quando + (riga.modelData.condividi ? " · anche da Condividi" : "") } }
-                                Btn { text: riga.sicuro ? "Sicuro?" : "Togli"; size: 13; primary: riga.sicuro
+                                Btn { text: riga.sicuro ? "Sicuro?" : "Togli"; size: 13; primary: riga.sicuro; danger: riga.sicuro
                                       onClicked: { if (riga.sicuro) api.togli(riga.modelData.id); else { riga.sicuro = true; ripensa.start() } }
                                       Timer { id: ripensa; interval: 3000; onTriggered: riga.sicuro = false } } }
                         }

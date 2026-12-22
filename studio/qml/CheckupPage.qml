@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import Mocha
 
 // Pagina "Check-up": stato del sistema in un colpo d'occhio, cosa e' cambiato, azioni per sistemare.
 Item {
@@ -9,7 +10,7 @@ Item {
     readonly property color accent: win.accentNow
     readonly property var r: chk.report
     readonly property var sum: r.summary || {}
-    readonly property var stateColor: ({ ok: "#a6e3a1", warn: "#f9e2af", bad: "#f38ba8", info: "#89b4fa" })
+    readonly property var stateColor: ({ ok: Theme.green, warn: Theme.yellow, bad: Theme.red, info: Theme.blue })
     // icone simboliche Adwaita per percorso: il tema MochaAccent ne ridisegna alcune in modo poco chiaro
     readonly property string adw: "file:///usr/share/icons/Adwaita/symbolic/"
     readonly property var stateIcon: ({ ok: adw + "actions/object-select-symbolic.svg", warn: adw + "status/dialog-warning-symbolic.svg",

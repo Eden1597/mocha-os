@@ -73,7 +73,7 @@ Item {
     }
 
     // ------------------------------------------------ sfondo: l'immagine del titolo scelto
-    Rectangle { anchors.fill: parent; color: "#0b0b12" }
+    Rectangle { anchors.fill: parent; color: Theme.notte }
     Image {
         anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true
         source: cf.corrente && cf.corrente.hero ? "file://" + cf.corrente.hero : ""
@@ -82,7 +82,7 @@ Item {
     }
     Rectangle { anchors.fill: parent
         gradient: Gradient { orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#f20b0b12" } GradientStop { position: 0.7; color: "#990b0b12" } GradientStop { position: 1; color: "#550b0b12" } } }
+            GradientStop { position: 0; color: Theme.alpha(Theme.notte, 0.95) } GradientStop { position: 0.7; color: Theme.alpha(Theme.notte, 0.6) } GradientStop { position: 1; color: Theme.alpha(Theme.notte, 0.33) } } }
 
     Txt { x: 96 * u; y: 64 * u; text: "Cerca"; display: true; size: 34 * u; font.weight: Font.Black; color: cf.acc }
     Txt { anchors.right: parent.right; anchors.rightMargin: 96 * u; y: 74 * u
@@ -139,7 +139,7 @@ Item {
             Rectangle {
                 id: poster
                 x: 8 * cf.u; y: 8 * cf.u; width: parent.width - 30 * cf.u; height: width * 1.5
-                radius: 16 * cf.u; color: "#1e1e2e"; clip: true
+                radius: 16 * cf.u; color: Theme.base; clip: true
                 scale: card.foc ? 1.06 : 1; Behavior on scale { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } }
                 Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 342
                         source: card.modelData.cover ? "file://" + card.modelData.cover : "" }
@@ -166,7 +166,7 @@ Item {
         Txt { id: dTit; width: parent.width; text: cf.corrente ? cf.corrente.name : ""; display: true; size: 52 * u
               font.weight: Font.Black; color: "white"; wrapMode: Text.WordWrap; maximumLineCount: 2 }
         Txt { id: dSub; anchors.top: dTit.bottom; anchors.topMargin: 10 * u; width: parent.width
-              text: cf.corrente ? [cf.corrente.tipo, cf.corrente.year, cf.corrente.voto > 0 ? "★ " + cf.corrente.voto : ""].filter(x => x).join("  ·  ") : ""
+              text: cf.corrente ? [cf.corrente.tipo, cf.corrente.year, cf.corrente.voto > 0 ? "★ " + String(cf.corrente.voto).replace(".", ",") : ""].filter(x => x).join("  ·  ") : ""
               size: 24 * u; color: Theme.subtext }
         Txt { id: dTrama; anchors.top: dSub.bottom; anchors.topMargin: 22 * u; width: parent.width
               text: cf.corrente ? (cf.corrente.trama || "Nessuna trama in italiano.") : ""; size: 22 * u; color: Theme.text

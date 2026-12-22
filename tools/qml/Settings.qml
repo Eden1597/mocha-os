@@ -243,7 +243,7 @@ Window {
             // ---------- risultati della ricerca ----------
             ColumnLayout {
                 visible: win.query !== ""; Layout.fillWidth: true; spacing: 12
-                Txt { Layout.fillWidth: true; text: win.results.length ? "Risultati per “" + win.query + "”" : "Nessun risultato per “" + win.query + "”"; size: 28; display: true; font.weight: Font.Bold }
+                Txt { Layout.fillWidth: true; text: win.results.length ? "Risultati per «" + win.query + "»" : "Nessun risultato per «" + win.query + "»"; size: 28; display: true; font.weight: Font.Bold }
                 Txt { visible: !win.results.length; text: "Prova con un'altra parola, oppure cerca nelle impostazioni KDE complete."; size: 14; alpha: 0.6 }
                 GridLayout {
                     Layout.fillWidth: true; columns: body.width > 760 ? 2 : 1; rowSpacing: 10; columnSpacing: 10
@@ -393,12 +393,12 @@ Window {
                         width: 34; height: 34; radius: 17
                         readonly property bool sel: win.st.accentMode !== "fixed"
                         gradient: Gradient { orientation: Gradient.Horizontal
-                            GradientStop { position: 0; color: "#fab387" } GradientStop { position: 0.5; color: "#cba6f7" } GradientStop { position: 1; color: "#89b4fa" } }
+                            GradientStop { position: 0; color: Theme.peach } GradientStop { position: 0.5; color: Theme.mauve } GradientStop { position: 1; color: Theme.blue } }
                         border.width: sel ? 3 : 0; border.color: "white"
                         scale: am.containsMouse ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
                         Txt { anchors.centerIn: parent; text: "A"; size: 13; font.weight: Font.Black; color: Theme.crust }
                         MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setAccent("auto") } }
-                    Repeater { model: ["#fab387", "#cba6f7", "#89b4fa", "#a6e3a1", "#f5c2e7", "#f9e2af"]
+                    Repeater { model: [Theme.peach, Theme.mauve, Theme.blue, Theme.green, Theme.pink, Theme.yellow].map(String)
                         Rectangle {
                             required property string modelData
                             readonly property bool sel: win.st.accentMode === "fixed" && (win.st.accentColor || "").toLowerCase() === modelData

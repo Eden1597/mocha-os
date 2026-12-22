@@ -18,7 +18,7 @@ Window {
         property bool pieno: false
         signal premuta()
         Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 104; radius: 22
-        color: pieno ? (m.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent) : Qt.tint(m.containsMouse ? "#35354c" : "#242436", Theme.alpha(Theme.accent, 0.10))
+        color: pieno ? (m.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent) : Qt.tint(m.containsMouse ? Theme.rigaSopra : Theme.riga, Theme.alpha(Theme.accent, 0.10))
         scale: m.pressed ? 0.97 : 1
         Behavior on scale { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutBack } }
         Behavior on color { ColorAnimation { duration: Theme.ms(120) } }

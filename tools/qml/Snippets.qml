@@ -118,7 +118,7 @@ Window {
             Field { id: noteF; hint: "Nota (facoltativa)" }
             RowLayout {
                 Layout.fillWidth: true; spacing: 10
-                Btn { visible: win.editing && !win.editing.isNew; text: "Elimina"; icon: "edit-delete"
+                Btn { visible: win.editing && !win.editing.isNew; text: "Elimina"; icon: "edit-delete"; danger: true
                       onClicked: { api.remove(win.editing.code); win.editing = null; win.refresh(); q.forceActiveFocus() } }
                 Item { Layout.fillWidth: true }
                 Btn { text: "Annulla"; onClicked: { win.editing = null; q.forceActiveFocus() } }

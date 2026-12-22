@@ -30,7 +30,7 @@ Window {
     Rectangle {
         width: win.width * 0.6; height: width; radius: width / 2; opacity: 0.22
         x: win.width * (win.i % 2 ? -0.1 : 0.6); y: win.height * (win.i % 2 ? 0.4 : -0.1)
-        gradient: Gradient { GradientStop { position: 0; color: Theme.mauve || "#cba6f7" } GradientStop { position: 1; color: "transparent" } }
+        gradient: Gradient { GradientStop { position: 0; color: Theme.mauve } GradientStop { position: 1; color: "transparent" } }
         Behavior on x { NumberAnimation { duration: Theme.ms(1100); easing.type: Easing.OutCubic } }
         Behavior on y { NumberAnimation { duration: Theme.ms(1100); easing.type: Easing.OutCubic } }
     }

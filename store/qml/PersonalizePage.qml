@@ -81,7 +81,7 @@ ColumnLayout {
                         Image { anchors.fill: parent; source: modelData.preview; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 520 }
                     }
                     QQC2.Label { text: modelData.name; color: Theme.text; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
-                    QQC2.Label { text: "di " + modelData.author + (modelData.score ? "  ·  ★ " + (modelData.score / 10).toFixed(1) : ""); color: Theme.overlay; font.pointSize: 8.5; elide: Text.ElideRight; Layout.fillWidth: true }
+                    QQC2.Label { text: "di " + modelData.author + (modelData.score ? "  ·  ★ " + (modelData.score / 10).toFixed(1).replace(".", ",") : ""); color: Theme.overlay; font.pointSize: 8.5; elide: Text.ElideRight; Layout.fillWidth: true }
                     Item { Layout.fillHeight: true }
                     RowLayout {
                         QQC2.ComboBox {

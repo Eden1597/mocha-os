@@ -168,10 +168,10 @@ class Sampler:
         groups.sort(key=lambda g: -g[key])
         for g in groups:
             g["cpuText"] = "%d%%" % round(g["cpu"]) if g["cpu"] >= 1 else ""
-            g["memText"] = "%.1f GB" % (g["mem"] / 1e9) if g["mem"] >= 1e9 else "%d MB" % (g["mem"] / 1e6)
+            g["memText"] = ("%.1f GB" % (g["mem"] / 1e9)).replace(".", ",") if g["mem"] >= 1e9 else "%d MB" % (g["mem"] / 1e6)
             g["ioText"] = "%d MB/s" % (g["io"] / 1e6) if g["io"] >= 1e6 else ""
             g["share"] = min(1.0, g[key] / max(1e-9, sum(x[key] for x in groups)))
-        return {"kind": kind, "verdict": text, "cpu": round(cpu_pct), "mem": round(mem_pct), "memText": "%.1f su %.1f GB" % (used / 1e9, m.get("MemTotal", 0) / 1e9),
+        return {"kind": kind, "verdict": text, "cpu": round(cpu_pct), "mem": round(mem_pct), "memText": ("%.1f su %.1f GB" % (used / 1e9, m.get("MemTotal", 0) / 1e9)).replace(".", ","),
                 "swap": round(swap), "disk": round(io_rate), "gpu": gpu, "apps": groups[:9]}
 
 

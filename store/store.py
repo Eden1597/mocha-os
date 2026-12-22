@@ -26,6 +26,7 @@ def main():
     QQuickStyle.setStyle("org.kde.desktop")
     backend = Backend()
     engine = QQmlApplicationEngine()
+    engine.addImportPath(os.path.join(os.path.dirname(HERE), "mochaglass-tools", "qml"))   # colori comuni
     engine.rootContext().setContextProperty("store", backend)
     engine.load(QUrl.fromLocalFile(os.path.join(HERE, "qml", "Main.qml")))
     if not engine.rootObjects():

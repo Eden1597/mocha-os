@@ -118,8 +118,8 @@ Window {
     }
     // superfici piene, tinte d'accento
     readonly property color fondo: Qt.tint(Theme.mantle, Theme.alpha(Theme.accent, 0.07))
-    readonly property color riga: Qt.tint("#242436", Theme.alpha(Theme.accent, 0.07))
-    readonly property color riga2: Qt.tint("#35354c", Theme.alpha(Theme.accent, 0.10))
+    readonly property color riga: Qt.tint(Theme.riga, Theme.alpha(Theme.accent, 0.07))
+    readonly property color riga2: Qt.tint(Theme.rigaSopra, Theme.alpha(Theme.accent, 0.10))
     component Scelta: Rectangle {           // scheda selezionabile (una sola, o con la spunta)
         id: ch
         property string icona: ""

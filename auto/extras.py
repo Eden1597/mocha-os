@@ -520,7 +520,7 @@ class Extras:
             gb = size / 1e9
             notify_async("Scaricati: %d file non aperti da un mese" % n,
                          "Occupano %s. Dai un'occhiata e tieni solo quello che ti serve (non cancello nulla da solo)."
-                         % ("%.1f GB" % gb if gb >= 1 else "%d MB" % max(1, size // 1e6)), "folder-download",
+                         % (("%.1f GB" % gb).replace(".", ",") if gb >= 1 else "%d MB" % max(1, size // 1e6)), "folder-download",
                          {"apri": "Apri Scaricati"}, lambda a: subprocess.Popen(["dolphin", d]))
 
     # --- modalita' a orario

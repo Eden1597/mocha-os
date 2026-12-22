@@ -1,7 +1,8 @@
 pragma Singleton
 import QtQuick
 
-// Colori Mocha OS (Catppuccin Mocha) e accento attuale
+// Colori Mocha OS (Catppuccin Mocha) e accento attuale.
+// È l'unico elenco dei colori: lo usano gli strumenti, Mocha Store e Mocha Studio. Un colore nuovo si aggiunge qui.
 QtObject {
     property color accent: typeof accentHex !== "undefined" ? accentHex : "#b4befe"
     readonly property color base: "#1e1e2e"
@@ -18,6 +19,12 @@ QtObject {
     readonly property color peach: "#fab387"
     readonly property color blue: "#89b4fa"
     readonly property color mauve: "#cba6f7"
+    readonly property color pink: "#f5c2e7"
+    readonly property color sky: "#89dceb"
+    readonly property color subtext1: "#bac2de"
+    readonly property color notte: "#0b0b12"      // fondo della TV
+    readonly property color riga: "#242436"       // righe e riquadri pieni, poi tinti d'accento
+    readonly property color rigaSopra: "#35354c"  // gli stessi col mouse sopra
     readonly property real radius: 24
     // durate: seguono «Lentezza animazioni» di Studio e Impostazioni (0 = nessuna animazione); 1,25 è il valore di serie di Mocha OS
     readonly property real passo: typeof animFactor !== "undefined" ? animFactor : 1

@@ -152,7 +152,7 @@ Window {
                 Layout.fillWidth: true; spacing: 12
                 Txt { Layout.fillWidth: true; size: 13; alpha: 0.7
                       text: (win.selected || []).length ? win.selected.length + (win.selected.length === 1 ? " scelto" : " scelti") + " · si recuperano circa " + win.human(win.selSize) : "Scegli cosa togliere: niente parte da solo" }
-                Btn { text: "Pulisci"; primary: true; icon: "edit-clear-all"; opacity: (win.selected || []).length ? 1 : 0.4
+                Btn { text: "Pulisci"; primary: true; danger: (win.selected || []).some(i => i.danger); icon: "edit-clear-all"; opacity: (win.selected || []).length ? 1 : 0.4
                       onClicked: if (win.selected.length && !win.working) { win.working = true; api.clean(win.selected.map(i => i.id)); win.info = null } }
             }
         }

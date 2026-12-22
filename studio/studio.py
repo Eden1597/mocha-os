@@ -406,6 +406,7 @@ def main():
         return 0  # Studio e' gia' aperto: va in primo piano sulla sezione chiesta
     backend = Backend()
     eng = QQmlApplicationEngine()
+    eng.addImportPath(os.path.join(os.path.dirname(HERE), "mochaglass-tools", "qml"))   # colori comuni
     eng.rootContext().setContextProperty("studio", backend)
     wb = WallsBackend(on_rotation=backend.sync_rotation)
     eng.rootContext().setContextProperty("walls", wb)

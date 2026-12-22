@@ -65,7 +65,7 @@ Window {
             Item { Layout.fillHeight: true }
         }
         // conferma
-        Rectangle { anchors.fill: parent; radius: 28; visible: win.conferma !== ""; color: "#d911111b"
+        Rectangle { anchors.fill: parent; radius: 28; visible: win.conferma !== ""; color: Theme.alpha(Theme.crust, 0.85)
             MouseArea { anchors.fill: parent }
             ColumnLayout { anchors.centerIn: parent; width: 480; spacing: 18
                 Txt { Layout.alignment: Qt.AlignHCenter; size: 24; display: true; font.weight: Font.DemiBold
@@ -75,6 +75,6 @@ Window {
                                                        : "Ci vuole qualche secondo." }
                 RowLayout { Layout.alignment: Qt.AlignHCenter; spacing: 12
                     Btn { text: "Annulla"; onClicked: win.conferma = "" }
-                    Btn { text: "Continua"; onClicked: { win.incorso = win.conferma; win.esito = ""; api.fai(win.conferma); win.conferma = "" } } } } }
+                    Btn { text: "Continua"; primary: danger; danger: win.conferma === "inizio"; onClicked: { win.incorso = win.conferma; win.esito = ""; api.fai(win.conferma); win.conferma = "" } } } } }
     }
 }

@@ -520,7 +520,7 @@ def cached_art(url, folder):
 
 
 def ago_size(n):
-    return "%.1f GB" % (n / 1e9) if n >= 1e9 else "%d MB" % max(1, n // 1_000_000)
+    return ("%.1f GB" % (n / 1e9)).replace(".", ",") if n >= 1e9 else "%d MB" % max(1, n // 1_000_000)
 
 
 def app_color(entry, icon, app):
@@ -1633,7 +1633,7 @@ def main(cmd, args):
         if "microfono" in what or "tutto" in what:
             demo["mic"] = ["Firefox"]
         if "download" in what or "tutto" in what:
-            demo["download"] = {"name": "fedora-45.iso", "size": "1.2 GB", "count": 1}
+            demo["download"] = {"name": "fedora-45.iso", "size": "1,2 GB", "count": 1}
         if "spegnimento" in what:
             demo["shutdown"] = {"verb": "Spegnimento", "end": now + 95}
         if "conversione" in what:

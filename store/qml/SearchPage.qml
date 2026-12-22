@@ -15,7 +15,7 @@ ColumnLayout {
 
     SectionTitle {
         Layout.topMargin: 24; Layout.leftMargin: 28; Layout.rightMargin: 28
-        title: "Risultati per “" + win.query + "”"
+        title: "Risultati per «" + win.query + "»"
         subtitle: page.results.length >= 200 ? "Mostro i primi 200: affina la ricerca." : page.results.length + " app"
     }
     AppGrid {
@@ -96,7 +96,7 @@ ColumnLayout {
                     ColumnLayout { Layout.fillWidth: true; spacing: 0
                         RowLayout { spacing: 8
                             QQC2.Label { text: modelData.repo; color: Theme.text; font.weight: Font.DemiBold }
-                            QQC2.Label { text: "★ " + (modelData.stars >= 1000 ? (modelData.stars / 1000).toFixed(1) + "k" : modelData.stars); color: Theme.subtext }
+                            QQC2.Label { text: "★ " + (modelData.stars >= 1000 ? (modelData.stars / 1000).toFixed(1).replace(".", ",") + "k" : modelData.stars); color: Theme.subtext }
                             // per quali sistemi pubblica file
                             Repeater {
                                 model: modelData.platforms || []
@@ -105,7 +105,7 @@ ColumnLayout {
                                     implicitWidth: osl.implicitWidth + 14; implicitHeight: 18; radius: 9
                                     color: modelData === "Linux" ? Qt.rgba(0.65, 0.89, 0.63, 0.18) : Qt.rgba(1, 1, 1, 0.08)
                                     QQC2.Label { id: osl; anchors.centerIn: parent; text: modelData; font.pointSize: 8
-                                        color: modelData === "Linux" ? "#a6e3a1" : Theme.subtext }
+                                        color: modelData === "Linux" ? Theme.green : Theme.subtext }
                                 }
                             }
                             QQC2.Label { visible: !!modelData.checking; text: "verifico…"; color: Theme.subtext; font.pointSize: 8 } }
@@ -118,6 +118,7 @@ ColumnLayout {
                               ? "Solo Windows: attiva Mocha Windows" : "Niente per questo PC"
                     }
                     GlassButton {
+                        danger: !!modelData.installed
                         visible: modelData.installed || !!modelData.kind || !!modelData.unknown
                         text: store.busy["github:" + modelData.repo] ? "In corso…" : modelData.installed ? "Rimuovi"
                               : modelData.kind === "windows" ? "Installa (Windows)" : "Installa"

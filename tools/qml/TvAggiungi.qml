@@ -36,13 +36,13 @@ Item {
         }
     }
 
-    Rectangle { anchors.fill: parent; color: "#0b0b12" }
+    Rectangle { anchors.fill: parent; color: Theme.notte }
     Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true
             source: ag.anteprima && ag.anteprima.hero ? "file://" + ag.anteprima.hero : ""; opacity: status === Image.Ready ? 0.3 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.ms(300) } } }
     Rectangle { anchors.fill: parent
         gradient: Gradient { orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#f20b0b12" } GradientStop { position: 1; color: "#880b0b12" } } }
+            GradientStop { position: 0; color: Theme.alpha(Theme.notte, 0.95) } GradientStop { position: 1; color: Theme.alpha(Theme.notte, 0.53) } } }
 
     Txt { x: 96 * u; y: 64 * u; text: "Aggiungi una piattaforma"; display: true; size: 34 * u; font.weight: Font.Black; color: ag.acc }
     Txt { anchors.right: parent.right; anchors.rightMargin: 96 * u; y: 74 * u; text: "Esc o B per tornare"; size: 20 * u; color: Theme.subtext }
@@ -77,12 +77,12 @@ Item {
             spacing: 36 * u
             Rectangle {
                 width: 330 * u; height: 190 * u; radius: 18 * u; clip: true
-                color: ag.anteprima ? Theme.alpha(Qt.color(ag.anteprima.tint), 0.5) : "#1e1e2e"
+                color: ag.anteprima ? Theme.alpha(Qt.color(ag.anteprima.tint), 0.5) : Theme.base
                 border.width: 4 * u; border.color: ag.acc
                 Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 480
                         source: ag.anteprima && ag.anteprima.hero ? "file://" + ag.anteprima.hero : "" }
                 Rectangle { anchors.fill: parent
-                    gradient: Gradient { GradientStop { position: 0.45; color: "transparent" } GradientStop { position: 1; color: "#cc0b0b12" } } }
+                    gradient: Gradient { GradientStop { position: 0.45; color: "transparent" } GradientStop { position: 1; color: Theme.alpha(Theme.notte, 0.8) } } }
                 Txt { x: 22 * u; anchors.bottom: parent.bottom; anchors.bottomMargin: 18 * u; width: parent.width - 44 * u
                       text: nome.text || (ag.anteprima ? ag.anteprima.name : ""); display: true; size: 30 * u; font.weight: Font.Bold; color: "white" }
             }

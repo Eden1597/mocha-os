@@ -63,7 +63,7 @@ def schedule(verb, at):
     core.save_json(STATEF, {"verb": verb, "at": at.isoformat(timespec="minutes")})
     label = VERBS[verb][1]
     when = at.strftime("%H:%M") + ("" if at.date() == datetime.date.today() else " di domani")
-    act = core.notify("%s alle %s" % (label, when), "Scrivi \"annulla spegnimento\" in Hover per fermarlo.",
+    act = core.notify("%s alle %s" % (label, when), "Scrivi «annulla spegnimento» in Hover per fermarlo.",
                       VERBS[verb][2], {"annulla": "Annulla"}, wait=True)
     if act == "annulla":
         cancel()
@@ -95,7 +95,7 @@ def main(cmd, args):
         return execute(args[1])
     if args[:1] == ["--avviso"]:
         v = VERBS[args[1]]
-        core.notify("%s tra 5 minuti" % v[1], "Scrivi \"annulla spegnimento\" in Hover per fermarlo.", v[2])
+        core.notify("%s tra 5 minuti" % v[1], "Scrivi «annulla spegnimento» in Hover per fermarlo.", v[2])
         return 0
     if not args:
         st = core.load_json(STATEF, None)
@@ -104,7 +104,7 @@ def main(cmd, args):
         return 0
     r = parse(" ".join(args))
     if not r:
-        core.notify("Non ho capito l'orario", "Esempi: \"tra 30 min\", \"alle 23\", \"sospendi tra 1 ora\"", "dialog-question")
+        core.notify("Non ho capito l'orario", "Esempi: «tra 30 min», «alle 23», «sospendi tra 1 ora»", "dialog-question")
         return 1
     if r[0] == "annulla":
         cancel()

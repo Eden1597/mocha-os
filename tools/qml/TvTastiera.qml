@@ -88,7 +88,7 @@ Item {
         width: passo * 10 + 48 * kb.u; height: 24 * kb.u + 5 * 72 * kb.u + 56 * kb.u
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height - height - 40 * kb.u + (1 - kb.opacity) * 60 * kb.u
-        radius: 32 * kb.u; color: "#f2181825"; border.width: 1; border.color: Theme.alpha(kb.acc, 0.35)
+        radius: 32 * kb.u; color: Theme.alpha(Theme.mantle, 0.95); border.width: 1; border.color: Theme.alpha(kb.acc, 0.35)
         MouseArea { anchors.fill: parent }          // i clic sulla carta non passano al sito sotto
 
         component Tasto: Rectangle {

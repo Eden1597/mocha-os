@@ -3,6 +3,7 @@ import org.kde.kirigami as Kirigami
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import "ColorPresets.js" as CP
+import Mocha
 
 // Una riga di regolazione, scelta in base al tipo del parametro dello schema.
 ColumnLayout {
@@ -16,7 +17,7 @@ ColumnLayout {
     function fmt(x) {
         if (p.type === "int") return Math.round(x) + (p.unit || "")
         const dec = p.step < 0.01 ? 3 : p.step < 0.1 ? 2 : 1
-        return Number(x).toFixed(dec) + (p.unit || "")
+        return Number(x).toFixed(dec).replace(".", ",") + (p.unit || "")
     }
 
   RowLayout {
@@ -30,7 +31,7 @@ ColumnLayout {
         Layout.fillWidth: p.type === "bool"      // accanto a un interruttore c'è posto: niente testi tagliati
         Layout.alignment: Qt.AlignVCenter
         text: p.label
-        color: "#cdd6f4"
+        color: Theme.text
         elide: Text.ElideRight
         font.weight: row.changed ? Font.DemiBold : Font.Normal
         QQC2.ToolTip.text: p.help || (p.label + "  ·  " + p.id)
@@ -62,7 +63,7 @@ ColumnLayout {
             QQC2.TextField {
                 Layout.preferredWidth: 84
                 horizontalAlignment: Text.AlignRight
-                color: "#cdd6f4"
+                color: Theme.text
                 text: row.fmt(slider.pressed ? slider.value : (row.val ?? 0))
                 onEditingFinished: {
                     const n = parseFloat(text.replace(",", ".").replace(/[^0-9.\-]/g, ""))
@@ -203,7 +204,7 @@ ColumnLayout {
                 Text {  // l'accento ha un segno, così si distingue
                     visible: chip.modelData === "accento"
                     anchors.centerIn: parent; text: "A"; font.pixelSize: 11; font.bold: true
-                    color: chips.dark ? "#cdd6f4" : "#11111b"
+                    color: chips.dark ? Theme.text : Theme.crust
                 }
                 MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: { studio.set(row.p.id, chip.c); studio.release() } }

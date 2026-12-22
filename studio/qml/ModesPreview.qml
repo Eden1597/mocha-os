@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+import Mocha
 
 // Anteprima della sezione Modalità: cosa farà ogni modalità con i valori della bozza
 // (stesse frasi di mochaglass-modes/modes.py describe()).
@@ -30,7 +31,7 @@ ColumnLayout {
             required property var modelData
             Layout.fillWidth: true
             implicitHeight: row.implicitHeight + 24; radius: 16
-            color: "#1e1e2e"; border.color: Qt.rgba(1, 1, 1, 0.06)
+            color: Theme.base; border.color: Qt.rgba(1, 1, 1, 0.06)
             RowLayout {
                 id: row
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 14 }
@@ -41,8 +42,8 @@ ColumnLayout {
                 }
                 ColumnLayout {
                     Layout.fillWidth: true; spacing: 2
-                    QQC2.Label { text: modelData[1]; color: "#cdd6f4"; font.weight: Font.DemiBold }
-                    QQC2.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: root.describe(modelData[0]); color: "#cdd6f4"; opacity: 0.7 }
+                    QQC2.Label { text: modelData[1]; color: Theme.text; font.weight: Font.DemiBold }
+                    QQC2.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: root.describe(modelData[0]); color: Theme.text; opacity: 0.7 }
                 }
             }
         }

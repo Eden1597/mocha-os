@@ -10,7 +10,7 @@ Window {
     id: win
     visible: true
     visibility: Window.FullScreen
-    color: "#0b0b12"
+    color: Theme.notte
     title: "Mocha TV"
 
     readonly property real u: Math.min(width / 1920, height / 1080)      // il disegno e' pensato a 1920x1080
@@ -64,9 +64,9 @@ Window {
     }
     Rectangle { anchors.fill: parent
         gradient: Gradient { orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#ee0b0b12" } GradientStop { position: 0.65; color: "#550b0b12" } GradientStop { position: 1; color: "#220b0b12" } } }
+            GradientStop { position: 0; color: Theme.alpha(Theme.notte, 0.93) } GradientStop { position: 0.65; color: Theme.alpha(Theme.notte, 0.33) } GradientStop { position: 1; color: Theme.alpha(Theme.notte, 0.13) } } }
     Rectangle { anchors.fill: parent
-        gradient: Gradient { GradientStop { position: 0.5; color: "transparent" } GradientStop { position: 1; color: "#f00b0b12" } } }
+        gradient: Gradient { GradientStop { position: 0.5; color: "transparent" } GradientStop { position: 1; color: Theme.alpha(Theme.notte, 0.94) } } }
 
     // ------------------------------------------------ intestazione e titolo grande
     Txt { x: 96 * u; y: 64 * u; text: "Mocha TV"; display: true; size: 34 * u; font.weight: Font.Black; color: win.acc }
@@ -139,18 +139,18 @@ Window {
                         Rectangle { anchors.fill: parent; anchors.margins: -6 * win.u; radius: 22 * win.u; color: "transparent"
                                     border.width: 4 * win.u; border.color: win.acc; visible: tile.foc }
                         Rectangle {
-                            anchors.fill: parent; radius: 18 * win.u; clip: true; color: "#1e1e2e"
+                            anchors.fill: parent; radius: 18 * win.u; clip: true; color: Theme.base
                             gradient: tile.pic ? null : grad
                             Gradient { id: grad
                                 GradientStop { position: 0; color: Theme.alpha(Qt.color(tile.modelData.tint || String(win.acc)), 0.55) }
-                                GradientStop { position: 1; color: "#1e1e2e" } }
+                                GradientStop { position: 1; color: Theme.base } }
                             Image {
                                 anchors.fill: parent; visible: !!tile.pic; fillMode: Image.PreserveAspectCrop; asynchronous: true
                                 source: tile.pic ? "file://" + tile.pic : ""
                                 sourceSize.width: 480
                             }
                             Rectangle { visible: !!tile.pic && !(rowItem.tall && tile.hasCover); anchors.fill: parent
-                                gradient: Gradient { GradientStop { position: 0.45; color: "transparent" } GradientStop { position: 1; color: "#cc0b0b12" } } }
+                                gradient: Gradient { GradientStop { position: 0.45; color: "transparent" } GradientStop { position: 1; color: Theme.alpha(Theme.notte, 0.8) } } }
                             Txt {
                                 visible: !tile.hasCover || !rowItem.tall
                                 x: 22 * win.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 18 * win.u; width: parent.width - 44 * win.u
@@ -350,7 +350,7 @@ Window {
             opacity: 0; Behavior on opacity { NumberAnimation { duration: Theme.ms(240) } }
             function peek() { opacity = 1; hideBar.restart() }
             Timer { id: hideBar; interval: 3000; onTriggered: if (mp.playbackState === MediaPlayer.PlayingState) bar.opacity = 0 }
-            Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "transparent" } GradientStop { position: 1; color: "#dd0b0b12" } } }
+            Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "transparent" } GradientStop { position: 1; color: Theme.alpha(Theme.notte, 0.87) } } }
             Txt { x: 96 * win.u; y: 40 * win.u; width: parent.width - 192 * win.u; text: video.item.name || ""; display: true; size: 34 * win.u; font.weight: Font.Bold; color: "white" }
             Rectangle { x: 96 * win.u; y: 104 * win.u; width: parent.width - 192 * win.u - 220 * win.u; height: 6 * win.u; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.18)
                 Rectangle { height: parent.height; radius: height / 2; color: win.acc; width: mp.duration > 0 ? parent.width * mp.position / mp.duration : 0 } }
@@ -365,7 +365,7 @@ Window {
         anchors.fill: parent; z: 12
         visible: opacity > 0; opacity: api.external !== "" ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.ms(240) } }
-        Rectangle { anchors.fill: parent; color: "#ee0b0b12" }
+        Rectangle { anchors.fill: parent; color: Theme.alpha(Theme.notte, 0.93) }
         Column {
             anchors.centerIn: parent; spacing: 18 * win.u
             Txt { anchors.horizontalCenter: parent.horizontalCenter; text: api.external; display: true; size: 72 * win.u; font.weight: Font.Black; color: "white" }
@@ -403,7 +403,7 @@ Window {
         Connections { target: api
             function onWidevineStato(s, m) { protezione.stato = s; protezione.messaggio = m; if (s === "pronto") riapriTra.start() } }
         Timer { id: riapriTra; interval: 1200; onTriggered: api.riapri() }
-        Rectangle { anchors.fill: parent; color: "#f20b0b12" }
+        Rectangle { anchors.fill: parent; color: Theme.alpha(Theme.notte, 0.95) }
         MouseArea { anchors.fill: parent }
         Column {
             anchors.centerIn: parent; spacing: 24 * win.u; width: 1100 * win.u

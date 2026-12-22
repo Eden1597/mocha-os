@@ -223,7 +223,7 @@ def dnd_active(until, now=None):
 def human_bytes(n):
     for unit in ("B", "KB", "MB", "GB", "TB"):
         if n < 1024 or unit == "TB":
-            return ("%.0f %s" if unit in ("B", "KB", "MB") else "%.1f %s") % (n, unit)
+            return (("%.0f %s" if unit in ("B", "KB", "MB") else "%.1f %s") % (n, unit)).replace(".", ",")
         n /= 1024
 
 

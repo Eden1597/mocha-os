@@ -36,7 +36,7 @@ Item {
         else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space)) { if (!porta) api.telPorta(); else chiudi() }
         e.accepted = true
     }
-    Rectangle { anchors.fill: parent; color: "#fa0b0b12" }
+    Rectangle { anchors.fill: parent; color: Theme.alpha(Theme.notte, 0.98) }
     MouseArea { anchors.fill: parent; hoverEnabled: true }
     Row {
         anchors.centerIn: parent; spacing: 90 * t.u
@@ -48,7 +48,7 @@ Item {
             Behavior on opacity { NumberAnimation { duration: Theme.ms(240) } }
             Prison.Barcode { visible: t.url !== "" && !t.collegato; anchors.fill: parent; anchors.margins: 22 * t.u; barcodeType: Prison.Barcode.QRCode; content: t.url
                              foregroundColor: "#11111b"; backgroundColor: "white" }
-            Txt { visible: t.collegato; anchors.centerIn: parent; text: "✓"; size: 200 * t.u; font.weight: Font.Bold; color: "#11111b" }
+            Txt { visible: t.collegato; anchors.centerIn: parent; text: "✓"; size: 200 * t.u; font.weight: Font.Bold; color: Theme.crust }
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter; spacing: 22 * t.u; width: 760 * t.u

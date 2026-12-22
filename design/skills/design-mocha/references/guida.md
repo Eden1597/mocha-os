@@ -18,6 +18,8 @@ Gli piacciono (22/12/2026): Material Design, macOS, Dux Shell (duxlabs-dev), e i
 
 ## Colori (`Mocha/Theme.qml`)
 
+È l'unico elenco dei colori: lo usano strumenti, Mocha Store e Mocha Studio (importano `Mocha` dalla cartella `mochaglass-tools/qml`). Un colore nuovo si aggiunge lì, mai scritto a mano nelle finestre. Widget e schermata di blocco non lo usano ancora.
+
 | Ruolo | Valore |
 | --- | --- |
 | Accento | `Theme.accent` (widget: `Accent { id: acc }`, poi `acc.color`); mai un numero fisso |
@@ -33,7 +35,7 @@ Gli piacciono (22/12/2026): Material Design, macOS, Dux Shell (duxlabs-dev), e i
 - Barra oltre il 90%: `Theme.red`, più le parole «quasi pieno». Valore sconosciuto: niente barra.
 - Pulsante spento: opacità 0.45.
 - Il colore non è mai l'unico segnale: sempre anche una parola o un'icona.
-- Azione che cancella dati: testo `Theme.red` a riposo; pieno rosso solo nella conferma. `Btn` non ha ancora questa variante: finché non c'è, crea un componente locale con le stesse misure di `Btn`.
+- Azione che cancella dati: testo `Theme.red` a riposo; pieno rosso solo nella conferma. `Btn { danger: true }` dà la scritta rossa; con `primary: true` il rosso pieno.
 - Non esiste un tema chiaro. «Vetro chiaro» cambia solo l'opacità di barra, dock e popup (0,42 notte, 0,32 alba e tramonto, 0,22 giorno).
 
 ## Superfici

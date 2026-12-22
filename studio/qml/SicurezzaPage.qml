@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import Mocha
 
 // Pagina «Sicurezza e rete»: blocco pubblicità, firewall, accesso remoto; nelle opzioni avanzate
 // aggiornamenti di sicurezza automatici e backup dei file. Ogni cambio chiede la password di sistema
@@ -41,9 +42,9 @@ Item {
                 Kirigami.Heading { level: 4; text: title; Layout.fillWidth: true }
                 Rectangle {
                     implicitWidth: stLbl.implicitWidth + 18; implicitHeight: 22; radius: 11
-                    color: good ? Qt.alpha("#a6e3a1", 0.16) : Qt.alpha("#f9e2af", 0.16)
+                    color: good ? Qt.alpha(Theme.green, 0.16) : Qt.alpha(Theme.yellow, 0.16)
                     QQC2.Label { id: stLbl; anchors.centerIn: parent; font.pointSize: 8.5
-                                 text: good ? "Protetto" : "Da guardare"; color: good ? "#a6e3a1" : "#f9e2af" }
+                                 text: good ? "Protetto" : "Da guardare"; color: good ? Theme.green : Theme.yellow }
                 }
             }
         }
@@ -133,7 +134,7 @@ Item {
                     RowLayout {
                         QQC2.Button { text: "Salva"; icon.name: "document-save"; highlighted: true; enabled: page.pronto && page.libero
                                       onClicked: { const bad = sic.consenti(consText.text); scarti.text = bad ? "Non validi, scartati: " + bad : "" } }
-                        QQC2.Label { id: scarti; color: "#f9e2af"; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                        QQC2.Label { id: scarti; color: Theme.yellow; Layout.fillWidth: true; wrapMode: Text.Wrap }
                     }
                 }
             }

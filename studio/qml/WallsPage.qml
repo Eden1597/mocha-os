@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import org.kde.kirigami as Kirigami
+import Mocha
 
 // Pagina Sfondi: tutti i monitor insieme. Uno per monitor, lo stesso ovunque o uno esteso.
 Item {
@@ -42,7 +43,7 @@ Item {
         ColumnLayout {
             anchors.fill: parent; spacing: 10
             QQC2.Label {
-                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: "#cdd6f4"
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text
                 text: "Queste fonti si attivano con credenziali gratuite: le chiedi tu sul loro sito (il pulsante apre la pagina giusta) e le incolli qui. Non serve mai la tua password. Restano solo su questo PC, leggibili solo da te, e non vengono più mostrate."
             }
             QQC2.ScrollView {
@@ -62,22 +63,22 @@ Item {
                             Layout.fillWidth: true; spacing: 4
                             RowLayout {
                                 Layout.fillWidth: true
-                                QQC2.Label { text: srcBlock.modelData.label; font.weight: Font.DemiBold; color: "#cdd6f4" }
-                                QQC2.Label { text: srcBlock.on ? "● attiva" : "○ non attiva"; color: srcBlock.on ? page.accent : "#cdd6f4"; opacity: srcBlock.on ? 1 : 0.5 }
+                                QQC2.Label { text: srcBlock.modelData.label; font.weight: Font.DemiBold; color: Theme.text }
+                                QQC2.Label { text: srcBlock.on ? "● attiva" : "○ non attiva"; color: srcBlock.on ? page.accent : Theme.text; opacity: srcBlock.on ? 1 : 0.5 }
                                 Item { Layout.fillWidth: true }
                                 QQC2.Button { text: "Ottieni le credenziali"; icon.name: "internet-services"; flat: true; onClicked: walls.openSignup(srcBlock.modelData.id) }
                             }
-                            QQC2.Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: srcBlock.modelData.help; color: "#cdd6f4"; opacity: 0.6; font.pointSize: 8.5 }
+                            QQC2.Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: srcBlock.modelData.help; color: Theme.text; opacity: 0.6; font.pointSize: 8.5 }
                             Repeater {
                                 model: srcBlock.modelData.fields
                                 delegate: RowLayout {
                                     required property var modelData
                                     Layout.fillWidth: true
-                                    QQC2.Label { text: modelData.label; color: "#cdd6f4"; opacity: 0.8; Layout.preferredWidth: 200; elide: Text.ElideRight }
+                                    QQC2.Label { text: modelData.label; color: Theme.text; opacity: 0.8; Layout.preferredWidth: 200; elide: Text.ElideRight }
                                     QQC2.TextField {
                                         Layout.fillWidth: true
                                         echoMode: modelData.secret ? TextInput.Password : TextInput.Normal
-                                        color: "#cdd6f4"; leftPadding: 10
+                                        color: Theme.text; leftPadding: 10
                                         background: Rectangle {
                                             radius: 8; color: Qt.rgba(1, 1, 1, 0.06)
                                             border.width: 1; border.color: parent.activeFocus ? page.accent : Qt.rgba(1, 1, 1, 0.14)
@@ -103,7 +104,7 @@ Item {
                 }
             }
             QQC2.Label {
-                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: "#cdd6f4"; opacity: 0.6; font.pointSize: 8.5
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; opacity: 0.6; font.pointSize: 8.5
                 text: walls.status
             }
         }
@@ -158,7 +159,7 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            QQC2.Label { Layout.fillWidth: true; text: "Sfondi"; font.pointSize: 17; font.weight: Font.DemiBold; color: "#cdd6f4" }
+            QQC2.Label { Layout.fillWidth: true; text: "Sfondi"; font.pointSize: 17; font.weight: Font.DemiBold; color: Theme.text }
             QQC2.Button {
                 icon.name: "document-open"; text: "Dal tuo PC…"
                 onClicked: fromPc.open()
@@ -196,7 +197,7 @@ Item {
                         x: (modelData.x - page.bx) * desk.k + desk.gap / 2
                         y: (modelData.y - page.by) * desk.k + desk.gap / 2
                         width: modelData.w * desk.k - desk.gap; height: modelData.h * desk.k - desk.gap
-                        radius: 10; color: "#11111b"; clip: true
+                        radius: 10; color: Theme.crust; clip: true
                         border.width: cur ? 3 : 1
                         border.color: cur ? page.accent : Qt.rgba(1, 1, 1, 0.15)
                         Behavior on border.color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
@@ -232,7 +233,7 @@ Item {
                             radius: height / 2; height: 24; width: lbl.implicitWidth + 18
                             color: Qt.rgba(0.07, 0.07, 0.11, 0.75)
                             QQC2.Label {
-                                id: lbl; anchors.centerIn: parent; color: "#cdd6f4"; font.pointSize: 8.5
+                                id: lbl; anchors.centerIn: parent; color: Theme.text; font.pointSize: 8.5
                                 text: (mon.modelData.x === page.bx ? "Sinistra" : mon.modelData.x + mon.modelData.w === page.bx + page.bw ? "Destra" : "Centro") + " · " + mon.modelData.w + "×" + mon.modelData.h
                             }
                         }
@@ -264,7 +265,7 @@ Item {
         }
         QQC2.Label {
             Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-            color: "#cdd6f4"; opacity: 0.6; font.pointSize: 8.5
+            color: Theme.text; opacity: 0.6; font.pointSize: 8.5
             text: page.mode === "per" ? "Clicca un monitor, poi scegli il suo sfondo qui sotto."
                 : page.mode === "same" ? "Lo sfondo scelto va su tutti i monitor."
                 : "Un'unica immagine distribuita su tutti i monitor: ritagliata al centro, senza deformarla. Rende meglio con immagini molto larghe."
@@ -290,7 +291,7 @@ Item {
             Item { Layout.fillWidth: true }
             QQC2.Label {
                 Layout.maximumWidth: page.width * 0.4; elide: Text.ElideRight
-                color: "#cdd6f4"; opacity: 0.6; font.pointSize: 8.5
+                color: Theme.text; opacity: 0.6; font.pointSize: 8.5
                 text: page.onlineTab ? (walls.onlineBusy ? "Cerco…" : walls.onlineInfo)
                                      : walls.gallery.filter(i => i.group === page.group).length + " immagini"
             }
@@ -317,7 +318,7 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
-                QQC2.Label { text: "Risoluzione"; color: "#cdd6f4"; opacity: 0.7; font.pointSize: 8.5 }
+                QQC2.Label { text: "Risoluzione"; color: Theme.text; opacity: 0.7; font.pointSize: 8.5 }
                 QQC2.ComboBox {
                     id: resBox; textRole: "t"
                     model: [{ t: "Adatta ai monitor", v: "fit" }, { t: "Almeno 1920×1080", v: "1920x1080" },
@@ -325,7 +326,7 @@ Item {
                             { t: "Almeno 5120×1440", v: "5120x1440" }, { t: "Qualsiasi", v: "" }]
                     onActivated: page.doSearch()
                 }
-                QQC2.Label { text: "Proporzioni"; color: "#cdd6f4"; opacity: 0.7; font.pointSize: 8.5 }
+                QQC2.Label { text: "Proporzioni"; color: Theme.text; opacity: 0.7; font.pointSize: 8.5 }
                 QQC2.ComboBox {
                     id: ratioBox; textRole: "t"
                     currentIndex: page.mode === "span" ? 1 : 0
@@ -333,13 +334,13 @@ Item {
                             { t: "16:10", v: "16x10" }, { t: "Tutte", v: "" }]
                     onActivated: page.doSearch()
                 }
-                QQC2.Label { text: "Categoria"; color: "#cdd6f4"; opacity: 0.7; font.pointSize: 8.5 }
+                QQC2.Label { text: "Categoria"; color: Theme.text; opacity: 0.7; font.pointSize: 8.5 }
                 QQC2.ComboBox {
                     id: catBox; textRole: "t"
                     model: [{ t: "Tutte", v: "111" }, { t: "Generale", v: "100" }, { t: "Anime", v: "010" }, { t: "Persone", v: "001" }]
                     onActivated: page.doSearch()
                 }
-                QQC2.Label { text: "Ordine"; color: "#cdd6f4"; opacity: 0.7; font.pointSize: 8.5 }
+                QQC2.Label { text: "Ordine"; color: Theme.text; opacity: 0.7; font.pointSize: 8.5 }
                 QQC2.ComboBox {
                     id: sortBox; textRole: "t"
                     model: [{ t: "Pertinenza", v: "relevance" }, { t: "I migliori", v: "toplist" }, { t: "Più visti", v: "views" },
@@ -351,7 +352,7 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 5
-                QQC2.Label { text: "Colore"; color: "#cdd6f4"; opacity: 0.7; font.pointSize: 8.5; rightPadding: 4 }
+                QQC2.Label { text: "Colore"; color: Theme.text; opacity: 0.7; font.pointSize: 8.5; rightPadding: 4 }
                 Repeater {
                     model: ["", "660000", "cc0000", "ea4c88", "993399", "663399", "333399", "0066cc", "0099cc", "66cccc",
                             "77cc33", "336600", "999900", "ffcc33", "ff9900", "ff6600", "996633", "000000", "999999", "ffffff"]
@@ -362,7 +363,7 @@ Item {
                         color: modelData ? "#" + modelData : "transparent"
                         border.width: on ? 2 : 1
                         border.color: on ? page.accent : Qt.rgba(1, 1, 1, 0.35)
-                        QQC2.Label { visible: !parent.modelData; anchors.centerIn: parent; text: "✕"; color: "#cdd6f4"; font.pointSize: 7 }
+                        QQC2.Label { visible: !parent.modelData; anchors.centerIn: parent; text: "✕"; color: Theme.text; font.pointSize: 7 }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { page.color = parent.modelData; page.doSearch() } }
                         QQC2.ToolTip.text: modelData ? "Colore dominante" : "Qualsiasi colore"
                         QQC2.ToolTip.visible: false
@@ -370,7 +371,7 @@ Item {
                 }
                 QQC2.Label {
                     Layout.fillWidth: true; elide: Text.ElideRight
-                    color: "#cdd6f4"; opacity: 0.5; font.pointSize: 8
+                    color: Theme.text; opacity: 0.5; font.pointSize: 8
                     leftPadding: 12
                     text: page.onlyWallhaven ? "Colore e categorie Anime/Persone li sa filtrare solo Wallhaven: per ora cerco solo lì"
                         : "Wallhaven, Wikimedia, KDE Store, Rijksmuseum, Bing, Cleveland Museum, Met Museum, NASA" + walls.keySources.filter(s => walls.keys[s.id]).map(s => ", " + s.label).join("") + " · ogni risultato è misurato: niente sotto la risoluzione scelta · crediti in Immagini/Sfondi/CREDITI.txt"
@@ -390,7 +391,7 @@ Item {
             QQC2.Label {
                 anchors.centerIn: parent
                 visible: page.onlineTab && grid.count === 0 && !walls.onlineBusy
-                color: "#cdd6f4"; opacity: 0.55
+                color: Theme.text; opacity: 0.55
                 text: walls.onlineInfo === "" ? "Scrivi cosa cerchi e premi Invio" : "Nessun risultato: prova altre parole o meno filtri"
             }
             delegate: Item {
@@ -401,7 +402,7 @@ Item {
                 Rectangle {
                     id: frame
                     x: 5; y: 5; width: parent.width - 10; height: width * 9 / 16
-                    radius: 10; color: "#181825"; clip: true
+                    radius: 10; color: Theme.mantle; clip: true
                     border.width: cell.on ? 3 : (ma.containsMouse ? 1 : 0)
                     border.color: cell.on ? page.accent : Qt.rgba(1, 1, 1, 0.3)
                     Image {
@@ -416,7 +417,7 @@ Item {
                         anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 6
                         radius: height / 2; height: 20; width: srcLbl.implicitWidth + 14
                         color: Qt.rgba(0.07, 0.07, 0.11, 0.78)
-                        QQC2.Label { id: srcLbl; anchors.centerIn: parent; text: cell.modelData.source || ""; color: "#cdd6f4"; font.pointSize: 7.5 }
+                        QQC2.Label { id: srcLbl; anchors.centerIn: parent; text: cell.modelData.source || ""; color: Theme.text; font.pointSize: 7.5 }
                     }
                     Kirigami.Icon {
                         visible: cell.on; source: "checkmark"; color: page.accent
@@ -429,7 +430,7 @@ Item {
                     x: 8; width: parent.width - 16; elide: Text.ElideRight
                     text: !page.onlineTab ? cell.modelData.name
                         : [cell.modelData.res, cell.modelData.name].filter(x => !!x).join("  ·  ")
-                    color: "#cdd6f4"; font.pointSize: 8.5
+                    color: Theme.text; font.pointSize: 8.5
                     opacity: cell.on ? 1 : 0.7
                 }
                 MouseArea {
@@ -488,7 +489,7 @@ Item {
             }
             QQC2.Label {
                 Layout.fillWidth: true; elide: Text.ElideRight
-                text: walls.status; color: "#cdd6f4"; opacity: 0.75; font.pointSize: 8.5
+                text: walls.status; color: Theme.text; opacity: 0.75; font.pointSize: 8.5
             }
             QQC2.Button {
                 text: walls.busy ? "Applico…" : "Applica"

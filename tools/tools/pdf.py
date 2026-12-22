@@ -56,7 +56,7 @@ def valid_range(text, pages):
 
 
 def human(n):
-    return "%.1f MB" % (n / 1e6) if n >= 1e6 else "%d KB" % max(1, n // 1000)
+    return ("%.1f MB" % (n / 1e6)).replace(".", ",") if n >= 1e6 else "%d KB" % max(1, n // 1000)
 
 
 # ------------------------------------------------------------------ comandi

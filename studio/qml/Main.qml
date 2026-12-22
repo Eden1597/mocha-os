@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import org.kde.kirigami as Kirigami
+import Mocha
 
 QQC2.ApplicationWindow {
     id: win
@@ -15,7 +16,7 @@ QQC2.ApplicationWindow {
     width: 1500; height: 940
     minimumWidth: 1000; minimumHeight: 640
     title: "Mocha Studio" + (studio.activeProfile ? " — " + studio.activeProfile + (studio.dirty ? " •" : "") : "")
-    color: "#11111b"
+    color: Theme.crust
 
     readonly property color accent: win.accentNow
     property bool closeOk: false
@@ -49,7 +50,7 @@ QQC2.ApplicationWindow {
     // ======================= barra in alto =======================
     header: Rectangle {
         height: 64
-        color: "#181825"
+        color: Theme.mantle
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: win.line }
         RowLayout {
             anchors.fill: parent
@@ -60,18 +61,18 @@ QQC2.ApplicationWindow {
                 width: 34; height: 34; radius: 17
                 gradient: Gradient {
                     GradientStop { position: 0; color: win.accent }
-                    GradientStop { position: 1; color: "#cba6f7" }
+                    GradientStop { position: 1; color: Theme.mauve }
                 }
-                Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: "draw-brush"; isMask: true; color: "#11111b" }
+                Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: "draw-brush"; isMask: true; color: Theme.crust }
             }
             ColumnLayout {
                 spacing: 0
-                QQC2.Label { text: "Mocha Studio"; font.weight: Font.DemiBold; font.pointSize: 12; color: "#cdd6f4" }
-                QQC2.Label { text: studio.status; opacity: 0.6; font.pointSize: 8.5; color: "#cdd6f4"; elide: Text.ElideRight; Layout.maximumWidth: 420 }
+                QQC2.Label { text: "Mocha Studio"; font.weight: Font.DemiBold; font.pointSize: 12; color: Theme.text }
+                QQC2.Label { text: studio.status; opacity: 0.6; font.pointSize: 8.5; color: Theme.text; elide: Text.ElideRight; Layout.maximumWidth: 420 }
             }
             Item { Layout.fillWidth: true }
 
-            QQC2.Label { text: "Profilo"; color: "#a6adc8" }
+            QQC2.Label { text: "Profilo"; color: Theme.subtext }
             QQC2.ComboBox {
                 id: profileBox
                 Layout.preferredWidth: 220
@@ -145,7 +146,7 @@ QQC2.ApplicationWindow {
         Rectangle {
             Layout.fillHeight: true
             Layout.preferredWidth: 250
-            color: "#181825"
+            color: Theme.mantle
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: win.line }
             ColumnLayout {
                 anchors.fill: parent
@@ -165,7 +166,7 @@ QQC2.ApplicationWindow {
                     required property string modelData
                     readonly property string gruppo: ({ "Generale": "Aspetto", "Pannelli e dock": "Scrivania", "Modalità": "Sistema" })[modelData] || ""
                     Layout.fillWidth: true; spacing: 4
-                    QQC2.Label { visible: voce.gruppo !== ""; text: voce.gruppo; color: "#a6adc8"; font.pointSize: 8; font.weight: Font.DemiBold
+                    QQC2.Label { visible: voce.gruppo !== ""; text: voce.gruppo; color: Theme.subtext; font.pointSize: 8; font.weight: Font.DemiBold
                                  Layout.leftMargin: 14; Layout.topMargin: voce.gruppo === "Aspetto" ? 0 : 6 }
                     Rectangle {
                         readonly property string modelData: voce.modelData
@@ -180,13 +181,13 @@ QQC2.ApplicationWindow {
                             spacing: 10
                             Kirigami.Icon {
                                 implicitWidth: 18; implicitHeight: 18; isMask: true
-                                color: parent.parent.cur ? win.accent : "#cdd6f4"
+                                color: parent.parent.cur ? win.accent : Theme.text
                                 source: ({ "Generale": "color-picker", "Lockscreen": "system-lock-screen",
                                            "Pannelli e dock": "user-desktop", "Impostazioni rapide": "configure-toolbars",
                                            "Menu e Hover": "view-app-grid-symbolic", "Modalità": "speedometer", "Widget del desktop": "widget-alternatives", "Tema e finestre": "window", "Sfondi": "viewimage", "Store e avvio": "package-symbolic", "Check-up": "kt-check-data", "Sicurezza e rete": "security-high-symbolic",
                                            "Isola": "notifications", "Orologio della scrivania": "clock", "Icone": "view-list-icons" })[modelData] || "configure"
                             }
-                            QQC2.Label { Layout.fillWidth: true; text: modelData; color: "#cdd6f4"; font.weight: parent.parent.cur ? Font.DemiBold : Font.Normal }
+                            QQC2.Label { Layout.fillWidth: true; text: modelData; color: Theme.text; font.weight: parent.parent.cur ? Font.DemiBold : Font.Normal }
                             QQC2.Label {
                                 readonly property int n: studio.changedCounts[modelData] || 0
                                 visible: n > 0; text: n; color: win.accent; font.pointSize: 8.5
@@ -198,7 +199,7 @@ QQC2.ApplicationWindow {
                 }
                 Item { Layout.fillHeight: true }
                 QQC2.Label {
-                    Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.55; font.pointSize: 8.5; color: "#cdd6f4"
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.55; font.pointSize: 8.5; color: Theme.text
                     text: studio.liveMode ? "Dal vivo: ogni modifica va subito sul desktop. Il numero accanto alla sezione conta i valori diversi da Mocha OS." : "Regola guardando l'anteprima, poi premi Applica (Ctrl+Invio) per mandare tutto al desktop. Il numero accanto alla sezione conta i valori diversi da Mocha OS."
                 }
             }
@@ -250,8 +251,8 @@ QQC2.ApplicationWindow {
                     Layout.bottomMargin: 6
                     QQC2.Label {
                         Layout.fillWidth: true
-                        text: win.query !== "" ? "Risultati per “" + win.query + "”" : win.section
-                        font.pointSize: 17; font.weight: Font.DemiBold; color: "#cdd6f4"
+                        text: win.query !== "" ? "Risultati per «" + win.query + "»" : win.section
+                        font.pointSize: 17; font.weight: Font.DemiBold; color: Theme.text
                     }
                     QQC2.Button {
                         visible: win.query === ""
@@ -338,7 +339,7 @@ QQC2.ApplicationWindow {
             visible: !win.wallsMode && !win.sysMode && !win.chkMode && !win.sicMode && ["Isola", "Icone"].indexOf(sec) < 0
             Layout.fillHeight: true
             Layout.preferredWidth: Math.min(700, win.width * 0.38)
-            color: "#181825"
+            color: Theme.mantle
             // con la ricerca si mostra l'anteprima della sezione del primo risultato
             readonly property string sec: win.query !== "" ? (win.visibleParams.length ? win.visibleParams[0].section : "") : win.section
             Rectangle { anchors.left: parent.left; width: 1; height: parent.height; color: win.line }
@@ -347,7 +348,7 @@ QQC2.ApplicationWindow {
                 anchors.margins: 16
                 spacing: 10
                 RowLayout {
-                    QQC2.Label { Layout.fillWidth: true; text: "Anteprima"; color: "#cdd6f4"; font.weight: Font.DemiBold }
+                    QQC2.Label { Layout.fillWidth: true; text: "Anteprima"; color: Theme.text; font.weight: Font.DemiBold }
                     QQC2.Switch { id: awake; visible: pvCol.sec === "Lockscreen"; text: "Al risveglio" }
                     QQC2.Button { visible: pvCol.sec === "Lockscreen"; icon.name: "system-lock-screen"; text: "Prova blocco"; onClicked: studio.testLock()
                                   QQC2.ToolTip.text: "Mostra la lockscreen vera con la bozza (si esce con la password)"; QQC2.ToolTip.visible: hovered }
@@ -427,12 +428,12 @@ QQC2.ApplicationWindow {
                     }
                 }
                 QQC2.Label {
-                    Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.6; color: "#cdd6f4"; font.pointSize: 8.5
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.6; color: Theme.text; font.pointSize: 8.5
                     text: ({
-                        "Lockscreen": "Orologio, data, secondi e aurora sono disegnati con gli stessi file della lockscreen vera. Campo password e avatar sono un'imitazione: per vederli dal vero usa “Prova blocco”.",
+                        "Lockscreen": "Orologio, data, secondi e aurora sono disegnati con gli stessi file della lockscreen vera. Campo password e avatar sono un'imitazione: per vederli dal vero usa «Prova blocco».",
                         "Generale": "L'accento mostrato è quello che otterrai: con l'origine automatica dipende dallo sfondo del momento.",
                         "Impostazioni rapide": "Puoi passare col mouse e cliccare sui riquadri per provare gli effetti.",
-                        "Menu e Hover": "Passa col mouse sulle icone per provare gli effetti; “Riproduci” mostra l'apertura.",
+                        "Menu e Hover": "Passa col mouse sulle icone per provare gli effetti; «Riproduci» mostra l'apertura.",
                         "Tema e finestre": "I pulsanti della finestra provano gli effetti: − riduce a icona, ✕ chiude, □ riapre. Trascina la barra del titolo per provare la trasparenza durante lo spostamento.",
                         "Pannelli e dock": "Passa col mouse sulle icone del dock per provare lo zoom.",
                         "Widget del desktop": "Così appariranno i widget sul tuo sfondo. Uno stile scelto in «Un widget diverso dagli altri» vale solo per quel widget.",
@@ -457,7 +458,7 @@ QQC2.ApplicationWindow {
     QQC2.Dialog {
         id: nameDlg
         property string mode: "dup"
-        title: mode === "dup" ? "Duplica “" + studio.activeProfile + "”" : "Rinomina “" + studio.activeProfile + "”"
+        title: mode === "dup" ? "Duplica «" + studio.activeProfile + "»" : "Rinomina «" + studio.activeProfile + "»"
         anchors.centerIn: parent; modal: true
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
         onOpened: { newName.text = mode === "dup" ? studio.activeProfile + " (copia)" : studio.activeProfile; newName.selectAll(); newName.forceActiveFocus() }
@@ -473,7 +474,7 @@ QQC2.ApplicationWindow {
         title: "Modifiche non salvate"
         anchors.centerIn: parent; modal: true
         standardButtons: QQC2.Dialog.Discard | QQC2.Dialog.Cancel
-        QQC2.Label { text: "Il profilo “" + studio.activeProfile + "” ha modifiche non salvate.\nCaricando “" + confirmLoad.target + "” andranno perse (puoi sempre annullare con Ctrl+Z)." }
+        QQC2.Label { text: "Il profilo «" + studio.activeProfile + "» ha modifiche non salvate.\nCaricando «" + confirmLoad.target + "» andranno perse (puoi sempre annullare con Ctrl+Z)." }
         onDiscarded: { studio.loadProfile(target); close() }
         onRejected: profileBox.currentIndex = studio.profiles.indexOf(studio.activeProfile)
     }
@@ -500,7 +501,7 @@ QQC2.ApplicationWindow {
         title: "Eliminare il profilo?"
         anchors.centerIn: parent; modal: true
         standardButtons: QQC2.Dialog.Yes | QQC2.Dialog.No
-        QQC2.Label { text: "Il profilo “" + studio.activeProfile + "” verrà eliminato. L'aspetto attuale non cambia." }
+        QQC2.Label { text: "Il profilo «" + studio.activeProfile + "» verrà eliminato. L'aspetto attuale non cambia." }
         onAccepted: studio.deleteProfile(studio.activeProfile)
     }
     QQC2.Dialog {

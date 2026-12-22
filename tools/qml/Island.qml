@@ -409,7 +409,7 @@ QtObject {
                 spacing: 14
                 Item { width: 32; height: 32; anchors.verticalCenter: parent.verticalCenter
                     Rectangle { anchors.fill: parent; radius: 8; visible: cover.status !== Image.Ready
-                        gradient: Gradient { GradientStop { position: 0; color: root.acc } GradientStop { position: 1; color: "#f5c2e7" } } }
+                        gradient: Gradient { GradientStop { position: 0; color: root.acc } GradientStop { position: 1; color: Theme.pink } } }
                     Image { id: cover; anchors.fill: parent; asynchronous: true; sourceSize.width: 96; sourceSize.height: 96
                         source: root.view.art ? "image://round/" + root.view.art.replace("file://", "") + "?r=0.25" : "" } }
                 Column { anchors.verticalCenter: parent.verticalCenter
