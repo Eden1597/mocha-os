@@ -112,7 +112,7 @@ Item {
         ListView {
             id: mie
             visible: api.piattaforme.length > 0
-            width: parent.width; height: Math.min(count, 5) * 72 * u; spacing: 10 * u; interactive: false; clip: true
+            width: parent.width; height: Math.min(count, 5) * 72 * u; spacing: 10 * u; interactive: false; keyNavigationEnabled: true; clip: true
             model: api.piattaforme
             Keys.onUpPressed: if (currentIndex === 0) { ag.fase = "link"; link.forceActiveFocus() } else decrementCurrentIndex()
             Keys.onReturnPressed: if (api.piattaforme[currentIndex]) api.rimuoviPiattaforma(api.piattaforme[currentIndex].id)

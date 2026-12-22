@@ -102,5 +102,68 @@ class Widevine(unittest.TestCase):
         self.assertTrue(s["Netflix"]["embed"])
 
 
+class TastieraASchermo(unittest.TestCase):
+    """La tastiera deve aprirsi ogni volta che A (o un clic del puntatore) porta in un campo, anche in ritardo."""
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtWidgets import QApplication
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        from PySide6.QtCore import QObject
+        self.api = tv.Api.__new__(tv.Api)
+        QObject.__init__(self.api)
+        self.api._tastiera, self.api._punta, self.api._giro = False, False, 0
+        self.campo, self.aperture = None, []
+        self.api._campo = lambda: self.campo
+        self.api.apriTastiera.connect(self.aperture.append)
+
+    def aspetta(self, s):
+        import time
+        fine = time.time() + s
+        while time.time() < fine:
+            self.app.processEvents()
+            time.sleep(0.01)
+
+    def test_campo_che_arriva_tardi(self):
+        self.api._aspetta_campo("pad")
+        self.aspetta(0.8)
+        self.assertEqual(self.aperture, [])
+        self.campo = object()
+        self.aspetta(0.4)
+        self.assertEqual(self.aperture, ["pad"])                    # una volta sola
+
+    def test_dopo_invio_solo_un_campo_nuovo(self):
+        self.campo = object()
+        self.api._aspetta_campo("pad", nuovo=True)
+        self.aspetta(0.6)
+        self.assertEqual(self.aperture, [])                         # la ricerca tiene il fuoco: non si riapre
+        self.campo = None
+        self.aspetta(0.3)
+        self.campo = object()                                       # arriva il campo della password
+        self.aspetta(0.4)
+        self.assertEqual(self.aperture, ["pad"])
+
+    def test_un_altro_tasto_annulla(self):
+        self.api._aspetta_campo("pad")
+        self.api._giro += 1
+        self.campo = object()
+        self.aspetta(0.6)
+        self.assertEqual(self.aperture, [])
+
+
+class ListeConLeFrecce(unittest.TestCase):
+    """In Qt «interactive: false» spegne anche le frecce: chi le usa deve riaccenderle o gestirle da sé."""
+    def test_frecce_accese(self):
+        import re
+        qml = os.path.join(os.path.dirname(os.path.abspath(__file__)), "qml")
+        for nome, viste in (("TvCerca.qml", ("grid", "lista")), ("TvAggiungi.qml", ("mie",))):
+            testo = open(os.path.join(qml, nome)).read()
+            for v in viste:
+                blocco = re.search(r"id: %s\n.*?delegate:" % v, testo, re.S).group(0)
+                self.assertIn("keyNavigationEnabled: true", blocco, nome + " " + v)
+
+
 if __name__ == "__main__":
     unittest.main()

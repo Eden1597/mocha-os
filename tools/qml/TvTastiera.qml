@@ -12,9 +12,11 @@ Item {
     property real u: 1
     property color acc: Theme.accent
     property bool aperta: false
+    property string pad: ""                    // il controller che l'ha aperta
     property bool ps: false                    // controller PlayStation: altri simboli sui tasti
     property int maiusc: 0                     // 0 no · 1 una lettera · 2 fisse
-    property bool simboli: false
+    property int simboli: 0                    // 0 lettere · 1 numeri e accenti · 2 segni rari (servono nelle password)
+    readonly property real cima: height - carta.height - 40 * u     // dove comincia la tastiera, quando è aperta
     property int riga: 1
     property int col: 0
     signal inviato()
@@ -30,15 +32,21 @@ Item {
         ["!", "?", "#", "$", "%", "&", "*", "+", "=", "/"],
         ["à", "è", "é", "ì", "ò", "ù", ":", ";", ",", "'"],
         ["(", ")", "[", "]", "{", "}", "\"", "\\", "|", "~"]]
+    readonly property var rari: [
+        ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+        ["<", ">", "^", "`", "´", "€", "£", "§", "°", "ç"],
+        ["á", "í", "ó", "ú", "ä", "ë", "ï", "ö", "ü", "ñ"],
+        ["«", "»", "“", "”", "‘", "’", "–", "…", "¿", "¡"]]
     // ultima riga: tasti larghi (larghezza in colonne)
     readonly property var comandi: [
-        { id: "maiusc", t: "⇧", w: 1 }, { id: "simboli", t: simboli ? "abc" : "#è&", w: 1 }, { id: "incolla", t: "Incolla", w: 2 }, { id: "telefono", t: "Telefono", w: 2 },
+        { id: "maiusc", t: "⇧", w: 1 }, { id: "simboli", t: ["#è&", "<^€", "abc"][simboli], w: 1 }, { id: "incolla", t: "Incolla", w: 2 }, { id: "telefono", t: "Telefono", w: 2 },
         { id: "spazio", t: "Spazio", w: 2 }, { id: "cancella", t: "⌫", w: 1 }, { id: "invio", t: "Invio", w: 1 }]
-    readonly property var righe: simboli ? segni : lettere
+    readonly property var righe: [lettere, segni, rari][simboli]
 
-    function apri(pad) {
-        ps = /sony|playstation|dualsense|dualshock|wireless controller/i.test(pad)
-        riga = 1; col = 0; maiusc = 0; simboli = false; aperta = true; api.tastieraAperta = true
+    function isPs(pad) { return /sony|playstation|dualsense|dualshock|wireless controller/i.test(pad) }
+    function apri(nome) {
+        pad = nome; ps = isPs(nome)
+        riga = 1; col = 0; maiusc = 0; simboli = 0; aperta = true; api.tastieraAperta = true
     }
     function chiudi() { aperta = false; api.tastieraAperta = false }
     function inComandi(c) { let x = 0; for (let i = 0; i < comandi.length; i++) { x += comandi[i].w; if (c < x) return i } return comandi.length - 1 }
@@ -60,12 +68,12 @@ Item {
     }
     function fai(id) {
         if (id === "maiusc") maiusc = (maiusc + 1) % 3
-        else if (id === "simboli") simboli = !simboli
+        else if (id === "simboli") simboli = (simboli + 1) % 3
         else if (id === "incolla") api.incolla()
         else if (id === "telefono") { chiudi(); telefono() }
         else if (id === "spazio") api.scrivi(" ")
         else if (id === "cancella") api.tasto("cancella")
-        else if (id === "invio") { chiudi(); api.tasto("invio"); inviato() }
+        else if (id === "invio") { chiudi(); api.tasto("invio"); api.dopoInvio(pad); inviato() }
     }
     Connections {
         target: api

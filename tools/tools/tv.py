@@ -362,6 +362,7 @@ class Api(QObject):
     linkAnalizzato = Signal(str, "QVariant", str)   # link, scheda pronta, errore
     padTastiera = Signal(str)                       # tasto del controller mentre la tastiera a schermo è aperta
     apriTastiera = Signal(str)                      # A su un campo di testo: apre la tastiera (nome del controller)
+    campoPronto = Signal(bool, str)                 # la selezione è (o non è più) su un campo: suggerimento «A per scrivere»
     puntatore = Signal(float, float)                # levetta destra
     puntatoreClic = Signal()
     puntatoreVia = Signal()                         # croce o levetta sinistra: si torna alla selezione
@@ -495,6 +496,55 @@ class Api(QObject):
     @Slot(result=bool)
     def inCampo(self):
         return self._campo() is not None
+
+    @Slot(result=float)
+    def campoFondo(self):
+        """Bordo basso del cursore di scrittura, in punti della finestra (NaN se non si sa): serve a non coprire il campo."""
+        from PySide6.QtCore import QCoreApplication, QPointF, Qt
+        from PySide6.QtGui import QInputMethodQueryEvent
+        o = self._campo()
+        if o is None or not hasattr(o, "mapToScene"):
+            return float("nan")
+        q = QInputMethodQueryEvent(Qt.ImCursorRectangle)
+        QCoreApplication.sendEvent(o, q)
+        r = q.value(Qt.ImCursorRectangle)
+        if r is None or r.height() <= 0:
+            return float("nan")
+        return float(o.mapToScene(QPointF(r.x(), r.y() + r.height())).y())
+
+    ATTESA_CAMPO = 4.0        # secondi: una lente che si allarga o la pagina di accesso che si carica
+
+    def _aspetta_campo(self, pad, nuovo=False):
+        """Dopo A o un clic del puntatore: appena c'è un campo col fuoco, apre la tastiera.
+        nuovo=True (dopo Invio): il campo di adesso non conta, serve che prima perda il fuoco.
+        Si ferma al tasto successivo (self._giro cambia) o quando il tempo è finito."""
+        from PySide6.QtCore import QTimer
+        self._giro += 1
+        giro, fine, libero = self._giro, time.time() + self.ATTESA_CAMPO * (2 if nuovo else 1), not nuovo
+
+        def guarda():
+            nonlocal libero
+            if giro != self._giro or self._tastiera:
+                return
+            campo = self._campo() is not None
+            libero = libero or not campo
+            if campo and libero:
+                self.apriTastiera.emit(pad)
+            elif time.time() < fine:
+                QTimer.singleShot(150, guarda)
+        QTimer.singleShot(50 if nuovo else 350, guarda)      # non subito: il campo di prima può avere ancora il fuoco
+
+    @Slot(str)
+    def dopoInvio(self, pad):
+        """Accessi in due passi: mandata l'email, la tastiera si riapre da sola sulla password."""
+        self._aspetta_campo(pad, nuovo=True)
+
+    def _suggerisci(self, pad):
+        """Dopo uno spostamento: se la selezione si è fermata su un campo, dice con quale tasto si scrive."""
+        from PySide6.QtCore import QTimer
+        giro = self._giro
+        QTimer.singleShot(150, lambda: self.campoPronto.emit(self._campo() is not None, pad)
+                          if giro == self._giro and not self._tastiera else None)
 
     @Slot(str)
     def scrivi(self, testo):
@@ -651,6 +701,7 @@ class Api(QObject):
         self.pads.key.connect(self.pad_key)
         self.pads.stick.connect(self.pad_stick)
         self._tastiera = self._punta = False
+        self._giro = 0                              # cresce a ogni tasto: chi aspettava un campo smette
         self._filo, self._tel_titolo, self._tel_ultimo = None, "Mocha TV", None
 
     # movimento VERO del puntatore dentro Mocha TV: i lettori (Netflix...) mostrano la barra dei pulsanti
@@ -718,9 +769,14 @@ class Api(QObject):
         if self._tastiera and name != "Home":
             self.padTastiera.emit(PAD_EXTRA.get(button, name) if button in (307, 308, 310, 311, 315) else name)
             return
+        self._giro += 1
+        if name not in ("Up", "Down", "Left", "Right"):       # con le frecce lo decide _suggerisci, senza lampeggiare
+            self.campoPronto.emit(False, pad)
         if self._punta:
             if name in ("Return", "Click"):
                 self.puntatoreClic.emit()
+                if pad != "telefono":               # il clic può essere caduto su un campo
+                    self._aspetta_campo(pad)
                 return
             self.puntatoreVia.emit()
         campo = self._campo() is not None
@@ -732,8 +788,9 @@ class Api(QObject):
                 self.apriTastiera.emit(pad)
             return
         if name == "Return" and pad != "telefono":                        # A ha portato in un campo (es. «Cerca»): la tastiera si apre da sola
-            from PySide6.QtCore import QTimer
-            QTimer.singleShot(350, lambda: None if self._tastiera or self._campo() is None else self.apriTastiera.emit(pad))
+            self._aspetta_campo(pad)
+        elif name in ("Up", "Down", "Left", "Right") and pad != "telefono":
+            self._suggerisci(pad)
         if button == 308:                            # Y: video a tutto schermo (lo fa tvnav.js), o si esce
             self._manda(Qt.Key_F9, win)
             return

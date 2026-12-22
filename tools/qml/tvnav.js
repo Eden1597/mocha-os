@@ -162,7 +162,7 @@
             return true;
         }
         const rc = cur.getBoundingClientRect(), c = center(rc);
-        let best = null, bestScore = Infinity;
+        let best = null, bestScore = Infinity, bestMain = 0, campo = null, campoMain = Infinity;
         for (const el of list) {
             if (el === cur || inside(el, cur) || inside(cur, el)) continue;
             const r = el.getBoundingClientRect(), p = center(r);
@@ -179,8 +179,11 @@
                 side = Math.abs(p.x - c.x);
             }
             const score = Math.max(0, main) + side * (overlap > 0 ? 0.3 : 2.5);
-            if (score < bestScore) { bestScore = score; best = el; }
+            if (score < bestScore) { bestScore = score; best = el; bestMain = main; }
+            if ((dir === "Up" || dir === "Down") && main >= 0 && main < campoMain && side < innerWidth * 0.4 && scrivibile(el) && onScreen(el)) { campo = el; campoMain = main; }
         }
+        // un campo dove scrivere non si scavalca: su Netflix si passava dal logo al fondo pagina saltando l'email
+        if (campo && best !== campo && bestMain - campoMain > innerHeight * 0.15) best = campo;
         if (best) { focusOn(best); return true; }
         // in fondo a una riga: la pagina scorre un po' (carica altri titoli)
         if (!area && (dir === "Down" || dir === "Up")) { scrollBy({ top: (dir === "Down" ? 1 : -1) * innerHeight * 0.6, behavior: "smooth" }); return true; }
@@ -249,6 +252,10 @@
         if (ctrl) console.info("mocha-tv:esco dalla barra");
         ctrl = false; clearInterval(ctrlTimer);
         if (cur) { unmark(cur); cur = null; }
+    }
+    function scrivibile(el) {
+        return el.tagName === "TEXTAREA" || el.isContentEditable ||
+               (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|reset|image|range|color|file|hidden)$/i.test(el.type));
     }
     function typing() {
         const a = document.activeElement;

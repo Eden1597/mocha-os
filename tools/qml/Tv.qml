@@ -267,7 +267,10 @@ Window {
         Rectangle { anchors.fill: parent; color: "black" }
         WebEngineView {
             id: web
-            anchors.fill: parent
+            width: parent.width; height: parent.height
+            // con la tastiera a schermo aperta la pagina sale quanto basta: il campo dove scrivi resta in vista
+            y: -tastiera.alza
+            Behavior on y { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutCubic } }
             profile: tvProfile
             settings.playbackRequiresUserGesture: false
             settings.fullScreenSupportEnabled: true
@@ -439,11 +442,33 @@ Window {
     }
 
     // ------------------------------------------------ tastiera a schermo e puntatore, per il controller
-    TvTastiera { id: tastiera; anchors.fill: parent; z: 30; u: win.u; acc: win.acc; onTelefono: telefono.apri() }
+    TvTastiera {
+        id: tastiera; anchors.fill: parent; z: 30; u: win.u; acc: win.acc; onTelefono: telefono.apri()
+        property real alza: 0
+        onApertaChanged: if (!aperta) alza = 0
+        // il campo può cambiare mentre scrivi (da email a password): si ricontrolla finché è aperta
+        Timer { interval: 300; repeat: true; triggeredOnStart: true; running: tastiera.aperta && player.visible
+            onTriggered: { const f = api.campoFondo(); if (!isNaN(f) && Math.abs(web.y + tastiera.alza) < 1) tastiera.alza = Math.max(0, f - web.y + 40 * win.u - tastiera.cima) } }
+    }
+    // la selezione è su un campo: dice con quale tasto si apre la tastiera
+    Rectangle {
+        id: consiglio
+        property bool mostra: false
+        property bool ps: false
+        z: 29; visible: opacity > 0; opacity: mostra && !tastiera.aperta && !punta.attivo ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
+        anchors.horizontalCenter: parent.horizontalCenter; y: player.visible ? parent.height - height - 56 * win.u : 56 * win.u     // nella ricerca in basso ci sono le locandine
+        Timer { running: consiglio.mostra; interval: 6000; onTriggered: consiglio.mostra = false }
+        width: ct.implicitWidth + 56 * win.u; height: 64 * win.u; radius: height / 2
+        color: Theme.alpha(Theme.mantle, 0.95); border.width: 1; border.color: Theme.alpha(win.acc, 0.35)
+        Txt { id: ct; anchors.centerIn: parent; text: (consiglio.ps ? "✕" : "A") + " per scrivere"; size: 24 * win.u; font.weight: Font.DemiBold; color: win.ink }
+        Connections { target: api
+            function onCampoPronto(si, pad) { consiglio.mostra = si; if (si) consiglio.ps = tastiera.isPs(pad) } }
+    }
     TvTelefono { id: telefono; anchors.fill: parent; z: 32; u: win.u; acc: win.acc
         onChiuso: { if (player.visible) web.forceActiveFocus(); else if (video.visible) video.forceActiveFocus(); else if (finder.visible) finder.refocus(); else rowsView.forceActiveFocus() } }
     readonly property string titoloAdesso: video.visible ? (video.item.name || "") : player.visible ? (player.site.name || "") : finder.visible ? "Cerca" : (cur.name || "")
-    onTitoloAdessoChanged: api.telTitolo(titoloAdesso)
+    onTitoloAdessoChanged: { api.telTitolo(titoloAdesso); consiglio.mostra = false }
     Component.onCompleted: api.telInizio()
     Item {
         id: punta

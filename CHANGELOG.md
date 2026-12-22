@@ -2,7 +2,16 @@
 
 Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una versione.
 
-## 1.0 — 22 dicembre 2026
+## 1.0 — 23 dicembre 2026
+
+### Mocha TV: scrivere e cercare con il controller
+
+- **Tastiera a schermo:** ora compare anche quando clicchi un campo col puntatore (levetta destra) e quando il campo si apre in ritardo, come le lenti di ricerca. Se la selezione è su un campo, in basso leggi «A per scrivere».
+- **Pagine di accesso:** su Netflix le frecce saltavano il campo dell'email; ora ci passano. Il campo dove scrivi non resta più coperto dalla tastiera.
+- **Password:** una terza pagina di segni (tasto «<^€») per quelli che mancavano, come < > ^ € £.
+- **Cerca un film o una serie:** le frecce non si spostavano tra i risultati né tra i servizi. Ora sì, con controller, tastiera e telefono. Lo stesso nell'elenco delle piattaforme aggiunte.
+
+## 0.7 — 22 dicembre 2026
 
 ### Sottotitoli dal vivo, cattura lunga, trasmetti alla TV
 

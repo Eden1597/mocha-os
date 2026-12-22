@@ -122,7 +122,7 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
         x: 96 * u; y: 270 * u; width: parent.width * 0.58; height: parent.height - y - 40 * u
         cellWidth: 230 * u; cellHeight: 380 * u
-        clip: true; interactive: false
+        clip: true; interactive: false; keyNavigationEnabled: true      // senza, Qt spegne anche le frecce
         model: cf.risultati
         highlightMoveDuration: 200
         preferredHighlightBegin: 0; preferredHighlightEnd: cellHeight; highlightRangeMode: GridView.ApplyRange
@@ -183,7 +183,7 @@ Item {
             id: lista
             visible: cf.fase === "servizi"
             anchors.top: dDove.bottom; anchors.topMargin: 18 * u; width: parent.width; height: parent.height - y
-            spacing: 12 * u; clip: true; interactive: false
+            spacing: 12 * u; clip: true; interactive: false; keyNavigationEnabled: true
             model: cf.servizi
             highlightMoveDuration: 150
             Keys.onReturnPressed: if (cf.servizi[currentIndex]) cf.apri(cf.servizi[currentIndex], cf.scelto.name)
