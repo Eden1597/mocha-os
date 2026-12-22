@@ -28,7 +28,7 @@ Window {
                 Ico { name: win.d.icona; px: 48 }
                 ColumnLayout { Layout.fillWidth: true; spacing: 2
                     Txt { Layout.fillWidth: true; text: win.d.motivo; size: 28; display: true; font.weight: Font.Bold; wrapMode: Text.Wrap }
-                    Txt { Layout.fillWidth: true; text: win.d.nome + " non si apre · " + win.d.quandoTesto; size: 12; alpha: 0.5 } }
+                    Txt { Layout.fillWidth: true; text: win.d.nome + " non si apre · " + win.d.quandoTesto; size: 12; alpha: 0.6 } }
                 Chiudi { Layout.alignment: Qt.AlignTop; onClicked: Qt.quit() }
             }
             Txt { Layout.fillWidth: true; visible: !!text; text: win.stato || win.d.aiuto; size: 14; wrapMode: Text.WordWrap
@@ -43,7 +43,7 @@ Window {
                         text: win.d.registro.length ? win.d.registro.join("\n") : "Non ha scritto niente prima di chiudersi." }
                 }
             }
-            Txt { Layout.fillWidth: true; visible: !!win.d.comando; text: "Ripara esegue: " + win.d.comando; size: 11; alpha: 0.45; elide: Text.ElideRight }
+            Txt { Layout.fillWidth: true; visible: !!win.d.comando; text: "Ripara esegue: " + win.d.comando; size: 11; alpha: 0.6; elide: Text.ElideRight }
             RowLayout {
                 Layout.fillWidth: true; spacing: 10
                 Btn { text: "Copia"; icon: "edit-copy"; onClicked: { api.copia(); win.andata = true; win.stato = "Copiato" } }

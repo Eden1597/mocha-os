@@ -21,7 +21,7 @@ Item {
     implicitWidth: pill.width
     implicitHeight: pill.height
     opacity: idle ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: 500; easing.type: Easing.InOutQuad } }
+    Behavior on opacity { NumberAnimation { duration: 500 * Kirigami.Units.longDuration / 250; easing.type: Easing.InOutQuad } }
 
     // il brano: solo il primo lettore (quello che KDE considera attivo)
     Repeater {

@@ -76,7 +76,7 @@ Window {
         onVivaChanged: { entra.stop(); if (viva) entra.start(); else { opacity = 0; su = 26 } }
         Component.onCompleted: if (viva) entra.start()
         SequentialAnimation { id: entra
-            PauseAnimation { duration: 120 + bl.n * 90 }
+            PauseAnimation { duration: Theme.ms(120 + bl.n * 90) }
             ParallelAnimation {
                 NumberAnimation { target: bl; property: "opacity"; to: 1; duration: Theme.ms(300); easing.type: Easing.OutCubic }
                 NumberAnimation { target: bl; property: "su"; to: 0; duration: Theme.ms(520); easing.type: Easing.OutBack; easing.overshoot: 0.9 } } }
@@ -155,13 +155,13 @@ Window {
         readonly property real sinistra: (width - (150 + 20 + ot.implicitWidth + 16 + cap.width)) / 2
         onTrattoChanged: cv.requestPaint()
         SequentialAnimation { running: true
-            PauseAnimation { duration: 300 }
+            PauseAnimation { duration: Theme.ms(300) }
             NumberAnimation { target: it; property: "tratto"; to: 1; duration: Theme.ms(900); easing.type: Easing.InOutCubic }
             ParallelAnimation {
                 NumberAnimation { target: it; property: "emme"; to: 1; duration: Theme.ms(420); easing.type: Easing.OutBack }
-                SequentialAnimation { PauseAnimation { duration: 180 }
+                SequentialAnimation { PauseAnimation { duration: Theme.ms(180) }
                     NumberAnimation { target: it; property: "parola"; to: 1; duration: Theme.ms(480); easing.type: Easing.OutCubic } }
-                SequentialAnimation { PauseAnimation { duration: 420 }
+                SequentialAnimation { PauseAnimation { duration: Theme.ms(420) }
                     NumberAnimation { target: it; property: "capsula"; to: 1; duration: Theme.ms(460); easing.type: Easing.OutBack } } }
             NumberAnimation { target: it; property: "saluto"; to: 1; duration: Theme.ms(500); easing.type: Easing.OutCubic }
         }
@@ -409,7 +409,7 @@ Window {
                             Rectangle { Layout.fillWidth: true; implicitHeight: 50; radius: 25; color: win.riga; border.width: 2; border.color: campo.activeFocus ? Theme.accent : "transparent"
                                 Behavior on border.color { ColorAnimation { duration: Theme.ms(180) } }
                                 Ico { x: 18; anchors.verticalCenter: parent.verticalCenter; name: "search"; px: 20 }
-                                Txt { x: 52; anchors.verticalCenter: parent.verticalCenter; visible: campo.text === ""; text: "Cerca un'app"; size: 15; alpha: 0.45 }
+                                Txt { x: 52; anchors.verticalCenter: parent.verticalCenter; visible: campo.text === ""; text: "Cerca un'app"; size: 15; alpha: 0.6 }
                                 TextInput { id: campo; objectName: "campo"; anchors.fill: parent; anchors.leftMargin: 52; anchors.rightMargin: 20; verticalAlignment: TextInput.AlignVCenter; clip: true
                                     color: Theme.text; selectionColor: Theme.accent; selectedTextColor: Theme.crust; font.family: "Inter"; font.pixelSize: 15
                                     onTextChanged: aspetta.restart() }
@@ -477,7 +477,7 @@ Window {
                             Rectangle { anchors.centerIn: parent; width: 104; height: 104; radius: 34; color: Theme.accent; scale: pFine.viva ? 1 : 0.3
                                 Behavior on scale { NumberAnimation { duration: Theme.ms(520); easing.type: Easing.OutBack } }
                                 Canvas { id: vis; anchors.fill: parent; property real t: pFine.viva ? 1 : 0; onTChanged: requestPaint()
-                                    Behavior on t { SequentialAnimation { PauseAnimation { duration: 320 } NumberAnimation { duration: Theme.ms(420); easing.type: Easing.OutCubic } } }
+                                    Behavior on t { SequentialAnimation { PauseAnimation { duration: Theme.ms(320) } NumberAnimation { duration: Theme.ms(420); easing.type: Easing.OutCubic } } }
                                     onPaint: { const c = getContext("2d"); c.reset(); if (t <= 0) return; c.lineWidth = 10; c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = Theme.crust; c.beginPath(); c.moveTo(32, 54)
                                         const a = Math.min(1, t / 0.4), b = Math.max(0, (t - 0.4) / 0.6); c.lineTo(32 + 14 * a, 54 + 14 * a); if (b > 0) c.lineTo(46 + 28 * b, 68 - 30 * b); c.stroke() } } } }
                         Blocco { viva: pFine.viva; n: 2; Layout.fillWidth: true

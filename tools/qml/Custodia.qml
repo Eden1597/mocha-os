@@ -65,7 +65,7 @@ Window {
             Ico { name: r.icona; px: 26 }
             ColumnLayout { Layout.fillWidth: true; spacing: 1
                 Txt { Layout.fillWidth: true; elide: Text.ElideMiddle; text: r.titolo; size: 14; font.weight: Font.DemiBold }
-                Txt { visible: r.sotto !== ""; Layout.fillWidth: true; elide: Text.ElideRight; size: 12; alpha: 0.55; text: r.sotto } }
+                Txt { visible: r.sotto !== ""; Layout.fillWidth: true; elide: Text.ElideRight; size: 12; alpha: 0.6; text: r.sotto } }
             Btn { visible: r.tasto !== ""; text: r.tasto; size: 13; enabled: !win.lavora; opacity: enabled ? 1 : 0.5; onClicked: r.scelto() } }
     }
 
@@ -125,7 +125,7 @@ Window {
                     Rectangle { Layout.fillWidth: true; height: 44; radius: 16; color: Qt.rgba(0, 0, 0, 0.25); border.width: 2; border.color: campo.activeFocus ? Theme.accent : "transparent"
                         TextInput { id: campo; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter; color: Theme.text; font.family: "JetBrains Mono"; font.pixelSize: 15; clip: true
                                     onAccepted: if (text) { win.lavora = true; api.accendi(win.chiedi, text) } }
-                        Txt { visible: !campo.text; anchors.verticalCenter: parent.verticalCenter; x: 16; size: 14; alpha: 0.45; text: "La chiave del foglio di recupero" } }
+                        Txt { visible: !campo.text; anchors.verticalCenter: parent.verticalCenter; x: 16; size: 14; alpha: 0.6; text: "La chiave del foglio di recupero" } }
                     Btn { text: "Apri"; primary: true; enabled: !win.lavora; onClicked: campo.accepted() } }
             }
 
@@ -179,7 +179,7 @@ Window {
             Item { visible: !win.pronto; Layout.fillWidth: true; Layout.fillHeight: true
                 Txt { anchors.centerIn: parent; text: "Mi preparo…"; size: 15; alpha: 0.6 } }
             RowLayout { Layout.fillWidth: true; spacing: 10; Layout.preferredHeight: 40
-                Txt { Layout.fillWidth: true; elide: Text.ElideRight; size: 13; color: win.avviso ? (win.bene ? Theme.green : Theme.peach) : Theme.text; opacity: win.avviso ? 1 : 0.55
+                Txt { Layout.fillWidth: true; elide: Text.ElideRight; size: 13; color: win.avviso ? (win.bene ? Theme.green : Theme.peach) : Theme.text; opacity: win.avviso ? 1 : 0.6
                       text: win.avviso || (win.s.accesa && win.s.collegato && !win.chiave ? "Quello che riprendi arriva accanto all'originale. Non sovrascrive niente." : "") }
                 Btn { visible: win.s.accesa && !win.file && !win.chiave; text: "Rivedi la chiave"; size: 13; onClicked: api.rivediChiave() }
                 Btn { id: spe; property bool sicuro: false; visible: win.s.accesa && !win.file && !win.chiave; text: sicuro ? "Sicuro?" : "Spegni"; size: 13; primary: sicuro

@@ -54,7 +54,7 @@ Window {
                         Txt { text: modelData.nome; size: 20; font.weight: Font.Bold }
                         Txt { text: modelData.descrizione || ""; size: 12; alpha: 0.65; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                     }
-                    Txt { anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 16; text: index + 1; size: 12; alpha: 0.4 }
+                    Txt { anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 16; text: index + 1; size: 12; alpha: 0.6 }
                     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onEntered: win.sel = index; onClicked: win.pick(index) }
                 }
             }

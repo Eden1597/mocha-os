@@ -58,7 +58,7 @@ Window {
                     Keys.onEnterPressed: win.choose(win.sel)
                     Keys.onEscapePressed: Qt.quit()
                     Keys.onPressed: e => { if (e.key === Qt.Key_E && (e.modifiers & Qt.ControlModifier)) { win.edit(win.items[win.sel]); e.accepted = true } }
-                    Txt { visible: !q.text; anchors.verticalCenter: parent.verticalCenter; text: "Scrivi un codice, es. ;mail"; size: 22; alpha: 0.35 }
+                    Txt { visible: !q.text; anchors.verticalCenter: parent.verticalCenter; text: "Scrivi un codice, es. ;mail"; size: 22; alpha: 0.6 }
                 }
                 Btn { text: "Nuovo"; icon: "list-add"; onClicked: win.edit(null) }
             }
@@ -81,15 +81,15 @@ Window {
                             color: Qt.rgba(1, 1, 1, 0.08)
                             Txt { id: codeT; anchors.centerIn: parent; text: modelData.code; size: 13; font.family: "monospace"; color: Theme.accent } }
                         ColumnLayout { Layout.fillWidth: true; spacing: 0
-                            Txt { Layout.fillWidth: true; text: modelData.preview || "— vuoto —"; size: 14; alpha: modelData.text ? 1 : 0.4 }
-                            Txt { Layout.fillWidth: true; visible: !!modelData.note; text: modelData.note || ""; size: 11; alpha: 0.5 } }
+                            Txt { Layout.fillWidth: true; text: modelData.preview || "— vuoto —"; size: 14; alpha: modelData.text ? 1 : 0.6 }
+                            Txt { Layout.fillWidth: true; visible: !!modelData.note; text: modelData.note || ""; size: 11; alpha: 0.6 } }
                         Txt { visible: rh.hovered; text: "Modifica"; size: 12; color: Theme.accent
                               MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: win.edit(modelData) } }
                     }
                     MouseArea { anchors.fill: parent; z: -1; onClicked: win.choose(index) }
                 }
             }
-            Txt { text: "Invio: incolla · Ctrl+E: modifica · Esc: chiudi"; size: 11; alpha: 0.4; Layout.alignment: Qt.AlignHCenter }
+            Txt { text: "Invio: incolla · Ctrl+E: modifica · Esc: chiudi"; size: 11; alpha: 0.6; Layout.alignment: Qt.AlignHCenter }
         }
 
         // ---- modifica
@@ -110,7 +110,7 @@ Window {
                     selectByMouse: true
                     Keys.onTabPressed: nextItemInFocusChain().forceActiveFocus()
                     Keys.onEscapePressed: win.editing = null
-                    Txt { visible: !inp.text; text: hint; size: 14; alpha: 0.35 }
+                    Txt { visible: !inp.text; text: hint; size: 14; alpha: 0.6 }
                 }
             }
             Field { id: codeF; hint: "Codice, es. ;mail" }

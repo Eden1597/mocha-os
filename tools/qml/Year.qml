@@ -100,5 +100,5 @@ Window {
         }
     }
     Txt { anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: 30 }
-          text: win.i < win.cards.length - 1 ? "→ avanti · Esc per uscire" : "Clicca per chiudere"; size: 14; alpha: 0.4 }
+          text: win.i < win.cards.length - 1 ? "→ avanti · Esc per uscire" : "Clicca per chiudere"; size: 14; alpha: 0.6 }
 }

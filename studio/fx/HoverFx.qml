@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.kirigami as Kirigami
 import Qt5Compat.GraphicalEffects
 
 // Mocha OS: effetti al passaggio e al clic per un riquadro. Va messo come figlio del riquadro;
@@ -17,7 +18,7 @@ Item {
     property real pulse: 1
     property real liftY: style === "lift" && hovered ? -3 : 0
     readonly property real scaleV: (style === "grow" && hovered ? 1.04 : 1) * pulse
-    Behavior on liftY { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+    Behavior on liftY { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
 
     function trigger(x, y) {
         if (click === "pulse") pulseAnim.restart()
@@ -30,8 +31,8 @@ Item {
 
     SequentialAnimation {
         id: pulseAnim
-        NumberAnimation { target: fx; property: "pulse"; to: 0.93; duration: 90; easing.type: Easing.OutQuad }
-        NumberAnimation { target: fx; property: "pulse"; to: 1; duration: 260; easing.type: Easing.OutBack; easing.overshoot: 2.5 }
+        NumberAnimation { target: fx; property: "pulse"; to: 0.93; duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutQuad }
+        NumberAnimation { target: fx; property: "pulse"; to: 1; duration: 240 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutBack; easing.overshoot: 2.5 }
     }
 
     // ombra quando il riquadro si solleva
@@ -41,7 +42,7 @@ Item {
         glowRadius: 12; spread: 0.1; cornerRadius: fx.radius + glowRadius
         color: Qt.rgba(0, 0, 0, 0.45)
         opacity: fx.style === "lift" && fx.hovered ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 160 } }
+        Behavior on opacity { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
     }
     // bagliore d'accento
     RectangularGlow {
@@ -49,7 +50,7 @@ Item {
         glowRadius: 10; spread: 0.15; cornerRadius: fx.radius + glowRadius
         color: Qt.alpha(fx.accent, 0.6)
         opacity: fx.style === "glow" && fx.hovered ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 180 } }
+        Behavior on opacity { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
     }
     // onda al clic (sopra il riquadro)
     Item {
@@ -70,7 +71,7 @@ Item {
     }
     ParallelAnimation {
         id: ripAnim
-        NumberAnimation { target: rip; property: "k"; from: 0; to: 1; duration: 450; easing.type: Easing.OutCubic }
-        NumberAnimation { target: rip; property: "opacity"; from: 1; to: 0; duration: 520; easing.type: Easing.InQuad }
+        NumberAnimation { target: rip; property: "k"; from: 0; to: 1; duration: 450 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic }
+        NumberAnimation { target: rip; property: "opacity"; from: 1; to: 0; duration: 520 * Kirigami.Units.longDuration / 250; easing.type: Easing.InQuad }
     }
 }

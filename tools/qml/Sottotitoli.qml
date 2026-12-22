@@ -51,7 +51,7 @@ Window {
                       text: win.st === "manca" ? "Manca il motore della voce. Aprilo da Impostazioni › Mocha AI" : win.st === "errore" ? "Non riesco ad ascoltare il suono del PC"
                             : win.st === "avvio" ? "Preparo i sottotitoli…" : win.lento ? "In ascolto · su questo PC il testo arriva in ritardo" : "In ascolto…" }
                 Txt { visible: win.prima !== ""; width: Math.min(implicitWidth, win.width - 120); anchors.horizontalCenter: parent.horizontalCenter
-                      text: win.prima; size: win.ora !== "" ? win.px - 5 : win.px; alpha: win.ora !== "" ? 0.55 : 1
+                      text: win.prima; size: win.ora !== "" ? win.px - 5 : win.px; alpha: win.ora !== "" ? 0.6 : 1
                       wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter; maximumLineCount: win.ora !== "" ? 1 : 3; elide: win.ora !== "" ? Text.ElideLeft : Text.ElideRight }
                 Txt { visible: win.ora !== ""; width: Math.min(implicitWidth, win.width - 120); anchors.horizontalCenter: parent.horizontalCenter
                       text: win.ora; size: win.px; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter; maximumLineCount: 3; elide: Text.ElideRight }

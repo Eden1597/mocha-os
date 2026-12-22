@@ -521,7 +521,7 @@ PlasmoidItem {
     // contenuto del pannello a isola (non è il fullRepresentation di Plasma: niente doppione nascosto)
     property Component pannello: Item {
         id: full
-        OpenFx { id: ofx; style: root.sv("openFx", "isola") === "isola" ? "none" : root.sv("openFx", "isola"); duration: 260 }
+        OpenFx { id: ofx; style: root.sv("openFx", "isola") === "isola" ? "none" : root.sv("openFx", "isola"); duration: 260 * Kirigami.Units.longDuration / 250 }
         Connections { target: root; function onAprendo() { if (ofx.style !== "none") ofx.play() } }
         Layout.preferredWidth: root.sv("width", 420)
         Layout.minimumWidth: root.sv("width", 420)

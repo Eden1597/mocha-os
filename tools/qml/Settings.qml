@@ -142,7 +142,7 @@ Window {
                 Txt { Layout.fillWidth: true; text: tl.item.title; size: 14.5; font.weight: Font.DemiBold }
                 Txt { Layout.fillWidth: true; text: tl.showCat ? tl.item.cat + " · " + tl.item.sub : tl.item.sub; size: 12; alpha: 0.6 } }
             // freccia: apre una finestra (pagina KDE) o uno strumento Mocha
-            Txt { text: tl.item.kind === "kcm" ? "↗" : "›"; size: tl.item.kind === "kcm" ? 16 : 22; alpha: tma.containsMouse ? 0.9 : 0.35; color: Theme.accent }
+            Txt { text: tl.item.kind === "kcm" ? "↗" : "›"; size: tl.item.kind === "kcm" ? 16 : 22; alpha: tma.containsMouse ? 0.9 : 0.6; color: Theme.accent }
         }
         MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                     onClicked: tl.item.kind === "page" ? win.go(tl.item.id) : api.open(tl.item.kind, tl.item.id) }
@@ -172,7 +172,7 @@ Window {
                     Logo { px: 42 }
                     ColumnLayout { Layout.fillWidth: true; Layout.maximumWidth: 9999; spacing: 0
                         Txt { text: "Impostazioni"; size: 19; display: true; font.weight: Font.DemiBold }
-                        Txt { text: "Mocha OS"; size: 12; alpha: 0.55 } } }
+                        Txt { text: "Mocha OS"; size: 12; alpha: 0.6 } } }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.go("") }
             }
             // ricerca
@@ -189,7 +189,7 @@ Window {
                     selectionColor: Theme.alpha(Theme.accent, 0.5)
                     onTextChanged: { win.query = text.trim(); api.find(win.query) }
                     Keys.onReturnPressed: if (win.results.length) { const r = win.results[0]; r.kind === "page" ? win.go(r.id) : api.open(r.kind, r.id) }
-                    Txt { visible: search.text === ""; text: "Cerca un'impostazione"; size: 14; alpha: 0.4; anchors.verticalCenter: parent.verticalCenter }
+                    Txt { visible: search.text === ""; text: "Cerca un'impostazione"; size: 14; alpha: 0.6; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
             // categorie
@@ -223,7 +223,7 @@ Window {
                 RowLayout { anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12; spacing: 10
                     Ico { name: "preferences-system"; px: 16; opacity: 0.7 }
                     Txt { Layout.fillWidth: true; text: "Tutte le impostazioni KDE"; size: 12.5; alpha: 0.7 }
-                    Txt { text: "↗"; size: 13; alpha: 0.5 } }
+                    Txt { text: "↗"; size: 13; alpha: 0.6 } }
                 MouseArea { id: kma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.open("kde", "") }
             }
         }
@@ -263,7 +263,7 @@ Window {
                         ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; spacing: 4
                             Txt { text: "Ciao" + (win.st.user ? ", " + win.st.user.split(" ")[0] : ""); size: 28; display: true; font.weight: Font.Bold }
                             Txt { text: ((win.st.about || {}).name || "Mocha OS") + " · " + ((win.st.about || {}).base || ""); size: 14; alpha: 0.65 }
-                            Txt { text: (win.st.about || {}).host ? "Questo PC si chiama " + win.st.about.host : ""; size: 13; alpha: 0.45 } }
+                            Txt { text: (win.st.about || {}).host ? "Questo PC si chiama " + win.st.about.host : ""; size: 13; alpha: 0.6 } }
                         Btn { text: "Sfondi e colori"; icon: "preferences-desktop-theme"; onClicked: win.go("aspetto") }
                     }
                 }
@@ -461,7 +461,7 @@ Window {
                         Layout.fillWidth: true; spacing: 12
                         ColumnLayout { Layout.fillWidth: true; spacing: 0
                             Txt { text: modelData.name; size: 14; font.weight: Font.DemiBold }
-                            Txt { text: modelData.desc; size: 12; alpha: 0.55; Layout.fillWidth: true; elide: Text.ElideRight } }
+                            Txt { text: modelData.desc; size: 12; alpha: 0.6; Layout.fillWidth: true; elide: Text.ElideRight } }
                         Switch { on: !!modelData.on; onToggled: v => api.toggle("profilo:" + modelData.id, v) }
                     }
                 }
@@ -527,7 +527,7 @@ Window {
                         TextInput { id: baseIn; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
                             color: Theme.text; font.family: "Inter"; font.pixelSize: 13; clip: true; text: (win.st.ai || {}).base || ""
                             onAccepted: api.setAiBase(text)
-                            Txt { visible: baseIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "https://…/v1"; size: 13; alpha: 0.35 } } }
+                            Txt { visible: baseIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "https://…/v1"; size: 13; alpha: 0.6 } } }
                     Btn { text: "Usa"; onClicked: api.setAiBase(baseIn.text) } }
                 // chiave
                 RowLayout { visible: (win.st.ai || {}).backend !== "code" && !(win.st.ai || {}).local; Layout.fillWidth: true; spacing: 12
@@ -544,7 +544,7 @@ Window {
                                 TextInput { id: keyIn; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
                                     echoMode: TextInput.Password; color: Theme.text; font.family: "Inter"; font.pixelSize: 13; clip: true
                                     onAccepted: { api.saveAiKey(text); text = "" }
-                                    Txt { visible: keyIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: (win.st.ai || {}).backend === "api" ? "sk-ant-…" : "Chiave API…"; size: 13; alpha: 0.35 } } }
+                                    Txt { visible: keyIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: (win.st.ai || {}).backend === "api" ? "sk-ant-…" : "Chiave API…"; size: 13; alpha: 0.6 } } }
                             Btn { text: "Salva"; enabled: keyIn.text.length > 10; onClicked: { api.saveAiKey(keyIn.text); keyIn.text = "" } }
                         }
                     }
@@ -553,7 +553,7 @@ Window {
                 ColumnLayout { visible: !!(win.st.ai || {}).provider; Layout.fillWidth: true; spacing: 8
                     Component.onCompleted: api.loadAiModels()
                     Txt { text: "Modello" + ((win.st.ai || {}).model ? ": " + (win.st.ai || {}).model : " (scelto in automatico)"); size: 13; font.weight: Font.DemiBold; alpha: 0.75 }
-                    Txt { visible: !(win.st.aiModels || []).length; Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12.5; alpha: 0.55
+                    Txt { visible: !(win.st.aiModels || []).length; Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12.5; alpha: 0.6
                           text: (win.st.ai || {}).key ? "Nessun modello trovato: controlla la chiave o che il programma sia aperto." : "Dopo la chiave compaiono qui i modelli disponibili." }
                     Flow { Layout.fillWidth: true; spacing: 6
                         Repeater { model: win.st.aiModels || []
@@ -577,7 +577,7 @@ Window {
                     Btn { visible: !(win.st.voice || {}).pronta; text: "Attiva"; primary: true; onClicked: api.setupVoice() }
                     Txt { visible: !!(win.st.voice || {}).pronta; text: "✓"; size: 18; color: Theme.green }
                 }
-                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12; alpha: 0.5
+                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12; alpha: 0.6
                       text: "Scorciatoie: Windows + X per chiedere, Windows + Shift + X per Mocha Lens. In Hover scrivi «?» e la domanda. Ctrl+D per dettare." }
             }
         } }
@@ -671,7 +671,7 @@ Window {
                                 enabled: !!gm.g.attivo; onMoved: v => gm.prova = v + (gm.g.minimo || 2) }
                         Txt { text: gm.prova + " GB"; size: 15; font.weight: Font.DemiBold; Layout.preferredWidth: 56 }
                         Btn { text: "Applica"; enabled: !!gm.g.attivo && gm.prova !== gm.g.scelto; opacity: enabled ? 1 : 0.4; onClicked: gm.scegli(gm.prova) } }
-                    Txt { Layout.fillWidth: true; size: 11.5; alpha: 0.5; wrapMode: Text.WordWrap
+                    Txt { Layout.fillWidth: true; size: 11.5; alpha: 0.6; wrapMode: Text.WordWrap
                           text: "Da " + (gm.g.minimo || 2) + " a " + (gm.g.massimo || 2) + " GB: almeno 4 GB restano sempre ai programmi. "
                               + "La parte riservata dal BIOS (" + gm.gb(gm.g.riservata || 0) + ") si cambia solo dal BIOS, alla voce «UMA Frame Buffer Size»: "
                               + "su Linux conta poco, perché la grafica usa soprattutto la memoria condivisa." } }
@@ -709,7 +709,7 @@ Window {
                             RowLayout { anchors.fill: parent; anchors.margins: 12; spacing: 12
                                 Ico { name: modelData[0]; px: 20; opacity: 0.85 }
                                 ColumnLayout { Layout.fillWidth: true; spacing: 1
-                                    Txt { text: modelData[1]; size: 11.5; alpha: 0.55 }
+                                    Txt { text: modelData[1]; size: 11.5; alpha: 0.6 }
                                     Txt { Layout.fillWidth: true; text: modelData[2] || "—"; size: 13.5; font.weight: Font.DemiBold } } }
                         } } } } } }
 }

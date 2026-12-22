@@ -47,7 +47,7 @@ Window {
         default property alias body: col.data
         opacityLevel: 0.9; padding: 22
         ColumnLayout { id: col; anchors.fill: parent; spacing: 10
-            Txt { text: tile.label; size: 12; alpha: 0.55; font.weight: Font.Medium; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 } }
+            Txt { text: tile.label; size: 12; alpha: 0.6; font.weight: Font.Medium; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 } }
     }
 
     Item {
@@ -126,7 +126,7 @@ Window {
             }
             RowLayout {
                 Layout.columnSpan: 3; Layout.fillWidth: true
-                Txt { text: "Questa schermata compare al primo accesso del mattino · Meta+Alt+O per riaprirla"; size: 12; alpha: 0.45; Layout.fillWidth: true }
+                Txt { text: "Questa schermata compare al primo accesso del mattino · Meta+Alt+O per riaprirla"; size: 12; alpha: 0.6; Layout.fillWidth: true }
                 Btn { text: "Iniziamo"; primary: true; onClicked: Qt.quit() }
             }
         }

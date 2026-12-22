@@ -21,7 +21,7 @@ Item {
     height: kind === "menu" ? v("height", 700) : spotCol.implicitHeight + 24
 
     function play() { ofx.play() }
-    OpenFx { id: ofx; style: mp.v("openFx", mp.kind === "menu" ? "slide" : "bounce"); duration: mp.v("anim", mp.kind === "menu" ? 220 : 260) }
+    OpenFx { id: ofx; style: mp.v("openFx", mp.kind === "menu" ? "slide" : "bounce"); duration: mp.v("anim", mp.kind === "menu" ? 220 : 260) * Kirigami.Units.longDuration / 250 }
     Component.onCompleted: play()
 
     // evidenziazione secondo lo stile scelto

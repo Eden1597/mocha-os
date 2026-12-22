@@ -39,10 +39,10 @@ QQC2.AbstractButton {
     Component.onCompleted: intro.start()
     SequentialAnimation {
         id: intro
-        PauseAnimation { duration: 140 + btn.order * 55 }
+        PauseAnimation { duration: (140 + btn.order * 55) * Kirigami.Units.longDuration / 250 }
         ParallelAnimation {
-            NumberAnimation { target: btn; property: "opacity"; to: 1; duration: 260; easing.type: Easing.OutCubic }
-            NumberAnimation { target: rise; property: "y"; to: 0; duration: 420; easing.type: Easing.OutBack; easing.overshoot: 1.3 }
+            NumberAnimation { target: btn; property: "opacity"; to: 1; duration: 260 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic }
+            NumberAnimation { target: rise; property: "y"; to: 0; duration: 420 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutBack; easing.overshoot: 1.3 }
         }
     }
 
@@ -57,13 +57,13 @@ QQC2.AbstractButton {
             anchors.top: parent.top
             anchors.topMargin: btn.subtle ? 12 : 0
             scale: btn.pressed ? 0.93 : (btn.lit ? 1.07 : 1)
-            Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
             color: btn.lit ? (btn.danger ? Qt.rgba(0.95, 0.55, 0.66, 0.30) : Qt.alpha(btn.accent, 0.30))
                            : Qt.rgba(1, 1, 1, btn.subtle ? 0.06 : 0.10)
             border.width: btn.lit ? 2 : 1
             border.color: btn.lit ? (btn.danger ? "#f38ba8" : btn.accent) : Qt.rgba(1, 1, 1, 0.16)
-            Behavior on color { ColorAnimation { duration: 180 } }
-            Behavior on border.color { ColorAnimation { duration: 180 } }
+            Behavior on color { ColorAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
+            Behavior on border.color { ColorAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
 
             // alone esterno quando il pulsante è attivo
             Rectangle {
@@ -73,7 +73,7 @@ QQC2.AbstractButton {
                 border.width: 6
                 border.color: btn.danger ? "#f38ba8" : btn.accent
                 opacity: btn.lit ? 0.18 : 0
-                Behavior on opacity { NumberAnimation { duration: 220 } }
+                Behavior on opacity { NumberAnimation { duration: 220 * Kirigami.Units.longDuration / 250 } }
             }
 
             Kirigami.Icon {
@@ -99,7 +99,7 @@ QQC2.AbstractButton {
             font.family: "Inter"
             font.pointSize: btn.subtle ? 10 : 11.5
             font.weight: btn.lit ? Font.DemiBold : Font.Normal
-            Behavior on opacity { NumberAnimation { duration: 160 } }
+            Behavior on opacity { NumberAnimation { duration: 160 * Kirigami.Units.longDuration / 250 } }
         }
     }
 }

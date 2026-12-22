@@ -26,12 +26,12 @@ Window {
         readonly property bool noto: value !== null && value !== undefined
         property bool hot: noto && value >= 85
         Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: 6
-        Txt { text: label; size: 12; alpha: 0.55 }
+        Txt { text: label; size: 12; alpha: 0.6 }
         Txt { text: noto ? value + "%" : "n/d"; size: 26; font.weight: Font.Bold; font.features: { "tnum": 1 }; color: hot ? Theme.red : Theme.text }
         Rectangle { Layout.fillWidth: true; height: 6; radius: 3; color: Qt.rgba(1, 1, 1, 0.08)
             Rectangle { height: parent.height; radius: 3; width: noto ? parent.width * Math.min(1, value / 100) : 0; color: hot ? Theme.red : Theme.accent
                         Behavior on width { NumberAnimation { duration: Theme.ms(500); easing.type: Easing.OutCubic } } } }
-        Txt { text: sub; size: 11; alpha: 0.45; visible: !!sub }
+        Txt { text: sub; size: 11; alpha: 0.6; visible: !!sub }
     }
 
     Glass {
@@ -47,7 +47,7 @@ Window {
                         NumberAnimation { to: 0.35; duration: 700 } NumberAnimation { to: 1; duration: 700 } } }
                 ColumnLayout { Layout.fillWidth: true; spacing: 2
                     Txt { text: win.inRete ? (win.r ? win.r.frase : "Guardo…") : win.info ? win.info.verdict : "Guardo…"; size: 28; display: true; font.weight: Font.Bold; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-                    Txt { text: win.inRete ? (win.r ? "Ricevo " + win.r.giu + " · invio " + win.r.su : "") : "Si aggiorna da solo · Pausa ferma un programma senza chiuderlo"; size: 12; alpha: 0.5 } }
+                    Txt { text: win.inRete ? (win.r ? "Ricevo " + win.r.giu + " · invio " + win.r.su : "") : "Si aggiorna da solo · Pausa ferma un programma senza chiuderlo"; size: 12; alpha: 0.6 } }
                 Btn { text: "Adesso"; size: 13; selected: !win.inRete; onClicked: win.vai("ora") }
                 Btn { text: "Rete"; size: 13; selected: win.inRete; onClicked: win.vai("rete") }
                 Chiudi { onClicked: Qt.quit() }
@@ -59,12 +59,12 @@ Window {
                 Meter { label: "Scheda video"; value: win.info ? win.info.gpu : 0
                         sub: win.info && win.info.gpu === null ? "il driver non lo indica" : "" }
                 ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.alignment: Qt.AlignTop; spacing: 6
-                    Txt { text: "Disco"; size: 12; alpha: 0.55 }
+                    Txt { text: "Disco"; size: 12; alpha: 0.6 }
                     Txt { text: (win.info ? win.info.disk : 0) + " MB/s"; size: 26; font.weight: Font.Bold; font.features: { "tnum": 1 } }
-                    Txt { text: win.info && win.info.disk >= 120 ? "molto impegnato" : "tranquillo"; size: 11; alpha: 0.45 } }
+                    Txt { text: win.info && win.info.disk >= 120 ? "molto impegnato" : "tranquillo"; size: 11; alpha: 0.6 } }
             }
             Txt { text: win.inRete ? "Chi usa la rete" : win.info && win.info.kind === "mem" ? "Chi usa più memoria" : win.info && win.info.kind === "disk" ? "Chi usa di più il disco" : "Chi lavora di più"
-                  size: 12; alpha: 0.5; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
+                  size: 12; alpha: 0.6; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
             ListView {
                 id: list
                 Layout.fillWidth: true; Layout.fillHeight: true
@@ -83,8 +83,8 @@ Window {
                         Ico { name: modelData.icon; px: 26 }
                         ColumnLayout { Layout.fillWidth: true; spacing: 0
                             Txt { text: modelData.name + (modelData.pids.length > 1 ? "  ·  " + modelData.pids.length + " parti" : ""); size: 14; font.weight: Font.DemiBold; Layout.fillWidth: true; elide: Text.ElideRight }
-                            Txt { text: modelData.stopped ? "In pausa" : modelData.altro ? "Giochi, chiamate e video che non dicono di chi sono" : modelData.system ? "Parte del sistema: meglio non toccarla" : ""; size: 11; alpha: 0.5; visible: !!text } }
-                        Txt { visible: win.inRete; text: modelData.totText ? modelData.totText + " finora" : ""; size: 12; alpha: 0.5; Layout.preferredWidth: 96; horizontalAlignment: Text.AlignRight }
+                            Txt { text: modelData.stopped ? "In pausa" : modelData.altro ? "Giochi, chiamate e video che non dicono di chi sono" : modelData.system ? "Parte del sistema: meglio non toccarla" : ""; size: 11; alpha: 0.6; visible: !!text } }
+                        Txt { visible: win.inRete; text: modelData.totText ? modelData.totText + " finora" : ""; size: 12; alpha: 0.6; Layout.preferredWidth: 96; horizontalAlignment: Text.AlignRight }
                         Txt { visible: win.inRete; text: modelData.giuText ? "↓ " + modelData.giuText : ""; size: 13; alpha: 0.85; font.features: { "tnum": 1 }; Layout.preferredWidth: 84; horizontalAlignment: Text.AlignRight }
                         Txt { visible: win.inRete; text: modelData.suText ? "↑ " + modelData.suText : ""; size: 13; alpha: 0.85; font.features: { "tnum": 1 }; Layout.preferredWidth: 84; horizontalAlignment: Text.AlignRight }
                         Txt { visible: !win.inRete; text: modelData.cpuText || ""; size: 13; alpha: 0.8; font.features: { "tnum": 1 }; Layout.preferredWidth: 46; horizontalAlignment: Text.AlignRight }

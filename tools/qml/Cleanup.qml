@@ -119,7 +119,7 @@ Window {
                     section.property: "kind"
                     section.delegate: Txt {
                         required property string section
-                        topPadding: 10; bottomPadding: 4; size: 12; alpha: 0.5; font.capitalization: Font.AllUppercase; font.letterSpacing: 1
+                        topPadding: 10; bottomPadding: 4; size: 12; alpha: 0.6; font.capitalization: Font.AllUppercase; font.letterSpacing: 1
                         text: ({ cache: "Cache (si ricreano da sole)", trash: "Cestino", flatpak: "App", dup: "File doppi (vanno nel Cestino)",
                                  big: "I file più grandi (vanno nel Cestino)" })[section] || section }
                     delegate: Rectangle {
@@ -136,7 +136,7 @@ Window {
                             Ico { name: modelData.icon; px: 24 }
                             ColumnLayout { Layout.fillWidth: true; spacing: 0
                                 Txt { Layout.fillWidth: true; text: modelData.title; size: 14; font.weight: Font.DemiBold }
-                                Txt { Layout.fillWidth: true; text: modelData.detail; size: 12; alpha: 0.55; color: modelData.danger ? Theme.red : Theme.text } }
+                                Txt { Layout.fillWidth: true; text: modelData.detail; size: 12; alpha: 0.6; color: modelData.danger ? Theme.red : Theme.text } }
                             Txt { visible: !!modelData.path && rh.hovered; text: "Mostra"; size: 12; color: Theme.accent
                                   MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: api.show(modelData.path) } }
                             Txt { text: modelData.sizeText; size: 14; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }

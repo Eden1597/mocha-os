@@ -16,7 +16,7 @@ Item {
     height: col.implicitHeight + 2 * v("margin", 16)
 
     function play() { ofx.play() }
-    OpenFx { id: ofx; style: qp.v("openFx", "none") === "none" ? "slide" : qp.v("openFx", "none"); duration: 260 }
+    OpenFx { id: ofx; style: qp.v("openFx", "none") === "none" ? "slide" : qp.v("openFx", "none"); duration: 260 * Kirigami.Units.longDuration / 250 }
     Component.onCompleted: play()
 
     Item {
@@ -161,7 +161,7 @@ Item {
         }
         border.width: on && (st === "outline" || st === "glow") ? 2 : 1
         border.color: on ? (st === "fill" || st === "gradient" ? "transparent" : qp.accent) : Qt.rgba(1, 1, 1, qp.v("border", 0.08))
-        Behavior on color { ColorAnimation { duration: qp.v("anim", 160) } }
+        Behavior on color { ColorAnimation { duration: qp.v("anim", 160) * Kirigami.Units.longDuration / 250 } }
         readonly property color fg: on && (st === "fill" || st === "gradient") ? qp.accentFg : qp.text
         scale: fx.scaleV
         transform: Translate { y: fx.liftY }

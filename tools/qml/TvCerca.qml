@@ -96,7 +96,7 @@ Item {
         color: Qt.rgba(1, 1, 1, field.activeFocus ? 0.12 : 0.07)
         border.width: field.activeFocus ? 3 * u : 1; border.color: field.activeFocus ? cf.acc : Qt.rgba(1, 1, 1, 0.12)
         Txt { x: 36 * u; anchors.verticalCenter: parent.verticalCenter; visible: field.text === ""
-              text: "Titolo di un film o di una serie…"; size: 32 * u; color: Theme.overlay }
+              text: "Titolo di un film o di una serie…"; size: 32 * u; color: Theme.alpha(Theme.text, 0.6) }
         TextInput {
             id: field
             x: 36 * u; width: parent.width - 72 * u; anchors.verticalCenter: parent.verticalCenter
@@ -152,7 +152,7 @@ Item {
             Txt { x: 8 * cf.u; anchors.top: poster.bottom; anchors.topMargin: 12 * cf.u; width: poster.width
                   text: card.modelData.name; size: 20 * cf.u; font.weight: Font.DemiBold; color: card.foc ? "white" : Theme.subtext }
             Txt { x: 8 * cf.u; anchors.top: poster.bottom; anchors.topMargin: 40 * cf.u; width: poster.width
-                  text: card.modelData.tipo + (card.modelData.year ? "  ·  " + card.modelData.year : ""); size: 17 * cf.u; color: Theme.overlay }
+                  text: card.modelData.tipo + (card.modelData.year ? "  ·  " + card.modelData.year : ""); size: 17 * cf.u; color: Theme.alpha(Theme.text, 0.6) }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                 onClicked: { grid.currentIndex = card.index; cf.scegli(card.modelData) } }
         }
@@ -225,7 +225,7 @@ Item {
             color: Qt.rgba(1, 1, 1, keyField.activeFocus ? 0.12 : 0.07)
             border.width: keyField.activeFocus ? 3 * u : 1; border.color: keyField.activeFocus ? cf.acc : Qt.rgba(1, 1, 1, 0.12)
             Txt { x: 32 * u; anchors.verticalCenter: parent.verticalCenter; visible: keyField.text === ""
-                  text: "Incolla qui la chiave e premi Invio"; size: 26 * u; color: Theme.overlay }
+                  text: "Incolla qui la chiave e premi Invio"; size: 26 * u; color: Theme.alpha(Theme.text, 0.6) }
             TextInput {
                 id: keyField
                 x: 32 * u; width: parent.width - 64 * u; anchors.verticalCenter: parent.verticalCenter
@@ -236,7 +236,7 @@ Item {
             }
         }
         Txt { id: keyMsg; text: ""; size: 24 * u; color: Theme.subtext }
-        Txt { text: "La chiave resta solo su questo PC."; size: 20 * u; color: Theme.overlay }
+        Txt { text: "La chiave resta solo su questo PC."; size: 20 * u; color: Theme.alpha(Theme.text, 0.6) }
     }
 
     Keys.onEscapePressed: indietro()

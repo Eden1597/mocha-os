@@ -125,7 +125,7 @@ Window {
                     Keys.onEnterPressed: win.conferma()
                     Keys.onEscapePressed: api.annulla()
                     Txt { anchors.verticalCenter: parent.verticalCenter; visible: campo.text === ""
-                          text: api.pronto ? api.prompt : "Un attimo…"; alpha: 0.4; size: 14 }
+                          text: api.pronto ? api.prompt : "Un attimo…"; alpha: 0.6; size: 14 }
                 }
                 Rectangle {
                     anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
@@ -149,7 +149,7 @@ Window {
             Txt {
                 Layout.alignment: Qt.AlignHCenter
                 text: win.dettagli ? "Nascondi dettagli" : "Dettagli"
-                size: 12; alpha: dm.containsMouse ? 0.9 : 0.5
+                size: 12; alpha: dm.containsMouse ? 0.9 : 0.6
                 MouseArea { id: dm; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor; onClicked: win.dettagli = !win.dettagli }
             }

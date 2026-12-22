@@ -97,7 +97,7 @@ Window {
                 }
                 ColumnLayout { spacing: 0
                     Txt { text: win.image ? "Mocha Lens" : "Mocha AI"; size: 18; font.weight: Font.DemiBold }
-                    Txt { text: win.busy ? "Sto lavorando…" : win.image ? "Cosa vuoi sapere di questa parte dello schermo?" : "Chiedi qualcosa o dai un comando al PC"; size: 12; alpha: 0.55 } }
+                    Txt { text: win.busy ? "Sto lavorando…" : win.image ? "Cosa vuoi sapere di questa parte dello schermo?" : "Chiedi qualcosa o dai un comando al PC"; size: 12; alpha: 0.6 } }
                 Item { Layout.fillWidth: true }
                 Chiudi { onClicked: Qt.quit() }
             }
@@ -201,7 +201,7 @@ Window {
                     color: Theme.text; font.family: "Inter"; font.pixelSize: 15; wrapMode: TextEdit.Wrap
                     enabled: win.ready; selectByMouse: true; selectionColor: Theme.alpha(Theme.accent, 0.5)
                     Keys.onReturnPressed: e => { if (e.modifiers & Qt.ShiftModifier) e.accepted = false; else win.ask(text) }
-                    Txt { visible: field.text === ""; size: 14.5; alpha: win.voiceMsg ? 0.75 : 0.4
+                    Txt { visible: field.text === ""; size: 14.5; alpha: win.voiceMsg ? 0.75 : 0.6
                           text: win.voiceState === "ascolto" ? "Ti ascolto… parla pure" : win.voiceState === "trascrivo" ? "Scrivo quello che hai detto…"
                               : win.voiceMsg ? win.voiceMsg : win.image ? "Chiedi di questa immagine…" : "Scrivi una domanda o un comando…" }
                 }

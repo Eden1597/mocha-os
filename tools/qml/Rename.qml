@@ -45,7 +45,7 @@ Window {
                 visible: win.mode !== "pulisci"
                 component Field: TextField {
                     Layout.fillWidth: true; color: Theme.text; font.family: "Inter"; font.pixelSize: 14
-                    placeholderTextColor: Theme.overlay; leftPadding: 14
+                    placeholderTextColor: Theme.alpha(Theme.text, 0.6); leftPadding: 14
                     background: Rectangle { radius: 12; color: Qt.rgba(1, 1, 1, 0.06); border.width: parent.activeFocus ? 2 : 0; border.color: Theme.accent }
                     onTextChanged: win.refresh()
                 }
@@ -74,10 +74,10 @@ Window {
                     delegate: RowLayout {
                         required property var modelData
                         width: ListView.view.width; height: 30; spacing: 10
-                        Txt { Layout.preferredWidth: parent.width * 0.44; text: modelData.old; alpha: 0.55; size: 13 }
+                        Txt { Layout.preferredWidth: parent.width * 0.44; text: modelData.old; alpha: 0.6; size: 13 }
                         Txt { text: "→"; color: Theme.accent; size: 13 }
                         Txt { Layout.fillWidth: true; text: modelData.new; size: 13; font.weight: modelData.same ? Font.Normal : Font.DemiBold
-                              alpha: modelData.same ? 0.55 : 1 }
+                              alpha: modelData.same ? 0.6 : 1 }
                     }
                 }
             }

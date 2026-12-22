@@ -78,7 +78,7 @@ Window {
                     Repeater {
                         model: [["App", 92], ["File", 64], ["Musica", 44], ["Note", 44]]
                         Txt { Layout.preferredHeight: modelData[1]; verticalAlignment: Text.AlignVCenter
-                              text: modelData[0]; size: 12; alpha: 0.5; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
+                              text: modelData[0]; size: 12; alpha: 0.6; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
                     }
                     Item { Layout.fillHeight: true }
                 }
@@ -92,7 +92,7 @@ Window {
                         Item {
                             x: lanes.width * index / (win.d.to - win.d.from); height: lanes.height
                             Rectangle { width: 1; height: parent.height - 4; y: 24; color: Qt.rgba(1, 1, 1, index % 2 ? 0.04 : 0.08) }
-                            Txt { y: 0; x: -width / 2; text: (win.d.from + index) + ":00"; size: 11; alpha: 0.45
+                            Txt { y: 0; x: -width / 2; text: (win.d.from + index) + ":00"; size: 11; alpha: 0.6
                                   visible: index < win.d.to - win.d.from || index === 0 }
                         }
                     }
@@ -131,7 +131,7 @@ Window {
                                 ToolTipGlass { show: hov.containsMouse; text: modelData.name + " · " + win.hhmm(modelData.start) + "–" + win.hhmm(modelData.end) }
                             }
                         }
-                        Txt { anchors.centerIn: parent; visible: win.d.segments.length === 0; size: 13; alpha: 0.4
+                        Txt { anchors.centerIn: parent; visible: win.d.segments.length === 0; size: 13; alpha: 0.6
                               text: win.d.offset === 0 ? "Da oggi Mocha OS tiene il filo della giornata: torna qui più tardi" : "Nessuna app registrata in questo giorno" }
                     }
                     // corsia file
@@ -214,7 +214,7 @@ Window {
                     ColumnLayout {
                         spacing: 2
                         Txt { text: win.sel ? win.hhmm(win.sel.a) + "–" + win.hhmm(win.sel.b) : ""; size: 18; font.weight: Font.Bold }
-                        Txt { text: win.sel && (win.sel.m.apps.length || win.sel.m.files.length) ? "Stavi usando" : "Niente di registrato"; size: 12; alpha: 0.55 }
+                        Txt { text: win.sel && (win.sel.m.apps.length || win.sel.m.files.length) ? "Stavi usando" : "Niente di registrato"; size: 12; alpha: 0.6 }
                     }
                     Flow {
                         Layout.fillWidth: true; spacing: 8
@@ -241,14 +241,14 @@ Window {
                         onClicked: { api.reopen(win.sel.m.apps.map(a => a.app), win.sel.m.files.map(f => f.path)); Qt.quit() }
                     }
                 }
-                Txt { anchors.centerIn: parent; visible: win.sel === null; size: 13; alpha: 0.45
+                Txt { anchors.centerIn: parent; visible: win.sel === null; size: 13; alpha: 0.6
                       text: "Clic su un'ora per vedere cosa stavi facendo e riaprirlo · ◀ ▶ per gli altri giorni" }
             }
 
             // ---- sessioni con nome
             RowLayout {
                 Layout.fillWidth: true; spacing: 10
-                Txt { text: "Sessioni"; size: 12; alpha: 0.5; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
+                Txt { text: "Sessioni"; size: 12; alpha: 0.6; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
                 Flickable {
                     Layout.fillWidth: true; Layout.preferredHeight: 40
                     contentWidth: sessRow.implicitWidth; clip: true; interactive: contentWidth > width
@@ -263,7 +263,7 @@ Window {
                                 Row { id: sr; anchors.centerIn: parent; spacing: 8
                                     Ico { name: "window-duplicate"; px: 16; anchors.verticalCenter: parent.verticalCenter }
                                     Txt { text: modelData.name; size: 13; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
-                                    Txt { text: modelData.n + " finestre · " + modelData.when; size: 11; alpha: 0.5; anchors.verticalCenter: parent.verticalCenter } }
+                                    Txt { text: modelData.n + " finestre · " + modelData.when; size: 11; alpha: 0.6; anchors.verticalCenter: parent.verticalCenter } }
                                 MouseArea { id: sh; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: m => { if (m.button === Qt.RightButton) { api.deleteSession(modelData.key); win.sess = api.sessions() }
@@ -271,7 +271,7 @@ Window {
                                 ToolTipGlass { show: sh.containsMouse; text: "Clic: riapri · tasto destro: elimina" }
                             }
                         }
-                        Txt { visible: win.sess.length === 0; text: "Nessuna sessione salvata"; size: 13; alpha: 0.4; anchors.verticalCenter: parent.verticalCenter }
+                        Txt { visible: win.sess.length === 0; text: "Nessuna sessione salvata"; size: 13; alpha: 0.6; anchors.verticalCenter: parent.verticalCenter }
                     }
                 }
                 Rectangle {
@@ -285,7 +285,7 @@ Window {
                         Keys.onReturnPressed: save.clicked()
                         Keys.onEscapePressed: { text = ""; keys.forceActiveFocus() }
                         Txt { visible: !nameIn.text && !nameIn.activeFocus; anchors.verticalCenter: parent.verticalCenter
-                              text: "Nome della sessione…"; size: 13; alpha: 0.4 }
+                              text: "Nome della sessione…"; size: 13; alpha: 0.6 }
                     }
                 }
                 Btn { id: save; icon: "document-save"; text: "Salva questo momento"

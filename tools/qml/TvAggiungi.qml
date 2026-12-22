@@ -57,7 +57,7 @@ Item {
             color: Qt.rgba(1, 1, 1, link.activeFocus ? 0.12 : 0.07)
             border.width: link.activeFocus ? 3 * u : 1; border.color: link.activeFocus ? ag.acc : Qt.rgba(1, 1, 1, 0.12)
             Txt { x: 32 * u; anchors.verticalCenter: parent.verticalCenter; visible: link.text === ""
-                  text: "Link della piattaforma, poi Invio"; size: 26 * u; color: Theme.overlay }
+                  text: "Link della piattaforma, poi Invio"; size: 26 * u; color: Theme.alpha(Theme.text, 0.6) }
             TextInput {
                 id: link
                 x: 32 * u; width: parent.width - 64 * u; anchors.verticalCenter: parent.verticalCenter
@@ -131,7 +131,7 @@ Item {
                 Txt { x: 56 * ag.u; anchors.verticalCenter: parent.verticalCenter; text: riga.modelData.name; size: 24 * ag.u; color: "white"
                       font.weight: Font.DemiBold; width: parent.width * 0.4 }
                 Txt { anchors.right: parent.right; anchors.rightMargin: 28 * ag.u; anchors.verticalCenter: parent.verticalCenter
-                      text: riga.foc ? "Invio per togliere" : riga.modelData.id; size: 20 * ag.u; color: riga.foc ? Theme.red : Theme.overlay }
+                      text: riga.foc ? "Invio per togliere" : riga.modelData.id; size: 20 * ag.u; color: riga.foc ? Theme.red : Theme.alpha(Theme.text, 0.6) }
             }
         }
     }

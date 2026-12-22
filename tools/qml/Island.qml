@@ -660,7 +660,7 @@ QtObject {
             Layout.fillWidth: true; Layout.alignment: Qt.AlignTop; spacing: 8
             Txt { text: ag.guarda.toLocaleDateString(Qt.locale(), "dddd"); size: 13; color: root.acc; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
             Txt { text: ag.guarda.toLocaleDateString(Qt.locale(), "d MMMM"); size: 26; font.weight: Font.Bold }
-            Txt { visible: ag.events.length === 0; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: ag.scelto ? "Niente in programma" : "Nessun impegno nei prossimi giorni"; size: 12.5; alpha: 0.5 }
+            Txt { visible: ag.events.length === 0; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: ag.scelto ? "Niente in programma" : "Nessun impegno nei prossimi giorni"; size: 12.5; alpha: 0.6 }
             Repeater {
                 model: ag.events
                 RowLayout {
@@ -669,7 +669,7 @@ QtObject {
                     Rectangle { implicitWidth: 3; Layout.fillHeight: true; radius: 2; color: modelData.color }
                     ColumnLayout { Layout.fillWidth: true; spacing: 0
                         Txt { Layout.fillWidth: true; text: modelData.title; size: 13; font.weight: Font.DemiBold }
-                        Txt { size: 11.5; alpha: 0.55
+                        Txt { size: 11.5; alpha: 0.6
                               text: (ag.scelto ? (modelData.allDay ? "Tutto il giorno" : "") : modelData.day === 0 ? "Oggi" : modelData.day === 1 ? "Domani" : new Date(modelData.at).toLocaleDateString(Qt.locale(), "dddd"))
                                     + (modelData.allDay ? "" : (ag.scelto ? "" : " · ") + Qt.formatTime(new Date(modelData.at), "HH:mm")) + (modelData.reminder ? " · promemoria" : "") } }
                 }
@@ -708,7 +708,7 @@ QtObject {
         readonly property real ampio: w && w.days && w.days.length ? Math.max(1, Math.max(...w.days.map(d => d.max)) - basso) : 1
         readonly property var w: (root.st.isola && root.st.isola.meteoPieno) || null
         spacing: 10
-        Txt { visible: !parent.w; Layout.alignment: Qt.AlignHCenter; text: "Meteo non ancora disponibile"; size: 13; alpha: 0.55 }
+        Txt { visible: !parent.w; Layout.alignment: Qt.AlignHCenter; text: "Meteo non ancora disponibile"; size: 13; alpha: 0.6 }
         RowLayout { visible: !!parent.w; spacing: 14
             Ico { name: parent.parent.w ? parent.parent.w.icon : ""; px: 54 }
             ColumnLayout { spacing: 0
@@ -723,7 +723,7 @@ QtObject {
         Row { visible: !!parent.w; Layout.alignment: Qt.AlignHCenter; spacing: 4
             Repeater { model: parent.parent.w ? parent.parent.w.hours : []
                 Column { required property var modelData; width: 64; spacing: 3
-                    Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.h; size: 11; alpha: 0.55 }
+                    Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.h; size: 11; alpha: 0.6 }
                     Ico { anchors.horizontalCenter: parent.horizontalCenter; name: modelData.icon; px: 22 }
                     Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.temp + "°"; size: 12.5; font.weight: Font.DemiBold }
                     Txt { anchors.horizontalCenter: parent.horizontalCenter; visible: modelData.rain > 0; text: modelData.rain + "%"; size: 10; color: Theme.blue } } } }
@@ -750,7 +750,7 @@ QtObject {
         readonly property var m: root.st.music || null
         spacing: 12
         Txt { visible: !parent.m; Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 8; Layout.bottomMargin: 8
-              text: "Niente in riproduzione"; size: 13; alpha: 0.55 }
+              text: "Niente in riproduzione"; size: 13; alpha: 0.6 }
         RowLayout { visible: !!parent.m; spacing: 16
             Rectangle { implicitWidth: 92; implicitHeight: 92; radius: 18; color: Theme.alpha(root.acc, 0.2); clip: true
                 Ico { anchors.centerIn: parent; name: "media-playback-start"; px: 36; visible: !(parent.parent.parent.m && parent.parent.parent.m.art) }
@@ -945,7 +945,7 @@ QtObject {
                 SequentialAnimation {
                     loops: g.pulses
                     NumberAnimation { target: edge; property: "opacity"; to: 1; duration: Theme.ms(260); easing.type: Easing.OutCubic }
-                    PauseAnimation { duration: 260 }
+                    PauseAnimation { duration: Math.max(260, Theme.ms(260)) }   // anche senza animazioni il lampo si deve vedere
                     NumberAnimation { target: edge; property: "opacity"; to: g.pulses > 1 ? 0.25 : 0; duration: Theme.ms(900); easing.type: Easing.InOutSine }
                 }
                 NumberAnimation { target: edge; property: "opacity"; to: 0; duration: Theme.ms(300) }

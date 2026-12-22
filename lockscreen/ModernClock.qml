@@ -45,7 +45,7 @@ ColumnLayout {
     function playEnter() { if (enterFx !== "none") enterAnim.restart() }
     onEnterFxChanged: playEnter()
     Component.onCompleted: playEnter()
-    NumberAnimation { id: enterAnim; target: clock; property: "enterK"; from: 0; to: 1; duration: 900; easing.type: Easing.OutCubic }
+    NumberAnimation { id: enterAnim; target: clock; property: "enterK"; from: 0; to: 1; duration: 900 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic }
     transform: [
         Translate { y: clock.enterFx === "slide" ? (1 - clock.enterK) * 70 : 0 },
         Scale { origin.x: clock.width / 2; origin.y: clock.height / 2
@@ -270,7 +270,7 @@ ColumnLayout {
                 Rectangle {
                     width: secs.th * 2; height: width; radius: width / 2
                     color: index <= Math.floor(secs.s / 5) ? secs.col : Qt.rgba(1, 1, 1, clock.v("sec_track", 0.12))
-                    Behavior on color { ColorAnimation { duration: 300 } }
+                    Behavior on color { ColorAnimation { duration: 300 * Kirigami.Units.longDuration / 250 } }
                 }
             }
         }

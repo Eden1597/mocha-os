@@ -35,7 +35,7 @@ ApplicationWindow {
                     id: input
                     anchors.fill: parent; anchors.leftMargin: 18; anchors.rightMargin: 18
                     placeholderText: "Scrivi una nota e premi Invio"
-                    placeholderTextColor: Theme.overlay
+                    placeholderTextColor: Theme.alpha(Theme.text, 0.6)
                     color: Theme.text; font.family: "Inter"; font.pixelSize: 15
                     background: null; focus: true
                     onAccepted: { if (text.trim() !== "") { api.add(text); text = ""; win.reload() } }
@@ -62,12 +62,12 @@ ApplicationWindow {
                                         onClicked: { api.toggle(modelData.id); win.reload() } }
                         }
                         Txt { id: t; Layout.fillWidth: true; text: modelData.text; size: 14; wrapMode: Text.WordWrap
-                              alpha: modelData.done ? 0.45 : 1; font.strikeout: modelData.done }
-                        Txt { visible: ma.containsMouse; text: "✕"; size: 13; alpha: 0.5
+                              alpha: modelData.done ? 0.6 : 1; font.strikeout: modelData.done }
+                        Txt { visible: ma.containsMouse; text: "✕"; size: 13; alpha: 0.6
                               MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: { api.remove(modelData.id); win.reload() } } }
                     }
                 }
-                Txt { anchors.centerIn: parent; visible: win.notes.length === 0; size: 13; alpha: 0.55
+                Txt { anchors.centerIn: parent; visible: win.notes.length === 0; size: 13; alpha: 0.6
                       text: "Nessuna nota. Anche da Hover: «nota comprare il latte»" }
             }
         }

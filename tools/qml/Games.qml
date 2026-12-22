@@ -159,7 +159,7 @@ Window {
     Txt {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 }
         text: "←  →  scegli      Invio  gioca      Tab  filtro      scrivi per cercare      Esc  esci"
-        size: 13; alpha: 0.5
+        size: 13; alpha: 0.6
     }
     Txt { anchors.centerIn: parent; visible: win.shown.length === 0; text: "Nessun gioco trovato"; size: 22; alpha: 0.6 }
 }

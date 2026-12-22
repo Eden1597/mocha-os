@@ -58,7 +58,7 @@ Window {
                                 width: Math.min(46, parent.width); radius: 10
                                 property real grow: 0
                                 Component.onCompleted: grow = 1
-                                Behavior on grow { NumberAnimation { duration: 500 + index * 60; easing.type: Easing.OutCubic } }
+                                Behavior on grow { NumberAnimation { duration: Theme.ms(500 + index * 60); easing.type: Easing.OutCubic } }
                                 height: Math.max(6, parent.height * modelData.secs / win.maxDay * grow)
                                 color: index === 6 ? Theme.accent : Theme.alpha(Theme.accent, 0.4)
                             }
@@ -70,7 +70,7 @@ Window {
                               font.weight: index === 6 ? Font.DemiBold : Font.Normal }
                     } }
             }
-            Txt { text: "App più usate"; size: 12; alpha: 0.55; font.weight: Font.Medium; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
+            Txt { text: "App più usate"; size: 12; alpha: 0.6; font.weight: Font.Medium; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
             GridLayout {
                 Layout.fillWidth: true; columns: 2; columnSpacing: 28; rowSpacing: 10
                 Repeater { model: win.d.apps

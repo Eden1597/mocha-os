@@ -74,7 +74,7 @@ Window {
                 Txt { Layout.fillWidth: true; visible: !!win.confermare[pr.v.id] && win.inCorso !== pr.v.id; size: 12; color: Theme.peach; wrapMode: Text.WordWrap
                       text: pr.v.tipo === "comunita" ? "Fonte della comunità: nessuno la controlla per te. " + (pr.v.nota || "") + " Premi di nuovo per installare."
                                                       : "Premi di nuovo per attivare la fonte e installare." }
-                Txt { Layout.fillWidth: true; visible: !!pr.v.pacchetti && pr.v.pacchetti.length > 0; size: 11; alpha: 0.4
+                Txt { Layout.fillWidth: true; visible: !!pr.v.pacchetti && pr.v.pacchetti.length > 0; size: 11; alpha: 0.6
                       text: (pr.v.pacchetti || []).join(" · ") }
             }
             Txt { visible: !!pr.v.installato; text: "✓ Installato"; size: 13; color: Theme.green; font.weight: Font.DemiBold }
@@ -118,7 +118,7 @@ Window {
                         Layout.fillWidth: true
                         background: null; color: Theme.text; font.pixelSize: 15
                         placeholderText: "Descrivi un dispositivo: «8BitDo Ultimate», «stampante Epson», «volante Logitech G29»…"
-                        placeholderTextColor: Qt.rgba(1, 1, 1, 0.35)
+                        placeholderTextColor: Theme.alpha(Theme.text, 0.6)
                         onAccepted: win.cerca()
                         Component.onCompleted: forceActiveFocus()
                     }
@@ -145,7 +145,7 @@ Window {
                     model: win.dispositivi || []
                     section.property: "categoria"
                     section.delegate: Txt { required property string section
-                        topPadding: 10; bottomPadding: 2; size: 12; alpha: 0.5; font.capitalization: Font.AllUppercase; font.letterSpacing: 1; text: section }
+                        topPadding: 10; bottomPadding: 2; size: 12; alpha: 0.6; font.capitalization: Font.AllUppercase; font.letterSpacing: 1; text: section }
                     QQC2.ScrollBar.vertical: QQC2.ScrollBar { policy: QQC2.ScrollBar.AsNeeded }
                     delegate: Rectangle {
                         required property var modelData
@@ -157,7 +157,7 @@ Window {
                                 Ico { name: win.iconeCat[modelData.categoria] || "preferences-other"; px: 28 }
                                 ColumnLayout { Layout.fillWidth: true; spacing: 0
                                     Txt { Layout.fillWidth: true; text: modelData.nome; size: 14; font.weight: Font.DemiBold; elide: Text.ElideRight }
-                                    Txt { Layout.fillWidth: true; size: 12; alpha: 0.5; elide: Text.ElideRight
+                                    Txt { Layout.fillWidth: true; size: 12; alpha: 0.6; elide: Text.ElideRight
                                           text: (modelData.bus === "usb" ? "USB " : "PCI ") + modelData.id + (modelData.driver.length ? " · driver " + modelData.driver.join(", ") : "") } }
                                 Rectangle { radius: 10; height: 24; width: st.implicitWidth + 18
                                     color: modelData.funziona ? Theme.alpha(Theme.green, 0.16) : Theme.alpha(Theme.red, 0.16)
@@ -180,13 +180,13 @@ Window {
                         id: rcol; width: parent.width - 10; spacing: 8
                         Repeater { model: win.ricerca ? win.ricerca.gruppi : []
                             delegate: ColumnLayout { required property var modelData; Layout.fillWidth: true; spacing: 8
-                                Txt { topPadding: 8; size: 12; alpha: 0.5; font.capitalization: Font.AllUppercase; font.letterSpacing: 1; text: modelData.titolo }
+                                Txt { topPadding: 8; size: 12; alpha: 0.6; font.capitalization: Font.AllUppercase; font.letterSpacing: 1; text: modelData.titolo }
                                 Repeater { model: modelData.voci
                                     delegate: Proposta { required property var modelData; v: modelData } } } }
                         Txt { visible: !!win.ricerca && win.ricerca.gruppi.length === 0; Layout.fillWidth: true; Layout.topMargin: 40
                               horizontalAlignment: Text.AlignHCenter; size: 15; alpha: 0.6; wrapMode: Text.WordWrap
                               text: "Niente di specifico per «" + win.domanda + "».\nSpesso vuol dire che funziona già: collegalo e guarda se compare tra i tuoi dispositivi." }
-                        Txt { visible: win.cercando && !!win.ricerca; size: 12; alpha: 0.45; text: "Cerco ancora nei progetti Copr…" }
+                        Txt { visible: win.cercando && !!win.ricerca; size: 12; alpha: 0.6; text: "Cerco ancora nei progetti Copr…" }
                     }
                 }
             }
