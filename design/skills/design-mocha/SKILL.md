@@ -9,22 +9,26 @@ Mocha OS è vetro scuro, un solo accento preso dallo sfondo, angoli ampi, frasi 
 
 ## Procedura
 
-1. **Leggi** [references/guida.md](references/guida.md): misure, colori, tempi, testi. Vince sulle finestre esistenti, che hanno ancora incoerenze.
-2. **Parti dai componenti** in `~/.local/share/mochaglass-tools/qml/Mocha/` (strumenti: `Glass Txt Btn Ico Chiudi Theme`) o `~/.local/share/mochaglass-widgets/common/` (widget: `Card Txt Glyph Press Hint Accent`). Modello di finestra: `Ponte.qml`. Modello di scheda che compare da sola: `Usb.qml`.
+1. **Leggi** [references/guida.md](references/guida.md): misure, colori, tempi, testi. Vince sulle finestre esistenti, che hanno ancora incoerenze. Se lo «Stato» in cima alla guida dice «proposta», usala per le cose nuove e non correggere quelle esistenti senza il sì di Cristiano.
+2. **Parti dai componenti** in `~/.local/share/mochaglass-tools/qml/Mocha/` (strumenti: `Glass Txt Btn Ico Chiudi Theme`) o `~/.local/share/mochaglass-widgets/common/` (widget: `Card Txt Glyph Press Hint Accent`). Per la struttura guarda `Ponte.qml` (finestra) e `Usb.qml` (scheda che compare da sola), ma prendi le misure dalla guida: anche loro ne hanno di vecchie.
 3. **Scrivi tutti gli stati:** attesa, vuoto, normale, lavoro in corso, riuscito, errore, conferma.
-4. **Controllo automatico:** `python3 scripts/controlla.py FILE.qml`. Correggi ogni «DA CORREGGERE»; per ogni «da guardare» decidi e di' perché.
+4. **Controllo automatico:** `python3 scripts/controlla.py FILE.qml`. Correggi ogni «DA CORREGGERE»; per ogni «da guardare» decidi e di' perché. Non vede impaginazione, stati mancanti o doppi pulsanti principali: pulito non vuol dire pronto.
 5. **Controllo visivo** (sotto).
 6. **Riferisci** con la scheda finale.
 
+## Altre skill
+
+Per QML, animazioni, KDE e web ce ne sono di esterne: [references/skill-esterne.md](references/skill-esterne.md) dice quale usare per cosa. **La guida di Mocha OS ha sempre la precedenza**: dalle altre prendi il metodo, non colori, misure, tempi o tono.
+
 ## Controllo visivo
 
-`foto.sh` apre la finestra in un desktop virtuale separato, con dati finti, in circa 15 secondi. Non tocca la sessione di Cristiano.
+`foto.sh` apre la finestra in un desktop virtuale separato, con dati finti. Non tocca la sessione di Cristiano. Circa 15 secondi ogni due stati.
 
 ```bash
-bash scripts/foto.sh FINESTRA.qml dati.py CARTELLA_USCITA
+bash scripts/foto.sh FINESTRA.qml CARTELLA_USCITA attesa.py vuoto.py normale.py errore.py conferma.py
 ```
 
-`dati.py` contiene il finto `api`. Non usare mai quello vero: legge file personali e può agire sul PC.
+Un file per stato. Contiene il finto `api`: non usare mai quello vero, perché legge file personali e può agire sul PC.
 
 ```python
 from PySide6.QtCore import QObject, QTimer, Signal, Slot
@@ -33,20 +37,23 @@ class Api(QObject):
     @Slot()
     def leggi(self):   # nome lungo apposta: mostra i testi tagliati
         QTimer.singleShot(400, lambda: self.dischi.emit([{"id": "a", "nome": "Un nome davvero molto lungo", "usati": 41e9, "totali": 64e9}]))
+AZIONI = [(900, "clic", 640, 200), (1500, "tasto", "Tab")]   # per arrivare agli stati che si aprono con un clic: ms, coordinate nella finestra
 # LAYER = True        per le finestre layer-shell (Usb, Island, Mixer)
 # PROPS = {"x": 1}    per altre proprietà di contesto
 ```
 
-Apri `foglio.png` e guardalo: in alto lo stesso stato su sfondo scuro e chiaro con due accenti, sotto l'apertura fotogramma per fotogramma. Poi ripeti per ogni stato che la modifica tocca, cambiando i dati finti. Cerca:
+Guarda `riassunto.png` (ogni stato su sfondo scuro e chiaro, con due accenti), poi il `foglio.png` degli stati che si animano: sotto ha i primi 1,8 secondi, fotogramma per fotogramma. La foto grande è a circa 4 secondi: un messaggio che dura meno non c'è.
 
-- testo tagliato, sovrapposto o troppo tenue sullo sfondo chiaro;
+Prima di tutto verifica che ogni foto mostri **lo stato che volevi**: se la conferma sembra l'elenco, il clic finto è andato a vuoto. Poi cerca:
+
+- testo tagliato, spezzato in un punto brutto, o troppo tenue sullo sfondo chiaro;
 - margini diversi tra i lati, elementi non allineati, spazi vuoti senza motivo;
 - più di un pulsante pieno d'accento nella stessa vista;
+- dati che ingannano (una barra vuota quando il valore non si conosce);
 - ombre o angoli tagliati, icone mancanti o di stile diverso;
-- nell'apertura: scatti, lampi, contenuto che appare prima del vetro;
-- `errori.txt` non vuoto.
+- nei fotogrammi: scatti, lampi, contenuto che appare prima del vetro.
 
-Correggi e rifai la foto finché non trovi più niente. Per un passaggio che non sia l'apertura (una conferma, un pannello), fallo partire dal finto `api` nei primi 1,8 secondi: finisce nei fotogrammi.
+Correggi e rifai la foto finché non trovi più niente.
 
 **Widget:** `foto.sh` non li apre, perché hanno bisogno di Plasma. Usa `plasmawindowed ID` dentro lo stesso tipo di sessione virtuale, oppure di' che il widget non è stato visto.
 

@@ -28,7 +28,10 @@ Gli piacciono (22/12/2026): Material Design, macOS, Dux Shell (duxlabs-dev), e i
 | Binario di una barra | `Qt.rgba(1,1,1,0.08)`, barra `Theme.accent` |
 | Riuscito / attenzione / errore | `Theme.green` / `Theme.peach` / `Theme.red` |
 
-- Un solo pulsante `primary` per vista: l'azione che Cristiano farà più spesso.
+- Un solo pulsante `primary` per vista: l'azione che Cristiano farà più spesso. Se l'azione principale si ripete su ogni riga, nessuno è `primary`.
+- `Theme.peach`: qualcosa non è riuscito ma si può rimediare (e la frase dice come). `Theme.red`: si perdono dati, o non c'è rimedio.
+- Barra oltre il 90%: `Theme.red`, più le parole «quasi pieno». Valore sconosciuto: niente barra.
+- Pulsante spento: opacità 0.45.
 - Il colore non è mai l'unico segnale: sempre anche una parola o un'icona.
 - Azione che cancella dati: testo `Theme.red` a riposo; pieno rosso solo nella conferma. `Btn` non ha ancora questa variante: finché non c'è, crea un componente locale con le stesse misure di `Btn`.
 - Non esiste un tema chiaro. «Vetro chiaro» cambia solo l'opacità di barra, dock e popup (0,42 notte, 0,32 alba e tramonto, 0,22 giorno).
@@ -43,6 +46,7 @@ Gli piacciono (22/12/2026): Material Design, macOS, Dux Shell (duxlabs-dev), e i
 | Riquadro grande interno | 20 | bianco 0.05 | 14 |
 | Riga di elenco, campo | 16 | come sopra | 14 a sinistra, 10 a destra |
 | Voce piccola selezionabile | 12 | trasparente; scelta = accento | 10 |
+| Riga di elenco: alta 56, con una barra 84 | 16 | | |
 | Pulsante, pillola | `height / 2` | | 16 ai lati |
 | Barra di avanzamento | alta 5 o 6, angolo 3 | | |
 
@@ -65,7 +69,11 @@ Icona nell'intestazione 48, in una riga 26, in un pulsante 18.
 
 ## Struttura di una finestra
 
-Intestazione (icona 48, titolo, sottotitolo che dice lo stato, `Chiudi` in alto a destra), contenuto, riga in basso alta 40 con l'esito a sinistra e le azioni secondarie a destra. Si sposta trascinando il fondo (`win.startSystemMove()`). Esc torna indietro di un passo, poi chiude.
+Intestazione (icona 48, titolo, sottotitolo che dice lo stato, `Chiudi` in alto a destra), contenuto, riga in basso alta 40 con l'esito a sinistra e le azioni secondarie a destra. Si sposta trascinando il fondo (`win.startSystemMove()`). Esc torna indietro di un passo, poi chiude. Se è in corso qualcosa che non va interrotto, la prima volta avvisa e la seconda chiude.
+
+Esito riuscito: resta 5 secondi. Esito negativo: resta fino all'azione successiva.
+
+Tastiera: `Btn` risponde a Invio e Spazio ma non riceve il fuoco con Tab e non ha un nome per chi usa la lettura dello schermo. Finché il componente è così, aggiungi `activeFocusOnTab: true` e `Accessible.role`/`Accessible.name` dove lo usi.
 
 ## Animazioni
 
