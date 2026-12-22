@@ -278,6 +278,23 @@ def cpu_times():
     return sum(v), v[3] + v[4]          # totale, inattivo (idle + iowait)
 
 
+def leggi_uscite():
+    """{nome: (volume, predefinita, sta suonando)}"""
+    env = dict(os.environ, LC_ALL="C")
+    pred = subprocess.run(["pactl", "get-default-sink"], capture_output=True, text=True, env=env).stdout.strip()
+    sinks = json.loads(subprocess.run(["pactl", "-f", "json", "list", "sinks"], capture_output=True, text=True, env=env).stdout or "[]")
+    return {s["name"]: (next(iter(s.get("volume", {}).values()), {}).get("value"), s["name"] == pred, s.get("state") == "RUNNING")
+            for s in sinks}
+
+
+def uscita_sbagliata(prima, ora):
+    """Dopo aver staccato e ricollegato le casse, i tasti volume di KDE possono restare sull'uscita di prima:
+    cambia il volume di un'uscita secondaria mentre quella predefinita sta suonando."""
+    if not any(pred and suona for _v, pred, suona in ora.values()):
+        return False
+    return any(not pred and n in prima and prima[n][0] != v for n, (v, pred, _s) in ora.items())
+
+
 class Extras:
     def __init__(self, auto):
         self.auto = auto
@@ -385,7 +402,18 @@ class Extras:
             try:
                 p = subprocess.Popen(["pactl", "subscribe"], stdout=subprocess.PIPE, text=True,
                                      env=dict(os.environ, LC_ALL="C"))      # eventi in inglese, non tradotti
+                volumi = None                      # volumi delle uscite, seguiti solo dopo che una si è staccata o collegata
                 for line in p.stdout:
+                    if "'remove' on sink #" in line or "'new' on sink #" in line:
+                        volumi = self.safe(leggi_uscite) or {}
+                    elif volumi is not None and "'change' on sink #" in line:
+                        ora = self.safe(leggi_uscite) or volumi
+                        if uscita_sbagliata(volumi, ora):
+                            print("mochaglass-auto: i tasti del volume regolano un'uscita vecchia, riavvio kded", file=sys.stderr, flush=True)
+                            subprocess.run(["systemctl", "--user", "restart", "plasma-kded6.service"], capture_output=True)
+                            volumi = None          # una volta sola per ogni cambio di uscite
+                        else:
+                            volumi = ora
                     if "'new' on sink #" in line:
                         self.safe(self.new_sink, line.rsplit("#", 1)[1].strip())
                     elif "source-output" in line:

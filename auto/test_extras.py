@@ -77,3 +77,19 @@ def test_sort_plan_keeps_files_in_use():
     assert keep == {"sfondo.jpg", "blocco.png"}
     plan = x.sort_plan("/d", now, [("sfondo.jpg", True, 0), ("altra.jpg", True, 0), ("blocco.png", True, 0)], keep)
     assert plan == [("altra.jpg", "Immagini")]
+
+
+# --- volume: dopo aver ricollegato le casse i tasti di KDE possono restare sull'uscita di prima
+USCITE = {"pebble": (100, True, True), "interna": (60, False, False)}
+
+
+def test_volume_sull_uscita_sbagliata():
+    assert x.uscita_sbagliata(USCITE, {"pebble": (100, True, True), "interna": (70, False, False)})
+
+
+def test_volume_sull_uscita_giusta():
+    assert not x.uscita_sbagliata(USCITE, {"pebble": (90, True, True), "interna": (60, False, False)})
+
+
+def test_volume_con_predefinita_ferma():
+    assert not x.uscita_sbagliata(USCITE, {"pebble": (100, True, False), "interna": (70, False, True)})

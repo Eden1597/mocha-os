@@ -10,6 +10,11 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Pagine di accesso:** su Netflix le frecce saltavano il campo dell'email; ora ci passano. Il campo dove scrivi non resta più coperto dalla tastiera.
 - **Password:** una terza pagina di segni (tasto «<^€») per quelli che mancavano, come < > ^ € £.
 - **Cerca un film o una serie:** le frecce non si spostavano tra i risultati né tra i servizi. Ora sì, con controller, tastiera e telefono. Lo stesso nell'elenco delle piattaforme aggiunte.
+- **Accessi in due passi:** dopo l'email e Invio, la tastiera si riapre da sola sulla password.
+
+### Volume
+
+- **Tasti del volume:** dopo aver staccato e ricollegato le casse USB, il componente di KDE continuava a regolare l'uscita interna: la barra si muoveva, l'audio no. L'ho riavviato. Se ricapita, Mocha se ne accorge e lo riavvia da sola.
 
 ## 0.7 — 22 dicembre 2026
 
