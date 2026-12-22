@@ -61,7 +61,10 @@ function opened(w) {
     const fromClick = origin !== c;
     const d = animationTime(fromClick ? 340 : 220);
     const anims = [
-        { type: Effect.Opacity, from: 0, to: 1, duration: Math.round(d * 0.6), curve: QEasingCurve.OutCubic },
+        // Dissolvenza, scala e spostamento devono finire INSIEME: alla prima che finisce, `animationEnded` toglie
+        // WindowForceBlurRole, e finché la finestra è ancora scalata KWin spegnerebbe la sfocatura (lampo di
+        // trasparenza, in ogni app sfocata). OutExpo su tutta la durata equivale a OutCubic sul primo 60%.
+        { type: Effect.Opacity, from: 0, to: 1, curve: QEasingCurve.OutExpo },
         { type: Effect.Scale, from: fromClick ? 0.18 : 0.85, to: 1, curve: fromClick ? QEasingCurve.OutBack : QEasingCurve.OutCubic },
     ];
     if (fromClick) {

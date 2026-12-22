@@ -75,6 +75,8 @@ fi
 F=$2; shift 2
 # copia delle preferenze (XDG_CONFIG_HOME è già una cartella di prova): il KWin di prova non scrive mai in quelle vere
 for c in kwinrc kdeglobals kwinrulesrc fontconfig; do cp -r "$HOME/.config/$c" "$XDG_CONFIG_HOME/" 2>/dev/null; done
+# RALLENTA=6: animazioni di KWin sei volte più lente, per vedere apertura e sfocatura fotogramma per fotogramma
+[ -n "$RALLENTA" ] && kwriteconfig6 --file "$XDG_CONFIG_HOME/kdeglobals" --group KDE --key AnimationDurationFactor "$RALLENTA"
 export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1 QT_NO_XDG_DESKTOP_PORTAL=1
 S=mocha-foto-$$
 kwin_wayland --virtual --width "${LARGO:-1280}" --height "${ALTO:-900}" --no-lockscreen --no-global-shortcuts --socket $S &

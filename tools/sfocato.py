@@ -90,7 +90,7 @@ class Vetri(QObject):
             o, i, scala = 1.0, v, 1.0
             while i is not None:
                 o *= i.opacity(); scala *= i.scale(); i = i.parentItem()
-            if not v.isVisible() or o < 0.35 or v.width() < 1:      # finché è quasi trasparente la sfocatura si vedrebbe nuda
+            if not v.isVisible() or o < 0.05 or v.width() < 1:      # da subito: se arriva a metà dissolvenza si vede un lampo di trasparenza
                 continue
             a = v.mapToScene(QPointF(0, 0))
             forme.append((round(a.x(), 1), round(a.y(), 1), round(v.width() * scala, 1), round(v.height() * scala, 1),
