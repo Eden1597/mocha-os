@@ -27,9 +27,9 @@ Window {
 
     Glass {
         id: glass
-        anchors.fill: parent; anchors.margins: 14
-        padding: 0
-        opacityLevel: 0.93
+        anchors.fill: parent; anchors.margins: 12
+        radius: 32; padding: 0
+        opacityLevel: 0.95
         opacity: 0; scale: 0.96
         Component.onCompleted: { opacity = 1; scale = 1 }
         Behavior on opacity { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } }

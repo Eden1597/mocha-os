@@ -471,7 +471,7 @@ Window {
                         Item { Layout.alignment: Qt.AlignHCenter; width: 120; height: 120
                             Rectangle { id: onda; anchors.centerIn: parent; width: 120; height: 120; radius: 60; color: "transparent"; border.width: 3; border.color: Theme.accent; opacity: 0
                                 SequentialAnimation { running: pFine.viva; loops: Animation.Infinite
-                                    PauseAnimation { duration: 500 }
+                                    PauseAnimation { duration: Theme.ms(500) }
                                     ParallelAnimation { NumberAnimation { target: onda; property: "scale"; from: 0.8; to: 1.9; duration: 1500; easing.type: Easing.OutCubic }
                                                         NumberAnimation { target: onda; property: "opacity"; from: 0.8; to: 0; duration: 1500 } } PauseAnimation { duration: 700 } } }
                             Rectangle { anchors.centerIn: parent; width: 104; height: 104; radius: 34; color: Theme.accent; scale: pFine.viva ? 1 : 0.3

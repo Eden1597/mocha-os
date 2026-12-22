@@ -121,6 +121,9 @@ GLIFI = {
     "mochaglass-custodia":
         f'<path d="M32 13 L49 19 V31 C49 41 42 48 32 52 C22 48 15 41 15 31 V19 Z" {L}/>'
         f'<path d="M25 33 a7.5 7.5 0 1 0 3 -6 M28 21.5 V27.5 H34" {T}/>',
+    # Ripristina: freccia che torna indietro attorno a un punto
+    "mochaglass-ripristina":
+        f'<path d="M17 24 a17 17 0 1 1 -1.5 13 M16 13 V25 H28" {L}/><circle cx="32" cy="32" r="4" {F}/>',
     # Mocha OS Tools: chiave inglese
     "mochaglass-tools":
         f'<path d="M41.5 13.5 a10 10 0 0 0 -12 13 L14.5 41.5 a4.2 4.2 0 0 0 6 6 L35.5 32.5 a10 10 0 0 0 13 -12 l-6.5 6.5 l-5 -1.5 l-1.5 -5z" {F}/>',

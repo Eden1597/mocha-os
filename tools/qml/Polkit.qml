@@ -65,10 +65,10 @@ Window {
 
         Glass {
             anchors.fill: parent
-            radius: 30; opacityLevel: 0.95
+            radius: 32; opacityLevel: 0.95
         }
-        Rectangle { anchors.fill: parent; radius: 30; color: Theme.alpha(Theme.crust, 0.82) }
-        Rectangle { anchors.fill: parent; radius: 30; color: "transparent"; border.width: 1
+        Rectangle { anchors.fill: parent; radius: 32; color: Theme.alpha(Theme.crust, 0.82) }
+        Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: 1
                     border.color: Theme.alpha(Theme.accent, 0.35) }
 
         ColumnLayout {
@@ -78,7 +78,7 @@ Window {
 
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
-                width: 64; height: 64; radius: 22
+                width: 64; height: 64; radius: 20
                 color: Theme.alpha(Theme.accent, 0.18)
                 border.width: 1.5; border.color: Theme.alpha(Theme.accent, 0.7)
                 Ico { anchors.centerIn: parent; name: "system-lock-screen-symbolic"; px: 30 }
@@ -109,8 +109,8 @@ Window {
             // campo password
             Rectangle {
                 Layout.fillWidth: true; Layout.topMargin: 4
-                height: 46; radius: 23
-                color: Qt.rgba(1, 1, 1, 0.07)
+                height: 46; radius: 16
+                color: Qt.rgba(0, 0, 0, 0.25)
                 border.width: campo.activeFocus ? 2 : 1
                 border.color: win.err !== "" ? Theme.red : (campo.activeFocus ? Theme.accent : Qt.rgba(1, 1, 1, 0.12))
                 Behavior on border.color { ColorAnimation { duration: Theme.ms(120) } }
@@ -119,7 +119,7 @@ Window {
                     anchors { fill: parent; leftMargin: 20; rightMargin: 48 }
                     verticalAlignment: TextInput.AlignVCenter
                     echoMode: TextInput.Password; passwordCharacter: "●"
-                    color: Theme.text; font.pixelSize: 15; selectionColor: Theme.accent
+                    color: Theme.text; font.pixelSize: 14; selectionColor: Theme.accent
                     enabled: api.pronto || text.length > 0
                     Keys.onReturnPressed: win.conferma()
                     Keys.onEnterPressed: win.conferma()
@@ -156,7 +156,7 @@ Window {
             Rectangle {
                 Layout.fillWidth: true
                 visible: win.dettagli
-                implicitHeight: det.implicitHeight + 20; radius: 14
+                implicitHeight: det.implicitHeight + 20; radius: 16
                 color: Qt.rgba(1, 1, 1, 0.05)
                 ColumnLayout {
                     id: det

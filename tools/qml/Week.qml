@@ -18,31 +18,24 @@ Window {
 
     Glass {
         anchors.fill: parent; anchors.margins: 12
-        opacityLevel: 0.95; padding: 28
+        radius: 32; opacityLevel: 0.95; padding: 26
         opacity: 0; Component.onCompleted: opacity = 1
         Behavior on opacity { NumberAnimation { duration: Theme.ms(240) } }
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
         ColumnLayout {
-            anchors.fill: parent; spacing: 18
-            RowLayout {
-                Layout.fillWidth: true
-                ColumnLayout { Layout.maximumWidth: 9999; spacing: 2; Layout.fillWidth: true
-                    Txt { text: win.d.title; size: 28; display: true; font.weight: Font.Bold }
-                    Txt { text: "Ultimi 7 giorni"; size: 13; alpha: 0.6 } }
-                Item { Layout.fillWidth: true }
-                Chiudi { onClicked: Qt.quit() }
-            }
+            anchors.fill: parent; spacing: 16
+            Testata { icona: "mochaglass-tempo"; titolo: win.d.title; sotto: "Ultimi 7 giorni"; onChiudi: Qt.quit() }
             RowLayout {
                 spacing: 34
                 ColumnLayout { spacing: 0
-                    Txt { text: win.fmt(win.d.total); size: 30; display: true; font.weight: Font.DemiBold; color: Theme.accent }
+                    Txt { text: win.fmt(win.d.total); size: 28; display: true; font.weight: Font.DemiBold; color: Theme.accent }
                     Txt { text: "in totale"; size: 12; alpha: 0.6 } }
                 ColumnLayout { spacing: 0
-                    Txt { text: win.fmt(win.d.avg); size: 30; display: true; font.weight: Font.DemiBold }
+                    Txt { text: win.fmt(win.d.avg); size: 28; display: true; font.weight: Font.DemiBold }
                     Txt { text: "media al giorno"; size: 12; alpha: 0.6 } }
                 ColumnLayout { spacing: 0; visible: win.d.prev > 0
                     readonly property real diff: (win.d.total - win.d.prev) / Math.max(1, win.d.prev)
-                    Txt { text: (parent.diff >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(parent.diff * 100)) + "%"; size: 30; display: true
+                    Txt { text: (parent.diff >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(parent.diff * 100)) + "%"; size: 28; display: true
                           font.weight: Font.DemiBold; color: parent.diff > 0 ? Theme.yellow : Theme.green }
                     Txt { text: "rispetto alla settimana prima"; size: 12; alpha: 0.6 } }
             }
@@ -55,7 +48,7 @@ Window {
                         Item { Layout.fillWidth: true; Layout.fillHeight: true
                             Rectangle {
                                 anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter
-                                width: Math.min(46, parent.width); radius: 10
+                                width: Math.min(46, parent.width); radius: 12
                                 property real grow: 0
                                 Component.onCompleted: grow = 1
                                 Behavior on grow { NumberAnimation { duration: Theme.ms(500 + index * 60); easing.type: Easing.OutCubic } }

@@ -95,8 +95,8 @@ Window {
             width: parent.width; spacing: 14
             Chip { icon: tc.icon; strong: tc.on }
             ColumnLayout { Layout.fillWidth: true; spacing: 2
-                Txt { Layout.fillWidth: true; text: tc.title; size: 15; font.weight: Font.DemiBold }
-                Txt { Layout.fillWidth: true; text: tc.status; size: 12.5; alpha: 0.6 } }
+                Txt { Layout.fillWidth: true; text: tc.title; size: 14; font.weight: Font.DemiBold }
+                Txt { Layout.fillWidth: true; text: tc.status; size: 13; alpha: 0.6 } }
             Switch { on: tc.on; onToggled: v => tc.toggled(v) }
         }
     }
@@ -117,9 +117,9 @@ Window {
                 Chip { icon: lc.icon; strong: !lc.muted
                        MouseArea { anchors.fill: parent; enabled: lc.canMute; cursorShape: Qt.PointingHandCursor; onClicked: lc.mute(!lc.muted) } }
                 ColumnLayout { Layout.fillWidth: true; spacing: 2
-                    Txt { Layout.fillWidth: true; text: lc.title; size: 15; font.weight: Font.DemiBold }
-                    Txt { Layout.fillWidth: true; text: lc.status; size: 12.5; alpha: 0.6 } }
-                Txt { text: lc.muted ? "Muto" : Math.round(lc.value) + "%"; size: 15; font.weight: Font.DemiBold; color: lc.muted ? Theme.red : Theme.text }
+                    Txt { Layout.fillWidth: true; text: lc.title; size: 14; font.weight: Font.DemiBold }
+                    Txt { Layout.fillWidth: true; text: lc.status; size: 13; alpha: 0.6 } }
+                Txt { text: lc.muted ? "Muto" : Math.round(lc.value) + "%"; size: 14; font.weight: Font.DemiBold; color: lc.muted ? Theme.red : Theme.text }
             }
             Level { Layout.fillWidth: true; value: lc.value; max: lc.max; opacity: lc.muted ? 0.4 : 1; onMoved: v => lc.moved(v) }
         }
@@ -128,7 +128,7 @@ Window {
         id: tl
         property var item
         property bool showCat: false
-        radius: 18; implicitHeight: 76
+        radius: 16; implicitHeight: 76
         color: tma.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0.11, 0.11, 0.17, 0.72)
         readonly property bool chiesta: win.evidenzia !== "" && !!item && item.id === win.evidenzia
         border.width: chiesta ? 2 : 1; border.color: chiesta ? Theme.accent : tma.containsMouse ? Theme.alpha(Theme.accent, 0.5) : Qt.rgba(1, 1, 1, 0.07)
@@ -139,7 +139,7 @@ Window {
             anchors.fill: parent; anchors.margins: 14; spacing: 14
             Chip { icon: tl.item.icon; px: 20 }
             ColumnLayout { Layout.fillWidth: true; spacing: 2
-                Txt { Layout.fillWidth: true; text: tl.item.title; size: 14.5; font.weight: Font.DemiBold }
+                Txt { Layout.fillWidth: true; text: tl.item.title; size: 14; font.weight: Font.DemiBold }
                 Txt { Layout.fillWidth: true; text: tl.showCat ? tl.item.cat + " · " + tl.item.sub : tl.item.sub; size: 12; alpha: 0.6 } }
             // freccia: apre una finestra (pagina KDE) o uno strumento Mocha
             Txt { text: tl.item.kind === "kcm" ? "↗" : "›"; size: tl.item.kind === "kcm" ? 16 : 22; alpha: tma.containsMouse ? 0.9 : 0.6; color: Theme.accent }
@@ -171,15 +171,15 @@ Window {
                 RowLayout { anchors.fill: parent; spacing: 12
                     Logo { px: 42 }
                     ColumnLayout { Layout.fillWidth: true; Layout.maximumWidth: 9999; spacing: 0
-                        Txt { text: "Impostazioni"; size: 19; display: true; font.weight: Font.DemiBold }
+                        Txt { text: "Impostazioni"; size: 20; display: true; font.weight: Font.DemiBold }
                         Txt { text: "Mocha OS"; size: 12; alpha: 0.6 } } }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.go("") }
             }
             // ricerca
             Rectangle {
-                Layout.fillWidth: true; implicitHeight: 42; radius: 21
-                color: Qt.rgba(1, 1, 1, search.activeFocus ? 0.10 : 0.06)
-                border.width: search.activeFocus ? 1.5 : 0; border.color: Theme.accent
+                Layout.fillWidth: true; implicitHeight: 42; radius: 16
+                color: Qt.rgba(0, 0, 0, 0.25)
+                border.width: search.activeFocus ? 2 : 0; border.color: Theme.accent
                 Ico { id: lens; name: "search"; px: 16; anchors.left: parent.left; anchors.leftMargin: 14; anchors.verticalCenter: parent.verticalCenter; opacity: 0.7 }
                 TextInput {
                     id: search
@@ -202,12 +202,12 @@ Window {
                     id: row
                     required property var modelData
                     readonly property bool sel: win.page === modelData.id && win.query === ""
-                    width: ListView.view.width; height: 46; radius: 14
+                    width: ListView.view.width; height: 46; radius: 16
                     color: sel ? Theme.alpha(Theme.accent, 0.20) : (rma.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
                     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
                     RowLayout {
                         anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 10; spacing: 12
-                        Rectangle { width: 32; height: 32; radius: 10   // icone monocromatiche, tutte dello stesso stile
+                        Rectangle { width: 32; height: 32; radius: 12   // icone monocromatiche, tutte dello stesso stile
                                     color: row.sel ? Theme.accent : Qt.rgba(1, 1, 1, rma.containsMouse ? 0.11 : 0.07)
                                     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
                                     Ico { anchors.centerIn: parent; name: row.modelData.sym || row.modelData.icon; px: 16; opacity: row.sel ? 1 : 0.85 } }
@@ -218,11 +218,11 @@ Window {
             }
             // le impostazioni KDE di sempre, per tutto il resto
             Rectangle {
-                Layout.fillWidth: true; implicitHeight: 40; radius: 14
+                Layout.fillWidth: true; implicitHeight: 40; radius: 16
                 color: kma.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.03)
                 RowLayout { anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12; spacing: 10
                     Ico { name: "preferences-system"; px: 16; opacity: 0.7 }
-                    Txt { Layout.fillWidth: true; text: "Tutte le impostazioni KDE"; size: 12.5; alpha: 0.7 }
+                    Txt { Layout.fillWidth: true; text: "Tutte le impostazioni KDE"; size: 13; alpha: 0.7 }
                     Txt { text: "↗"; size: 13; alpha: 0.6 } }
                 MouseArea { id: kma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.open("kde", "") }
             }
@@ -299,7 +299,7 @@ Window {
                             RowLayout { anchors.fill: parent; anchors.margins: 16; spacing: 14
                                 Chip { icon: cc.modelData.icon; px: 22 }
                                 ColumnLayout { Layout.fillWidth: true; spacing: 3
-                                    Txt { Layout.fillWidth: true; text: cc.modelData.title; size: 15; font.weight: Font.DemiBold }
+                                    Txt { Layout.fillWidth: true; text: cc.modelData.title; size: 14; font.weight: Font.DemiBold }
                                     Txt { Layout.fillWidth: true; text: cc.modelData.desc; size: 12; alpha: 0.6; wrapMode: Text.WordWrap; maximumLineCount: 2 } } }
                             MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.go(cc.modelData.id) }
                         }
@@ -366,12 +366,12 @@ Window {
     Component { id: qScreens
         Card {
             ColumnLayout { width: parent.width; spacing: 12
-                Txt { text: "Schermi collegati"; size: 15; font.weight: Font.DemiBold }
+                Txt { text: "Schermi collegati"; size: 16; font.weight: Font.DemiBold }
                 RowLayout { Layout.fillWidth: true; spacing: 12
                     Repeater { model: win.st.screens || []
                         Rectangle {
                             required property var modelData
-                            Layout.fillWidth: true; implicitHeight: 92; radius: 14; color: Qt.rgba(1, 1, 1, 0.05)
+                            Layout.fillWidth: true; implicitHeight: 92; radius: 16; color: Qt.rgba(1, 1, 1, 0.05)
                             border.width: modelData.primary ? 1.5 : 0; border.color: Theme.accent
                             ColumnLayout { anchors.centerIn: parent; spacing: 3
                                 Ico { name: "video-display"; px: 26; Layout.alignment: Qt.AlignHCenter }
@@ -383,9 +383,9 @@ Window {
             ColumnLayout { width: parent.width; spacing: 14
                 RowLayout { Layout.fillWidth: true; spacing: 16
                     ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; spacing: 2
-                        Txt { text: "Colore d'accento"; size: 15; font.weight: Font.DemiBold }
+                        Txt { text: "Colore d'accento"; size: 16; font.weight: Font.DemiBold }
                         Txt { text: win.st.accentMode === "fixed" ? "Scelto da te: " + (win.st.accent || "").toUpperCase()
-                                                                  : "Di solito lo prende dallo sfondo. Puoi anche sceglierlo tu."; size: 12.5; alpha: 0.6 } }
+                                                                  : "Di solito lo prende dallo sfondo. Puoi anche sceglierlo tu."; size: 13; alpha: 0.6 } }
                     Btn { text: "Sfondi e colori"; icon: "preferences-desktop-theme"; onClicked: api.open("cmd", "studio") } }
                 // i colori di Mocha, piu' «dallo sfondo»: un clic e cambia tutto il sistema
                 Row { spacing: 12
@@ -410,8 +410,8 @@ Window {
     Component { id: qModes
         Card {
             ColumnLayout { width: parent.width; spacing: 12
-                Txt { text: "Modalità"; size: 15; font.weight: Font.DemiBold }
-                Txt { text: "Cambiano insieme notifiche, prestazioni e luci in un clic."; size: 12.5; alpha: 0.6 }
+                Txt { text: "Modalità"; size: 16; font.weight: Font.DemiBold }
+                Txt { text: "Cambiano insieme notifiche, prestazioni e luci in un clic."; size: 13; alpha: 0.6 }
                 Flow { Layout.fillWidth: true; spacing: 8
                     Repeater { model: win.st.modes || []
                         Btn { required property var modelData; text: modelData.title; icon: modelData.icon
@@ -419,31 +419,31 @@ Window {
     Component { id: qProfile
         Card {
             ColumnLayout { width: parent.width; spacing: 12
-                Txt { text: "Prestazioni"; size: 15; font.weight: Font.DemiBold }
+                Txt { text: "Prestazioni"; size: 16; font.weight: Font.DemiBold }
                 RowLayout { Layout.fillWidth: true; spacing: 8
                     Repeater { model: [["power-saver", "Silenzioso", "Consuma poco, ventole basse"], ["balanced", "Bilanciato", "Per tutti i giorni"],
                                        ["performance", "Al massimo", "Giochi e lavori pesanti"]]
                         Rectangle {
                             required property var modelData
                             readonly property bool sel: win.st.profile === modelData[0]
-                            Layout.fillWidth: true; implicitHeight: 70; radius: 14
+                            Layout.fillWidth: true; implicitHeight: 70; radius: 16
                             color: sel ? Theme.alpha(Theme.accent, 0.25) : (pma.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.04))
                             border.width: sel ? 1.5 : 0; border.color: Theme.accent
                             ColumnLayout { anchors.centerIn: parent; spacing: 2
                                 Txt { Layout.alignment: Qt.AlignHCenter; text: modelData[1]; size: 14; font.weight: Font.DemiBold }
-                                Txt { Layout.alignment: Qt.AlignHCenter; text: modelData[2]; size: 11.5; alpha: 0.6 } }
+                                Txt { Layout.alignment: Qt.AlignHCenter; text: modelData[2]; size: 12; alpha: 0.6 } }
                             MouseArea { id: pma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setProfile(modelData[0]) }
                         } } } } } }
     Component { id: qKeys
         Card {
             ColumnLayout { width: parent.width; spacing: 10
-                Txt { text: "Scorciatoie di Mocha OS"; size: 15; font.weight: Font.DemiBold }
+                Txt { text: "Scorciatoie di Mocha OS"; size: 16; font.weight: Font.DemiBold }
                 GridLayout { columns: 2; columnSpacing: 24; rowSpacing: 6
                     Repeater { model: [["Windows + /", "Tutte le scorciatoie"], ["Alt + Spazio", "Hover"], ["Windows + Z", "Dove eravamo"],
                                        ["Windows + Alt + T", "Testo rapido"], ["Windows + Esc", "Perché è lento?"], ["Windows + W", "Panoramica"],
                                        ["Windows + I", "Impostazioni"], ["Windows + Alt + O", "Oggi"]]
                         RowLayout { required property var modelData; spacing: 10
-                            Rectangle { implicitWidth: kt.implicitWidth + 16; implicitHeight: 26; radius: 8; color: Qt.rgba(1, 1, 1, 0.08)
+                            Rectangle { implicitWidth: kt.implicitWidth + 16; implicitHeight: 26; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.08)
                                 Txt { id: kt; anchors.centerIn: parent; text: modelData[0]; size: 12; font.weight: Font.DemiBold; color: Theme.accent } }
                             Txt { text: modelData[1]; size: 13; alpha: 0.8 } } } } } } }
     Component { id: qProfili
@@ -452,7 +452,7 @@ Window {
             ColumnLayout {
                 width: parent.width; spacing: 10
                 Txt { text: "Profili per app"; size: 16; font.weight: Font.DemiBold }
-                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12.5; alpha: 0.6
+                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6
                       text: "Quando apri queste app la modalità giusta si accende da sola, e si spegne quando le chiudi. Se hai scelto tu una modalità, resta la tua." }
                 Repeater {
                     model: win.st.profili || []
@@ -478,13 +478,13 @@ Window {
             ColumnLayout {
                 width: parent.width; spacing: 14
                 RowLayout { spacing: 14
-                    Rectangle { width: 46; height: 46; radius: 14
+                    Rectangle { width: 46; height: 46; radius: 16
                         gradient: Gradient { orientation: Gradient.Horizontal
                             GradientStop { position: 0; color: Theme.accent } GradientStop { position: 1; color: Qt.lighter(Theme.accent, 1.35) } }
                         Txt { anchors.centerIn: parent; text: "✦"; size: 22; color: Theme.crust; font.weight: Font.Bold } }
                     ColumnLayout { Layout.fillWidth: true; spacing: 2
                         Txt { text: (win.st.ai || {}).sdk && (win.st.ai || {}).key ? "Mocha AI è pronta" : "Prepariamo Mocha AI"; size: 16; font.weight: Font.DemiBold }
-                        Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12.5; alpha: 0.6
+                        Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6
                               text: "Scegli l'IA che preferisci. Le domande partono solo quando le fai tu; appunti e schermo solo se li chiedi." } }
                 }
                 // quale IA: Claude (abbonamento o chiave) oppure un'altra
@@ -497,7 +497,7 @@ Window {
                             width: pl.implicitWidth + 28; height: 34; radius: 17
                             color: sel ? Theme.accent : Qt.rgba(1, 1, 1, pm.containsMouse ? 0.12 : 0.07)
                             Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-                            Txt { id: pl; anchors.centerIn: parent; text: modelData.name; size: 12.5; font.weight: sel ? Font.Bold : Font.Normal
+                            Txt { id: pl; anchors.centerIn: parent; text: modelData.name; size: 13; font.weight: sel ? Font.Bold : Font.Normal
                                   color: sel ? Theme.crust : Theme.text }
                             MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                         onClicked: api.setAiBackend(modelData.id) } } } }
@@ -505,25 +505,25 @@ Window {
                 RowLayout { visible: (win.st.ai || {}).backend === "code"; Layout.fillWidth: true; spacing: 12
                     Rectangle { width: 26; height: 26; radius: 13; color: Theme.green
                         Txt { anchors.centerIn: parent; text: "✓"; size: 12; font.weight: Font.Bold; color: Theme.crust } }
-                    Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13.5
+                    Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 14
                           text: "Usa il tuo abbonamento a Claude tramite Claude Code: nessuna chiave e nessun costo in più (conta nei limiti d'uso dell'abbonamento)." } }
                 // Claude con chiave: serve la libreria
                 RowLayout { visible: (win.st.ai || {}).backend === "api"; Layout.fillWidth: true; spacing: 12
                     Rectangle { width: 26; height: 26; radius: 13; color: (win.st.ai || {}).sdk ? Theme.green : Qt.rgba(1, 1, 1, 0.1)
                         Txt { anchors.centerIn: parent; text: (win.st.ai || {}).sdk ? "✓" : "1"; size: 12; font.weight: Font.Bold; color: (win.st.ai || {}).sdk ? Theme.crust : Theme.text } }
-                    Txt { Layout.fillWidth: true; text: (win.st.ai || {}).sdk ? "Libreria di Claude installata" : "Installa la libreria di Claude (python3-anthropic, chiede la password)"; size: 13.5; wrapMode: Text.WordWrap }
+                    Txt { Layout.fillWidth: true; text: (win.st.ai || {}).sdk ? "Libreria di Claude installata" : "Installa la libreria di Claude (python3-anthropic, chiede la password)"; size: 14; wrapMode: Text.WordWrap }
                     Btn { visible: !(win.st.ai || {}).sdk; text: "Installa"; onClicked: api.installAi() }
                 }
                 // IA sul PC: niente chiave
                 RowLayout { visible: !!(win.st.ai || {}).local; Layout.fillWidth: true; spacing: 12
                     Rectangle { width: 26; height: 26; radius: 13; color: Theme.green
                         Txt { anchors.centerIn: parent; text: "✓"; size: 12; font.weight: Font.Bold; color: Theme.crust } }
-                    Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13.5
+                    Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 14
                           text: (win.st.ai || {}).provider + " gira su questo PC: nessuna chiave, e le domande non escono dal computer. Tienilo aperto mentre usi Mocha AI." } }
                 // indirizzo (solo «Altro»)
                 RowLayout { visible: (win.st.ai || {}).backend === "custom"; Layout.fillWidth: true; spacing: 8
-                    Rectangle { Layout.fillWidth: true; implicitHeight: 38; radius: 19; color: Qt.rgba(1, 1, 1, 0.07)
-                        border.width: baseIn.activeFocus ? 1.5 : 0; border.color: Theme.accent
+                    Rectangle { Layout.fillWidth: true; implicitHeight: 40; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
+                        border.width: baseIn.activeFocus ? 2 : 0; border.color: Theme.accent
                         TextInput { id: baseIn; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
                             color: Theme.text; font.family: "Inter"; font.pixelSize: 13; clip: true; text: (win.st.ai || {}).base || ""
                             onAccepted: api.setAiBase(text)
@@ -532,15 +532,15 @@ Window {
                 // chiave
                 RowLayout { visible: (win.st.ai || {}).backend !== "code" && !(win.st.ai || {}).local; Layout.fillWidth: true; spacing: 12
                     Rectangle { width: 26; height: 26; radius: 13; color: (win.st.ai || {}).key ? Theme.green : Qt.rgba(1, 1, 1, 0.1)
-                        Txt { anchors.centerIn: parent; text: (win.st.ai || {}).key ? "✓" : "🔑"; size: 12; font.weight: Font.Bold; color: (win.st.ai || {}).key ? Theme.crust : Theme.text } }
+                        Txt { anchors.centerIn: parent; text: (win.st.ai || {}).key ? "✓" : "2"; size: 12; font.weight: Font.Bold; color: (win.st.ai || {}).key ? Theme.crust : Theme.text } }
                     ColumnLayout { Layout.fillWidth: true; spacing: 6
-                        Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13.5
+                        Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 14
                               text: (win.st.ai || {}).key ? "Chiave salvata su questo PC (puoi sostituirla)"
                                   : (win.st.ai || {}).backend === "api" ? "Incolla la tua chiave API di Claude (da console.anthropic.com › API Keys)"
                                   : "Incolla la tua chiave di " + ((win.st.ai || {}).provider || "") + ((win.st.ai || {}).where ? " (da " + (win.st.ai || {}).where + ")" : "") }
                         RowLayout { Layout.fillWidth: true; spacing: 8
-                            Rectangle { Layout.fillWidth: true; implicitHeight: 38; radius: 19; color: Qt.rgba(1, 1, 1, 0.07)
-                                border.width: keyIn.activeFocus ? 1.5 : 0; border.color: Theme.accent
+                            Rectangle { Layout.fillWidth: true; implicitHeight: 40; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
+                                border.width: keyIn.activeFocus ? 2 : 0; border.color: Theme.accent
                                 TextInput { id: keyIn; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
                                     echoMode: TextInput.Password; color: Theme.text; font.family: "Inter"; font.pixelSize: 13; clip: true
                                     onAccepted: { api.saveAiKey(text); text = "" }
@@ -553,7 +553,7 @@ Window {
                 ColumnLayout { visible: !!(win.st.ai || {}).provider; Layout.fillWidth: true; spacing: 8
                     Component.onCompleted: api.loadAiModels()
                     Txt { text: "Modello" + ((win.st.ai || {}).model ? ": " + (win.st.ai || {}).model : " (scelto in automatico)"); size: 13; font.weight: Font.DemiBold; alpha: 0.75 }
-                    Txt { visible: !(win.st.aiModels || []).length; Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12.5; alpha: 0.6
+                    Txt { visible: !(win.st.aiModels || []).length; Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6
                           text: (win.st.ai || {}).key ? "Nessun modello trovato: controlla la chiave o che il programma sia aperto." : "Dopo la chiave compaiono qui i modelli disponibili." }
                     Flow { Layout.fillWidth: true; spacing: 6
                         Repeater { model: win.st.aiModels || []
@@ -575,7 +575,7 @@ Window {
                               text: (win.st.voice || {}).pronta ? "Pronta: microfono in Mocha AI e in Hover, oppure Ctrl+D. Funziona senza internet."
                                     : "Parli e Mocha scrive. Tutto resta sul PC: serve scaricare una volta il motore e il modello italiano (circa 500 MB)." } }
                     Btn { visible: !(win.st.voice || {}).pronta; text: "Attiva"; primary: true; onClicked: api.setupVoice() }
-                    Txt { visible: !!(win.st.voice || {}).pronta; text: "✓"; size: 18; color: Theme.green }
+                    Txt { visible: !!(win.st.voice || {}).pronta; text: "✓"; size: 16; color: Theme.green }
                 }
                 Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12; alpha: 0.6
                       text: "Scorciatoie: Windows + X per chiedere, Windows + Shift + X per Mocha Lens. In Hover scrivi «?» e la domanda. Ctrl+D per dettare." }
@@ -586,8 +586,8 @@ Window {
             RowLayout { width: parent.width; spacing: 14
                 Chip { icon: "internet-web-browser" }
                 ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; spacing: 2
-                    Txt { text: "Browser predefinito"; size: 15; font.weight: Font.DemiBold }
-                    Txt { text: win.st.browser || "—"; size: 12.5; alpha: 0.6 } }
+                    Txt { text: "Browser predefinito"; size: 16; font.weight: Font.DemiBold }
+                    Txt { text: win.st.browser || "—"; size: 13; alpha: 0.6 } }
                 Btn { text: "Cambia"; onClicked: api.open("kcm", "kcm_componentchooser") } } } }
     Component { id: qGrafica
         Card {
@@ -611,12 +611,12 @@ Window {
                 RowLayout { Layout.fillWidth: true; spacing: 14
                     Chip { icon: "video-display"; strong: true }
                     ColumnLayout { Layout.fillWidth: true; spacing: 2
-                        Txt { text: "Memoria grafica"; size: 15; font.weight: Font.DemiBold }
-                        Txt { Layout.fillWidth: true; size: 12.5; alpha: 0.6; wrapMode: Text.WordWrap
+                        Txt { text: "Memoria grafica"; size: 16; font.weight: Font.DemiBold }
+                        Txt { Layout.fillWidth: true; size: 13; alpha: 0.6; wrapMode: Text.WordWrap
                               text: gm.g.tipo === "integrata" ? "La grafica integrata usa la RAM del PC: ora " + gm.gb(gm.g.inUso || 0) + " su " + gm.gb(gm.g.ram || 0)
                                   : gm.g.tipo === "dedicata" ? (gm.g.nome || "La scheda video") + " ha " + gm.gb(gm.g.riservata || 0) + " di memoria propria"
                                   : "La grafica Intel usa la RAM quanto le serve" } }
-                    Txt { visible: gm.g.tipo === "integrata"; text: "fino a " + gm.gb(gm.g.condivisa || 0); size: 15; font.weight: Font.DemiBold } }
+                    Txt { visible: gm.g.tipo === "integrata"; text: "fino a " + gm.gb(gm.g.condivisa || 0); size: 16; font.weight: Font.DemiBold } }
 
                 // la RAM del PC: riservata dal BIOS, usata ora dalla grafica, quanto può prendere al massimo
                 Item { visible: gm.g.tipo === "integrata"; Layout.fillWidth: true; implicitHeight: 14
@@ -631,47 +631,47 @@ Window {
                     Repeater { model: [[1, "Riservata dal BIOS · " + gm.gb(gm.g.riservata || 0)], [0.7, "Usata adesso"], [0.22, "Può prendere quando serve"]]
                         Row { required property var modelData; spacing: 6
                             Rectangle { width: 10; height: 10; radius: 5; anchors.verticalCenter: parent.verticalCenter; color: Theme.alpha(Theme.accent, modelData[0]) }
-                            Txt { text: modelData[1]; size: 11.5; alpha: 0.6 } } } }
+                            Txt { text: modelData[1]; size: 12; alpha: 0.6 } } } }
 
                 // le tre scelte
-                Txt { visible: !!gm.g.regolabile; Layout.fillWidth: true; Layout.topMargin: 4; size: 12.5; alpha: 0.75; wrapMode: Text.WordWrap
+                Txt { visible: !!gm.g.regolabile; Layout.fillWidth: true; Layout.topMargin: 4; size: 13; alpha: 0.75; wrapMode: Text.WordWrap
                       text: "Quanta RAM può prendere la grafica. Più spazio aiuta giochi pesanti e IA sul PC; la grafica la usa solo quando serve e poi la restituisce." }
                 RowLayout { visible: !!gm.g.regolabile; Layout.fillWidth: true; spacing: 8; enabled: !!gm.g.attivo && !gm.lavora; opacity: enabled ? 1 : 0.45
                     Repeater { model: gm.scelte
                         Rectangle {
                             required property var modelData
                             readonly property bool sel: modelData[0] === 0 ? (gm.g.scelto || 0) === 0 : gm.g.scelto === modelData[0]
-                            Layout.fillWidth: true; implicitHeight: 70; radius: 14
+                            Layout.fillWidth: true; implicitHeight: 70; radius: 16
                             color: sel ? Theme.alpha(Theme.accent, 0.25) : (gma.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.04))
                             border.width: sel ? 1.5 : 0; border.color: Theme.accent
                             ColumnLayout { anchors.centerIn: parent; spacing: 2
                                 Txt { Layout.alignment: Qt.AlignHCenter; text: modelData[1]; size: 14; font.weight: Font.DemiBold }
-                                Txt { Layout.alignment: Qt.AlignHCenter; text: modelData[2]; size: 11.5; alpha: 0.6 } }
+                                Txt { Layout.alignment: Qt.AlignHCenter; text: modelData[2]; size: 12; alpha: 0.6 } }
                             MouseArea { id: gma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                         onClicked: if (!sel) gm.scegli(modelData[0]) } } } }
 
                 // la prima volta: serve installare l'aiutante (password, una volta sola)
                 RowLayout { visible: !!gm.g.regolabile && !gm.g.attivo; Layout.fillWidth: true; spacing: 12
-                    Txt { Layout.fillWidth: true; size: 12.5; color: Theme.yellow; wrapMode: Text.WordWrap
+                    Txt { Layout.fillWidth: true; size: 13; color: Theme.yellow; wrapMode: Text.WordWrap
                           text: "Per cambiarla serve attivare la regolazione, una volta sola, con la password." }
                     Btn { text: "Attiva"; primary: true; icon: "unlock"; onClicked: api.attivaGrafica() } }
-                Txt { visible: gm.lavora; size: 12.5; alpha: 0.6; text: "Aspetto la password…" }
-                Txt { visible: !!win.st.graficaErrore; size: 12.5; color: Theme.red; text: win.st.graficaErrore || "" }
+                Txt { visible: gm.lavora; size: 13; alpha: 0.6; text: "Aspetto la password…" }
+                Txt { visible: !!win.st.graficaErrore; size: 13; color: Theme.red; text: win.st.graficaErrore || "" }
                 RowLayout { visible: !!gm.g.regolabile && !!gm.g.riavvio; Layout.fillWidth: true; spacing: 12
-                    Txt { Layout.fillWidth: true; size: 12.5; color: Theme.yellow; wrapMode: Text.WordWrap
+                    Txt { Layout.fillWidth: true; size: 13; color: Theme.yellow; wrapMode: Text.WordWrap
                           text: "Scelto: " + (gm.g.scelto > 0 ? gm.g.scelto + " GB" : "automatica") + ". Vale dal prossimo riavvio." }
                     Btn { text: "Riavvia ora"; icon: "system-reboot"; onClicked: api.riavvia() } }
 
                 // opzioni avanzate: il valore preciso
-                Txt { visible: !!gm.g.regolabile; text: (gm.avanzate ? "▾" : "▸") + "  Opzioni avanzate"; size: 12.5; color: Theme.accent
+                Txt { visible: !!gm.g.regolabile; text: (gm.avanzate ? "▾" : "▸") + "  Opzioni avanzate"; size: 13; color: Theme.accent
                       MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: gm.avanzate = !gm.avanzate } }
                 ColumnLayout { visible: !!gm.g.regolabile && gm.avanzate; Layout.fillWidth: true; spacing: 10
                     RowLayout { Layout.fillWidth: true; spacing: 14
                         Level { Layout.fillWidth: true; max: (gm.g.massimo || 2) - (gm.g.minimo || 2); value: gm.prova - (gm.g.minimo || 2)
                                 enabled: !!gm.g.attivo; onMoved: v => gm.prova = v + (gm.g.minimo || 2) }
-                        Txt { text: gm.prova + " GB"; size: 15; font.weight: Font.DemiBold; Layout.preferredWidth: 56 }
+                        Txt { text: gm.prova + " GB"; size: 14; font.weight: Font.DemiBold; Layout.preferredWidth: 56 }
                         Btn { text: "Applica"; enabled: !!gm.g.attivo && gm.prova !== gm.g.scelto; opacity: enabled ? 1 : 0.4; onClicked: gm.scegli(gm.prova) } }
-                    Txt { Layout.fillWidth: true; size: 11.5; alpha: 0.6; wrapMode: Text.WordWrap
+                    Txt { Layout.fillWidth: true; size: 12; alpha: 0.6; wrapMode: Text.WordWrap
                           text: "Da " + (gm.g.minimo || 2) + " a " + (gm.g.massimo || 2) + " GB: almeno 4 GB restano sempre ai programmi. "
                               + "La parte riservata dal BIOS (" + gm.gb(gm.g.riservata || 0) + ") si cambia solo dal BIOS, alla voce «UMA Frame Buffer Size»: "
                               + "su Linux conta poco, perché la grafica usa soprattutto la memoria condivisa." } }
@@ -683,8 +683,8 @@ Window {
                     Image { anchors.fill: parent; visible: !!win.st.face; source: win.st.face ? "image://round/" + win.st.face : ""; fillMode: Image.PreserveAspectCrop }
                     Txt { anchors.centerIn: parent; visible: !win.st.face; text: (win.st.user || "?").charAt(0); size: 24; font.weight: Font.DemiBold } }
                 ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; spacing: 2
-                    Txt { text: win.st.user || ""; size: 17; font.weight: Font.DemiBold }
-                    Txt { text: "Amministratore di questo PC"; size: 12.5; alpha: 0.6 } }
+                    Txt { text: win.st.user || ""; size: 16; font.weight: Font.DemiBold }
+                    Txt { text: "Amministratore di questo PC"; size: 13; alpha: 0.6 } }
                 Btn { text: "Modifica"; onClicked: api.open("kcm", "kcm_users") } } } }
     Component { id: qAbout
         Card {
@@ -694,7 +694,7 @@ Window {
                 RowLayout { spacing: 18
                     Logo { px: 64 }
                     ColumnLayout { spacing: 2
-                        Txt { text: (win.st.about || {}).name || "Mocha OS"; size: 26; display: true; font.weight: Font.DemiBold }
+                        Txt { text: (win.st.about || {}).name || "Mocha OS"; size: 28; display: true; font.weight: Font.Bold }
                         Txt { text: (win.st.about || {}).base || ""; size: 13; alpha: 0.6 } } }
                 GridLayout {
                     Layout.fillWidth: true; columns: 2; columnSpacing: 12; rowSpacing: 10
@@ -705,11 +705,11 @@ Window {
                                          ["plasma", "Desktop", "KDE Plasma " + (a.plasma || "")], ["system-run", "Kernel", "Linux " + (a.kernel || "")]] }
                         Rectangle {
                             required property var modelData
-                            Layout.fillWidth: true; implicitHeight: 58; radius: 14; color: Qt.rgba(1, 1, 1, 0.04)
+                            Layout.fillWidth: true; implicitHeight: 58; radius: 16; color: Qt.rgba(1, 1, 1, 0.04)
                             RowLayout { anchors.fill: parent; anchors.margins: 12; spacing: 12
                                 Ico { name: modelData[0]; px: 20; opacity: 0.85 }
                                 ColumnLayout { Layout.fillWidth: true; spacing: 1
-                                    Txt { text: modelData[1]; size: 11.5; alpha: 0.6 }
-                                    Txt { Layout.fillWidth: true; text: modelData[2] || "—"; size: 13.5; font.weight: Font.DemiBold } } }
+                                    Txt { text: modelData[1]; size: 12; alpha: 0.6 }
+                                    Txt { Layout.fillWidth: true; text: modelData[2] || "—"; size: 14; font.weight: Font.DemiBold } } }
                         } } } } } }
 }

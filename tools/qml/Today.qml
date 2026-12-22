@@ -69,9 +69,9 @@ Window {
                     anchors.fill: parent; spacing: 20
                     ColumnLayout { Layout.fillWidth: true; spacing: 6
                         Txt { text: win.head.hello; size: 34; display: true; font.weight: Font.Bold; Layout.fillWidth: true; elide: Text.ElideRight }
-                        Txt { text: win.head.date; size: 17; alpha: 0.75 }
+                        Txt { text: win.head.date; size: 16; alpha: 0.75 }
                         Item { Layout.fillHeight: true }
-                        Txt { visible: !!win.w.text; size: 15; alpha: 0.85; Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        Txt { visible: !!win.w.text; size: 14; alpha: 0.85; Layout.fillWidth: true; wrapMode: Text.WordWrap
                               text: win.w.text ? win.w.text + (win.w.days && win.w.days.length ? " · max " + win.w.days[0].max + "° min " + win.w.days[0].min + "°" : "") : "" }
                     }
                     ColumnLayout { spacing: 0; visible: win.w.temp !== undefined
@@ -114,7 +114,7 @@ Window {
                 label: "Musica"; Layout.fillWidth: true; Layout.fillHeight: true
                 Rectangle {     // copertina del brano, se il lettore la dà
                     visible: !!win.music.art; Layout.fillWidth: true; Layout.preferredHeight: width * 0.62; Layout.bottomMargin: 6
-                    radius: 14; clip: true; color: Qt.rgba(1, 1, 1, 0.05)
+                    radius: 16; clip: true; color: Qt.rgba(1, 1, 1, 0.05)
                     Image { anchors.fill: parent; source: win.music.art || ""; fillMode: Image.PreserveAspectCrop; asynchronous: true
                             opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.ms(300) } } }
                 }

@@ -10,12 +10,14 @@ Item {
     property bool shadow: typeof mtShot === "undefined" || !mtShot
     default property alias content: inner.data
     property real padding: 20
+    // l'ombra sta nel margine trasparente della finestra: più larga verrebbe tagliata dritta
+    property real ariaOmbra: anchors.margins > 0 ? Math.max(6, anchors.margins - 2) : 32
     Rectangle {
         id: shape
         anchors.fill: parent; radius: g.radius
         color: Qt.tint(Qt.rgba(0.094, 0.094, 0.145, g.opacityLevel), Theme.alpha(Theme.accent, g.strength))
         layer.enabled: g.shadow
-        layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#aa000000"; shadowBlur: 1.0; shadowVerticalOffset: 8; autoPaddingEnabled: true }
+        layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#aa000000"; shadowBlur: 1.0; blurMax: g.ariaOmbra; shadowVerticalOffset: 2; autoPaddingEnabled: true }
     }
     Rectangle {   // luce sul bordo alto
         anchors.fill: parent; radius: g.radius; color: "transparent"

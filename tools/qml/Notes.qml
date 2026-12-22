@@ -17,26 +17,24 @@ ApplicationWindow {
     Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
 
     Glass {
-        anchors.fill: parent; anchors.margins: 10
-        opacityLevel: 0.95
+        anchors.fill: parent; anchors.margins: 12
+        radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
         ColumnLayout {
-            anchors.fill: parent; spacing: 12
-            RowLayout {
-                Txt { text: "Note"; size: 28; display: true; font.weight: Font.Bold; Layout.fillWidth: true }
-                Btn { visible: win.notes.some(n => n.done); text: "Togli le fatte"; danger: true; size: 12; implicitHeight: 32
-                      onClicked: { api.clean(); win.reload() } }
-                Chiudi { onClicked: Qt.quit() }
+            anchors.fill: parent; spacing: 16
+            Testata {
+                icona: "mochaglass-note"; titolo: "Note"; onChiudi: Qt.quit()
+                Btn { visible: win.notes.some(n => n.done); text: "Togli le fatte"; danger: true; size: 13; onClicked: { api.clean(); win.reload() } }
             }
             Rectangle {
-                Layout.fillWidth: true; height: 46; radius: 23; color: Qt.rgba(1, 1, 1, 0.07)
+                Layout.fillWidth: true; implicitHeight: 46; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
                 border.width: input.activeFocus ? 2 : 0; border.color: Theme.accent
                 TextField {
                     id: input
                     anchors.fill: parent; anchors.leftMargin: 18; anchors.rightMargin: 18
                     placeholderText: "Scrivi una nota e premi Invio"
                     placeholderTextColor: Theme.alpha(Theme.text, 0.6)
-                    color: Theme.text; font.family: "Inter"; font.pixelSize: 15
+                    color: Theme.text; font.family: "Inter"; font.pixelSize: 14
                     background: null; focus: true
                     onAccepted: { if (text.trim() !== "") { api.add(text); text = ""; win.reload() } }
                 }

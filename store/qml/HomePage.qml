@@ -18,7 +18,7 @@ QQC2.ScrollView {
             Layout.fillWidth: true
             Layout.topMargin: 24; Layout.leftMargin: 28; Layout.rightMargin: 28
             Layout.preferredHeight: 250
-            radius: 22
+            radius: 20
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: Qt.alpha(win.accent, 0.55) }

@@ -46,16 +46,13 @@ Window {
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
         ColumnLayout {
-            anchors.fill: parent; spacing: 14
-            RowLayout {
-                Layout.fillWidth: true
-                ColumnLayout { spacing: 2
-                    Txt { text: "Pulizia"; size: 28; display: true; font.weight: Font.Bold }
-                    Txt { text: win.info ? "Liberi " + win.info.free + " su " + win.info.total + (win.result ? " · " + win.result : "") : "Guardo cosa occupa spazio…"; size: 14; alpha: 0.6 } }
-                Item { Layout.fillWidth: true }
+            anchors.fill: parent; spacing: 16
+            Testata {
+                icona: "mochaglass-pulizia"; titolo: "Pulizia"
+                sotto: win.info ? "Liberi " + win.info.free + " su " + win.info.total + (win.result ? " · " + win.result : "") : "Guardo cosa occupa spazio…"
+                onChiudi: Qt.quit()
                 Btn { text: "Pulisci"; size: 13; selected: win.scheda === "pulizia"; onClicked: win.scheda = "pulizia" }
                 Btn { text: "Mappa"; size: 13; selected: win.scheda === "mappa"; onClicked: win.scheda = "mappa" }
-                Chiudi { onClicked: Qt.quit() }
             }
             Rectangle {   // barra del disco
                 Layout.fillWidth: true; height: 8; radius: 4; color: Qt.rgba(1, 1, 1, 0.08); visible: !!win.info
@@ -68,7 +65,7 @@ Window {
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 10
                 RowLayout { Layout.fillWidth: true; spacing: 10
                     Btn { visible: win.qui !== win.casa; text: "Indietro"; size: 13; onClicked: win.su() }
-                    Txt { Layout.fillWidth: true; elide: Text.ElideMiddle; size: 15; font.weight: Font.DemiBold
+                    Txt { Layout.fillWidth: true; elide: Text.ElideMiddle; size: 14; font.weight: Font.DemiBold
                           text: (win.qui === win.casa ? (win.casa === "/" ? "Tutto il PC" : "La tua cartella") : win.qui.split("/").pop()) + (win.v.c ? "  ·  " + win.v.peso : "") }
                     Btn { text: win.casa === "/" ? "Solo i miei file" : "Tutto il PC"; size: 13; onClicked: { win.v = { c: false, voci: [] }; api.leggiMappa(win.casa === "/" ? "" : "/", true) } }
                     Btn { icon: "view-refresh"; text: "Rileggi"; size: 13; opacity: win.legge ? 0.5 : 1; onClicked: if (!win.legge) { win.legge = true; api.leggiMappa(win.casa, false) } } }
@@ -129,7 +126,7 @@ Window {
                         HoverHandler { id: rh }
                         RowLayout {
                             anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; spacing: 12
-                            Rectangle { width: 22; height: 22; radius: 7
+                            Rectangle { width: 22; height: 22; radius: 8
                                 color: win.picked[modelData.id] ? (modelData.danger ? Theme.red : Theme.accent) : "transparent"
                                 border.width: 2; border.color: win.picked[modelData.id] ? "transparent" : Qt.rgba(1, 1, 1, 0.3)
                                 Txt { anchors.centerIn: parent; visible: !!win.picked[modelData.id]; text: "✓"; color: Theme.crust; size: 13; font.weight: Font.Bold } }
@@ -144,7 +141,7 @@ Window {
                         MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor
                             onClicked: { const p = Object.assign({}, win.picked); p[modelData.id] = !p[modelData.id]; win.picked = p } }
                     }
-                    Txt { anchors.centerIn: parent; visible: win.info && win.info.items.length === 0; text: "Tutto in ordine: niente da pulire"; size: 15; alpha: 0.6 }
+                    Txt { anchors.centerIn: parent; visible: win.info && win.info.items.length === 0; text: "Tutto in ordine: niente da pulire"; size: 14; alpha: 0.6 }
                 }
             }
             RowLayout {

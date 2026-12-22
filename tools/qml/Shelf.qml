@@ -67,7 +67,7 @@ Window {
         anchors.right: parent.right; anchors.rightMargin: shelf.open ? 10 : -width
         anchors.verticalCenter: parent.verticalCenter
         width: 270; height: Math.min(540, Math.max(200, col.implicitHeight + 40))
-        radius: 26; opacityLevel: 0.94; padding: 18
+        radius: 26; opacityLevel: 0.94; padding: 18; ariaOmbra: 8
         opacity: shelf.open ? 1 : 0
         Behavior on anchors.rightMargin { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
@@ -83,7 +83,7 @@ Window {
             }
             Rectangle {   // zona di rilascio
                 visible: shelf.items.length === 0 || shelf.dragIn
-                Layout.fillWidth: true; Layout.preferredHeight: 110; radius: 18
+                Layout.fillWidth: true; Layout.preferredHeight: 110; radius: 16
                 color: shelf.dragIn ? Theme.alpha(Theme.accent, 0.18) : Qt.rgba(1, 1, 1, 0.04)
                 border.width: 2; border.color: Theme.alpha(Theme.accent, shelf.dragIn ? 0.8 : 0.3)
                 ColumnLayout { anchors.centerIn: parent; spacing: 6
@@ -99,7 +99,7 @@ Window {
                 delegate: Rectangle {
                     id: row
                     required property var modelData
-                    width: list.width; height: 52; radius: 14
+                    width: list.width; height: 52; radius: 16
                     color: rh.hovered ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.04)
                     HoverHandler { id: rh }
                     RowLayout {

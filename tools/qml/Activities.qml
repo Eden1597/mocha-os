@@ -21,8 +21,8 @@ Window {
     function pick(i) { api.start(items[i].key); Qt.quit() }
 
     Glass {
-        anchors.fill: parent; anchors.margins: 14
-        radius: 32; opacityLevel: 0.94
+        anchors.fill: parent; anchors.margins: 12
+        radius: 32; opacityLevel: 0.95
         scale: 0.94; opacity: 0
         Component.onCompleted: { scale = 1; opacity = 1 }
         Behavior on scale { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutBack } }
@@ -48,7 +48,7 @@ Window {
                     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
                     ColumnLayout {
                         anchors.fill: parent; anchors.margins: 18; spacing: 8
-                        Rectangle { width: 54; height: 54; radius: 18; color: Theme.alpha(Theme.accent, 0.2)
+                        Rectangle { width: 54; height: 54; radius: 16; color: Theme.alpha(Theme.accent, 0.2)
                             Ico { anchors.centerIn: parent; name: modelData.icona; px: 30 } }
                         Item { Layout.fillHeight: true }
                         Txt { text: modelData.nome; size: 20; font.weight: Font.Bold }

@@ -41,15 +41,11 @@ Window {
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
         ColumnLayout {
-            anchors.fill: parent; spacing: 18
-            RowLayout {
-                Layout.fillWidth: true; spacing: 16
-                Ico { name: "mochaglass-ponte"; px: 48 }
-                ColumnLayout { Layout.fillWidth: true; spacing: 2
-                    Txt { text: "Ponte rapido"; size: 28; display: true; font.weight: Font.Bold }
-                    Txt { Layout.fillWidth: true; size: 13; alpha: 0.6; text: "Foto, link, testo e file fra il telefono e questo PC, senza app" } }
+            anchors.fill: parent; spacing: 16
+            Testata {
+                icona: "mochaglass-ponte"; titolo: "Ponte rapido"; sotto: "Foto, link, testo e file fra il telefono e questo PC, senza app"
+                onChiudi: Qt.quit()
                 Btn { visible: win.pronto && win.s.attivo; text: "Spegni"; onClicked: api.accendi(false) }
-                Chiudi { Layout.alignment: Qt.AlignTop; onClicked: Qt.quit() }
             }
 
             // ---- spento, rete nuova o porta chiusa: una cosa sola da fare
@@ -94,7 +90,7 @@ Window {
                             id: riga
                             required property var modelData
                             property bool sicuro: false
-                            width: ListView.view.width; height: 60; radius: 18; color: Qt.rgba(1, 1, 1, 0.05)
+                            width: ListView.view.width; height: 60; radius: 16; color: Qt.rgba(1, 1, 1, 0.05)
                             RowLayout { anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 10; spacing: 12
                                 Ico { name: "smartphone"; px: 26 }
                                 ColumnLayout { Layout.fillWidth: true; spacing: 1
@@ -108,7 +104,7 @@ Window {
                 }
             }
             Item { visible: !win.pronto; Layout.fillWidth: true; Layout.fillHeight: true
-                Txt { anchors.centerIn: parent; text: "Mi preparo…"; size: 15; alpha: 0.6 } }
+                Txt { anchors.centerIn: parent; text: "Mi preparo…"; size: 14; alpha: 0.6 } }
             RowLayout {
                 Layout.fillWidth: true
                 Txt { Layout.fillWidth: true; size: 13; color: win.bene ? Theme.green : Theme.peach; text: win.avviso }

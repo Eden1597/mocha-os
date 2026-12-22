@@ -126,7 +126,7 @@ ColumnLayout {
                         QQC2.ToolTip.text: (modelData.file || "") + (modelData.version ? " · " + modelData.version : "")
                         enabled: !store.busy["github:" + modelData.repo]
                         implicitHeight: 30
-                        onClicked: modelData.installed ? store.removeGithub(modelData.repo) : store.installGithub(modelData.repo)
+                        onClicked: { if (modelData.installed) { togliGithub.repo = modelData.repo; togliGithub.open() } else store.installGithub(modelData.repo) }
                     }
                     GlassButton { text: "Pagina"; implicitHeight: 30; onClicked: Qt.openUrlExternally(modelData.url) }
                 }
@@ -134,4 +134,11 @@ ColumnLayout {
         }
     }
     Item { Layout.fillHeight: !grid.Layout.fillHeight; Layout.fillWidth: true }
+    Conferma {
+        id: togliGithub
+        property string repo: ""
+        title: "Rimuovere " + repo.split("/").pop() + "?"
+        testo: "L'app viene tolta da questo PC, insieme ai dati salvati nella sua cartella."
+        onAccepted: store.removeGithub(repo)
+    }
 }

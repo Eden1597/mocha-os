@@ -5,7 +5,7 @@ import Mocha
 // Mocha AI: una lastra di vetro con la conversazione; scrivi in basso, Invio per mandare, Esc per chiudere.
 Window {
     id: win
-    width: 760; height: 600
+    width: 784; height: 624
     visible: true
     color: "transparent"
     title: "Mocha AI"
@@ -78,7 +78,7 @@ Window {
     Component.onCompleted: { field.forceActiveFocus(); if (api.first && ready) Qt.callLater(() => ask(api.first, api.firstLabel)) }
 
     Glass {
-        anchors.fill: parent; radius: 28; padding: 0
+        anchors.fill: parent; anchors.margins: 12; radius: 32; opacityLevel: 0.95; padding: 0
         DragHandler { target: null; onActiveChanged: if (active) win.startSystemMove() }
 
         ColumnLayout {
@@ -93,10 +93,10 @@ Window {
                         GradientStop { position: 0; color: Theme.accent } GradientStop { position: 1; color: Qt.lighter(Theme.accent, 1.35) } }
                     Txt { anchors.centerIn: parent; text: "✦"; size: 20; color: Theme.crust; font.weight: Font.Bold
                           SequentialAnimation on opacity { running: win.busy; loops: Animation.Infinite
-                              NumberAnimation { to: 0.35; duration: 500 } NumberAnimation { to: 1; duration: 500 } } }
+                              NumberAnimation { to: 0.35; duration: Theme.ms(500) } NumberAnimation { to: 1; duration: Theme.ms(500) } } }
                 }
                 ColumnLayout { spacing: 0
-                    Txt { text: win.image ? "Mocha Lens" : "Mocha AI"; size: 18; font.weight: Font.DemiBold }
+                    Txt { text: win.image ? "Mocha Lens" : "Mocha AI"; size: 16; font.weight: Font.DemiBold }
                     Txt { text: win.busy ? "Sto lavorando…" : win.image ? "Cosa vuoi sapere di questa parte dello schermo?" : "Chiedi qualcosa o dai un comando al PC"; size: 12; alpha: 0.6 } }
                 Item { Layout.fillWidth: true }
                 Chiudi { onClicked: Qt.quit() }
@@ -109,7 +109,7 @@ Window {
                 ColumnLayout {
                     anchors.centerIn: parent; width: parent.width - 80; spacing: 12
                     Txt { Layout.alignment: Qt.AlignHCenter; text: "Mocha AI non è ancora pronta"; size: 20; font.weight: Font.DemiBold }
-                    Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 13.5; alpha: 0.65
+                    Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 14; alpha: 0.65
                           text: !win.st.sdk ? "Manca un componente (la libreria di Claude). Si installa dalle Impostazioni, alla voce Mocha AI."
                                             : "Serve la chiave di " + (win.st.provider || "Claude") + ": incollala nelle Impostazioni, alla voce Mocha AI. Resta solo su questo PC." }
                     Btn { Layout.alignment: Qt.AlignHCenter; text: "Apri Impostazioni › Mocha AI"; icon: "preferences-system"; onClicked: { api.settings(); Qt.quit() } }
@@ -150,7 +150,7 @@ Window {
                         readonly property bool me: row.who === "me"
                         anchors.right: me ? parent.right : undefined
                         width: Math.min(parent.width * (me ? 0.8 : 1), body.implicitWidth + 32)
-                        height: body.implicitHeight + 22; radius: 18
+                        height: body.implicitHeight + 22; radius: 16
                         color: me ? Theme.alpha(Theme.accent, 0.22) : row.who === "err" ? Theme.alpha(Theme.red, 0.14) : Qt.rgba(1, 1, 1, 0.05)
                         Text {
                             id: body
@@ -180,7 +180,7 @@ Window {
                             required property var modelData
                             width: ct.implicitWidth + 28; height: 34; radius: 17
                             color: cm.containsMouse ? Theme.alpha(Theme.accent, 0.25) : Qt.rgba(1, 1, 1, 0.07)
-                            Txt { id: ct; anchors.centerIn: parent; text: modelData[0]; size: 12.5 }
+                            Txt { id: ct; anchors.centerIn: parent; text: modelData[0]; size: 13 }
                             MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 onClicked: modelData[1].endsWith(" ") ? (field.text = modelData[1], field.cursorPosition = field.text.length, field.forceActiveFocus())
                                                                       : win.ask(modelData[1]) }
@@ -191,17 +191,17 @@ Window {
 
             // campo di testo
             Rectangle {
-                Layout.fillWidth: true; implicitHeight: Math.max(48, field.implicitHeight + 24); radius: 24
-                color: Qt.rgba(1, 1, 1, 0.07); border.width: field.activeFocus ? 1.5 : 0; border.color: Theme.accent
+                Layout.fillWidth: true; implicitHeight: Math.max(48, field.implicitHeight + 24); radius: 16
+                color: Qt.rgba(0, 0, 0, 0.25); border.width: field.activeFocus ? 2 : 0; border.color: Theme.accent
                 opacity: win.ready ? 1 : 0.4
                 TextEdit {
                     id: field
                     anchors.left: parent.left; anchors.right: mic.left; anchors.verticalCenter: parent.verticalCenter
                     anchors.leftMargin: 20; anchors.rightMargin: 10
-                    color: Theme.text; font.family: "Inter"; font.pixelSize: 15; wrapMode: TextEdit.Wrap
+                    color: Theme.text; font.family: "Inter"; font.pixelSize: 14; wrapMode: TextEdit.Wrap
                     enabled: win.ready; selectByMouse: true; selectionColor: Theme.alpha(Theme.accent, 0.5)
                     Keys.onReturnPressed: e => { if (e.modifiers & Qt.ShiftModifier) e.accepted = false; else win.ask(text) }
-                    Txt { visible: field.text === ""; size: 14.5; alpha: win.voiceMsg ? 0.75 : 0.6
+                    Txt { visible: field.text === ""; size: 14; alpha: win.voiceMsg ? 0.75 : 0.6
                           text: win.voiceState === "ascolto" ? "Ti ascolto… parla pure" : win.voiceState === "trascrivo" ? "Scrivo quello che hai detto…"
                               : win.voiceMsg ? win.voiceMsg : win.image ? "Chiedi di questa immagine…" : "Scrivi una domanda o un comando…" }
                 }

@@ -53,17 +53,17 @@ Window {
         id: pr
         property var v
         Layout.fillWidth: true
-        implicitHeight: col.implicitHeight + 24
+        implicitHeight: Math.max(40, col.implicitHeight) + 24
         radius: 16
         color: Qt.rgba(1, 1, 1, ph.hovered ? 0.06 : 0.035)
         border.width: 1; border.color: v.tipo === "comunita" ? Theme.alpha(Theme.peach, 0.25) : Qt.rgba(1, 1, 1, 0.06)
         HoverHandler { id: ph }
         RowLayout {
             anchors.fill: parent; anchors.margins: 12; spacing: 12
-            ColumnLayout { id: col; Layout.fillWidth: true; spacing: 3
+            ColumnLayout { id: col; Layout.fillWidth: true; Layout.maximumWidth: 9999; spacing: 3
                 RowLayout { spacing: 8
                     Txt { text: pr.v.titolo; size: 14; font.weight: Font.DemiBold; Layout.maximumWidth: 460; elide: Text.ElideRight }
-                    Rectangle { visible: (win.nomiFonte[pr.v.tipo] || "") !== ""; radius: 8; height: 20; width: ft.implicitWidth + 14
+                    Rectangle { visible: (win.nomiFonte[pr.v.tipo] || "") !== ""; radius: height / 2; height: 20; width: ft.implicitWidth + 14
                         color: pr.v.tipo === "comunita" ? Theme.alpha(Theme.peach, 0.18) : pr.v.tipo === "rpmfusion" ? Theme.alpha(Theme.blue, 0.18)
                              : Theme.alpha(Theme.accent, 0.16)
                         Txt { id: ft; anchors.centerIn: parent; size: 11; font.weight: Font.DemiBold
@@ -93,30 +93,24 @@ Window {
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
         ColumnLayout {
-            anchors.fill: parent; spacing: 14
-            RowLayout {
-                Layout.fillWidth: true; spacing: 14
-                Ico { name: "mochaglass-driver"; px: 44 }
-                ColumnLayout { spacing: 2
-                    Txt { text: "Driver"; size: 28; display: true; font.weight: Font.Bold }
-                    Txt { size: 14; alpha: 0.6
-                          text: win.domanda !== "" ? "Risultati per «" + win.domanda + "»"
-                              : win.dispositivi ? win.dispositivi.length + " dispositivi collegati · " + win.dispositivi.filter(d => !d.funziona).length + " senza driver"
-                              : "Guardo cosa c'è collegato…" } }
-                Item { Layout.fillWidth: true }
-                Chiudi { onClicked: Qt.quit() }
+            anchors.fill: parent; spacing: 16
+            Testata {
+                icona: "mochaglass-driver"; titolo: "Driver"
+                sotto: win.domanda !== "" ? "Risultati per «" + win.domanda + "»"
+                    : win.dispositivi ? win.dispositivi.length + " dispositivi collegati · " + win.dispositivi.filter(d => !d.funziona).length + " senza driver"
+                    : "Guardo cosa c'è collegato…"
+                onChiudi: Qt.quit()
             }
             // campo di ricerca
             Rectangle {
-                Layout.fillWidth: true; implicitHeight: 50; radius: 25
-                color: Qt.rgba(1, 1, 1, 0.06); border.width: campo.activeFocus ? 2 : 1
-                border.color: campo.activeFocus ? Theme.accent : Qt.rgba(1, 1, 1, 0.1)
+                Layout.fillWidth: true; implicitHeight: 50; radius: 16
+                color: Qt.rgba(0, 0, 0, 0.25); border.width: campo.activeFocus ? 2 : 0; border.color: Theme.accent
                 RowLayout { anchors.fill: parent; anchors.leftMargin: 18; anchors.rightMargin: 8; spacing: 10
                     Ico { name: "search"; px: 20; opacity: 0.6 }
                     QQC2.TextField {
                         id: campo
                         Layout.fillWidth: true
-                        background: null; color: Theme.text; font.pixelSize: 15
+                        background: null; color: Theme.text; font.pixelSize: 14
                         placeholderText: "Descrivi un dispositivo: «8BitDo Ultimate», «stampante Epson», «volante Logitech G29»…"
                         placeholderTextColor: Theme.alpha(Theme.text, 0.6)
                         onAccepted: win.cerca()
@@ -149,7 +143,7 @@ Window {
                     QQC2.ScrollBar.vertical: QQC2.ScrollBar { policy: QQC2.ScrollBar.AsNeeded }
                     delegate: Rectangle {
                         required property var modelData
-                        width: lista.width - 10; radius: 18
+                        width: lista.width - 10; radius: 16
                         implicitHeight: dcol.implicitHeight + 24; height: implicitHeight
                         color: Qt.rgba(1, 1, 1, 0.03)
                         ColumnLayout { id: dcol; anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 12; spacing: 8
@@ -159,7 +153,7 @@ Window {
                                     Txt { Layout.fillWidth: true; text: modelData.nome; size: 14; font.weight: Font.DemiBold; elide: Text.ElideRight }
                                     Txt { Layout.fillWidth: true; size: 12; alpha: 0.6; elide: Text.ElideRight
                                           text: (modelData.bus === "usb" ? "USB " : "PCI ") + modelData.id + (modelData.driver.length ? " · driver " + modelData.driver.join(", ") : "") } }
-                                Rectangle { radius: 10; height: 24; width: st.implicitWidth + 18
+                                Rectangle { radius: height / 2; height: 24; width: st.implicitWidth + 18
                                     color: modelData.funziona ? Theme.alpha(Theme.green, 0.16) : Theme.alpha(Theme.red, 0.16)
                                     Txt { id: st; anchors.centerIn: parent; size: 12; font.weight: Font.DemiBold
                                           color: modelData.funziona ? Theme.green : Theme.red
@@ -184,7 +178,7 @@ Window {
                                 Repeater { model: modelData.voci
                                     delegate: Proposta { required property var modelData; v: modelData } } } }
                         Txt { visible: !!win.ricerca && win.ricerca.gruppi.length === 0; Layout.fillWidth: true; Layout.topMargin: 40
-                              horizontalAlignment: Text.AlignHCenter; size: 15; alpha: 0.6; wrapMode: Text.WordWrap
+                              horizontalAlignment: Text.AlignHCenter; size: 14; alpha: 0.6; wrapMode: Text.WordWrap
                               text: "Niente di specifico per «" + win.domanda + "».\nSpesso vuol dire che funziona già: collegalo e guarda se compare tra i tuoi dispositivi." }
                         Txt { visible: win.cercando && !!win.ricerca; size: 12; alpha: 0.6; text: "Cerco ancora nei progetti Copr…" }
                     }

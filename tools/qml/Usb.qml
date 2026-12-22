@@ -45,7 +45,7 @@ Window {
                 Rectangle { width: 52; height: 52; radius: 16; color: Theme.alpha(Theme.accent, 0.2)
                     Ico { anchors.centerIn: parent; name: "drive-removable-media-usb"; px: 32 } }
                 ColumnLayout { spacing: 2; Layout.fillWidth: true
-                    Txt { text: win.info.name; size: 17; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+                    Txt { text: win.info.name; size: 16; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
                     Txt { text: win.gb(win.info.used) + " usati di " + win.gb(win.info.total) +
                                 (win.photos > 0 ? " · " + win.photos + " foto e video" : ""); size: 12; alpha: 0.65 } }
                 Chiudi { onClicked: Qt.quit() }

@@ -328,7 +328,7 @@ QtObject {
                             border.width: sel ? 1 : 0; border.color: Theme.alpha(root.acc, 0.5)
                             Row { anchors.centerIn: parent; spacing: 6
                                 Ico { anchors.verticalCenter: parent.verticalCenter; name: (root.pageInfo[modelData] || ["", ""])[1]; px: 14 }
-                                Txt { id: tl; anchors.verticalCenter: parent.verticalCenter; text: (root.pageInfo[modelData] || [modelData])[0]; size: 12.5
+                                Txt { id: tl; anchors.verticalCenter: parent.verticalCenter; text: (root.pageInfo[modelData] || [modelData])[0]; size: 12
                                       font.weight: sel ? Font.DemiBold : Font.Normal; color: sel ? root.ink : root.sub } }
                             MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 onClicked: { root.page = modelData; root.typing = false }
@@ -352,7 +352,7 @@ QtObject {
                         Glyph { item: modelData; px: 36 }
                         ColumnLayout {
                             Layout.fillWidth: true; spacing: 1
-                            Txt { Layout.fillWidth: true; text: modelData.text; size: 15; font.weight: Font.Bold; color: root.ink; font.features: { "tnum": 1 } }
+                            Txt { Layout.fillWidth: true; text: modelData.text; size: 14; font.weight: Font.Bold; color: root.ink; font.features: { "tnum": 1 } }
                             Txt { Layout.fillWidth: true; visible: !!modelData.sub; text: modelData.sub || ""; size: 12; color: root.sub }
                         }
                         Repeater {
@@ -414,7 +414,7 @@ QtObject {
                         source: root.view.art ? "image://round/" + root.view.art.replace("file://", "") + "?r=0.25" : "" } }
                 Column { anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(250, Math.max(mt.implicitWidth, ma.implicitWidth))
-                    Txt { id: mt; width: parent.width; text: root.view.text || ""; size: 15; font.weight: Font.Bold; color: root.ink }
+                    Txt { id: mt; width: parent.width; text: root.view.text || ""; size: 14; font.weight: Font.Bold; color: root.ink }
                     Txt { id: ma; width: parent.width; visible: text !== ""; text: root.view.sub || ""; size: 12; color: root.sub } }
                 Bars { playing: !!root.view.eq; anchors.verticalCenter: parent.verticalCenter }
                 Dots { anchors.verticalCenter: parent.verticalCenter }
@@ -439,14 +439,14 @@ QtObject {
                 Glyph { item: root.view; px: 30; anchors.verticalCenter: parent.verticalCenter }
                 Column { anchors.verticalCenter: parent.verticalCenter; spacing: 1
                     width: Math.min(300, Math.max(root.view.progress !== undefined ? 170 : 0, gt.implicitWidth, gs.visible ? gs.implicitWidth : 0))
-                    Txt { id: gt; width: parent.width; text: root.view.text || ""; size: 15; font.weight: Font.Bold; color: root.ink; font.features: { "tnum": 1 } }
+                    Txt { id: gt; width: parent.width; text: root.view.text || ""; size: 14; font.weight: Font.Bold; color: root.ink; font.features: { "tnum": 1 } }
                     Txt { id: gs; width: parent.width; visible: !!root.view.sub; text: root.view.sub || ""; size: 12; color: root.sub }
                     Item { visible: root.view.progress !== undefined; width: parent.width; height: 9
                         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 4; radius: 2; color: Qt.rgba(1, 1, 1, 0.10)
                             Rectangle { height: parent.height; radius: 2; color: root.view.color
                                 width: parent.width * Math.min(1, root.view.progress || 0)
                                 Behavior on width { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } } } } } }
-                Txt { visible: !!root.view.short; text: root.view.short || ""; display: true; size: 18; font.weight: Font.Bold
+                Txt { visible: !!root.view.short; text: root.view.short || ""; display: true; size: 16; font.weight: Font.Bold
                       color: root.view.color; font.features: { "tnum": 1 }; anchors.verticalCenter: parent.verticalCenter }
                 Dots { anchors.verticalCenter: parent.verticalCenter }
             } }
@@ -465,7 +465,7 @@ QtObject {
                     Txt { anchors.centerIn: parent; visible: avatar.status !== Image.Ready && !root.view.icon
                           text: (root.view.title || "?").charAt(0).toUpperCase(); display: true; size: 20; font.weight: Font.Black; color: Theme.crust } }
                 Txt { id: title; x: 54; y: 0; width: parent.width - 54; text: root.view.title || ""; size: 16; font.weight: Font.Bold; color: root.ink }
-                Txt { id: body; x: 54; y: 22; width: parent.width - 54; visible: text !== ""; text: root.view.body || ""; size: 15; color: root.sub
+                Txt { id: body; x: 54; y: 22; width: parent.width - 54; visible: text !== ""; text: root.view.body || ""; size: 14; color: root.sub
                       wrapMode: Text.WordWrap; maximumLineCount: 2 }
                 Row {
                     id: buttons
@@ -503,9 +503,9 @@ QtObject {
                         id: input
                         anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 44
                         verticalAlignment: TextInput.AlignVCenter
-                        color: root.ink; font.pixelSize: 15; selectionColor: root.acc; clip: true
+                        color: root.ink; font.pixelSize: 14; selectionColor: root.acc; clip: true
                         Txt { anchors.verticalCenter: parent.verticalCenter; visible: !input.text && !input.activeFocus
-                              text: "Scrivi la risposta…"; size: 15; color: root.sub }
+                              text: "Scrivi la risposta…"; size: 14; color: root.sub }
                         Keys.onReturnPressed: root.sendReply(text)
                         Keys.onEnterPressed: root.sendReply(text)
                         Keys.onEscapePressed: { root.replying = false; text = ""; noteEnd.restart() }
@@ -647,7 +647,7 @@ QtObject {
                         MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: ag.scelto = today || scelta ? null : d
                             onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) }
-                        Txt { anchors.centerIn: parent; text: d.getDate(); size: 12.5; font.weight: today ? Font.Bold : Font.Normal
+                        Txt { anchors.centerIn: parent; text: d.getDate(); size: 12; font.weight: today ? Font.Bold : Font.Normal
                               color: today ? Theme.crust : Theme.text; opacity: inMonth ? (d.getDay() === 0 ? 0.7 : 1) : 0.32 }
                         Rectangle { visible: !!ag.marks[ag.key(d)] && !today; width: 4; height: 4; radius: 2; color: root.acc
                                     anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 1 }
@@ -660,7 +660,7 @@ QtObject {
             Layout.fillWidth: true; Layout.alignment: Qt.AlignTop; spacing: 8
             Txt { text: ag.guarda.toLocaleDateString(Qt.locale(), "dddd"); size: 13; color: root.acc; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
             Txt { text: ag.guarda.toLocaleDateString(Qt.locale(), "d MMMM"); size: 26; font.weight: Font.Bold }
-            Txt { visible: ag.events.length === 0; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: ag.scelto ? "Niente in programma" : "Nessun impegno nei prossimi giorni"; size: 12.5; alpha: 0.6 }
+            Txt { visible: ag.events.length === 0; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: ag.scelto ? "Niente in programma" : "Nessun impegno nei prossimi giorni"; size: 12; alpha: 0.6 }
             Repeater {
                 model: ag.events
                 RowLayout {
@@ -669,7 +669,7 @@ QtObject {
                     Rectangle { implicitWidth: 3; Layout.fillHeight: true; radius: 2; color: modelData.color }
                     ColumnLayout { Layout.fillWidth: true; spacing: 0
                         Txt { Layout.fillWidth: true; text: modelData.title; size: 13; font.weight: Font.DemiBold }
-                        Txt { size: 11.5; alpha: 0.6
+                        Txt { size: 11; alpha: 0.6
                               text: (ag.scelto ? (modelData.allDay ? "Tutto il giorno" : "") : modelData.day === 0 ? "Oggi" : modelData.day === 1 ? "Domani" : new Date(modelData.at).toLocaleDateString(Qt.locale(), "dddd"))
                                     + (modelData.allDay ? "" : (ag.scelto ? "" : " · ") + Qt.formatTime(new Date(modelData.at), "HH:mm")) + (modelData.reminder ? " · promemoria" : "") } }
                 }
@@ -697,7 +697,7 @@ QtObject {
         Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
         Column { anchors.centerIn: parent; spacing: 4
             Ico { anchors.horizontalCenter: parent.horizontalCenter; name: tile.icon; px: 20 }
-            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: tile.label; size: 11.5; color: tile.on ? root.ink : root.sub } }
+            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: tile.label; size: 11; color: tile.on ? root.ink : root.sub } }
         MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tile.clicked()
             onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) }
     }
@@ -725,8 +725,8 @@ QtObject {
                 Column { required property var modelData; width: 64; spacing: 3
                     Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.h; size: 11; alpha: 0.6 }
                     Ico { anchors.horizontalCenter: parent.horizontalCenter; name: modelData.icon; px: 22 }
-                    Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.temp + "°"; size: 12.5; font.weight: Font.DemiBold }
-                    Txt { anchors.horizontalCenter: parent.horizontalCenter; visible: modelData.rain > 0; text: modelData.rain + "%"; size: 10; color: Theme.blue } } } }
+                    Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.temp + "°"; size: 12; font.weight: Font.DemiBold }
+                    Txt { anchors.horizontalCenter: parent.horizontalCenter; visible: modelData.rain > 0; text: modelData.rain + "%"; size: 11; color: Theme.blue } } } }
         Rectangle { visible: !!parent.w; Layout.fillWidth: true; implicitHeight: 1; color: Qt.rgba(1, 1, 1, 0.08) }
         Repeater { model: parent.w ? parent.w.days : []
             RowLayout { required property var modelData; Layout.fillWidth: true; spacing: 12
@@ -757,7 +757,7 @@ QtObject {
                 Image { anchors.fill: parent; asynchronous: true; sourceSize.width: 184; sourceSize.height: 184
                         source: parent.parent.parent.m && parent.parent.parent.m.art ? "image://round/" + parent.parent.parent.m.art.replace("file://", "") + "?r=0.2" : "" } }
             ColumnLayout { Layout.fillWidth: true; spacing: 4
-                Txt { Layout.fillWidth: true; text: parent.parent.parent.m ? parent.parent.parent.m.title : ""; size: 17; font.weight: Font.Bold; elide: Text.ElideRight }
+                Txt { Layout.fillWidth: true; text: parent.parent.parent.m ? parent.parent.parent.m.title : ""; size: 16; font.weight: Font.Bold; elide: Text.ElideRight }
                 Txt { Layout.fillWidth: true; text: parent.parent.parent.m ? parent.parent.parent.m.artist || "" : ""; size: 13; color: root.sub; elide: Text.ElideRight }
                 Row { Layout.topMargin: 8; spacing: 10
                     Pill { icon: "media-skip-backward"; onClicked: api.action("Previous", root.st.music.bus) }
@@ -766,7 +766,7 @@ QtObject {
                     Pill { icon: "media-skip-forward"; onClicked: api.action("Next", root.st.music.bus) } } }
         }
         RowLayout { visible: !!parent.m && parent.m.length > 0; Layout.fillWidth: true; spacing: 10
-            Txt { Layout.preferredWidth: 40; horizontalAlignment: Text.AlignRight; text: mp.tempo(mp.pos); size: 11.5; color: root.sub; font.features: { "tnum": 1 } }
+            Txt { Layout.preferredWidth: 40; horizontalAlignment: Text.AlignRight; text: mp.tempo(mp.pos); size: 11; color: root.sub; font.features: { "tnum": 1 } }
             Item { Layout.fillWidth: true; implicitHeight: 16
                 Rectangle { id: pista; anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: pm2.containsMouse || pm2.pressed ? 7 : 4; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.12)
                     Behavior on height { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
@@ -777,7 +777,7 @@ QtObject {
                     onPositionChanged: (e) => { if (pressed) vai(e.x) }
                     onReleased: { mp.fermo = Date.now() + 1500; api.salta(mp.m.bus, mp.m.track, mp.pos) }
                     onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) } }
-            Txt { Layout.preferredWidth: 40; text: mp.m ? mp.tempo(mp.m.length || 0) : ""; size: 11.5; color: root.sub; font.features: { "tnum": 1 } } }
+            Txt { Layout.preferredWidth: 40; text: mp.m ? mp.tempo(mp.m.length || 0) : ""; size: 11; color: root.sub; font.features: { "tnum": 1 } } }
     }
 
     component ShortcutsPage: GridLayout {
@@ -809,7 +809,7 @@ QtObject {
             Rectangle { height: parent.height; radius: 19; width: Math.max(38, parent.width * cur.valore / 100); color: Theme.alpha(root.acc, cm.containsMouse || cm.pressed ? 0.55 : 0.42)
                 Behavior on width { enabled: !cm.pressed; NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } } }
             Ico { anchors.left: parent.left; anchors.leftMargin: 11; anchors.verticalCenter: parent.verticalCenter; name: cur.icon; px: 17 }
-            Txt { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; text: cur.valore + "%"; size: 12.5
+            Txt { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; text: cur.valore + "%"; size: 12
                   color: root.ink; font.features: { "tnum": 1 } } }
         MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; preventStealing: true; cursorShape: Qt.PointingHandCursor
             function vai(x) { const v = Math.max(0, Math.min(100, Math.round(x / width * 100))); if (v !== cur.valore) { cur.valore = v; manda.restart() } }

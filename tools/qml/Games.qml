@@ -59,7 +59,7 @@ Window {
         Rectangle {
             visible: win.query !== ""
             implicitWidth: qt.implicitWidth + 36; implicitHeight: 40; radius: 20; color: Qt.rgba(1, 1, 1, 0.1)
-            Txt { id: qt; anchors.centerIn: parent; text: "🔍  " + win.query; size: 15 }
+            Txt { id: qt; anchors.centerIn: parent; text: "Cerca: " + win.query; size: 15 }
         }
         Txt { id: clock; size: 18; alpha: 0.8; text: Qt.formatTime(new Date(), "HH:mm")
               Timer { interval: 10000; running: true; repeat: true; onTriggered: clock.text = Qt.formatTime(new Date(), "HH:mm") } }

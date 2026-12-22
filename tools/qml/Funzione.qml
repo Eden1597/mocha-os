@@ -98,7 +98,7 @@ Item {
             Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - 44; width: 220; height: 10; radius: 5; color: f.medio
                 Rectangle { height: 10; radius: 5; color: f.a; width: 60
                     SequentialAnimation on width { loops: Animation.Infinite
-                        NumberAnimation { from: 60; to: 220; duration: 1300; easing.type: Easing.OutCubic } PauseAnimation { duration: 1400 } NumberAnimation { to: 60; duration: 600 } } } } } }
+                        NumberAnimation { from: 60; to: 220; duration: 1300; easing.type: Easing.OutCubic } PauseAnimation { duration: 1400 } NumberAnimation { to: 60; duration: Theme.ms(600) } } } } } }
     Component { id: ai                       // domanda, puntini, risposta
         Item { id: d; property int passo: 0
             Timer { interval: 1000; running: true; repeat: true; onTriggered: d.passo = (d.passo + 1) % 5 }
@@ -116,8 +116,8 @@ Item {
         Item { id: w; property bool aperta: false
             SequentialAnimation { running: true; loops: Animation.Infinite
                 PauseAnimation { duration: 800 }
-                NumberAnimation { target: ic; property: "scale"; to: 0.88; duration: 90 } NumberAnimation { target: ic; property: "scale"; to: 1; duration: 90 }
-                NumberAnimation { target: ic; property: "scale"; to: 0.88; duration: 90 } NumberAnimation { target: ic; property: "scale"; to: 1; duration: 90 }
+                NumberAnimation { target: ic; property: "scale"; to: 0.88; duration: Theme.ms(90) } NumberAnimation { target: ic; property: "scale"; to: 1; duration: Theme.ms(90) }
+                NumberAnimation { target: ic; property: "scale"; to: 0.88; duration: Theme.ms(90) } NumberAnimation { target: ic; property: "scale"; to: 1; duration: Theme.ms(90) }
                 ScriptAction { script: w.aperta = true } PauseAnimation { duration: 2200 } ScriptAction { script: w.aperta = false } }
             Rectangle { id: ic; x: 34; anchors.verticalCenter: parent.verticalCenter; width: 74; height: 90; radius: 14; color: f.a
                 Txt { anchors.centerIn: parent; text: ".exe"; size: 18; font.weight: Font.Bold; color: Theme.crust } }

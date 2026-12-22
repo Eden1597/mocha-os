@@ -62,8 +62,8 @@ QQC2.ApplicationWindow {
                 color: Theme.text
                 leftPadding: 38
                 background: Rectangle {
-                    radius: 18; color: Theme.glass
-                    border.width: 1; border.color: search.activeFocus ? win.accent : Theme.line
+                    radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
+                    border.width: search.activeFocus ? 2 : 0; border.color: win.accent
                     Behavior on border.color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
                 }
                 Kirigami.Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; source: "search"; color: Theme.subtext }

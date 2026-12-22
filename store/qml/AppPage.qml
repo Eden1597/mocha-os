@@ -127,7 +127,7 @@ Rectangle {
                     required property string modelData
                     height: 330
                     width: shot.status === Image.Ready ? Math.min(600, shot.implicitWidth * (height - 16) / Math.max(1, shot.implicitHeight)) + 16 : 480
-                    radius: 14; color: Theme.glass; border.width: 1; border.color: Theme.line
+                    radius: 16; color: Theme.glass; border.width: 1; border.color: Theme.line
                     Image {
                         id: shot
                         anchors.fill: parent; anchors.margins: 8
@@ -195,13 +195,10 @@ Rectangle {
         }
     }
 
-    QQC2.Dialog {
+    Conferma {
         id: confirmRemove
-        anchors.centerIn: parent
-        modal: true
         title: "Rimuovere " + (page.info.name || "") + "?"
-        standardButtons: QQC2.Dialog.Cancel | QQC2.Dialog.Ok
-        QQC2.Label { text: "L'app installata da " + (Theme.sourceNames[page.chosen] || page.chosen) + " verrà rimossa. I tuoi dati personali restano."; wrapMode: Text.Wrap; width: 380 }
+        testo: "L'app installata da " + (Theme.sourceNames[page.chosen] || page.chosen) + " verrà rimossa. I tuoi dati personali restano."
         onAccepted: store.remove(page.appKey, page.chosen)
     }
 }

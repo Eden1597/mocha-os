@@ -25,8 +25,8 @@ Window {
     Timer { interval: 12000; running: true; onTriggered: Qt.quit() }    // se lasciata aperta
 
     Glass {
-        anchors.fill: parent; anchors.margins: 14
-        radius: 32; opacityLevel: 0.94
+        anchors.fill: parent; anchors.margins: 12
+        radius: 32; opacityLevel: 0.95
         scale: 0.94; opacity: 0
         Component.onCompleted: { scale = 1; opacity = 1 }
         Behavior on scale { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutBack } }
@@ -46,7 +46,7 @@ Window {
                     required property var modelData
                     required property int index
                     readonly property bool on: win.sel === index
-                    Layout.fillWidth: true; Layout.fillHeight: true; radius: 22
+                    Layout.fillWidth: true; Layout.fillHeight: true; radius: 20
                     color: on ? Theme.alpha(Theme.accent, 0.25) : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.04))
                     border.width: on ? 2 : 0; border.color: Theme.accent
                     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
@@ -63,7 +63,7 @@ Window {
                                         color: parent.k === "principale" ? "transparent" : Theme.alpha(Theme.accent, 0.9)
                                         border.width: 2; border.color: parent.k === "principale" ? Theme.overlay : Theme.accent }
                         }
-                        Txt { text: modelData[1]; size: 15; font.weight: Font.DemiBold; anchors.horizontalCenter: parent.horizontalCenter }
+                        Txt { text: modelData[1]; size: 14; font.weight: Font.DemiBold; anchors.horizontalCenter: parent.horizontalCenter }
                         Txt { text: modelData[2]; size: 11; alpha: 0.6; anchors.horizontalCenter: parent.horizontalCenter }
                     }
                     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onEntered: win.sel = index; onClicked: win.pick(index) }

@@ -78,10 +78,10 @@ Item {
                                     QQC2.TextField {
                                         Layout.fillWidth: true
                                         echoMode: modelData.secret ? TextInput.Password : TextInput.Normal
-                                        color: Theme.text; leftPadding: 10
+                                        color: Theme.text; leftPadding: 14
                                         background: Rectangle {
-                                            radius: 8; color: Qt.rgba(1, 1, 1, 0.06)
-                                            border.width: 1; border.color: parent.activeFocus ? page.accent : Qt.rgba(1, 1, 1, 0.14)
+                                            radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
+                                            border.width: parent.activeFocus ? 2 : 0; border.color: page.accent
                                         }
                                         placeholderText: srcBlock.on ? "salvato (scrivi per sostituire)" : (modelData.optional ? "facoltativo" : "incolla qui")
                                         onTextChanged: { const v = Object.assign({}, srcBlock.vals); v[modelData.f] = text; srcBlock.vals = v }
@@ -197,7 +197,7 @@ Item {
                         x: (modelData.x - page.bx) * desk.k + desk.gap / 2
                         y: (modelData.y - page.by) * desk.k + desk.gap / 2
                         width: modelData.w * desk.k - desk.gap; height: modelData.h * desk.k - desk.gap
-                        radius: 10; color: Theme.crust; clip: true
+                        radius: 12; color: Theme.crust; clip: true
                         border.width: cur ? 3 : 1
                         border.color: cur ? page.accent : Qt.rgba(1, 1, 1, 0.15)
                         Behavior on border.color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
@@ -402,7 +402,7 @@ Item {
                 Rectangle {
                     id: frame
                     x: 5; y: 5; width: parent.width - 10; height: width * 9 / 16
-                    radius: 10; color: Theme.mantle; clip: true
+                    radius: 12; color: Theme.mantle; clip: true
                     border.width: cell.on ? 3 : (ma.containsMouse ? 1 : 0)
                     border.color: cell.on ? page.accent : Qt.rgba(1, 1, 1, 0.3)
                     Image {

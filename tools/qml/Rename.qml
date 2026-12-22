@@ -19,17 +19,12 @@ Window {
     Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
 
     Glass {
-        anchors.fill: parent; anchors.margins: 14
-        opacityLevel: 0.94
+        anchors.fill: parent; anchors.margins: 12
+        radius: 32; opacityLevel: 0.95; padding: 26
         DragHandler { target: null; onActiveChanged: if (active) win.startSystemMove() }
         ColumnLayout {
-            anchors.fill: parent; spacing: 14
-            RowLayout {
-                Layout.fillWidth: true
-                Ico { name: "edit-rename"; px: 30 }
-                Txt { Layout.fillWidth: true; text: "Rinomina " + fileCount + " file"; size: 28; display: true; font.weight: Font.Bold }
-                Chiudi { onClicked: Qt.quit() }
-            }
+            anchors.fill: parent; spacing: 16
+            Testata { icona: "edit-rename"; titolo: "Rinomina " + fileCount + " file"; onChiudi: Qt.quit() }
             // modi a pillola
             Flow {
                 Layout.fillWidth: true; spacing: 8
@@ -44,21 +39,21 @@ Window {
                 Layout.fillWidth: true; spacing: 10
                 visible: win.mode !== "pulisci"
                 component Field: TextField {
-                    Layout.fillWidth: true; color: Theme.text; font.family: "Inter"; font.pixelSize: 14
+                    Layout.fillWidth: true; implicitHeight: 40; color: Theme.text; font.family: "Inter"; font.pixelSize: 14
                     placeholderTextColor: Theme.alpha(Theme.text, 0.6); leftPadding: 14
-                    background: Rectangle { radius: 12; color: Qt.rgba(1, 1, 1, 0.06); border.width: parent.activeFocus ? 2 : 0; border.color: Theme.accent }
+                    background: Rectangle { radius: 16; color: Qt.rgba(0, 0, 0, 0.25); border.width: parent.activeFocus ? 2 : 0; border.color: Theme.accent }
                     onTextChanged: win.refresh()
                 }
                 Field { id: label; visible: win.mode === "data" || win.mode === "numera"
                         placeholderText: win.mode === "data" ? "Descrizione facoltativa (es. Natale)" : "Nome di base (es. Vacanze)" }
                 SpinBox { id: start; visible: win.mode === "numera"; from: 0; to: 99999; value: 1; editable: true; onValueChanged: win.refresh()
-                    implicitWidth: 132; implicitHeight: 36; leftPadding: 36; rightPadding: 36
+                    implicitWidth: 136; implicitHeight: 40; leftPadding: 36; rightPadding: 36
                     background: Rectangle { radius: height / 2; color: Qt.rgba(1, 1, 1, 0.07) }
                     contentItem: TextInput { text: start.displayText; color: Theme.text; font.pixelSize: 14; horizontalAlignment: Qt.AlignHCenter; verticalAlignment: Qt.AlignVCenter
                                              validator: start.validator; selectByMouse: true; selectionColor: Theme.alpha(Theme.accent, 0.5) }
-                    down.indicator: Rectangle { x: 3; y: 3; width: 30; height: 30; radius: 15; color: Qt.rgba(1, 1, 1, start.down.pressed ? 0.2 : start.down.hovered ? 0.13 : 0.06)
+                    down.indicator: Rectangle { x: 5; y: 5; width: 30; height: 30; radius: 15; color: Qt.rgba(1, 1, 1, start.down.pressed ? 0.2 : start.down.hovered ? 0.13 : 0.06)
                                                 Txt { anchors.centerIn: parent; text: "−"; size: 16 } }
-                    up.indicator: Rectangle { x: start.width - 33; y: 3; width: 30; height: 30; radius: 15; color: Qt.rgba(1, 1, 1, start.up.pressed ? 0.2 : start.up.hovered ? 0.13 : 0.06)
+                    up.indicator: Rectangle { x: start.width - 35; y: 5; width: 30; height: 30; radius: 15; color: Qt.rgba(1, 1, 1, start.up.pressed ? 0.2 : start.up.hovered ? 0.13 : 0.06)
                                               Txt { anchors.centerIn: parent; text: "+"; size: 16 } } }
                 Field { id: find; visible: win.mode === "sostituisci"; placeholderText: "Trova" }
                 Field { id: repl; visible: win.mode === "sostituisci"; placeholderText: "Sostituisci con" }

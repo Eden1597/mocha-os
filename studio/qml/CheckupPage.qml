@@ -43,7 +43,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: head.implicitHeight + 40
-                radius: 22
+                radius: 20
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: Qt.alpha(page.stateColor[page.sum.state] || page.accent, 0.22) }
@@ -58,10 +58,11 @@ Item {
                         implicitWidth: 56; implicitHeight: 56; radius: 28
                         color: Qt.alpha(page.stateColor[page.sum.state] || page.accent, 0.25)
                         Kirigami.Icon {
+                            id: statoIco
                             anchors.centerIn: parent; implicitWidth: 28; implicitHeight: 28; isMask: true
                             color: page.stateColor[page.sum.state] || page.accent
                             source: chk.busy ? "view-refresh-symbolic" : (page.stateIcon[page.sum.state] || "system-search-symbolic")
-                            RotationAnimation on rotation { running: chk.busy; from: 0; to: 360; duration: 1200; loops: Animation.Infinite }
+                            RotationAnimation on rotation { running: chk.busy; onStopped: statoIco.rotation = 0; from: 0; to: 360; duration: 1200; loops: Animation.Infinite }
                         }
                     }
                     ColumnLayout { Layout.maximumWidth: 9999;

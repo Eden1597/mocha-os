@@ -18,8 +18,8 @@ QQC2.AbstractButton {
         radius: height / 2
         color: b.primary ? (b.hovered ? Qt.lighter(b.tint, 1.12) : b.tint)
                          : (b.hovered ? Qt.alpha(b.tint, 0.20) : Theme.glass)
-        border.width: b.primary ? 0 : 1
-        border.color: b.hovered ? Qt.alpha(b.tint, 0.6) : Theme.line
+        border.width: b.activeFocus && !b.primary ? 2 : b.primary ? 0 : 1
+        border.color: b.activeFocus ? win.accent : b.hovered ? Qt.alpha(b.tint, 0.6) : Theme.line
         Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
     }
     contentItem: Item {

@@ -1,6 +1,7 @@
 import QtQuick
 
 // Pulsante a pillola: `primary` pieno d'accento, altrimenti vetro tenue.
+// Le icone a linea prendono il colore della scritta; quelle a tessera o a colori no, perché diventerebbero una sagoma piena.
 // `danger` per ciò che cancella o non si annulla: scritta rossa, e rosso pieno se è anche `primary`.
 Rectangle {
     id: b
@@ -10,6 +11,7 @@ Rectangle {
     property bool selected: false
     property bool danger: false
     readonly property color tinta: danger ? Theme.red : Theme.accent
+    readonly property bool aLinea: /^(document|edit|folder|go|list|media|view)-|^(download|update-none|unlock|system-reboot)$/.test(icon)
     property real size: 14
     signal clicked()
     implicitHeight: 40; implicitWidth: row.implicitWidth + 32
@@ -23,8 +25,8 @@ Rectangle {
     Keys.onSpacePressed: b.clicked()
     Row {
         id: row; anchors.centerIn: parent; spacing: 8
-        Ico { visible: b.icon !== ""; name: b.icon; px: 18; anchors.verticalCenter: parent.verticalCenter }
-        Txt { text: b.text; size: b.size; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter
+        Ico { visible: b.icon !== ""; name: b.icon; px: 18; tinta: aLinea ? scritta.color : "transparent"; anchors.verticalCenter: parent.verticalCenter }
+        Txt { id: scritta; text: b.text; size: b.size; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter
               color: b.primary || b.selected ? Theme.crust : b.danger ? Theme.red : Theme.text }
     }
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }

@@ -75,16 +75,12 @@ Window {
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
         ColumnLayout {
             anchors.fill: parent; spacing: 16
-            RowLayout {
-                Layout.fillWidth: true; spacing: 16
-                Ico { name: "mochaglass-custodia"; px: 48 }
-                ColumnLayout { Layout.fillWidth: true; spacing: 2
-                    Txt { text: win.file ? "Versioni precedenti" : "Custodia"; size: 28; display: true; font.weight: Font.Bold }
-                    Txt { Layout.fillWidth: true; size: 13; alpha: 0.6; elide: Text.ElideMiddle
-                          text: win.file ? win.file.split("/").pop() : win.s.accesa && win.s.ultima ? "Ultima copia: " + win.quandoE(win.s.ultima) + (win.s.completa ? "" : " · non completa") : "Copie cifrate dei tuoi file su un disco esterno" } }
+            Testata {
+                icona: "mochaglass-custodia"; titolo: win.file ? "Versioni precedenti" : "Custodia"; taglio: Text.ElideMiddle
+                sotto: win.file ? win.file.split("/").pop() : win.s.accesa && win.s.ultima ? "Ultima copia: " + win.quandoE(win.s.ultima) + (win.s.completa ? "" : " · non completa") : "Copie cifrate dei tuoi file su un disco esterno"
+                onChiudi: Qt.quit()
                 Btn { visible: win.s.accesa && win.s.collegato && !win.file && !win.chiave; primary: true; enabled: win.passo < 0 && !win.lavora; opacity: enabled ? 1 : 0.6
                       text: win.passo >= 0 ? "Copio… " + Math.round(win.passo * 100) + "%" : "Copia adesso"; onClicked: win.copia() }
-                Chiudi { Layout.alignment: Qt.AlignTop; onClicked: Qt.quit() }
             }
             Rectangle { Layout.fillWidth: true; height: 5; radius: 3; color: Qt.rgba(1, 1, 1, 0.08); visible: win.passo >= 0
                 Rectangle { height: parent.height; radius: 3; color: Theme.accent; width: parent.width * Math.max(0.02, win.passo)
@@ -97,7 +93,7 @@ Window {
                 Item { Layout.fillHeight: true }
                 Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "Stampa questa chiave"; size: 20; display: true; font.weight: Font.Bold }
                 Rectangle { Layout.alignment: Qt.AlignHCenter; implicitWidth: ck.implicitWidth + 48; implicitHeight: ck.implicitHeight + 32; radius: 20; color: Qt.rgba(0, 0, 0, 0.25)
-                    Txt { id: ck; anchors.centerIn: parent; size: 22; font.family: "JetBrains Mono"; horizontalAlignment: Text.AlignHCenter; lineHeight: 1.3
+                    Txt { id: ck; anchors.centerIn: parent; size: 20; font.family: "JetBrains Mono"; horizontalAlignment: Text.AlignHCenter; lineHeight: 1.3
                           text: win.chiave.substring(0, 20) + "\n" + win.chiave.substring(20) } }
                 Txt { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 540; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 14; alpha: 0.75; lineHeight: 1.2
                       text: "Se questo PC si rompe, serve per aprire le copie. Senza, i file salvati non si leggono più. Tieni il foglio lontano dal disco." }
@@ -111,7 +107,7 @@ Window {
             ColumnLayout {
                 visible: win.pronto && !win.s.accesa && !win.chiave
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 12
-                Txt { text: win.s.dischi.length ? "Scegli il disco" : "Collega un disco esterno"; size: 18; display: true; font.weight: Font.Bold }
+                Txt { text: win.s.dischi.length ? "Scegli il disco" : "Collega un disco esterno"; size: 16; display: true; font.weight: Font.Bold }
                 Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 14; alpha: 0.7; lineHeight: 1.2
                       text: (win.s.dischi.length ? "" : "Comparirà qui da solo. ") + "Salvo " + win.s.cartelle.join(", ") + " e l'aspetto di Mocha OS. Quello che c'è già sul disco non si tocca." }
                 ListView {
@@ -123,7 +119,7 @@ Window {
                 }
                 RowLayout { visible: win.chiedi !== ""; Layout.fillWidth: true; spacing: 10
                     Rectangle { Layout.fillWidth: true; height: 44; radius: 16; color: Qt.rgba(0, 0, 0, 0.25); border.width: 2; border.color: campo.activeFocus ? Theme.accent : "transparent"
-                        TextInput { id: campo; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter; color: Theme.text; font.family: "JetBrains Mono"; font.pixelSize: 15; clip: true
+                        TextInput { id: campo; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter; color: Theme.text; font.family: "JetBrains Mono"; font.pixelSize: 14; clip: true
                                     onAccepted: if (text) { win.lavora = true; api.accendi(win.chiedi, text) } }
                         Txt { visible: !campo.text; anchors.verticalCenter: parent.verticalCenter; x: 16; size: 14; alpha: 0.6; text: "La chiave del foglio di recupero" } }
                     Btn { text: "Apri"; primary: true; enabled: !win.lavora; onClicked: campo.accepted() } }
@@ -159,7 +155,7 @@ Window {
                     Txt { visible: win.giorni.length === 0; Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6; text: win.lavora ? "Leggo le copie…" : "Ancora nessuna copia. Premi «Copia adesso»." }
                     ListView { Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 4; model: win.giorni; boundsBehavior: Flickable.StopAtBounds
                         delegate: Rectangle { id: g; required property var modelData; readonly property bool qui: win.giorno === modelData.id
-                            width: ListView.view.width; height: 40; radius: 14; color: qui ? Theme.accent : gm.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                            width: ListView.view.width; height: 40; radius: 16; color: qui ? Theme.accent : gm.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
                             Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
                             Txt { anchors.verticalCenter: parent.verticalCenter; x: 14; size: 13; font.weight: Font.DemiBold; text: win.quandoE(g.modelData.quando); color: g.qui ? Theme.crust : Theme.text }
                             MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.giorno = g.modelData.id; win.cartella = ""; win.voci = [] } } } }
@@ -177,7 +173,7 @@ Window {
                 }
             }
             Item { visible: !win.pronto; Layout.fillWidth: true; Layout.fillHeight: true
-                Txt { anchors.centerIn: parent; text: "Mi preparo…"; size: 15; alpha: 0.6 } }
+                Txt { anchors.centerIn: parent; text: "Mi preparo…"; size: 14; alpha: 0.6 } }
             RowLayout { Layout.fillWidth: true; spacing: 10; Layout.preferredHeight: 40
                 Txt { Layout.fillWidth: true; elide: Text.ElideRight; size: 13; color: win.avviso ? (win.bene ? Theme.green : Theme.peach) : Theme.text; opacity: win.avviso ? 1 : 0.6
                       text: win.avviso || (win.s.accesa && win.s.collegato && !win.chiave ? "Quello che riprendi arriva accanto all'originale. Non sovrascrive niente." : "") }

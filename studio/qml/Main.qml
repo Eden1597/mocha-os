@@ -281,7 +281,7 @@ QQC2.ApplicationWindow {
                         Layout.fillWidth: true
                         Layout.leftMargin: 22; Layout.rightMargin: 22; Layout.topMargin: 10
                         implicitHeight: cardCol.implicitHeight + 24
-                        radius: 18
+                        radius: 20
                         color: win.glass
                         border.width: 1; border.color: win.line
                         ColumnLayout {

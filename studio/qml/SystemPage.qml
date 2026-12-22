@@ -19,7 +19,7 @@ Item {
         property string icon
         Layout.fillWidth: true
         implicitHeight: col.implicitHeight + 32
-        radius: 14; color: page.glass; border.color: page.line
+        radius: 16; color: page.glass; border.color: page.line
         ColumnLayout {
             id: col
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }

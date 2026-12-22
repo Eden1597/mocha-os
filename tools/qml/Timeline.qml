@@ -44,29 +44,24 @@ Window {
 
     Glass {
         id: card
-        anchors.fill: parent; anchors.margins: 16
-        radius: 34; opacityLevel: 0.94; padding: 28
+        anchors.fill: parent; anchors.margins: 12
+        radius: 32; opacityLevel: 0.95; padding: 26
         scale: 0.96; opacity: 0
         Component.onCompleted: { scale = 1; opacity = 1 }
         Behavior on scale { NumberAnimation { duration: Theme.ms(300); easing.type: Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
 
         ColumnLayout {
-            anchors.fill: parent; spacing: 18
+            anchors.fill: parent; spacing: 16
 
             // ---- intestazione
-            RowLayout {
-                Layout.fillWidth: true; spacing: 14
-                ColumnLayout {
-                    spacing: 2
-                    Txt { text: "Dove eravamo"; size: 28; display: true; font.weight: Font.Bold }
-                    Txt { text: win.d.label + (win.d.total ? " · " + win.d.total + " davanti allo schermo" : ""); size: 14; alpha: 0.6 }
-                }
-                Item { Layout.fillWidth: true }
+            Testata {
+                icona: "mochaglass-dove"; titolo: "Dove eravamo"
+                sotto: win.d.label + (win.d.total ? " · " + win.d.total + " davanti allo schermo" : "")
+                onChiudi: Qt.quit()
                 Btn { text: "◀"; onClicked: win.go(win.offset + 1); visible: win.offset < 27 }
                 Btn { text: win.offset === 0 ? "Oggi" : "Torna a oggi"; selected: win.offset === 0; onClicked: win.go(0) }
                 Btn { text: "▶"; onClicked: win.go(win.offset - 1); visible: win.offset > 0 }
-                Chiudi { onClicked: Qt.quit() }
             }
 
             // ---- linea del tempo
@@ -101,7 +96,7 @@ Window {
                         visible: win.sel !== null
                         x: win.sel ? win.xOf(win.sel.a) : 0; y: 24
                         width: win.sel ? win.xOf(win.sel.b) - win.xOf(win.sel.a) : 0; height: 244
-                        radius: 10; color: Theme.alpha(Theme.accent, 0.12); border.width: 1; border.color: Theme.alpha(Theme.accent, 0.5)
+                        radius: 12; color: Theme.alpha(Theme.accent, 0.12); border.width: 1; border.color: Theme.alpha(Theme.accent, 0.5)
                         Behavior on x { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } }
                     }
                     // adesso
@@ -115,7 +110,7 @@ Window {
                     Item {
                         id: appLane
                         y: 28; width: parent.width; height: 84
-                        Rectangle { anchors.fill: parent; radius: 14; color: Qt.rgba(1, 1, 1, 0.03) }
+                        Rectangle { anchors.fill: parent; radius: 16; color: Qt.rgba(1, 1, 1, 0.03) }
                         Repeater {
                             model: win.d.segments
                             Rectangle {
@@ -137,14 +132,14 @@ Window {
                     // corsia file
                     Item {
                         y: 120; width: parent.width; height: 56
-                        Rectangle { anchors.fill: parent; radius: 14; color: Qt.rgba(1, 1, 1, 0.03) }
+                        Rectangle { anchors.fill: parent; radius: 16; color: Qt.rgba(1, 1, 1, 0.03) }
                         Repeater {
                             model: win.d.files
                             Rectangle {
                                 required property var modelData
                                 required property int index
                                 x: win.xOf(modelData.t) - 18; y: 10 + (index % 2) * 4
-                                width: 36; height: 36; radius: 10
+                                width: 36; height: 36; radius: 12
                                 color: fh.containsMouse ? Theme.alpha(Theme.accent, 0.3) : Qt.rgba(1, 1, 1, 0.07)
                                 Ico { anchors.centerIn: parent; name: modelData.icon; px: 22 }
                                 MouseArea { id: fh; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -213,7 +208,7 @@ Window {
                     visible: win.sel !== null
                     ColumnLayout {
                         spacing: 2
-                        Txt { text: win.sel ? win.hhmm(win.sel.a) + "–" + win.hhmm(win.sel.b) : ""; size: 18; font.weight: Font.Bold }
+                        Txt { text: win.sel ? win.hhmm(win.sel.a) + "–" + win.hhmm(win.sel.b) : ""; size: 16; font.weight: Font.Bold }
                         Txt { text: win.sel && (win.sel.m.apps.length || win.sel.m.files.length) ? "Stavi usando" : "Niente di registrato"; size: 12; alpha: 0.6 }
                     }
                     Flow {
@@ -271,12 +266,12 @@ Window {
                                 ToolTipGlass { show: sh.containsMouse; text: "Clic: riapri · tasto destro: elimina" }
                             }
                         }
-                        Txt { visible: win.sess.length === 0; text: "Nessuna sessione salvata"; size: 13; alpha: 0.6; anchors.verticalCenter: parent.verticalCenter }
+                        Txt { visible: win.sess.length === 0; text: "Nessuna sessione salvata"; size: 13; alpha: 0.6; height: 40; verticalAlignment: Text.AlignVCenter }
                     }
                 }
                 Rectangle {
-                    implicitWidth: 260; implicitHeight: 40; radius: 20; color: Qt.rgba(1, 1, 1, 0.07)
-                    border.width: nameIn.activeFocus ? 1 : 0; border.color: Theme.accent
+                    implicitWidth: 260; implicitHeight: 40; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
+                    border.width: nameIn.activeFocus ? 2 : 0; border.color: Theme.accent
                     TextInput {
                         id: nameIn
                         anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16
@@ -299,7 +294,7 @@ Window {
         property alias text: tt.text
         visible: show; z: 10
         y: -height - 6; x: Math.min(Math.max(-width / 2 + parent.width / 2, -parent.x), lanes.width - parent.x - width)
-        width: tt.implicitWidth + 20; height: 30; radius: 10
+        width: tt.implicitWidth + 20; height: 30; radius: height / 2
         color: Qt.rgba(0.07, 0.07, 0.11, 0.96); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.1)
         Txt { id: tt; anchors.centerIn: parent; size: 12 }
     }

@@ -36,7 +36,7 @@ Window {
         id: lastra
         anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 8
         width: Math.min(win.width - 16, Math.max(300, testi.implicitWidth + 96)); height: Math.max(52, testi.implicitHeight + 24)
-        opacityLevel: 0.88
+        opacityLevel: 0.88; ariaOmbra: 6
         opacity: 0
         Component.onCompleted: opacity = 1
         Behavior on opacity { NumberAnimation { duration: Theme.ms(200) } }

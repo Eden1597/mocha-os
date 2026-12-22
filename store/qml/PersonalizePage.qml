@@ -77,7 +77,7 @@ ColumnLayout {
                     spacing: 6
                     Rectangle {
                         Layout.fillWidth: true; Layout.preferredHeight: 150
-                        radius: 10; color: Qt.rgba(0, 0, 0, 0.25); clip: true
+                        radius: 12; color: Qt.rgba(0, 0, 0, 0.25); clip: true
                         Image { anchors.fill: parent; source: modelData.preview; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 520 }
                     }
                     QQC2.Label { text: modelData.name; color: Theme.text; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }

@@ -17,7 +17,7 @@ Window {
         property string sotto
         property bool pieno: false
         signal premuta()
-        Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 104; radius: 22
+        Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 104; radius: 20
         color: pieno ? (m.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent) : Qt.tint(m.containsMouse ? Theme.rigaSopra : Theme.riga, Theme.alpha(Theme.accent, 0.10))
         scale: m.pressed ? 0.97 : 1
         Behavior on scale { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutBack } }
@@ -30,7 +30,7 @@ Window {
 
     Rectangle {
         id: base
-        anchors.fill: parent; radius: 28; color: win.fondo; border.width: 1; border.color: Theme.alpha(Theme.accent, 0.3)
+        anchors.fill: parent; radius: 32; color: win.fondo; border.width: 1; border.color: Theme.alpha(Theme.accent, 0.3)
         opacity: 0; scale: 0.94
         ParallelAnimation { running: true
             NumberAnimation { target: base; property: "opacity"; to: 1; duration: Theme.ms(240) }

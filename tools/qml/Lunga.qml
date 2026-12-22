@@ -48,7 +48,7 @@ Window {
             anchors.fill: parent; spacing: 16
             Rectangle {
                 Layout.preferredWidth: win.fase === "fatto" ? 96 : 52; Layout.preferredHeight: win.fase === "fatto" ? 200 : 52
-                Layout.alignment: Qt.AlignTop; radius: 14; color: Theme.alpha(Theme.accent, 0.2); clip: true
+                Layout.alignment: Qt.AlignTop; radius: 16; color: Theme.alpha(Theme.accent, 0.2); clip: true
                 Txt { visible: win.fase === "conto"; anchors.centerIn: parent; text: win.conto; size: 26; font.weight: Font.DemiBold }
                 Ico { visible: win.fase === "lavora" || win.fase === "male"; anchors.centerIn: parent; name: "camera-photo-symbolic"; px: 26 }
                 Image { visible: win.fase === "fatto"; anchors.fill: parent; anchors.margins: 6; fillMode: Image.PreserveAspectCrop; verticalAlignment: Image.AlignTop
@@ -57,7 +57,7 @@ Window {
             ColumnLayout {
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 8
                 RowLayout {
-                    Txt { Layout.fillWidth: true; size: 17; font.weight: Font.DemiBold
+                    Txt { Layout.fillWidth: true; size: 16; font.weight: Font.DemiBold
                           text: win.fase === "conto" ? "Metti il puntatore sulla pagina" : win.fase === "lavora" ? "Scorro la pagina…" : win.fase === "fatto" ? "Cattura lunga pronta" : "Non ci sono riuscito" }
                     Chiudi { onClicked: { api.ferma(); Qt.quit() } }
                 }

@@ -33,8 +33,8 @@ Window {
                         if (it) textF.input.forceActiveFocus(); else codeF.input.forceActiveFocus() }
 
     Glass {
-        anchors.fill: parent; anchors.margins: 14
-        radius: 30; opacityLevel: 0.95; padding: 20
+        anchors.fill: parent; anchors.margins: 12
+        radius: 32; opacityLevel: 0.95; padding: 26
         scale: 0.96; opacity: 0
         Component.onCompleted: { scale = 1; opacity = 1 }
         Behavior on scale { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutBack } }
@@ -46,11 +46,11 @@ Window {
             visible: win.editing === null
             RowLayout {
                 spacing: 12
-                Ico { name: "edit-paste"; px: 26 }
+                Ico { name: "mochaglass-testo"; px: 48 }
                 TextInput {
                     id: q
                     Layout.fillWidth: true
-                    font.pixelSize: 22; font.family: "Inter"; color: Theme.text
+                    font.pixelSize: 20; font.family: "Inter"; color: Theme.text
                     onTextChanged: { win.sel = 0; win.refresh() }
                     Keys.onDownPressed: win.sel = Math.min(win.items.length - 1, win.sel + 1)
                     Keys.onUpPressed: win.sel = Math.max(0, win.sel - 1)
@@ -58,7 +58,7 @@ Window {
                     Keys.onEnterPressed: win.choose(win.sel)
                     Keys.onEscapePressed: Qt.quit()
                     Keys.onPressed: e => { if (e.key === Qt.Key_E && (e.modifiers & Qt.ControlModifier)) { win.edit(win.items[win.sel]); e.accepted = true } }
-                    Txt { visible: !q.text; anchors.verticalCenter: parent.verticalCenter; text: "Scrivi un codice, es. ;mail"; size: 22; alpha: 0.6 }
+                    Txt { visible: !q.text; anchors.verticalCenter: parent.verticalCenter; text: "Scrivi un codice, es. ;mail"; size: 20; alpha: 0.6 }
                 }
                 Btn { text: "Nuovo"; icon: "list-add"; onClicked: win.edit(null) }
             }
@@ -72,12 +72,12 @@ Window {
                 delegate: Rectangle {
                     required property var modelData
                     required property int index
-                    width: list.width; height: 56; radius: 14
+                    width: list.width; height: 56; radius: 16
                     color: index === win.sel ? Theme.alpha(Theme.accent, 0.22) : (rh.hovered ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
                     HoverHandler { id: rh }
                     RowLayout {
                         anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 10; spacing: 14
-                        Rectangle { implicitWidth: Math.max(78, codeT.implicitWidth + 18); implicitHeight: 28; radius: 9
+                        Rectangle { implicitWidth: Math.max(78, codeT.implicitWidth + 18); implicitHeight: 28; radius: height / 2
                             color: Qt.rgba(1, 1, 1, 0.08)
                             Txt { id: codeT; anchors.centerIn: parent; text: modelData.code; size: 13; font.family: "monospace"; color: Theme.accent } }
                         ColumnLayout { Layout.fillWidth: true; spacing: 0
@@ -96,13 +96,13 @@ Window {
         ColumnLayout {
             anchors.fill: parent; spacing: 12
             visible: win.editing !== null
-            Txt { text: win.editing && win.editing.isNew ? "Nuovo testo rapido" : "Modifica testo rapido"; size: 20; font.weight: Font.Bold }
+            Testata { icona: "mochaglass-testo"; titolo: win.editing && win.editing.isNew ? "Nuovo testo rapido" : "Modifica testo rapido"; onChiudi: { win.editing = null; q.forceActiveFocus() } }
             component Field: Rectangle {
                 property alias input: inp
                 property string hint
                 property bool multi: false
-                Layout.fillWidth: true; implicitHeight: multi ? 150 : 44; radius: 14
-                color: Qt.rgba(1, 1, 1, 0.06); border.width: inp.activeFocus ? 1 : 0; border.color: Theme.accent
+                Layout.fillWidth: true; Layout.fillHeight: multi; implicitHeight: multi ? 150 : 44; radius: 16
+                color: Qt.rgba(0, 0, 0, 0.25); border.width: inp.activeFocus ? 2 : 0; border.color: Theme.accent
                 TextEdit {
                     id: inp
                     anchors.fill: parent; anchors.margins: 12

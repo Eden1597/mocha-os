@@ -66,7 +66,7 @@ Window {
                 delegate: Rectangle {
                     required property var modelData
                     required property int index
-                    Layout.fillWidth: true; implicitHeight: 50; radius: 14
+                    Layout.fillWidth: true; implicitHeight: 50; radius: 16
                     color: index === win.sel ? Theme.alpha(Theme.accent, 0.22) : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
                     RowLayout {
@@ -74,8 +74,8 @@ Window {
                         Ico { name: modelData.icona; px: 20 }
                         ColumnLayout { Layout.fillWidth: true; spacing: 0
                             Txt { Layout.fillWidth: true; text: modelData.nome; size: 14; font.weight: Font.DemiBold }
-                            Txt { Layout.fillWidth: true; visible: !!modelData.anteprima; text: modelData.anteprima || ""; size: 11.5; alpha: 0.6; elide: Text.ElideRight; maximumLineCount: 1; textFormat: Text.PlainText } }
-                        Rectangle { implicitWidth: 24; implicitHeight: 24; radius: 8; color: Qt.rgba(1, 1, 1, 0.08)
+                            Txt { Layout.fillWidth: true; visible: !!modelData.anteprima; text: modelData.anteprima || ""; size: 12; alpha: 0.6; elide: Text.ElideRight; maximumLineCount: 1; textFormat: Text.PlainText } }
+                        Rectangle { implicitWidth: 24; implicitHeight: 24; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.08)
                             Txt { anchors.centerIn: parent; text: index + 1; size: 12; alpha: 0.7 } }
                     }
                     MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor

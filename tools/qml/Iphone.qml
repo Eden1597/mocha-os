@@ -50,7 +50,7 @@ Window {
                 Rectangle { width: 52; height: 52; radius: 16; color: Theme.alpha(Theme.accent, 0.2)
                     Ico { anchors.centerIn: parent; name: "smartphone"; px: 32 } }
                 ColumnLayout { spacing: 2; Layout.fillWidth: true
-                    Txt { text: win.s.pronto ? win.s.nome : "iPhone"; size: 17; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+                    Txt { text: win.s.pronto ? win.s.nome : "iPhone"; size: 16; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
                     Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12; alpha: 0.65
                           text: !win.s.pronto ? win.s.frase : win.s.nuove ? win.s.nuove + (win.s.prima ? " foto e video · " : " nuovi · ") + win.gb(win.s.peso) : "Niente di nuovo: le hai già tutte" } }
                 Chiudi { onClicked: { api.ferma(); Qt.quit() } }

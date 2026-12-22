@@ -31,7 +31,7 @@ Item {
         property bool good: true
         Layout.fillWidth: true
         implicitHeight: col.implicitHeight + 32
-        radius: 14; color: page.glass; border.color: page.line
+        radius: 16; color: page.glass; border.color: page.line
         ColumnLayout {
             id: col
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
@@ -87,7 +87,7 @@ Item {
                 visible: !page.pronto && st.adblock !== undefined
                 Layout.fillWidth: true
                 implicitHeight: actCol.implicitHeight + 28
-                radius: 14; color: Qt.alpha(page.accent, 0.10); border.color: Qt.alpha(page.accent, 0.4)
+                radius: 16; color: Qt.alpha(page.accent, 0.10); border.color: Qt.alpha(page.accent, 0.4)
                 ColumnLayout {
                     id: actCol
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }

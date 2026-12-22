@@ -23,13 +23,10 @@ Window {
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
         ColumnLayout {
             anchors.fill: parent; spacing: 16
-            RowLayout {
-                Layout.fillWidth: true; spacing: 16
-                Ico { name: win.d.icona; px: 48 }
-                ColumnLayout { Layout.fillWidth: true; spacing: 2
-                    Txt { Layout.fillWidth: true; text: win.d.motivo; size: 28; display: true; font.weight: Font.Bold; wrapMode: Text.Wrap }
-                    Txt { Layout.fillWidth: true; text: win.d.nome + " non si apre · " + win.d.quandoTesto; size: 12; alpha: 0.6 } }
-                Chiudi { Layout.alignment: Qt.AlignTop; onClicked: Qt.quit() }
+            Testata {
+                icona: win.d.icona; titolo: win.d.motivo; aCapo: true
+                sotto: win.d.nome + " non si apre · " + win.d.quandoTesto
+                onChiudi: Qt.quit()
             }
             Txt { Layout.fillWidth: true; visible: !!text; text: win.stato || win.d.aiuto; size: 14; wrapMode: Text.WordWrap
                   color: win.stato ? (win.andata ? Theme.green : Theme.peach) : Theme.text }
