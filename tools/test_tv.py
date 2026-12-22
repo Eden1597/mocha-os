@@ -102,6 +102,51 @@ class Widevine(unittest.TestCase):
         self.assertTrue(s["Netflix"]["embed"])
 
 
+class DalTelefono(unittest.TestCase):
+    """Un campo vero di Mocha TV: lo stato deve partire (prima andava in errore) e le password restare nascoste."""
+    QML = b"""import QtQuick
+    Window { width: 300; height: 100; visible: true
+        TextInput { objectName: "a"; focus: true; text: "matrixx" }
+        TextInput { objectName: "b"; echoMode: TextInput.Password } }"""
+
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtWidgets import QApplication
+        cls.app = QApplication.instance() or QApplication([])
+
+    def test_stato_e_cancella(self):
+        from PySide6.QtCore import QObject, QUrl
+        from PySide6.QtQml import QQmlApplicationEngine
+        from PySide6.QtQuick import QQuickItem
+        motore = QQmlApplicationEngine()
+        motore.loadData(self.QML, QUrl())
+        win = motore.rootObjects()[0]
+        win.requestActivate()
+        api = tv.Api.__new__(tv.Api)
+        QObject.__init__(api)
+        mandati = []
+        api._giro, api._external, api._tel_titolo, api._tel_ultimo, api._tastiera = 0, "", "x", None, False
+        api._filo = type("F", (), {"vuole_codice": False, "manda": lambda s, m: mandati.append(m["stato"]) or True})()
+        for _ in range(20):
+            self.app.processEvents()
+        api._tel_stato()
+        self.assertEqual((mandati[-1]["campo"], mandati[-1]["password"]), (True, False))
+        self.assertNotIn("matrix", str(mandati))                    # mai cosa c'è scritto
+        a, b = win.findChild(QQuickItem, "a"), win.findChild(QQuickItem, "b")
+        a.setProperty("cursorPosition", 7)
+        api._dal_telefono({"op": "comando", "cancella": 1})
+        self.assertEqual(a.property("text"), "matrix")
+        api._dal_telefono({"op": "comando", "cancella": 3, "testo": "tisse"})
+        self.assertEqual(a.property("text"), "mattisse")            # prima cancella, poi scrive
+        for storto in (True, -1, "3", None, 1.5):
+            api._dal_telefono({"op": "comando", "cancella": storto})
+        self.assertEqual(a.property("text"), "mattisse")
+        b.forceActiveFocus()
+        api._tel_stato()
+        self.assertTrue(mandati[-1]["password"])
+
+
 class TastieraASchermo(unittest.TestCase):
     """La tastiera deve aprirsi ogni volta che A (o un clic del puntatore) porta in un campo, anche in ritardo."""
     @classmethod

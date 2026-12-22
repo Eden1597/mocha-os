@@ -365,6 +365,7 @@ class Api(QObject):
     campoPronto = Signal(bool, str)                 # la selezione è (o non è più) su un campo: suggerimento «A per scrivere»
     puntatore = Signal(float, float)                # levetta destra
     puntatoreClic = Signal()
+    premutoOk = Signal()                            # A, OK o clic: da qui in poi la pagina che cambia l'ha voluta chi guarda
     puntatoreVia = Signal()                         # croce o levetta sinistra: si torna alla selezione
     widevineStato = Signal(str, str)                # "scarico" | "pronto" | "errore", messaggio
     telefono = Signal("QVariantMap")                # dal servizio del Ponte: codice da inquadrare, telefoni collegati
@@ -405,6 +406,16 @@ class Api(QObject):
     def telTitolo(self, t):
         self._tel_titolo = t
 
+    @staticmethod
+    def _coperto(o):
+        """I campi password di Mocha TV non lo dicono con ImHints, e property("echoMode") va in errore: si chiede al QML."""
+        from PySide6.QtQml import QQmlEngine, QQmlExpression
+        ctx = QQmlEngine.contextForObject(o)
+        if ctx is None:                              # un sito: lì ImHints basta
+            return False
+        v = QQmlExpression(ctx, o, "typeof echoMode === 'undefined' ? 0 : Number(echoMode)").evaluate()
+        return (v[0] if isinstance(v, tuple) else v) != 0
+
     def _tel_stato(self):
         """Al telefono serve sapere se c'è un campo dove scrivere (e se è una password): mai cosa c'è scritto."""
         from PySide6.QtCore import QCoreApplication, Qt
@@ -413,8 +424,9 @@ class Api(QObject):
         if o is not None:
             q = QInputMethodQueryEvent(Qt.ImHints)
             QCoreApplication.sendEvent(o, q)
-            segreto = bool(int(q.value(Qt.ImHints) or 0) & Qt.ImhHiddenText.value) or str(o.property("echoMode") or 0) not in ("0", "EchoMode.Normal")
-        s = {"campo": o is not None, "password": segreto, "titolo": self._external or self._tel_titolo,
+            segreto = bool(int(q.value(Qt.ImHints) or 0) & Qt.ImhHiddenText.value) or self._coperto(o)
+        # «quale» cambia quando ci si può essere spostati in un altro campo: il telefono riparte da zero
+        s = {"campo": o is not None, "password": segreto, "quale": self._giro, "titolo": self._external or self._tel_titolo,
              "davanti": QGuiApplication.focusWindow() is not None or bool(self._external)}
         if s != self._tel_ultimo and self._filo.manda({"op": "tv", "stato": s}):
             self._tel_ultimo = s
@@ -437,11 +449,15 @@ class Api(QObject):
         if num("scorri"):
             self.puntatoreScorri.emit(num("scorri"))
         if m.get("clic") is True:
+            self._giro += 1                          # può essere caduto su un altro campo
             self.puntatoreClic.emit()
         if self._campo() is None:
             return
         if m.get("pulisci") is True:
             self._svuota()
+        n = m.get("cancella")
+        if isinstance(n, int) and not isinstance(n, bool) and n > 0:
+            self._cancella(min(n, 500))
         if isinstance(m.get("testo"), str) and m["testo"]:
             self.scrivi(re.sub(r"[\x00-\x1f\x7f]", " ", m["testo"])[:2000])
         if m.get("invio") is True:
@@ -451,14 +467,23 @@ class Api(QObject):
             else:
                 QTimer.singleShot(120, lambda: self.tasto("invio"))
 
+    def _cancella(self, n):
+        """Backspace n volte, subito e non in coda: il testo che segue nello stesso comando deve arrivare dopo."""
+        from PySide6.QtCore import QCoreApplication, Qt
+        from PySide6.QtGui import QGuiApplication, QKeyEvent
+        win = QGuiApplication.focusWindow()
+        for _ in range(n if win is not None else 0):
+            for t in (QKeyEvent.KeyPress, QKeyEvent.KeyRelease):
+                QCoreApplication.sendEvent(win, QKeyEvent(t, Qt.Key_Backspace, Qt.NoModifier))
+
     def _svuota(self):
         from PySide6.QtCore import QCoreApplication, Qt
         from PySide6.QtGui import QGuiApplication, QKeyEvent
         win = QGuiApplication.focusWindow()
         for code, mod in ((Qt.Key_A, Qt.ControlModifier), (Qt.Key_Backspace, Qt.NoModifier)):
             for t in (QKeyEvent.KeyPress, QKeyEvent.KeyRelease):
-                if win is not None:
-                    QCoreApplication.postEvent(win, QKeyEvent(t, code, mod))
+                if win is not None:                  # subito, non in coda: può seguire del testo
+                    QCoreApplication.sendEvent(win, QKeyEvent(t, code, mod))
 
     # ---------------- Widevine: si installa da qui, con un sì
     @Slot()
@@ -766,10 +791,10 @@ class Api(QObject):
         win = QGuiApplication.focusWindow()
         if win is None:                            # Mocha TV non e' davanti: i tasti non sono per noi
             return
+        self._giro += 1
         if self._tastiera and name != "Home":
             self.padTastiera.emit(PAD_EXTRA.get(button, name) if button in (307, 308, 310, 311, 315) else name)
             return
-        self._giro += 1
         if name not in ("Up", "Down", "Left", "Right"):       # con le frecce lo decide _suggerisci, senza lampeggiare
             self.campoPronto.emit(False, pad)
         if self._punta:
@@ -779,6 +804,8 @@ class Api(QObject):
                     self._aspetta_campo(pad)
                 return
             self.puntatoreVia.emit()
+        if name in ("Return", "Click"):
+            self.premutoOk.emit()
         campo = self._campo() is not None
         if campo and button == 315:                 # Start in un campo: conferma quello che c'è scritto
             self.tasto("invio")

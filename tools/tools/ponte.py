@@ -441,7 +441,7 @@ class Ponte:
                     self.tv_novita.wait(fine - time.time())
                 return {"n": self.tv_n, "aperta": bool(self.tv), "stato": self.tv_stato}
         if op == "comando":
-            c = {k: t[k] for k in ("tasto", "testo", "invio", "dx", "dy", "clic", "scorri", "volume", "pulisci") if k in t}
+            c = {k: t[k] for k in ("tasto", "testo", "invio", "dx", "dy", "clic", "scorri", "volume", "pulisci", "cancella") if k in t}
             return {"ok": self.alla_tv(dict(c, op="comando"))}
         if d.get("ospite"):
             raise Rifiuto("ospite")

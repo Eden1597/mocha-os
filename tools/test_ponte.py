@@ -47,6 +47,17 @@ console.log(ok, Math.round(performance.now() - t0));"""
         self.assertEqual(int(r.stdout.split()[0]), len(casi))
         self.assertLess(int(r.stdout.split()[1]), 1500)             # 1 MB in fretta
 
+    @unittest.skipUnless(shutil.which("node"), "serve node")
+    def test_differenza(self):
+        """Dal telefono parte solo la differenza: cancella tenuto premuto, suggerimenti, correzioni, emoji."""
+        js = open(os.path.join(QUI, "telefono/ponte.js")).read()
+        js = "const window = globalThis;" + js[js.index("const lettere ="):js.index("const senzaCampo")]
+        casi = [["", "ciao", 0, "ciao"], ["ciao", "cia", 1, ""], ["ciao", "", 4, ""], ["caio", "ciao", 3, "iao"], ["ciao", "ciao mondo ", 0, " mondo "],
+                ["a👨‍👩‍👧", "a", 1, ""], ["perche", "perché", 1, "é"], ["uguale", "uguale", 0, ""]]
+        r = subprocess.run(["node", "-e", js + "console.log(JSON.stringify(%s.map(c => differenza(c[0], c[1]))))" % json.dumps(casi)], capture_output=True, text=True)
+        self.assertEqual(r.stderr, "")
+        self.assertEqual([[d["cancella"], d["testo"]] for d in json.loads(r.stdout)], [c[2:] for c in casi])
+
     def test_finestra(self):
         f = P.Finestra(8)
         self.assertTrue(f.nuovo(1) and f.nuovo(3) and f.nuovo(2))
@@ -175,6 +186,8 @@ class Servizio(unittest.TestCase):
         self.assertEqual(self.op(tel, op="tv", visto=0)[0]["stato"], {"campo": True})
         self.op(tel, op="comando", tasto="Up", altro="x")
         self.assertEqual(tv.presi[-1], {"op": "comando", "tasto": "Up"})
+        self.op(tel, op="comando", cancella=3, testo="x")
+        self.assertEqual(tv.presi[-1], {"op": "comando", "testo": "x", "cancella": 3})
         for op in ("testo", "guarda", "file", "prendi", "condividi"):
             self.assertEqual(self.op(tel, op=op), 403)
         self.assertEqual(self.p.conf["dispositivi"], [])

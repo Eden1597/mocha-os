@@ -25,7 +25,7 @@ Window {
     Timer { interval: 10000; running: true; repeat: true; onTriggered: win.now = new Date() }
 
     readonly property bool busy: player.visible || video.visible || api.external !== "" || finder.visible || adder.visible || protezione.visible || telefono.visible
-    Shortcut { sequences: ["Escape", "Back"]; enabled: !win.busy; onActivated: Qt.quit() }
+    Shortcut { sequences: ["Escape", "Back"]; enabled: !win.busy; onActivated: if (Date.now() - player.uscito > 1000) Qt.quit() }
     Shortcut { sequences: ["Home", "F10"]; enabled: player.visible; onActivated: player.close() }
     // Esc / tasto B del controller nei siti: prima chiude pannelli e tutto schermo, poi torna indietro, poi esce
     // (Backspace resta al sito: serve per scrivere nella ricerca)
@@ -242,8 +242,15 @@ Window {
         id: player
         anchors.fill: parent; z: 10; visible: false
         property var site: ({})
+        property bool nuovo: false              // il servizio si sta aprendo: la cronologia di quello prima va tolta
+        property double uscito: 0               // una B di troppo uscendo dal servizio non deve chiudere anche Mocha TV
+        property string tornatoDa: ""           // pagina lasciata con l'ultimo «indietro», e quando
+        property double tornatoAlle: 0
+        property bool rimbalzo: false
+        property bool bloccato: false           // la pagina non ha risposto all'ultimo «indietro»
         function show(it) {
             site = it
+            nuovo = true; tornatoDa = ""; rimbalzo = bloccato = failMsg.chiusa = false; risposta.stop()
             tvProfile.httpUserAgent = it.ua === "chrome" ? tvProfile.chromeUA : (it.ua === "tv" ? "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) 76.0.3809.146/6.0 TV Safari/537.36" : tvProfile.defaultUA)
             web.zoomFactor = (it.zoom || 1.0) * Math.max(1, win.u)
             failMsg.visible = false
@@ -252,13 +259,29 @@ Window {
             web.forceActiveFocus()
             back.peek()
         }
+        // indietro nel sito; se non c'è dove tornare si esce. Un sito che non risponde non trattiene nessuno: B di nuovo esce
         function back() {
+            if (risposta.running || bloccato) return close()
+            risposta.start()
             web.runJavaScript("window.__mochaNav ? window.__mochaNav.back() : false", done => {
-                if (done) return
-                if (web.canGoBack) web.goBack(); else player.close()
+                if (!risposta.running) return
+                risposta.stop()
+                if (!done) indietro()
             })
         }
+        function indietro() {
+            // «nuovo»: dietro c'è ancora il servizio di prima. «rimbalzo»: il sito ha appena rimandato qui da solo
+            if (nuovo || rimbalzo || !web.canGoBack) return close()
+            tornatoDa = String(web.url); tornatoAlle = Date.now()
+            web.goBack()
+        }
+        Connections { target: api
+            function onPremutoOk() { player.tornatoDa = "" }
+            function onPuntatoreClic() { player.tornatoDa = "" } }
+        Timer { id: risposta; interval: 1500; onTriggered: { player.bloccato = true; player.indietro() } }
         function close() {
+            risposta.stop()
+            uscito = Date.now()
             web.url = "about:blank"
             visible = false
             tastiera.chiudi()
@@ -279,10 +302,17 @@ Window {
             // da sole o con un clic qualsiasi) vengono ignorate: si resta sul sito che stai guardando.
             onNewWindowRequested: r => { if (win.sameSite(r.requestedUrl, web.url)) web.url = r.requestedUrl
                                          else api.log("popup bloccato: " + String(r.requestedUrl).slice(0, 120)) }
-            onLoadingChanged: r => { if (r.status === WebEngineView.LoadFailedStatus && r.errorCode !== -3) failMsg.visible = true
+            onUrlChanged: player.rimbalzo = player.tornatoDa !== "" && String(url) === player.tornatoDa && Date.now() - player.tornatoAlle < 2500
+            onLoadingChanged: r => { if (r.status === WebEngineView.LoadSucceededStatus) { player.bloccato = false; failMsg.chiusa = false }
+                                     if (r.status === WebEngineView.LoadFailedStatus && r.errorCode !== -3) failMsg.visible = true
                                      else if (r.status === WebEngineView.LoadSucceededStatus) {
                                          failMsg.visible = false
+                                         if (player.nuovo && String(r.url) !== "about:blank") { web.history.clear(); player.nuovo = false }
                                          web.runJavaScript("window.__mochaNav && window.__mochaNav.setAccent('" + String(win.acc) + "')") } }
+            // la pagina si è chiusa da sola: meglio un messaggio che uno schermo vuoto
+            onRenderProcessTerminated: if (player.visible) failMsg.chiusa = failMsg.visible = true
+            // «Vuoi uscire dal sito?»: chi preme Indietro o Home vuole uscire, non serve chiederlo
+            onJavaScriptDialogRequested: r => { if (r.type === JavaScriptDialogRequest.DialogTypeBeforeUnload) { r.accepted = true; r.dialogAccept() } }
             // messaggi da tvnav.js: «mocha-tv:reveal» = muovi davvero il puntatore (mostra la barra del lettore)
             onJavaScriptConsoleMessage: (level, message, line, source) => {
                 if (message === "MOCHA_VIDEO_NO") { toast.show("Questo PC non riesce a leggere il video: apri Driver e installa «Video accelerato»", 8000); return }
@@ -301,9 +331,10 @@ Window {
             }
         }
         Column {
-            id: failMsg; visible: false; anchors.centerIn: parent; spacing: 14 * win.u
-            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: "Non riesco ad aprire " + (player.site.name || "il sito"); display: true; size: 40 * win.u; font.weight: Font.Bold; color: "white" }
-            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: "Controlla la connessione  ·  Home per tornare a Mocha TV"; size: 22 * win.u; color: win.sub }
+            id: failMsg; visible: false; property bool chiusa: false      // chiusa: la pagina è caduta, la rete non c'entra
+            anchors.centerIn: parent; spacing: 14 * win.u
+            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: (failMsg.chiusa ? "Si è chiusa la pagina di " : "Non riesco ad aprire ") + (player.site.name || "il sito"); display: true; size: 40 * win.u; font.weight: Font.Bold; color: "white" }
+            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: failMsg.chiusa ? "Home per tornare a Mocha TV, poi riaprila" : "Controlla la connessione  ·  Home per tornare a Mocha TV"; size: 22 * win.u; color: win.sub }
         }
         HoverHandler { onPointChanged: back.peek() }
         BackPill { id: back; onClicked: player.close() }

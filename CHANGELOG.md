@@ -11,6 +11,13 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Password:** una terza pagina di segni (tasto «<^€») per quelli che mancavano, come < > ^ € £.
 - **Cerca un film o una serie:** le frecce non si spostavano tra i risultati né tra i servizi. Ora sì, con controller, tastiera e telefono. Lo stesso nell'elenco delle piattaforme aggiunte.
 - **Accessi in due passi:** dopo l'email e Invio, la tastiera si riapre da sola sulla password.
+- **Uscire dai servizi:** con B, dal secondo servizio aperto in poi, restava una pagina bianca. Ora si torna sempre alla schermata principale. Se il sito non risponde, basta premere B di nuovo.
+
+### Mocha TV: scrivere dal telefono
+
+- **Ricerca:** il telefono diceva sempre «Prima scegli un campo di testo sulla TV». Ora il campo viene riconosciuto.
+- **Scrittura in diretta:** quello che scrivi sul telefono compare subito sulla TV, correzioni comprese. Il pulsante «Scrivi» non serve più.
+- **Cancellare:** funziona il tasto della tastiera del telefono, e c'è un pulsante apposta che continua se lo tieni premuto. Le password restano nascoste.
 
 ### Volume
 

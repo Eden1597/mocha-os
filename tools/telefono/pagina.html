@@ -87,13 +87,13 @@
   <form id="scrivi" class="scrivi" autocomplete="off">
     <p id="scriviTitolo">Scrivi sulla TV</p>
     <div class="riga">
-      <input id="parole" type="text" placeholder="Scrivi qui" aria-label="Scrivi sulla TV" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send">
+      <input id="parole" type="text" placeholder="Scrivi qui" aria-label="Scrivi sulla TV" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="500">
       <button type="button" id="occhio" class="tasto" aria-label="Mostra o nascondi quello che scrivi">Nascondi</button>
     </div>
     <div class="riga">
       <button type="button" id="pulisci" class="tasto">Svuota</button>
-      <button type="button" id="soloScrivi" class="tasto">Scrivi</button>
-      <button type="submit" class="tasto pieno">Scrivi e invio</button>
+      <button type="button" id="cancella" class="tasto" aria-label="Cancella un carattere"><svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg></button>
+      <button type="submit" class="tasto pieno">Invio</button>
     </div>
   </form>
 </main>

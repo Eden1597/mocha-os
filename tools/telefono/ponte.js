@@ -243,7 +243,7 @@ $("copiaSegreto").onclick = () => copia($("segreto").textContent);
 
 // ---- telecomando
 const tv = { n: 0, aperta: false, stato: {}, vivo: false };
-let ultimoCampo = false, errori = 0;
+let ultimoCampo = false, ultimaPassword = false, ultimoQuale = -1, errori = 0;
 async function ascoltaTv() {
   if (tv.vivo) return; tv.vivo = true;
   while (tv.vivo) {
@@ -267,7 +267,9 @@ function disegnaTv() {
   $("dove").textContent = s.davanti === false ? "Mocha TV è coperta da un'altra finestra" : s.titolo || "Mocha TV";
   $("scrivi").classList.toggle("chiama", !!s.campo);
   $("scriviTitolo").textContent = s.campo ? (s.password ? "Scrivi qui la password" : "Scrivi qui, compare sulla TV") : "Scrivi sulla TV";
-  if (s.campo && !ultimoCampo) { nascondi(!!s.password); $("scrivi").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  const altro = s.quale !== ultimoQuale || !!s.password !== ultimaPassword || !ultimoCampo; ultimoQuale = s.quale; ultimaPassword = !!s.password;
+  if (altro) { daCapo(); if (s.campo) nascondi(ultimaPassword); }       // il campo nuovo può essere una password: subito nascosta
+  if (s.campo && !ultimoCampo) { $("scrivi").scrollIntoView({ behavior: "smooth", block: "center" }); }
   ultimoCampo = !!s.campo;
 }
 let ordini = Promise.resolve();                    // i tasti partono in fila, uno dietro l'altro
@@ -300,14 +302,66 @@ $("modo").onclick = () => { const p = $("piano").hidden; $("piano").hidden = !p;
 }
 function nascondi(si) { $("parole").type = si ? "password" : "text"; $("occhio").textContent = si ? "Mostra" : "Nascondi"; }
 $("occhio").onclick = () => nascondi($("parole").type === "text");
-async function scrivi(invio) {
-  const t = $("parole").value; if (!t && !invio) return;
-  if (!tv.stato.campo) return avviso("Prima scegli un campo di testo sulla TV");
-  if (await ordina({ testo: t, invio })) $("parole").value = "";
+// Quello che scrivi compare subito sulla TV. A ogni modifica si confronta il testo con quello già mandato e si spedisce
+// la differenza: così valgono anche il tasto cancella tenuto premuto, i suggerimenti, la dettatura e «seleziona tutto».
+// Una spedizione alla volta. Se una fallisce non si sa che cosa è arrivato: la volta dopo si riscrive tutto il campo.
+let mandato = "", campoN = 0, incerto = false, inviando = null;
+const lettere = window.Intl && Intl.Segmenter ? (g => t => Array.from(g.segment(t), x => x.segment))(new Intl.Segmenter("it", { granularity: "grapheme" })) : t => Array.from(t);
+function differenza(prima, dopo) {
+  const a = lettere(prima), b = lettere(dopo); let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return { cancella: a.length - i, testo: b.slice(i).join("") };
 }
-$("scrivi").onsubmit = e => { e.preventDefault(); scrivi(true); };
-$("soloScrivi").onclick = () => scrivi(false);
-$("pulisci").onclick = () => { $("parole").value = ""; if (tv.stato.campo) ordina({ pulisci: true }); };
+const senzaCampo = () => { if (tv.stato.campo) return false; avviso("Prima scegli un campo di testo sulla TV"); return true; };
+const scritto = () => $("parole").value.normalize("NFC");
+function allinea() {
+  if (inviando) return inviando;
+  if (scritto() === mandato && !incerto) return Promise.resolve(true);
+  if (senzaCampo()) return Promise.resolve(false);
+  const giro = async () => {
+    while (scritto() !== mandato || incerto) {
+      const t = scritto(), n = campoN, d = differenza(mandato, t), c = {};
+      if (incerto) { c.pulisci = true; if (t) c.testo = t; }
+      else { if (d.cancella) c.cancella = d.cancella; if (d.testo) c.testo = d.testo; }
+      mandato = t;
+      const ok = await ordina(c);
+      if (n !== campoN) { if (!tv.stato.campo) return false; continue; }      // intanto è cambiato campo
+      incerto = !ok; if (!ok) return false;
+    }
+    return true;
+  };
+  return inviando = giro().finally(() => { inviando = null; });
+}
+function daCapo() {                                 // sulla TV può essere cambiato campo: resta solo quello non ancora mandato
+  const p = $("parole"), t = scritto(); campoN++; incerto = false; if (!mandato) return;
+  p.value = t.startsWith(mandato) ? t.slice(mandato.length) : ""; mandato = "";
+}
+function cancellaUno() {
+  const p = $("parole"); if (senzaCampo()) return Promise.resolve(false);
+  if (!p.value) return ordina({ cancella: 1 });     // testo scritto prima, dalla TV o da un'altra volta
+  p.value = lettere(p.value).slice(0, -1).join(""); return allinea();
+}
+$("parole").oninput = allinea;
+let inArrivo = false;                              // a campo vuoto: tenendo premuto non si accumulano richieste in coda
+$("parole").onkeydown = async e => {
+  if (e.key !== "Backspace" || e.target.value || !tv.stato.campo || inArrivo) return;
+  inArrivo = true; await ordina({ cancella: 1 }); inArrivo = false;
+};
+$("scrivi").onsubmit = async e => {
+  e.preventDefault(); if (senzaCampo() || !await allinea()) return;             // non arrivato: il testo resta qui
+  const n = campoN; if (await ordina({ invio: true }) && n === campoN) daCapo();
+};
+$("pulisci").onclick = () => { $("parole").value = ""; if (!tv.stato.campo) { mandato = ""; return; } incerto = true; allinea(); };
+{ // cancella: un tocco un carattere, tenuto premuto continua
+  const b = $("cancella"); let tiene = 0, giu = false;
+  const giro = async () => { if (giu && await cancellaUno() && giu) tiene = setTimeout(giro, 70); };
+  const via = () => { giu = false; clearTimeout(tiene); };
+  b.addEventListener("pointerdown", e => { e.preventDefault(); b.setPointerCapture(e.pointerId); if (navigator.vibrate) navigator.vibrate(8); giu = true; cancellaUno(); clearTimeout(tiene); tiene = setTimeout(giro, 420); });
+  for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(n, via);
+  b.addEventListener("mousedown", e => e.preventDefault());                              // la tastiera del telefono resta aperta
+  b.addEventListener("click", e => { if (e.detail === 0) cancellaUno(); });
+  b.addEventListener("contextmenu", e => e.preventDefault());
+}
 for (const b of $("barra").querySelectorAll("button")) b.onclick = () => mostra(b.dataset.p);
 
 // ---- partenza
