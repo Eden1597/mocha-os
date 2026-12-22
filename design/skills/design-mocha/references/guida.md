@@ -1,7 +1,7 @@
 # Guida di stile di Mocha OS
 
 Versione per chi scrive il codice. Quella per Cristiano: https://claude.ai/artifact/SadAvbHTbwJpYo91SyacfW
-Stato: proposta del 22/12/2026, in attesa della sua approvazione.
+Stato: approvata da Cristiano il 22/12/2026. Sue scelte: titoli delle finestre 28, testo dei widget bianco puro, nessun tema chiaro per ora.
 
 ## Gusto di Cristiano
 
@@ -13,7 +13,7 @@ Gli piacciono (22/12/2026): Material Design, macOS, Dux Shell (duxlabs-dev), e i
 - **Vetro fuori, riquadri tonali dentro:** mai una seconda sfocatura dentro una finestra.
 - **Icone di azione a linea, di un colore solo;** a colori solo le app e i file.
 - **Foto e copertine** a piena larghezza, con cornice di 1 pixel.
-- **Titoli sottili (Light, da 48 in su)** solo a tutto schermo: Benvenuto, Mocha TV, Il tuo Mocha. Nelle finestre 24 Bold.
+- **Titoli sottili (Light, da 48 in su)** solo a tutto schermo: Benvenuto, Mocha TV, Il tuo Mocha. Nelle finestre 28 Bold.
 - Niente caratteri con le grazie nell'interfaccia.
 
 ## Colori (`Mocha/Theme.qml`)
@@ -21,7 +21,7 @@ Gli piacciono (22/12/2026): Material Design, macOS, Dux Shell (duxlabs-dev), e i
 | Ruolo | Valore |
 | --- | --- |
 | Accento | `Theme.accent` (widget: `Accent { id: acc }`, poi `acc.color`); mai un numero fisso |
-| Testo | `Txt` (già #cdd6f4); su accento `Theme.crust` |
+| Testo | `Txt` (finestre #cdd6f4, widget bianco puro); su accento `Theme.crust` |
 | Finestra | `Glass` (#181825 + 10% accento) |
 | Riga, scheda interna | `Qt.rgba(1,1,1,0.05)`, col mouse `0.09` |
 | Campo di testo, riquadro incassato | `Qt.rgba(0,0,0,0.25)`; campo attivo: bordo 2 `Theme.accent` |
@@ -56,7 +56,7 @@ Ombra solo sulla superficie esterna (la mette `Glass` o `Card`). Bordo di 1 pixe
 
 | Uso | `size` | Peso | `alpha` minimo |
 | --- | --- | --- | --- |
-| Titolo della finestra | 24 `display: true` | Bold | 1 |
+| Titolo della finestra | 28 `display: true` | Bold | 1 |
 | Titolo di uno stato vuoto | 20 `display: true` | Bold | 1 |
 | Titolo di sezione | 16 | Bold | 1 |
 | Testo; nome di una riga | 14 | normale; DemiBold | 0.75 |
