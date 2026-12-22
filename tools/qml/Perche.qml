@@ -27,7 +27,7 @@ Window {
                 Layout.fillWidth: true; spacing: 16
                 Ico { name: win.d.icona; px: 48 }
                 ColumnLayout { Layout.fillWidth: true; spacing: 2
-                    Txt { Layout.fillWidth: true; text: win.d.motivo; size: 22; display: true; font.weight: Font.Bold; wrapMode: Text.WordWrap }
+                    Txt { Layout.fillWidth: true; text: win.d.motivo; size: 28; display: true; font.weight: Font.Bold; wrapMode: Text.Wrap }
                     Txt { Layout.fillWidth: true; text: win.d.nome + " non si apre · " + win.d.quandoTesto; size: 12; alpha: 0.5 } }
                 Chiudi { Layout.alignment: Qt.AlignTop; onClicked: Qt.quit() }
             }

@@ -46,7 +46,7 @@ Window {
                 Layout.fillWidth: true; spacing: 16
                 Ico { name: "mochaglass-ponte"; px: 48 }
                 ColumnLayout { Layout.fillWidth: true; spacing: 2
-                    Txt { text: "Ponte rapido"; size: 24; display: true; font.weight: Font.Bold }
+                    Txt { text: "Ponte rapido"; size: 28; display: true; font.weight: Font.Bold }
                     Txt { Layout.fillWidth: true; size: 13; alpha: 0.6; text: "Foto, link, testo e file fra il telefono e questo PC, senza app" } }
                 Btn { visible: win.pronto && win.s.attivo; text: "Spegni"; onClicked: api.accendi(false) }
                 Chiudi { Layout.alignment: Qt.AlignTop; onClicked: Qt.quit() }

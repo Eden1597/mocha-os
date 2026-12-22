@@ -79,7 +79,7 @@ Window {
                 Layout.fillWidth: true; spacing: 16
                 Ico { name: "mochaglass-custodia"; px: 48 }
                 ColumnLayout { Layout.fillWidth: true; spacing: 2
-                    Txt { text: win.file ? "Versioni precedenti" : "Custodia"; size: 24; display: true; font.weight: Font.Bold }
+                    Txt { text: win.file ? "Versioni precedenti" : "Custodia"; size: 28; display: true; font.weight: Font.Bold }
                     Txt { Layout.fillWidth: true; size: 13; alpha: 0.6; elide: Text.ElideMiddle
                           text: win.file ? win.file.split("/").pop() : win.s.accesa && win.s.ultima ? "Ultima copia: " + win.quandoE(win.s.ultima) + (win.s.completa ? "" : " · non completa") : "Copie cifrate dei tuoi file su un disco esterno" } }
                 Btn { visible: win.s.accesa && win.s.collegato && !win.file && !win.chiave; primary: true; enabled: win.passo < 0 && !win.lavora; opacity: enabled ? 1 : 0.6

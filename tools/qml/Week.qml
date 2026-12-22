@@ -27,7 +27,7 @@ Window {
             RowLayout {
                 Layout.fillWidth: true
                 ColumnLayout { Layout.maximumWidth: 9999; spacing: 2; Layout.fillWidth: true
-                    Txt { text: win.d.title; size: 26; display: true; font.weight: Font.Bold }
+                    Txt { text: win.d.title; size: 28; display: true; font.weight: Font.Bold }
                     Txt { text: "Ultimi 7 giorni"; size: 13; alpha: 0.6 } }
                 Item { Layout.fillWidth: true }
                 Chiudi { onClicked: Qt.quit() }

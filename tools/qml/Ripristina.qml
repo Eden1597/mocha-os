@@ -46,7 +46,7 @@ Window {
         ColumnLayout { anchors.fill: parent; anchors.margins: 36; spacing: 14
             RowLayout { Layout.fillWidth: true
                 ColumnLayout { Layout.fillWidth: true; spacing: 4
-                    Txt { text: "Ripristina Mocha OS"; size: 28; display: true; font.weight: Font.DemiBold }
+                    Txt { text: "Ripristina Mocha OS"; size: 28; display: true; font.weight: Font.Bold }
                     Txt { Layout.fillWidth: true; text: "I tuoi file e le tue app non vengono toccati."; size: 14; alpha: 0.65 } }
                 Chiudi { onClicked: Qt.quit() } }
             Scheda { icona: "tools-report-bug"; titolo: "Ripara"; tasto: "Ripara"

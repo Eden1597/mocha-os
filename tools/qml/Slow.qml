@@ -46,7 +46,7 @@ Window {
                     SequentialAnimation on opacity { running: !!win.info && win.info.kind !== "ok"; loops: Animation.Infinite
                         NumberAnimation { to: 0.35; duration: 700 } NumberAnimation { to: 1; duration: 700 } } }
                 ColumnLayout { Layout.fillWidth: true; spacing: 2
-                    Txt { text: win.inRete ? (win.r ? win.r.frase : "Guardo…") : win.info ? win.info.verdict : "Guardo…"; size: 24; display: true; font.weight: Font.Bold; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                    Txt { text: win.inRete ? (win.r ? win.r.frase : "Guardo…") : win.info ? win.info.verdict : "Guardo…"; size: 28; display: true; font.weight: Font.Bold; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                     Txt { text: win.inRete ? (win.r ? "Ricevo " + win.r.giu + " · invio " + win.r.su : "") : "Si aggiorna da solo · Pausa ferma un programma senza chiuderlo"; size: 12; alpha: 0.5 } }
                 Btn { text: "Adesso"; size: 13; selected: !win.inRete; onClicked: win.vai("ora") }
                 Btn { text: "Rete"; size: 13; selected: win.inRete; onClicked: win.vai("rete") }

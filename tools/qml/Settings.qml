@@ -243,7 +243,7 @@ Window {
             // ---------- risultati della ricerca ----------
             ColumnLayout {
                 visible: win.query !== ""; Layout.fillWidth: true; spacing: 12
-                Txt { text: win.results.length ? "Risultati per “" + win.query + "”" : "Nessun risultato per “" + win.query + "”"; size: 26; display: true; font.weight: Font.DemiBold }
+                Txt { Layout.fillWidth: true; text: win.results.length ? "Risultati per “" + win.query + "”" : "Nessun risultato per “" + win.query + "”"; size: 28; display: true; font.weight: Font.Bold }
                 Txt { visible: !win.results.length; text: "Prova con un'altra parola, oppure cerca nelle impostazioni KDE complete."; size: 14; alpha: 0.6 }
                 GridLayout {
                     Layout.fillWidth: true; columns: body.width > 760 ? 2 : 1; rowSpacing: 10; columnSpacing: 10
@@ -261,7 +261,7 @@ Window {
                         width: parent.width; spacing: 22
                         Logo { px: 84 }
                         ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; spacing: 4
-                            Txt { text: "Ciao" + (win.st.user ? ", " + win.st.user.split(" ")[0] : ""); size: 30; display: true; font.weight: Font.DemiBold }
+                            Txt { text: "Ciao" + (win.st.user ? ", " + win.st.user.split(" ")[0] : ""); size: 28; display: true; font.weight: Font.Bold }
                             Txt { text: ((win.st.about || {}).name || "Mocha OS") + " · " + ((win.st.about || {}).base || ""); size: 14; alpha: 0.65 }
                             Txt { text: (win.st.about || {}).host ? "Questo PC si chiama " + win.st.about.host : ""; size: 13; alpha: 0.45 } }
                         Btn { text: "Sfondi e colori"; icon: "preferences-desktop-theme"; onClicked: win.go("aspetto") }
@@ -313,7 +313,7 @@ Window {
                 RowLayout { spacing: 18
                     Chip { icon: win.cat ? win.cat.icon : ""; px: 28; strong: true }
                     ColumnLayout { spacing: 2
-                        Txt { text: win.cat ? win.cat.title : ""; size: 30; display: true; font.weight: Font.DemiBold }
+                        Txt { text: win.cat ? win.cat.title : ""; size: 28; display: true; font.weight: Font.Bold }
                         Txt { text: win.cat ? win.cat.desc : ""; size: 14; alpha: 0.6 } } }
 
                 // comandi rapidi della categoria

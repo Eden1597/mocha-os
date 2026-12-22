@@ -27,7 +27,7 @@ Window {
             RowLayout {
                 Layout.fillWidth: true
                 Ico { name: "edit-rename"; px: 30 }
-                Txt { Layout.fillWidth: true; text: "Rinomina " + fileCount + " file"; size: 20; display: true; font.weight: Font.DemiBold }
+                Txt { Layout.fillWidth: true; text: "Rinomina " + fileCount + " file"; size: 28; display: true; font.weight: Font.Bold }
                 Chiudi { onClicked: Qt.quit() }
             }
             // modi a pillola

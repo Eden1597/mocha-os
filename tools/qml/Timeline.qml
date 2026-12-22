@@ -59,7 +59,7 @@ Window {
                 Layout.fillWidth: true; spacing: 14
                 ColumnLayout {
                     spacing: 2
-                    Txt { text: "Dove eravamo"; size: 30; display: true; font.weight: Font.Bold }
+                    Txt { text: "Dove eravamo"; size: 28; display: true; font.weight: Font.Bold }
                     Txt { text: win.d.label + (win.d.total ? " · " + win.d.total + " davanti allo schermo" : ""); size: 14; alpha: 0.6 }
                 }
                 Item { Layout.fillWidth: true }

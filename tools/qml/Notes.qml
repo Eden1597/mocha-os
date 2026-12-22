@@ -23,7 +23,7 @@ ApplicationWindow {
         ColumnLayout {
             anchors.fill: parent; spacing: 12
             RowLayout {
-                Txt { text: "Note"; size: 24; display: true; font.weight: Font.Bold; Layout.fillWidth: true }
+                Txt { text: "Note"; size: 28; display: true; font.weight: Font.Bold; Layout.fillWidth: true }
                 Btn { visible: win.notes.some(n => n.done); text: "Togli le fatte"; size: 12; implicitHeight: 32
                       onClicked: { api.clean(); win.reload() } }
                 Chiudi { onClicked: Qt.quit() }
