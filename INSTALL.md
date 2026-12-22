@@ -1,9 +1,11 @@
 # Installare Mocha OS
 
-## Con il pacchetto RPM (consigliato)
+## Con il pacchetto RPM
+
+I pacchetti non sono ancora pubblicati: prima si [costruiscono](#costruire-i-pacchetti), poi si installano dalla cartella del repository.
 
 ```bash
-sudo dnf install ./mocha-os-0.4-1.fc45.noarch.rpm ./mocha-os-login-0.4-1.fc45.noarch.rpm
+sudo dnf install ./build/RPMS/noarch/mocha-os-1.0-1.fc45.noarch.rpm ./build/RPMS/noarch/mocha-os-login-1.0-1.fc45.noarch.rpm
 ```
 
 Poi esci e rientra: al primo accesso `mochaos-aggiorna` copia Mocha OS nella tua home
@@ -40,8 +42,8 @@ Chi sviluppa Mocha direttamente nella home crea `~/.config/mochaos/sviluppo`: `m
 ## Costruire i pacchetti
 
 ```bash
-bash setup/pacchetto/costruisci-rpm.sh              # serve: sudo dnf install rpm-build systemd-rpm-macros
-bash setup/pacchetto/costruisci-rpm.sh --container  # oppure dentro un container Fedora (podman)
+bash setup/pacchetto/costruisci-rpm.sh "$PWD"              # serve: sudo dnf install rpm-build systemd-rpm-macros
+bash setup/pacchetto/costruisci-rpm.sh "$PWD" --container  # oppure dentro un container Fedora (podman)
 ```
 
 La versione è l'ultima del CHANGELOG. I pacchetti finiscono in `build/RPMS/noarch/`. Il `.src.rpm` in `build/SRPMS/` è quello da caricare su [Copr](https://copr.fedorainfracloud.org) per distribuire gli aggiornamenti in automatico.
