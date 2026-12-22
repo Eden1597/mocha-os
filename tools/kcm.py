@@ -37,7 +37,15 @@ def categorie():
     return out
 
 
+def pulisci(args):
+    """plasma-open-settings ripete il proprio argomento senza la prima lettera («kcm_mouse --args cm_mouse»): lo toglie."""
+    if len(args) == 3 and args[1] == "--args" and args[2] == args[0][1:]:
+        return [] if args[0].endswith("plasma-open-settings") else args[:1]
+    return args
+
+
 def comando(args):
+    args = pulisci(args)
     modulo = next((a for a in args if not a.startswith("-")), "")
     modulo = re.sub(r"\.desktop$", "", modulo.rsplit("/", 1)[-1])
     altro = [a for a in args if a not in ("--args",) and not a.startswith("-")][1:]

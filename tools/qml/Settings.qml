@@ -9,7 +9,9 @@ Window {
     width: 1180; height: 780
     minimumWidth: 860; minimumHeight: 560
     visible: true
-    color: Theme.crust
+    readonly property bool sfocata: vetri.attivo
+    color: sfocata ? Theme.alpha(Theme.crust, 0.76) : Theme.crust     // sfondo sfocato da KWin, come kitty
+    Component.onCompleted: if (sfocata) vetri.intera(win)
     title: "Impostazioni"
 
     readonly property var cats: JSON.parse(api.categories)
@@ -25,9 +27,9 @@ Window {
     Shortcut { sequence: "Ctrl+F"; onActivated: search.forceActiveFocus() }
     Shortcut { sequence: "Escape"; onActivated: { if (win.query !== "") { search.text = "" } else if (win.page !== "") win.go("") } }
 
-    // sfondo: lo stesso sfondo del desktop, sfocato e scuro, con un velo d'accento
-    Image { anchors.fill: parent; source: "image://blur/" + api.backdrop; fillMode: Image.PreserveAspectCrop; opacity: 0.9; asynchronous: true }
-    Rectangle { anchors.fill: parent; color: Qt.rgba(0.07, 0.07, 0.11, 0.62) }
+    // senza la sfocatura di KWin: lo sfondo del desktop, sfocato e scuro. Sopra, un velo d'accento
+    Image { visible: !win.sfocata; anchors.fill: parent; source: win.sfocata ? "" : "image://blur/" + api.backdrop; fillMode: Image.PreserveAspectCrop; opacity: 0.9; asynchronous: true }
+    Rectangle { visible: !win.sfocata; anchors.fill: parent; color: Qt.rgba(0.07, 0.07, 0.11, 0.62) }
     Rectangle { anchors.fill: parent; opacity: 0.10
         gradient: Gradient { orientation: Gradient.Horizontal
             GradientStop { position: 0; color: Theme.accent } GradientStop { position: 0.6; color: "transparent" } } }

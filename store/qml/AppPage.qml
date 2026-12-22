@@ -10,7 +10,7 @@ Rectangle {
     property string appKey: ""
     property var info: ({})
     property string chosen: ""
-    color: Theme.base
+    color: win.sfocata ? "transparent" : Theme.base
 
     function reload() {
         info = appKey ? store.app(appKey) : ({})

@@ -408,6 +408,12 @@ def main():
     eng = QQmlApplicationEngine()
     eng.addImportPath(os.path.join(os.path.dirname(HERE), "mochaglass-tools", "qml"))   # colori comuni
     eng.rootContext().setContextProperty("studio", backend)
+    sys.path.append(os.path.join(os.path.dirname(HERE), "mochaglass-tools"))
+    from PySide6.QtQuick import QQuickWindow
+    from sfocato import Vetri
+    vetri = Vetri(app)                              # sfondo sfocato da KWin, come kitty
+    eng.rootContext().setContextProperty("vetri", vetri)
+    QQuickWindow.setDefaultAlphaBuffer(True)
     wb = WallsBackend(on_rotation=backend.sync_rotation)
     eng.rootContext().setContextProperty("walls", wb)
     sb = SysBackend()

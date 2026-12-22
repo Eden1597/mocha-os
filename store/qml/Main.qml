@@ -10,14 +10,16 @@ QQC2.ApplicationWindow {
     width: 1400; height: 900
     minimumWidth: 1000; minimumHeight: 640
     title: "Mocha Store"
-    color: Theme.base
+    readonly property bool sfocata: vetri.attivo
+    color: sfocata ? Qt.alpha(Theme.base, 0.76) : Theme.base
+    readonly property color barra: sfocata ? Qt.rgba(0, 0, 0, 0.16) : Theme.mantle      // barre in alto e di lato
 
     readonly property color accent: store.accent
     property string page: store.startPage
     property string query: store.startQuery
     property string exploreCat: "games"
     property string openApp: ""
-    Component.onCompleted: if (store.startApp) openApp = store.startApp
+    Component.onCompleted: { if (sfocata) vetri.intera(win); if (store.startApp) openApp = store.startApp }
 
     readonly property var pages: [
         { key: "home", label: "Home", icon: "go-home" },
@@ -34,7 +36,7 @@ QQC2.ApplicationWindow {
 
     header: Rectangle {
         height: 64
-        color: Theme.mantle
+        color: win.barra
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line }
         RowLayout {
             anchors.fill: parent
@@ -88,7 +90,7 @@ QQC2.ApplicationWindow {
         Rectangle {
             Layout.fillHeight: true
             Layout.preferredWidth: 220
-            color: Theme.mantle
+            color: win.barra
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.line }
             ColumnLayout {
                 anchors.fill: parent; anchors.margins: 12
@@ -151,6 +153,7 @@ QQC2.ApplicationWindow {
             Item {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 StackLayout {
+                    visible: win.openApp === ""       // la scheda dell'app è trasparente: sotto non deve vedersi la pagina
                     anchors.fill: parent
                     currentIndex: win.query !== "" ? 6 : win.pages.findIndex(p => p.key === win.page)
                     HomePage {}

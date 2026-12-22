@@ -38,10 +38,10 @@ Window {
         id: pill
         anchors.centerIn: parent
         implicitWidth: row.implicitWidth + 28; height: 40; radius: 20
-        color: Qt.rgba(0.07, 0.07, 0.11, 0.92)
+        color: Qt.rgba(0.07, 0.07, 0.11, vetri.attivo ? 0.76 : 0.92)
         border.width: 1; border.color: win.st.muted ? Qt.rgba(1, 1, 1, 0.15) : Theme.alpha(win.cam ? Theme.green : Theme.yellow, 0.7)
         opacity: 0; y: -20
-        Component.onCompleted: { opacity = 1; y = 0 }
+        Component.onCompleted: { vetri.aggiungi(pill); opacity = 1; y = 0 }
         Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
         Behavior on y { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutBack } }
         RowLayout {

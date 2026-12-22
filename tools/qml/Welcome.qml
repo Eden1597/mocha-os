@@ -202,11 +202,11 @@ Window {
 
     Rectangle {
         id: glass
-        anchors.fill: parent; radius: 28; color: win.fondo
+        anchors.fill: parent; radius: 28; color: vetri.attivo ? Theme.alpha(win.fondo, 0.76) : win.fondo      // sfondo sfocato da KWin
         border.width: 1; border.color: Qt.tint(win.riga2, Theme.alpha(Theme.accent, 0.3))
         Behavior on color { ColorAnimation { duration: Theme.ms(500) } }
         scale: 0.94; opacity: 0
-        Component.onCompleted: apre.start()
+        Component.onCompleted: { vetri.aggiungi(glass); apre.start() }
         ParallelAnimation { id: apre
             NumberAnimation { target: glass; property: "opacity"; to: 1; duration: Theme.ms(240) }
             NumberAnimation { target: glass; property: "scale"; to: 1; duration: Theme.ms(480); easing.type: Easing.OutBack } }

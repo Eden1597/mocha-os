@@ -218,6 +218,9 @@ def run(qml, api=None, layer=False, props=None, web=False):
     ctx = eng.rootContext()
     ctx.setContextProperty("accentHex", accent())
     ctx.setContextProperty("animFactor", anim_factor())
+    from sfocato import Vetri
+    run.vetri = Vetri(app)
+    ctx.setContextProperty("vetri", run.vetri)                  # sfocatura di KWin dietro le finestre
     ctx.setContextProperty("mtShot", bool(os.environ.get("MT_SHOT")))   # catture fuori schermo: niente ombre MultiEffect
     if api is not None:
         api.setParent(app)

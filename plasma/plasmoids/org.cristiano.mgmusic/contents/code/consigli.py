@@ -387,7 +387,7 @@ def fai(tipo, arg=""):
         gia = load(os.path.join(STATE, "note-proposte.json"), [])
         save(os.path.join(STATE, "note-proposte.json"), (gia + [arg])[-200:])
     elif tipo == "reti":
-        bg("kcmshell6", "kcm_networkmanagement")
+        bg(*(MT + ["impostazioni", "rete:kcm_networkmanagement"]))
     elif tipo == "annulla-spegni":
         bg(*(MT + ["spegni", "annulla"]))
     elif tipo == "modo":

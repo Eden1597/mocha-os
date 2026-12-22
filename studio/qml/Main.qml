@@ -16,7 +16,10 @@ QQC2.ApplicationWindow {
     width: 1500; height: 940
     minimumWidth: 1000; minimumHeight: 640
     title: "Mocha Studio" + (studio.activeProfile ? " — " + studio.activeProfile + (studio.dirty ? " •" : "") : "")
-    color: Theme.crust
+    readonly property bool sfocata: vetri.attivo
+    color: sfocata ? Qt.alpha(Theme.crust, 0.76) : Theme.crust
+    readonly property color barra: sfocata ? Qt.rgba(0, 0, 0, 0.16) : Theme.mantle      // barre in alto e di lato
+    Component.onCompleted: if (sfocata) vetri.intera(win)
 
     readonly property color accent: win.accentNow
     property bool closeOk: false
@@ -50,7 +53,7 @@ QQC2.ApplicationWindow {
     // ======================= barra in alto =======================
     header: Rectangle {
         height: 64
-        color: Theme.mantle
+        color: win.barra
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: win.line }
         RowLayout {
             anchors.fill: parent
@@ -146,7 +149,7 @@ QQC2.ApplicationWindow {
         Rectangle {
             Layout.fillHeight: true
             Layout.preferredWidth: 250
-            color: Theme.mantle
+            color: win.barra
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: win.line }
             ColumnLayout {
                 anchors.fill: parent
@@ -339,7 +342,7 @@ QQC2.ApplicationWindow {
             visible: !win.wallsMode && !win.sysMode && !win.chkMode && !win.sicMode && ["Isola", "Icone"].indexOf(sec) < 0
             Layout.fillHeight: true
             Layout.preferredWidth: Math.min(700, win.width * 0.38)
-            color: Theme.mantle
+            color: win.barra
             // con la ricerca si mostra l'anteprima della sezione del primo risultato
             readonly property string sec: win.query !== "" ? (win.visibleParams.length ? win.visibleParams[0].section : "") : win.section
             Rectangle { anchors.left: parent.left; width: 1; height: parent.height; color: win.line }

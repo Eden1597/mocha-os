@@ -47,6 +47,9 @@ class Prove(unittest.TestCase):
         self.assertEqual(kcm.comando(["kcm_kscreen"])[-1], "schermi:kcm_kscreen")
         self.assertEqual(kcm.comando(["kcm_kwinrules"]), [kcm.KDE, "kcm_kwinrules"])
         self.assertEqual(kcm.comando(["kcm_networkmanagement", "--args", "Uuid=1"])[0], kcm.KDE)
+        # come arriva davvero da plasma-open-settings
+        self.assertEqual(kcm.comando(["kcm_mouse", "--args", "cm_mouse"])[-1], "input:kcm_mouse")
+        self.assertEqual(kcm.comando(["plasma-open-settings", "--args", "lasma-open-settings"])[-1], "impostazioni")
 
     def test_script_plasma(self):
         self.assertIn('p.hiding="autohide"', welcome.dock_js("nascosto"))

@@ -28,6 +28,12 @@ def main():
     engine = QQmlApplicationEngine()
     engine.addImportPath(os.path.join(os.path.dirname(HERE), "mochaglass-tools", "qml"))   # colori comuni
     engine.rootContext().setContextProperty("store", backend)
+    sys.path.append(os.path.join(os.path.dirname(HERE), "mochaglass-tools"))
+    from PySide6.QtQuick import QQuickWindow
+    from sfocato import Vetri
+    vetri = Vetri(app)                              # sfondo sfocato da KWin, come kitty
+    engine.rootContext().setContextProperty("vetri", vetri)
+    QQuickWindow.setDefaultAlphaBuffer(True)
     engine.load(QUrl.fromLocalFile(os.path.join(HERE, "qml", "Main.qml")))
     if not engine.rootObjects():
         return 1

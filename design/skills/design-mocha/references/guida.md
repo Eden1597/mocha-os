@@ -42,8 +42,9 @@ Gli piacciono (22/12/2026): Material Design, macOS, Dux Shell (duxlabs-dev), e i
 
 | Elemento | Angolo | Opacità | Margini |
 | --- | --- | --- | --- |
-| Finestra di uno strumento | 32 | 0.95 | `anchors.margins: 12`, `padding: 26` |
-| Scheda che compare da sola | 24 (`Theme.radius`) | 0.94 | `anchors.margins: 8`, `padding: 20` |
+| Finestra di uno strumento | 32 | 0.76 con sfocatura (0.95 se manca) | `anchors.margins: 12`, `padding: 26` |
+| Scheda che compare da sola | 24 (`Theme.radius`) | 0.76 con sfocatura (0.94 se manca) | `anchors.margins: 8`, `padding: 20` |
+| Finestra con barra del titolo (Impostazioni, Store, Studio) | di KWin | 0.76 con sfocatura (piena se manca); barre interne nero 0.16 | |
 | Widget | 26 (`Card`) | la decide `Card` | la decide `Card` |
 | Riquadro grande interno | 20 | bianco 0.05 | 14 |
 | Riga di elenco, campo | 16 | come sopra | 14 a sinistra, 10 a destra |
@@ -51,6 +52,8 @@ Gli piacciono (22/12/2026): Material Design, macOS, Dux Shell (duxlabs-dev), e i
 | Riga di elenco: alta 56, con una barra 84 | 16 | | |
 | Pulsante, pillola | `height / 2` | | 16 ai lati |
 | Barra di avanzamento | alta 5 o 6, angolo 3 | | |
+
+**Sfondo sfocato** (Cristiano, 22/12/2026: «non semitrasparente, ma sfocato come kitty»). Dietro ogni finestra c'è la sfocatura vera di KWin, chiesta da `mochaglass-tools/sfocato.py`. `Glass` la attiva da solo e ne segue angoli e movimento; una superficie fatta a mano usa `vetri.aggiungi(rettangolo)`, una finestra intera `vetri.intera(finestra)`. `opacityLevel` vale solo quando la sfocatura manca: per cambiare quanto si vede lo sfondo si usa `velo`. Restano piene le viste a tutto schermo e l'isola (la sua opacità si sceglie nello Studio). I testi secondari non scendono sotto 0.72: ci pensa `Txt`. Le foto della skill mostrano la sfocatura, ma con il desktop finto: l'ultima parola è del PC vero.
 
 Ombra solo sulla superficie esterna (la mette `Glass` o `Card`). Bordo di 1 pixel bianco 0.08.
 

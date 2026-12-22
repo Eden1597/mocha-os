@@ -67,7 +67,7 @@ Window {
             anchors.fill: parent
             radius: 32; opacityLevel: 0.95
         }
-        Rectangle { anchors.fill: parent; radius: 32; color: Theme.alpha(Theme.crust, 0.82) }
+        Rectangle { anchors.fill: parent; radius: 32; color: Theme.alpha(Theme.crust, 0.35) }
         Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border.width: 1
                     border.color: Theme.alpha(Theme.accent, 0.35) }
 
