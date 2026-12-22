@@ -19,6 +19,7 @@ for f in make-boot-theme.py mochaglass.script boot-setup.sh boot-sync.sh menu-av
 done
 cp -r "$QUI/../Design Mocha" "$T/design"
 cp -r "$QUI" "$T/archivio"
+mkdir -p "$T/docs"; cp -r "$REPO/docs/immagini" "$T/docs/"      # schermate della pagina iniziale
 find "$T" -name __pycache__ -type d -prune -exec rm -rf {} +
 { grep -rlIF "$HOME" "$T" || true; } | while IFS= read -r f; do sed -i "s#$HOME#@MOCHAOS_HOME@#g" "$f"; done
 echo "Cerco segreti e dati personali…"
