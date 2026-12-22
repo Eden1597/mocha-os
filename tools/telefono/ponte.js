@@ -1,0 +1,335 @@
+"use strict";
+// ---------------------------------------------------------------- cifratura: ChaCha20-Poly1305 (RFC 8439)
+// Il browser offre la sua solo alle pagine https; qui siamo su http nella rete di casa, quindi è scritta a mano.
+const Cifra = (() => {
+  const u32 = (b, i) => (b[i] | b[i + 1] << 8 | b[i + 2] << 16 | b[i + 3] << 24) >>> 0;
+  function blocco(k, n, c, out) {
+    const s = new Uint32Array(16);
+    s[0] = 0x61707865; s[1] = 0x3320646e; s[2] = 0x79622d32; s[3] = 0x6b206574;
+    for (let i = 0; i < 8; i++) s[4 + i] = k[i];
+    s[12] = c; s[13] = n[0]; s[14] = n[1]; s[15] = n[2];
+    let a0 = s[0], a1 = s[1], a2 = s[2], a3 = s[3], b0 = s[4], b1 = s[5], b2 = s[6], b3 = s[7],
+        c0 = s[8], c1 = s[9], c2 = s[10], c3 = s[11], d0 = s[12], d1 = s[13], d2 = s[14], d3 = s[15];
+    for (let r = 0; r < 10; r++) {
+      a0 = a0 + b0 | 0; d0 ^= a0; d0 = d0 << 16 | d0 >>> 16; c0 = c0 + d0 | 0; b0 ^= c0; b0 = b0 << 12 | b0 >>> 20;
+      a0 = a0 + b0 | 0; d0 ^= a0; d0 = d0 << 8 | d0 >>> 24; c0 = c0 + d0 | 0; b0 ^= c0; b0 = b0 << 7 | b0 >>> 25;
+      a1 = a1 + b1 | 0; d1 ^= a1; d1 = d1 << 16 | d1 >>> 16; c1 = c1 + d1 | 0; b1 ^= c1; b1 = b1 << 12 | b1 >>> 20;
+      a1 = a1 + b1 | 0; d1 ^= a1; d1 = d1 << 8 | d1 >>> 24; c1 = c1 + d1 | 0; b1 ^= c1; b1 = b1 << 7 | b1 >>> 25;
+      a2 = a2 + b2 | 0; d2 ^= a2; d2 = d2 << 16 | d2 >>> 16; c2 = c2 + d2 | 0; b2 ^= c2; b2 = b2 << 12 | b2 >>> 20;
+      a2 = a2 + b2 | 0; d2 ^= a2; d2 = d2 << 8 | d2 >>> 24; c2 = c2 + d2 | 0; b2 ^= c2; b2 = b2 << 7 | b2 >>> 25;
+      a3 = a3 + b3 | 0; d3 ^= a3; d3 = d3 << 16 | d3 >>> 16; c3 = c3 + d3 | 0; b3 ^= c3; b3 = b3 << 12 | b3 >>> 20;
+      a3 = a3 + b3 | 0; d3 ^= a3; d3 = d3 << 8 | d3 >>> 24; c3 = c3 + d3 | 0; b3 ^= c3; b3 = b3 << 7 | b3 >>> 25;
+      a0 = a0 + b1 | 0; d3 ^= a0; d3 = d3 << 16 | d3 >>> 16; c2 = c2 + d3 | 0; b1 ^= c2; b1 = b1 << 12 | b1 >>> 20;
+      a0 = a0 + b1 | 0; d3 ^= a0; d3 = d3 << 8 | d3 >>> 24; c2 = c2 + d3 | 0; b1 ^= c2; b1 = b1 << 7 | b1 >>> 25;
+      a1 = a1 + b2 | 0; d0 ^= a1; d0 = d0 << 16 | d0 >>> 16; c3 = c3 + d0 | 0; b2 ^= c3; b2 = b2 << 12 | b2 >>> 20;
+      a1 = a1 + b2 | 0; d0 ^= a1; d0 = d0 << 8 | d0 >>> 24; c3 = c3 + d0 | 0; b2 ^= c3; b2 = b2 << 7 | b2 >>> 25;
+      a2 = a2 + b3 | 0; d1 ^= a2; d1 = d1 << 16 | d1 >>> 16; c0 = c0 + d1 | 0; b3 ^= c0; b3 = b3 << 12 | b3 >>> 20;
+      a2 = a2 + b3 | 0; d1 ^= a2; d1 = d1 << 8 | d1 >>> 24; c0 = c0 + d1 | 0; b3 ^= c0; b3 = b3 << 7 | b3 >>> 25;
+      a3 = a3 + b0 | 0; d2 ^= a3; d2 = d2 << 16 | d2 >>> 16; c1 = c1 + d2 | 0; b0 ^= c1; b0 = b0 << 12 | b0 >>> 20;
+      a3 = a3 + b0 | 0; d2 ^= a3; d2 = d2 << 8 | d2 >>> 24; c1 = c1 + d2 | 0; b0 ^= c1; b0 = b0 << 7 | b0 >>> 25;
+    }
+    const f = [a0, a1, a2, a3, b0, b1, b2, b3, c0, c1, c2, c3, d0, d1, d2, d3];
+    for (let i = 0; i < 16; i++) { const v = f[i] + s[i] | 0; out[i * 4] = v; out[i * 4 + 1] = v >>> 8; out[i * 4 + 2] = v >>> 16; out[i * 4 + 3] = v >>> 24; }
+  }
+  function flusso(chiave, nonce, da, dati) {
+    const k = new Uint32Array(8), n = new Uint32Array(3), b = new Uint8Array(64), out = new Uint8Array(dati.length);
+    for (let i = 0; i < 8; i++) k[i] = u32(chiave, i * 4);
+    for (let i = 0; i < 3; i++) n[i] = u32(nonce, i * 4);
+    for (let p = 0; p < dati.length; p += 64) {
+      blocco(k, n, da++, b);
+      const m = Math.min(64, dati.length - p);
+      for (let i = 0; i < m; i++) out[p + i] = dati[p + i] ^ b[i];
+    }
+    return out;
+  }
+  // Poly1305 con cinque parti da 26 bit; i prodotti (al massimo 2^55 circa) si dividono in due per restare esatti
+  function poly(chiave, parti) {
+    const r = [u32(chiave, 0) & 0x3ffffff, (u32(chiave, 3) >>> 2) & 0x3ffff03, (u32(chiave, 6) >>> 4) & 0x3ffc0ff,
+               (u32(chiave, 9) >>> 6) & 0x3f03fff, (u32(chiave, 12) >>> 8) & 0x00fffff];
+    const rb = r.map(x => x & 0x1fff), ra = r.map(x => x >>> 13);           // r = ra * 2^13 + rb
+    const h = [0, 0, 0, 0, 0], b = new Uint8Array(17);
+    const d = new Float64Array(5);
+    for (const t of parti) for (let p = 0; p < t.length; p += 16) {
+      b.fill(0);                                                             // i pezzi sono riempiti di zeri fino a 16 (RFC 8439)
+      b.set(t.subarray(p, Math.min(p + 16, t.length)));
+      h[0] += u32(b, 0) & 0x3ffffff; h[1] += (u32(b, 3) >>> 2) & 0x3ffffff; h[2] += (u32(b, 6) >>> 4) & 0x3ffffff;
+      h[3] += (u32(b, 9) >>> 6) & 0x3ffffff; h[4] += (u32(b, 12) >>> 8) | 0x1000000;
+      let porta = 0;
+      for (let i = 0; i < 5; i++) {
+        let lo = 0, hi = 0;
+        for (let j = 0; j < 5; j++) {
+          const q = i - j, m = q < 0 ? 5 : 1, x = q < 0 ? q + 5 : q;
+          lo += h[j] * rb[x] * m; hi += h[j] * ra[x] * m;                     // ognuno sotto 2^45
+        }
+        // lo + hi * 2^13, con il riporto, senza mai superare 2^53
+        const lo2 = lo + porta, hl = hi % 8192, hh = (hi - hl) / 8192;         // hi*2^13 = hh*2^26 + hl*2^13
+        const somma = lo2 + hl * 8192, basso = somma % 0x4000000;
+        d[i] = basso; porta = (somma - basso) / 0x4000000 + hh;
+      }
+      let v = d[0] + porta * 5, x = v % 0x4000000; h[0] = x; v = d[1] + (v - x) / 0x4000000;
+      x = v % 0x4000000; h[1] = x; h[2] = d[2] + (v - x) / 0x4000000; h[3] = d[3]; h[4] = d[4];
+    }
+    let H = 0n;
+    for (let i = 4; i >= 0; i--) H = (H << 26n) + BigInt(h[i]);
+    H %= (1n << 130n) - 5n;
+    let S = 0n;
+    for (let i = 15; i >= 0; i--) S = S << 8n | BigInt(chiave[16 + i]);
+    H = (H + S) & ((1n << 128n) - 1n);
+    const out = new Uint8Array(16);
+    for (let i = 0; i < 16; i++) { out[i] = Number(H & 255n); H >>= 8n; }
+    return out;
+  }
+  function firma(chiave, nonce, extra, ct) {
+    const l = new Uint8Array(16), v = new DataView(l.buffer);
+    v.setUint32(0, extra.length, true); v.setUint32(8, ct.length, true);
+    return poly(flusso(chiave, nonce, 0, new Uint8Array(32)), [extra, ct, l]);
+  }
+  return {
+    chiudi(chiave, nonce, extra, dati) {
+      const ct = flusso(chiave, nonce, 1, dati), out = new Uint8Array(ct.length + 16);
+      out.set(ct); out.set(firma(chiave, nonce, extra, ct), ct.length);
+      return out;
+    },
+    apri(chiave, nonce, extra, busta) {
+      const ct = busta.subarray(0, busta.length - 16), a = busta.subarray(busta.length - 16), b = firma(chiave, nonce, extra, ct);
+      let diff = busta.length < 16 ? 1 : 0;
+      for (let i = 0; i < 16; i++) diff |= a[i] ^ b[i];
+      if (diff) throw new Error("firma");
+      return flusso(chiave, nonce, 1, ct);
+    }
+  };
+})();
+
+const enc = new TextEncoder(), dec = new TextDecoder();
+const deb64 = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+function unisci(...p) { const o = new Uint8Array(p.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of p) { o.set(x, i); i += x.length; } return o; }
+function impacca(testa, corpo) { const t = enc.encode(JSON.stringify(testa)), l = new Uint8Array(4); new DataView(l.buffer).setUint32(0, t.length, true); return unisci(l, t, corpo || new Uint8Array(0)); }
+function spacca(b) { const n = new DataView(b.buffer, b.byteOffset).getUint32(0, true); return [JSON.parse(dec.decode(b.subarray(4, 4 + n))), b.subarray(4 + n)]; }
+
+// ---------------------------------------------------------------- collegamento col PC
+class Perso extends Error {}                       // il PC non ci conosce più
+async function busta(id, chiave, testa, corpo, ms) {
+  const nonce = crypto.getRandomValues(new Uint8Array(12)), i = enc.encode(id);
+  const pieno = unisci(i, nonce, Cifra.chiudi(chiave, nonce, unisci(enc.encode("tel"), i), impacca(testa, corpo)));
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms || 30000);
+  try {
+    const r = await fetch("/c", { method: "POST", body: pieno, signal: stop.signal, cache: "no-store" });
+    if (r.status === 410) throw new Perso();
+    if (!r.ok) throw new Error("no");
+    const b = new Uint8Array(await r.arrayBuffer());
+    return spacca(Cifra.apri(chiave, b.subarray(0, 12), unisci(enc.encode("pc"), nonce), b.subarray(12)));
+  } finally { clearTimeout(t); }
+}
+const io = { id: "", k: null, s: "", n: 0, ospite: false, saluto: null };
+function ciao() {
+  if (!io.saluto) io.saluto = (async () => {
+    try {
+      const [r] = await busta(io.id, io.k, { op: "ciao" }, null, 8000);
+      io.s = r.s; io.n = 0; io.ospite = r.ospite;
+      if (/^#[0-9a-f]{6}$/i.test(r.accento)) document.documentElement.style.setProperty("--acc", r.accento);
+      $("pc").textContent = r.pc;
+      return r;
+    } finally { io.saluto = null; }
+  })();
+  return io.saluto;
+}
+async function chiedi(testa, corpo, ms) {
+  for (let giro = 0; ; giro++) {
+    if (!io.s) await ciao();
+    const [r, b] = await busta(io.id, io.k, Object.assign({ s: io.s, n: ++io.n }, testa), corpo, ms);
+    if (r.errore !== "sessione") return [r, b];
+    io.s = "";
+    if (giro) throw new Error("sessione");
+  }
+}
+
+// ---------------------------------------------------------------- pagina
+const $ = id => document.getElementById(id);
+let avvisoFine = 0;
+function avviso(t) { const a = $("avviso"); a.textContent = t; a.classList.add("su-avviso"); clearTimeout(avvisoFine); avvisoFine = setTimeout(() => a.classList.remove("su-avviso"), 2600); }
+function mostra(p) {
+  for (const x of ["attesa", "ponte", "tele"]) $(x).hidden = x !== p;
+  $("barra").hidden = p === "attesa" || io.ospite || !tv.aperta;
+  for (const b of $("barra").querySelectorAll("button")) b.classList.toggle("qui", b.dataset.p === p);
+}
+function fermo(titolo, testo, riprova) { mostra("attesa"); $("giro").hidden = true; $("attesaTitolo").textContent = titolo; $("attesaTesto").textContent = testo; $("riprova").hidden = !riprova; }
+const peso = n => n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + " kB" : (n / 1e6).toLocaleString("it", { maximumFractionDigits: 1 }) + " MB";
+function perso() {
+  localStorage.removeItem(io.ospite ? "tele" : "ponte");
+  if (io.ospite) fermo("Mocha TV è chiusa", "Riaprila e inquadra di nuovo il codice.");
+  else fermo("Telefono non abbinato", "Sul PC apri Ponte rapido e inquadra il codice.");
+}
+
+// ---- mandare
+function voce(dove, nome, sotto) {
+  const v = document.createElement("div"); v.className = "voce";
+  const d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("small");
+  b.textContent = nome; s.textContent = sotto || ""; d.append(b, s); v.append(d); dove.append(v);
+  return { v, d, s };
+}
+let coda = Promise.resolve();
+function mandaFile(f) {
+  const x = voce($("invii"), f.name || "File", peso(f.size)), barra = document.createElement("progress");
+  barra.max = f.size || 1; barra.value = 0; x.d.append(barra);
+  coda = coda.then(async () => {
+    const id = Math.random().toString(36).slice(2), P = 1024 * 1024;
+    try {
+      for (let da = 0; da === 0 || da < f.size; da += P) {
+        const b = new Uint8Array(await f.slice(da, da + P).arrayBuffer());
+        const [r] = await chiedi({ op: "file", file: id, nome: f.name, tipo: f.type, peso: f.size, da }, b, 60000);
+        if (r.errore) throw new Error(r.errore);
+        barra.value = r.ha;
+      }
+      x.s.textContent = "Sul PC"; barra.remove(); setTimeout(() => x.v.remove(), 6000);
+    } catch (e) {
+      if (e instanceof Perso) return perso();
+      barra.remove(); x.s.textContent = e.message.includes(" ") ? e.message : "Non è arrivato";
+      const b = document.createElement("button"); b.className = "tasto"; b.textContent = "Riprova"; b.onclick = () => { x.v.remove(); mandaFile(f); }; x.v.append(b);
+    }
+  });
+}
+for (const i of ["foto", "file"]) $(i).onchange = e => { for (const f of e.target.files) mandaFile(f); e.target.value = ""; };
+$("mandaTesto").onclick = async () => {
+  const t = $("testo").value; if (!t.trim()) return $("testo").focus();
+  try { await chiedi({ op: "testo", testo: t }); $("testo").value = ""; avviso("Copiato sul PC"); } catch (e) { e instanceof Perso ? perso() : avviso("Non è arrivato: riprova"); }
+};
+
+// ---- prendere
+function copia(t) {                               // negli appunti anche senza https
+  const a = document.createElement("textarea"); a.value = t; a.readOnly = true; a.style.position = "fixed"; a.style.opacity = "0"; document.body.append(a);
+  a.select(); a.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand("copy"); } catch (e) { } a.remove();
+  avviso(ok ? "Copiato" : "Tieni premuto il testo per copiarlo");
+}
+function scaricabile(dove, f) {
+  const x = voce(dove, f.nome, peso(f.peso)), b = document.createElement("button"); b.className = "tasto"; b.textContent = "Prendi"; x.v.append(b);
+  b.onclick = async () => {
+    b.disabled = true; const pezzi = []; let ha = 0;
+    try {
+      while (ha < f.peso) {
+        const [r, d] = await chiedi({ op: "prendi", file: f.id, da: ha }, null, 60000);
+        if (r.errore || !d.length) throw new Error(r.errore || "Il file è cambiato: riprova");
+        pezzi.push(d.slice()); ha += d.length; x.s.textContent = Math.round(ha / f.peso * 100) + "%";
+      }
+      const est = f.nome.split(".").pop().toLowerCase();
+      const tipo = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", pdf: "application/pdf", mp4: "video/mp4", mov: "video/quicktime" }[est] || "application/octet-stream";
+      const u = URL.createObjectURL(new Blob(pezzi, { type: tipo }));
+      if (tipo.startsWith("image/")) { const i = document.createElement("img"); i.src = u; i.alt = f.nome; i.style.width = "100%"; i.style.borderRadius = "16px"; i.style.marginTop = "12px"; x.v.after(i); }
+      const a = document.createElement("a"); a.href = u; a.download = f.nome; document.body.append(a); a.click(); a.remove();
+      x.s.textContent = tipo.startsWith("image/") ? "Tieni premuta l'immagine per salvarla in Foto" : "Scaricato"; setTimeout(() => URL.revokeObjectURL(u), 600000);
+    } catch (e) { if (e instanceof Perso) return perso(); x.s.textContent = e.message.includes(" ") ? e.message : "Non è arrivato"; }
+    b.disabled = false;
+  };
+}
+$("guarda").onclick = async () => {
+  const o = $("offerta");
+  try {
+    const [r] = await chiedi({ op: "guarda" });
+    o.textContent = ""; $("guarda").textContent = "Aggiorna";
+    if (r.testo) {
+      const d = document.createElement("div"); d.className = "copiato"; d.textContent = r.testo; o.append(d);
+      const g = document.createElement("div"); g.className = "riga"; const b = document.createElement("button"); b.className = "tasto pieno"; b.textContent = "Copia"; b.onclick = () => copia(r.testo); g.append(b);
+      if (/^https?:\/\/\S+$/.test(r.testo.trim())) { const a = document.createElement("button"); a.className = "tasto"; a.textContent = "Apri"; a.onclick = () => window.open(r.testo.trim(), "_blank", "noopener"); g.append(a); }
+      o.append(g);
+    }
+    for (const f of r.file) scaricabile(o, f);
+    if (r.tipo === "vuoto" || r.tipo === "segreto") { const p = document.createElement("p"); p.className = "sottotitolo"; p.textContent = r.tipo === "vuoto" ? "Sul PC non c'è niente di copiato." : "Sul PC è copiata una password: quella non la mando."; o.append(p); }
+    if (r.scaffale.length) { const p = document.createElement("p"); p.className = "sottotitolo"; p.textContent = "Nello scaffale dell'isola"; o.append(p); for (const f of r.scaffale) scaricabile(o, f); }
+  } catch (e) { e instanceof Perso ? perso() : avviso("Il PC non risponde"); }
+};
+$("creaSegreto").onclick = async () => {
+  try { const [r] = await chiedi({ op: "condividi" }); $("segreto").textContent = location.origin + "/p/" + r.segreto; $("passi").hidden = false; $("creaSegreto").hidden = true; } catch (e) { e instanceof Perso ? perso() : avviso("Il PC non risponde"); }
+};
+$("copiaSegreto").onclick = () => copia($("segreto").textContent);
+
+// ---- telecomando
+const tv = { n: 0, aperta: false, stato: {}, vivo: false };
+let ultimoCampo = false, errori = 0;
+async function ascoltaTv() {
+  if (tv.vivo) return; tv.vivo = true;
+  while (tv.vivo) {
+    if (document.hidden) { tv.vivo = false; break; }
+    try {
+      const [r] = await chiedi({ op: "tv", visto: tv.n }, null, 35000); errori = 0;
+      const prima = tv.aperta; tv.n = r.n; tv.aperta = r.aperta; tv.stato = r.stato || {};
+      if (io.ospite && !r.aperta) return perso();
+      if (r.aperta !== prima) mostra(r.aperta && !lavora() ? "tele" : "ponte");
+      disegnaTv();
+    } catch (e) {
+      if (e instanceof Perso) return perso();
+      if (++errori > 3) { tv.vivo = false; return fermo("Il PC non risponde", "Controlla che il telefono sia nella stessa rete Wi-Fi del PC.", true); }
+      await new Promise(f => setTimeout(f, 700 * errori));
+    }
+  }
+}
+const lavora = () => $("invii").childElementCount > 0 || $("testo").value !== "" || !$("passi").hidden;
+function disegnaTv() {
+  const s = tv.stato;
+  $("dove").textContent = s.davanti === false ? "Mocha TV è coperta da un'altra finestra" : s.titolo || "Mocha TV";
+  $("scrivi").classList.toggle("chiama", !!s.campo);
+  $("scriviTitolo").textContent = s.campo ? (s.password ? "Scrivi qui la password" : "Scrivi qui, compare sulla TV") : "Scrivi sulla TV";
+  if (s.campo && !ultimoCampo) { nascondi(!!s.password); $("scrivi").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  ultimoCampo = !!s.campo;
+}
+let ordini = Promise.resolve();                    // i tasti partono in fila, uno dietro l'altro
+function ordina(c) {
+  ordini = ordini.then(() => chiedi(Object.assign({ op: "comando" }, c), null, 6000)).then(([r]) => { if (!r.ok) avviso("Mocha TV non è aperta"); return r.ok; })
+    .catch(e => { if (e instanceof Perso) perso(); else avviso("Il PC non risponde"); return false; });
+  return ordini;
+}
+let ripete = 0;
+for (const b of document.querySelectorAll("[data-t]")) {
+  const t = b.dataset.t, dir = ["Up", "Down", "Left", "Right"].includes(t);
+  b.addEventListener("pointerdown", e => {
+    e.preventDefault(); if (navigator.vibrate) navigator.vibrate(8); ordina({ tasto: t }); clearInterval(ripete); clearTimeout(ripete);
+    if (dir) { let fermo = false; const giro = () => { if (!fermo) { ordina({ tasto: t }).then(() => { ripete = setTimeout(giro, 130); }); } }; ripete = setTimeout(giro, 420);
+      const via = () => { fermo = true; clearTimeout(ripete); }; b.setPointerCapture(e.pointerId); b.addEventListener("pointerup", via, { once: true }); b.addEventListener("pointercancel", via, { once: true }); }
+  });
+  b.addEventListener("click", e => { if (e.detail === 0) ordina({ tasto: t }); });     // tastiera o lettore di schermo
+  b.addEventListener("contextmenu", e => e.preventDefault());
+}
+for (const b of document.querySelectorAll("[data-v]")) b.onclick = () => ordina({ volume: b.dataset.v });
+$("modo").onclick = () => { const p = $("piano").hidden; $("piano").hidden = !p; $("croce").hidden = p; $("modo").classList.toggle("qui", p); };
+{ // piano tattile
+  const dita = new Map(); let mosso = 0, dx = 0, dy = 0, giu = 0, occupato = false, due = false;
+  const manda = async () => { if (occupato || (!dx && !dy)) return; occupato = true; const m = due ? { scorri: dy } : { dx, dy }; dx = dy = 0; await ordina(m); occupato = false; manda(); };
+  const p = $("piano");
+  p.addEventListener("pointerdown", e => { p.setPointerCapture(e.pointerId); dita.set(e.pointerId, [e.clientX, e.clientY]); if (dita.size === 1) { mosso = 0; giu = Date.now(); due = false; } else { due = true; dx = dy = 0; } });
+  p.addEventListener("pointermove", e => { const a = dita.get(e.pointerId); if (!a) return; const q = 1 / dita.size; dx += (e.clientX - a[0]) * q; dy += (e.clientY - a[1]) * q; mosso += Math.abs(e.clientX - a[0]) + Math.abs(e.clientY - a[1]); dita.set(e.pointerId, [e.clientX, e.clientY]); manda(); });
+  const via = e => { if (!dita.delete(e.pointerId)) return; if (e.type === "pointerup" && !dita.size && !due && mosso < 10 && Date.now() - giu < 350) ordina({ clic: true }); };
+  p.addEventListener("pointerup", via); p.addEventListener("pointercancel", via);
+}
+function nascondi(si) { $("parole").type = si ? "password" : "text"; $("occhio").textContent = si ? "Mostra" : "Nascondi"; }
+$("occhio").onclick = () => nascondi($("parole").type === "text");
+async function scrivi(invio) {
+  const t = $("parole").value; if (!t && !invio) return;
+  if (!tv.stato.campo) return avviso("Prima scegli un campo di testo sulla TV");
+  if (await ordina({ testo: t, invio })) $("parole").value = "";
+}
+$("scrivi").onsubmit = e => { e.preventDefault(); scrivi(true); };
+$("soloScrivi").onclick = () => scrivi(false);
+$("pulisci").onclick = () => { $("parole").value = ""; if (tv.stato.campo) ordina({ pulisci: true }); };
+for (const b of $("barra").querySelectorAll("button")) b.onclick = () => mostra(b.dataset.p);
+
+// ---- partenza
+async function parti() {
+  mostra("attesa"); $("giro").hidden = false; $("attesaTitolo").textContent = "Mi collego…"; $("attesaTesto").textContent = ""; $("riprova").hidden = true; errori = 0;
+  const m = /^#a=([0-9a-f]{16})\.([\w-]{43})$/.exec(location.hash);
+  if (location.hash) history.replaceState(null, "", "/");             // il codice non resta nella barra né nella cronologia
+  if (m) {
+    try {
+      const [r] = await busta(m[1], deb64(m[2]), { op: "abbina" }, null, 10000);
+      io.id = r.id; io.k = deb64(r.k); io.ospite = r.ospite; io.s = "";
+      localStorage.setItem(r.ospite ? "tele" : "ponte", JSON.stringify({ id: r.id, k: r.k }));
+    } catch (e) { return fermo(e instanceof Perso ? "Codice scaduto" : "Non riesco a collegarmi", e instanceof Perso ? "Fanne uno nuovo sullo schermo del PC." : "Controlla che il telefono sia nella stessa rete Wi-Fi del PC, poi inquadra di nuovo il codice."); }
+  } else {
+    const d = JSON.parse(localStorage.getItem("ponte") || localStorage.getItem("tele") || "null");
+    if (!d) return fermo("Telefono non abbinato", "Sul PC apri Ponte rapido e inquadra il codice.");
+    io.id = d.id; io.k = deb64(d.k); io.ospite = !localStorage.getItem("ponte"); io.s = "";
+  }
+  try { const r = await ciao(); tv.aperta = r.tv; tv.n = 0; tv.vivo = false; mostra(io.ospite || r.tv ? "tele" : "ponte"); ascoltaTv(); }
+  catch (e) { e instanceof Perso ? perso() : fermo("Il PC non risponde", "Controlla che sia acceso e che il telefono sia nella stessa rete Wi-Fi.", true); }
+}
+$("riprova").onclick = parti;
+document.addEventListener("visibilitychange", () => { if (!document.hidden && io.s && $("attesa").hidden) ascoltaTv(); });
+window.addEventListener("hashchange", () => { if (location.hash.startsWith("#a=")) { tv.vivo = false; parti(); } });
+parti();

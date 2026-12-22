@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Mocha Store
+GenericName=Negozio di app
+Comment=Installa app, giochi e temi da Fedora, Flathub, RPM Fusion, Terra, COPR, AppImage e KDE Store
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-store/store.py
+Icon=mochaglass-store
+Terminal=false
+Categories=System;PackageManager;Qt;KDE;
+Keywords=store;negozio;app;installa;flatpak;rpm;aggiornamenti;
+StartupWMClass=mochaglass-store

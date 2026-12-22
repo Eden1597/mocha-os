@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Oggi
+Keywords=oggi;agenda;impegni;meteo;calendario;
+Comment=Meteo, impegni, note e musica della giornata
+Icon=mochaglass-oggi
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py oggi
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true
+X-KDE-Shortcuts=Meta+Alt+O

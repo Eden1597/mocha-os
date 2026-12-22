@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Cristiano" }],
+    "Category": "System Information",
+    "Description": "La carica di mouse, cuffie, controller e telefono",
+    "Icon": "battery-good",
+    "Id": "org.cristiano.mgbattery",
+    "Name": "Batterie (Mocha OS)",
+    "Version": "1.0",
+    "License": "GPL-3.0-or-later",
+    "FormFactors": ["desktop"]
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

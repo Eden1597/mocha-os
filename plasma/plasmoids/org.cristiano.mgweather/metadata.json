@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Cristiano" }],
+    "Category": "Date and Time",
+    "Description": "Meteo a vetro: ora, prossime ore e giorni (Open-Meteo)",
+    "Icon": "weather-few-clouds",
+    "Id": "org.cristiano.mgweather",
+    "Name": "Meteo (Mocha OS)",
+    "Version": "1.0",
+    "License": "GPL-3.0-or-later",
+    "FormFactors": ["desktop"]
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

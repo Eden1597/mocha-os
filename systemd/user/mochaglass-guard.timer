@@ -1,0 +1,9 @@
+[Unit]
+Description=Mocha Glass: controllo delle personalizzazioni a ogni accesso
+
+[Timer]
+OnStartupSec=75s
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

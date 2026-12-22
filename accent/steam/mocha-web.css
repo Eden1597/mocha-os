@@ -1,0 +1,346 @@
+/* Mocha OS: negozio e comunita' di Steam (pagine web). I loro fogli principali arrivano da un dominio
+   che non si lascia leggere, quindi qui si scrivono a mano le classi storiche (stabili da anni) e gli
+   attributi stabili delle parti nuove (role="navigation", form[role="search"]). Il resto lo fa recolor.js.
+   Si appoggia alle variabili di mocha-os.css (--mg-surface0, --mg-r, --mg-soft...), caricato anche qui. */
+
+:root {
+  --mg-surface0: #313244; --mg-surface1: #45475a; --mg-surface2: #585b70;
+  --mg-overlay: #6c7086; --mg-subtext: #a6adc8; --mg-subtext1: #bac2de;
+  --mg-red: #f38ba8; --mg-green: #a6e3a1;
+  --mg-soft: rgba(var(--mg-accent-rgb), .16);
+  --mg-line: rgba(255, 255, 255, .06);
+  --mg-ease: cubic-bezier(.2, .8, .2, 1);
+  --mg-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --mg-r: 14px; --mg-r-sm: 10px;
+}
+
+/* ============ sfondo e struttura ============ */
+html, body, .responsive_page_frame, .responsive_page_content, .responsive_page_template_content,
+.page_content_ctn, .home_page_body_ctn, .profile_page, .apphub_background, #modalBG {
+  background-color: var(--mg-base) !important;
+}
+body {
+  background-image: radial-gradient(ellipse at 50% -10%, rgba(var(--mg-accent-rgb), .14) 0%,
+                    rgba(var(--mg-accent-rgb), .03) 40%, rgba(0, 0, 0, 0) 70%) !important;
+  background-attachment: fixed !important;
+  color: var(--mg-text) !important;
+}
+.responsive_page_content_overlay { background: rgba(17, 17, 27, .55) !important; }
+.page_background_holder, .personal_calendar_background, .home_tab_bg_ctn, .home_page_gutter,
+.home_discounts_block .home_discount_games_ctn, .ctn_background, .home_deck_section {
+  background-color: transparent !important;
+}
+.personal_calendar_background { background-image: none !important; }
+.home_deck_section.ctn_background { background: var(--mg-mantle) !important; border-radius: 18px !important; border: 1px solid var(--mg-line) !important; }
+#footer, #footer_spacer, .footer_content, footer { background: var(--mg-crust) !important; color: var(--mg-overlay) !important; }
+#footer a, footer a { color: var(--mg-subtext) !important; }
+
+/* barre storiche (comunita', vecchie pagine del negozio) */
+#global_header, #global_header .content, .responsive_header, #store_nav_area .store_nav_bg, .store_nav_bg {
+  background: var(--mg-mantle) !important; background-image: none !important; box-shadow: none !important;
+}
+#store_nav_area .store_nav_bg { border-radius: 999px !important; border: 1px solid var(--mg-line) !important; }
+#global_header .menuitem { color: var(--mg-subtext) !important; transition: color .15s ease !important; }
+#global_header .menuitem:hover, #global_header .menuitem.active { color: var(--mg-accent) !important; }
+.store_nav .tab, #store_nav_area .tab { border-radius: 999px !important; transition: background-color .15s ease !important; }
+.store_nav .tab:hover, #store_nav_area .tab:hover, .store_nav .tab.focus { background: var(--mg-soft) !important; }
+
+/* ============ barra del negozio (nuova): una pillola di vetro ============ */
+div[role="navigation"] {
+  background: rgba(24, 24, 37, .78) !important;
+  backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid var(--mg-line) !important;
+  border-radius: 999px !important;
+  margin-top: 6px !important; padding: 0 6px 0 10px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35) !important;
+  height: 46px !important; box-sizing: border-box !important; align-items: center !important;
+}
+div[role="navigation"] button[role="button"] {
+  border-radius: 999px !important; height: 34px !important; margin: 0 1px !important;
+  color: var(--mg-subtext1) !important; background: transparent !important;
+  transition: background-color .15s ease, color .15s ease !important;
+}
+div[role="navigation"] button[role="button"]:hover { background: rgba(255, 255, 255, .06) !important; color: var(--mg-text) !important; }
+div[role="navigation"] button[role="button"][aria-expanded="true"] { background: var(--mg-soft) !important; color: var(--mg-text) !important; }
+div[role="navigation"] button[role="button"][aria-expanded="true"] svg { transform: rotate(180deg); }
+div[role="navigation"] button[role="button"] svg { transition: transform .25s var(--mg-ease); }
+div[role="navigation"] a { border-radius: 999px !important; color: var(--mg-subtext1) !important; transition: color .15s ease, background-color .15s ease !important; }
+div[role="navigation"] a:hover { color: var(--mg-text) !important; background: rgba(255, 255, 255, .06) !important; }
+div[role="presentation"] { background: transparent !important; }
+
+form[role="search"] {
+  background: var(--mg-crust) !important; border-radius: 999px !important; overflow: hidden !important;
+  border: 1px solid var(--mg-line) !important;
+  transition: border-color .18s ease, box-shadow .22s var(--mg-ease) !important;
+}
+form[role="search"]:focus-within { border-color: var(--mg-accent) !important; box-shadow: 0 0 0 3px rgba(var(--mg-accent-rgb), .2) !important; }
+form[role="search"] input[type="text"] { background: transparent !important; border: 0 !important; box-shadow: none !important; padding-left: 16px !important; }
+form[role="search"] button[type="submit"] {
+  background: var(--mg-accent) !important; border-radius: 999px !important; margin: 3px !important;
+  width: 28px !important; height: 28px !important; transition: filter .15s ease, transform .18s var(--mg-spring) !important;
+}
+form[role="search"] button[type="submit"]:hover { filter: brightness(1.08); transform: scale(1.08); }
+form[role="search"] button[type="submit"] svg { color: var(--mg-crust) !important; }
+[id^="searchSuggestions"] { background: var(--mg-mantle) !important; border-radius: var(--mg-r) !important; border: 1px solid var(--mg-line) !important; overflow: hidden; }
+
+/* ============ titoli e testi ============ */
+.home_title, .home_section_title, .home_page_content h2, .page_title_area, .apphub_AppName,
+.pageheader, .apphub_AppName, h2.pageheader, .game_area_description h2 {
+  color: var(--mg-text) !important; letter-spacing: .01em; font-weight: 700 !important;
+}
+.home_title, .home_section_title { font-size: 20px !important; }
+.home_page_content h2 { text-transform: none !important; }
+a { transition: color .15s ease; }
+.game_area_details_specs a:hover, .glance_ctn a:hover, .blockbg a:hover { color: var(--mg-accent) !important; }
+.game_review_summary.positive, .game_review_summary.mixed { color: var(--mg-accent) !important; }
+.game_review_summary.negative { color: var(--mg-red) !important; }
+
+/* ============ caroselli ============ */
+.store_main_capsule, .carousel_items .store_capsule, .sale_capsule, .home_page_takeunder, .home_page_takeover_sizer,
+.store_capsule, .tab_item, .content_hub_capsule_ctn, .home_discount_games_ctn .store_capsule {
+  border-radius: var(--mg-r) !important; overflow: hidden !important;
+}
+.store_main_capsule { background: var(--mg-mantle) !important; border: 1px solid var(--mg-line) !important; }
+.store_main_capsule .info { background: var(--mg-mantle) !important; }
+.store_main_capsule .screenshot, .store_main_capsule .thumbs img { border-radius: 8px !important; }
+.store_capsule, .sale_capsule, .content_hub_capsule_ctn, .store_main_capsule, .tab_row_item {
+  transition: transform .25s var(--mg-ease), box-shadow .25s var(--mg-ease), background-color .15s ease !important;
+}
+.store_capsule:hover, .sale_capsule:hover, .content_hub_capsule_ctn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45), 0 0 0 2px rgba(var(--mg-accent-rgb), .5) !important;
+}
+.carousel_thumbs > div {
+  background: rgba(255, 255, 255, .18) !important; border-radius: 999px !important;
+  transition: width .3s var(--mg-ease), background-color .2s ease !important;
+}
+.carousel_thumbs > div.focus { background: var(--mg-accent) !important; width: 26px !important; }
+.carousel_container .arrow {
+  border-radius: 999px !important; background: transparent !important;
+  transition: background-color .15s ease !important;
+}
+.carousel_container .arrow > div, .arrow.left > div, .arrow.right > div {
+  border-radius: 50% !important;
+}
+.carousel_container .arrow:hover > div { background-color: var(--mg-soft) !important; }
+
+/* categorie ("Sfoglia per categoria"): etichette come pillole Mocha invece che bianche */
+.content_hub_capsule_ctn .label_ctn .label {
+  background: rgba(24, 24, 37, .82) !important; color: var(--mg-text) !important;
+  border-radius: 999px !important; backdrop-filter: blur(6px);
+  border: 1px solid rgba(var(--mg-accent-rgb), .35) !important; box-shadow: none !important;
+}
+.content_hub_capsule_ctn:hover .label_ctn .label { background: var(--mg-accent) !important; color: var(--mg-crust) !important; }
+
+/* ============ schede (Popolari, Piu' venduti...) e righe ============ */
+.home_tabs_row .tab, .tabbar .tab, .home_tabs_row_ctn .tab {
+  border-radius: 999px !important; background: transparent !important; color: var(--mg-subtext) !important;
+  transition: background-color .15s ease, color .15s ease !important;
+}
+.home_tabs_row .tab:hover { background: rgba(255, 255, 255, .06) !important; color: var(--mg-text) !important; }
+.home_tabs_row .tab.active { background: var(--mg-soft) !important; color: var(--mg-text) !important; }
+.home_tabs_row .tab.active span, .home_tabs_row .tab.active div { color: var(--mg-accent) !important; }
+.tab_row_item, .search_result_row, .wishlist_row, .cart_row {
+  border-radius: var(--mg-r-sm) !important; background: rgba(255, 255, 255, .03) !important; margin-bottom: 4px !important;
+  overflow: hidden !important;
+}
+.tab_row_item:hover, .tab_row_item.focus, .search_result_row:hover, .search_result_row.focus {
+  background: var(--mg-soft) !important;
+}
+.tab_item_cap img, .tab_row_item img, .search_capsule img { border-radius: 6px !important; }
+.tab_preview, .home_rightcol .tab_preview { background: var(--mg-mantle) !important; border-radius: var(--mg-r) !important; border: 1px solid var(--mg-line) !important; }
+.tab_preview .screenshot, .tab_preview img { border-radius: 8px !important; }
+.tab_item_top_tags .top_tag, .app_tag, .deep_dive_tag, .tag_browse_tag, .search_tags .top_tag, .tab_preview .tags a {
+  background: var(--mg-soft) !important; color: var(--mg-text) !important; border-radius: 999px !important;
+  padding: 1px 8px !important; border: 0 !important; box-shadow: none !important;
+}
+.app_tag:hover, .tab_preview .tags a:hover { background: var(--mg-accent) !important; color: var(--mg-crust) !important; }
+.home_gift_card_link { background: var(--mg-surface0) !important; border-radius: 999px !important; }
+
+/* ============ prezzi e sconti ============ */
+.discount_block, .discount_prices { border-radius: 8px !important; overflow: hidden; }
+.discount_prices, .game_purchase_price, .price { background: var(--mg-crust) !important; }
+.discount_pct, .bundle_base_discount { background: var(--mg-green) !important; color: var(--mg-crust) !important; font-weight: 700 !important; }
+.discount_original_price { color: var(--mg-overlay) !important; }
+.discount_final_price, .game_purchase_price { color: var(--mg-text) !important; }
+
+/* ============ pulsanti ============ */
+a[class*="btn_"], button[class*="btn_"], a[class*="btnv6_"], span[class*="btnv6_"], .btn_profile_action, .profile_header_actions a,
+input[type="submit"], button.DialogButton {
+  border-radius: 999px !important; border: 0 !important;
+  background: var(--mg-surface0) !important; background-image: none !important;
+  color: var(--mg-text) !important; text-shadow: none !important; box-shadow: none !important;
+  transition: background-color .18s ease, transform .18s var(--mg-spring), box-shadow .22s var(--mg-ease), filter .18s ease !important;
+}
+a[class*="btn_"] > span, button[class*="btn_"] > span, a[class*="btnv6_"] > span, .btn_profile_action > span {
+  background: transparent !important; background-image: none !important; border-radius: 999px !important;
+  color: inherit !important; text-shadow: none !important; box-shadow: none !important;
+}
+a[class*="btn_"]:hover, button[class*="btn_"]:hover, a[class*="btnv6_"]:hover, .btn_profile_action:hover {
+  background: var(--mg-surface1) !important; transform: translateY(-1px);
+}
+a[class*="btn_"]:active, button[class*="btn_"]:active, a[class*="btnv6_"]:active { transform: scale(.96); transition-duration: .08s !important; }
+/* acquisto, carrello, "Gioca": il principale e' nell'accento */
+a.btn_green_steamui, a.btn_green_white_innerfade, a.btnv6_green_white_innerfade, .btn_addtocart a,
+a.btn_blue_steamui, button.btn_green_steamui, input[type="submit"].btn_green_steamui {
+  background: var(--mg-accent) !important; color: var(--mg-crust) !important; font-weight: 700 !important;
+}
+a.btn_green_steamui:hover, .btn_addtocart a:hover, a.btnv6_green_white_innerfade:hover {
+  background: var(--mg-accent) !important; filter: brightness(1.08);
+  box-shadow: 0 0 0 4px rgba(var(--mg-accent-rgb), .22), 0 8px 22px rgba(var(--mg-accent-rgb), .3) !important;
+}
+.see_more_link .btn_small, .see_more_link .btn_small_tall, .see_more_link a { background: rgba(255, 255, 255, .06) !important; }
+.see_more_link a:hover { background: var(--mg-soft) !important; }
+.ds_flag { border-radius: 6px !important; }
+.ds_wishlist_flag { background: var(--mg-accent) !important; color: var(--mg-crust) !important; }
+.ds_owned_flag, .ds_incart_flag { background: var(--mg-green) !important; color: var(--mg-crust) !important; }
+
+/* ============ campi ============ */
+input[type="text"], input[type="search"], input[type="password"], input.text, textarea, select, .gray_bevel input, .gray_bevel textarea {
+  background: var(--mg-crust) !important; color: var(--mg-text) !important;
+  border: 1px solid var(--mg-line) !important; border-radius: 10px !important; box-shadow: none !important;
+}
+input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--mg-accent) !important; outline: none !important; }
+
+/* ============ pagina del gioco nel negozio ============ */
+.game_page_background, .game_page_background.game { background-color: var(--mg-base) !important; }
+.game_background_glow, .page_content_ctn .game_background_glow { background: transparent !important; }
+#game_highlights, .game_header_image_ctn, .glance_ctn { border-radius: var(--mg-r) !important; }
+.glance_ctn, .game_meta_data .block, .block.responsive_apppage_details_right, .rightcol.game_meta_data .block,
+.game_area_purchase_game, .game_area_purchase_game_wrapper .game_area_purchase_game, #game_area_purchase .game_area_purchase_game,
+.block.responsive_apppage_reviewblock, .review_box, .user_reviews_summary_bar, .game_area_description, .sys_req,
+.steam_curators_block, .recommendation_highlight, #category_block {
+  background: var(--mg-mantle) !important; background-image: none !important;
+  border: 1px solid var(--mg-line) !important; border-radius: var(--mg-r) !important;
+}
+.game_area_purchase_game { padding: 18px 20px !important; }
+.game_area_purchase_game h1 { color: var(--mg-text) !important; }
+.game_purchase_action, .game_purchase_action_bg { background: var(--mg-crust) !important; border-radius: 999px !important; overflow: hidden; }
+.game_purchase_action_bg { padding: 3px !important; }
+.highlight_strip_item, .highlight_selector, #highlight_player_area, .highlight_player_item img { border-radius: 8px !important; }
+.highlight_strip_item.focus { border-color: var(--mg-accent) !important; box-shadow: 0 0 0 2px var(--mg-accent) !important; }
+#highlight_strip_scroll .slider .handle, .slider_bg .handle { background: var(--mg-accent) !important; border-radius: 999px !important; }
+.glance_tags .app_tag, .glance_tags a.app_tag { margin: 2px !important; }
+.game_area_details_specs, .game_area_details_specs_ctn { background: transparent !important; }
+.game_area_details_specs_ctn { border-radius: var(--mg-r-sm) !important; transition: background-color .15s ease !important; }
+.game_area_details_specs_ctn:hover { background: rgba(255, 255, 255, .05) !important; }
+.blockbg, .breadcrumbs { background: transparent !important; color: var(--mg-subtext) !important; }
+.dev_row .subtitle, .user_reviews .subtitle, .release_date .subtitle { color: var(--mg-overlay) !important; text-transform: uppercase; letter-spacing: .05em; }
+.queue_overflow_ctn, #queueActionsCtn, .queue_actions_ctn { background: transparent !important; }
+.queue_btn_active, .queue_btn_inactive { border-radius: 999px !important; }
+
+/* ============ comunita' e profilo ============ */
+.profile_header_bg, .profile_header_bg_texture { background-color: transparent !important; }
+.profile_header, .profile_content, .profile_customization, .profile_leftcol .profile_customization, .profile_rightcol,
+.apphub_Card, .apphub_CardContentMain, .forum_topic, .group_summary, .friend_block_v2, .showcase_content_bg,
+.workshopItem, .workshopBrowseItems .workshopItem, .community_home_content, .rightbox, .responsive_tab_baseline {
+  background-color: var(--mg-mantle) !important; background-image: none !important;
+  border-radius: var(--mg-r) !important; border: 1px solid var(--mg-line) !important;
+}
+.profile_content { background: transparent !important; border: 0 !important; }
+.profile_count_link, .profile_item_links a { border-radius: var(--mg-r-sm) !important; transition: background-color .15s ease !important; }
+.profile_count_link:hover { background: rgba(255, 255, 255, .05) !important; }
+.profile_count_link_total, .persona_level .friendPlayerLevel { color: var(--mg-accent) !important; }
+.playerAvatar img, .playerAvatarAutoSizeInner img, .avatarHolder img { border-radius: 50% !important; }
+.apphub_sectionTab, .community_home_header .tab, .sectionTab {
+  border-radius: 999px !important; background: transparent !important; transition: background-color .15s ease !important;
+}
+.apphub_sectionTab:hover, .sectionTab:hover { background: rgba(255, 255, 255, .06) !important; }
+.apphub_sectionTab.active, .sectionTab.active { background: var(--mg-soft) !important; color: var(--mg-text) !important; }
+.apphub_Card:hover { box-shadow: 0 0 0 2px rgba(var(--mg-accent-rgb), .5) !important; }
+.commentthread_area, .commentthread_comment, .commentthread_entry_quotebox {
+  background: transparent !important; border-radius: var(--mg-r-sm) !important;
+}
+.commentthread_entry_quotebox { background: var(--mg-crust) !important; border: 1px solid var(--mg-line) !important; }
+
+/* ============ caricamento: il "throbber" a barre nell'accento ============ */
+.LoadingThrobber .Bar, .throbber .bar, .LoadingWrapper .Bar { background: var(--mg-accent) !important; border-radius: 999px !important; }
+
+/* ============ comparsa morbida dei contenuti ============ */
+.home_page_content, .page_content, .profile_content, .home_cluster_ctn { animation: mgRise .45s var(--mg-ease) both; }
+@keyframes mgRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ============ pagina del gioco: riquadri "gia' in libreria" e recensione ============ */
+.game_area_already_owned {
+  background: linear-gradient(90deg, rgba(166, 227, 161, .16), rgba(166, 227, 161, .02)) !important;
+  border: 1px solid rgba(166, 227, 161, .25) !important; border-radius: var(--mg-r) !important;
+}
+.game_area_already_owned .already_in_library { color: var(--mg-green) !important; }
+.game_area_play_stats {
+  background: var(--mg-mantle) !important; background-image: none !important;
+  border: 1px solid var(--mg-line) !important; border-radius: var(--mg-r) !important;
+}
+.review_create .avatar img, .review_create .playerAvatar img { border-radius: 50% !important; }
+.review_create textarea, #game_recommendation { background: var(--mg-crust) !important; border-radius: var(--mg-r-sm) !important; }
+.review_create_vote_controls a, #VoteUpBtn, #VoteDownBtn { background: var(--mg-surface0) !important; }
+#VoteUpBtn.btn_active, #VoteDownBtn.btn_active, .review_create_vote_controls a.btn_active { background: var(--mg-accent) !important; color: var(--mg-crust) !important; }
+.btn_addtocart .btn_packageinfo, .btn_packageinfo { background: rgba(255, 255, 255, .06) !important; }
+.game_area_purchase_platform .platform_img { filter: brightness(1.2); }
+
+/* ============ comunita': dettagli ============ */
+/* la riga divisoria e' un'immagine blu: diventa una linea d'accento sfumata */
+.apphub_HubDivider { background: linear-gradient(90deg, rgba(var(--mg-accent-rgb), 0), rgba(var(--mg-accent-rgb), .7), rgba(var(--mg-accent-rgb), 0)) !important; height: 2px !important; border-radius: 2px; }
+.apphub_background, .apphub_background_gamepad_blur { filter: saturate(.6) brightness(.55); }
+.apphub_HomeHeaderContent, .apphub_HomeHeader, .apphub_HeaderTop { background: transparent !important; }
+.apphub_sectionTabs .apphub_sectionTab, .apphub_sectionTabsHTML a { border-radius: 999px !important; padding: 2px 10px !important; }
+.apphub_sectionTab.active, .apphub_sectionTabsHTML a.active { color: var(--mg-accent) !important; }
+.apphub_FriendsActivity, .apphub_HomeHeaderContent .apphub_FriendsActivity, .apphub_HeaderBottom {
+  background: var(--mg-mantle) !important; border-radius: var(--mg-r) !important; border: 1px solid var(--mg-line) !important;
+}
+.apphub_Card { overflow: hidden !important; transition: transform .25s var(--mg-ease), box-shadow .25s var(--mg-ease) !important; }
+.apphub_Card:hover { transform: translateY(-3px); }
+.apphub_CardContentNewsTitle, .apphub_CardContentTitle { color: var(--mg-text) !important; }
+.apphub_CardTextContent, .apphub_CardContentNewsDesc { color: var(--mg-subtext1) !important; }
+.apphub_CardContentAuthorBlock, .apphub_CardContentAuthorName a { color: var(--mg-accent) !important; }
+/* il piccolo pie' di pagina che Steam tiene fisso in basso a sinistra: un pannello di vetro leggibile */
+#footer.compact {
+  background: rgba(17, 17, 27, .86) !important; backdrop-filter: blur(14px);
+  border-radius: 0 var(--mg-r) 0 0 !important; border: 1px solid var(--mg-line) !important; border-left: 0 !important; border-bottom: 0 !important;
+  padding: 6px 12px !important; z-index: 50 !important;
+}
+#footer.compact a { color: var(--mg-overlay) !important; }
+#footer.compact a:hover { color: var(--mg-accent) !important; }
+#footer.compact *, #footer.compact .footer_content { background: transparent !important; background-image: none !important; }
+#footer.compact .copyright, #footer.compact .copyIcon { color: var(--mg-overlay) !important; }
+
+/* ==================================================================================
+   Mocha OS "moderno" per negozio e comunita'
+   ================================================================================== */
+/* titoli di sezione: grandi, con la barretta d'accento come nella libreria */
+.home_title, .home_section_title, .home_page_content > h2, .home_tabs_row_ctn + h2, .title_grid .home_section_title {
+  position: relative; padding-left: 14px !important; font-size: 21px !important; font-weight: 800 !important; letter-spacing: -.01em;
+}
+.home_title::before, .home_section_title::before {
+  content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 4px; border-radius: 4px; background: var(--mg-accent);
+}
+/* vetrina principale: grande, angoli ampi, ombra morbida, pannello info di vetro */
+.carousel_container.maincap .store_main_capsule {
+  border-radius: 22px !important; box-shadow: 0 24px 60px rgba(0, 0, 0, .45) !important; border: 1px solid var(--mg-line) !important;
+}
+.carousel_container.maincap .store_main_capsule .info {
+  background: linear-gradient(180deg, rgba(24, 24, 37, .92), rgba(17, 17, 27, .96)) !important; backdrop-filter: blur(20px);
+}
+.carousel_container.maincap .store_main_capsule .app_name, .store_main_capsule .app_name div { font-size: 22px !important; font-weight: 800 !important; }
+.carousel_container.maincap .store_main_capsule.prev, .carousel_container.maincap .store_main_capsule.next {
+  filter: grayscale(.6) brightness(.55); transform: scale(.94); transition: filter .4s ease, transform .4s var(--mg-ease) !important;
+}
+/* prezzi a pillola */
+.discount_block { border-radius: 999px !important; }
+.discount_pct { border-radius: 999px 0 0 999px !important; padding: 0 8px !important; }
+.discount_prices { border-radius: 0 999px 999px 0 !important; padding-right: 10px !important; }
+.discount_block.no_discount .discount_prices, .discount_block:not(:has(.discount_pct)) .discount_prices { border-radius: 999px !important; }
+/* capsule dei caroselli: angoli ampi, zoom leggero dell'immagine al passaggio */
+.store_capsule img, .sale_capsule img, .capsule img { transition: transform .5s var(--mg-ease) !important; }
+.store_capsule:hover img, .sale_capsule:hover img { transform: scale(1.04); }
+.store_capsule, .sale_capsule, .content_hub_capsule_ctn { border-radius: 16px !important; }
+/* calendario personale e blocchi: schede Mocha */
+.personal_calendar_ctn .home_pagecontent_ctn > * { border-radius: 18px !important; }
+.home_page_takeunder { border-radius: 22px !important; overflow: hidden !important; }
+/* pagina del gioco: intestazione piu' ariosa */
+.apphub_AppName { font-size: 30px !important; font-weight: 800 !important; letter-spacing: -.01em; }
+#game_highlights { box-shadow: 0 20px 50px rgba(0, 0, 0, .35) !important; overflow: hidden; }
+.game_area_purchase_game { border-radius: 18px !important; }
+.game_area_purchase_game h1 { font-size: 19px !important; font-weight: 700 !important; }
+/* calendario personale: niente gradienti viola/rosa di Steam, colonne neutre */
+.personal_calendar_ctn div[data-mg], .personal_calendar_ctn a[data-mg] { background-image: none !important; }
+.personal_calendar_ctn .Panel.Focusable > div[data-mg] { background-color: rgba(49, 50, 68, .55) !important; border-radius: 16px !important; }

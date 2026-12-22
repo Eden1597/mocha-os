@@ -1,0 +1,42 @@
+[Desktop Entry]
+# Mocha OS: "Impostazioni" apre le impostazioni riorganizzate di Mocha OS (mt.py impostazioni).
+# Le impostazioni KDE originali restano nell'azione qui sotto e nel pulsante in fondo alla barra laterale.
+# Per tornare a quelle di KDE basta cancellare questo file.
+Type=Application
+Name=Impostazioni
+GenericName=Impostazioni di sistema
+Comment=Rete, suono, schermi, aspetto e tutto il resto
+Icon=mochaglass-impostazioni
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py impostazioni
+StartupNotify=true
+X-KDE-Shortcuts=Meta+I
+OnlyShowIn=KDE;
+Categories=Qt;KDE;Settings;
+Keywords=impostazioni;settings;systemsettings;preferenze;configura;
+X-MochaGlass=true
+Actions=rete;suono;schermi;aspetto;kde;
+
+[Desktop Action rete]
+Name=Rete e Internet
+Icon=network-wireless
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py impostazioni rete
+
+[Desktop Action suono]
+Name=Suono
+Icon=audio-volume-high
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py impostazioni suono
+
+[Desktop Action schermi]
+Name=Schermi
+Icon=video-display
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py impostazioni schermi
+
+[Desktop Action aspetto]
+Name=Aspetto
+Icon=preferences-desktop-theme
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py impostazioni aspetto
+
+[Desktop Action kde]
+Name=Tutte le impostazioni KDE
+Icon=preferences-system
+Exec=/usr/bin/systemsettings

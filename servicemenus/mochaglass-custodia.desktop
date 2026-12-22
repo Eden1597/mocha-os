@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=all/allfiles;
+Actions=versioni
+X-KDE-RequiredNumberOfUrls=1
+Icon=mochaglass-custodia
+
+[Desktop Action versioni]
+Name=Versioni precedenti…
+Icon=mochaglass-custodia
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py custodia versioni %f

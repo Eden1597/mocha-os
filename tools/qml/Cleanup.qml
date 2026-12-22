@@ -1,0 +1,160 @@
+import QtQuick
+import QtQuick.Layouts
+import Mocha
+
+// Pulizia intelligente: cosa occupa spazio, quanto si recupera. Niente e' selezionato in partenza: scegli tu.
+Window {
+    id: win
+    width: 820; height: 720
+    visible: true
+    color: "transparent"
+    title: "Pulizia"
+    flags: Qt.Window | Qt.FramelessWindowHint
+    property var info: null
+    property string scheda: api.scheda()
+    property string casa: ""
+    property string qui: ""
+    property var v: ({ c: false, voci: [] })
+    property bool legge: false
+    property real quando: 0
+    property int contati: 0
+    onSchedaChanged: if (scheda === "mappa" && !qui) api.leggiMappa("", false)
+    function rifai() { if (qui && mappa.width > 0) v = api.vista(qui, mappa.width, mappa.height) }
+    function vai(p) { qui = p; rifai(); entrata.restart() }
+    function su() { if (qui !== casa) vai(qui.substring(0, qui.lastIndexOf("/")) || "/") }
+    property var picked: ({})
+    property string result: ""
+    property bool working: false
+    readonly property var selected: (info && info.items) ? info.items.filter(i => picked[i.id]) : []
+    readonly property real selSize: (selected || []).reduce((a, i) => a + i.size, 0)
+    function human(n) { return n >= 1e9 ? (n / 1e9).toFixed(1).replace(".", ",") + " GB" : n >= 1e6 ? Math.round(n / 1e6) + " MB" : Math.round(n / 1e3) + " KB" }
+    Component.onCompleted: { api.load(); if (scheda === "mappa") api.leggiMappa("", false) }
+    Connections { target: api
+        function onConto(n) { win.contati = n }
+        function onMappa(m) {
+            win.legge = m.legge; win.quando = m.quando
+            if (win.casa !== m.radice) { win.casa = m.radice; win.qui = m.radice }
+            win.rifai()
+            if (m.pronta && !win.v.c) win.vai(m.radice)          // la cartella aperta non c'è più
+        }
+        function onReady(d) { win.info = d; win.picked = ({}) }
+        function onCleaned(n) { win.working = false; win.result = "Recuperati " + n; win.info = null; api.load() } }
+    Shortcut { sequence: "Escape"; onActivated: win.scheda === "mappa" && win.qui !== win.casa ? win.su() : Qt.quit() }
+
+    Glass {
+        anchors.fill: parent; anchors.margins: 12
+        radius: 32; opacityLevel: 0.95; padding: 26
+        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+        ColumnLayout {
+            anchors.fill: parent; spacing: 14
+            RowLayout {
+                Layout.fillWidth: true
+                ColumnLayout { spacing: 2
+                    Txt { text: "Pulizia"; size: 28; display: true; font.weight: Font.Bold }
+                    Txt { text: win.info ? "Liberi " + win.info.free + " su " + win.info.total + (win.result ? " · " + win.result : "") : "Guardo cosa occupa spazio…"; size: 14; alpha: 0.6 } }
+                Item { Layout.fillWidth: true }
+                Btn { text: "Pulisci"; size: 13; selected: win.scheda === "pulizia"; onClicked: win.scheda = "pulizia" }
+                Btn { text: "Mappa"; size: 13; selected: win.scheda === "mappa"; onClicked: win.scheda = "mappa" }
+                Chiudi { onClicked: Qt.quit() }
+            }
+            Rectangle {   // barra del disco
+                Layout.fillWidth: true; height: 8; radius: 4; color: Qt.rgba(1, 1, 1, 0.08); visible: !!win.info
+                Rectangle { height: parent.height; radius: 4; width: parent.width * (win.info ? win.info.usedPct / 100 : 0)
+                            color: win.info && win.info.usedPct > 90 ? Theme.red : Theme.accent }
+            }
+            // ---- la mappa: più grande è il riquadro, più spazio occupa
+            ColumnLayout {
+                visible: win.scheda === "mappa"
+                Layout.fillWidth: true; Layout.fillHeight: true; spacing: 10
+                RowLayout { Layout.fillWidth: true; spacing: 10
+                    Btn { visible: win.qui !== win.casa; text: "Indietro"; size: 13; onClicked: win.su() }
+                    Txt { Layout.fillWidth: true; elide: Text.ElideMiddle; size: 15; font.weight: Font.DemiBold
+                          text: (win.qui === win.casa ? (win.casa === "/" ? "Tutto il PC" : "La tua cartella") : win.qui.split("/").pop()) + (win.v.c ? "  ·  " + win.v.peso : "") }
+                    Btn { text: win.casa === "/" ? "Solo i miei file" : "Tutto il PC"; size: 13; onClicked: { win.v = { c: false, voci: [] }; api.leggiMappa(win.casa === "/" ? "" : "/", true) } }
+                    Btn { icon: "view-refresh"; text: "Rileggi"; size: 13; opacity: win.legge ? 0.5 : 1; onClicked: if (!win.legge) { win.legge = true; api.leggiMappa(win.casa, false) } } }
+                Item {
+                    id: mappa
+                    Layout.fillWidth: true; Layout.fillHeight: true
+                    onWidthChanged: win.rifai(); onHeightChanged: win.rifai()
+                    NumberAnimation { id: entrata; target: strato; property: "opacity"; from: 0; to: 1; duration: Theme.ms(220); easing.type: Easing.OutCubic }
+                    Txt { anchors.centerIn: parent; visible: !win.v.c; size: 14; alpha: 0.6; text: "Leggo le cartelle… " + (win.contati ? win.contati.toLocaleString(Qt.locale("it_IT"), "f", 0) + " file" : "") }
+                    Item { id: strato; anchors.fill: parent
+                        Repeater { model: win.v.voci
+                            delegate: Rectangle {
+                                id: q
+                                required property var modelData; required property int index
+                                x: modelData.x + 2; y: modelData.y + 2; width: Math.max(0, modelData.w - 4); height: Math.max(0, modelData.h - 4)
+                                radius: Math.min(14, width / 4, height / 4)
+                                color: modelData.altro ? Qt.rgba(1, 1, 1, 0.04) : Theme.alpha(modelData.cartella ? Theme.accent : Theme.blue, (mq.containsMouse ? 0.5 : 0.34) - Math.min(0.2, index * 0.018))
+                                Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
+                                Column { visible: q.width > 66 && q.height > 40; anchors.left: parent.left; anchors.top: parent.top; anchors.margins: 10; width: parent.width - 20; spacing: 1
+                                    Txt { width: parent.width; elide: Text.ElideMiddle; size: 13; font.weight: Font.DemiBold; text: q.modelData.nome }
+                                    Txt { width: parent.width; elide: Text.ElideRight; size: 12; alpha: 0.7; text: q.modelData.testo } }
+                                MouseArea { id: mq; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                    cursorShape: q.modelData.altro ? Qt.ArrowCursor : Qt.PointingHandCursor
+                                    onContainsMouseChanged: sotto.voce = containsMouse ? q.modelData : null
+                                    onClicked: m => { if (q.modelData.altro) return
+                                        if (m.button === Qt.RightButton || !q.modelData.cartella) api.apriCartella(q.modelData.percorso, q.modelData.cartella)
+                                        else win.vai(q.modelData.percorso) } }
+                            } } }
+                }
+                Txt { id: sotto; property var voce: null; Layout.fillWidth: true; elide: Text.ElideMiddle; size: 12; alpha: 0.6
+                      text: voce ? voce.nome + " · " + voce.testo + (voce.altro ? "" : voce.cartella ? " · clic per entrare, destro per aprirla" : " · clic per vederlo nella cartella")
+                          : win.legge && win.v.c ? "Aggiorno… intanto vedi l'ultima lettura."
+                          : (win.v.negate ? win.v.negate + " cartelle di sistema non si possono leggere. " : "") + "Con istantanee e compressione i conti non tornano al byte." }
+            }
+            Item {
+                visible: win.scheda === "pulizia"
+                Layout.fillWidth: true; Layout.fillHeight: true
+                Column { anchors.centerIn: parent; spacing: 12; visible: !win.info
+                    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 40; height: 40; radius: 20; color: "transparent"
+                        border.width: 4; border.color: Theme.alpha(Theme.accent, 0.8)
+                        RotationAnimator on rotation { from: 0; to: 360; duration: 1100; loops: Animation.Infinite; running: !win.info }
+                        Rectangle { width: 12; height: 12; color: Theme.crust; x: 26; y: -2 } }
+                    Txt { text: win.working ? "Pulisco…" : "Cerco cache, doppioni e file grandi…"; size: 14; alpha: 0.6 } }
+                ListView {
+                    id: list
+                    anchors.fill: parent; clip: true; spacing: 6; visible: !!win.info
+                    model: win.info ? win.info.items : []
+                    section.property: "kind"
+                    section.delegate: Txt {
+                        required property string section
+                        topPadding: 10; bottomPadding: 4; size: 12; alpha: 0.5; font.capitalization: Font.AllUppercase; font.letterSpacing: 1
+                        text: ({ cache: "Cache (si ricreano da sole)", trash: "Cestino", flatpak: "App", dup: "File doppi (vanno nel Cestino)",
+                                 big: "I file più grandi (vanno nel Cestino)" })[section] || section }
+                    delegate: Rectangle {
+                        required property var modelData
+                        width: list.width; height: 58; radius: 16
+                        color: win.picked[modelData.id] ? Theme.alpha(modelData.danger ? Theme.red : Theme.accent, 0.16) : (rh.hovered ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(1, 1, 1, 0.03))
+                        HoverHandler { id: rh }
+                        RowLayout {
+                            anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; spacing: 12
+                            Rectangle { width: 22; height: 22; radius: 7
+                                color: win.picked[modelData.id] ? (modelData.danger ? Theme.red : Theme.accent) : "transparent"
+                                border.width: 2; border.color: win.picked[modelData.id] ? "transparent" : Qt.rgba(1, 1, 1, 0.3)
+                                Txt { anchors.centerIn: parent; visible: !!win.picked[modelData.id]; text: "✓"; color: Theme.crust; size: 13; font.weight: Font.Bold } }
+                            Ico { name: modelData.icon; px: 24 }
+                            ColumnLayout { Layout.fillWidth: true; spacing: 0
+                                Txt { Layout.fillWidth: true; text: modelData.title; size: 14; font.weight: Font.DemiBold }
+                                Txt { Layout.fillWidth: true; text: modelData.detail; size: 12; alpha: 0.55; color: modelData.danger ? Theme.red : Theme.text } }
+                            Txt { visible: !!modelData.path && rh.hovered; text: "Mostra"; size: 12; color: Theme.accent
+                                  MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: api.show(modelData.path) } }
+                            Txt { text: modelData.sizeText; size: 14; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+                        }
+                        MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor
+                            onClicked: { const p = Object.assign({}, win.picked); p[modelData.id] = !p[modelData.id]; win.picked = p } }
+                    }
+                    Txt { anchors.centerIn: parent; visible: win.info && win.info.items.length === 0; text: "Tutto in ordine: niente da pulire"; size: 15; alpha: 0.6 }
+                }
+            }
+            RowLayout {
+                visible: win.scheda === "pulizia"
+                Layout.fillWidth: true; spacing: 12
+                Txt { Layout.fillWidth: true; size: 13; alpha: 0.7
+                      text: (win.selected || []).length ? win.selected.length + (win.selected.length === 1 ? " scelto" : " scelti") + " · si recuperano circa " + win.human(win.selSize) : "Scegli cosa togliere: niente parte da solo" }
+                Btn { text: "Pulisci"; primary: true; icon: "edit-clear-all"; opacity: (win.selected || []).length ? 1 : 0.4
+                      onClicked: if (win.selected.length && !win.working) { win.working = true; api.clean(win.selected.map(i => i.id)); win.info = null } }
+            }
+        }
+    }
+}

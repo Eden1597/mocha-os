@@ -1,0 +1,276 @@
+# Mocha OS 1.0 — immagine live installabile (Fedora 45 KDE + Mocha OS + Calamares)
+lang it_IT.UTF-8
+keyboard --vckeymap=it --xlayouts=it
+timezone Europe/Rome
+selinux --enforcing
+firewall --enabled --service=mdns,kdeconnect
+xconfig --startxonboot
+zerombr
+clearpart --all
+part / --size 16384 --fstype ext4
+services --enabled=NetworkManager,plasmalogin
+network --bootproto=dhcp --device=link --activate
+# senza password finta: chpasswd ora rifiuta quelle che non sono cifrate davvero
+rootpw --lock
+shutdown
+
+# i nomi «iso-…» non devono coincidere con le fonti del PC che costruisce: Anaconda le lascerebbe spente
+url --metalink=https://mirrors.fedoraproject.org/metalink?repo=fedora-45&arch=x86_64
+repo --name=iso-updates --metalink=https://mirrors.fedoraproject.org/metalink?repo=updates-released-f45&arch=x86_64
+# RPM Fusion: driver NVIDIA, Wi-Fi Broadcom, accelerazione video, codec. Sulla ISO c'è solo la configurazione
+# delle fonti (nessun driver non libero installato): li propone «Driver» al primo accesso, se servono.
+repo --name=iso-rpmfusion-free --mirrorlist=https://mirrors.rpmfusion.org/mirrorlist?repo=free-fedora-45&arch=x86_64
+repo --name=iso-rpmfusion-free-updates --mirrorlist=https://mirrors.rpmfusion.org/mirrorlist?repo=free-fedora-updates-released-45&arch=x86_64
+repo --name=iso-rpmfusion-nonfree --mirrorlist=https://mirrors.rpmfusion.org/mirrorlist?repo=nonfree-fedora-45&arch=x86_64
+repo --name=iso-rpmfusion-nonfree-updates --mirrorlist=https://mirrors.rpmfusion.org/mirrorlist?repo=nonfree-fedora-updates-released-45&arch=x86_64
+
+# Darkly (stile delle finestre) e Panel Colorizer (vetro della barra): non sono in Fedora
+repo --name=iso-darkly --baseurl=https://download.copr.fedorainfracloud.org/results/deltacopy/darkly/fedora-45-x86_64/
+repo --name=iso-colorizer --baseurl=https://download.copr.fedorainfracloud.org/results/peridot-augustus/plasma-panel-colorizer/fedora-45-x86_64/
+# il pacchetto di Mocha OS, costruito da costruisci.sh
+repo --name=mocha-locale --baseurl=file:///var/tmp/mocha-iso/repo --cost=1
+
+%packages
+@^kde-desktop-environment
+@fonts
+@hardware-support
+@multimedia
+kernel
+kernel-modules
+kernel-modules-extra
+dracut-live
+# controlla la chiavetta all'avvio: senza, la voce del menu si blocca
+isomd5sum
+livesys-scripts
+grub2-efi-x64
+grub2-efi-x64-cdboot
+shim-x64
+syslinux
+btrfs-progs
+plasma-login-manager
+plymouth-plugin-script
+calamares
+
+# Mocha OS e ciò che le serve
+mocha-os
+mocha-os-login
+darkly
+plasma-panel-colorizer
+python3-pyside6
+python3-gobject
+python3-dbus
+python3-pillow
+python3-cryptography
+kf6-prison
+restic
+avahi
+nss-mdns
+qt6-qtwebengine
+qt6-qttools
+layer-shell-qt
+kscreen
+librsvg2-tools
+ImageMagick
+ffmpeg-free
+# video H.264/H.265 (RaiPlay, Mediaset, Twitch): senza la decodifica della scheda video Mocha TV non li apre
+mesa-va-drivers-freeworld
+intel-media-driver
+playerctl
+pipewire-utils
+pulseaudio-utils
+wl-clipboard
+spectacle
+poppler-utils
+ghostscript
+qpdf
+qrencode
+jq
+ddcutil
+tesseract
+tesseract-langpack-ita
+rsms-inter-fonts
+jetbrains-mono-fonts
+aajohan-comfortaa-fonts
+
+# programmi scelti: gli altri li propone il Benvenuto
+firefox
+kitty
+dolphin
+gwenview
+haruna
+okular
+kate
+kcalc
+ark
+kde-connect
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-langpack-it
+langpacks-it
+
+# driver: fonti già configurate, firmware, avvio sicuro per i driver NVIDIA, controller
+rpmfusion-free-release
+rpmfusion-nonfree-release
+fwupd
+mokutil
+steam-devices
+
+# punti di ripristino
+snapper
+libdnf5-plugin-actions
+btrfs-assistant
+
+# l'utente lo crea l'installatore, la guida è quella di Mocha OS
+-mesa-va-drivers
+-plasma-setup
+-plasma-welcome
+-plasma-welcome-fedora
+-@admin-tools
+# solo i programmi scelti: niente posta, giochi, masterizzatore e doppioni portati da Fedora KDE
+-@kde-apps
+-@kde-media
+-@kde-pim
+-kwrite
+-konsole
+-krfb
+-krdp
+-kdebugsettings
+-kjournald
+-khelpcenter
+-abrt-desktop
+-gnome-abrt
+# solo per vecchi processori Intel: sugli altri dà un errore a ogni avvio
+-mcelog
+%end
+
+%post --nochroot --erroronfail
+# Anaconda dice in ANA_INSTALL_PATH dove sta il nuovo sistema: se manca ci si ferma, o si scriverebbe sul PC
+set -eu
+R="${ANA_INSTALL_PATH:?}"
+[ -d "$R/usr/share/mochaos" ] && ! [ "$R" -ef / ]
+install -D -m 755 /var/tmp/mocha-iso/mocha-primo-avvio.sh "$R/usr/libexec/mocha-primo-avvio"
+install -D -m 755 /var/tmp/mocha-iso/mocha-live.sh "$R/usr/libexec/mocha-live"
+install -D -m 755 /var/tmp/mocha-iso/mocha-installa.sh "$R/usr/libexec/mocha-installa"
+cp -r /var/tmp/mocha-iso/calamares "$R/var/tmp/mocha-calamares"
+# animazione di avvio e menu GRUB (il tema del menu lo copia in /boot l'installatore)
+mkdir -p "$R/usr/share/mochaos/avvio" "$R/usr/share/plymouth/themes"
+cp -r /var/tmp/mocha-iso/avvio/grub "$R/usr/share/mochaos/avvio/"
+cp -r /var/tmp/mocha-iso/avvio/plymouth/mochaglass "$R/usr/share/plymouth/themes/"
+install -D -m 755 /var/tmp/mocha-iso/avvio/firma/mochaos-firma "$R/usr/libexec/mochaos-firma"
+install -D -m 644 /var/tmp/mocha-iso/avvio/firma/mochaos-firma.service "$R/etc/systemd/system/mochaos-firma.service"
+install -D -m 644 /var/tmp/mocha-iso/avvio/firma/chiusura.conf "$R/etc/systemd/system/plymouth-quit.service.d/mochaos.conf"
+install -D -m 755 /var/tmp/mocha-iso/avvio/99-mochaos.install "$R/etc/kernel/install.d/99-mochaos.install"
+install -D -m 755 /var/tmp/mocha-iso/avvio/41_mochaos "$R/etc/grub.d/41_mochaos"
+# password del disco cifrato chiesta in italiano (dracut la mette nell'avvio)
+cp -r /var/tmp/mocha-iso/avvio/dracut/90mochaos-password "$R/usr/lib/dracut/modules.d/"
+printf 'add_dracutmodules+=" mochaos-password "\n' > "$R/etc/dracut.conf.d/mochaos-password.conf"
+# fuori dal menu le voci tecniche, per tutti gli utenti
+install -m 755 /var/tmp/mocha-iso/app-nascoste.sh "$R/var/tmp/app-nascoste.sh"
+# Flathub, per il Benvenuto e Mocha Store (da qui: dentro il nuovo sistema la rete può non esserci)
+mkdir -p "$R/etc/flatpak/remotes.d"
+curl -fsSL --retry 3 -o "$R/etc/flatpak/remotes.d/flathub.flatpakrepo" https://dl.flathub.org/repo/flathub.flatpakrepo
+%end
+
+%post
+set -x
+cat > /etc/sysconfig/livesys <<'LIVE'
+livesys_session="kde"
+LIVE
+systemctl enable livesys.service livesys-late.service
+
+# impostazioni iniziali per ogni nuovo utente (sessione live compresa)
+cp -rT /usr/share/mochaos/config-predefinita /etc/skel
+
+# solo nella sessione live: icona dell'installatore, niente Benvenuto
+cat > /etc/systemd/system/mocha-live.service <<'U'
+[Unit]
+Description=Mocha OS: sessione di prova
+ConditionKernelCommandLine=rd.live.image
+After=livesys.service
+Before=plasmalogin.service display-manager.service
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/mocha-live
+[Install]
+WantedBy=multi-user.target
+U
+# solo nel sistema installato, una volta: punti di ripristino e schermata di accesso
+cat > /etc/systemd/system/mocha-primo-avvio.service <<'U'
+[Unit]
+Description=Mocha OS: primo avvio
+ConditionKernelCommandLine=!rd.live.image
+ConditionPathExists=!/var/lib/mochaos/primo-avvio-fatto
+After=local-fs.target
+Before=plasmalogin.service display-manager.service
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/mocha-primo-avvio
+[Install]
+WantedBy=multi-user.target
+U
+systemctl enable mocha-live.service mocha-primo-avvio.service
+
+# installatore: marchio, Btrfs (serve ai punti di ripristino)
+mkdir -p /usr/share/calamares/branding /etc/calamares/modules
+cp -r /var/tmp/mocha-calamares/branding/mocha /usr/share/calamares/branding/
+cp /var/tmp/mocha-calamares/settings.conf /etc/calamares/settings.conf
+cp /var/tmp/mocha-calamares/modules/*.conf /etc/calamares/modules/
+cp -r /var/tmp/mocha-calamares/lavori/* /usr/lib64/calamares/modules/
+# italiano: la traduzione ufficiale con qualche frase corretta (Calamares la preferisce alla sua)
+install -D -m 644 /var/tmp/mocha-calamares/lang/calamares_it_IT.qm /usr/share/calamares/lang/calamares_it_IT.qm
+rm -rf /var/tmp/mocha-calamares
+
+# schermata di avvio di Mocha OS, col tempo di finire l'animazione; nel menu, voci in italiano
+plymouth-set-default-theme mochaglass
+systemctl enable mochaos-firma.service
+chmod -x /etc/grub.d/30_uefi-firmware
+# file sorvegliati: con molte app aperte i 128 di serie finiscono e le app nuove smettono di accorgersi delle modifiche
+printf 'fs.inotify.max_user_instances = 1024\n' > /etc/sysctl.d/60-mochaos-inotify.conf
+
+MOCHA_APPLICAZIONI=/usr/local/share/applications bash /var/tmp/app-nascoste.sh
+rm -f /var/tmp/app-nascoste.sh
+
+# tastiera italiana anche nella sessione grafica e nella console (Anaconda qui imposta solo la mappa vecchia)
+grep -q '^XKBLAYOUT=' /etc/vconsole.conf 2>/dev/null || echo 'XKBLAYOUT="it"' >> /etc/vconsole.conf
+mkdir -p /etc/X11/xorg.conf.d
+printf 'Section "InputClass"\n    Identifier "system-keyboard"\n    MatchIsKeyboard "on"\n    Option "XkbLayout" "it"\nEndSection\n' > /etc/X11/xorg.conf.d/00-keyboard.conf
+
+# il nome cambia, VERSION_ID resta quello di Fedora: serve agli aggiornamenti.
+# Un aggiornamento di fedora-release lo riporterebbe a «Fedora Linux»: si ricontrolla a ogni avvio.
+cat > /usr/libexec/mocha-nome <<'N'
+#!/bin/sh
+grep -q '^NAME="Mocha OS"' /usr/lib/os-release && exit 0
+sed -i -e 's/^PRETTY_NAME=.*/PRETTY_NAME="Mocha OS 1.0"/' -e 's/^VERSION=.*/VERSION="1.0"/' -e 's/^NAME=.*/NAME="Mocha OS"/' /usr/lib/os-release
+N
+chmod 755 /usr/libexec/mocha-nome
+/usr/libexec/mocha-nome
+cat > /etc/systemd/system/mocha-nome.service <<'U'
+[Unit]
+Description=Mocha OS: nome del sistema
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/mocha-nome
+[Install]
+WantedBy=multi-user.target
+U
+systemctl enable mocha-nome.service
+echo "mocha-os" > /etc/hostname
+%end
+
+%post --nochroot --erroronfail
+# meglio nessuna ISO che una incompleta
+R="${ANA_INSTALL_PATH:?}"
+for f in usr/bin/mochaos-aggiorna usr/share/mochaos/payload/.local/share/mochaglass-tools/mt.py etc/skel/.config/kdeglobals \
+         etc/systemd/system/multi-user.target.wants/mocha-primo-avvio.service etc/flatpak/remotes.d/flathub.flatpakrepo \
+         usr/share/calamares/branding/mocha/branding.desc etc/calamares/settings.conf usr/libexec/mocha-installa \
+         usr/lib64/calamares/modules/mochaboot/main.py usr/share/mochaos/avvio/grub/mochaglass/theme.txt \
+         usr/share/plymouth/themes/mochaglass/mochaglass.script usr/lib64/plymouth/script.so usr/libexec/mochaos-firma \
+         etc/systemd/system/graphical.target.wants/mochaos-firma.service etc/grub.d/41_mochaos \
+         usr/bin/checkisomd5 usr/lib64/calamares/modules/mochafs/main.py \
+         usr/lib/dracut/modules.d/90mochaos-password/mochaos-password etc/dracut.conf.d/mochaos-password.conf \
+         usr/share/calamares/lang/calamares_it_IT.qm; do
+    # -L: i collegamenti dei servizi sono assoluti, visti da qui porterebbero al PC che costruisce
+    [ -e "$R/$f" ] || [ -L "$R/$f" ] || { echo "MANCA $f"; exit 1; }
+done
+%end

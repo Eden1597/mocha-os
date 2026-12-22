@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pre-*
+*.bak
+*.log
+*.orig
+ai.json
+.cache/
+build/

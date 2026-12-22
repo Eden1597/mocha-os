@@ -1,0 +1,16 @@
+[Unit]
+Description=Ponte rapido: il telefono manda foto, link e file, e fa da telecomando per Mocha TV
+PartOf=graphical-session.target
+After=plasma-workspace.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-tools/mt.py ponte servizio
+Restart=on-failure
+RestartSec=5
+Slice=app.slice
+NoNewPrivileges=yes
+MemoryMax=600M
+UMask=0077
+
+[Install]
+WantedBy=plasma-workspace.target

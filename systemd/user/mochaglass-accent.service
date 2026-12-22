@@ -1,0 +1,9 @@
+[Unit]
+Description=Accento di sistema dai colori degli sfondi
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/mochaglass-accent/accent.sh
+
+[Install]
+WantedBy=default.target

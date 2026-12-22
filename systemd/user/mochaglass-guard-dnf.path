@@ -1,0 +1,9 @@
+[Unit]
+Description=Mocha Glass: si accorge degli aggiornamenti di Fedora (hook di dnf5)
+
+[Path]
+PathChanged=/var/lib/mochaglass/aggiornato
+Unit=mochaglass-guard-dnf.service
+
+[Install]
+WantedBy=plasma-workspace.target

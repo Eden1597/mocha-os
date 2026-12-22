@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Id": "mochaglass-scuoti",
+        "Name": "Mocha OS: scuoti per fare ordine",
+        "Description": "Scuoti una finestra mentre la trascini: le altre dello stesso schermo si nascondono. Scuotila di nuovo e tornano.",
+        "EnabledByDefault": true,
+        "License": "GPL",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "javascript"
+}

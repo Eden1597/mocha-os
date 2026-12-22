@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Authors": [{ "Name": "Cristiano" }],
+        "Description": "Miniature in vetro, selezione color accento",
+        "Icon": "preferences-system-windows-switcher-thumbnail-grid",
+        "Id": "mochaglass",
+        "License": "GPL",
+        "Name": "Mocha OS"
+    },
+    "X-Plasma-API": "declarativeappletscript"
+}

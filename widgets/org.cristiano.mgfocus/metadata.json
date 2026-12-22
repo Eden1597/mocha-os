@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Cristiano" }],
+    "Category": "Utilities",
+    "Description": "Timer delle sessioni di lavoro: accende la modalità Concentrazione",
+    "Icon": "chronometer",
+    "Id": "org.cristiano.mgfocus",
+    "Name": "Concentrazione (Mocha OS)",
+    "Version": "1.0",
+    "License": "GPL-3.0-or-later",
+    "FormFactors": ["desktop"]
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

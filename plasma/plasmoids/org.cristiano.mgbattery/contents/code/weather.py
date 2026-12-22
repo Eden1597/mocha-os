@@ -1,0 +1,365 @@
+#!/usr/bin/env python3
+"""Meteo per il widget a vetro: Open-Meteo (gratuito, senza chiave), posizione della citta' del
+fuso orario (la stessa della giornata). Risposta in cache per 30 minuti; senza rete resta l'ultima."""
+import datetime as dt
+import json
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+HOME = os.path.expanduser("~")
+CACHE = os.path.join(HOME, ".cache/mochaglass-widgets/weather.json")
+CONFIG = os.path.join(HOME, ".config/mochaglass/widgets.json")
+MAX_AGE = 30 * 60
+DAYS = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"]
+
+# codici WMO -> (testo, icona di giorno, icona di notte): icone simboliche Adwaita
+FEW = ("weather-few-clouds", "weather-few-clouds-night")
+WMO = {
+    0: ("Sereno", "weather-clear", "weather-clear-night"),
+    1: ("Poco nuvoloso",) + FEW, 2: ("Parzialmente nuvoloso",) + FEW,
+    3: ("Nuvoloso", "weather-overcast", "weather-overcast"),
+    45: ("Nebbia", "weather-fog", "weather-fog"), 48: ("Nebbia", "weather-fog", "weather-fog"),
+    **{c: ("Pioviggine", "weather-showers-scattered", "weather-showers-scattered") for c in (51, 53, 55)},
+    **{c: ("Pioggia gelata", "weather-showers", "weather-showers") for c in (56, 57, 66, 67)},
+    61: ("Pioggia debole", "weather-showers", "weather-showers"),
+    63: ("Pioggia", "weather-showers", "weather-showers"),
+    65: ("Pioggia forte", "weather-showers", "weather-showers"),
+    71: ("Neve debole", "weather-snow", "weather-snow"), 73: ("Neve", "weather-snow", "weather-snow"),
+    75: ("Neve forte", "weather-snow", "weather-snow"), 77: ("Nevischio", "weather-snow", "weather-snow"),
+    80: ("Rovesci", "weather-showers-scattered", "weather-showers-scattered"),
+    81: ("Rovesci", "weather-showers", "weather-showers"), 82: ("Rovesci forti", "weather-showers", "weather-showers"),
+    85: ("Neve a tratti", "weather-snow", "weather-snow"), 86: ("Neve a tratti", "weather-snow", "weather-snow"),
+    95: ("Temporale", "weather-storm", "weather-storm"),
+    96: ("Temporale con grandine", "weather-storm", "weather-storm"),
+    99: ("Temporale con grandine", "weather-storm", "weather-storm"),
+}
+PLACES = {"Rome": "Roma", "Milan": "Milano", "Naples": "Napoli", "Turin": "Torino", "Florence": "Firenze",
+          "Venice": "Venezia", "Genoa": "Genova", "London": "Londra", "Paris": "Parigi", "Berlin": "Berlino",
+          "Madrid": "Madrid", "Lisbon": "Lisbona", "Vienna": "Vienna", "Zurich": "Zurigo", "Athens": "Atene"}
+
+
+def place(tzname):
+    city = tzname.rsplit("/", 1)[-1].replace("_", " ")
+    return PLACES.get(city, city)
+
+
+def mood(code, day):
+    """Atmosfera per lo sfondo del widget."""
+    if code in (95, 96, 99):
+        return "storm"
+    if code in (71, 73, 75, 77, 85, 86):
+        return "snow"
+    if code in (45, 48):
+        return "fog"
+    if code >= 51:
+        return "rain"
+    if code >= 2:
+        return "cloudy-day" if day else "cloudy-night"
+    return "clear-day" if day else "clear-night"
+
+
+def icon(code, day=True):
+    w = WMO.get(code)
+    return (w[1] if day else w[2]) if w else "weather-severe-alert"
+
+
+def summarize(j):
+    cur = j["current"]
+    day = bool(cur.get("is_day", 1))
+    now = dt.datetime.fromisoformat(cur["time"])
+    hours = []
+    # 12 ore: il widget piccolo ne mostra 6, quello grande tutte; "rain" = probabilita' di pioggia (%)
+    hj = j["hourly"]
+    rain = hj.get("precipitation_probability") or [None] * len(hj["time"])
+    for t, temp, code, pr in zip(hj["time"], hj["temperature_2m"], hj["weather_code"], rain):
+        when = dt.datetime.fromisoformat(t)
+        if when > now and len(hours) < 12:
+            hours.append({"h": when.strftime("%H"), "temp": round(temp), "icon": icon(code, 7 <= when.hour < 18),
+                          "rain": round(pr) if pr is not None else None})
+    days = []
+    for i, (d, code, hi, lo) in enumerate(zip(j["daily"]["time"], j["daily"]["weather_code"],
+                                              j["daily"]["temperature_2m_max"], j["daily"]["temperature_2m_min"])):
+        name = "Oggi" if i == 0 else DAYS[dt.date.fromisoformat(d).weekday()]
+        days.append({"name": name, "max": round(hi), "min": round(lo), "icon": icon(code)})
+    code = cur["weather_code"]
+    return {"temp": round(cur["temperature_2m"]), "feels": round(cur["apparent_temperature"]),
+            "text": WMO.get(code, ("—",))[0], "icon": icon(code, day), "day": day, "mood": mood(code, day),
+            "humidity": round(cur.get("relative_humidity_2m", 0)), "wind": round(cur.get("wind_speed_10m", 0)),
+            "hours": hours, "days": days,
+            "sunrise": (j["daily"].get("sunrise") or [""])[0][11:16], "sunset": (j["daily"].get("sunset") or [""])[0][11:16]}
+
+
+def forecast_url(lat, lon, units="celsius"):
+    url = ("https://api.open-meteo.com/v1/forecast?latitude=%.3f&longitude=%.3f"
+           "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,relative_humidity_2m"
+           "&hourly=temperature_2m,weather_code,precipitation_probability"
+           "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset"
+           "&timezone=auto&forecast_days=7" % (lat, lon))
+    return url + ("&temperature_unit=fahrenheit" if units == "fahrenheit" else "")
+
+
+def fetch_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "mochaglass-widgets"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.load(r)
+
+
+def fetch(lat, lon, units="celsius"):
+    return fetch_json(forecast_url(lat, lon, units))
+
+
+def geocode_url(name):
+    return ("https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&format=json&name="
+            + urllib.parse.quote(name.strip()))
+
+
+def geocode(name, fetch_json=fetch_json):
+    """Nome di citta' -> {name, lat, lon} (Open-Meteo, senza chiave), o None se non trovata."""
+    r = (fetch_json(geocode_url(name)).get("results") or [None])[0]
+    if not r:
+        return None
+    return {"name": r["name"], "lat": round(r["latitude"], 2), "lon": round(r["longitude"], 2)}
+
+
+def load_config():
+    try:
+        with open(CONFIG) as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_config(cfg):
+    os.makedirs(os.path.dirname(CONFIG), exist_ok=True)
+    with open(CONFIG + ".tmp", "w") as fh:
+        json.dump(cfg, fh, indent=1, ensure_ascii=False)
+    os.replace(CONFIG + ".tmp", CONFIG)
+
+
+AUTO_MAX_AGE = 30 * 60
+
+
+def search(name, fetch_json=fetch_json, count=6):
+    """Suggerimenti per Studio: nome, regione e paese, piu' le coordinate esatte nel valore."""
+    url = geocode_url(name).replace("count=1", "count=%d" % count)
+    out = []
+    for r in fetch_json(url).get("results") or []:
+        label = ", ".join(x for x in (r.get("name"), r.get("admin1"), r.get("country")) if x)
+        lat, lon = round(r["latitude"], 2), round(r["longitude"], 2)
+        out.append({"label": label, "value": "%s|%s|%s" % (label, lat, lon)})
+    return out
+
+
+def parse_place(value):
+    parts = (value or "").split("|")
+    if len(parts) != 3:
+        return None
+    try:
+        return {"name": parts[0].split(",")[0].strip(), "lat": float(parts[1]), "lon": float(parts[2])}
+    except ValueError:
+        return None
+
+
+def geoclue_locate(timeout=15):
+    """Posizione dal servizio di localizzazione (GeoClue): (lat, lon, precisione in m) o None."""
+    try:
+        import dbus
+        from dbus.mainloop.glib import DBusGMainLoop
+        from gi.repository import GLib
+        DBusGMainLoop(set_as_default=True)
+        bus = dbus.SystemBus()
+        mgr = dbus.Interface(bus.get_object("org.freedesktop.GeoClue2", "/org/freedesktop/GeoClue2/Manager"),
+                             "org.freedesktop.GeoClue2.Manager")
+        cl = bus.get_object("org.freedesktop.GeoClue2", mgr.GetClient())
+        props = dbus.Interface(cl, "org.freedesktop.DBus.Properties")
+        props.Set("org.freedesktop.GeoClue2.Client", "DesktopId", "org.kde.plasmashell")
+        props.Set("org.freedesktop.GeoClue2.Client", "RequestedAccuracyLevel", dbus.UInt32(6))   # vie
+        loop, res = GLib.MainLoop(), {}
+
+        def upd(old, new):
+            lp = dbus.Interface(bus.get_object("org.freedesktop.GeoClue2", new), "org.freedesktop.DBus.Properties")
+            g = lambda k: float(lp.Get("org.freedesktop.GeoClue2.Location", k))
+            res["fix"] = (g("Latitude"), g("Longitude"), g("Accuracy"))
+            loop.quit()
+        cl.connect_to_signal("LocationUpdated", upd, dbus_interface="org.freedesktop.GeoClue2.Client")
+        dbus.Interface(cl, "org.freedesktop.GeoClue2.Client").Start()
+        GLib.timeout_add_seconds(timeout, loop.quit)
+        loop.run()
+        try:
+            dbus.Interface(cl, "org.freedesktop.GeoClue2.Client").Stop()
+        except Exception:
+            pass
+        return res.get("fix")
+    except Exception:
+        return None
+
+
+def reverse_name(j):
+    a = j.get("address") or {}
+    for k in ("city", "town", "village", "municipality", "hamlet", "county"):
+        if a.get(k):
+            return a[k]
+    return None
+
+
+def reverse_lookup(lat, lon, fetch_json=fetch_json):
+    url = ("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=it&lat=%.2f&lon=%.2f"
+           % (lat, lon))
+    try:
+        return reverse_name(fetch_json(url))
+    except Exception:
+        return None
+
+
+def locate_named():
+    fix = geoclue_locate()
+    if not fix:
+        return None
+    lat, lon = round(fix[0], 2), round(fix[1], 2)
+    return {"lat": lat, "lon": lon, "name": reverse_lookup(lat, lon) or "Qui", "accuracy": round(fix[2])}
+
+
+def location(cfg, coords, tz, now=None, locate=None):
+    """(lat, lon, nome). Modalita' automatica: GeoClue (rinnovata ogni 30 min), altrimenti la citta'
+    scelta, altrimenti la citta' del fuso orario. Aggiorna cfg["auto"] se trova una posizione nuova."""
+    now = time.time() if now is None else now
+    if cfg.get("mode") == "auto":
+        a = cfg.get("auto")
+        if a and now - a.get("at", 0) < AUTO_MAX_AGE:
+            return a["lat"], a["lon"], a["name"]
+        fix = (locate or locate_named)()
+        if fix:
+            cfg["auto"] = dict(fix, at=now)
+            return fix["lat"], fix["lon"], fix["name"]
+        if a and now - a.get("at", 0) < 24 * 3600:     # ultima posizione nota, se di oggi
+            return a["lat"], a["lon"], a["name"]
+    w = cfg.get("where")
+    if w:
+        return w["lat"], w["lon"], w["name"]
+    lat, lon = coords()
+    return round(lat, 2), round(lon, 2), place(tz)
+
+
+def get(lat, lon, cache=CACHE, fetch=fetch, now=None, units="celsius"):
+    now = time.time() if now is None else now
+    try:
+        with open(cache) as fh:
+            c = json.load(fh)
+    except (OSError, ValueError):
+        c = None
+    # v=2: 12 ore, 7 giorni, pioggia e alba/tramonto (una cache vecchia si rifa')
+    if c and c.get("v") == 2 and now - c["at"] < MAX_AGE and c.get("pos") == [lat, lon] and c.get("units", "celsius") == units:
+        return c["data"]
+    try:
+        data = summarize(fetch(lat, lon, units))
+    except Exception:
+        if c:
+            return dict(c["data"], stale=True)
+        return {"error": "Meteo non raggiungibile"}
+    os.makedirs(os.path.dirname(cache), exist_ok=True)
+    with open(cache + ".tmp", "w") as fh:
+        json.dump({"v": 2, "at": now, "pos": [lat, lon], "units": units, "data": data}, fh)
+    os.replace(cache + ".tmp", cache)
+    return data
+
+
+def coords():
+    sys.path.insert(0, os.path.join(HOME, ".local/share/mochaglass-accent"))
+    try:
+        import daycycle
+        return daycycle.coords(daycycle.load(daycycle.CONF, daycycle.DEFAULT))
+    except Exception:
+        return 41.9, 12.5
+
+
+def tzname():
+    try:
+        return os.path.realpath("/etc/localtime").split("zoneinfo/", 1)[1]
+    except IndexError:
+        return ""
+
+
+def set_city(name):
+    """Studio: citta' scelta ("" = quella del fuso orario). Stampa il nome trovato o un errore."""
+    cfg = load_config()
+    if not name.strip():
+        cfg.pop("where", None)
+        save_config(cfg)
+        return "ok: automatica"
+    if (cfg.get("where") or {}).get("query") == name.strip():
+        return "ok: " + cfg["where"]["name"]
+    exact = parse_place(name)
+    if exact:
+        cfg["where"] = dict(exact, query=name.strip())
+        save_config(cfg)
+        return "ok: " + exact["name"]
+    try:
+        w = geocode(name)
+    except Exception:
+        return "errore: meteo non raggiungibile, riprova"
+    if not w:
+        return "errore: citta' non trovata"
+    cfg["where"] = dict(w, query=name.strip())
+    save_config(cfg)
+    return "ok: " + w["name"]
+
+
+def set_mode(mode):
+    cfg = load_config()
+    cfg["mode"] = "auto" if mode == "auto" else "city"
+    if cfg["mode"] != "auto":
+        cfg.pop("auto", None)
+    save_config(cfg)
+    return "ok"
+
+
+def set_units(units):
+    cfg = load_config()
+    cfg["units"] = "fahrenheit" if units == "fahrenheit" else "celsius"
+    save_config(cfg)
+    return "ok"
+
+
+LOCK_JS = os.path.join(HOME, ".local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MochaWeather.js")
+
+
+def lock_snapshot(w, path=LOCK_JS, now=None):
+    """Copia ridotta del meteo per la lockscreen (che non puo' usare la rete): temperatura, testo, icona, luogo."""
+    if "temp" not in w or not os.path.isdir(os.path.dirname(path)):
+        return False
+    snap = {k: w.get(k) for k in ("temp", "text", "icon", "day", "place")}
+    snap["at"] = int((now if now is not None else time.time()) * 1000)
+    text = ".pragma library\n// scritto dal widget meteo Mocha OS per la vista a riposo della lockscreen\nvar w = %s;\n" % (
+        json.dumps(snap, ensure_ascii=False))
+    with open(path + ".tmp", "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.replace(path + ".tmp", path)
+    return True
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["city"]:
+        print(set_city(" ".join(sys.argv[2:])))
+    elif sys.argv[1:2] == ["search"]:
+        try:
+            print(json.dumps(search(" ".join(sys.argv[2:])), ensure_ascii=False))
+        except Exception:
+            print("[]")
+    elif sys.argv[1:2] == ["mode"]:
+        print(set_mode(sys.argv[2] if len(sys.argv) > 2 else "city"))
+    elif sys.argv[1:2] == ["locate"]:
+        print(json.dumps(locate_named() or {}, ensure_ascii=False))
+    elif sys.argv[1:2] == ["units"]:
+        print(set_units(sys.argv[2] if len(sys.argv) > 2 else "celsius"))
+    else:
+        cfg = load_config()
+        before = json.dumps(cfg.get("auto"), sort_keys=True)
+        lat, lon, name = location(cfg, coords, tzname())
+        if json.dumps(cfg.get("auto"), sort_keys=True) != before:
+            save_config(cfg)
+        out = dict(get(lat, lon, units=cfg.get("units", "celsius")), place=name)
+        print(json.dumps(out, ensure_ascii=False))
+        lock_snapshot(out)

@@ -1,0 +1,28 @@
+---
+componentName:  mocha
+welcomeStyleCalamares: false
+welcomeExpandingLogo: false
+windowExpanding: normal
+windowSize: 1024px,640px
+windowPlacement: center
+strings:
+    productName:         Mocha OS
+    shortProductName:    Mocha OS
+    version:             "1.0"
+    shortVersion:        "1.0"
+    versionedName:       Mocha OS 1.0
+    shortVersionedName:  Mocha OS 1.0
+    bootloaderEntryName: Mocha OS
+    productUrl:          https://fedoraproject.org/
+    supportUrl:          https://discussion.fedoraproject.org/
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "benvenuto.png"
+slideshow:               "show.qml"
+slideshowAPI:            2
+style:
+   SidebarBackground:        "#181825"
+   SidebarText:              "#cdd6f4"
+   SidebarTextCurrent:       "#11111b"
+   SidebarBackgroundCurrent: "#b4befe"

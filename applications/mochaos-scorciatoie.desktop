@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Scorciatoie da tastiera
+Comment=Mostra tutte le scorciatoie (Meta+/ sulla tastiera italiana: Meta+Maiusc+7)
+Icon=preferences-desktop-keyboard-shortcut
+Exec=@MOCHAOS_HOME@/.local/share/mochaglass-tools/attiva.sh org.cristiano.mgkeys
+NoDisplay=true
+X-KDE-Shortcuts=Meta+Shift+7

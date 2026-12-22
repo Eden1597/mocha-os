@@ -1,0 +1,12 @@
+[Unit]
+Description=Mocha OS: profili per app (modalità automatiche)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-modes/profili.py run
+Restart=on-failure
+Nice=10
+
+[Install]
+WantedBy=graphical-session.target

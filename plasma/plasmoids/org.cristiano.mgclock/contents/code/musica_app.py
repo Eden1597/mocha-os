@@ -1,0 +1,338 @@
+#!/usr/bin/env python3
+"""Mocha OS — l'app musicale predefinita del widget Musica.
+
+
+  musica_app.py elenco            -> [{id, name}] app per musica/video installate
+  musica_app.py attuale           -> {id, name, dove}: l'app in uso (scelta o automatica) e dove si aprono i brani
+  musica_app.py avvia             -> se l'app suona gia' fa Play; se no la apre in sottofondo (ridotta) e prova Play
+  musica_app.py risultati <testo> -> brani/album/playlist/artisti dal catalogo (musica_ricerca.py)
+  musica_app.py suona <v> [list] [titolo] [artista]
+                                  -> lo fa suonare nell'app in uso. Flow: ponte locale, senza mostrarla. Deezer: trova lo
+                                     stesso brano nel suo catalogo e lo apre lì. Spotify: apre la sua ricerca già scritta
+                                     (non dà gli identificativi dei brani senza account). Haruna e mpv: il video di YouTube.
+                                     Le altre: YouTube Music nel browser
+L'app scelta sta in ~/.config/mochaglass/widget-musica.json ({"app": "<desktop id>"}), scritto da Mocha Studio.
+"auto" o file mancante = la prima installata tra le app note; "" = nessuna, il widget comanda solo quello che già suona."""
+import configparser, glob, json, os, shutil, subprocess, sys, time, urllib.parse, urllib.request
+
+CONF = os.path.expanduser("~/.config/mochaglass/widget-musica.json")
+DIRS = ["/usr/share/applications", "/var/lib/flatpak/exports/share/applications",
+        os.path.expanduser("~/.local/share/flatpak/exports/share/applications"), os.path.expanduser("~/.local/share/applications")]
+# app note anche se nel .desktop non si dicono "audio" (Flow si dichiara solo "Network")
+KNOWN = ("flow", "spotify", "youtube", "music", "tidal", "deezer", "strawberry", "elisa", "rhythmbox", "lollypop",
+         "amberol", "vlc", "mpv", "haruna", "clementine", "audacious", "cider", "plexamp", "jellyfin", "feishin")
+# in automatico: prima le app fatte per la musica in rete, poi i lettori dei propri file
+PREFERITE = ("flow", "spotify", "deezer", "tidal", "youtube", "cider", "feishin", "plexamp", "strawberry", "elisa",
+             "rhythmbox", "lollypop", "amberol", "clementine", "audacious", "haruna", "mpv", "vlc")
+
+
+def _entries():
+    seen = {}
+    for d in DIRS:
+        for f in sorted(glob.glob(os.path.join(d, "*.desktop"))):
+            did = os.path.basename(f)[:-8]
+            cp = configparser.ConfigParser(interpolation=None, strict=False)
+            try:
+                cp.read(f, encoding="utf-8")
+                e = cp["Desktop Entry"]
+            except Exception:
+                continue
+            if e.get("NoDisplay", "false") == "true" or e.get("Hidden", "false") == "true" or e.get("Type") != "Application":
+                continue
+            cats = e.get("Categories", "")
+            name = e.get("Name", did)
+            low = (did + " " + name + " " + e.get("Exec", "")).lower()
+            media = ("Audio" in cats or ("Video" in cats and "Player" in cats)) and "Settings" not in cats and "Mixer" not in cats
+            if did.startswith("mochaglass"):
+                continue
+            if media or any(k in low.split("/")[-1] or k in name.lower().split() for k in KNOWN):
+                seen[did] = {"id": did, "name": name, "exec": e.get("Exec", ""), "wm": e.get("StartupWMClass", ""), "mime": e.get("MimeType", "")}
+    return sorted(seen.values(), key=lambda x: x["name"].lower())
+
+
+def elenco():
+    return [{"id": a["id"], "name": a["name"]} for a in _entries()]
+
+
+def scelta():
+    try:
+        return json.load(open(CONF)).get("app", "auto")
+    except Exception:
+        return "auto"
+
+
+def _e(app, *nomi):
+    """L'app è una di queste? (dal nome o dall'identificativo)"""
+    t = ((app or {}).get("id", "") + " " + (app or {}).get("name", "")).lower()
+    return any(n in t for n in nomi)
+
+
+def _app(did=None):
+    did = scelta() if did is None else did
+    if not did:
+        return None
+    tutte = _entries()
+    trovata = next((a for a in tutte if a["id"] == did), None)
+    if trovata:
+        return trovata
+    # "auto", o l'app scelta è stata tolta: meglio quella automatica che un widget fermo
+    return next((a for p in PREFERITE for a in tutte if _e(a, p)), None)
+
+
+def attuale():
+    app = _app()
+    if not app:
+        return {"id": "", "name": "", "dove": "YouTube Music nel browser"}
+    nome = app["name"].removesuffix(" Beta")
+    diretta = _e(app, "flow", "spotify", "deezer") or (_e(app, "haruna", "mpv") and shutil.which("yt-dlp"))
+    return {"id": app["id"], "name": nome, "dove": nome if diretta else "YouTube Music nel browser"}
+
+
+def _bus():
+    import dbus
+    return dbus.SessionBus()
+
+
+def _player(app):
+    """Il lettore MPRIS dell'app, se c'e' (cercato per nome del .desktop o per nome dell'app)."""
+    bus = _bus()
+    keys = {app["id"].lower(), app["name"].lower(), (app["wm"] or "").lower(),
+            os.path.basename(app["exec"].split()[0].strip('"')).lower() if app["exec"] else ""} - {""}
+    for name in bus.list_names():
+        if not str(name).startswith("org.mpris.MediaPlayer2."):
+            continue
+        try:
+            o = bus.get_object(name, "/org/mpris/MediaPlayer2")
+            props = __import__("dbus").Interface(o, "org.freedesktop.DBus.Properties")
+            ident = str(props.Get("org.mpris.MediaPlayer2", "Identity")).lower()
+            try:
+                de = str(props.Get("org.mpris.MediaPlayer2", "DesktopEntry")).lower()
+            except Exception:
+                de = ""
+        except Exception:
+            continue
+        tail = str(name).split(".")[3].lower() if str(name).count(".") >= 3 else ""
+        if keys & {ident, de, tail} or any(k in ident for k in keys if len(k) > 3):
+            return o
+    return None
+
+
+def _call(o, method, *a):
+    import dbus
+    getattr(dbus.Interface(o, "org.mpris.MediaPlayer2.Player"), method)(*a)
+
+
+# L'app parte nascosta: trasparente E ridotta a icona (solo ridotta si vedeva l'animazione della lampada).
+# Lo script resta caricato: quando poi apri tu la finestra, torna visibile.
+KWIN_TIENI = """
+const cls = "%s";
+const fino = Date.now() + %d * 1000;      // per questi secondi l'app non può comparire da sola
+const giaAperta = %s;
+function tieni(w) {
+    if (!w || (w.resourceClass + "").toLowerCase() !== cls || !w.normalWindow) return;
+    if (!w.minimized && giaAperta && w.opacity > 0.5) return;     // era già a schermo: la lascio dov'è
+    w.opacity = 0;
+    w.minimized = true;
+    w.minimizedChanged.connect(function () {
+        if (w.minimized) return;
+        if (Date.now() < fino) w.minimized = true;      // l'app ha provato a mostrarsi da sola
+        else w.opacity = 1;                             // l'hai aperta tu
+    });
+}
+workspace.windowList().forEach(tieni);
+workspace.windowAdded.connect(tieni);
+"""
+
+FLOW_PORTE = (47893, 47894, 47895)
+
+
+def _kwin(js, nome, secondi):
+    path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), nome + ".js")
+    open(path, "w").write(js)
+    q = ["gdbus", "call", "--session", "--dest", "org.kde.KWin", "--object-path", "/Scripting", "--method"]
+    subprocess.run(q + ["org.kde.kwin.Scripting.unloadScript", nome], capture_output=True)
+    subprocess.run(q + ["org.kde.kwin.Scripting.loadScript", path, nome], capture_output=True)
+    subprocess.run(q + ["org.kde.kwin.Scripting.start"], capture_output=True)
+    if secondi:
+        subprocess.Popen(["sh", "-c", "sleep %d; %s org.kde.kwin.Scripting.unloadScript %s >/dev/null 2>&1"
+                          % (secondi, " ".join(q), nome)], start_new_session=True)
+
+
+def _suona_ora(cls):
+    """L'app sta davvero suonando? (un flusso audio attivo dell'app)"""
+    try:
+        out = subprocess.run(["pactl", "list", "sink-inputs"], capture_output=True, text=True, timeout=3,
+                             env=dict(os.environ, LC_ALL="C")).stdout       # in italiano l'intestazione cambia
+    except Exception:
+        return False
+    for blk in out.split("Sink Input #")[1:]:
+        if ('application.name = "%s"' % cls) in blk.lower() and "corked: no" in blk.lower():
+            return True
+    return False
+
+
+def _flow(percorso):
+    """Chiede a Flow (già aperto) di fare qualcosa tramite il suo ponte locale."""
+    import urllib.request
+    for porta in FLOW_PORTE:
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:%d/flow/%s" % (porta, percorso), timeout=2) as r:
+                if json.load(r).get("app", "flow") == "flow":
+                    return True
+        except Exception:
+            continue
+    return False
+
+
+def _pulito(t):
+    """Titolo senza le code che sviano la ricerca: «(Official Video)», «[Remastered 2011]», «feat. …»."""
+    import re
+    t = re.sub(r"[(\[][^)\]]*(official|video|audio|lyric|remaster|visual|hd|4k)[^)\]]*[)\]]", "", t, flags=re.I)
+    return re.sub(r"\s+(feat|ft)\.? .*$", "", t, flags=re.I).strip()
+
+
+def _deezer(titolo, artista, raccolta):
+    """Lo stesso brano (o album) nel catalogo pubblico di Deezer: "track/123", o "" se non c'è."""
+    q = (_pulito(titolo) + " " + artista).strip()
+    tipo = "album" if raccolta else "track"
+    try:
+        u = "https://api.deezer.com/search/%s?limit=1&q=%s" % (tipo, urllib.parse.quote(q))
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=6) as r:
+            d = json.load(r).get("data") or []
+        return "%s/%s" % (tipo, d[0]["id"]) if d else ""
+    except Exception:
+        return ""
+
+
+def _apri(app, uri):
+    subprocess.Popen(["gtk-launch", app["id"], uri], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _play_tra_poco(app, secondi=12):
+    """Alcune app aprono il brano ma restano in pausa: appena si presentano come lettore, Play."""
+    for _ in range(secondi * 2):
+        time.sleep(0.5)
+        try:
+            o = _player(app)
+            if o:
+                import dbus
+                st = dbus.Interface(o, "org.freedesktop.DBus.Properties").Get("org.mpris.MediaPlayer2.Player", "PlaybackStatus")
+                if str(st) != "Playing":
+                    _call(o, "Play")
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def suona(v="", lista="", titolo="", artista=""):
+    """Fa suonare un risultato della ricerca nell'app in uso."""
+    import musica_ricerca
+    app = _app() or {}
+    raccolta = bool(lista and not v)
+    if _e(app, "spotify") and titolo:
+        uri = "spotify:search:" + urllib.parse.quote((_pulito(titolo) + " " + artista).strip())
+        o = _player(app)
+        if o:
+            _call(o, "OpenUri", uri)
+            import dbus
+            dbus.Interface(o, "org.mpris.MediaPlayer2").Raise()
+        else:
+            _apri(app, uri)
+        return {"ok": True, "come": "ricerca"}
+    if _e(app, "deezer") and titolo:
+        cosa = _deezer(titolo, artista, raccolta)
+        if cosa:
+            if "x-scheme-handler/deezer" in app.get("mime", ""):
+                _apri(app, "deezer://www.deezer.com/%s?autoplay=true" % cosa)
+                _play_tra_poco(app)
+                return {"ok": True, "come": "deezer"}
+            subprocess.Popen(["xdg-open", "https://www.deezer.com/" + cosa], start_new_session=True)
+            return {"ok": True, "come": "link"}
+    if _e(app, "haruna", "mpv") and shutil.which("yt-dlp"):
+        if not v and lista:
+            v = musica_ricerca.primo_brano(lista)
+        if v:
+            _apri(app, "https://www.youtube.com/watch?v=" + v)
+            return {"ok": True, "come": "video"}
+    if not _e(app, "flow"):
+        # le altre app non accettano un brano da fuori: YouTube Music nel browser, che il widget poi comanda
+        url = "https://music.youtube.com/watch?v=%s%s" % (v, "&list=" + lista if lista else "") if v \
+            else "https://music.youtube.com/playlist?list=" + lista
+        subprocess.Popen(["xdg-open", url], start_new_session=True)
+        return {"ok": True, "come": "link"}
+    if not v and lista:
+        v = musica_ricerca.primo_brano(lista)
+    if not v:
+        return {"ok": False, "motivo": "niente da suonare"}
+    cls = (app.get("wm") or "flow").lower()
+    aperta = _flow("ping")
+    _kwin(KWIN_TIENI % (cls, 8 if aperta else 30, "true" if aperta else "false"), "mocha-musica-tieni", 0)
+    if not aperta:
+        subprocess.Popen(["gtk-launch", app["id"]], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(40):
+            time.sleep(0.5)
+            if _flow("ping"):
+                time.sleep(1.5)        # il ponte risponde prima che l'interfaccia sia pronta
+                break
+        else:
+            return {"ok": False, "motivo": "Flow non risponde"}
+    q = "v=" + v + ("&list=" + lista if lista else "")
+    if aperta:
+        return {"ok": _flow("music?" + q), "come": "flow"}
+    # appena avviata il ponte risponde prima che il lettore sia pronto e la richiesta andava persa:
+    # la ripeto finché il brano non parte davvero (fino a ~25 s)
+    for i in range(12):
+        _flow("music?" + q)
+        for _ in range(8):
+            time.sleep(0.25)
+            if _suona_ora(cls):
+                return {"ok": True, "come": "flow", "tentativi": i + 1}
+    return {"ok": False, "motivo": "Flow non ha fatto partire il brano"}
+
+
+def risultati(testo):
+    import musica_ricerca
+    return musica_ricerca.risultati(testo)
+
+
+def avvia():
+    app = _app()
+    if not app:
+        subprocess.Popen(["notify-send", "-a", "Mocha OS", "-i", "audio-x-generic", "Musica",
+                          "Nessuna app musicale: installane una dal Benvenuto o da Discover, il widget la usa da solo"])
+        return {"ok": False, "motivo": "nessuna app scelta"}
+    o = _player(app)
+    if o:
+        _call(o, "Play")
+        return {"ok": True, "come": "play"}
+    cls = (app["wm"] or os.path.basename(app["exec"].split()[0].strip('"'))).lower()
+    _kwin(KWIN_TIENI % (cls, 30, "false"), "mocha-musica-tieni", 0)
+    subprocess.Popen(["gtk-launch", app["id"]], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(40):            # fino a 20 s: appena l'app si presenta come lettore, Play
+        time.sleep(0.5)
+        o = _player(app)
+        if o:
+            try:
+                _call(o, "Play")
+            except Exception:
+                pass
+            return {"ok": True, "come": "avviata"}
+    return {"ok": True, "come": "aperta"}   # app avviata: alcune (es. Flow) diventano lettore solo quando suonano
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:] or ["elenco"]
+    if a[0] == "elenco":
+        print(json.dumps(elenco(), ensure_ascii=False))
+    elif a[0] == "attuale":
+        print(json.dumps(attuale(), ensure_ascii=False))
+    elif a[0] == "avvia":
+        print(json.dumps(avvia()))
+    elif a[0] == "risultati":
+        print(json.dumps(risultati(" ".join(a[1:])), ensure_ascii=False))
+    elif a[0] == "suona":
+        print(json.dumps(suona(*(a[1:5] + [""] * 4)[:4])))

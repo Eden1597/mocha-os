@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Mocha Windows
+GenericName=Programmi Windows
+Comment=Installa e avvia programmi Windows (.exe, .msi)
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-windows/win.py run %f
+Icon=mochaglass-windows
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/x-msi;application/x-ms-shortcut;application/vnd.microsoft.portable-executable;
+Categories=System;
+NoDisplay=true

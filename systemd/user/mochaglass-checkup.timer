@@ -1,0 +1,9 @@
+[Unit]
+Description=Check-up di Mocha Glass dopo l'accesso
+
+[Timer]
+OnStartupSec=2min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

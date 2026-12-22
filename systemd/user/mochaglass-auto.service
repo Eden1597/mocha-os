@@ -1,0 +1,12 @@
+[Unit]
+Description=Mocha Glass: Gioco automatico, risparmio a schermo bloccato, tempo d'uso
+After=plasma-workspace.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-auto/auto.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=plasma-workspace.target

@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Cristiano" }],
+    "Category": "Application Launchers",
+    "Description": "Ricerca globale in vetro al centro dello schermo (Alt+Spazio)",
+    "Icon": "search",
+    "Id": "org.cristiano.mochahover",
+    "Name": "Mocha Hover",
+    "Version": "1.0",
+    "License": "GPL-3.0-or-later"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

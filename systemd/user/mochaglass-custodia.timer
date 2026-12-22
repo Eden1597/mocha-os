@@ -1,0 +1,10 @@
+[Unit]
+Description=Mocha OS: una copia al giorno se il disco di Custodia resta collegato
+
+[Timer]
+OnStartupSec=15min
+OnUnitActiveSec=3h
+AccuracySec=10min
+
+[Install]
+WantedBy=timers.target

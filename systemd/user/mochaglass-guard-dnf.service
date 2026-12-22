@@ -1,0 +1,9 @@
+[Unit]
+Description=Mocha Glass: controllo dopo un aggiornamento di Fedora
+After=plasma-workspace.target
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sleep 20
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-guard/guard.py --dnf
+Nice=10

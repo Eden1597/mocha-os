@@ -1,0 +1,15 @@
+[Desktop Entry]
+Name=Appunti, emoji e timer di Mocha OS
+Comment=appunti [testo], :emoji, timer 10 min
+X-KDE-ServiceTypes=Plasma/Runner
+Type=Service
+Icon=edit-paste
+X-KDE-PluginInfo-Name=mochaglass-extra
+X-KDE-PluginInfo-Version=1.0
+X-KDE-PluginInfo-License=GPL
+X-KDE-PluginInfo-EnabledByDefault=true
+X-Plasma-API=DBus
+X-Plasma-Runner-Min-Letter-Count=2
+X-Plasma-DBusRunner-Service=org.cristiano.mochaglass.extra
+X-Plasma-DBusRunner-Path=/runner
+X-Plasma-Request-Actions-Once=true

@@ -1,0 +1,25 @@
+{
+ "notifiche": true,
+ "mostra": {
+  "musica": true,
+  "musicaPausa": true,
+  "timer": true,
+  "download": true,
+  "privacy": true,
+  "volume": true,
+  "appunti": true,
+  "spegnimento": true
+ },
+ "riposo": {
+  "stile": "oragiorno",
+  "secondi": false,
+  "meteo": true,
+  "impegno": true,
+  "modalita": true
+ },
+ "aspetto": {
+  "opacita": 0.97,
+  "bordo": "nessuno",
+  "apriPassando": true
+ }
+}

@@ -1,0 +1,395 @@
+#!/usr/bin/env python3
+"""Comandi di Mocha OS capiti in locale: niente IA, niente rete, risposta istantanea.
+
+Hover e Mocha AI provano prima qui; solo se la frase non e' tutta capita si passa all'IA.
+Capisce anche piu' azioni insieme («ricordami di andare dal dentista domani alle 9 e abbassa la luminosità al 40%»)
+e le richieste vaghe in modo approssimato («abbassa la luminosità» = -15, «abbassa molto» = -40, «un po'» = -8).
+
+  comandi.py capisci "frase"     cosa farebbe (JSON), senza fare nulla
+  comandi.py esegui "frase"      lo fa; esce con 3 se la frase non e' un comando conosciuto
+"""
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+import unicodedata
+
+HOME = os.path.expanduser("~")
+TOOLS = os.path.join(HOME, ".local/share/mochaglass-tools")
+MODES_DIR = os.path.join(HOME, ".local/share/mochaglass-modes")
+EXTRA_DIR = os.path.join(HOME, ".local/share/mochaglass-hover-extra")
+
+STEP = {"normale": 15, "molto": 40, "poco": 8}
+MOLTO = r"\b(molto|tanto|parecchio|di molto|decisamente|al massimo possibile)\b"
+POCO = r"(\bun po'?|\bun poco\b|\bun pochino\b|\bleggermente\b|\bpoco\b|\bappena\b)"
+GIU = r"\b(abbass\w*|diminuisc\w*|diminui\w*|ridu\w*|cala|cala\w*|scurisci|scend\w*|meno)\b"
+SU = r"\b(alza\w*|aument\w*|alz\w*|sali|schiarisci|piu)\b"
+VERBI = (r"^(abbass|alz|aument|diminui|ridu|cala|scurisci|schiarisci|porta|metti|imposta|regola|luminosit|volume|audio|"
+         r"muto|silenzia|togli|riattiva|riavvi|spegni|sospendi|standby|iberna|blocca|esci|disconnetti|logout|cerca|trova|"
+         r"dov|dove|apri|mostra|nota|annota|crea|aggiungi|scrivi|segna|timer|avvia|fai partire|fa partire|ricord|promemoria|"
+         r"mi ricordi|accendi|attiva|disattiva|non disturbare|modalita|concentrazione|luce notturna|sveglia)")
+
+
+def norm(s):
+    s = unicodedata.normalize("NFD", s.lower())
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    s = s.replace("’", "'")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+# ------------------------------------------------------------------ dividere le frasi
+def split(text):
+    """Divide su «e», «ed», «poi», virgole e punti e virgola, ma solo davanti a un nuovo comando
+    («ricordami di comprare pane e latte» resta intero)."""
+    parts = re.split(r"(\s*(?:,|;|\.\s|\be poi\b|\bpoi\b|\bed\b|\be\b|\banche\b)\s*)", text.strip())
+    segs = [parts[0]]
+    i = 1
+    while i < len(parts) - 1:
+        sep, nxt = parts[i], parts[i + 1]
+        if re.match(VERBI, norm(nxt)) and segs[-1].strip():
+            segs.append(nxt)
+        else:
+            segs[-1] += sep + nxt
+        i += 2
+    return [s.strip(" ,;.") for s in segs if s.strip(" ,;.")]
+
+
+# ------------------------------------------------------------------ quanto (per luminosita' e volume)
+def _amount(t):
+    m = re.search(r"\b(?:al|a|su|sul|fino al|a un|ad)\s*(\d{1,3})\s*(%|per ?cento)?", t) or \
+        re.search(r"^(?:luminosita|volume|audio)\s*(?:a|al)?\s*(\d{1,3})\s*(%|per ?cento)?$", t)
+    if m:
+        return ("set", int(m.group(1)))
+    if re.search(r"\bal massimo\b|\bmassim[oa]\b|\bal top\b|\btutto\b", t):
+        return ("set", 100)
+    if re.search(r"\bal minimo\b|\bminim[oa]\b", t):
+        return ("set", 5)
+    if re.search(r"\ba meta\b|\bmeta\b", t):
+        return ("set", 50)
+    m = re.search(r"\bdi (\d{1,3})\s*(%|per ?cento|punti)?", t)
+    n = int(m.group(1)) if m else None
+    if re.search(GIU, t):
+        return ("add", -(n or _step(t)))
+    if re.search(SU, t):
+        return ("add", n or _step(t))
+    return None
+
+
+def _step(t):
+    if re.search(MOLTO, t):
+        return STEP["molto"]
+    if re.search(POCO, t):
+        return STEP["poco"]
+    return STEP["normale"]
+
+
+# ------------------------------------------------------------------ riconoscere un comando
+def parse_one(seg):
+    t = norm(seg)
+    # promemoria (prima di tutto: il testo puo' contenere qualsiasi parola)
+    if re.match(r"^(ricordami|ricorda(mi)? di|ricordarmi|mi ricordi|promemoria|metti un promemoria|crea un promemoria|"
+                r"aggiungi un promemoria|imposta un promemoria)\b", t):
+        sys.path.insert(0, os.path.join(TOOLS, "tools"))
+        sys.path.insert(0, TOOLS)
+        try:
+            import reminders
+            r = reminders.parse(re.sub(r"^(metti|crea|aggiungi|imposta) un ", "", seg.strip(), flags=re.I))
+        except Exception:
+            r = None
+        if not r:
+            return None
+        when, what = r
+        return {"kind": "promemoria", "testo": re.sub(r"^(metti|crea|aggiungi|imposta) un ", "", seg.strip(), flags=re.I),
+                "label": "Promemoria %s alle %s: %s" % (_giorno(when), when.strftime("%H:%M"), what)}
+    # note
+    m = re.match(r"^(?:nota|annota|appunta|(?:crea|aggiungi|scrivi|fai|segna)(?:mi)? (?:una|la|nelle|tra le)? ?(?:nota|note|appunto))"
+                 r"\s*(?:che|con scritto|:|-)?\s*(.+)$", t)
+    if m:
+        orig = re.split(r"(?i)\b(?:nota|note|appunto|annota|appunta)\b\s*(?:che|con scritto|:|-)?\s*", seg, maxsplit=1)
+        testo = (orig[1] if len(orig) > 1 else m.group(1)).strip()
+        return {"kind": "nota", "testo": testo, "label": "Nota: " + testo} if testo else None
+    # timer / sveglia tra
+    m = re.match(r"^(?:(?:imposta|avvia|metti|fai partire|fa partire|crea|parti con)(?: un| il)? )?(timer|sveglia tra|sveglia fra|conto alla rovescia)"
+                 r"\s*(?:di|da|per)?\s*(.+)$", t)
+    if m:
+        sys.path.insert(0, EXTRA_DIR)
+        try:
+            import runner
+            rest = re.split(r"(?i)\b(?:timer|sveglia (?:tra|fra)|conto alla rovescia)\b\s*(?:di |da |per )?", seg, maxsplit=1)[-1]
+            p = runner.parse_timer("timer " + re.sub(r"(?i)^(un|una)\s+(ora|minuto)", r"1 \2", rest.strip()))
+        except Exception:
+            p = None
+        if not p:
+            return None
+        secs, label = p
+        label = re.sub(r"^(per|di)\s+", "", label)
+        return {"kind": "timer", "secondi": secs, "etichetta": label,
+                "label": "Timer di %s%s" % (runner.human(secs), (" · " + label) if label else "")}
+    # accensione
+    if re.match(r"^(riavvia|riavviare|riavvio)\b", t) and re.fullmatch(r"riavvi\w*( (il|lo|la) )?(pc|computer|sistema|mini ?pc|macchina)?( adesso| ora| subito)?", t):
+        return {"kind": "power", "azione": "riavvia", "label": "Riavvia il PC (con 30 secondi per annullare)"}
+    if re.fullmatch(r"(spegni|spegnere|spegnimento)( (il|lo) )?(pc|computer|sistema|mini ?pc|macchina)?( adesso| ora| subito)?", t):
+        return {"kind": "power", "azione": "spegni", "label": "Spegni il PC (con 30 secondi per annullare)"}
+    if re.fullmatch(r"(sospendi|metti in sospensione|vai in sospensione|standby|metti in standby|vai in standby|sospensione)"
+                    r"( (il|lo) )?(pc|computer|sistema)?( adesso| ora| subito)?", t):
+        return {"kind": "power", "azione": "sospendi", "label": "Sospendi il PC"}
+    if re.fullmatch(r"(blocca|bloccare)( (il|lo|la) )?(schermo|pc|computer|sessione)?( adesso| ora| subito)?", t):
+        return {"kind": "power", "azione": "blocca", "label": "Blocca lo schermo"}
+    if re.fullmatch(r"(esci|disconnetti(ti)?|logout|termina la sessione|chiudi la sessione)", t):
+        return {"kind": "power", "azione": "esci", "label": "Esci dalla sessione (con 30 secondi per annullare)"}
+    # luce notturna / non disturbare / modalita'
+    on = None
+    if re.match(r"^(accendi|attiva|metti|abilita)\b", t):
+        on = True
+    elif re.match(r"^(spegni|disattiva|togli|disabilita|leva)\b", t):
+        on = False
+    if "luce notturna" in t or "filtro luce blu" in t:
+        return {"kind": "notturna", "acceso": on is not False, "label": "Luce notturna " + ("spenta" if on is False else "accesa")}
+    if "non disturbare" in t or re.search(r"\bsilenzia le notifiche\b", t):
+        return {"kind": "dnd", "acceso": on is not False, "label": "Non disturbare " + ("spento" if on is False else "acceso")}
+    m = re.search(r"\bmodalita (concentrazione|gioco|presentazione|relax)\b", t)
+    if m:
+        return {"kind": "modalita", "mode": "spenta" if on is False else m.group(1),
+                "label": ("Spegni la modalità " if on is False else "Modalità ") + m.group(1)}
+    m = re.match(r"^(?:avvia |inizia |fai )?(?:una )?(?:sessione di )?concentrazione(?: di| per)? (\d{1,3}) ?(?:minuti|min)\b", t)
+    if m:
+        return {"kind": "concentrazione", "minuti": int(m.group(1)), "label": "Concentrazione per %s minuti" % m.group(1)}
+    # luminosita'
+    if re.search(r"\bluminosita\b|\bschermo piu (chiaro|scuro)\b|\bluce dello schermo\b", t):
+        a = _amount(t) or ("add", -STEP["normale"]) if re.search(r"\bscuro\b", t) else _amount(t)
+        if re.search(r"\bpiu chiaro\b", t) and not a:
+            a = ("add", _step(t))
+        if not a:
+            return None
+        return {"kind": "luminosita", "modo": a[0], "valore": a[1], "label": _lab("Luminosità", a)}
+    # volume
+    if re.fullmatch(r"(metti |attiva )?(il )?muto|silenzia( l'audio| il pc| il volume)?|togli (l'audio|il suono)|azzera il volume", t):
+        return {"kind": "muto", "acceso": True, "label": "Audio in muto"}
+    if re.fullmatch(r"(togli il muto|riattiva (l'audio|il suono|il volume)|rimetti l'audio|smuta)", t):
+        return {"kind": "muto", "acceso": False, "label": "Audio riattivato"}
+    if re.search(r"\b(volume|audio|suono)\b", t) or re.fullmatch(r"(alza|abbassa)( (molto|un po'?|poco|leggermente))?", t):
+        a = _amount(t)
+        if not a:
+            return None
+        return {"kind": "volume", "modo": a[0], "valore": a[1], "label": _lab("Volume", a)}
+    # file e cartelle
+    m = re.match(r"^(?:apri (?:la cartella|il percorso|la directory)?\s*|vai (?:in|a|nella cartella)\s+)?((?:~|/)\S*)$", seg.strip(), re.I)
+    if m:
+        p = os.path.expanduser(m.group(1))
+        if os.path.exists(p):
+            return {"kind": "apri_percorso", "percorso": p, "label": "Apri " + p.replace(HOME, "~")}
+        return None
+    m = re.match(r"^(?:apri la cartella|apri cartella|vai (?:nella|alla) cartella)\s+(.+)$", t)
+    if m:
+        return {"kind": "cerca", "testo": m.group(1), "cartelle": True, "label": "Apri la cartella «%s»" % m.group(1)}
+    m = re.match(r"^(?:cerca|trova|dov'?e|dove si trova|dove ho messo|mostrami|cercami|trovami)\s+(?:il |la |lo |i |le |gli |l')?"
+                 r"(?:file|cartella|documento|foto|pdf|percorso)?\s*(?:di |del |della |chiamat[oa] |che si chiama )?(.+?)\??$", t)
+    if m and m.group(1).strip() and (re.search(r"\b(file|cartella|documento|foto|pdf|percorso)\b", t)
+                                     or len(m.group(1).split()) <= 2):   # «cerca un ristorante a Roma» resta all'IA
+        return {"kind": "cerca", "testo": m.group(1).strip(), "label": "Cerca «%s» nei file" % m.group(1).strip()}
+    # app
+    m = re.match(r"^(?:apri|avvia|lancia|fai partire|fa partire)\s+(.+)$", t)
+    if m:
+        app = _find_app(m.group(1))
+        if app:
+            return {"kind": "app", "id": app[0], "label": "Apri " + app[1]}
+    return None
+
+
+def _lab(what, a):
+    if a[0] == "set":
+        return "%s al %d%%" % (what, a[1])
+    return "%s %s%d%%" % (what, "+" if a[1] > 0 else "−", abs(a[1]))
+
+
+def _giorno(when):
+    import datetime
+    d = (when.date() - datetime.date.today()).days
+    return "oggi" if d == 0 else "domani" if d == 1 else "dopodomani" if d == 2 else when.strftime("%d/%m")
+
+
+def _find_app(q):
+    q = norm(q).strip(" .!")
+    best = None
+    for d in [os.path.join(HOME, ".local/share/applications"), "/usr/share/applications",
+              os.path.join(HOME, ".local/share/flatpak/exports/share/applications"), "/var/lib/flatpak/exports/share/applications"]:
+        for f in glob.glob(os.path.join(d, "*.desktop")):
+            name, hidden = "", False
+            try:
+                for line in open(f, errors="ignore"):
+                    if line.startswith("[") and line.strip() != "[Desktop Entry]" and name:
+                        break
+                    if line.startswith("Name=") and not name:
+                        name = line[5:].strip()
+                    if line.strip() in ("NoDisplay=true", "Hidden=true"):
+                        hidden = True
+            except OSError:
+                continue
+            if not name or hidden:
+                continue
+            n = norm(name)
+            score = 3 if n == q else 2 if n.startswith(q) or q == norm(os.path.basename(f)[:-8]).split(".")[-1] else 0
+            if score and (not best or score > best[0]):
+                best = (score, os.path.basename(f)[:-8], name)
+    return (best[1], best[2]) if best else None
+
+
+def parse(text):
+    """-> lista di azioni se TUTTA la frase e' capita, altrimenti None (allora decide l'IA)."""
+    text = (text or "").strip()
+    if not text or len(text) > 300:
+        return None
+    acts = []
+    for seg in split(text):
+        a = parse_one(seg)
+        if not a:
+            return None
+        acts.append(a)
+    return acts or None
+
+
+# ------------------------------------------------------------------ eseguire
+def _run(*cmd, timeout=8):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, r.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return 1, ""
+
+
+def _bg(*cmd):
+    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def _modes():
+    sys.path.insert(0, MODES_DIR)
+    import modes
+    return modes
+
+
+def _clamp(v, lo, hi):
+    return max(lo, min(hi, int(round(v))))
+
+
+def execute_one(a):
+    k = a["kind"]
+    mt = [sys.executable, os.path.join(TOOLS, "mt.py")]
+    if k == "luminosita":
+        m = _modes()
+        cur = m.bright_get() or 50
+        v = a["valore"] if a["modo"] == "set" else cur + a["valore"]
+        v = _clamp(v, 1, 100)
+        m.bright_set(v)
+        return "Luminosità al %d%%." % v
+    if k == "volume":
+        code, out = _run("wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@")
+        mm = re.search(r"([\d.]+)", out)
+        cur = float(mm.group(1)) * 100 if mm else 50
+        v = a["valore"] if a["modo"] == "set" else cur + a["valore"]
+        v = _clamp(v, 0, 100)
+        _run("wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "%d%%" % v)
+        _run("wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "0")
+        return "Volume al %d%%." % v
+    if k == "muto":
+        _run("wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "1" if a["acceso"] else "0")
+        return "Audio in muto." if a["acceso"] else "Audio riattivato."
+    if k == "power":
+        az = a["azione"]
+        if az == "blocca":
+            _run("loginctl", "lock-session")
+            return "Schermo bloccato."
+        if az == "sospendi":
+            _bg("sh", "-c", "sleep 1; systemctl suspend")
+            return "Sospendo il PC."
+        meth = {"riavvia": "promptReboot", "spegni": "promptShutDown", "esci": "promptLogout"}[az]
+        _run("gdbus", "call", "--session", "--dest", "org.kde.LogoutPrompt", "--object-path", "/LogoutPrompt",
+             "--method", "org.kde.LogoutPrompt." + meth)
+        return {"riavvia": "Riavvio tra 30 secondi (puoi annullare).", "spegni": "Spengo tra 30 secondi (puoi annullare).",
+                "esci": "Esco dalla sessione tra 30 secondi (puoi annullare)."}[az]
+    if k == "promemoria":
+        code, out = _run(*(mt + ["ricordami", a["testo"]]))
+        return a["label"] + "." if code == 0 else "Promemoria non salvato."
+    if k == "nota":
+        _run(*(mt + ["nota", a["testo"]]))
+        return "Nota salvata: " + a["testo"]
+    if k == "timer":
+        sys.path.insert(0, EXTRA_DIR)
+        import runner
+        runner.start_timer(a["secondi"], a["etichetta"])
+        return "Timer di %s avviato." % runner.human(a["secondi"])
+    if k == "notturna":
+        _modes().apply({"night": "true" if a["acceso"] else "false"})
+        return "Luce notturna " + ("accesa." if a["acceso"] else "spenta.")
+    if k == "dnd":
+        args = ["kwriteconfig6", "--notify", "--file", "plasmanotifyrc", "--group", "DoNotDisturb", "--key", "Until"]
+        _run(*(args + (["2099,12,31,23,59,0"] if a["acceso"] else ["--delete"])))
+        return "Non disturbare " + ("acceso." if a["acceso"] else "spento.")
+    if k == "modalita":
+        _run(sys.executable, os.path.join(MODES_DIR, "modes.py"), "off" if a["mode"] == "spenta" else a["mode"])
+        return "Modalità spenta." if a["mode"] == "spenta" else "Modalità %s accesa." % a["mode"]
+    if k == "concentrazione":
+        _run(sys.executable, os.path.join(HOME, ".local/share/mochaglass-widgets/code/hub.py"), "concentrazione", "via",
+             str(_clamp(a["minuti"], 1, 240)))
+        return "Concentrazione per %d minuti avviata." % a["minuti"]
+    if k == "apri_percorso":
+        p = a["percorso"]
+        _bg("xdg-open", p) if os.path.isdir(p) else _bg("dolphin", "--select", p)
+        return "Apro " + p.replace(HOME, "~") + "."
+    if k == "cerca":
+        found = search_files(a["testo"], dirs_only=a.get("cartelle", False))
+        if not found:
+            return "Nessun file trovato per «%s»." % a["testo"]
+        first = found[0]
+        _bg("xdg-open", first) if os.path.isdir(first) else _bg("dolphin", "--select", first)
+        rest = "\n".join(p.replace(HOME, "~") for p in found[:8])
+        return "Trovati %d risultati, apro il primo:\n%s" % (len(found), rest)
+    if k == "app":
+        _bg("gtk-launch", a["id"])
+        return a["label"] + "."
+    return "Non so farlo."
+
+
+def search_files(text, dirs_only=False, limit=15):
+    q = text.strip().strip("«»\"'")
+    code, out = _run("baloosearch6", "-l", "40", q, timeout=6)
+    found = [p for p in out.splitlines() if p.startswith("/") and os.path.exists(p)]
+    code, out = _run("find", HOME, "-maxdepth", "5", "-not", "-path", "*/.*", "-iname", "*%s*" % q,
+                     *(["-type", "d"] if dirs_only else []), timeout=6)
+    found = [p for p in out.splitlines() if p] + found
+    if dirs_only:
+        found = [p for p in found if os.path.isdir(p)]
+    nq = norm(q)
+    # prima chi ha la parola nel nome, poi i piu' corti (piu' "vicini" alla home)
+    found = sorted(dict.fromkeys(found), key=lambda p: (nq not in norm(os.path.basename(p)), p.count("/"), len(p)))
+    return found[:limit]
+
+
+def execute(acts):
+    out = []
+    for a in acts:
+        try:
+            out.append(execute_one(a))
+        except Exception as e:  # un'azione che fallisce non blocca le altre
+            out.append("%s: non riuscito (%s)" % (a.get("label", a["kind"]), e))
+    return out
+
+
+def main(argv):
+    if len(argv) < 2 or argv[0] not in ("capisci", "esegui"):
+        print(__doc__)
+        return 2
+    text = " ".join(argv[1:])
+    acts = parse(text)
+    if argv[0] == "capisci":
+        print(json.dumps(acts, ensure_ascii=False, default=str))
+        return 0 if acts else 3
+    if not acts:
+        return 3
+    print("\n".join(execute(acts)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

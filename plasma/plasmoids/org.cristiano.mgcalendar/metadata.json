@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Cristiano" }],
+    "Category": "Date and Time",
+    "Description": "Calendario a vetro con i tuoi impegni",
+    "Icon": "view-calendar",
+    "Id": "org.cristiano.mgcalendar",
+    "Name": "Calendario (Mocha OS)",
+    "Version": "1.0",
+    "License": "GPL-3.0-or-later",
+    "FormFactors": ["desktop"]
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

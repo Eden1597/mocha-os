@@ -1,0 +1,219 @@
+"""Strumenti PDF dal tasto destro di Dolphin (Mocha OS → PDF): unisci, dividi, ruota, comprimi, estrai pagine,
+rendi ricercabile (OCR italiano/inglese) e firma con l'immagine della tua firma.
+Non tocca mai l'originale: crea sempre un file nuovo accanto.
+    mt.py pdf unisci|dividi|ruota|comprimi|estrai|ocr|firma <file...>
+"""
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+
+import core
+
+SIGN = os.path.join(core.CONF, "firma.png")
+
+
+# ------------------------------------------------------------------ logica (testata)
+def free_name(path):
+    """Nome libero: «doc.pdf» -> «doc (2).pdf» se esiste gia'."""
+    if not os.path.exists(path):
+        return path
+    base, ext = os.path.splitext(path)
+    n = 2
+    while os.path.exists("%s (%d)%s" % (base, n, ext)):
+        n += 1
+    return "%s (%d)%s" % (base, n, ext)
+
+
+def out_name(src, suffix):
+    base, _ = os.path.splitext(src)
+    return free_name(base + " - " + suffix + ".pdf")
+
+
+def valid_range(text, pages):
+    """«1-3, 5, 8-» -> «1-3,5,8-z» per qpdf; None se non valido o fuori dal documento."""
+    parts = []
+    for p in re.split(r"[,\s;]+", text.strip()):
+        if not p:
+            continue
+        m = re.fullmatch(r"(\d+)(?:-(\d*))?", p)
+        if not m:
+            return None
+        a = int(m.group(1))
+        b = m.group(2)
+        if a < 1 or a > pages:
+            return None
+        if b is None:
+            parts.append(str(a))
+        elif b == "":
+            parts.append("%d-z" % a)
+        else:
+            if int(b) < a or int(b) > pages:
+                return None
+            parts.append("%d-%s" % (a, b))
+    return ",".join(parts) or None
+
+
+def human(n):
+    return "%.1f MB" % (n / 1e6) if n >= 1e6 else "%d KB" % max(1, n // 1000)
+
+
+# ------------------------------------------------------------------ comandi
+def pages_of(path):
+    r = subprocess.run(["pdfinfo", path], capture_output=True, text=True)
+    m = re.search(r"^Pages:\s+(\d+)", r.stdout, re.M)
+    return int(m.group(1)) if m else 0
+
+
+def page_size(path, page):
+    r = subprocess.run(["pdfinfo", "-f", str(page), "-l", str(page), path], capture_output=True, text=True)
+    m = re.search(r"Page\s+%d size:\s+([\d.]+) x ([\d.]+)" % page, r.stdout) or re.search(r"Page size:\s+([\d.]+) x ([\d.]+)", r.stdout)
+    return (float(m.group(1)), float(m.group(2))) if m else (595.0, 842.0)
+
+
+def need(tool):
+    if shutil.which(tool):
+        return True
+    core.notify("Strumenti PDF: manca «%s»" % tool,
+                "Lo installa lo script giro-prestazioni-utility.sh (in ~/.local/share/mochaglass-fixes).", icon="dialog-warning")
+    return False
+
+
+def done(title, path, extra=""):
+    core.notify(title, os.path.basename(path) + (" · " + extra if extra else ""), icon="application-pdf")
+
+
+def ask(title, text, default=""):
+    r = subprocess.run(["kdialog", "--title", title, "--inputbox", text, default], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def run(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        core.notify("Strumenti PDF: qualcosa non è andato", (r.stderr or r.stdout).strip()[-300:], icon="dialog-error")
+        return False
+    return True
+
+
+def merge(files):
+    files = sorted(files, key=lambda f: os.path.basename(f).lower())
+    out = out_name(files[0], "uniti")
+    if run(["pdfunite"] + files + [out]):
+        done("PDF uniti (%d)" % len(files), out)
+
+
+def split(f):
+    d = free_name(os.path.splitext(f)[0] + " - pagine")
+    os.makedirs(d)
+    if run(["pdfseparate", f, os.path.join(d, "pagina %d.pdf")]):
+        done("PDF diviso in %d pagine" % pages_of(f), d)
+
+
+def rotate(files):
+    if not need("qpdf"):
+        return
+    for f in files:
+        out = out_name(f, "ruotato")
+        if run(["qpdf", f, "--rotate=+90", "--", out]):
+            done("PDF ruotato", out)
+
+
+def compress(files):
+    for f in files:
+        out = out_name(f, "compresso")
+        if run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=pdfwrite", "-dPDFSETTINGS=/ebook",
+                "-dCompatibilityLevel=1.6", "-sOutputFile=" + out, f]):
+            a, b = os.path.getsize(f), os.path.getsize(out)
+            if b >= a:
+                os.remove(out)
+                core.notify("Era già leggero", os.path.basename(f) + " · " + human(a), icon="application-pdf")
+            else:
+                done("PDF compresso", out, "%s → %s (−%d%%)" % (human(a), human(b), round(100 - b * 100 / a)))
+
+
+def extract(f):
+    if not need("qpdf"):
+        return
+    n = pages_of(f)
+    text = ask("Estrai pagine", "Quali pagine? (il documento ne ha %d)\nEsempi: 2  ·  1-3  ·  1-3, 5, 8-" % n, "1-%d" % min(n, 2))
+    if text is None:
+        return
+    rng = valid_range(text, n)
+    if not rng:
+        core.notify("Pagine non valide", "«%s»: il documento ha %d pagine" % (text, n), icon="dialog-warning")
+        return
+    out = out_name(f, "pagine " + text.replace(" ", ""))
+    if run(["qpdf", f, "--pages", f, rng, "--", out]):
+        done("Pagine estratte", out)
+
+
+def ocr(files):
+    if not need("ocrmypdf"):
+        return
+    for f in files:
+        out = out_name(f, "ricercabile")
+        core.osd("Rendo ricercabile: " + os.path.basename(f), "application-pdf")
+        if run(["ocrmypdf", "-l", "ita+eng", "--skip-text", "--rotate-pages", "--deskew", "-q", f, out]):
+            done("Ora puoi cercare e copiare il testo", out)
+
+
+def sign(f):
+    if not need("qpdf"):
+        return
+    if not os.path.exists(SIGN):
+        r = subprocess.run(["kdialog", "--title", "La tua firma", "--getopenfilename", core.HOME,
+                            "image/png image/jpeg"], capture_output=True, text=True)
+        img = r.stdout.strip()
+        if r.returncode != 0 or not img:
+            return
+        os.makedirs(core.CONF, exist_ok=True)
+        # sfondo bianco -> trasparente, ritaglio ai bordi: la firma si appoggia sul documento
+        subprocess.run(["magick", img, "-fuzz", "12%", "-transparent", "white", "-trim", "+repage", SIGN], capture_output=True)
+        core.notify("Firma salvata", "La userò da ora in poi (è in ~/.config/mochaglass/firma.png)", icon="document-sign")
+    n = pages_of(f)
+    page = ask("Firma", "Su quale pagina metto la firma? (in basso a destra)", str(n))
+    if page is None or not page.isdigit() or not 1 <= int(page) <= n:
+        return
+    page = int(page)
+    w, h = page_size(f, page)
+    with tempfile.TemporaryDirectory() as tmp:
+        ov = os.path.join(tmp, "firma.pdf")
+        scale = 2                                   # 144 dpi
+        W, H = int(w * scale), int(h * scale)
+        sw = int(W * 0.28)
+        subprocess.run(["magick", "-size", "%dx%d" % (W, H), "xc:none", "(", SIGN, "-resize", "%dx%d" % (sw, int(H * 0.12)), ")",
+                        "-gravity", "southeast", "-geometry", "+%d+%d" % (int(W * 0.08), int(H * 0.07)), "-composite",
+                        "-density", str(72 * scale), "-units", "PixelsPerInch", ov], capture_output=True)
+        out = out_name(f, "firmato")
+        if run(["qpdf", f, "--overlay", ov, "--to=%d" % page, "--from=1", "--", out]):
+            done("PDF firmato (pagina %d)" % page, out)
+
+
+def main(cmd, args):
+    if len(args) < 2:
+        print(__doc__)
+        return 2
+    op, files = args[0], [f for f in args[1:] if f.lower().endswith(".pdf") and os.path.exists(f)]
+    if not files:
+        return 1
+    if op == "unisci":
+        if len(files) < 2:
+            core.notify("Unisci PDF", "Seleziona almeno due PDF", icon="dialog-information")
+            return 1
+        merge(files)
+    elif op == "dividi":
+        for f in files:
+            split(f)
+    elif op == "ruota":
+        rotate(files)
+    elif op == "comprimi":
+        compress(files)
+    elif op == "estrai":
+        extract(files[0])
+    elif op == "ocr":
+        ocr(files)
+    elif op == "firma":
+        sign(files[0])
+    return 0

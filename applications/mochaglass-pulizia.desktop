@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Pulizia
+Keywords=spazio;disco;cache;cestino;pulire;liberare;
+Comment=Libera spazio: cache, cestino e pezzi non più usati
+Icon=mochaglass-pulizia
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pulizia
+Categories=System;Qt;KDE;
+X-MochaGlass=true

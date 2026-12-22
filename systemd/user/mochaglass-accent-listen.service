@@ -1,0 +1,12 @@
+[Unit]
+Description=Accento: reagisce subito al cambio di sfondo
+After=plasma-plasmashell.service
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-accent/listen.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=plasma-workspace.target

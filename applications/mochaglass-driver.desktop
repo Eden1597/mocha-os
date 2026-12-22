@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Driver
+GenericName=Driver e dispositivi
+Comment=Trova e installa i driver per i dispositivi collegati o per uno che descrivi
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py driver
+Icon=mochaglass-driver
+Categories=System;Settings;HardwareSettings;
+Keywords=driver;hardware;dispositivi;nvidia;controller;gamepad;stampante;printer;scanner;wifi;firmware;periferiche;
+StartupWMClass=python3
+X-MochaGlass=true

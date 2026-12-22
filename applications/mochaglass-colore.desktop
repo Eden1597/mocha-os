@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Contagocce
+Keywords=colore;contagocce;pipetta;hex;rgb;picker;
+Comment=Copia il colore di un punto dello schermo
+Icon=mochaglass-colore
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py colore
+Categories=Graphics;Qt;KDE;
+X-MochaGlass=true
+X-KDE-Shortcuts=Meta+Shift+C

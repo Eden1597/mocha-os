@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Cristiano" }],
+    "Category": "System Information",
+    "Description": "Mostra gli aggiornamenti disponibili e apre Mocha Store",
+    "Icon": "mochaglass-store",
+    "Id": "org.cristiano.mochaupdates",
+    "Name": "Aggiornamenti Mocha",
+    "Version": "1.0",
+    "License": "GPL-3.0-or-later"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

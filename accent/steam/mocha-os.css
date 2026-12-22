@@ -1,0 +1,540 @@
+/* Mocha OS: strato "Mocha OS" per il client Steam (libreria, finestre, menu, impostazioni, amici).
+   Sta sopra la ricolorazione automatica (recolor.js). Usa solo i nomi leggibili di Steam
+   (TopBar, PlayBar, LibraryItemBox, MenuItem, DialogButton...), che restano uguali tra un aggiornamento e l'altro.
+   Colori da colors.css: --mg-accent, --mg-accent-rgb, --mg-base, --mg-mantle, --mg-crust, --mg-text. */
+
+:root {
+  --mg-surface0: #313244; --mg-surface1: #45475a; --mg-surface2: #585b70;
+  --mg-overlay: #6c7086; --mg-subtext: #a6adc8; --mg-subtext1: #bac2de;
+  --mg-red: #f38ba8; --mg-green: #a6e3a1;
+  --mg-soft: rgba(var(--mg-accent-rgb), .16);
+  --mg-softer: rgba(var(--mg-accent-rgb), .09);
+  --mg-line: rgba(255, 255, 255, .06);
+  --mg-glass: rgba(24, 24, 37, .72);
+  --mg-ease: cubic-bezier(.2, .8, .2, 1);
+  --mg-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --mg-r: 14px; --mg-r-sm: 10px;
+  --font-family: "Inter", "Motiva Sans", "Noto Sans", sans-serif;
+}
+
+/* ============ base ============ */
+body, button, input, textarea, select {
+  font-family: "Inter", "Motiva Sans", "Noto Sans", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(var(--mg-accent-rgb), .45) !important; color: var(--mg-text) !important; }
+::-webkit-scrollbar { width: 10px !important; height: 10px !important; background: transparent !important; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent !important; }
+::-webkit-scrollbar-thumb {
+  background-color: rgba(var(--mg-accent-rgb), .26) !important; border-radius: 10px !important;
+  border: 3px solid transparent !important; background-clip: padding-box !important;
+}
+::-webkit-scrollbar-thumb:hover { background-color: rgba(var(--mg-accent-rgb), .55) !important; }
+::-webkit-scrollbar-button { display: none !important; }
+
+/* ============ telaio della finestra ============ */
+.Wrapper.ForceOpaqueBackground, .OuterFrame { background: var(--mg-crust) !important; }
+
+/* barra in alto: menu di testo e schede, niente riquadri */
+.TopBar, .TopBar .TitleBar, .RootMenuBar, .SuperNavBar { background: var(--mg-mantle) !important; box-shadow: none !important; }
+.TopBar .MenuWrapper {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  border-radius: 0 !important; animation: none !important;
+}
+.RootMenuButton {
+  border-radius: 8px !important; margin: 0 1px !important; color: var(--mg-subtext) !important;
+  transition: background-color .15s ease, color .15s ease !important;
+}
+.RootMenuButton:hover, .RootMenuButton.MenuOpen { background: rgba(255, 255, 255, .06) !important; color: var(--mg-text) !important; }
+.SteamButton .Logo { color: var(--mg-accent) !important; fill: var(--mg-accent) !important; }
+
+.SuperNav .Arrow { opacity: .75; border-radius: 8px; transition: background-color .15s ease, opacity .15s ease; }
+.SuperNav .Arrow.Enabled:hover { opacity: 1; background: rgba(255, 255, 255, .06); }
+.SuperNavMenu .MenuButton {
+  position: relative; border-radius: 10px !important;
+  color: var(--mg-subtext) !important; letter-spacing: .03em;
+  transition: color .18s ease, background-color .18s ease !important;
+}
+.SuperNavMenu:hover .MenuButton { color: var(--mg-text) !important; background: rgba(255, 255, 255, .05) !important; }
+.SuperNavMenu.Selected .MenuButton { color: var(--mg-accent) !important; background: transparent !important; }
+.SuperNavMenu.Selected .MenuButton::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px;
+  border-radius: 3px; background: var(--mg-accent); animation: mgGrow .35s var(--mg-spring);
+}
+.SuperNavMenu .MenuButton::before { display: none !important; }
+
+/* pulsanti a destra: novita', notifiche, account, modalita' controller */
+.TitleBarControls .Button, .TitleBarControls .AccountMenu {
+  border-radius: 999px !important; background: rgba(255, 255, 255, .06) !important;
+  transition: background-color .15s ease, transform .18s var(--mg-spring) !important;
+}
+.TitleBarControls .Button:hover, .TitleBarControls .AccountMenu:hover { background: rgba(255, 255, 255, .12) !important; }
+.TitleBarControls .AnnouncementsButton.Active { background: var(--mg-accent) !important; color: var(--mg-crust) !important; }
+.TitleBarControls .AnnouncementsButton.Active svg { fill: var(--mg-crust) !important; color: var(--mg-crust) !important; }
+.AccountMenu .avatar { border-radius: 50% !important; border-color: transparent !important; }
+.windowControlButton { border-radius: 8px !important; transition: background-color .15s ease !important; }
+.windowControlButton:hover { background: rgba(255, 255, 255, .08) !important; }
+.windowControlButton.closeButton:hover { background: var(--mg-red) !important; }
+.windowControlButton.closeButton:hover svg { color: var(--mg-crust) !important; fill: var(--mg-crust) !important; }
+
+/* indirizzo sotto le schede (negozio/comunita' dentro il client) */
+.URLBar, .URLBarReplacement { background: var(--mg-mantle) !important; }
+.URLBar input, .URLBarText { color: var(--mg-overlay) !important; }
+
+/* ============ libreria: colonna dei giochi ============ */
+.LeftListSizableContainer, .LeftListSizableContainer > .Container, .GameListHomeAndSearch {
+  background: var(--mg-mantle) !important;
+}
+.LibraryWindowDivider { background: var(--mg-crust) !important; }
+.HomeBox .Bar {
+  border-radius: var(--mg-r-sm) !important; border: 0 !important; background: transparent !important;
+  transition: background-color .15s ease !important;
+}
+.HomeBox .Bar:hover { background: rgba(255, 255, 255, .05) !important; }
+.HomeBox .Bar.Selected { background: var(--mg-soft) !important; color: var(--mg-text) !important; }
+.CollectionBar, .ScrollToTop svg, .AdvancedSearchButton { border-radius: var(--mg-r-sm) !important; border: 0 !important; }
+.CollectionBar:hover, .AdvancedSearchButton:hover { background: rgba(255, 255, 255, .06) !important; }
+.SearchBar .MenuHeader {
+  border-radius: var(--mg-r-sm) !important; background: var(--mg-surface0) !important;
+  transition: background-color .15s ease !important;
+}
+.SearchBar .MenuHeader:hover { background: var(--mg-surface1) !important; }
+.LeftListSizableContainer .Container:has(> .SearchInput) { background: var(--mg-crust) !important; border-radius: var(--mg-r-sm) !important; }
+.SearchInput input.DialogInput { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+.AdvancedSearchPane { background: var(--mg-surface0) !important; border-radius: var(--mg-r-sm) !important; }
+
+/* righe dei giochi */
+.LeftListSizableContainer .Selected, .LeftListSizableContainer .Container.Selected {
+  background: var(--mg-soft) !important; box-shadow: inset 3px 0 0 var(--mg-accent) !important;
+  color: var(--mg-text) !important; border-radius: 8px !important;
+}
+.LeftListSizableContainer .Selected *:not(img) { color: var(--mg-text) !important; }
+.SectionName { color: var(--mg-subtext) !important; letter-spacing: .05em; }
+.GameIcon { border-radius: 4px !important; }
+
+/* ============ libreria: home ============ */
+.MainPanel, .AppDetailsTransitionGroup, .LibraryHome { background: var(--mg-base) !important; }
+.AppDetailsMain { border: 0 !important; }
+.ShowcaseHeader { border: 0 !important; }
+.ShowcaseHeader .Rule { background: var(--mg-line) !important; }
+.Showcase { border-radius: var(--mg-r) !important; }
+.PageButtons .PageLeft, .PageButtons .PageRight {
+  border-radius: 50% !important; transition: background-color .15s ease, transform .18s var(--mg-spring) !important;
+}
+.PageButtons .PageLeft:not(.Disabled):hover, .PageButtons .PageRight:not(.Disabled):hover {
+  background: var(--mg-soft) !important; transform: scale(1.12);
+}
+.AddShowcase { border-radius: 999px !important; padding: 0 14px !important; transition: background-color .15s ease, color .15s ease !important; }
+.AddShowcase:hover { background: var(--mg-soft) !important; color: var(--mg-text) !important; }
+.Collapser { background: var(--mg-surface0) !important; }
+
+/* copertine: angoli morbidi, si alzano al passaggio con il bordo d'accento */
+.LibraryItemBox, .LibraryItemBoxShine, .RecentGameMediaContainer, .PlayNextSuggestionMediaContainer,
+.LibraryItemBox .PortraitImage, .LibraryItemBox .LandscapeImage {
+  border-radius: 12px !important;
+}
+.LibraryItemBox {
+  overflow: hidden !important; border-color: transparent !important;
+  transition: transform .28s var(--mg-ease), box-shadow .28s var(--mg-ease) !important;
+}
+.HoversEnabled:hover .LibraryItemBox, .LibraryItemBox:hover, .LibraryItemBox.gpfocus {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .45), 0 0 0 2px rgba(var(--mg-accent-rgb), .6) !important;
+}
+.RecentGame, .PlayNextSuggestion { border-radius: 12px !important; }
+.RecentGameFooter, .FooterBlurImageContainer { border-radius: 0 0 12px 12px !important; }
+.AddedDate, .EmptyDate, .PlayNextSubHead { color: var(--mg-overlay) !important; letter-spacing: .03em; }
+.UninstalledBar, .UninstalledProgressBar { border-radius: 0 0 12px 12px !important; }
+.Capsule.CapsuleVisible { animation: mgRise .4s var(--mg-ease) both; }
+.PartnerEventRowCapsule, .FeaturedCapsule { border-radius: 12px !important; overflow: hidden !important; }
+
+/* ============ pagina del gioco ============ */
+.AppDetailsMain .Body.ScrollContainer, .ColumnContainer { background: var(--mg-base) !important; }
+.TopCapsule { background: var(--mg-crust) !important; }
+.PlayBar.Glassy {
+  background: var(--mg-glass) !important;
+  backdrop-filter: blur(18px) saturate(1.3) !important;
+  border-top: 1px solid var(--mg-line) !important; border-bottom: 1px solid var(--mg-line) !important;
+}
+.StickyHeaderShadow { display: none !important; }
+.PlayButton, .PlayButtonContainer { border-radius: 999px !important; }
+.PlayButton {
+  background: var(--mg-accent) !important; color: var(--mg-crust) !important; font-weight: 700 !important;
+  letter-spacing: .04em;
+  box-shadow: 0 6px 20px rgba(var(--mg-accent-rgb), .28) !important;
+  transition: transform .2s var(--mg-spring), box-shadow .25s var(--mg-ease), filter .2s ease !important;
+}
+.PlayButton svg, .PlayButton path { fill: var(--mg-crust) !important; color: var(--mg-crust) !important; }
+.PlayButton:hover { transform: translateY(-1px) scale(1.03); filter: brightness(1.07);
+  box-shadow: 0 0 0 4px rgba(var(--mg-accent-rgb), .22), 0 10px 28px rgba(var(--mg-accent-rgb), .35) !important; }
+.PlayButton:active { transform: scale(.96); transition-duration: .08s !important; }
+.PlayBarGameName { color: var(--mg-text) !important; font-weight: 600 !important; }
+.PlayBarLabel { color: var(--mg-overlay) !important; text-transform: uppercase; letter-spacing: .06em; font-size: 11px !important; }
+.PlayBarDetailLabel { color: var(--mg-subtext1) !important; }
+.GameStat { border-radius: var(--mg-r-sm) !important; transition: background-color .15s ease !important; }
+.GameStat:hover { background: rgba(255, 255, 255, .05) !important; }
+.AppButtonsContainer .MenuButton {
+  border-radius: 50% !important; background: rgba(255, 255, 255, .07) !important;
+  transition: background-color .15s ease, transform .18s var(--mg-spring) !important;
+}
+.AppButtonsContainer .MenuButton:hover { background: var(--mg-soft) !important; transform: scale(1.08); }
+
+.LinksSection .Link {
+  border-radius: 999px !important; padding: 0 14px !important; background: rgba(255, 255, 255, .05) !important;
+  transition: background-color .15s ease, color .15s ease !important;
+}
+.LinksSection .Link:hover { background: var(--mg-soft) !important; color: var(--mg-text) !important; }
+.AppDetailsSectionContainer, .HighlightDiv { border-radius: var(--mg-r) !important; }
+.AppDetailsSectionContainer { background: var(--mg-mantle) !important; border: 1px solid var(--mg-line) !important; }
+.LinksSection .AppDetailsSectionContainer { background: transparent !important; border: 0 !important; }
+.SectionHeader .LabelText { color: var(--mg-subtext1) !important; letter-spacing: .06em; text-transform: uppercase; font-size: 12px !important; }
+.AppDetailsOverviewPanel .Portrait, .BoxArt { border-radius: var(--mg-r-sm) !important; overflow: hidden; }
+.AssociationList .Name { color: var(--mg-accent) !important; }
+.AdditionalItem { border-radius: var(--mg-r-sm) !important; transition: background-color .15s ease !important; }
+.AdditionalItem:hover { background: rgba(255, 255, 255, .05) !important; }
+
+.PlayButton .ButtonText, .PlayButton * { color: var(--mg-crust) !important; }
+/* "Consiglieresti questo gioco?" */
+.ReviewContainer, .RatingContainer { background: var(--mg-mantle) !important; border-radius: var(--mg-r) !important; }
+.ReviewContainer { border: 1px solid var(--mg-line) !important; overflow: hidden; }
+.ReviewThumbButton {
+  border-radius: 999px !important; background: var(--mg-surface0) !important; color: var(--mg-text) !important;
+  transition: background-color .15s ease, transform .18s var(--mg-spring) !important;
+}
+.ReviewThumbButton:hover { background: var(--mg-soft) !important; transform: translateY(-1px); }
+.ReviewThumbButton svg { fill: var(--mg-accent) !important; }
+
+/* pulsantini rimasti squadrati */
+.CollectionButton, .ZoomInButton, .EmoticonButton, .PostButton, .chatSubmitButton { border-radius: var(--mg-r-sm) !important; }
+.PostButton { background: var(--mg-surface0) !important; }
+.PostButton:hover { background: var(--mg-soft) !important; }
+
+/* ============ barra in basso e avvisi ============ */
+.BottomBar { background: var(--mg-mantle) !important; border-top: 1px solid var(--mg-line) !important; }
+.AddGameButton, .FriendsButton, .DownloadStatusContent {
+  border-radius: 999px !important; padding: 0 10px !important;
+  transition: background-color .15s ease, color .15s ease !important;
+}
+.AddGameButton:hover, .FriendsButton:hover, .DownloadStatusContent:hover { background: rgba(255, 255, 255, .06) !important; }
+.BottomBarContainer .Alert, .BottomBarContainer .ActionAlert { border-radius: 0 !important; }
+.AlertButton { border-radius: 999px !important; background: rgba(0, 0, 0, .18) !important; }
+.AlertButton:hover { background: rgba(0, 0, 0, .3) !important; }
+
+/* ============ pulsanti e campi in tutto il client ============ */
+.DialogButton {
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  background: var(--mg-surface0) !important;
+  color: var(--mg-text) !important;
+  transition: background-color .18s ease, box-shadow .22s var(--mg-ease),
+              transform .18s var(--mg-spring), filter .18s ease !important;
+}
+.DialogButton:hover:not(.Disabled):not(:disabled) { background: var(--mg-surface1) !important; transform: translateY(-1px); }
+.DialogButton:active:not(.Disabled):not(:disabled) { transform: scale(.96) !important; transition-duration: .08s !important; }
+.DialogButton.Primary { background: var(--mg-accent) !important; color: var(--mg-crust) !important; font-weight: 600 !important; }
+.DialogButton.Primary:hover:not(.Disabled):not(:disabled) {
+  background: var(--mg-accent) !important; filter: brightness(1.07);
+  box-shadow: 0 0 0 4px rgba(var(--mg-accent-rgb), .22), 0 8px 22px rgba(var(--mg-accent-rgb), .25) !important;
+}
+.DialogButton.Disabled, .DialogButton:disabled { opacity: .45 !important; }
+/* "Fatto" del riordino scaffali: nascosto finche' non riordini */
+.AddShowcaseRow .DoneReordering { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+/* pulsanti grandi a riquadro (icona + piu' righe): angoli morbidi invece della pillola */
+.DialogButton:has(> svg + div), [class*="FatButton"], .ParentalButton { border-radius: 16px !important; }
+
+.DialogInput, .DialogTextInputBase {
+  border-radius: var(--mg-r-sm) !important; background: var(--mg-crust) !important;
+  border: 1px solid var(--mg-line) !important; color: var(--mg-text) !important;
+  transition: border-color .18s ease, box-shadow .22s var(--mg-ease) !important;
+}
+.DialogInput:focus, .DialogTextInputBase:focus {
+  border-color: var(--mg-accent) !important; box-shadow: 0 0 0 3px rgba(var(--mg-accent-rgb), .22) !important; outline: none !important;
+}
+.DialogDropDown {
+  border-radius: var(--mg-r-sm) !important; background: var(--mg-surface0) !important; border: 0 !important;
+  transition: background-color .15s ease !important;
+}
+.DialogDropDown:hover { background: var(--mg-surface1) !important; }
+.DialogDropDown > div { background: transparent !important; }
+.DialogCheckbox { border-radius: 6px !important; transition: background-color .15s ease !important; }
+.DialogCheckbox.Active, .Checkbox.Active { background: var(--mg-accent) !important; border-color: var(--mg-accent) !important; }
+.DialogToggle { border-radius: 999px !important; transition: background-color .2s ease !important; }
+.DialogToggle.On { background: var(--mg-accent) !important; }
+:focus-visible { outline: 2px solid var(--mg-accent) !important; outline-offset: 2px !important; }
+.StoreTag { border-radius: 999px !important; padding-left: 8px !important; padding-right: 8px !important; }
+
+/* ============ menu a comparsa (finestre a parte: "Steam Root Menu" e simili) ============ */
+body.ContextMenuPopupBody { background: var(--mg-mantle) !important; }
+.contextMenu, .contextMenuContents {
+  background: var(--mg-mantle) !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+}
+.contextMenuContents { animation: mgFade .14s ease both; }
+.contextMenuContents .MenuItem {
+  border-radius: 8px !important; color: var(--mg-subtext1) !important; background: transparent !important;
+  border: 0 !important; transition: background-color .1s ease, color .1s ease !important;
+}
+.contextMenuContents .MenuItem:hover, .contextMenuContents .MenuItem.active, .contextMenuContents .MenuItem.Focused {
+  background: var(--mg-soft) !important; color: var(--mg-text) !important;
+}
+.contextMenuContents .MenuItem.Separator { background: var(--mg-line) !important; border: 0 !important; }
+.contextMenuContents .MenuItem.Disabled { opacity: .45; }
+
+/* ============ finestre di dialogo, modali, impostazioni ============ */
+body:not(.ModalDialogBody) .ModalOverlayContent { border-radius: 18px !important; overflow: hidden; box-shadow: 0 24px 64px rgba(0, 0, 0, .55) !important;
+  animation: mgPop .26s var(--mg-spring) both; }
+body:not(.ModalDialogBody) .ModalOverlayBackground { background: rgba(17, 17, 27, .6) !important; backdrop-filter: blur(6px); animation: mgFade .25s ease both; }
+
+/* impostazioni: colonna a sinistra con voci a pillola */
+.PagedSettingsDialog_PageListColumn { background: var(--mg-mantle) !important; }
+.PagedSettingsDialog_Title { color: var(--mg-accent) !important; letter-spacing: .03em; }
+.PagedSettingsDialog_PageListItem {
+  border-radius: var(--mg-r-sm) !important; margin: 1px 10px !important; background: transparent !important;
+  color: var(--mg-subtext) !important; transition: background-color .15s ease, color .15s ease !important;
+}
+.PagedSettingsDialog_PageListItem:hover { background: rgba(255, 255, 255, .05) !important; color: var(--mg-text) !important; }
+.PagedSettingsDialog_PageListItem.Active {
+  background: var(--mg-soft) !important; color: var(--mg-text) !important; box-shadow: inset 3px 0 0 var(--mg-accent) !important;
+}
+.PagedSettingsDialog_PageListItem.Active .PageListItem_Icon, .PagedSettingsDialog_PageListItem.Active svg { color: var(--mg-accent) !important; fill: var(--mg-accent) !important; }
+.PageListSeparator { background: var(--mg-line) !important; margin: 6px 16px !important; }
+.PagedSettingsDialog_PageContent, .DialogContent { background: var(--mg-base) !important; }
+.PagedSettingsDialog .DialogHeader { color: var(--mg-text) !important; font-weight: 700 !important; }
+.DialogContentTransition { animation: mgRise .28s var(--mg-ease) both; }
+.Field.WithBottomSeparatorStandard::after, .Field.WithBottomSeparator::after { background: var(--mg-line) !important; }
+.FieldLabel { color: var(--mg-text) !important; }
+.FieldDescription, .FieldLabelRow + div { color: var(--mg-subtext) !important; }
+.SettingsTitleBar { background: var(--mg-mantle) !important; }
+
+/* amici e chat: superfici piatte Mocha, sezioni come etichette, righe a pillola */
+.friendsui-container .fullheight, .friendlistListContainer, .chatRoomListContainer, .friendGroup,
+.onlineFriends, .offlineFriends, .chatWindow, .ChatRoomList { background: var(--mg-base) !important; background-image: none !important; }
+.friendListHeaderContainer, .titleBarContainer, .friendListFooter, .chatTabSetContainer, .ChatRoomGroupTitleBar {
+  background: var(--mg-mantle) !important; background-image: none !important;
+}
+.friendListFooter { border-top: 1px solid var(--mg-line) !important; }
+.friendTab, .socialListTab { background: transparent !important; background-image: none !important; border-radius: var(--mg-r-sm) !important; }
+.friendTab.activeTab, .socialListTab.activeTab { background: var(--mg-soft) !important; color: var(--mg-text) !important; }
+.friendTab.activeTab *, .socialListTab.activeTab * { color: var(--mg-accent) !important; }
+.friendsListSectionTitle, .chatSectionTitle {
+  background: transparent !important; background-image: none !important; color: var(--mg-subtext) !important;
+  letter-spacing: .06em; border-top: 1px solid var(--mg-line) !important;
+}
+.friendsui-container .friend, .chatRoomListContainer .ChatRoomListGroupItem, .ChatRoomListGroupItemChatRooms > div {
+  border-radius: var(--mg-r-sm) !important; margin: 1px 6px !important; transition: background-color .12s ease !important;
+}
+.friendsui-container .friend:hover, .ChatRoomListGroupItem:hover { background: rgba(255, 255, 255, .05) !important; }
+.friendsui-container .friend.selected, .ChatRoomListGroupItem.chatRoomActive { background: var(--mg-soft) !important; }
+.singleWindowFocusBar, .chatSingleWindowFocusBar { background: var(--mg-accent) !important; background-image: none !important; }
+.chatTab { border-radius: var(--mg-r-sm) var(--mg-r-sm) 0 0 !important; }
+.chatTab.activeTab, .chatTab.chatTabActive { background: var(--mg-base) !important; }
+.chatEntry, .chatentry_chatEntryControls_1o6uY { background: var(--mg-mantle) !important; }
+.chatentry_chatTextarea_113iu, .chatEntry textarea, .chatTextarea {
+  background: var(--mg-crust) !important; border-radius: var(--mg-r-sm) !important; border: 1px solid var(--mg-line) !important;
+}
+.chatSubmitButton:not(.EmoticonPickerButton) { background: var(--mg-accent) !important; color: var(--mg-crust) !important; border-radius: 999px !important; }
+.friendsui-container .avatarHolder img, .friendsui-container .avatar img, .playerAvatar img { border-radius: 50% !important; }
+.friendsui-container .avatarHolder .avatarStatus { border-radius: 50% !important; }
+
+/* riflesso che scorre sul pulsante Gioca: stessi angoli della pillola, luce chiara invece del verde di Steam */
+.PlayButton { overflow: hidden !important; isolation: isolate; }
+.PlayButton::after, .PlayButton::before {
+  border-radius: inherit !important;
+  background-image: linear-gradient(75deg, rgba(255, 255, 255, 0) 33%, rgba(255, 255, 255, .45) 50%, rgba(255, 255, 255, 0) 67%) !important;
+}
+.PlayButtonContainer { background: transparent !important; }
+
+/* ============ Big Picture (modalita' gioco) ============ */
+.BasicUI.BlackBackground, :is(.GamepadUIPopupWindowBody, .BasicUI) .BasicHome.OpaqueBackground { background: var(--mg-crust) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .BasicFooter {
+  background: rgba(17, 17, 27, .82) !important; backdrop-filter: blur(20px) saturate(1.3);
+  border-top: 1px solid var(--mg-line) !important;
+}
+:is(.GamepadUIPopupWindowBody, .BasicUI) .ActionButtonGlyph .Background { fill: var(--mg-text) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .SearchFieldBackground { border-radius: 999px !important; background: rgba(24, 24, 37, .7) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .CurrentUserAvatar img, :is(.GamepadUIPopupWindowBody, .BasicUI) .Avatar img { border-radius: 50% !important; }
+
+/* pagina del gioco */
+:is(.GamepadUIPopupWindowBody, .BasicUI) .AppButtons .MenuButton {
+  border-radius: 16px !important; background: rgba(255, 255, 255, .08) !important;
+  backdrop-filter: blur(12px); transition: background-color .15s ease, transform .2s var(--mg-spring) !important;
+}
+:is(.GamepadUIPopupWindowBody, .BasicUI) .AppButtons .MenuButton.gpfocus, :is(.GamepadUIPopupWindowBody, .BasicUI) .AppButtons .MenuButton:hover {
+  background: var(--mg-accent) !important; color: var(--mg-crust) !important; transform: scale(1.06);
+}
+:is(.GamepadUIPopupWindowBody, .BasicUI) .AppButtons .MenuButton.gpfocus svg { fill: var(--mg-crust) !important; color: var(--mg-crust) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .PlayButton.gpfocus { box-shadow: 0 0 0 3px var(--mg-base), 0 0 0 6px var(--mg-accent), 0 10px 30px rgba(var(--mg-accent-rgb), .35) !important; outline: 0 !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .PlayBarGameIcon { border-radius: 8px !important; overflow: hidden; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .TopCapsule { border-radius: 0 0 28px 28px !important; overflow: hidden !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .CloudStatusRow { color: var(--mg-subtext) !important; }
+
+/* schede (Attivita', Comunita'...) e righe */
+:is(.GamepadUIPopupWindowBody, .BasicUI) .TabRowTabs .Selected, :is(.GamepadUIPopupWindowBody, .BasicUI) .TabRowTabs .gpfocus {
+  background: var(--mg-soft) !important; color: var(--mg-text) !important; border-radius: 999px !important;
+}
+:is(.GamepadUIPopupWindowBody, .BasicUI) .TabRowTabs .Selected .TabTitle { color: var(--mg-accent) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .TabRowTabs > * { border-radius: 999px !important; transition: background-color .15s ease !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .Field.HighlightOnFocus.gpfocus, :is(.GamepadUIPopupWindowBody, .BasicUI) .Field.gpfocuswithin {
+  background: var(--mg-soft) !important; border-radius: var(--mg-r) !important;
+}
+:is(.GamepadUIPopupWindowBody, .BasicUI) .SliderTrack { border-radius: 999px !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .SliderControl .SliderHandle { background: var(--mg-accent) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .PartnerEvent, :is(.GamepadUIPopupWindowBody, .BasicUI) .MediumImageContainer,
+:is(.GamepadUIPopupWindowBody, .BasicUI) .ActivityAchievementUnlocked, :is(.GamepadUIPopupWindowBody, .BasicUI) .PostTextEntry {
+  border-radius: var(--mg-r) !important; overflow: hidden;
+}
+:is(.GamepadUIPopupWindowBody, .BasicUI) .LibraryItemBox.gpfocus, :is(.GamepadUIPopupWindowBody, .BasicUI) .gpfocus > .LibraryItemBox {
+  box-shadow: 0 0 0 3px var(--mg-accent), 0 16px 40px rgba(0, 0, 0, .5) !important;
+}
+:is(.GamepadUIPopupWindowBody, .BasicUI) .DialogButton.gpfocus { background: var(--mg-accent) !important; color: var(--mg-crust) !important; }
+
+/* Big Picture: impostazioni a schede di vetro (righe staccate, angoli morbidi, sezioni come etichette) */
+:is(.GamepadUIPopupWindowBody, .BasicUI) .PagedSettingsDialog_PageContent .Field.Background {
+  border-radius: 16px !important; margin: 0 0 6px !important;
+  background: rgba(49, 50, 68, .42) !important; border: 1px solid rgba(255, 255, 255, .05) !important;
+  transition: background-color .15s ease, box-shadow .2s ease !important;
+}
+:is(.GamepadUIPopupWindowBody, .BasicUI) .PagedSettingsDialog_PageContent .Field.Background.WithBottomSeparatorStandard::after { display: none !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .PagedSettingsDialog_PageContent .Field.Background.gpfocus,
+:is(.GamepadUIPopupWindowBody, .BasicUI) .PagedSettingsDialog_PageContent .Field.Background:hover {
+  background: rgba(var(--mg-accent-rgb), .16) !important;
+  box-shadow: inset 0 0 0 2px rgba(var(--mg-accent-rgb), .55) !important;
+}
+:is(.GamepadUIPopupWindowBody, .BasicUI) .SettingsDialogSubHeader {
+  color: var(--mg-accent) !important; text-transform: uppercase; letter-spacing: .08em;
+  font-size: 13px !important; margin: 22px 0 8px 4px !important;
+}
+/* Big Picture: libreria a griglia, schede e copertine con gli stessi angoli del desktop */
+:is(.GamepadUIPopupWindowBody, .BasicUI) .GamepadLibrary_Tabs, :is(.GamepadUIPopupWindowBody, .BasicUI) [class*="TabHeaderRowWrapper"] {
+  background: transparent !important;
+}
+/* tastiera a schermo: pannello di vetro, tasti a tessera, Invio d'accento */
+.VirtualKeyboardContainer .Keyboard {
+  background: rgba(17, 17, 27, .82) !important; backdrop-filter: blur(24px) saturate(1.3);
+  border-radius: 26px 26px 0 0 !important; border: 1px solid rgba(255, 255, 255, .07) !important; border-bottom: 0 !important;
+  padding: 10px 14px 6px !important;
+}
+.VirtualKeyboardContainer .KeyboardKey {
+  border-radius: 12px !important; background: rgba(88, 91, 112, .32) !important; color: var(--mg-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05) !important; margin: 3px !important;
+  transition: background-color .12s ease, transform .15s var(--mg-spring) !important;
+}
+.VirtualKeyboardContainer :is(.KeyTheme_Backspace, .KeyTheme_Tab, .KeyTheme_CapsLock, .KeyTheme_Shift,
+  .KeyTheme_SwitchKeys_Steam, .KeyTheme_SwitchKeys_Layout, .KeyTheme_VKPaste, .KeyTheme_VKClose) { background: rgba(108, 112, 134, .38) !important; }
+.VirtualKeyboardContainer .KeyTheme_Enter { background: rgba(var(--mg-accent-rgb), .3) !important; color: var(--mg-accent) !important; }
+.VirtualKeyboardContainer .KeyboardKeyHitArea.gpfocus .KeyboardKey,
+.VirtualKeyboardContainer .KeyboardKeyHitArea:hover .KeyboardKey {
+  background: var(--mg-accent) !important; color: var(--mg-crust) !important; transform: scale(1.06);
+}
+
+/* Big Picture: menu Steam (a sinistra) */
+:is(.GamepadUIPopupWindowBody, .BasicUI) .Menu.Open:has(> .ItemOuter) {
+  background: linear-gradient(180deg, rgba(24, 24, 37, .96), rgba(17, 17, 27, .98)) !important;
+  border-right: 1px solid var(--mg-line) !important;
+}
+:is(.GamepadUIPopupWindowBody, .BasicUI) .ItemOuter > .Item {
+  border-radius: 0 14px 14px 0 !important; color: var(--mg-subtext1) !important;
+  transition: background-color .15s ease, color .15s ease !important;
+}
+:is(.GamepadUIPopupWindowBody, .BasicUI) .ItemOuter > .Item.gpfocus, :is(.GamepadUIPopupWindowBody, .BasicUI) .ItemOuter > .Item:hover {
+  background: var(--mg-soft) !important; color: var(--mg-text) !important;
+}
+
+:is(.GamepadUIPopupWindowBody, .BasicUI) .ItemOuter > .Item.Active { color: var(--mg-text) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .ItemOuter > .Item.Active .ItemIcon, :is(.GamepadUIPopupWindowBody, .BasicUI) .ItemOuter > .Item.Active svg { color: var(--mg-accent) !important; fill: var(--mg-accent) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .ActiveDot { background: var(--mg-accent) !important; box-shadow: 0 0 12px rgba(var(--mg-accent-rgb), .6) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .FooterBoxShadow { display: none !important; }
+
+/* Big Picture: menu rapido (a destra) */
+:is(.GamepadUIPopupWindowBody, .BasicUI) .QuickAccessMenu {
+  background: linear-gradient(180deg, rgba(24, 24, 37, .97), rgba(17, 17, 27, .98)) !important;
+  border-left: 1px solid var(--mg-line) !important;
+}
+:is(.GamepadUIPopupWindowBody, .BasicUI) .QuickAccessMenu .Title { background: transparent !important; color: var(--mg-text) !important; letter-spacing: .04em; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .QuickAccessMenu .Tabs { background: rgba(17, 17, 27, .6) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .QuickAccessMenu .Tab { border-radius: 14px !important; margin: 2px 4px !important; transition: background-color .15s ease !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .QuickAccessMenu .Tab.Selected { background: var(--mg-accent) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .QuickAccessMenu .Tab.Selected svg, :is(.GamepadUIPopupWindowBody, .BasicUI) .QuickAccessMenu .Tab.Selected path { fill: var(--mg-crust) !important; color: var(--mg-crust) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .QuickAccessMenu .Tab.gpfocus:not(.Selected) { background: var(--mg-soft) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .StandardTemplateContainer, :is(.GamepadUIPopupWindowBody, .BasicUI) .PinnedTemplate {
+  border-radius: var(--mg-r) !important; overflow: hidden; margin: 4px 6px !important;
+}
+:is(.GamepadUIPopupWindowBody, .BasicUI) .StandardTemplate, :is(.GamepadUIPopupWindowBody, .BasicUI) .LoadingTemplate { background: var(--mg-surface0) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .StandardTemplate.Unread { box-shadow: inset 3px 0 0 var(--mg-accent) !important; }
+:is(.GamepadUIPopupWindowBody, .BasicUI) .StandardTemplateContainer.gpfocus .StandardTemplate { background: var(--mg-soft) !important; }
+
+/* ==================================================================================
+   Mocha OS "moderno": pannelli flottanti, schede a pillola, titoli marcati
+   ================================================================================== */
+
+/* schede in alto: pillole, la selezionata piena d'accento tenue (al posto della lineetta) */
+.SuperNav { gap: 2px; }
+.SuperNavMenu .MenuButton { padding: 0 14px !important; height: 28px !important; margin-top: 2px !important; font-weight: 700 !important; font-size: 13px !important; }
+.SuperNavMenu.Selected .MenuButton { background: var(--mg-soft) !important; color: var(--mg-accent) !important; }
+.SuperNavMenu.Selected .MenuButton::after { display: none !important; }
+.AccountMenu, .AccountMenu * { color: var(--mg-text) !important; }
+
+/* libreria: colonna e contenuto come due pannelli flottanti sullo sfondo scuro */
+.LocalContentContainer.Library { background: var(--mg-crust) !important; }
+.LocalContentContainer.Library > .Container { padding: 4px 8px 8px !important; box-sizing: border-box !important; gap: 0; }
+.LeftListSizableContainer > .Container {
+  border-radius: 18px !important; overflow: hidden !important; border: 1px solid var(--mg-line) !important;
+}
+.LibraryWindowDivider { background: transparent !important; width: 8px !important; min-width: 8px !important; }
+.LibraryWindowDivider:hover { background: linear-gradient(90deg, transparent 3px, rgba(var(--mg-accent-rgb), .5) 3px, rgba(var(--mg-accent-rgb), .5) 5px, transparent 5px) !important; }
+.MainPanel { border-radius: 18px !important; overflow: hidden !important; border: 1px solid var(--mg-line) !important; }
+.URLBarReplacement { background: var(--mg-crust) !important; }
+
+/* home: titoli di sezione grandi, bordo d'accento a sinistra */
+.ShowcaseHeader .DialogDropDown, .ShowcaseHeader .CollectionDropDown button {
+  background: transparent !important; font-size: 17px !important; font-weight: 700 !important; color: var(--mg-text) !important;
+  padding-left: 12px !important; position: relative;
+}
+.ShowcaseHeader .CollectionDropDown { position: relative; }
+.ShowcaseHeader .CollectionDropDown::before {
+  content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 4px; border-radius: 4px; background: var(--mg-accent);
+}
+.ShowcaseHeader .DialogDropDown:hover { color: var(--mg-accent) !important; }
+.Showcase .AddedDate, .Showcase .EmptyDate { font-size: 11px !important; text-transform: uppercase; letter-spacing: .08em; }
+.RecentGame .LibraryItemBox, .PlayNextSuggestion .LibraryItemBox { border-radius: 16px !important; }
+.RecentGame:hover .RecentGameFooter, .RecentGameFooter { backdrop-filter: blur(14px); }
+.AddShowcaseRow { opacity: .55; transition: opacity .2s ease; }
+.AddShowcaseRow:hover { opacity: 1; }
+
+/* giochi senza copertina (Proton, Steam Linux Runtime...): via il segnaposto blu, sfondo Mocha */
+.Capsule:has(> img[src^="data:image/svg+xml"]) {
+  background: radial-gradient(120% 80% at 20% 0%, rgba(var(--mg-accent-rgb), .28), rgba(var(--mg-accent-rgb), 0) 60%),
+              linear-gradient(160deg, var(--mg-surface1), var(--mg-mantle)) !important;
+}
+.Capsule > img[src^="data:image/svg+xml"] { opacity: 0 !important; }
+.SuperNavMenu .MenuButton { font-size: 14px !important; }
+
+/* pagina del gioco: copertina con angoli in basso, barra di gioco flottante di vetro */
+.AppDetailsMain .TopCapsule { border-radius: 0 0 26px 26px !important; overflow: hidden !important; }
+.AppDetailsMain .TopCapsule::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(30, 30, 46, 0), rgba(30, 30, 46, .55));
+}
+.AppDetailsMain .PlayBar.Glassy {
+  margin: 10px 16px 0 !important; border-radius: 20px !important; border: 1px solid var(--mg-line) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .35) !important; width: auto !important;
+}
+.AppDetailsMain .PlayBar.Container:not(.InPage) .PlayBar.Glassy { margin-top: 8px !important; }
+.AppDetailsMain .InnerContainer .Row { padding: 0 6px !important; }
+
+/* ============ animazioni ============ */
+.AppDetailsMain, .LibraryHome { animation: mgFade .3s ease both; }
+@keyframes mgPop  { from { opacity: 0; transform: scale(.96) translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes mgFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mgRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes mgGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* bagliore delle copertine: colore della copertina (da recolor.js), altrimenti l'accento */
+.LibraryItemBox { transition: box-shadow .3s ease, transform .3s var(--mg-spring) !important; }
+.LibraryItemBox:hover, .RecentGame:hover .LibraryItemBox, .PlayNextSuggestion:hover .LibraryItemBox,
+.LibraryItemBox.gpfocus {
+  box-shadow: 0 12px 34px rgba(var(--mg-cover-rgb, var(--mg-accent-rgb)), .55),
+              0 0 0 1px rgba(var(--mg-cover-rgb, var(--mg-accent-rgb)), .45) !important;
+}

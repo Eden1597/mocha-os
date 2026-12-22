@@ -1,0 +1,16 @@
+{
+ "weather": true,
+ "music": true,
+ "system": false,
+ "calendar": false,
+ "clock": true,
+ "screentime": false,
+ "battery": false,
+ "photos": false,
+ "focus": false,
+ "games": false,
+ "notes": false,
+ "reminders": false,
+ "net": false,
+ "countdown": false
+}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Controlla i cambi di sfondo
+
+[Path]
+PathChanged=%h/.config/plasma-org.kde.plasma.desktop-appletsrc
+Unit=mochaglass-accent.service
+
+[Install]
+WantedBy=default.target

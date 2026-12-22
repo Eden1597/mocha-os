@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Benvenuto in Mocha OS
+Icon=mochaglass-benvenuto
+Exec=/usr/bin/mochaos benvenuto primo
+X-KDE-autostart-phase=2
+NoDisplay=true
+X-MochaGlass=true

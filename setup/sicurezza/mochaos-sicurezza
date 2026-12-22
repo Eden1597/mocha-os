@@ -1,0 +1,76 @@
+#!/bin/bash
+# Mocha OS: le poche operazioni di sicurezza che Mocha Studio può chiedere (sezione «Sicurezza e rete»).
+# Gira come root tramite pkexec (azione polkit org.mochaos.sicurezza): accetta SOLO i comandi qui sotto,
+# con argomenti controllati. Installato in /usr/local/sbin da sicurezza-setup.sh.
+#
+#   mochaos-sicurezza adblock on|off|aggiorna
+#   mochaos-sicurezza consentiti [dominio …]      (sostituisce l'elenco dei siti da non bloccare)
+#   mochaos-sicurezza firewall on|off
+#   mochaos-sicurezza telefono on|off             (KDE Connect attraverso il firewall)
+#   mochaos-sicurezza airplay on|off              (AirPlay verso il PC attraverso il firewall)
+#   mochaos-sicurezza ssh on|off                  (accesso remoto)
+#   mochaos-sicurezza aggiornamenti on|off        (aggiornamenti di sicurezza automatici)
+set -euo pipefail
+export LC_ALL=C
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+
+D=/etc/mochaos-adblock
+AIRPLAY=(--add-port=7000-7001/tcp --add-port=7100/tcp --add-port=6000-6001/udp --add-port=7011/udp)
+
+onoff() { [[ "${1:-}" == on || "${1:-}" == off ]] || { echo "atteso on oppure off" >&2; exit 2; }; }
+zona() { firewall-cmd --get-default-zone; }
+fw() {   # cambia permanente e attuale insieme (se il firewall è spento, solo la configurazione)
+    firewall-cmd --permanent --zone="$(zona)" "$@" >/dev/null
+    if firewall-cmd --state >/dev/null 2>&1; then firewall-cmd --reload >/dev/null; fi
+}
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  adblock)
+    case "${1:-}" in
+      on) mochaos-adblock accendi ;;
+      off) mochaos-adblock spegni ;;
+      aggiorna) mochaos-adblock aggiorna ;;
+      *) echo "atteso on, off o aggiorna" >&2; exit 2 ;;
+    esac ;;
+  consentiti)
+    out=$(mktemp)
+    echo "# Mocha OS: siti da NON bloccare, uno per riga (si modifica da Mocha Studio › Sicurezza e rete)" > "$out"
+    for d in "$@"; do
+      d="${d,,}"
+      [[ "$d" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ && ${#d} -le 253 ]] \
+        || { rm -f "$out"; echo "dominio non valido: $d" >&2; exit 2; }
+      echo "$d" >> "$out"
+    done
+    install -m 644 -o root -g root "$out" $D/consentiti.txt; rm -f "$out"
+    restorecon $D/consentiti.txt 2>/dev/null || true
+    if [ ! -f $D/spento ]; then mochaos-adblock aggiorna; fi ;;
+  firewall)
+    onoff "${1:-}"
+    if [ "$1" = on ]; then systemctl enable --now firewalld; else systemctl disable --now firewalld; fi ;;
+  telefono)
+    onoff "${1:-}"
+    if [ "$1" = on ]; then fw --add-service=kdeconnect; else fw --remove-service=kdeconnect; fi ;;
+  airplay)
+    onoff "${1:-}"
+    if [ "$1" = on ]; then fw "${AIRPLAY[@]}"; else fw "${AIRPLAY[@]//--add-/--remove-}"; fi ;;
+  ssh)
+    onoff "${1:-}"
+    if [ "$1" = on ]; then fw --add-service=ssh; systemctl enable --now sshd
+    else systemctl disable --now sshd; fw --remove-service=ssh; fi ;;
+  aggiornamenti)
+    onoff "${1:-}"
+    if [ "$1" = on ]; then
+      rpm -q dnf5-plugin-automatic >/dev/null || dnf5 install -y dnf5-plugin-automatic
+      mkdir -p /etc/dnf
+      printf '%s\n' "# Mocha OS: solo gli aggiornamenti di sicurezza, installati da soli; mai riavvii automatici" \
+        "[commands]" "upgrade_type = security" "download_updates = yes" "apply_updates = yes" "reboot = never" \
+        "" "[emitters]" "emit_via = stdio" > /etc/dnf/automatic.conf
+      systemctl enable --now dnf5-automatic.timer
+    else
+      systemctl disable --now dnf5-automatic.timer 2>/dev/null || true
+    fi ;;
+  *)
+    sed -n '2,13p' "$0" >&2; exit 2 ;;
+esac
+echo ok

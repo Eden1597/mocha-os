@@ -1,0 +1,239 @@
+#!/usr/bin/python3
+"""Mocha OS: controlli prima di costruire la ISO. Non cambia nulla nel sistema.
+
+  controlla-iso.py            controlla il pacchetto già costruito
+  controlla-iso.py --rifai    prima riesporta il repository e ricostruisce il pacchetto
+  controlla-iso.py --veloce   salta il controllo dei nomi dei pacchetti (serve la rete)
+
+Esce con 1 se qualcosa impedisce di fare una ISO buona.
+"""
+import glob
+import os
+import pwd
+import re
+import subprocess
+import sys
+import tempfile
+
+H = os.path.expanduser("~")
+SH = os.path.join(H, ".local/share")
+QUI = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.join(H, "Progetti/mocha-os")
+KS = os.path.join(QUI, "mocha-os.ks")
+# cose di questo PC che non vanno nella ISO, di proposito
+FUORI = {"mochaglass-archivio": "copie vecchie", "mochaglass-docs": "documentazione", "mochaglass-fixes": "strumenti di chi sviluppa",
+         "mochaglass-iphone": "accessorio personale", "mochaglass-promo": "presentazione", "mochaglass-tv": "dati di Mocha TV",
+         "mochaglass-notes": "note personali"}
+# file che un motore web lascia nel profilo: dentro ci sono accessi e cronologia
+BROWSER = re.compile(r"(?i)(cookies(-journal)?|login data.*|web data.*|history(-journal)?|local storage|session storage|indexeddb|"
+                     r"service worker|favicons(-journal)?|visited links|network persistent state|.*\.leveldb)$")
+errori, avvisi = [], []
+
+
+def sh(*c, **k):
+    return subprocess.run(c, capture_output=True, text=True, **k)
+
+
+def ok(testo):
+    print("  ok   " + testo)
+
+
+def esito(problemi, buono, dove=errori):
+    if problemi:
+        for p in problemi[:15]:
+            print("  %s %s" % ("NO  " if dove is errori else "nota", p))
+        if len(problemi) > 15:
+            print("       … e altri %d" % (len(problemi) - 15))
+        dove.extend(problemi)
+    else:
+        ok(buono)
+
+
+def leggi(p):
+    try:
+        with open(p, encoding="utf-8") as f:
+            return f.read()
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def pacchetti_ks():
+    corpo = re.search(r"^%packages\n(.*?)^%end", leggi(KS), re.S | re.M).group(1)
+    return [r.strip() for r in corpo.split("\n") if r.strip() and r.strip()[0] not in "#-@"]
+
+
+def dati_personali():
+    """Parole che non devono comparire nel pacchetto. Lette al momento, mai scritte qui."""
+    u = pwd.getpwuid(os.getuid())
+    parole = {H + "/", H + '"'}
+    nome = u.pw_gecos.split(",")[0].strip()
+    if " " in nome:
+        parole.add(nome)
+    for riga in leggi(os.path.join(H, ".gitconfig")).split("\n") + sh("git", "config", "--global", "user.email").stdout.split("\n"):
+        m = re.search(r"[\w.+-]+@[\w.-]+", riga)
+        if m:
+            parole.add(m.group(0))
+    m = re.search(r'"emailAddress"\s*:\s*"([^"]+)"', leggi(os.path.join(H, ".claude.json")))     # l'email dell'account in uso
+    if m:
+        parole |= {m.group(1), m.group(1).split("@")[0]}
+    m = re.findall(r'"(?:query|name)"\s*:\s*"([^"]{3,})"', leggi(os.path.join(H, ".config/mochaglass/widgets.json")))
+    citta = {x.split(",")[0] for x in m}
+    return parole, citta
+
+
+def main():
+    a = sys.argv[1:]
+    if "--rifai" in a:
+        print("Pacchetto")
+        for c in ([sys.executable, os.path.join(SH, "mochaglass-docs/esporta-repo.py"), REPO],
+                  ["bash", os.path.join(REPO, "setup/pacchetto/costruisci-rpm.sh"), REPO]):
+            r = sh(*c)
+            if r.returncode:
+                print((r.stdout + r.stderr)[-3000:])
+                sys.exit("Costruzione del pacchetto non riuscita")
+        ok("costruito")
+    rpm = [p for p in glob.glob(REPO + "/build/RPMS/noarch/mocha-os-[0-9]*.rpm")]
+    if not rpm:
+        sys.exit("Manca il pacchetto: lancia con --rifai")
+
+    with tempfile.TemporaryDirectory(prefix="mocha-iso-", dir=os.environ.get("TMPDIR", "/var/tmp")) as t:
+        subprocess.run("rpm2cpio '%s' | cpio -idm --quiet -D '%s'" % (rpm[0], t), shell=True, check=True)
+        base = os.path.join(t, "usr/share/mochaos")
+        pay, pred = os.path.join(base, "payload"), os.path.join(base, "config-predefinita")
+        ha = lambda rel: os.path.lexists(os.path.join(pay, rel))
+
+        print("File")
+        manca = [d for d in sorted(os.listdir(SH)) if d.startswith("mochaglass-") and os.path.isdir(os.path.join(SH, d))
+                 and d not in FUORI and not ha(".local/share/" + d)]
+        for d in ("plasma/plasmoids", "kwin/effects", "kwin/scripts", "kwin/tabbox", "sounds"):
+            manca += [d + "/" + n for n in sorted(os.listdir(os.path.join(SH, d))) if re.search("mocha|org.cristiano", n)
+                      and "iphone" not in n and not ha(".local/share/%s/%s" % (d, n))]
+        manca += [x for x in (".local/share/mochaglass-tools/keys.py", ".local/share/plasma/plasmoids/org.cristiano.mgkeys/metadata.json",
+                              ".local/share/mochaglass-widgets/code/keys.py", ".local/bin/mochaos-polkit-agent",
+                              ".local/share/applications/systemsettings.desktop") if not ha(x)]
+        esito(["manca: " + m for m in manca], "tutte le parti di Mocha OS sono nel pacchetto")
+        n = [f for f in glob.glob(pay + "/.local/share/mochaglass-sfondi/*") if "(" not in f]
+        esito([] if len(n) == 12 else ["sfondi: %d invece di 12" % len(n)], "12 sfondi")
+
+        testi = {}
+        navigazione = []            # anche i file binari: cookie e archivi dei browser non sono testo e prima passavano
+        parole_b = [x.encode() for x in dati_personali()[0]]
+        for d, dd, ff in os.walk(t):
+            if "/usr/share/icons/" in d:
+                continue
+            navigazione += [os.path.relpath(os.path.join(d, x), base) for x in dd + ff if BROWSER.match(x)]
+            for f in ff:
+                p = os.path.join(d, f)
+                if not os.path.islink(p):
+                    with open(p, "rb") as h:
+                        b = h.read()
+                    if b.startswith(b"SQLite format 3") or any(x in b for x in parole_b):
+                        navigazione.append(os.path.relpath(p, base))
+                if not os.path.islink(p) and os.path.getsize(p) < 3 << 20:
+                    s = leggi(p)
+                    if s:
+                        testi[os.path.relpath(p, base)] = s
+
+        print("Dati personali")
+        parole, citta = dati_personali()
+        esito(sorted("%s contiene un dato personale" % f for f, s in testi.items() if any(x in s for x in parole)), "nessun percorso, nome o email")
+        cp = [f for f, s in testi.items() if f.startswith("config-predefinita") and any(c in s for c in citta)]
+        esito(["%s contiene la tua città" % f for f in cp], "impostazioni iniziali senza città")
+        chiavi = re.compile(r"sk-ant-[\w-]{20,}|gh[pousr]_\w{30,}|AIza[\w-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY|eyJhbGciOi[\w.-]{40,}")
+        esito(["%s sembra contenere una chiave" % f for f, s in testi.items() if chiavi.search(s)], "nessuna chiave")
+        vietati = [f for f in testi if re.search(r"tmdb\.key|\.key$|tv-piattaforme\.json|zelda|store\.json$", f, re.I)]
+        esito(["da togliere: " + f for f in vietati], "nessun file privato")
+        esito(["dati di navigazione o archivio: " + f for f in sorted(set(navigazione))], "nessun accesso o cookie, neanche nei file binari")
+
+        print("Codice")
+        esito(["%s: numero fisso di un widget" % f for f, s in testi.items() if re.search(r"activate widget \d", s)], "nessun numero fisso di widget")
+        rotti = []
+        for f, s in testi.items():
+            if f.endswith(".desktop") or f.endswith(".service"):
+                for p in re.findall(r"@MOCHAOS_HOME@/([^\s\"';%]+)|%h/([^\s\"';%]+)", re.sub(r"(?m)^ConditionPathExists=.*", "", s)):
+                    p = (p[0] or p[1]).rstrip("/")
+                    if p.startswith((".local/share/", ".local/bin/")) and "$" not in p and not ha(p):
+                        rotti.append("%s punta a %s, che non c'è" % (os.path.basename(f), p))
+        esito(sorted(set(rotti)), "voci di menu e servizi puntano a file che ci sono")
+        py = [f for f, s in testi.items() if f.endswith(".py") and not _compila(s, f)]
+        esito(["%s non si legge" % f for f in py], "Python corretto")
+        lay = glob.glob(t + "/usr/share/plasma/look-and-feel/*/contents/layouts/*.js")
+        manca = []
+        if lay:
+            for w in set(re.findall(r'(?:addWidget|metti)\("([\w.]+)"', leggi(lay[0]))):
+                if not ha(".local/share/plasma/plasmoids/%s/metadata.json" % w) and not os.path.isdir("/usr/share/plasma/plasmoids/" + w) \
+                        and not glob.glob("/usr/lib64/qt6/plugins/plasma/applets/%s.so" % w):
+                    manca.append("il layout usa %s, che non c'è" % w)
+        esito(manca if lay else ["manca il layout iniziale"], "layout iniziale completo")
+        esito([x for x in ("kdeglobals", "kwinrc", "plasmarc", "kcminputrc", "autostart/mochaglass-benvenuto.desktop")
+               if not os.path.exists(os.path.join(pred, ".config", x))], "impostazioni iniziali presenti")
+
+        print("Servizi")
+        attivi = []
+        for u in glob.glob(H + "/.config/systemd/user/moch*"):
+            n = os.path.basename(u)
+            if os.path.isfile(u) and "[Install]" in leggi(u) and not re.search("iphone|uxplay|ydotool", n) \
+                    and sh("systemctl", "--user", "is-enabled", n).stdout.strip() == "enabled" and not ha(".config/systemd/user/" + n):
+                attivi.append("attivo qui ma non nella ISO: " + n)
+        esito(attivi, "tutti i servizi attivi qui ci sono anche nella ISO")
+
+    print("Ricetta")
+    r = sh("ksvalidator", KS)
+    esito([] if r.returncode == 0 else [(r.stdout + r.stderr).strip()[-400:]], "sintassi della ricetta")
+    for s in ("costruisci.sh", "mocha-live.sh", "mocha-primo-avvio.sh", "mocha-installa.sh",
+              "avvio/firma/mochaos-firma", "avvio/dracut/90mochaos-password/mochaos-password", "avvio/dracut/90mochaos-password/module-setup.sh"):
+        r = sh("bash", "-n", os.path.join(QUI, s))
+        esito([s + ": " + r.stderr.strip()] if r.returncode else [], s)
+    # errori già visti nella macchina virtuale: non devono tornare
+    part = leggi(os.path.join(QUI, "calamares/modules/partition.conf"))
+    seq = leggi(os.path.join(QUI, "calamares/settings.conf"))
+    esito([x for x, buono in (
+        ("Calamares ignora «btrfs» minuscolo e usa ext4", re.search(r'^defaultFileSystemType:\s*"Btrfs"', part, re.M)),
+        ("mochafs deve stare fra partition e mount", "  - partition\n  - mochafs\n  - mount\n" in seq),
+        ("mochaboot deve sostituire dracut, grubcfg e bootloader", "  - mochaboot\n  - umount\n" in seq
+         and not re.search(r"^  - (dracut|grubcfg|bootloader)$", seq, re.M)),
+        ("manca la schermata di avvio", os.path.exists(os.path.join(QUI, "avvio/plymouth/mochaglass/mochaglass.script"))
+         and os.path.exists(os.path.join(QUI, "avvio/firma/mochaos-firma.service")) and "plymouth-plugin-script" in pacchetti_ks()
+         and os.path.exists(os.path.join(QUI, "avvio/grub/mochaglass/theme.txt"))),
+        ("manca isomd5sum: il controllo della chiavetta si blocca", "isomd5sum" in pacchetti_ks()),
+        ("mocha-installa: serve il percorso intero dello schermo", 'WAYLAND_DISPLAY="$XDG_RUNTIME_DIR/' in leggi(os.path.join(QUI, "mocha-installa.sh"))),
+        ("traduzione dell'installatore da rifare (calamares-mocha_it_IT.py)", _piu_nuovo(
+            "calamares/lang/calamares_it_IT.qm", "calamares/branding/mocha/lang/calamares-mocha_it_IT.py",
+            "calamares/lang/calamares_it_IT-3.3.14.ts")),
+        ("manca la password del disco in italiano", os.access(os.path.join(QUI, "avvio/dracut/90mochaos-password/mochaos-password"), os.X_OK)
+         and "90mochaos-password" in leggi(KS)),
+        ("mancano i menu di avvio", all(os.path.exists(os.path.join(QUI, "grub/grub2-%s.cfg" % g)) for g in ("efi", "bios"))),
+    ) if not buono], "installatore e menu di avvio")
+    if "--veloce" not in a:
+        nomi = [p for p in pacchetti_ks() if not p.startswith("mocha-os")]
+        r = sh("dnf", "-q", "repoquery", "--available", "--qf", "%{name}\n", *nomi)
+        trovati = set(r.stdout.split())
+        esito(["pacchetto inesistente: " + p for p in nomi if p not in trovati] if trovati else ["dnf non risponde: " + r.stderr[-200:]],
+              "%d pacchetti esistono tutti" % len(nomi))
+        r = sh("rpm", "-qpR", rpm[0])
+        dip = sorted({x.split()[0] for x in r.stdout.split("\n") if x and not x.startswith(("rpmlib", "/", "config("))})
+        r = sh("dnf", "-q", "repoquery", "--available", "--qf", "%{name}\n", *dip)
+        esito(["dipendenza inesistente: " + d for d in dip if d not in r.stdout.split()], "dipendenze del pacchetto")
+
+    print("\n%s" % ("Pronto." if not errori else "%d cose da sistemare." % len(errori)))
+    return 1 if errori else 0
+
+
+def _piu_nuovo(fatto, *fonti):
+    try:
+        t = os.path.getmtime(os.path.join(QUI, fatto))
+        return all(os.path.getmtime(os.path.join(QUI, f)) <= t for f in fonti)
+    except OSError:
+        return False
+
+
+def _compila(s, f):
+    try:
+        compile(s, f, "exec")
+        return True
+    except SyntaxError:
+        return False
+
+
+if __name__ == "__main__":
+    sys.exit(main())

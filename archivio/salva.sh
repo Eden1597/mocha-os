@@ -1,0 +1,40 @@
+#!/bin/bash
+# Salva Mocha OS nell'archivio privato su GitHub.
+# Uso: salva.sh ["cosa è cambiato"]
+# Esporta solo codice e temi, cerca segreti e dati personali, e carica soltanto se non ne trova.
+set -euo pipefail
+trap 'echo "Interrotto alla riga $LINENO: non ho caricato niente."' ERR
+QUI=$(dirname "$(readlink -f "$0")")
+REPO="$HOME/Progetti/mocha-os"
+SH="$HOME/.local/share"
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+for f in README.md LICENSE .gitignore INSTALL.md CREDITI.md; do cp "$REPO/$f" "$T/"; done
+echo "Raccolgo i file…"
+python3 "$SH/mochaglass-docs/esporta-repo.py" "$T" >"$T.log" 2>&1 || { tail -5 "$T.log"; exit 1; }
+rm -f "$T.log"
+# quello che il pacchetto lascia fuori ma l'archivio deve avere
+mkdir -p "$T/avvio-sorgenti"
+for f in make-boot-theme.py mochaglass.script boot-setup.sh boot-sync.sh menu-avvio.sh 99-mochaos.install; do
+  cp "$SH/mochaglass-fixes/boot/$f" "$T/avvio-sorgenti/"
+done
+cp -r "$QUI/../Design Mocha" "$T/design"
+cp -r "$QUI" "$T/archivio"
+find "$T" -name __pycache__ -type d -prune -exec rm -rf {} +
+{ grep -rlIF "$HOME" "$T" || true; } | while IFS= read -r f; do sed -i "s#$HOME#@MOCHAOS_HOME@#g" "$f"; done
+echo "Cerco segreti e dati personali…"
+if ! python3 "$QUI/cerca_segreti.py" "$T"; then
+  echo "Non ho caricato niente: prima vanno tolte le voci qui sopra."; exit 1
+fi
+rsync -a --delete --exclude=/.git --exclude=/build "$T/" "$REPO/"
+cd "$REPO"
+git add -A
+if git diff --cached --quiet; then echo "Niente di nuovo da salvare."; else
+  git commit -q -m "${1:-Salvataggio del $(date '+%d/%m/%Y, %H:%M')}"
+fi
+if git remote get-url origin >/dev/null 2>&1; then
+  V=$(gh repo view --json visibility --jq .visibility)
+  [ "$V" = PRIVATE ] || { echo "L'archivio non è privato: non carico."; exit 1; }
+  git push -q -u origin main && echo "Salvato su GitHub: $(git log -1 --format='%h %s')"
+else
+  echo "Salvato sul PC. Manca ancora l'archivio su GitHub."
+fi

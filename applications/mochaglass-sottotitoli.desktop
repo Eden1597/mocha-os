@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sottotitoli dal vivo
+Keywords=sottotitoli;trascrivi;audio;video;chiamata;sordo;lingua;
+Comment=Scrive in basso quello che si sente dal PC
+Icon=mochaglass-sottotitoli
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py sottotitoli
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true

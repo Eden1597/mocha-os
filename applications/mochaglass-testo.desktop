@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Testo rapido
+Keywords=testo;snippet;abbreviazioni;firma;incolla;
+Comment=Scrivi un codice breve e incolla il testo intero
+Icon=mochaglass-testo
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py testo
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true
+X-KDE-Shortcuts=Meta+Alt+T

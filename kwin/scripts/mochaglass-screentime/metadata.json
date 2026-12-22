@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Id": "mochaglass-screentime",
+        "Name": "Mocha OS: tempo d'uso",
+        "Description": "Segnala a mochaglass-auto quale app e' in primo piano (per il widget Tempo d'uso)",
+        "EnabledByDefault": true,
+        "License": "GPL",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "javascript"
+}

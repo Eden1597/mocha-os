@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Attività (Lavoro, Studio, Serata)
+Keywords=lavoro;studio;serata;concentrazione;modalità;profilo;
+Comment=Prepara il PC in un clic: app giuste, notifiche e luce
+Icon=mochaglass-attivita
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py attivita
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true
+X-KDE-Shortcuts=Meta+Alt+W

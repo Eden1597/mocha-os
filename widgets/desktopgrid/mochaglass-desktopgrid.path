@@ -1,0 +1,8 @@
+[Unit]
+Description=Griglia dei widget: si rifà quando Plasma si aggiorna (Mocha OS)
+
+[Path]
+PathChanged=/usr/share/plasma/plasmoids/org.kde.desktopcontainment/contents/ui/main.qml
+
+[Install]
+WantedBy=default.target

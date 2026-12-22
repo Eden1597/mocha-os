@@ -1,0 +1,6 @@
+[Unit]
+Description=Mocha OS: suoni di giorno o di notte
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-tools/suoni.py auto

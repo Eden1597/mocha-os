@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Incolla come…
+Keywords=incolla;appunti;formattazione;maiuscole;
+Comment=Incolla quello che hai copiato nella forma che ti serve
+Icon=mochaglass-incolla
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py incolla
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true
+X-KDE-Shortcuts=Meta+Shift+V

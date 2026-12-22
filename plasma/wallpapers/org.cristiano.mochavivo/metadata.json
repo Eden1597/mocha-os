@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [{ "Name": "Cristiano" }],
+        "Description": "Lo sfondo di sempre, ma vivo: si muove piano e segue il meteo (Mocha OS)",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "org.cristiano.mochavivo",
+        "License": "GPL-3.0+",
+        "Name": "Sfondo vivo (Mocha OS)",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

@@ -1,0 +1,51 @@
+import importlib.util
+import os
+import tempfile
+import unittest
+
+spec = importlib.util.spec_from_file_location("guard", os.path.join(os.path.dirname(os.path.abspath(__file__)), "guard.py"))
+G = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(G)
+
+
+class Guard(unittest.TestCase):
+    def test_qmldir_drops_prefer(self):
+        self.assertEqual(G.osd_qmldir("module x\nprefer :/qt/x/\nOsd 1.0 Osd.qml\n"), "module x\nOsd 1.0 Osd.qml\n")
+
+    def test_osd_relinks_new_system_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            sysd, loc = os.path.join(d, "sys"), os.path.join(d, "loc")
+            os.makedirs(sysd); os.makedirs(loc)
+            open(os.path.join(sysd, "qmldir"), "w").write("module x\nprefer :/a/\nplugin nuovo\n")
+            open(os.path.join(sysd, "libnuovo.so"), "w").write("")
+            open(os.path.join(sysd, "Osd.qml"), "w").write("sistema")
+            open(os.path.join(loc, "Osd.qml"), "w").write("nostro")
+            open(os.path.join(loc, "qmldir"), "w").write("module x\n")
+            os.symlink(os.path.join(sysd, "vecchio.so"), os.path.join(loc, "vecchio.so"))   # rotto
+            fixed = []
+            G.osd_check(False, fixed, [], loc, sysd)
+            self.assertEqual(open(os.path.join(loc, "qmldir")).read(), "module x\nplugin nuovo\n")
+            self.assertTrue(os.path.islink(os.path.join(loc, "libnuovo.so")))
+            self.assertEqual(open(os.path.join(loc, "Osd.qml")).read(), "nostro")      # il nostro resta
+            self.assertFalse(os.path.lexists(os.path.join(loc, "vecchio.so")))
+            self.assertTrue(fixed)
+            fixed = []
+            G.osd_check(False, fixed, [], loc, sysd)
+            self.assertEqual(fixed, [])                                                  # gia' a posto
+
+    def test_steam_hook_restored_after_steam_update(self):
+        with tempfile.TemporaryDirectory() as d:
+            lib = os.path.join(d, "boot.so"); open(lib, "w").close()
+            hook = os.path.join(d, "ubuntu12_32/libXtst.so.6"); os.makedirs(os.path.dirname(hook))
+            open(hook, "w").write("libreria vera di Steam")
+            fixed = []
+            G.steam_hook(False, fixed, [], hook, lib)
+            self.assertEqual(os.readlink(hook), lib)
+            self.assertTrue(os.path.exists(hook + ".steam-originale"))
+            fixed = []
+            G.steam_hook(False, fixed, [], hook, lib)
+            self.assertEqual(fixed, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

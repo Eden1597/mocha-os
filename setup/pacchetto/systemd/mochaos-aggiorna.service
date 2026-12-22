@@ -1,0 +1,13 @@
+[Unit]
+Description=Mocha OS: porta nella home la versione installata
+# prima di KWin e della barra, così partono già con i file nuovi
+Before=plasma-kwin_wayland.service plasma-plasmashell.service
+
+[Service]
+Type=oneshot
+Environment=MOCHAOS_DA_ACCESSO=1
+ExecStart=/usr/bin/mochaos-aggiorna
+TimeoutStartSec=120
+
+[Install]
+WantedBy=plasma-kwin_wayland.service

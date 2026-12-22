@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=Mocha OS
+Comment=Suoni di vetro in Re pentatonico, sintetizzati per Mocha OS
+Inherits=ocean,freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

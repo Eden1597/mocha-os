@@ -1,0 +1,18 @@
+#!/usr/bin/bash
+# Mocha OS: la firma "Mocha OS" alla fine della schermata di caricamento.
+#   mochaos-firma parte     dischi pronti: fa partire la firma mentre l'avvio continua
+#   mochaos-firma aspetta   prima di chiudere la schermata: aspetta solo il tempo che manca alla fine
+F=/run/mochaos-firma
+DURATA=4400                     # millesimi: fine del giro (al massimo 0,75 s) + firma (3,4 s) + un respiro
+adesso() { local t; read -r t _ < /proc/uptime; t=${t/./}; echo $((10#$t * 10)); }
+case "${1:-}" in
+    parte)
+        timeout 2 plymouth --ping 2>/dev/null || exit 0
+        timeout 2 plymouth update --status=mocha-firma && adesso > "$F" ;;
+    aspetta)
+        [ -f "$F" ] && read -r inizio < "$F" && [[ "$inizio" =~ ^[0-9]+$ ]] || exit 0
+        rm -f "$F"
+        manca=$((DURATA - ($(adesso) - inizio)))
+        [ "$manca" -gt 0 ] && [ "$manca" -le "$DURATA" ] && sleep "$((manca / 1000)).$(printf %03d $((manca % 1000)))" ;;
+esac
+exit 0

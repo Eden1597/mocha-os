@@ -1,0 +1,224 @@
+# Mocha OS: schermata di caricamento.
+# Ordine garantito: 1 cerchio che gira, 2 il cerchio completa il giro, 3 firma "Mocha OS", 4 firma ferma.
+# Lo stato sta qui e non nei monitor: se la scheda video cambia a meta' avvio la firma continua da dov'era
+# (il modulo "two-step" di prima ripartiva dal cerchio e a volte non finiva piu').
+# La firma parte con:  plymouth update --status=mocha-firma   (servizio mochaos-firma)
+
+GIRI = 90;            # fotogrammi del cerchio (throbber)
+FIRMA = 102;          # fotogrammi della firma (animation)
+PASSO = 1 / 30;       # secondi per fotogramma
+FRETTA = 4;           # velocita' del cerchio mentre completa il giro
+
+mode = Plymouth.GetMode();
+avvio = 0;
+if (mode == "boot") avvio = 1;
+lavori = 0;           # aggiornamenti: titolo e barra
+titolo = ""; sotto = "Non spegnere il computer";
+if (mode == "updates") { lavori = 1; titolo = "Installo gli aggiornamenti…"; }
+if (mode == "system-upgrade") { lavori = 1; titolo = "Aggiorno il sistema…"; }
+if (mode == "firmware-upgrade") { lavori = 1; titolo = "Aggiorno il firmware…"; }
+if (mode == "system-reset") { lavori = 1; titolo = "Ripristino il sistema…"; }
+
+Window.SetBackgroundTopColor(0.1176, 0.1176, 0.1804);
+Window.SetBackgroundBottomColor(0.0667, 0.0667, 0.1059);
+Plymouth.SetRefreshRate(30);
+
+fun nome(base, n)
+{
+    zeri = "";
+    if (n < 1000) zeri = "0";
+    if (n < 100) zeri = "00";
+    if (n < 10) zeri = "000";
+    return base + "-" + zeri + n + ".png";
+}
+fun giro(n)  { if (!global.g[n]) global.g[n] = Image(nome("throbber", n)); return global.g[n]; }
+fun firma(n) { if (!global.f[n]) global.f[n] = Image(nome("animation", n)); return global.f[n]; }
+
+logo = Sprite(); logo.SetZ(10);
+messaggio = Sprite(); messaggio.SetZ(30);
+fase = 1; t = 0; ultimo = 0; pronta = 1; tempo = 0; prima = 0; giu_logo = 0;
+if (lavori) giu_logo = 40;
+
+fun mostra(img)
+{
+    global.logo.SetImage(img);
+    global.logo.SetX(Math.Int(Window.GetWidth() / 2 - img.GetWidth() / 2));
+    global.logo.SetY(Math.Int(Window.GetHeight() / 2 + global.giu_logo - img.GetHeight() / 2));
+}
+
+# ---- disegno, 30 volte al secondo
+fun refresh_callback()
+{
+    # tempo vero quando c'e' (lo manda Plymouth), altrimenti un passo; mai salti lunghi: niente fotogrammi persi in blocco
+    dt = global.tempo - global.prima;
+    global.prima = global.tempo;
+    if (dt <= 0) dt = global.PASSO;
+    if (dt > 0.1) dt = 0.1;
+
+    if (global.fase == 1)
+    {
+        global.t += dt;
+        n = Math.Int(global.t / global.PASSO) % global.GIRI;
+        mostra(giro(n + 1));
+        # intanto si preparano i fotogrammi della firma, uno alla volta
+        if (global.avvio && global.pronta <= global.FIRMA) { firma(global.pronta); global.pronta++; }
+    }
+    else if (global.fase == 2)
+    {
+        global.t += dt * global.FRETTA;
+        n = Math.Int(global.t / global.PASSO) % global.GIRI;
+        if (n < global.ultimo) { global.fase = 3; global.t = 0; mostra(firma(1)); }
+        else mostra(giro(n + 1));
+    }
+    else if (global.fase == 3)
+    {
+        global.t += dt;
+        n = Math.Int(global.t / global.PASSO) + 1;
+        if (n >= global.FIRMA) { n = global.FIRMA; global.fase = 4; global.t = 0; }
+        mostra(firma(n));
+    }
+    else
+        mostra(firma(global.FIRMA));      # ferma; si ridisegna al centro se cambia monitor
+    global.ultimo = 0;
+    if (global.fase == 2) global.ultimo = n;
+    disponi();
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun progresso_callback(durata, parte) { global.tempo = durata; }
+Plymouth.SetBootProgressFunction(progresso_callback);
+
+fun stato_callback(stato)
+{
+    if (stato == "mocha-firma" && global.avvio && global.fase == 1) global.fase = 2;
+}
+Plymouth.SetUpdateStatusFunction(stato_callback);
+
+# ---- testi: messaggi, aggiornamenti
+fun testo(scritta, corpo, chiaro)
+{
+    if (chiaro) return Image.Text(scritta, 0.8039, 0.8392, 0.9569, 1, "Inter " + corpo, "center");
+    return Image.Text(scritta, 0.6510, 0.6784, 0.7843, 1, "Inter " + corpo, "center");
+}
+fun centra(sprite, img, giu)      # giu: punti sotto il centro dello schermo
+{
+    sprite.SetX(Math.Int(Window.GetWidth() / 2 - img.GetWidth() / 2));
+    sprite.SetY(Math.Int(Window.GetHeight() / 2 + giu - img.GetHeight() / 2));
+}
+
+if (lavori)
+{
+    t_img = testo(titolo, 28, 1); t_spr = Sprite(t_img); t_spr.SetZ(20);
+    s_img = testo(sotto, 13, 0);  s_spr = Sprite(s_img); s_spr.SetZ(20);
+    p_spr = Sprite(); p_spr.SetZ(20); p_img = 0;
+    parte = 0;
+    fondo_img = Image("barra-fondo.png"); fondo = Sprite(fondo_img); fondo.SetZ(20);
+    piena_img = Image("barra.png"); piena = Sprite(); piena.SetZ(21);
+}
+fun avanza_callback(quanto)
+{
+    if (!global.lavori) return;
+    if (quanto < 1) quanto = 1;
+    if (quanto > 100) quanto = 100;
+    global.parte = quanto;
+    global.piena.SetImage(global.piena_img.Crop(0, 0, Math.Int(global.piena_img.GetWidth() * quanto / 100), global.piena_img.GetHeight()));
+    global.p_img = testo(Math.Int(quanto) + "%", 13, 0);
+    global.p_spr.SetImage(global.p_img);
+}
+Plymouth.SetSystemUpdateFunction(avanza_callback);
+
+m_img = 0;
+fun messaggio_callback(scritta)
+{
+    global.m_img = testo(scritta, 13, 0);
+    global.messaggio.SetImage(global.m_img);
+    global.messaggio.SetOpacity(1);
+}
+fun via_messaggio_callback(scritta) { global.messaggio.SetOpacity(0); }
+Plymouth.SetDisplayMessageFunction(messaggio_callback);
+Plymouth.SetHideMessageFunction(via_messaggio_callback);
+
+# ---- password del disco cifrato e domande
+chiede = 0;
+fun prepara_domanda()
+{
+    if (global.campo) return;
+    global.campo_img = Image("entry.png"); global.campo = Sprite(global.campo_img); global.campo.SetZ(20);
+    global.lucchetto_img = Image("lock.png"); global.lucchetto = Sprite(global.lucchetto_img); global.lucchetto.SetZ(21);
+    global.pallino_img = Image("bullet.png");
+    global.dom = Sprite(); global.dom.SetZ(21);
+    global.scritto = Sprite(); global.scritto.SetZ(22);
+    global.maiusc_img = testo("Bloc Maiusc è attivo", 12, 0);
+    global.maiusc = Sprite(global.maiusc_img); global.maiusc.SetZ(21); global.maiusc.SetOpacity(0);
+}
+fun domanda(scritta)
+{
+    prepara_domanda();
+    global.chiede = 1;
+    global.logo.SetOpacity(0);
+    global.dom_img = testo(scritta, 14, 1);
+    global.dom.SetImage(global.dom_img);
+    global.dom.SetOpacity(1); global.campo.SetOpacity(1); global.lucchetto.SetOpacity(1);
+}
+fun password_callback(scritta, quanti)
+{
+    domanda(scritta);
+    global.scritto.SetOpacity(0);
+    if (quanti > 18) quanti = 18;                 # il campo ne contiene 18
+    global.quanti = quanti;
+    for (i = 0; i < 18; i++)
+    {
+        if (i < quanti && !global.pallini[i]) { global.pallini[i] = Sprite(global.pallino_img); global.pallini[i].SetZ(22); }
+        if (global.pallini[i]) { if (i < quanti) global.pallini[i].SetOpacity(1); else global.pallini[i].SetOpacity(0); }
+    }
+}
+fun testo_callback(scritta, risposta)
+{
+    password_callback(scritta, 0);
+    global.scritto_img = testo(risposta, 13, 1);
+    global.scritto.SetImage(global.scritto_img);
+    global.scritto.SetOpacity(1);
+}
+fun normale_callback()
+{
+    if (!global.chiede) return;
+    password_callback("", 0);
+    global.chiede = 0;
+    global.dom.SetOpacity(0); global.campo.SetOpacity(0); global.lucchetto.SetOpacity(0); global.maiusc.SetOpacity(0);
+    global.logo.SetOpacity(1);
+}
+Plymouth.SetDisplayPasswordFunction(password_callback);
+Plymouth.SetDisplayQuestionFunction(testo_callback);
+Plymouth.SetDisplayNormalFunction(normale_callback);
+
+# ---- posizioni: si ricalcolano sempre, cosi' restano giuste se cambia la risoluzione
+fun disponi()
+{
+    if (global.m_img) centra(global.messaggio, global.m_img, 190);
+    if (global.lavori)
+    {
+        centra(global.t_spr, global.t_img, -150);
+        centra(global.s_spr, global.s_img, -105);
+        centra(global.fondo, global.fondo_img, 175);
+        global.piena.SetX(global.fondo.GetX()); global.piena.SetY(global.fondo.GetY());
+        if (global.p_img) centra(global.p_spr, global.p_img, 205);
+    }
+    if (global.chiede)
+    {
+        centra(global.dom, global.dom_img, -50);
+        centra(global.campo, global.campo_img, 0);
+        x = global.campo.GetX(); y = Window.GetHeight() * 0.5;
+        global.lucchetto.SetX(x - global.lucchetto_img.GetWidth() - 18);
+        global.lucchetto.SetY(Math.Int(y - global.lucchetto_img.GetHeight() / 2));
+        for (i = 0; i < global.quanti; i++)
+        {
+            global.pallini[i].SetX(x + 18 + i * 18);
+            global.pallini[i].SetY(Math.Int(y - global.pallino_img.GetHeight() / 2));
+        }
+        if (global.scritto_img) { global.scritto.SetX(x + 18); global.scritto.SetY(Math.Int(y - global.scritto_img.GetHeight() / 2)); }
+        centra(global.maiusc, global.maiusc_img, 48);
+        if (Plymouth.GetCapslockState()) global.maiusc.SetOpacity(1); else global.maiusc.SetOpacity(0);
+    }
+}
+mostra(giro(1));
+disponi();

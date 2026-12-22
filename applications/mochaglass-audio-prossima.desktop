@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Uscita audio successiva
+Icon=mochaglass-audio-prossima
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py audio prossima
+Categories=Utility;
+X-MochaGlass=true
+X-KDE-Shortcuts=Meta+Alt+A
+NoDisplay=true

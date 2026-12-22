@@ -1,0 +1,105 @@
+import QtQuick
+import QtQuick.Layouts
+import Mocha
+
+// «Perché è lento?»: la risposta in una frase, quattro indicatori e chi sta pesando di più.
+Window {
+    id: win
+    width: 720; height: 700
+    visible: true
+    color: "transparent"
+    title: "Perché è lento?"
+    flags: Qt.Window | Qt.FramelessWindowHint
+    property var info: null
+    property string scheda: api.scheda()
+    property var r: null
+    readonly property bool inRete: scheda === "rete"
+    function vai(s) { scheda = s; r = null; api.mostra(s) }
+    property var asked: ({})            // nome -> "chiudi" in attesa di conferma
+    Connections { target: api; function onUpdate(d) { win.info = d }
+        function onRete(d) { win.r = d } }
+    Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
+    readonly property color tone: !info ? Theme.accent : info.kind === "ok" ? Theme.green : info.kind === "mem" || info.cpu >= 85 ? Theme.red : Theme.peach
+
+    component Meter: ColumnLayout { Layout.alignment: Qt.AlignTop
+        property string label; property var value: 0; property string sub
+        readonly property bool noto: value !== null && value !== undefined
+        property bool hot: noto && value >= 85
+        Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: 6
+        Txt { text: label; size: 12; alpha: 0.55 }
+        Txt { text: noto ? value + "%" : "n/d"; size: 26; font.weight: Font.Bold; font.features: { "tnum": 1 }; color: hot ? Theme.red : Theme.text }
+        Rectangle { Layout.fillWidth: true; height: 6; radius: 3; color: Qt.rgba(1, 1, 1, 0.08)
+            Rectangle { height: parent.height; radius: 3; width: noto ? parent.width * Math.min(1, value / 100) : 0; color: hot ? Theme.red : Theme.accent
+                        Behavior on width { NumberAnimation { duration: Theme.ms(500); easing.type: Easing.OutCubic } } } }
+        Txt { text: sub; size: 11; alpha: 0.45; visible: !!sub }
+    }
+
+    Glass {
+        anchors.fill: parent; anchors.margins: 12
+        radius: 32; opacityLevel: 0.95; padding: 26
+        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+        ColumnLayout {
+            anchors.fill: parent; spacing: 18
+            RowLayout {
+                Layout.fillWidth: true; spacing: 14
+                Rectangle { width: 14; height: 14; radius: 7; color: win.tone
+                    SequentialAnimation on opacity { running: !!win.info && win.info.kind !== "ok"; loops: Animation.Infinite
+                        NumberAnimation { to: 0.35; duration: 700 } NumberAnimation { to: 1; duration: 700 } } }
+                ColumnLayout { Layout.fillWidth: true; spacing: 2
+                    Txt { text: win.inRete ? (win.r ? win.r.frase : "Guardo…") : win.info ? win.info.verdict : "Guardo…"; size: 24; display: true; font.weight: Font.Bold; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                    Txt { text: win.inRete ? (win.r ? "Ricevo " + win.r.giu + " · invio " + win.r.su : "") : "Si aggiorna da solo · Pausa ferma un programma senza chiuderlo"; size: 12; alpha: 0.5 } }
+                Btn { text: "Adesso"; size: 13; selected: !win.inRete; onClicked: win.vai("ora") }
+                Btn { text: "Rete"; size: 13; selected: win.inRete; onClicked: win.vai("rete") }
+                Chiudi { onClicked: Qt.quit() }
+            }
+            RowLayout {
+                Layout.fillWidth: true; spacing: 22; visible: !!win.info && !win.inRete
+                Meter { label: "Processore"; value: win.info ? win.info.cpu : 0 }
+                Meter { label: "Memoria"; value: win.info ? win.info.mem : 0; sub: win.info ? win.info.memText : "" }
+                Meter { label: "Scheda video"; value: win.info ? win.info.gpu : 0
+                        sub: win.info && win.info.gpu === null ? "il driver non lo indica" : "" }
+                ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.alignment: Qt.AlignTop; spacing: 6
+                    Txt { text: "Disco"; size: 12; alpha: 0.55 }
+                    Txt { text: (win.info ? win.info.disk : 0) + " MB/s"; size: 26; font.weight: Font.Bold; font.features: { "tnum": 1 } }
+                    Txt { text: win.info && win.info.disk >= 120 ? "molto impegnato" : "tranquillo"; size: 11; alpha: 0.45 } }
+            }
+            Txt { text: win.inRete ? "Chi usa la rete" : win.info && win.info.kind === "mem" ? "Chi usa più memoria" : win.info && win.info.kind === "disk" ? "Chi usa di più il disco" : "Chi lavora di più"
+                  size: 12; alpha: 0.5; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
+            ListView {
+                id: list
+                Layout.fillWidth: true; Layout.fillHeight: true
+                clip: true; spacing: 6; interactive: false
+                model: win.inRete ? (win.r ? win.r.apps : []) : win.info ? win.info.apps : []
+                delegate: Rectangle {
+                    required property var modelData
+                    width: list.width; height: 54; radius: 16
+                    color: modelData.stopped ? Theme.alpha(Theme.blue, 0.14) : rh.hovered ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.03)
+                    HoverHandler { id: rh }
+                    Rectangle {   // quanto pesa rispetto agli altri
+                        anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 0
+                        height: 3; radius: 2; width: parent.width * modelData.share; color: Theme.alpha(win.tone, 0.6) }
+                    RowLayout {
+                        anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 10; spacing: 12
+                        Ico { name: modelData.icon; px: 26 }
+                        ColumnLayout { Layout.fillWidth: true; spacing: 0
+                            Txt { text: modelData.name + (modelData.pids.length > 1 ? "  ·  " + modelData.pids.length + " parti" : ""); size: 14; font.weight: Font.DemiBold; Layout.fillWidth: true; elide: Text.ElideRight }
+                            Txt { text: modelData.stopped ? "In pausa" : modelData.altro ? "Giochi, chiamate e video che non dicono di chi sono" : modelData.system ? "Parte del sistema: meglio non toccarla" : ""; size: 11; alpha: 0.5; visible: !!text } }
+                        Txt { visible: win.inRete; text: modelData.totText ? modelData.totText + " finora" : ""; size: 12; alpha: 0.5; Layout.preferredWidth: 96; horizontalAlignment: Text.AlignRight }
+                        Txt { visible: win.inRete; text: modelData.giuText ? "↓ " + modelData.giuText : ""; size: 13; alpha: 0.85; font.features: { "tnum": 1 }; Layout.preferredWidth: 84; horizontalAlignment: Text.AlignRight }
+                        Txt { visible: win.inRete; text: modelData.suText ? "↑ " + modelData.suText : ""; size: 13; alpha: 0.85; font.features: { "tnum": 1 }; Layout.preferredWidth: 84; horizontalAlignment: Text.AlignRight }
+                        Txt { visible: !win.inRete; text: modelData.cpuText || ""; size: 13; alpha: 0.8; font.features: { "tnum": 1 }; Layout.preferredWidth: 46; horizontalAlignment: Text.AlignRight }
+                        Txt { visible: !win.inRete; text: modelData.memText || ""; size: 13; alpha: 0.8; font.features: { "tnum": 1 }; Layout.preferredWidth: 70; horizontalAlignment: Text.AlignRight }
+                        Txt { visible: !win.inRete; text: modelData.ioText || ""; size: 13; alpha: 0.8; font.features: { "tnum": 1 }; Layout.preferredWidth: 64; horizontalAlignment: Text.AlignRight }
+                        Btn { visible: !modelData.system; text: modelData.stopped ? "Riprendi" : "Pausa"
+                              onClicked: modelData.stopped ? api.resume(modelData.pids) : api.pause(modelData.pids) }
+                        Btn { visible: !modelData.system; text: win.asked[modelData.name] ? "Sicuro?" : "Chiudi"; primary: !!win.asked[modelData.name]
+                              onClicked: {
+                                  if (win.asked[modelData.name]) { api.close(modelData.pids); const a = Object.assign({}, win.asked); delete a[modelData.name]; win.asked = a }
+                                  else { const a = Object.assign({}, win.asked); a[modelData.name] = true; win.asked = a }
+                              } }
+                    }
+                }
+            }
+        }
+    }
+}

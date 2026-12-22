@@ -1,0 +1,22 @@
+#!/bin/bash
+# Mocha OS: apre il terminale di sistema (Kitty, altrimenti quello che c'è).
+# Uso: mocha-terminale [--hold] [comando...]
+hold=0; [ "$1" = "--hold" ] && { hold=1; shift; }
+if command -v kitty >/dev/null; then
+    args=(); [ $hold = 1 ] && args+=(--hold)
+    exec kitty "${args[@]}" "$@"
+fi
+if command -v ghostty >/dev/null; then
+    args=(); [ $hold = 1 ] && args+=(--wait-after-command=true)
+    [ $# -gt 0 ] && exec ghostty "${args[@]}" -e "$@"; exec ghostty "${args[@]}"
+fi
+for t in konsole ptyxis xterm; do
+    command -v $t >/dev/null || continue
+    [ $# -eq 0 ] && exec $t
+    case $t in
+        konsole) [ $hold = 1 ] && exec konsole --hold -e "$@"; exec konsole -e "$@";;
+        ptyxis) exec ptyxis -x "$*";;
+        *) exec $t -e "$@";;
+    esac
+done
+notify-send -i utilities-terminal "Mocha OS" "Nessun terminale installato"

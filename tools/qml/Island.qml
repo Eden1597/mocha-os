@@ -1,0 +1,956 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Effects
+import org.kde.layershell as LayerShell
+import org.kde.plasma.workspace.calendar as PlasmaCalendar
+import Mocha
+
+// Mocha Island: un'unica isola nera in alto al centro che cambia forma con quello che succede,
+// disegnata come nella presentazione di Mocha OS. A riposo e' l'orologio; poi musica, timer,
+// notifiche (con i loro pulsanti), microfono, download... Passandoci sopra si apre con il mese,
+// gli impegni e tutte le attivita'. Nello stesso processo: il "bordo di luce" delle notifiche.
+QtObject {
+    id: root
+    property var st: ({})
+    property var flash: null          // evento passeggero: {icon, text, sub, color, until, actions, progress}
+    property var note: null           // notifica mostrata come scheda
+    property bool notePaused: false   // il mouse e' sopra la scheda: non sparisce
+    property bool replying: false     // stai scrivendo una risposta dentro l'isola
+    property bool typing: false       // stai scrivendo un comando nella scheda Comandi
+    // schede dell'isola aperta, scelte in Mocha Studio › Isola
+    readonly property var pages: (st.isola && st.isola.schede) || ["calendario"]
+    property string page: ""
+    readonly property string curPage: pages.indexOf(page) >= 0 ? page : (pages.length ? pages[0] : "")
+    readonly property var pageInfo: ({ calendario: ["Calendario", "view-calendar"], meteo: ["Meteo", "weather-few-clouds"],
+        media: ["Media", "media-playback-start"], scorciatoie: ["Scorciatoie", "edit-paste"], comandi: ["Comandi", "configure"] })
+    property int hot: 0               // pulsanti sotto il mouse (il clic sull'isola non deve scattare)
+    property bool open: false
+    onOpenChanged: if (!open) typing = false
+    property real now: Date.now() / 1000       // avanza solo quando c'e' un conto alla rovescia da mostrare
+    property Timer _tick: Timer { interval: 1000; repeat: true; triggeredOnStart: true
+        running: !!(root.st.shutdown || root.st.recStart || (root.st.timers && root.st.timers.length))
+        onTriggered: root.now = Date.now() / 1000 }
+    readonly property color acc: st.accent || Theme.accent
+    readonly property color ink: Theme.text
+    readonly property color sub: Theme.subtext
+
+    function fmt(s) {
+        s = Math.max(0, Math.round(s))
+        let h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60
+        return h ? h + ":" + String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0") : m + ":" + String(x).padStart(2, "0")
+    }
+
+    // preferenze (Mocha Studio › Isola)
+    readonly property var show: (st.isola && st.isola.mostra) || ({})
+    readonly property var rest: (st.isola && st.isola.riposo) || ({})
+    readonly property var look: (st.isola && st.isola.aspetto) || ({})
+    function on(k) { return root.show[k] !== false }
+    // tutte le attivita' in corso, dalla piu' importante
+    readonly property var items: {
+        let out = [], s = Object.assign({}, root.st)
+        if (!on("spegnimento")) s.shutdown = null
+        if (!on("privacy")) { s.screen = []; s.mic = []; s.cam = [] }
+        if (!on("timer")) s.timers = []
+        if (!on("download")) { s.download = null; s.done = null }
+        if (!on("musica")) s.music = null
+        if (s.shutdown) out.push({ key: "sd", kind: "timer", icon: "system-shutdown", color: Theme.red, label: s.shutdown.verb,
+            text: s.shutdown.verb + " tra " + fmt(s.shutdown.end - root.now), short: fmt(s.shutdown.end - root.now),
+            actions: [{ label: "Annulla", kind: "shutdown-cancel", arg: "" }] })
+        // la tua registrazione (Spectacle): cronometro e «Ferma»; le altre app che vedono lo schermo restano un avviso
+        const altri = (s.screen || []).filter(x => x.toLowerCase().indexOf("spectacle") < 0)
+        if (s.recStart) out.push({ key: "myrec", kind: "timer", icon: "media-record", color: Theme.red, label: "Registrazione",
+            text: "Registrazione · " + fmt(root.now - s.recStart), short: fmt(root.now - s.recStart),
+            actions: [{ label: "Ferma", kind: "rec-stop", arg: "" }] })
+        if (altri.length) out.push({ key: "rec", kind: "generic", icon: "media-record", color: Theme.red, dot: true,
+            text: altri.join(", "), sub: "Sta vedendo lo schermo", short: "", actions: [] })
+        if ((s.mic && s.mic.length) || (s.cam && s.cam.length)) {
+            let who = (s.cam || []).concat((s.mic || []).filter(a => (s.cam || []).indexOf(a) < 0))
+            let what = s.cam.length && s.mic.length ? "Webcam e microfono" : s.cam.length ? "Webcam" : "Microfono"
+            out.push({ key: "mic", kind: "generic", icon: s.cam.length ? "camera-web" : (s.muted ? "microphone-sensitivity-muted" : "audio-input-microphone"),
+                color: s.cam.length ? Theme.green : (s.muted ? Theme.overlay : Theme.yellow), dot: !s.muted,
+                text: who.slice(0, 2).join(", ") || "Un'app", sub: what + (s.muted && s.mic.length ? " · muto" : " in uso"), short: "",
+                actions: s.mic.length ? [{ label: s.muted ? "Riattiva" : "Silenzia", kind: "mute", arg: "" }] : [] })
+        }
+        for (let t of (s.timers || [])) out.push({ key: "t" + t.unit, kind: "timer", icon: "alarm-symbolic", color: root.acc, label: t.label,
+            text: t.label + " · " + fmt(t.end - root.now), short: fmt(t.end - root.now), actions: [{ label: "Ferma", kind: "timer-cancel", arg: t.unit }] })
+        if (s.conv) out.push({ key: "conv", kind: "generic", icon: "view-refresh", color: root.acc, text: s.conv.text + (s.conv.p > 0 ? " → " + s.conv.sub : ""),
+            sub: s.conv.p > 0 ? "" : s.conv.sub + "…", short: s.conv.p > 0 ? Math.round(s.conv.p * 100) + "%" : "", progress: s.conv.p > 0 ? s.conv.p : undefined,
+            busy: !(s.conv.p > 0), actions: [{ label: "Annulla", kind: "conv-stop", arg: "" }] })
+        if (s.custodia) out.push({ key: "custodia", kind: "generic", icon: "mochaglass-custodia", color: root.acc, text: "Copio i tuoi file", sub: "Custodia",
+            short: s.custodia.p > 0 ? Math.round(s.custodia.p * 100) + "%" : "", progress: s.custodia.p > 0 ? s.custodia.p : undefined, busy: !(s.custodia.p > 0),
+            actions: [{ label: "Apri", kind: "custodia-apri", arg: "" }] })
+        if (s.download) out.push({ key: "dl", kind: "generic", icon: "folder-download", color: root.acc, busy: true,
+            text: s.download.name, short: "", sub: "Download · " + s.download.size + (s.download.count > 1 ? " · altri " + (s.download.count - 1) : ""), actions: [] })
+        if (s.done) out.push({ key: "done", kind: "generic", icon: "emblem-ok-symbolic", color: Theme.green, text: s.done.name, sub: "Download completato", short: "",
+            actions: [{ label: "Apri", kind: "open", arg: s.done.path }, { label: "Mostra", kind: "show", arg: s.done.path }] })
+        if (s.music) out.push({ key: "music", kind: "music", icon: "media-playback-start", art: s.music.art, color: root.acc, eq: s.music.playing,
+            text: s.music.title, sub: s.music.artist, short: "", music: s.music,
+            actions: [{ label: "", icon: "media-skip-backward", kind: "Previous", arg: s.music.bus },
+                      { label: "", icon: s.music.playing ? "media-playback-pause" : "media-playback-start", kind: "PlayPause", arg: s.music.bus },
+                      { label: "", icon: "media-skip-forward", kind: "Next", arg: s.music.bus }] })
+        // la musica in pausa resta solo se apri l'isola
+        return out.filter(i => i.key !== "music" || i.eq || (root.open && on("musicaPausa")))
+    }
+    // a riposo l'isola e' l'orologio (al posto di quello di KDE): ora e giorno, clic = mese e impegni
+    property date clock: new Date()
+    property Timer _clock: Timer { interval: 1000; repeat: true; running: true
+        onTriggered: { const d = new Date(); if (root.rest.secondi || d.getMinutes() !== root.clock.getMinutes() || d.getDate() !== root.clock.getDate()) root.clock = d } }
+    readonly property string hhmm: Qt.formatTime(clock, root.rest.secondi ? "HH:mm:ss" : "HH:mm")
+    // il testo a riposo, come scelto in Studio
+    property string nextEvent: ""
+    function updateNextEvent() {
+        if (!root.rest.impegno) { nextEvent = ""; return }
+        let best = null; const now = Date.now(), end = new Date(root.clock.getFullYear(), root.clock.getMonth(), root.clock.getDate() + 1).getTime()
+        try {
+            cal.displayedDate = root.clock
+            for (const e of (cal.daysModel.eventsForDate(root.clock) || [])) {
+                if (e.isAllDay) continue
+                const t = e.startDateTime.getTime()
+                if (t >= now && (!best || t < best.at)) best = { at: t, title: e.title }
+            }
+        } catch (err) {}
+        try { for (const r of api.reminders()) if (r.at >= now && r.at < end && (!best || r.at < best.at)) best = { at: r.at, title: r.title } } catch (err) {}
+        nextEvent = best ? Qt.formatTime(new Date(best.at), "HH:mm") + " " + best.title : ""
+    }
+    onClockChanged: if (clock.getSeconds() === 0 || !rest.secondi) updateNextEvent()
+    onRestChanged: updateNextEvent()
+    readonly property string restText: {
+        const st = root.rest.stile || "oragiorno"
+        let parts = st === "punto" ? [] : [root.hhmm]
+        if (st === "oragiorno") parts.push(root.clock.toLocaleDateString(Qt.locale(), "ddd d"))
+        if (st === "oradata") parts.push(root.clock.toLocaleDateString(Qt.locale(), "d MMM"))
+        if (root.rest.meteo && root.st.isola && root.st.isola.meteo) parts.push(root.st.isola.meteo.temp + "°")
+        if (root.st.isola && root.st.isola.modalita) parts.push(root.st.isola.modalita)
+        if (root.nextEvent) parts.push(root.nextEvent.length > 28 ? root.nextEvent.slice(0, 27) + "…" : root.nextEvent)
+        return parts.join("  ·  ")
+    }
+    readonly property var clockItem: ({ key: "clock", kind: "clock", icon: "", color: root.acc, text: hhmm, short: "", actions: [] })
+    readonly property var cur: note ? note : flash ? flash : (items.length ? items[0] : clockItem)
+    readonly property bool idle: cur.kind === "clock"
+
+    // quello che si vede: cambia a meta' della dissolvenza, cosi' forma e contenuto si muovono insieme
+    property var view: clockItem
+    property bool growing: true
+    property int settle: 0            // attesa prima che il contenuto compaia: la forma deve quasi aver finito di crescere
+    function rank(i) { return !i || i.kind === "clock" ? 0 : i.kind === "note" ? 2 : 1 }
+    onCurChanged: {
+        if (view && cur && view.key === cur.key && !swapAnim.running) { view = cur; return }
+        growing = rank(cur) >= rank(view)
+        settle = !growing ? 30 : rank(cur) === 2 ? 140 : rank(cur) > rank(view) ? 90 : 50
+        swapAnim.restart()
+    }
+    property SequentialAnimation _swap: SequentialAnimation {
+        id: swapAnim
+        NumberAnimation { target: face; property: "opacity"; to: 0; duration: Theme.ms(80); easing.type: Easing.InQuad }
+        ScriptAction { script: root.view = root.cur }
+        PauseAnimation { duration: root.settle }
+        ParallelAnimation {
+            NumberAnimation { target: face; property: "opacity"; to: 1; duration: Theme.ms(240); easing.type: Easing.OutCubic }
+            NumberAnimation { target: face; property: "scale"; from: 0.94; to: 1; duration: Theme.ms(300); easing.type: Easing.OutCubic }
+        }
+    }
+
+    // notifiche: scheda come nella presentazione, poi l'isola torna com'era
+    function showNote(n) {
+        root.open = false
+        root.note = Object.assign({ key: "n" + n.id + "-" + Date.now(), kind: "note" }, n)
+        if (n.urgent) noteEnd.stop(); else noteEnd.restart()
+    }
+    function dismissNote() { noteEnd.stop(); root.note = null; root.notePaused = false; root.hot = 0; root.replying = false }
+    // risposta scritta nell'isola: la consegna il backend (risposta vera dove l'app la offre,
+    // altrimenti apre la chat giusta e la scrive li')
+    function sendReply(text) {
+        const n = root.note
+        if (!n || !text.trim()) { root.replying = false; return }
+        api.notifReply(n.id, text)
+        root.dismissNote()
+        root.flash = { key: "reply" + Date.now(), kind: "generic", icon: "mail-reply-sender", color: root.acc,
+            text: "Risposta inviata", sub: n.title || "", short: "", until: Date.now() + 2200, actions: [] }
+        flashEnd.interval = 2300; flashEnd.restart()
+    }
+    property Timer _noteEnd: Timer { id: noteEnd; interval: 7000
+        onTriggered: root.notePaused ? restart() : root.dismissNote() }
+
+    readonly property bool shown: true
+    function sync() { if (root.shown) { win.visible = true; win.updateMask() } }
+    Component.onCompleted: sync()
+
+    property Connections _conn: Connections {
+        target: api
+        function onChanged(s) {
+            root.st = s
+            if (root.flash && Date.now() > root.flash.until) root.flash = null
+            root.sync()
+        }
+        function onClip(c) {
+            if (!c.sempre && !root.on("appunti")) return
+            root.flash = { key: "clip" + Date.now(), kind: "generic", icon: c.icon, color: c.color || root.acc, text: c.label, sub: c.sub !== undefined ? c.sub : c.detail, short: "",
+                until: Date.now() + (c.durata || 7000), actions: c.actions.map(a => ({ label: a.label, kind: a.id,
+                    arg: a.id === "copyresult" ? c.result : a.id === "copyrgb" ? c.detail : a.id === "copyclean" ? c.detail.replace(/[^\d+A-Z]/gi, "") : c.detail })) }
+            flashEnd.interval = (c.durata || 7000) + 100; flashEnd.restart()
+        }
+        function onVolume(v, muted, label) {
+            if (!root.on("volume")) return
+            root.flash = { key: "vol", kind: "generic", icon: muted || v === 0 ? "audio-volume-muted" : v < 34 ? "audio-volume-low" : v < 67 ? "audio-volume-medium" : "audio-volume-high",
+                color: v > 100 ? Theme.yellow : root.acc, text: label, short: muted ? "Muto" : v + "%", progress: muted ? 0 : v / 100,
+                until: Date.now() + 1600, actions: [] }
+            flashEnd.interval = 1700; flashEnd.restart()
+        }
+        function onSaid(text, ok) {
+            root.flash = { key: "said" + Date.now(), kind: "generic", icon: ok ? "emblem-ok-symbolic" : "dialog-warning",
+                color: ok ? root.acc : Theme.yellow, text: text, sub: "", short: "", until: Date.now() + 3500, actions: [] }
+            flashEnd.interval = 3600; flashEnd.restart()
+        }
+        function onNotif(n) { root.showNote(n) }
+        function onNotifGone(id) { if (root.note && root.note.id === id) root.dismissNote() }
+        function onGlow(color, urgent) { for (let i = 0; i < glows.count; i++) glows.objectAt(i).fire(color, urgent) }
+    }
+    property Timer _flash: Timer { id: flashEnd; interval: 1700
+        onTriggered: {
+            if (!root.flash) return
+            // con il mouse sopra, le schede con pulsanti aspettano che tu scelga
+            if (hover.hovered && root.flash.actions && root.flash.actions.length) { root.flash.until = Date.now() + 2500; interval = 2600; restart(); return }
+            if (Date.now() > root.flash.until - 50) root.flash = null } }
+
+    // ---------------------------------------------------------------- isola
+    property Window _win: Window {
+        id: win
+        width: 760; height: 520
+        color: "transparent"
+        title: "Mocha Island"
+        visible: false
+        LayerShell.Window.scope: "mochaglass-island"
+        LayerShell.Window.layer: LayerShell.Window.LayerOverlay
+        LayerShell.Window.anchors: LayerShell.Window.AnchorTop
+        LayerShell.Window.margins.top: 6
+        LayerShell.Window.exclusionZone: -1
+        LayerShell.Window.keyboardInteractivity: root.replying || root.typing ? LayerShell.Window.KeyboardInteractivityOnDemand
+                                                               : LayerShell.Window.KeyboardInteractivityNone
+
+        // solo l'isola riceve i clic: il resto della finestra e' trasparente anche al mouse
+        function updateMask() { api.setMask(win, pill.x - 2, pill.y, pill.width + 4, pill.height + 4) }
+        // monitor: quello scelto (clic destro sull'isola lo cambia), altrimenti il principale di KDE
+        function placeOn(name, force) {
+            for (const s of Qt.application.screens) if (s.name === name) {
+                if (!force && win.screen && win.screen.name === name && win.visible) return true
+                const was = win.visible
+                win.visible = false            // la superficie layer-shell va ricreata sul nuovo monitor
+                win.screen = s
+                win.visible = was
+                return true
+            }
+            return false
+        }
+        function nextScreen() {
+            const ss = Qt.application.screens
+            if (ss.length < 2) return
+            const i = ss.findIndex(s => s.name === win.screen.name)
+            const next = ss[(i + 1) % ss.length].name
+            root.open = false
+            placeOn(next)
+            api.setIslandScreen(next)
+            updateMask()
+        }
+        // il monitor scelto, se c'e'; altrimenti il principale; altrimenti il primo acceso
+        function relocate() {
+            const want = api.islandScreen(), names = Qt.application.screens.map(s => s.name)
+            const target = names.indexOf(want) >= 0 ? want : (names.indexOf(api.primaryScreen()) >= 0 ? api.primaryScreen() : names[0])
+            if (target === undefined) return
+            placeOn(target, true)
+            win.visible = true
+            console.log("isola sul monitor", win.screen.name)
+            updateMask()
+        }
+        Component.onCompleted: relocate()
+        // monitor spento o staccato (la finestra layer-shell sparisce con lui) e poi riacceso
+        property Connections _screens: Connections { target: Qt.application
+            function onScreensChanged() { relocateLater.restart() } }
+        property Timer _relocate: Timer { id: relocateLater; interval: 800; onTriggered: win.relocate() }
+
+        // ombra sfumata vera (prima erano due rettangoli scuri che su sfondi chiari facevano un alone a gradino)
+        RectangularShadow { anchors.fill: pill; radius: pill.radius; blur: 16; spread: 0; offset.y: 4
+            color: Qt.rgba(0, 0, 0, 0.32) }
+
+        Rectangle {
+            id: pill
+            readonly property string kind: root.view ? root.view.kind : "clock"
+            readonly property real wantW: root.open ? 600
+                : kind === "clock" ? face.implicitWidth + 56
+                : kind === "note" ? 520
+                : Math.max(240, face.implicitWidth + 40)
+            readonly property real wantH: root.open ? Math.max(44, list.implicitHeight + 24)
+                : kind === "clock" ? 34 : kind === "note" ? face.implicitHeight + 36 : 50
+            x: Math.round((win.width - width) / 2); y: 0
+            width: wantW; height: wantH
+            radius: Math.min(26, height / 2)
+            color: Qt.rgba(0.024, 0.024, 0.039, root.look.opacita !== undefined ? root.look.opacita : 0.97)
+            border.width: root.look.bordo === "nessuno" ? 0 : 1
+            border.color: root.look.bordo === "chiaro" ? Qt.rgba(1, 1, 1, 0.22)
+                        : Theme.alpha(!root.open && root.view && root.view.color === Theme.red ? Theme.red : root.acc, 0.35)
+            clip: true
+            onXChanged: win.updateMask(); onWidthChanged: win.updateMask(); onHeightChanged: win.updateMask()
+            Behavior on width { NumberAnimation { duration: Theme.ms(460); easing.type: root.growing ? Easing.OutBack : Easing.OutCubic; easing.overshoot: 1.2 } }
+            Behavior on height { NumberAnimation { duration: Theme.ms(420); easing.type: root.growing ? Easing.OutBack : Easing.OutCubic; easing.overshoot: 1.2 } }
+            Behavior on border.color { ColorAnimation { duration: Theme.ms(300) } }
+
+            // ---- compatta: una vista per tipo di attivita'
+            Item {
+                anchors.fill: parent
+                opacity: root.open ? 0 : 1
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: Theme.ms(120) } }
+                Loader {
+                    id: face
+                    anchors.centerIn: parent
+                    sourceComponent: ({ clock: clockView, music: musicView, timer: timerView, note: noteView })[pill.kind] || genericView
+                }
+            }
+
+            // ---- aperta: mese, impegni e tutte le attivita' con i comandi
+            ColumnLayout {
+                id: list
+                visible: opacity > 0; opacity: root.open ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
+                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                anchors.margins: 14
+                spacing: 8
+                // schede (solo se ne hai scelte piu' d'una)
+                Row {
+                    visible: root.pages.length > 1
+                    Layout.alignment: Qt.AlignHCenter; spacing: 6
+                    Repeater {
+                        model: root.pages
+                        Rectangle {
+                            required property string modelData
+                            readonly property bool sel: root.curPage === modelData
+                            height: 28; width: tl.implicitWidth + 40; radius: 14
+                            color: sel ? Theme.alpha(root.acc, 0.22) : tm.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                            border.width: sel ? 1 : 0; border.color: Theme.alpha(root.acc, 0.5)
+                            Row { anchors.centerIn: parent; spacing: 6
+                                Ico { anchors.verticalCenter: parent.verticalCenter; name: (root.pageInfo[modelData] || ["", ""])[1]; px: 14 }
+                                Txt { id: tl; anchors.verticalCenter: parent.verticalCenter; text: (root.pageInfo[modelData] || [modelData])[0]; size: 12.5
+                                      font.weight: sel ? Font.DemiBold : Font.Normal; color: sel ? root.ink : root.sub } }
+                            MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: { root.page = modelData; root.typing = false }
+                                onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) }
+                        }
+                    }
+                }
+                Agenda { Layout.fillWidth: true; active: root.open && root.curPage === "calendario"; visible: root.curPage === "calendario" }
+                WeatherPage { Layout.fillWidth: true; visible: root.curPage === "meteo" }
+                MediaPage { Layout.fillWidth: true; visible: root.curPage === "media" }
+                ShortcutsPage { Layout.fillWidth: true; visible: root.curPage === "scorciatoie" }
+                CommandsPage { Layout.fillWidth: true; visible: root.curPage === "comandi" }
+                Rectangle { Layout.fillWidth: true; Layout.topMargin: 4; Layout.bottomMargin: 4; implicitHeight: 1; color: Qt.rgba(1, 1, 1, 0.08)
+                            visible: root.items.length > 0 || !!root.flash }
+                Repeater {
+                    readonly property var voci: root.items.filter(i => !(root.curPage === "media" && i.key === "music"))   // il brano è già nella scheda
+                    model: root.flash ? [root.flash].concat(voci) : voci
+                    delegate: RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true; spacing: 12
+                        Glyph { item: modelData; px: 36 }
+                        ColumnLayout {
+                            Layout.fillWidth: true; spacing: 1
+                            Txt { Layout.fillWidth: true; text: modelData.text; size: 15; font.weight: Font.Bold; color: root.ink; font.features: { "tnum": 1 } }
+                            Txt { Layout.fillWidth: true; visible: !!modelData.sub; text: modelData.sub || ""; size: 12; color: root.sub }
+                        }
+                        Repeater {
+                            model: modelData.actions
+                            delegate: Pill {
+                                required property var modelData
+                                label: modelData.label || ""; icon: modelData.icon || ""
+                                onClicked: { api.action(modelData.kind, modelData.arg); if (root.flash && root.flash.kind === "generic" && root.flash.until) root.flash = null }
+                            }
+                        }
+                    }
+                }
+            }
+            HoverHandler { id: hover
+                onHoveredChanged: {
+                    if (root.note) { root.notePaused = hovered; if (!hovered) noteEnd.restart(); return }
+                    hovered ? openTimer.restart() : closeTimer.restart()
+                } }
+            TapHandler {
+                onTapped: {
+                    if (root.hot > 0) return
+                    if (root.note) { if (root.note.hasDefault) api.notifAction(root.note.id, "default"); root.dismissNote(); return }
+                    root.open = !root.open
+                } }
+            // file trascinati sull'isola: si convertono o si parcheggiano nello scaffale
+            DropArea {
+                id: dropZone
+                anchors.fill: parent
+                keys: ["text/uri-list"]
+                onEntered: (drag) => { if (!drag.hasUrls) { drag.accepted = false; return }
+                    root.open = false; root.dismissNote()
+                    root.flash = { key: "lascia", kind: "generic", icon: "document-import", color: root.acc, text: "Lascia qui", sub: "Converti o tieni nello scaffale",
+                                   short: "", until: Date.now() + 60000, actions: [] } }
+                onExited: if (root.flash && root.flash.key === "lascia") root.flash = null
+                onDropped: (drop) => { root.flash = null; api.drop(drop.urls.map(u => u.toString())); drop.accept(Qt.CopyAction); root.open = true; closeTimer.interval = 6000; closeTimer.restart() }
+            }
+            TapHandler { acceptedButtons: Qt.RightButton; onTapped: win.nextScreen() }   // clic destro: sull'altro monitor
+        }
+        Timer { id: openTimer; interval: 350; onTriggered: if (hover.hovered && !root.idle && !root.note && root.look.apriPassando !== false) root.open = true }
+        Timer { id: closeTimer; interval: 600; onTriggered: { interval = 600; if (!hover.hovered && !root.typing) root.open = false } }
+
+        // ---------------- viste compatte (come nella presentazione)
+        Component { id: clockView
+            Row { spacing: 8
+                Rectangle { visible: (root.rest.stile || "") === "punto"; width: 8; height: 8; radius: 4; color: root.acc
+                            anchors.verticalCenter: parent.verticalCenter }
+                Ico { visible: !!(root.rest.meteo && root.st.isola && root.st.isola.meteo); name: (root.st.isola && root.st.isola.meteo) ? root.st.isola.meteo.icon : ""
+                      px: 16; anchors.verticalCenter: parent.verticalCenter }
+                Txt { visible: text !== ""; text: root.restText; size: 16; font.weight: Font.DemiBold
+                      color: root.ink; font.features: { "tnum": 1 }; anchors.verticalCenter: parent.verticalCenter } } }
+
+        Component { id: musicView
+            Row {
+                spacing: 14
+                Item { width: 32; height: 32; anchors.verticalCenter: parent.verticalCenter
+                    Rectangle { anchors.fill: parent; radius: 8; visible: cover.status !== Image.Ready
+                        gradient: Gradient { GradientStop { position: 0; color: root.acc } GradientStop { position: 1; color: "#f5c2e7" } } }
+                    Image { id: cover; anchors.fill: parent; asynchronous: true; sourceSize.width: 96; sourceSize.height: 96
+                        source: root.view.art ? "image://round/" + root.view.art.replace("file://", "") + "?r=0.25" : "" } }
+                Column { anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(250, Math.max(mt.implicitWidth, ma.implicitWidth))
+                    Txt { id: mt; width: parent.width; text: root.view.text || ""; size: 15; font.weight: Font.Bold; color: root.ink }
+                    Txt { id: ma; width: parent.width; visible: text !== ""; text: root.view.sub || ""; size: 12; color: root.sub } }
+                Bars { playing: !!root.view.eq; anchors.verticalCenter: parent.verticalCenter }
+                Dots { anchors.verticalCenter: parent.verticalCenter }
+            } }
+
+        Component { id: timerView
+            Row {
+                spacing: 14
+                Item { width: 26; height: 26; anchors.verticalCenter: parent.verticalCenter
+                    Rectangle { anchors.fill: parent; radius: 13; color: "transparent"; border.width: 3; border.color: Theme.alpha(root.view.color, 0.3) }
+                    Rectangle { width: 26; height: 3; radius: 2; color: root.view.color; anchors.centerIn: parent
+                        RotationAnimation on rotation { from: 0; to: 360; duration: 6000; loops: Animation.Infinite; running: win.visible } } }
+                Txt { text: root.view.label || ""; size: 16; font.weight: Font.Bold; color: root.ink; anchors.verticalCenter: parent.verticalCenter }
+                Txt { text: root.view.short || ""; display: true; size: 20; font.weight: Font.Bold; color: root.view.color
+                      font.features: { "tnum": 1 }; anchors.verticalCenter: parent.verticalCenter }
+                Dots { anchors.verticalCenter: parent.verticalCenter }
+            } }
+
+        Component { id: genericView
+            Row {
+                spacing: 12
+                Glyph { item: root.view; px: 30; anchors.verticalCenter: parent.verticalCenter }
+                Column { anchors.verticalCenter: parent.verticalCenter; spacing: 1
+                    width: Math.min(300, Math.max(root.view.progress !== undefined ? 170 : 0, gt.implicitWidth, gs.visible ? gs.implicitWidth : 0))
+                    Txt { id: gt; width: parent.width; text: root.view.text || ""; size: 15; font.weight: Font.Bold; color: root.ink; font.features: { "tnum": 1 } }
+                    Txt { id: gs; width: parent.width; visible: !!root.view.sub; text: root.view.sub || ""; size: 12; color: root.sub }
+                    Item { visible: root.view.progress !== undefined; width: parent.width; height: 9
+                        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 4; radius: 2; color: Qt.rgba(1, 1, 1, 0.10)
+                            Rectangle { height: parent.height; radius: 2; color: root.view.color
+                                width: parent.width * Math.min(1, root.view.progress || 0)
+                                Behavior on width { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } } } } } }
+                Txt { visible: !!root.view.short; text: root.view.short || ""; display: true; size: 18; font.weight: Font.Bold
+                      color: root.view.color; font.features: { "tnum": 1 }; anchors.verticalCenter: parent.verticalCenter }
+                Dots { anchors.verticalCenter: parent.verticalCenter }
+            } }
+
+        Component { id: noteView
+            Item {
+                implicitWidth: 484
+                implicitHeight: root.replying ? field.y + field.height
+                              : buttons.visible ? buttons.y + buttons.height : Math.max(40, body.y + body.height)
+                Item { width: 40; height: 40
+                    Rectangle { anchors.fill: parent; radius: 20; visible: avatar.status !== Image.Ready
+                        color: root.view.icon ? Theme.alpha(root.view.color || root.acc, 0.22) : (root.view.color || root.acc) }
+                    Image { id: avatar; anchors.fill: parent; asynchronous: true; sourceSize.width: 96; sourceSize.height: 96
+                        source: root.view.image ? "image://round/" + root.view.image + "?r=0.5" : "" }
+                    Ico { anchors.centerIn: parent; visible: avatar.status !== Image.Ready && !!root.view.icon; name: root.view.icon || ""; px: 24 }
+                    Txt { anchors.centerIn: parent; visible: avatar.status !== Image.Ready && !root.view.icon
+                          text: (root.view.title || "?").charAt(0).toUpperCase(); display: true; size: 20; font.weight: Font.Black; color: Theme.crust } }
+                Txt { id: title; x: 54; y: 0; width: parent.width - 54; text: root.view.title || ""; size: 16; font.weight: Font.Bold; color: root.ink }
+                Txt { id: body; x: 54; y: 22; width: parent.width - 54; visible: text !== ""; text: root.view.body || ""; size: 15; color: root.sub
+                      wrapMode: Text.WordWrap; maximumLineCount: 2 }
+                Row {
+                    id: buttons
+                    x: 54; y: (body.visible ? body.y + body.height : title.y + title.height) + 16; spacing: 10
+                    readonly property var model: {
+                        const a = (root.view.actions || []).slice()
+                        if (!a.length && root.view.hasDefault) a.push({ key: "default", label: "Apri" })
+                        return a.length ? a.concat([{ key: "dismiss", label: "Più tardi" }]) : []
+                    }
+                    visible: model.length > 0 && !root.replying
+                    Repeater {
+                        model: buttons.model
+                        Pill {
+                            required property var modelData
+                            required property int index
+                            label: modelData.label; strong: index === 0 && modelData.key !== "dismiss"; wide: true
+                            onClicked: {
+                                if (modelData.key === "mocha-rispondi" && root.view.canType) {   // scrivi qui
+                                    root.replying = true; root.notePaused = true; noteEnd.stop()
+                                    win.requestActivate(); input.forceActiveFocus()
+                                    return
+                                }
+                                if (modelData.key !== "dismiss") api.notifAction(root.view.id, modelData.key)
+                                root.dismissNote()
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    id: field
+                    visible: root.replying
+                    x: 54; y: buttons.y; width: parent.width - 54; height: 36; radius: 18
+                    color: Qt.rgba(1, 1, 1, 0.08); border.width: 1; border.color: Theme.alpha(root.acc, 0.6)
+                    TextInput {
+                        id: input
+                        anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 44
+                        verticalAlignment: TextInput.AlignVCenter
+                        color: root.ink; font.pixelSize: 15; selectionColor: root.acc; clip: true
+                        Txt { anchors.verticalCenter: parent.verticalCenter; visible: !input.text && !input.activeFocus
+                              text: "Scrivi la risposta…"; size: 15; color: root.sub }
+                        Keys.onReturnPressed: root.sendReply(text)
+                        Keys.onEnterPressed: root.sendReply(text)
+                        Keys.onEscapePressed: { root.replying = false; text = ""; noteEnd.restart() }
+                        onVisibleChanged: if (visible) { text = ""; forceActiveFocus() }
+                    }
+                    Pill { anchors.right: parent.right; anchors.rightMargin: 3; anchors.verticalCenter: parent.verticalCenter
+                           icon: "document-send"; strong: true; implicitHeight: 30; implicitWidth: 30
+                           onClicked: root.sendReply(input.text) }
+                }
+            } }
+    }
+
+    // ---------------------------------------------------------------- pezzi riusati
+    // pulsante a pillola: pieno nell'accento (azione principale) o vetro chiaro
+    component Pill: Rectangle {
+        id: pb
+        property string label: ""
+        property string icon: ""
+        property bool strong: false
+        property bool wide: false
+        signal clicked()
+        implicitHeight: wide ? 30 : 32
+        implicitWidth: label ? Math.max(wide ? 108 : 0, pl.implicitWidth + 32) : 32
+        width: implicitWidth; height: implicitHeight
+        radius: height / 2
+        color: strong && !label ? Theme.alpha(root.acc, pm.containsMouse ? 0.5 : 0.36)      // l'icona chiara deve staccare
+             : strong ? (pm.containsMouse ? Qt.lighter(root.acc, 1.08) : root.acc)
+                      : (pm.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.08))
+        scale: pm.pressed ? 0.94 : 1
+        Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
+        Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
+        Ico { visible: !pb.label; anchors.centerIn: parent; name: pb.icon; px: 16 }
+        Txt { id: pl; visible: !!pb.label; anchors.centerIn: parent; text: pb.label; size: 14
+              font.weight: pb.strong ? Font.Bold : Font.Normal; color: pb.strong ? Theme.crust : root.ink }
+        MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+            onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1))
+            onClicked: pb.clicked() }
+    }
+
+    // equalizzatore della musica: cinque barre nell'accento
+    component Bars: Item {
+        id: bars
+        property bool playing: true
+        property real ph: 0
+        implicitWidth: 40; implicitHeight: 30
+        width: implicitWidth; height: implicitHeight
+        FrameAnimation { running: bars.playing && bars.visible && win.visible; onTriggered: bars.ph += frameTime }
+        Row { anchors.centerIn: parent; spacing: 4
+            Repeater { model: 5
+                Rectangle { required property int index
+                    width: 4; radius: 2; color: root.acc; anchors.verticalCenter: parent.verticalCenter
+                    opacity: bars.playing ? 1 : 0.5
+                    height: bars.playing ? 6 + 18 * Math.abs(Math.sin(bars.ph * 6 + index * 1.4)) : 6 } } }
+    }
+
+    // altre attivita' in corso (pallini dei loro colori)
+    component Dots: Row {
+        spacing: 4
+        visible: root.items.length > 1 && !root.flash && !root.note
+        Repeater { model: Math.max(0, Math.min(3, root.items.length - 1))
+            Rectangle { required property int index
+                width: 6; height: 6; radius: 3; opacity: 0.85
+                color: root.items[index + 1] ? root.items[index + 1].color : "transparent" } }
+    }
+
+    // ---------------------------------------------------------------- mese e impegni (isola aperta)
+    property var _plugins: PlasmaCalendar.EventPluginsManager { id: plugins; enabledPlugins: ["pimevents", "holidaysevents"] }
+    property var _cal: PlasmaCalendar.Calendar { id: cal; days: 7; weeks: 6; firstDayOfWeek: 1; today: new Date()
+        Component.onCompleted: daysModel.setPluginsManager(plugins) }
+
+    component Agenda: RowLayout {
+        id: ag
+        property bool active: false
+        property int shift: 0                         // mesi avanti/indietro
+        property var events: []
+        property var marks: ({})
+        property var scelto: null                     // giorno cliccato (null: oggi e i prossimi)
+        readonly property date guarda: scelto || root.clock
+        readonly property date month: new Date(root.clock.getFullYear(), root.clock.getMonth() + shift, 1)
+        spacing: 18
+        function key(d) { return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate() }
+        function load() {
+            if (!active) return
+            cal.displayedDate = month
+            const out = [], m = {}, today = new Date(guarda.getFullYear(), guarda.getMonth(), guarda.getDate())
+            for (let i = 0; i < (scelto ? 1 : 7); i++) {
+                const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i)
+                for (const e of (cal.daysModel.eventsForDate(day) || []))
+                    out.push({ day: i, at: e.isAllDay ? day.getTime() : e.startDateTime.getTime(), allDay: e.isAllDay,
+                               title: e.title, color: e.eventColor || root.acc })
+            }
+            for (const r of api.reminders()) {
+                const d = new Date(r.at), i = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - today) / 86400000)
+                m[key(d)] = true
+                if ((!scelto || i === 0) && !out.some(e => e.title === r.title)) out.push({ day: Math.max(0, i), at: r.at, allDay: false, title: r.title, color: Theme.yellow, reminder: true })
+            }
+            out.sort((a, b) => a.at - b.at)
+            for (let i = 0; i < 42; i++) {
+                const d = new Date(month.getFullYear(), month.getMonth(), 1 - ((month.getDay() + 6) % 7) + i)
+                if ((cal.daysModel.eventsForDate(d) || []).length) m[key(d)] = true
+            }
+            for (const e of out) m[key(new Date(e.at))] = true
+            events = out.slice(0, 6); marks = m
+        }
+        onActiveChanged: { if (active) { shift = 0; scelto = null; Qt.callLater(load) } }
+        onMonthChanged: Qt.callLater(load)
+        onSceltoChanged: Qt.callLater(load)
+        Timer { interval: 1500; running: ag.active; repeat: true; onTriggered: ag.load() }   // gli eventi arrivano da Akonadi con calma
+
+        // mese
+        ColumnLayout {
+            Layout.alignment: Qt.AlignTop; Layout.fillWidth: false; Layout.rightMargin: 14; spacing: 6
+            RowLayout {
+                Layout.fillWidth: true
+                Txt { Layout.fillWidth: true; text: ag.month.toLocaleDateString(Qt.locale(), "MMMM yyyy"); size: 14; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
+                Repeater { model: [["‹", -1], ["›", 1]]
+                    Rectangle { required property var modelData; width: 26; height: 26; radius: 13
+                        color: am.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
+                        Txt { anchors.centerIn: parent; text: modelData[0]; size: 16; alpha: 0.8 }
+                        MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ag.shift += modelData[1]
+                            onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) } } }
+            }
+            Grid {
+                columns: 7; columnSpacing: 2; rowSpacing: 2
+                Repeater { model: ["L", "M", "M", "G", "V", "S", "D"]
+                    Txt { required property string modelData; width: 38; horizontalAlignment: Text.AlignHCenter; text: modelData; size: 11; alpha: 0.6; font.weight: Font.DemiBold } }
+                Repeater {
+                    model: 42
+                    Item {
+                        required property int index
+                        readonly property date d: new Date(ag.month.getFullYear(), ag.month.getMonth(), 1 - ((ag.month.getDay() + 6) % 7) + index)
+                        readonly property bool inMonth: d.getMonth() === ag.month.getMonth()
+                        readonly property bool today: ag.key(d) === ag.key(root.clock)
+                        readonly property bool scelta: !!ag.scelto && ag.key(d) === ag.key(ag.scelto)
+                        width: 38; height: 28
+                        Rectangle { anchors.centerIn: parent; width: 26; height: 26; radius: 13
+                            color: today ? root.acc : dm.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
+                            border.width: scelta ? 1.5 : 0; border.color: today ? Theme.text : root.acc }
+                        MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: ag.scelto = today || scelta ? null : d
+                            onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) }
+                        Txt { anchors.centerIn: parent; text: d.getDate(); size: 12.5; font.weight: today ? Font.Bold : Font.Normal
+                              color: today ? Theme.crust : Theme.text; opacity: inMonth ? (d.getDay() === 0 ? 0.7 : 1) : 0.32 }
+                        Rectangle { visible: !!ag.marks[ag.key(d)] && !today; width: 4; height: 4; radius: 2; color: root.acc
+                                    anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 1 }
+                    }
+                }
+            }
+        }
+        // giorno e prossimi impegni
+        ColumnLayout {
+            Layout.fillWidth: true; Layout.alignment: Qt.AlignTop; spacing: 8
+            Txt { text: ag.guarda.toLocaleDateString(Qt.locale(), "dddd"); size: 13; color: root.acc; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
+            Txt { text: ag.guarda.toLocaleDateString(Qt.locale(), "d MMMM"); size: 26; font.weight: Font.Bold }
+            Txt { visible: ag.events.length === 0; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: ag.scelto ? "Niente in programma" : "Nessun impegno nei prossimi giorni"; size: 12.5; alpha: 0.5 }
+            Repeater {
+                model: ag.events
+                RowLayout {
+                    required property var modelData
+                    Layout.fillWidth: true; spacing: 10
+                    Rectangle { implicitWidth: 3; Layout.fillHeight: true; radius: 2; color: modelData.color }
+                    ColumnLayout { Layout.fillWidth: true; spacing: 0
+                        Txt { Layout.fillWidth: true; text: modelData.title; size: 13; font.weight: Font.DemiBold }
+                        Txt { size: 11.5; alpha: 0.55
+                              text: (ag.scelto ? (modelData.allDay ? "Tutto il giorno" : "") : modelData.day === 0 ? "Oggi" : modelData.day === 1 ? "Domani" : new Date(modelData.at).toLocaleDateString(Qt.locale(), "dddd"))
+                                    + (modelData.allDay ? "" : (ag.scelto ? "" : " · ") + Qt.formatTime(new Date(modelData.at), "HH:mm")) + (modelData.reminder ? " · promemoria" : "") } }
+                }
+            }
+            Item { Layout.fillHeight: true }
+            Txt { text: "Apri il calendario ›"; size: 12; color: root.acc
+                  MouseArea { anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { api.openCalendar(""); root.open = false }
+                      onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) } }
+        }
+    }
+
+
+    // ---------------------------------------------------------------- schede dell'isola aperta
+    // tessera con icona e scritta (scorciatoie e comandi)
+    component Tile: Rectangle {
+        id: tile
+        property string icon: ""
+        property string label: ""
+        property bool on: false
+        signal clicked()
+        implicitWidth: 132; implicitHeight: 62; radius: 16
+        color: on ? Theme.alpha(root.acc, 0.25) : tma.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.06)
+        border.width: on ? 1 : 0; border.color: Theme.alpha(root.acc, 0.6)
+        scale: tma.pressed ? 0.95 : 1
+        Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
+        Column { anchors.centerIn: parent; spacing: 4
+            Ico { anchors.horizontalCenter: parent.horizontalCenter; name: tile.icon; px: 20 }
+            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: tile.label; size: 11.5; color: tile.on ? root.ink : root.sub } }
+        MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tile.clicked()
+            onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) }
+    }
+
+    component WeatherPage: ColumnLayout {
+        id: wp
+        readonly property real basso: w && w.days && w.days.length ? Math.min(...w.days.map(d => d.min)) : 0
+        readonly property real ampio: w && w.days && w.days.length ? Math.max(1, Math.max(...w.days.map(d => d.max)) - basso) : 1
+        readonly property var w: (root.st.isola && root.st.isola.meteoPieno) || null
+        spacing: 10
+        Txt { visible: !parent.w; Layout.alignment: Qt.AlignHCenter; text: "Meteo non ancora disponibile"; size: 13; alpha: 0.55 }
+        RowLayout { visible: !!parent.w; spacing: 14
+            Ico { name: parent.parent.w ? parent.parent.w.icon : ""; px: 54 }
+            ColumnLayout { spacing: 0
+                Txt { text: parent.parent.parent.w ? parent.parent.parent.w.temp + "°" : ""; size: 34; font.weight: Font.Bold }
+                Txt { text: parent.parent.parent.w ? parent.parent.parent.w.text : ""; size: 13; color: root.sub } }
+            Item { Layout.fillWidth: true }
+            ColumnLayout { spacing: 2
+                Txt { text: parent.parent.parent.w ? "Percepita " + parent.parent.parent.w.feels + "°" : ""; size: 12; color: root.sub; Layout.alignment: Qt.AlignRight }
+                Txt { text: parent.parent.parent.w ? "Umidità " + parent.parent.parent.w.humidity + "%" : ""; size: 12; color: root.sub; Layout.alignment: Qt.AlignRight }
+                Txt { text: parent.parent.parent.w ? "Vento " + parent.parent.parent.w.wind + " km/h" : ""; size: 12; color: root.sub; Layout.alignment: Qt.AlignRight } }
+        }
+        Row { visible: !!parent.w; Layout.alignment: Qt.AlignHCenter; spacing: 4
+            Repeater { model: parent.parent.w ? parent.parent.w.hours : []
+                Column { required property var modelData; width: 64; spacing: 3
+                    Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.h; size: 11; alpha: 0.55 }
+                    Ico { anchors.horizontalCenter: parent.horizontalCenter; name: modelData.icon; px: 22 }
+                    Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.temp + "°"; size: 12.5; font.weight: Font.DemiBold }
+                    Txt { anchors.horizontalCenter: parent.horizontalCenter; visible: modelData.rain > 0; text: modelData.rain + "%"; size: 10; color: Theme.blue } } } }
+        Rectangle { visible: !!parent.w; Layout.fillWidth: true; implicitHeight: 1; color: Qt.rgba(1, 1, 1, 0.08) }
+        Repeater { model: parent.w ? parent.w.days : []
+            RowLayout { required property var modelData; Layout.fillWidth: true; spacing: 12
+                Txt { Layout.preferredWidth: 60; text: modelData.name; size: 13 }
+                Ico { name: modelData.icon; px: 20 }
+                Txt { Layout.preferredWidth: 40; Layout.leftMargin: 8; horizontalAlignment: Text.AlignRight; text: modelData.min + "°"; size: 13; color: root.sub; font.features: { "tnum": 1 } }
+                Rectangle { Layout.fillWidth: true; implicitHeight: 5; radius: 2.5; color: Qt.rgba(1, 1, 1, 0.08)
+                    Rectangle { height: 5; radius: 2.5; color: root.acc; opacity: 0.85
+                        x: parent.width * (modelData.min - wp.basso) / wp.ampio; width: Math.max(8, parent.width * (modelData.max - modelData.min) / wp.ampio) } }
+                Txt { Layout.preferredWidth: 34; text: modelData.max + "°"; size: 13; font.weight: Font.DemiBold; font.features: { "tnum": 1 } } } }
+    }
+
+    component MediaPage: ColumnLayout {
+        id: mp
+        property real pos: 0                          // secondi
+        property real fermo: 0                        // appena spostato: non farsi correggere dal lettore per un attimo
+        function tempo(x) { x = Math.floor(x); const h = Math.floor(x / 3600), q = Math.floor(x / 60) % 60, z = x % 60
+            return (h ? h + ":" + String(q).padStart(2, "0") : q) + ":" + String(z).padStart(2, "0") }
+        onMChanged: if (m && m.pos !== undefined && !pm2.pressed && Date.now() > fermo) pos = m.pos
+        Timer { interval: 1000; repeat: true; running: mp.visible && root.open && !!mp.m && mp.m.playing && !pm2.pressed; onTriggered: mp.pos = Math.min(mp.m.length || 0, mp.pos + 1) }
+        readonly property var m: root.st.music || null
+        spacing: 12
+        Txt { visible: !parent.m; Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 8; Layout.bottomMargin: 8
+              text: "Niente in riproduzione"; size: 13; alpha: 0.55 }
+        RowLayout { visible: !!parent.m; spacing: 16
+            Rectangle { implicitWidth: 92; implicitHeight: 92; radius: 18; color: Theme.alpha(root.acc, 0.2); clip: true
+                Ico { anchors.centerIn: parent; name: "media-playback-start"; px: 36; visible: !(parent.parent.parent.m && parent.parent.parent.m.art) }
+                Image { anchors.fill: parent; asynchronous: true; sourceSize.width: 184; sourceSize.height: 184
+                        source: parent.parent.parent.m && parent.parent.parent.m.art ? "image://round/" + parent.parent.parent.m.art.replace("file://", "") + "?r=0.2" : "" } }
+            ColumnLayout { Layout.fillWidth: true; spacing: 4
+                Txt { Layout.fillWidth: true; text: parent.parent.parent.m ? parent.parent.parent.m.title : ""; size: 17; font.weight: Font.Bold; elide: Text.ElideRight }
+                Txt { Layout.fillWidth: true; text: parent.parent.parent.m ? parent.parent.parent.m.artist || "" : ""; size: 13; color: root.sub; elide: Text.ElideRight }
+                Row { Layout.topMargin: 8; spacing: 10
+                    Pill { icon: "media-skip-backward"; onClicked: api.action("Previous", root.st.music.bus) }
+                    Pill { icon: root.st.music && root.st.music.playing ? "media-playback-pause" : "media-playback-start"; strong: true
+                           onClicked: api.action("PlayPause", root.st.music.bus) }
+                    Pill { icon: "media-skip-forward"; onClicked: api.action("Next", root.st.music.bus) } } }
+        }
+        RowLayout { visible: !!parent.m && parent.m.length > 0; Layout.fillWidth: true; spacing: 10
+            Txt { Layout.preferredWidth: 40; horizontalAlignment: Text.AlignRight; text: mp.tempo(mp.pos); size: 11.5; color: root.sub; font.features: { "tnum": 1 } }
+            Item { Layout.fillWidth: true; implicitHeight: 16
+                Rectangle { id: pista; anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: pm2.containsMouse || pm2.pressed ? 7 : 4; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.12)
+                    Behavior on height { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
+                    Rectangle { height: parent.height; radius: height / 2; color: root.acc; width: mp.m && mp.m.length ? parent.width * Math.min(1, mp.pos / mp.m.length) : 0 } }
+                MouseArea { id: pm2; anchors.fill: parent; hoverEnabled: true; preventStealing: true; enabled: !!(mp.m && mp.m.seek); cursorShape: Qt.PointingHandCursor
+                    function vai(x) { mp.pos = Math.max(0, Math.min(1, x / width)) * mp.m.length }
+                    onPressed: (e) => vai(e.x)
+                    onPositionChanged: (e) => { if (pressed) vai(e.x) }
+                    onReleased: { mp.fermo = Date.now() + 1500; api.salta(mp.m.bus, mp.m.track, mp.pos) }
+                    onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) } }
+            Txt { Layout.preferredWidth: 40; text: mp.m ? mp.tempo(mp.m.length || 0) : ""; size: 11.5; color: root.sub; font.features: { "tnum": 1 } } }
+    }
+
+    component ShortcutsPage: GridLayout {
+        columns: 4; rowSpacing: 8; columnSpacing: 8
+        Repeater {
+            model: [["edit-copy", "Copia", "key", "copia"], ["edit-paste-symbolic", "Incolla", "key", "incolla"],
+                    ["edit-cut", "Taglia", "key", "taglia"], ["klipper-symbolic", "Appunti", "appunti", ""],
+                    ["view-refresh", "Converti copiato", "converti", ""], ["edit-select-text", "Testo dallo schermo", "ocr", ""],
+                    ["camera-photo-symbolic", "Cattura", "cattura", ""], ["media-record", "Registra schermo", "registra", ""],
+                    ["mochaglass-cattura-lunga", "Cattura lunga", "mt", "cattura-lunga"], ["mochaglass-sottotitoli", "Sottotitoli", "mt", "sottotitoli"],
+                    ["zoom-select", "Mocha Lens", "lens", ""], ["edit-paste-in-place-symbolic", "Incolla come…", "incolla", ""], ["insert-text", "Frasi pronte", "frasi", ""],
+                    ["smiley", "Emoji", "emoji", ""], ["view-pim-notes", "Note", "note", ""],
+                    ["color-picker-symbolic", "Contagocce", "mt", "colore"], ["speedometer", "Perché è lento?", "mt", "lento"], ["question", "Perché non si apre", "mt", "perche"]]
+            Tile { required property var modelData; Layout.fillWidth: true
+                icon: modelData[0]; label: modelData[1]
+                onClicked: { api.quick(modelData[2], modelData[3]); if (modelData[2] !== "converti") root.open = false } }
+        }
+    }
+
+    // cursore con icona: si trascina, si clicca o si usa la rotellina
+    component Cursore: Item {
+        id: cur
+        property string icon: ""
+        property int valore: 0
+        property bool prende: cm.pressed
+        signal scelto(int v)
+        implicitHeight: 38
+        Rectangle { id: binario; anchors.fill: parent; radius: 19; color: Qt.rgba(1, 1, 1, 0.07); clip: true
+            Rectangle { height: parent.height; radius: 19; width: Math.max(38, parent.width * cur.valore / 100); color: Theme.alpha(root.acc, cm.containsMouse || cm.pressed ? 0.55 : 0.42)
+                Behavior on width { enabled: !cm.pressed; NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } } }
+            Ico { anchors.left: parent.left; anchors.leftMargin: 11; anchors.verticalCenter: parent.verticalCenter; name: cur.icon; px: 17 }
+            Txt { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; text: cur.valore + "%"; size: 12.5
+                  color: root.ink; font.features: { "tnum": 1 } } }
+        MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; preventStealing: true; cursorShape: Qt.PointingHandCursor
+            function vai(x) { const v = Math.max(0, Math.min(100, Math.round(x / width * 100))); if (v !== cur.valore) { cur.valore = v; manda.restart() } }
+            onPressed: (m) => vai(m.x)
+            onPositionChanged: (m) => { if (pressed) vai(m.x) }
+            onWheel: (w) => { cur.valore = Math.max(0, Math.min(100, cur.valore + (w.angleDelta.y > 0 ? 5 : -5))); manda.restart() }
+            onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) }
+        Timer { id: manda; interval: 60; onTriggered: cur.scelto(cur.valore) }
+        readonly property bool fermo: !cm.pressed && !manda.running
+    }
+
+    component CommandsPage: ColumnLayout {
+        id: com
+        spacing: 8
+        property int luce: -1
+        onVisibleChanged: if (visible) luce = api.luminosita()
+        RowLayout { Layout.fillWidth: true; spacing: 8
+            Cursore { id: cv; Layout.fillWidth: true; visible: !!(root.st.isola && root.st.isola.volume >= 0)
+                icon: root.st.isola && root.st.isola.muto ? "audio-volume-muted" : "audio-volume-high"; onScelto: (v) => api.cursore("volume", v)
+                readonly property int vero: root.st.isola ? Math.min(100, root.st.isola.volume) : 0
+                onVeroChanged: if (fermo) valore = vero
+                Component.onCompleted: valore = vero }
+            Cursore { Layout.fillWidth: true; visible: com.luce >= 0; icon: "brightness-high"; onScelto: (v) => api.cursore("luce", v)
+                readonly property int vero: com.luce
+                onVeroChanged: valore = Math.max(0, vero) }
+        }
+        GridLayout {
+            Layout.fillWidth: true; columns: 4; rowSpacing: 8; columnSpacing: 8
+            Tile { Layout.fillWidth: true; icon: "notifications-disabled"; label: "Non disturbare"; on: !!(root.st.isola && root.st.isola.dnd)
+                   onClicked: api.quick("cmd", on ? "disattiva non disturbare" : "attiva non disturbare") }
+            Tile { Layout.fillWidth: true; icon: "redshift-status-on"; label: "Luce notturna"; on: !!(root.st.isola && root.st.isola.notte)
+                   onClicked: api.quick("cmd", on ? "spegni la luce notturna" : "accendi la luce notturna") }
+            Tile { Layout.fillWidth: true; icon: "audio-volume-muted"; label: "Muto"; on: !!(root.st.isola && root.st.isola.muto)
+                   onClicked: api.quick("cmd", on ? "togli il muto" : "muto") }
+            Tile { Layout.fillWidth: true; icon: "system-lock-screen-symbolic"; label: "Blocca"; onClicked: { root.open = false; api.quick("cmd", "blocca lo schermo") } }
+            Tile { Layout.fillWidth: true; icon: "chronometer-start"; label: "Timer 5 min"; onClicked: api.quick("cmd", "timer 5 minuti") }
+            Tile { Layout.fillWidth: true; icon: "chronometer-start"; label: "Timer 25 min"; onClicked: api.quick("cmd", "timer 25 minuti") }
+            Tile { Layout.fillWidth: true; icon: "system-suspend-symbolic"; label: "Sospendi"; onClicked: { root.open = false; api.quick("cmd", "sospendi") } }
+            Tile { Layout.fillWidth: true; icon: "help-hint"; label: "Mocha AI"; onClicked: { root.open = false; api.quick("ai", "") } }
+        }
+        // scrivi un comando: lo fa subito se lo capisce, altrimenti lo chiede a Mocha AI
+        Rectangle {
+            Layout.fillWidth: true; implicitHeight: 38; radius: 19
+            color: Qt.rgba(1, 1, 1, 0.07); border.width: 1; border.color: cmdIn.activeFocus ? Theme.alpha(root.acc, 0.7) : Qt.rgba(1, 1, 1, 0.12)
+            TextInput {
+                id: cmdIn
+                anchors.fill: parent; anchors.leftMargin: 18; anchors.rightMargin: 18
+                verticalAlignment: TextInput.AlignVCenter; color: root.ink; font.pixelSize: 14; selectionColor: root.acc; clip: true
+                Txt { anchors.verticalCenter: parent.verticalCenter; visible: !cmdIn.text && !cmdIn.activeFocus
+                      text: "Scrivi: «timer 10 minuti», «20 dollari in euro», «5 miglia»"; size: 13; color: root.sub }
+                function go() { if (text.trim()) api.quick("cmd", text.trim()); text = ""; root.typing = false; focus = false }
+                Keys.onReturnPressed: go()
+                Keys.onEnterPressed: go()
+                Keys.onEscapePressed: { text = ""; root.typing = false; focus = false }
+            }
+            MouseArea { anchors.fill: parent; visible: !cmdIn.activeFocus; cursorShape: Qt.IBeamCursor
+                onClicked: { root.typing = true; win.requestActivate(); cmdIn.forceActiveFocus() }
+                hoverEnabled: true; onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) }
+        }
+    }
+
+    // ---------------------------------------------------------------- icona dell'attivita'
+    component Glyph: Item {
+        property var item
+        property int px: 30
+        implicitWidth: px; implicitHeight: px
+        width: px; height: px
+        Rectangle {
+            anchors.fill: parent; radius: width / 2
+            color: item ? Theme.alpha(item.color, 0.20) : "transparent"
+            visible: !(item && item.art)
+            Rectangle {   // anello che pulsa (registrazione, microfono)
+                visible: !!(item && item.dot === true)
+                anchors.fill: parent; radius: width / 2; color: "transparent"
+                border.width: 2; border.color: item ? item.color : "transparent"
+                SequentialAnimation on opacity { loops: Animation.Infinite; running: parent.visible && win.visible
+                    NumberAnimation { to: 0.2; duration: 800 } NumberAnimation { to: 1; duration: 800 } }
+            }
+            Ico { anchors.centerIn: parent; name: item ? item.icon : ""; px: Math.round(parent.width * 0.53) }
+            SequentialAnimation on scale { loops: Animation.Infinite; running: !!(item && item.busy) && win.visible
+                NumberAnimation { to: 0.86; duration: 700; easing.type: Easing.InOutSine } NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine } }
+        }
+        Image {
+            visible: !!(item && item.art)
+            anchors.fill: parent
+            source: item && item.art ? "image://round/" + item.art.replace("file://", "") + "?r=0.25" : ""
+            sourceSize.width: 96; sourceSize.height: 96
+            asynchronous: true
+        }
+    }
+
+    // ---------------------------------------------------------------- bordo di luce
+    property Window _shelf: Shelf {}
+
+    property Instantiator _glows: Instantiator {
+        id: glows
+        model: Qt.application.screens
+        delegate: Window {
+            id: g
+            required property var modelData
+            screen: modelData
+            color: "transparent"
+            flags: Qt.WindowTransparentForInput | Qt.FramelessWindowHint
+            visible: false
+            title: "Mocha bordo di luce"
+            LayerShell.Window.scope: "mochaglass-edgelight"
+            LayerShell.Window.layer: LayerShell.Window.LayerOverlay
+            LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
+            LayerShell.Window.exclusionZone: -1
+            LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
+            property color tint: root.acc
+            property int pulses: 1
+            function fire(c, urgent) { tint = c; pulses = urgent ? 3 : 1; visible = true; anim.restart() }
+
+            Item {
+                id: edge
+                anchors.fill: parent; opacity: 0
+                readonly property int w: 34
+                Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top } height: edge.w
+                    gradient: Gradient { GradientStop { position: 0; color: Theme.alpha(g.tint, 0.85) } GradientStop { position: 1; color: "transparent" } } }
+                Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: edge.w
+                    gradient: Gradient { GradientStop { position: 0; color: "transparent" } GradientStop { position: 1; color: Theme.alpha(g.tint, 0.85) } } }
+                Rectangle { anchors { top: parent.top; bottom: parent.bottom; left: parent.left } width: edge.w
+                    gradient: Gradient { orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: Theme.alpha(g.tint, 0.85) } GradientStop { position: 1; color: "transparent" } } }
+                Rectangle { anchors { top: parent.top; bottom: parent.bottom; right: parent.right } width: edge.w
+                    gradient: Gradient { orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: "transparent" } GradientStop { position: 1; color: Theme.alpha(g.tint, 0.85) } } }
+                Rectangle { anchors.fill: parent; color: "transparent"; border.width: 2; border.color: Theme.alpha(g.tint, 0.9) }
+            }
+            SequentialAnimation {
+                id: anim
+                SequentialAnimation {
+                    loops: g.pulses
+                    NumberAnimation { target: edge; property: "opacity"; to: 1; duration: Theme.ms(260); easing.type: Easing.OutCubic }
+                    PauseAnimation { duration: 260 }
+                    NumberAnimation { target: edge; property: "opacity"; to: g.pulses > 1 ? 0.25 : 0; duration: Theme.ms(900); easing.type: Easing.InOutSine }
+                }
+                NumberAnimation { target: edge; property: "opacity"; to: 0; duration: Theme.ms(300) }
+                ScriptAction { script: g.visible = false }
+            }
+        }
+    }
+}

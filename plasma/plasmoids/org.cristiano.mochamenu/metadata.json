@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Cristiano" }],
+    "Category": "Application Launchers",
+    "Description": "Menu start in vetro: ricerca, app fissate, recenti",
+    "Icon": "view-app-grid-symbolic",
+    "Id": "org.cristiano.mochamenu",
+    "Name": "Mocha Menu",
+    "Version": "1.0",
+    "License": "GPL-3.0-or-later"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+}

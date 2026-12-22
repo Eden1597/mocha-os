@@ -1,0 +1,119 @@
+#!/usr/bin/python3
+"""Mocha OS: porta nella schermata di accesso lo stile della lockscreen.
+
+Gira come root (unità systemd mochaos-login-sync.path, che lo avvia quando cambiano i file sotto).
+Dalla cartella dell'utente prende solo DATI, mai codice:
+  - i valori dell'orologio e del campo password (JSON dentro MochaStyleData.js, riscritto da qui);
+  - lo sfondo della lockscreen (solo immagini JPEG/PNG, sue o fornite col sistema);
+  - i colori (kdeglobals, file di impostazioni).
+Uso: mochaos-login-sync UTENTE
+"""
+import json
+import os
+import pwd
+import re
+import shutil
+import sys
+
+def primo_utente():
+    """L'utente principale: il primo account normale (UID da 1000 in su)."""
+    utenti = sorted((u for u in pwd.getpwall() if 1000 <= u.pw_uid < 60000), key=lambda u: u.pw_uid)
+    if not utenti:
+        sys.exit("nessun utente normale trovato")
+    return utenti[0].pw_name
+
+
+U = sys.argv[1] if len(sys.argv) > 1 else primo_utente()
+UH = pwd.getpwnam(U).pw_dir
+MOD = "/usr/share/mochaos/greeter-qml/org/kde/breeze/components"
+GU = "plasmalogin"
+GH = pwd.getpwnam(GU).pw_dir
+CONF = "/etc/plasmalogin.conf"
+WPDIR = "/usr/share/wallpapers/mochaglass-login"
+
+
+def scrivi(path, data, mode=0o644):
+    """Scrive solo se cambia; ritorna True se ha scritto."""
+    if os.path.exists(path):
+        with open(path, "rb") as fh:
+            if fh.read() == data:
+                return False
+    tmp = path + ".nuovo"
+    with open(tmp, "wb") as fh:
+        fh.write(data)
+    os.chmod(tmp, mode)
+    os.replace(tmp, path)
+    return True
+
+
+def stile():
+    src = os.path.join(UH, ".local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MochaStyleData.js")
+    try:
+        t = open(src, encoding="utf-8").read()
+        d = json.loads(t[t.index("{"):t.rindex("}") + 1])
+    except (OSError, ValueError) as e:
+        print("stile non letto:", e)
+        return
+    pulito = {k: v for k, v in d.items()
+              if re.fullmatch(r"[A-Za-z0-9_]{1,64}", k) and (v is None or isinstance(v, (str, int, float, bool)))
+              and not (isinstance(v, str) and len(v) > 200)}
+    js = (".pragma library\n// copiato da mochaos-login-sync: valori della lockscreen (solo dati)\nvar s = "
+          + json.dumps(pulito, indent=1, ensure_ascii=True, sort_keys=True) + ";\n")
+    if scrivi(os.path.join(MOD, "MochaStyleData.js"), js.encode()):
+        print("stile aggiornato")
+
+
+def sfondo():
+    rc = os.path.join(UH, ".config/kscreenlockerrc")
+    try:
+        t = open(rc, encoding="utf-8").read()
+    except OSError:
+        return
+    m = re.search(r"\[Greeter\]\[Wallpaper\]\[org\.kde\.image\]\[General\][^\[]*?^Image=(?:file://)?([^\n]+)$", t, re.M | re.S)
+    if not m:
+        return
+    img = os.path.realpath(m.group(1).strip())
+    if not img.startswith((UH + "/", "/usr/share/mochaos/")) or not os.path.isfile(img) or os.path.getsize(img) > 60 * 1024 * 1024:
+        return
+    with open(img, "rb") as fh:
+        testa = fh.read(8)
+    ext = ".jpg" if testa[:3] == b"\xff\xd8\xff" else ".png" if testa == b"\x89PNG\r\n\x1a\n" else None
+    if not ext:
+        return
+    os.makedirs(WPDIR, exist_ok=True)
+    dst = os.path.join(WPDIR, "background" + ext)
+    with open(img, "rb") as fh:
+        nuovo = scrivi(dst, fh.read())
+    conf = open(CONF, encoding="utf-8").read()
+    riga = "Image=file://" + dst
+    if riga not in conf:
+        conf2 = re.sub(r"^Image=.*$", riga, conf, flags=re.M) if re.search(r"^Image=", conf, re.M) else \
+            conf.rstrip("\n") + "\n\n[Greeter][Wallpaper][org.kde.image][General]\n" + riga + "\n"
+        scrivi(CONF, conf2.encode())
+        nuovo = True
+    if nuovo:
+        print("sfondo aggiornato:", dst)
+
+
+def colori():
+    src = os.path.join(UH, ".config/kdeglobals")
+    if not os.path.isfile(src):
+        return
+    os.makedirs(os.path.join(GH, ".config"), exist_ok=True)
+    dst = os.path.join(GH, ".config/kdeglobals")
+    with open(src, "rb") as fh:
+        if scrivi(dst, fh.read()):
+            g = pwd.getpwnam(GU)
+            os.chown(dst, g.pw_uid, g.pw_gid)
+            print("colori aggiornati")
+
+
+if __name__ == "__main__":
+    if os.geteuid() != 0:
+        sys.exit("va eseguito come root")
+    os.makedirs(MOD, exist_ok=True)
+    for f in (stile, sfondo, colori):
+        try:
+            f()
+        except Exception as e:      # un pezzo che non va non deve fermare gli altri
+            print(f.__name__, "non riuscito:", e)

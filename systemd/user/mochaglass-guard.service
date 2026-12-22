@@ -1,0 +1,8 @@
+[Unit]
+Description=Mocha Glass: controlla e ripara le personalizzazioni dopo gli aggiornamenti
+After=plasma-workspace.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-guard/guard.py
+Nice=10

@@ -1,0 +1,79 @@
+import datetime
+import os
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import extras as x  # noqa: E402
+
+D = datetime.datetime
+
+
+def test_kind_and_partial():
+    assert x.kind_of("Foto.JPG") == "Immagini"
+    assert x.kind_of("a.tar.gz") == "Archivi"
+    assert x.kind_of("x.torrent") is None
+    now = 10_000
+    plan = x.sort_plan("/d", now, [("a.pdf", True, 0), ("b.pdf.part", True, 0), ("c.pdf", True, now - 60),
+                                   (".h.pdf", True, 0), ("cartella", False, 0), ("x.ovpn", True, 0)])
+    assert plan == [("a.pdf", "Documenti")]
+
+
+def test_free_name():
+    with tempfile.TemporaryDirectory() as d:
+        open(os.path.join(d, "a.pdf"), "w").close()
+        open(os.path.join(d, "a (2).pdf"), "w").close()
+        assert x.free_name(d, "a.pdf") == "a (3).pdf"
+        assert x.free_name(d, "nuovo") == "nuovo"
+
+
+def test_schedule_windows():
+    c = x.DEFAULT_SCHEDULE
+    assert x.scheduled_mode(c, D(2026, 12, 14, 10, 0)) == "concentrazione"      # lunedi'
+    assert x.scheduled_mode(c, D(2026, 12, 13, 10, 0)) == ""                    # domenica
+    assert x.scheduled_mode(c, D(2026, 12, 14, 13, 0)) == ""
+    assert x.scheduled_mode(c, D(2026, 12, 14, 23, 30)) == "relax"
+    assert x.scheduled_mode(c, D(2026, 12, 15, 5, 59)) == "relax"               # dopo mezzanotte
+    assert x.scheduled_mode({"attivo": False, "regole": c["regole"]}, D(2026, 12, 14, 10, 0)) == ""
+
+
+def test_schedule_respects_user_choice():
+    assert x.schedule_step("concentrazione", "", "", "") == ("concentrazione", "concentrazione")
+    assert x.schedule_step("", "concentrazione", "concentrazione", "concentrazione") == ("off", "")
+    # l'utente l'ha spenta a meta': a fine fascia non tocchiamo nulla
+    assert x.schedule_step("", "concentrazione", "", "concentrazione") == ("", "")
+    # c'e' gia' un'altra modalita' (es. gioco): non la sostituiamo
+    assert x.schedule_step("relax", "", "gioco", "") == ("", "")
+
+
+def test_mic_users_skips_monitors_and_meters():
+    so = [{"source": "alsa_output.x.monitor", "properties": {"application.name": "OBS"}},
+          {"source": "alsa_input.y", "properties": {"application.name": "plasmashell"}},
+          {"source": "alsa_input.y", "properties": {"application.name": "Firefox"}},
+          {"source": "alsa_input.y", "properties": {"application.name": "Firefox"}}]
+    assert x.mic_users(so) == ["Firefox"]
+
+
+def test_heat():
+    assert x.heat_of(0.1) == 0.0
+    assert x.heat_of(0.30) == 0.0
+    assert x.heat_of(0.55) == 0.5
+    assert x.heat_of(0.95) == 1.0
+
+
+def test_due_reminders():
+    items = [{"id": "a", "at": 100, "text": "x"}, {"id": "b", "at": 500, "text": "y"},
+             {"id": "c", "at": 90, "text": "z", "done": True}, {"id": "d", "at": 80, "text": "w", "notified": 85}]
+    assert [i["id"] for i in x.due_reminders(items, 200)] == ["a"]
+    assert x.due_reminders(items, 100000) == []       # troppo vecchi: niente avvisi a raffica
+
+
+def test_sort_plan_keeps_files_in_use():
+    import extras as x
+    now = 10 ** 6
+    texts = ["[Containments][1][Wallpaper][org.kde.image][General]\nImage=/d/sfondo.jpg\n",
+             "Image=file:///d/blocco.png\nPreviewImage=/d/blocco.png"]
+    keep = x.in_use_names("/d", texts)
+    assert keep == {"sfondo.jpg", "blocco.png"}
+    plan = x.sort_plan("/d", now, [("sfondo.jpg", True, 0), ("altra.jpg", True, 0), ("blocco.png", True, 0)], keep)
+    assert plan == [("altra.jpg", "Immagini")]

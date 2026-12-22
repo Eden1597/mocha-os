@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.cristiano.mochaglass.extra
+Exec=/usr/bin/python3 @MOCHAOS_HOME@/.local/share/mochaglass-hover-extra/runner.py

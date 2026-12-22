@@ -1,0 +1,8 @@
+[Unit]
+Description=Mocha OS: ridisegna le icone delle app nella forma scelta
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 5
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-accent/shapes.py
+Nice=10

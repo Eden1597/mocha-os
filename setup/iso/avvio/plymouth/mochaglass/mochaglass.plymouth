@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Mocha OS
+Description=Schermata di caricamento Mocha OS: vetro Catppuccin con il colore d'accento degli sfondi.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/mochaglass
+ScriptFile=/usr/share/plymouth/themes/mochaglass/mochaglass.script

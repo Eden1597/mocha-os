@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [ { "Name": "Mocha OS" } ],
+        "Category": "Global Themes (Plasma 6)",
+        "Description": "Schermata di caricamento Mocha OS (solo avvio del desktop)",
+        "Id": "org.cristiano.mochaglass",
+        "License": "GPL-2.0-or-later",
+        "Name": "Mocha OS (caricamento)",
+        "Version": "1.0"
+    }
+}

@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Service
+MimeType=all/all;
+Actions=anteprima;rinomina
+X-KDE-Priority=TopLevel
+Icon=preferences-desktop-theme
+
+[Desktop Action anteprima]
+Name=Anteprima veloce
+Icon=document-preview
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py anteprima %F
+
+[Desktop Action rinomina]
+Name=Rinomina intelligente…
+Icon=edit-rename
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py rinomina %F

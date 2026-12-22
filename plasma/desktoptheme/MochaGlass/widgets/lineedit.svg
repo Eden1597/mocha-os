@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><defs><style id="current-color-scheme" type="text/css">.ColorScheme-Highlight{color:#80d7f0;} .ColorScheme-Text{color:#cdd6f4;}</style></defs>
+<g id="base-topleft" transform="translate(0,0) rotate(0,7,7)"><path fill="#ffffff" fill-opacity="0.07" d="M14,14 L1,14 A13,13 0 0 1 14,1 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M0,14 A14,14 0 0 1 14,0 L14,1 A13,13 0 0 0 1,14 Z"/></g>
+<g id="base-top" transform="translate(14,0) rotate(0,7,7)"><rect fill="#ffffff" fill-opacity="0.07" x="0" y="1" width="14" height="13"/><rect fill="#ffffff" fill-opacity="0.12" x="0" y="0" width="14" height="1"/></g>
+<g id="base-topright" transform="translate(28,0) rotate(90,7,7)"><path fill="#ffffff" fill-opacity="0.07" d="M14,14 L1,14 A13,13 0 0 1 14,1 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M0,14 A14,14 0 0 1 14,0 L14,1 A13,13 0 0 0 1,14 Z"/></g>
+<g id="base-right" transform="translate(28,14) rotate(90,7,7)"><rect fill="#ffffff" fill-opacity="0.07" x="0" y="1" width="14" height="13"/><rect fill="#ffffff" fill-opacity="0.12" x="0" y="0" width="14" height="1"/></g>
+<g id="base-bottomright" transform="translate(28,28) rotate(180,7,7)"><path fill="#ffffff" fill-opacity="0.07" d="M14,14 L1,14 A13,13 0 0 1 14,1 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M0,14 A14,14 0 0 1 14,0 L14,1 A13,13 0 0 0 1,14 Z"/></g>
+<g id="base-bottom" transform="translate(14,28) rotate(180,7,7)"><rect fill="#ffffff" fill-opacity="0.07" x="0" y="1" width="14" height="13"/><rect fill="#ffffff" fill-opacity="0.12" x="0" y="0" width="14" height="1"/></g>
+<g id="base-bottomleft" transform="translate(0,28) rotate(270,7,7)"><path fill="#ffffff" fill-opacity="0.07" d="M14,14 L1,14 A13,13 0 0 1 14,1 Z"/><path fill="#ffffff" fill-opacity="0.12" d="M0,14 A14,14 0 0 1 14,0 L14,1 A13,13 0 0 0 1,14 Z"/></g>
+<g id="base-left" transform="translate(0,14) rotate(270,7,7)"><rect fill="#ffffff" fill-opacity="0.07" x="0" y="1" width="14" height="13"/><rect fill="#ffffff" fill-opacity="0.12" x="0" y="0" width="14" height="1"/></g>
+<g id="base-center" transform="translate(14,14)"><rect fill="#ffffff" fill-opacity="0.07" x="0" y="0" width="14" height="14"/></g>
+<g id="hover-topleft" transform="translate(60,0) rotate(0,7.5,7.5)"><path fill="#000000" fill-opacity="0" d="M15,15 L1,15 A14,14 0 0 1 15,1 Z"/><path fill="#ffffff" fill-opacity="0.25" d="M0,15 A15,15 0 0 1 15,0 L15,1 A14,14 0 0 0 1,15 Z"/></g>
+<g id="hover-top" transform="translate(75,0) rotate(0,7.5,7.5)"><rect fill="#000000" fill-opacity="0" x="0" y="1" width="15" height="14"/><rect fill="#ffffff" fill-opacity="0.25" x="0" y="0" width="15" height="1"/></g>
+<g id="hover-topright" transform="translate(90,0) rotate(90,7.5,7.5)"><path fill="#000000" fill-opacity="0" d="M15,15 L1,15 A14,14 0 0 1 15,1 Z"/><path fill="#ffffff" fill-opacity="0.25" d="M0,15 A15,15 0 0 1 15,0 L15,1 A14,14 0 0 0 1,15 Z"/></g>
+<g id="hover-right" transform="translate(90,15) rotate(90,7.5,7.5)"><rect fill="#000000" fill-opacity="0" x="0" y="1" width="15" height="14"/><rect fill="#ffffff" fill-opacity="0.25" x="0" y="0" width="15" height="1"/></g>
+<g id="hover-bottomright" transform="translate(90,30) rotate(180,7.5,7.5)"><path fill="#000000" fill-opacity="0" d="M15,15 L1,15 A14,14 0 0 1 15,1 Z"/><path fill="#ffffff" fill-opacity="0.25" d="M0,15 A15,15 0 0 1 15,0 L15,1 A14,14 0 0 0 1,15 Z"/></g>
+<g id="hover-bottom" transform="translate(75,30) rotate(180,7.5,7.5)"><rect fill="#000000" fill-opacity="0" x="0" y="1" width="15" height="14"/><rect fill="#ffffff" fill-opacity="0.25" x="0" y="0" width="15" height="1"/></g>
+<g id="hover-bottomleft" transform="translate(60,30) rotate(270,7.5,7.5)"><path fill="#000000" fill-opacity="0" d="M15,15 L1,15 A14,14 0 0 1 15,1 Z"/><path fill="#ffffff" fill-opacity="0.25" d="M0,15 A15,15 0 0 1 15,0 L15,1 A14,14 0 0 0 1,15 Z"/></g>
+<g id="hover-left" transform="translate(60,15) rotate(270,7.5,7.5)"><rect fill="#000000" fill-opacity="0" x="0" y="1" width="15" height="14"/><rect fill="#ffffff" fill-opacity="0.25" x="0" y="0" width="15" height="1"/></g>
+<g id="hover-center" transform="translate(75,15)"><rect fill="#000000" fill-opacity="0" x="0" y="0" width="15" height="15"/></g>
+<g id="focus-topleft" transform="translate(120,0) rotate(0,7.5,7.5)"><path fill="#000000" fill-opacity="0" d="M15,15 L2,15 A13,13 0 0 1 15,2 Z"/><path fill="currentColor" class="ColorScheme-Highlight" fill-opacity="0.9" d="M0,15 A15,15 0 0 1 15,0 L15,2 A13,13 0 0 0 2,15 Z"/></g>
+<g id="focus-top" transform="translate(135,0) rotate(0,7.5,7.5)"><rect fill="#000000" fill-opacity="0" x="0" y="2" width="15" height="13"/><rect fill="currentColor" class="ColorScheme-Highlight" fill-opacity="0.9" x="0" y="0" width="15" height="2"/></g>
+<g id="focus-topright" transform="translate(150,0) rotate(90,7.5,7.5)"><path fill="#000000" fill-opacity="0" d="M15,15 L2,15 A13,13 0 0 1 15,2 Z"/><path fill="currentColor" class="ColorScheme-Highlight" fill-opacity="0.9" d="M0,15 A15,15 0 0 1 15,0 L15,2 A13,13 0 0 0 2,15 Z"/></g>
+<g id="focus-right" transform="translate(150,15) rotate(90,7.5,7.5)"><rect fill="#000000" fill-opacity="0" x="0" y="2" width="15" height="13"/><rect fill="currentColor" class="ColorScheme-Highlight" fill-opacity="0.9" x="0" y="0" width="15" height="2"/></g>
+<g id="focus-bottomright" transform="translate(150,30) rotate(180,7.5,7.5)"><path fill="#000000" fill-opacity="0" d="M15,15 L2,15 A13,13 0 0 1 15,2 Z"/><path fill="currentColor" class="ColorScheme-Highlight" fill-opacity="0.9" d="M0,15 A15,15 0 0 1 15,0 L15,2 A13,13 0 0 0 2,15 Z"/></g>
+<g id="focus-bottom" transform="translate(135,30) rotate(180,7.5,7.5)"><rect fill="#000000" fill-opacity="0" x="0" y="2" width="15" height="13"/><rect fill="currentColor" class="ColorScheme-Highlight" fill-opacity="0.9" x="0" y="0" width="15" height="2"/></g>
+<g id="focus-bottomleft" transform="translate(120,30) rotate(270,7.5,7.5)"><path fill="#000000" fill-opacity="0" d="M15,15 L2,15 A13,13 0 0 1 15,2 Z"/><path fill="currentColor" class="ColorScheme-Highlight" fill-opacity="0.9" d="M0,15 A15,15 0 0 1 15,0 L15,2 A13,13 0 0 0 2,15 Z"/></g>
+<g id="focus-left" transform="translate(120,15) rotate(270,7.5,7.5)"><rect fill="#000000" fill-opacity="0" x="0" y="2" width="15" height="13"/><rect fill="currentColor" class="ColorScheme-Highlight" fill-opacity="0.9" x="0" y="0" width="15" height="2"/></g>
+<g id="focus-center" transform="translate(135,15)"><rect fill="#000000" fill-opacity="0" x="0" y="0" width="15" height="15"/></g>
+<rect id="base-hint-left-margin" x="0" y="60" width="14" height="2" fill="none"/>
+<rect id="base-hint-top-margin" x="20" y="60" width="2" height="7" fill="none"/>
+<rect id="base-hint-right-margin" x="40" y="60" width="14" height="2" fill="none"/>
+<rect id="base-hint-bottom-margin" x="60" y="60" width="2" height="7" fill="none"/>
+<rect id="hover-hint-left-margin" x="0" y="80" width="1" height="2" fill="none"/>
+<rect id="hover-hint-top-margin" x="20" y="80" width="2" height="1" fill="none"/>
+<rect id="hover-hint-right-margin" x="40" y="80" width="1" height="2" fill="none"/>
+<rect id="hover-hint-bottom-margin" x="60" y="80" width="2" height="1" fill="none"/>
+<rect id="focus-hint-left-margin" x="0" y="100" width="1" height="2" fill="none"/>
+<rect id="focus-hint-top-margin" x="20" y="100" width="2" height="1" fill="none"/>
+<rect id="focus-hint-right-margin" x="40" y="100" width="1" height="2" fill="none"/>
+<rect id="focus-hint-bottom-margin" x="60" y="100" width="2" height="1" fill="none"/>
+<rect id="hint-focus-over-base" x="300" y="300" width="2" height="2" fill="none"/>
+<rect id="hint-tile-center" x="310" y="300" width="2" height="2" fill="none"/>
+</svg>

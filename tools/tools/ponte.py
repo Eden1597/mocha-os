@@ -1,0 +1,1096 @@
+"""«Ponte rapido»: il telefono e questo PC si passano foto, file, link e testo, senza app sul telefono.
+Lo stesso servizio fa da telecomando per Mocha TV.
+
+    mt.py ponte              la finestra: accendi, abbina un telefono, togli un telefono
+    mt.py ponte servizio     il servizio (mochaglass-ponte.service)
+
+Come è protetto:
+  - ascolta solo sull'indirizzo della rete di casa che hai scelto, e risponde solo a chi è nella stessa rete;
+  - si entra inquadrando un codice sullo schermo: vale una volta, per due minuti. La chiave sta nella parte
+    dell'indirizzo dopo «#», che il telefono non spedisce mai;
+  - ogni messaggio fra la pagina e il PC è cifrato e firmato (ChaCha20-Poly1305) e non si può ripetere;
+  - fa eccezione il comando «Condividi» dell'iPhone, che non sa cifrare: usa un indirizzo segreto, che esiste
+    solo se lo crei, e si annulla togliendo il telefono;
+  - una password copiata non viene mai mandata al telefono; quello che scrivi dal telefono non finisce nei registri.
+"""
+import base64
+import ipaddress
+import json
+import os
+import re
+import secrets
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from collections import deque
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import unquote
+
+import core
+
+PORTA = 47811
+CONF = os.path.join(core.CONF, "ponte.json")
+PAGINE = os.path.join(core.HERE, "telefono")
+UNITA = "mochaglass-ponte.service"
+CODICE_VALE = 120                       # secondi
+PEZZO = 1024 * 1024                     # i file viaggiano a pezzi da 1 MB
+MASSIMO = 4 * 1024 ** 3                 # un file solo, 4 GB
+TESTO_MAX = 1024 * 1024
+
+
+def sock_path():
+    return os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid()), "mochaglass-ponte.sock")
+
+
+# ------------------------------------------------------------------ messaggi cifrati (testati)
+def b64(b):
+    return base64.urlsafe_b64encode(b).decode().rstrip("=")
+
+
+def unb64(s):
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+
+def impacca(testa, corpo=b""):
+    t = json.dumps(testa, ensure_ascii=False).encode()
+    return len(t).to_bytes(4, "little") + t + corpo
+
+
+def spacca(b):
+    n = int.from_bytes(b[:4], "little")
+    if n > len(b) - 4:
+        raise ValueError("messaggio corto")
+    return json.loads(b[4:4 + n]), b[4 + n:]
+
+
+def _aead(chiave):
+    from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
+    return ChaCha20Poly1305(chiave)
+
+
+def cifra(chiave, verso, testa, corpo=b"", nonce=None):
+    """verso: legge il messaggio alla direzione (e la risposta alla sua domanda)."""
+    nonce = nonce or secrets.token_bytes(12)
+    return nonce + _aead(chiave).encrypt(nonce, impacca(testa, corpo), verso)
+
+
+def decifra(chiave, verso, busta):
+    return spacca(_aead(chiave).decrypt(busta[:12], busta[12:], verso))
+
+
+class Finestra:
+    """Numeri di messaggio già visti: ognuno vale una volta sola, anche se arrivano fuori ordine."""
+    def __init__(self, largo=256):
+        self.max, self.visti, self.largo = 0, set(), largo
+
+    def nuovo(self, n):
+        if not isinstance(n, int) or isinstance(n, bool) or n <= 0 or n <= self.max - self.largo or n in self.visti:
+            return False
+        self.visti.add(n)
+        self.max = max(self.max, n)
+        self.visti = {x for x in self.visti if x > self.max - self.largo}
+        return True
+
+
+# ------------------------------------------------------------------ cosa è arrivato (testato)
+def tipo_file(inizio, dichiarato=""):
+    """Estensione dai primi byte: i Comandi rapidi non sempre mandano un nome."""
+    for firma, est in ((b"\xff\xd8\xff", "jpg"), (b"\x89PNG\r\n", "png"), (b"GIF8", "gif"), (b"%PDF", "pdf"), (b"PK\x03\x04", "zip"),
+                       (b"ID3", "mp3"), (b"bplist00", "plist")):
+        if inizio.startswith(firma):
+            return est
+    if inizio[:4] == b"RIFF" and inizio[8:12] == b"WEBP":
+        return "webp"
+    if inizio[4:8] == b"ftyp":
+        m = inizio[8:12]
+        return "heic" if m in (b"heic", b"heix", b"mif1", b"msf1", b"hevc") else "avif" if m == b"avif" else "mov" if m == b"qt  " else "m4a" if m == b"M4A " else "mp4"
+    import mimetypes
+    d = dichiarato.split(";")[0].strip().lower()
+    return (mimetypes.guess_extension(d) or "").lstrip(".") if d and d != "application/octet-stream" else ""
+
+
+def solo_link(t):
+    """Il link se il testo è solo un link (anche dentro un .url o un .webloc), altrimenti ""."""
+    t = t.strip()
+    if re.fullmatch(r"https?://[^\s<>\"]+", t):
+        return t
+    if len(t) < 4000 and (t.startswith("[InternetShortcut]") or "<plist" in t):
+        m = re.search(r"(?:URL=|<string>)(https?://[^\s<]+)", t)
+        if m:
+            import html
+            return html.unescape(m.group(1))
+    return ""
+
+
+def nome_sicuro(n):
+    """Solo il nome, senza cartelle né caratteri strani, mai nascosto e mai troppo lungo."""
+    n = re.sub(r"[\x00-\x1f\x7f/\\]", "_", os.path.basename((n or "").replace("\\", "/"))).strip().lstrip(".")
+    base, est = os.path.splitext(n)
+    while len((base + est).encode()) > 180 and base:
+        base = base[:-1]
+    return (base + est).strip()
+
+
+def posto(cartella, nome):
+    base, est = os.path.splitext(nome)
+    p, i = os.path.join(cartella, nome), 2
+    while os.path.lexists(p):
+        p, i = os.path.join(cartella, "%s (%d)%s" % (base, i, est)), i + 1
+    return p
+
+
+def parti_modulo(percorso, tipo):
+    """multipart/form-data da un file su disco -> [(campo, nome del file o None, tipo, inizio, fine)]."""
+    import mmap
+    m = re.search(r'boundary="?([^";]+)"?', tipo)
+    if not m or not os.path.getsize(percorso):
+        return []
+    sep, out = b"--" + m.group(1).encode(), []
+    with open(percorso, "rb") as fh, mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ) as mm:
+        i = mm.find(sep)
+        while i >= 0 and len(out) < 100:
+            i += len(sep)
+            if mm[i:i + 2] == b"--":
+                break
+            t = mm.find(b"\r\n\r\n", i)
+            j = mm.find(b"\r\n" + sep, t + 2) if t >= 0 else -1
+            if t < 0 or j < 0 or t - i > 8192:
+                break
+            testa = mm[i:t].decode("utf-8", "replace")
+            campo = re.search(r'[; ]name="([^"]*)"', testa)
+            nome = re.search(r"filename\*=(?:utf-8|UTF-8)''([^\r\n;]+)", testa)
+            nome = unquote(nome.group(1)) if nome else (re.search(r'filename="([^"]*)"', testa) or [None, None])[1]
+            ct = re.search(r"(?im)^content-type:\s*(.+?)\s*$", testa)
+            out.append((campo.group(1) if campo else "", nome, ct.group(1) if ct else "", t + 4, max(t + 4, j)))
+            i = j + 2
+    return out
+
+
+def nome_telefono(ua):
+    for r, n in ((r"iPhone", "iPhone"), (r"iPad", "iPad"), (r"Android", "Android")):
+        if re.search(r, ua or ""):
+            return n
+    return "Telefono"
+
+
+def host_ammesso(host, indirizzi, nome):
+    """Solo il nostro indirizzo o il nostro nome: un sito che fa puntare il suo nome qui non passa."""
+    h = (host or "").lower()
+    h = h[:-len(":%d" % PORTA)] if h.endswith(":%d" % PORTA) else h
+    return h.rstrip(".") in {str(i) for i in indirizzi} | {nome.lower()}
+
+
+# ------------------------------------------------------------------ rete e firewall
+def reti():
+    """Reti di casa collegate adesso: [{uuid, nome, dev, ip, rete}]."""
+    def out(*a):
+        try:
+            return subprocess.run(a, capture_output=True, text=True, timeout=5, env=dict(os.environ, LC_ALL="C")).stdout
+        except (OSError, subprocess.SubprocessError):
+            return ""
+    attive = {}
+    for r in out("nmcli", "-t", "-f", "UUID,TYPE,DEVICE,NAME", "connection", "show", "--active").splitlines():
+        u, t, d, n = (re.split(r"(?<!\\):", r, maxsplit=3) + [""] * 4)[:4]
+        if t in ("802-11-wireless", "802-3-ethernet"):
+            attive[d] = (u, n.replace("\\:", ":"))
+    ris = []
+    try:
+        for i in json.loads(out("ip", "-j", "-4", "addr") or "[]"):
+            for a in i.get("addr_info", []):
+                if i["ifname"] in attive and ipaddress.ip_address(a["local"]).is_private:
+                    u, n = attive[i["ifname"]]
+                    ris.append({"uuid": u, "nome": n, "dev": i["ifname"], "ip": a["local"],
+                                "rete": str(ipaddress.ip_interface("%s/%d" % (a["local"], a["prefixlen"])).network)})
+    except (ValueError, KeyError):
+        pass
+    return ris
+
+
+def nome_rete():
+    """Il nome con cui il telefono trova questo PC anche se cambia indirizzo («mn56.local»), o ""."""
+    try:
+        r = subprocess.run(["busctl", "call", "--json=short", "org.freedesktop.Avahi", "/", "org.freedesktop.Avahi.Server", "GetHostNameFqdn"],
+                           capture_output=True, text=True, timeout=3)
+        return json.loads(r.stdout)["data"][0] if r.returncode == 0 else ""
+    except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError):
+        return ""
+
+
+def _zona(dev):
+    r = subprocess.run(["firewall-cmd", "--get-zone-of-interface=" + dev], capture_output=True, text=True, timeout=5)
+    if r.returncode == 0:
+        return r.stdout.strip()
+    return subprocess.run(["firewall-cmd", "--get-default-zone"], capture_output=True, text=True, timeout=5).stdout.strip()
+
+
+def regola(rete):
+    n = ipaddress.ip_network(rete)
+    return 'rule family="ipv4" source address="%s" port port="%d" protocol="tcp" accept' % (n, PORTA)
+
+
+def porta_aperta(r):
+    if not shutil.which("firewall-cmd"):
+        return True
+    try:
+        q = lambda *a: subprocess.run(["firewall-cmd"] + list(a), capture_output=True, text=True, timeout=5)
+        if q("--state").returncode != 0:                 # firewall spento
+            return True
+        z = "--zone=" + _zona(r["dev"])
+        return any(q(z, x).returncode == 0 for x in ("--query-rich-rule=" + regola(r["rete"]), "--query-port=%d/tcp" % PORTA))
+    except (OSError, subprocess.SubprocessError):
+        return True
+
+
+def comando_porta(r, zona):
+    """Apre la porta solo per la rete di casa. Una password sola per le due regole (adesso e per sempre)."""
+    if not re.fullmatch(r"[\w-]+", zona):
+        raise ValueError("zona")
+    a = "firewall-cmd --zone=%s --add-rich-rule='%s'" % (zona, regola(r["rete"]))
+    return ["pkexec", "/bin/sh", "-c", a + " && " + a.replace("firewall-cmd", "firewall-cmd --permanent", 1)]
+
+
+def apri_porta(r=None):
+    """La chiama la finestra o Mocha TV, mai il servizio. -> (riuscito, frase)"""
+    r = r or next(iter(reti()), None)
+    if not r:
+        return False, "Nessuna rete collegata"
+    p = subprocess.run(comando_porta(r, _zona(r["dev"])), capture_output=True, text=True, timeout=300)
+    if p.returncode in (126, 127):
+        return False, "Porta non aperta: serve la password"
+    return (True, "") if p.returncode == 0 else (False, "Il firewall non ha accettato la regola")
+
+
+# ------------------------------------------------------------------ appunti
+def _tipi():
+    try:
+        return subprocess.run(["wl-paste", "--list-types"], capture_output=True, text=True, timeout=3).stdout.split()
+    except (OSError, subprocess.SubprocessError):
+        return []
+
+
+def appunti():
+    """Quello che hai copiato: {tipo: testo|immagine|file|segreto|vuoto, testo|dati|file}"""
+    tipi = _tipi()
+    if "x-kde-passwordManagerHint" in tipi:
+        return {"tipo": "segreto"}
+    from tools import island
+    file = [f for f in island.clipboard_files() if os.path.isfile(f)]
+    if file:
+        return {"tipo": "file", "file": file}
+    if any(t.startswith("text/plain") or t in ("UTF8_STRING", "STRING") for t in tipi):
+        t = subprocess.run(["wl-paste", "--no-newline", "--type", "text"], capture_output=True, timeout=5).stdout[:TESTO_MAX].decode("utf-8", "replace")
+        return {"tipo": "testo", "testo": t} if t.strip() else {"tipo": "vuoto"}
+    if "image/png" in tipi:
+        return {"tipo": "immagine", "dati": subprocess.run(["wl-paste", "--type", "image/png"], capture_output=True, timeout=10).stdout}
+    return {"tipo": "vuoto"}
+
+
+def copia(testo):
+    subprocess.run(["wl-copy"], input=testo, text=True, timeout=5)
+
+
+def cartella():
+    d = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True).stdout.strip() or os.path.join(core.HOME, "Scaricati")
+    return os.path.join(d, "Dal telefono")
+
+
+# ------------------------------------------------------------------ il servizio
+class Rifiuto(Exception):
+    pass
+
+
+class Ponte:
+    def __init__(self):
+        self.lock = threading.RLock()
+        self.conf = {"attivo": False, "reti": [], "dispositivi": []}
+        self.conf.update(core.load_json(CONF, {}))
+        self.codici = {}                 # codice in attesa: id -> {chiave, scade, ospite, chi}
+        self.ospiti = {}                 # telefoni che fanno solo da telecomando, finché Mocha TV è aperta
+        self.sessioni = {}               # id del telefono -> {sessione: Finestra}
+        self.carichi = {}                # file in arrivo
+        self.scarichi = {}               # file offerti al telefono: codice -> percorso
+        self.server = {}                 # indirizzo -> server
+        self.reti_ora = []
+        self.nome = ""
+        self.tv = None                   # collegamento con Mocha TV
+        self.tv_stato = {}
+        self.tv_novita = threading.Condition(self.lock)
+        self.tv_n = 1
+        self.clienti = set()
+        self.arrivati = []
+        self.timer = None
+        self.bus = None
+
+    # ---- configurazione
+    def salva(self):
+        os.makedirs(core.CONF, exist_ok=True)
+        fd = os.open(CONF + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)       # ci sono le chiavi: solo per te
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w") as fh:
+            json.dump(self.conf, fh, indent=1, ensure_ascii=False)
+        os.replace(CONF + ".tmp", CONF)
+
+    def dispositivo(self, ident):
+        return self.ospiti.get(ident) or next((d for d in self.conf["dispositivi"] if d["id"] == ident), None)
+
+    def rete_di_casa(self, ip):
+        """La rete collegata a cui appartiene questo indirizzo del PC è fra quelle scelte?"""
+        r = next((r for r in self.reti_ora if r["ip"] == ip), None)
+        return bool(r) and any(x["uuid"] == r["uuid"] for x in self.conf["reti"])
+
+    # ---- abbinamento
+    def codice(self, ospite, ip=None, numerico=False):
+        with self.lock:
+            adesso = time.time()
+            self.codici = {k: v for k, v in self.codici.items() if v["scade"] > adesso and v["ospite"] != ospite}
+            ident, chiave = secrets.token_hex(8), secrets.token_bytes(32)
+            self.codici[ident] = {"chiave": chiave, "scade": adesso + CODICE_VALE, "ospite": ospite}
+            ip = ip or (next(iter(self.server), None))
+            if not ip:
+                return ""
+            host = ip if numerico or not self.nome else self.nome
+            return "http://%s:%d/#a=%s.%s" % (host, PORTA, ident, b64(chiave))
+
+    def abbina(self, ident, testa, ua):
+        c = self.codici.pop(ident, None)                  # vale una volta sola
+        if not c or c["scade"] < time.time():
+            raise Rifiuto("codice")
+        d = {"id": secrets.token_hex(8), "chiave": b64(secrets.token_bytes(32)), "nome": nome_telefono(ua), "quando": int(time.time())}
+        if c["ospite"]:
+            if not self.tv:
+                raise Rifiuto("tv")
+            self.ospiti[d["id"]] = dict(d, ospite=True)
+        else:
+            nomi = {x["nome"] for x in self.conf["dispositivi"]}
+            base, i = d["nome"], 2
+            while d["nome"] in nomi:
+                d["nome"], i = "%s %d" % (base, i), i + 1
+            self.conf["dispositivi"].append(d)
+            self.salva()
+        self.avvisa({"op": "abbinato", "nome": d["nome"], "ospite": c["ospite"]})
+        if not c["ospite"]:
+            self.isola({"tipo": "abbinato", "da": d["nome"]})
+        self.telefoni_alla_tv()
+        return d, c["chiave"]
+
+    def togli(self, ident):
+        with self.lock:
+            self.conf["dispositivi"] = [d for d in self.conf["dispositivi"] if d["id"] != ident]
+            self.sessioni.pop(ident, None)
+            self.salva()
+        self.telefoni_alla_tv()
+
+    # ---- messaggi della pagina
+    def messaggio(self, busta, ua, ip):
+        """Una busta cifrata -> risposta cifrata."""
+        ident = busta[:16].decode("ascii", "replace")
+        corpo = busta[16:]
+        if len(corpo) < 32:
+            raise Rifiuto("corto")
+        with self.lock:
+            in_attesa = self.codici.get(ident)
+            d = None if in_attesa else self.dispositivo(ident)
+        if in_attesa:
+            testa, _ = decifra(in_attesa["chiave"], b"tel" + ident.encode(), corpo)
+            if testa.get("op") != "abbina":
+                raise Rifiuto("op")
+            with self.lock:
+                d, chiave = self.abbina(ident, testa, ua)
+            return cifra(chiave, b"pc" + corpo[:12], {"id": d["id"], "k": d["chiave"], "ospite": bool(d.get("ospite")), "pc": socket.gethostname()})
+        if not d:
+            raise Rifiuto("sconosciuto")
+        chiave = unb64(d["chiave"])
+        testa, dati = decifra(chiave, b"tel" + ident.encode(), corpo)
+        if not d.get("ospite") and not self.rete_di_casa(ip):
+            raise Rifiuto("rete")
+        fuori = b""
+        if testa.get("op") == "ciao":
+            s = secrets.token_hex(8)
+            with self.lock:
+                ss = self.sessioni.setdefault(ident, {})
+                ss[s] = Finestra()
+                while len(ss) > 8:                         # le più vecchie se ne vanno
+                    ss.pop(next(iter(ss)))
+            r = {"s": s, "ospite": bool(d.get("ospite")), "pc": socket.gethostname(), "nome": d["nome"], "accento": core.accent(), "tv": bool(self.tv)}
+        else:
+            with self.lock:
+                f = self.sessioni.get(ident, {}).get(testa.get("s"))
+                if f is None:
+                    r = {"errore": "sessione"}
+                elif not f.nuovo(testa.get("n")):
+                    raise Rifiuto("ripetuto")
+                else:
+                    r = None
+            if r is None:
+                r = self.esegui(d, testa, dati)
+                if isinstance(r, tuple):
+                    r, fuori = r
+        return cifra(chiave, b"pc" + corpo[:12], r, fuori)
+
+    def esegui(self, d, t, dati):
+        op = t.get("op")
+        # ---- telecomando
+        if op == "tv":                                      # aspetta una novità (al massimo 20 secondi)
+            fine = time.time() + 20
+            with self.lock:
+                while self.tv_n == t.get("visto") and time.time() < fine:
+                    self.tv_novita.wait(fine - time.time())
+                return {"n": self.tv_n, "aperta": bool(self.tv), "stato": self.tv_stato}
+        if op == "comando":
+            c = {k: t[k] for k in ("tasto", "testo", "invio", "dx", "dy", "clic", "scorri", "volume", "pulisci") if k in t}
+            return {"ok": self.alla_tv(dict(c, op="comando"))}
+        if d.get("ospite"):
+            raise Rifiuto("ospite")
+        # ---- ponte
+        if not self.conf["attivo"]:                          # l'ascolto è aperto solo per Mocha TV
+            raise Rifiuto("spento")
+        if op == "testo":
+            self.arriva_testo(str(t.get("testo", ""))[:TESTO_MAX], d["nome"])
+            return {"ok": True}
+        if op == "file":
+            return self.pezzo(d, t, dati)
+        if op == "guarda":                                   # cosa c'è da prendere sul PC
+            return self.offerta()
+        if op == "prendi":
+            p = self.scarichi.get(t.get("file"))
+            if not p or not os.path.isfile(p):
+                return {"errore": "Il file non c'è più"}
+            da = max(0, int(t.get("da", 0)))
+            with open(p, "rb") as fh:
+                fh.seek(da)
+                return {"ok": True}, fh.read(PEZZO)
+        if op == "condividi":                                # l'indirizzo segreto per i Comandi rapidi
+            with self.lock:
+                if not d.get("segreto") or t.get("nuovo"):
+                    d["segreto"] = b64(secrets.token_bytes(24))
+                    self.salva()
+            return {"segreto": d["segreto"]}
+        raise Rifiuto("op")
+
+    def offerta(self):
+        a = appunti()
+        with self.lock:
+            self.scarichi = {k: v for k, v in list(self.scarichi.items())[-60:]}
+
+            def file(p):
+                k = next((k for k, v in self.scarichi.items() if v == p), None) or secrets.token_hex(8)
+                self.scarichi[k] = p
+                return {"id": k, "nome": os.path.basename(p), "peso": os.path.getsize(p)}
+            r = {"tipo": a["tipo"], "file": [], "scaffale": []}
+            if a["tipo"] == "testo":
+                r["testo"] = a["testo"]
+            elif a["tipo"] == "immagine":
+                p = os.path.join(os.path.dirname(sock_path()), "mochaglass-ponte-appunti.png")
+                with open(p, "wb") as fh:
+                    os.fchmod(fh.fileno(), 0o600)
+                    fh.write(a["dati"])
+                r["file"] = [dict(file(p), nome="Immagine copiata.png")]
+            elif a["tipo"] == "file":
+                r["file"] = [file(p) for p in a["file"][:30]]
+            from tools import island
+            r["scaffale"] = [file(p) for p in core.load_json(island.SHELF, []) if os.path.isfile(p)][:30]
+        return r
+
+    def pezzo(self, d, t, dati):
+        """Un file a pezzi, in ordine. Finché non è finito resta nascosto."""
+        k, da, tot = (d["id"], str(t.get("file"))), int(t.get("da", 0)), int(t.get("peso", 0))
+        if not 0 <= da <= tot <= MASSIMO or da + len(dati) > tot or len(dati) > PEZZO:
+            raise Rifiuto("pezzo")
+        if da == 0:
+            self.vecchi_carichi()
+            os.makedirs(cartella(), exist_ok=True)
+            if shutil.disk_usage(cartella()).free < tot + 512 * 1024 ** 2:
+                return {"errore": "Sul PC non c'è abbastanza spazio"}
+            fd, p = tempfile.mkstemp(prefix=".in-arrivo-", dir=cartella())
+            os.close(fd)
+            self.carichi[k] = {"p": p, "ha": 0, "tot": tot, "nome": str(t.get("nome", "")), "quando": time.time()}
+        c = self.carichi.get(k)
+        if not c or c["ha"] != da or c["tot"] != tot:
+            return {"errore": "Il trasferimento si è interrotto: riprova"}
+        with open(c["p"], "ab") as fh:
+            fh.write(dati)
+        c["ha"] += len(dati)
+        c["quando"] = time.time()
+        if c["ha"] == tot:
+            del self.carichi[k]
+            self.arriva_file(c["p"], c["nome"], str(t.get("tipo", "")), d["nome"])
+        return {"ok": True, "ha": c["ha"]}
+
+    def vecchi_carichi(self):
+        for k, c in list(self.carichi.items()):
+            if time.time() - c["quando"] > 600:
+                self.carichi.pop(k, None)
+                try:
+                    os.remove(c["p"])
+                except OSError:
+                    pass
+
+    # ---- arrivi
+    def arriva_testo(self, testo, da):
+        testo = testo.strip("\ufeff\r\n")
+        if not testo.strip():
+            return
+        link = solo_link(testo)
+        copia(link or testo)
+        self.isola({"tipo": "link" if link else "testo", "testo": link or testo, "da": da})
+
+    def arriva_file(self, p, nome, tipo, da):
+        """Un file finito: se è testo o un link diventa appunti, altrimenti va in Scaricati › Dal telefono."""
+        with open(p, "rb") as fh:
+            inizio = fh.read(64)
+        nome = nome_sicuro(nome)
+        est = os.path.splitext(nome)[1].lower()
+        peso = os.path.getsize(p)
+        if peso <= 64 * 1024 and (est in (".url", ".webloc") or (not nome and not tipo_file(inizio)) or (est == ".txt" and peso < 4096)):
+            try:
+                t = open(p, "rb").read().decode("utf-8")
+                if solo_link(t) or not nome:
+                    os.remove(p)
+                    return self.arriva_testo(t, da)
+            except UnicodeDecodeError:
+                pass
+        if not est:
+            e = tipo_file(inizio, tipo)
+            nome = (nome or time.strftime("Dal telefono %Y-%m-%d %H.%M.%S")) + ("." + e if e else "")
+        with self.lock:
+            fine = posto(cartella(), nome)
+            os.chmod(p, 0o644)
+            os.rename(p, fine)
+        self.arrivati.append(fine)
+        with self.lock:                                       # dieci foto insieme: una scheda sola
+            if self.timer:
+                self.timer.cancel()
+            self.timer = threading.Timer(1.5, self.annuncia, (da,))
+            self.timer.daemon = True
+            self.timer.start()
+
+    def annuncia(self, da):
+        with self.lock:
+            f, self.arrivati = self.arrivati, []
+        if f:
+            self.isola({"tipo": "file", "file": f, "da": da})
+
+    def isola(self, ev):
+        """L'isola ascolta questo segnale e mostra la scheda."""
+        try:
+            from gi.repository import Gio, GLib
+            if self.bus is None:
+                self.bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+            self.bus.emit_signal(None, "/org/mochaos/Ponte", "org.mochaos.Ponte", "Arrivo", GLib.Variant("(s)", (json.dumps(ev),)))
+            self.bus.flush_sync(None)
+        except Exception as e:
+            print("ponte: isola:", type(e).__name__, flush=True)
+
+    # ---- Comandi rapidi: indirizzo segreto, senza cifratura
+    def dal_segreto(self, s, ip):
+        import hmac
+        d = next((d for d in self.conf["dispositivi"] if d.get("segreto") and hmac.compare_digest(d["segreto"].encode(), s.encode())), None)
+        if not d or not self.conf["attivo"] or not self.rete_di_casa(ip):
+            raise Rifiuto("segreto")
+        return d
+
+    def modulo(self, p, tipo, d):
+        """Il corpo di una richiesta dei Comandi rapidi, qualunque forma abbia."""
+        if "multipart/form-data" in tipo:
+            parti = parti_modulo(p, tipo)
+            campi = {c: (a, b) for c, n, _t, a, b in parti if n is None}
+            leggi = lambda a, b: open_range(p, a, min(b, a + TESTO_MAX))
+            testo = leggi(*campi["testo"]).decode("utf-8", "replace") if "testo" in campi else ""
+            file = [x for x in parti if x[1] is not None and x[4] > x[3]]
+            uguale = len(file) == 1 and file[0][4] - file[0][3] <= TESTO_MAX and testo.strip() \
+                and open_range(p, *file[0][3:]).decode("utf-8", "replace").strip() == testo.strip()
+            if solo_link(testo) or not file or uguale:                  # una pagina di Safari arriva come file E come link: vale il link
+                self.arriva_testo(testo, d["nome"])
+                return bool(testo.strip())
+            for _c, nome, ct, a, b in file:
+                fd, q = tempfile.mkstemp(prefix=".in-arrivo-", dir=cartella())
+                with os.fdopen(fd, "wb") as fuori, open(p, "rb") as dentro:
+                    dentro.seek(a)
+                    resta = b - a
+                    while resta:
+                        x = dentro.read(min(resta, PEZZO))
+                        fuori.write(x)
+                        resta -= len(x)
+                self.arriva_file(q, nome, ct, d["nome"])
+            return True
+        fd, q = tempfile.mkstemp(prefix=".in-arrivo-", dir=cartella())
+        os.close(fd)
+        os.replace(p, q)
+        if tipo.startswith("application/json"):
+            try:
+                j = json.load(open(q))
+                os.remove(q)
+                self.arriva_testo(str(j.get("testo", "")) if isinstance(j, dict) else str(j), d["nome"])
+                return True
+            except ValueError:
+                pass
+        self.arriva_file(q, "", "" if "urlencoded" in tipo else tipo, d["nome"])
+        return True
+
+    # ---- Mocha TV e la finestra parlano da un socket locale, riga per riga
+    def alla_tv(self, m):
+        with self.lock:
+            c = self.tv
+        return bool(c and c.manda(m))
+
+    def avvisa(self, m):
+        for c in list(self.clienti):
+            c.manda(m)
+
+    def telefoni_alla_tv(self):
+        self.alla_tv({"op": "telefoni", "ospiti": len(self.ospiti), "abbinati": len(self.conf["dispositivi"])})
+
+    def tv_cambia(self, cliente, stato):
+        with self.lock:
+            self.tv, self.tv_stato = cliente, stato
+            self.tv_n += 1
+            if cliente is None:
+                self.ospiti = {}
+                self.codici = {k: v for k, v in self.codici.items() if not v["ospite"]}
+                for i in [i for i in self.sessioni if not self.dispositivo(i)]:
+                    del self.sessioni[i]
+            self.tv_novita.notify_all()
+
+    # ---- ascolto
+    def aggiorna_rete(self):
+        """Apre e chiude gli ascolti: solo le reti scelte, più quella di adesso finché Mocha TV mostra il codice."""
+        with self.lock:
+            self.reti_ora = reti()
+            self.nome = nome_rete()
+            vuole = {r["ip"] for r in self.reti_ora if (self.conf["attivo"] and any(x["uuid"] == r["uuid"] for x in self.conf["reti"]))
+                     or (self.tv and (self.ospiti or any(c["ospite"] for c in self.codici.values())))}
+            for ip in set(self.server) - vuole:
+                s = self.server.pop(ip)
+                threading.Thread(target=lambda s=s: (s.shutdown(), s.server_close()), daemon=True).start()
+            for ip in vuole - set(self.server):
+                try:
+                    s = Server((ip, PORTA), self, next(r["rete"] for r in self.reti_ora if r["ip"] == ip))
+                    threading.Thread(target=s.serve_forever, daemon=True).start()
+                    self.server[ip] = s
+                    print("ponte: ascolto su", ip, flush=True)
+                except OSError as e:
+                    print("ponte: non riesco ad ascoltare:", e.strerror, flush=True)
+
+    def segui_rete(self):
+        """Cambia Wi-Fi, il PC si risveglia, arriva un altro indirizzo: ci si adatta da soli, senza controllare in continuazione."""
+        while True:
+            p = subprocess.Popen(["ip", "-o", "monitor", "address", "link"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            for _riga in p.stdout:
+                time.sleep(2)
+                os.set_blocking(p.stdout.fileno(), False)
+                try:
+                    while p.stdout.read(4096):
+                        pass
+                except (OSError, TypeError):
+                    pass
+                os.set_blocking(p.stdout.fileno(), True)
+                self.aggiorna_rete()
+            p.wait()
+            time.sleep(10)
+
+    def stato(self):
+        r = next(iter([r for r in self.reti_ora if r["ip"] in self.server]), None) or next(iter(self.reti_ora), None)
+        return {"op": "stato", "attivo": self.conf["attivo"], "rete": r["nome"] if r else "", "qui": bool(r and r["ip"] in self.server),
+                "scelta": bool(r and any(x["uuid"] == r["uuid"] for x in self.conf["reti"])), "reti": [x["nome"] for x in self.conf["reti"]],
+                "porta": porta_aperta(r) if r else True, "indirizzo": self.nome or (r["ip"] if r else ""),
+                "dispositivi": [{"id": d["id"], "nome": d["nome"], "quando": time.strftime("%d/%m", time.localtime(d["quando"])),
+                                 "condividi": bool(d.get("segreto"))} for d in self.conf["dispositivi"]]}
+
+
+def open_range(p, a, b):
+    with open(p, "rb") as fh:
+        fh.seek(a)
+        return fh.read(b - a)
+
+
+class Cliente:
+    """Un programma di Mocha OS collegato al servizio (Mocha TV o la finestra del Ponte)."""
+    def __init__(self, ponte, conn):
+        self.p, self.c, self.lock = ponte, conn, threading.Lock()
+
+    def manda(self, m):
+        try:
+            with self.lock:
+                self.c.sendall((json.dumps(m, ensure_ascii=False) + "\n").encode())
+            return True
+        except OSError:
+            return False
+
+    def ascolta(self):
+        p = self.p
+        p.clienti.add(self)
+        try:
+            for riga in self.c.makefile("r", encoding="utf-8"):
+                m = json.loads(riga)
+                op = m.get("op")
+                if op == "tv":
+                    p.tv_cambia(self, m.get("stato", {}))
+                elif op == "codice":                             # {ospite, numerico}
+                    osp = bool(m.get("ospite"))
+                    if osp and p.tv is not self:
+                        continue
+                    with p.lock:
+                        url = p.codice(osp, "x", False)          # segna la richiesta, così l'ascolto si apre
+                    p.aggiorna_rete()
+                    url = p.codice(osp, None, bool(m.get("numerico")))
+                    r = next((r for r in p.reti_ora if r["ip"] in p.server), None)
+                    self.manda({"op": "codice", "url": url, "vale": CODICE_VALE, "porta": porta_aperta(r) if r else True, "rete": r["nome"] if r else ""})
+                elif op == "stato":
+                    p.reti_ora = reti()
+                    self.manda(p.stato())
+                elif op == "accendi":                            # la rete di adesso diventa «di casa»
+                    with p.lock:
+                        p.reti_ora = reti()
+                        p.conf["attivo"] = True
+                        for r in p.reti_ora:
+                            if all(x["uuid"] != r["uuid"] for x in p.conf["reti"]):
+                                p.conf["reti"].append({"uuid": r["uuid"], "nome": r["nome"]})
+                        p.salva()
+                    p.aggiorna_rete()
+                    self.manda(p.stato())
+                elif op == "spegni":
+                    with p.lock:
+                        p.conf["attivo"] = False
+                        p.salva()
+                    p.aggiorna_rete()
+                    self.manda(p.stato())
+                elif op == "togli":
+                    p.togli(str(m.get("id")))
+                    self.manda(p.stato())
+        except (OSError, ValueError) as e:
+            print("ponte: cliente:", type(e).__name__, flush=True)
+        finally:
+            p.clienti.discard(self)
+            if p.tv is self:
+                p.tv_cambia(None, {})
+                p.aggiorna_rete()
+            self.c.close()
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 16
+
+    def __init__(self, dove, ponte, rete):
+        self.ponte, self.rete = ponte, ipaddress.ip_network(rete)
+        self.posti = threading.BoundedSemaphore(48)
+        super().__init__(dove, Richiesta)
+
+    def verify_request(self, request, client_address):
+        return ipaddress.ip_address(client_address[0]) in self.rete
+
+    def process_request(self, request, client_address):
+        if not self.posti.acquire(blocking=False):                 # troppe connessioni insieme: si rifiuta, non si accumula
+            self.shutdown_request(request)
+            return
+        super().process_request(request, client_address)
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.posti.release()
+
+    def handle_error(self, request, client_address):
+        pass
+
+
+PAGINA = {"/": ("pagina.html", "text/html; charset=utf-8"), "/ponte.js": ("ponte.js", "text/javascript; charset=utf-8"),
+          "/ponte.css": ("ponte.css", "text/css; charset=utf-8"), "/icona.png": ("icona.png", "image/png")}
+
+
+class Richiesta(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    server_version, sys_version = "Mocha", ""
+    timeout = 40
+
+    def log_message(self, *a):                                      # negli indirizzi c'è il segreto: niente registri
+        pass
+
+    def fuori(self, codice, corpo=b"", tipo="text/plain; charset=utf-8", extra=()):
+        self.send_response(codice)
+        self.send_header("Content-Type", tipo)
+        self.send_header("Content-Length", str(len(corpo)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; "
+                         "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+        for k, v in extra:
+            self.send_header(k, v)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(corpo)
+
+    def ammesso(self):
+        if host_ammesso(self.headers.get("Host"), [self.server.server_address[0]], self.server.ponte.nome):
+            return True
+        self.close_connection = True
+        self.fuori(403)
+        return False
+
+    @property
+    def mio_ip(self):
+        return self.server.server_address[0]
+
+    def do_GET(self):
+        if not self.ammesso():
+            return
+        via = self.path.split("?")[0]
+        if via in PAGINA:
+            try:
+                with open(os.path.join(PAGINE, PAGINA[via][0]), "rb") as fh:
+                    self.fuori(200, fh.read(), PAGINA[via][1])
+            except OSError:
+                self.fuori(404)
+            return
+        m = re.fullmatch(r"/p/([\w-]{32})", via)
+        if not m:
+            return self.fuori(404)
+        try:
+            self.server.ponte.dal_segreto(m.group(1), self.mio_ip)
+        except Rifiuto:
+            time.sleep(0.5)
+            return self.fuori(403)
+        a = appunti()                                                # «Prendi dal PC»
+        if a["tipo"] == "testo":
+            self.fuori(200, a["testo"].encode())
+        elif a["tipo"] == "immagine":
+            self.fuori(200, a["dati"], "image/png")
+        elif a["tipo"] == "file" and os.path.getsize(a["file"][0]) <= 200 * 1024 ** 2:
+            import mimetypes
+            from urllib.parse import quote
+            f = a["file"][0]
+            with open(f, "rb") as fh:
+                self.fuori(200, fh.read(), mimetypes.guess_type(f)[0] or "application/octet-stream",
+                           [("Content-Disposition", "attachment; filename*=UTF-8''" + quote(os.path.basename(f)))])
+        else:
+            self.fuori(200, ("Sul PC è copiata una password: quella non la mando." if a["tipo"] == "segreto" else "Sul PC non c'è niente di copiato.").encode())
+
+    def corpo(self, scrivi, massimo):
+        """Legge il corpo, con lunghezza dichiarata o a pezzi. -> byte letti"""
+        if "chunked" in (self.headers.get("Transfer-Encoding") or "").lower():
+            tot = 0
+            while True:
+                n = int(self.rfile.readline(64).split(b";")[0] or b"0", 16)
+                if n < 0 or tot + n > massimo:
+                    raise Rifiuto("grande")
+                resta = n
+                while resta:
+                    x = self.rfile.read(min(resta, 65536))
+                    if not x:
+                        raise Rifiuto("interrotto")
+                    scrivi(x)
+                    resta -= len(x)
+                self.rfile.readline(8)
+                tot += n
+                if not n:
+                    return tot
+        n = int(self.headers.get("Content-Length") or 0)
+        if n < 0 or n > massimo:
+            raise Rifiuto("grande")
+        resta = n
+        while resta:
+            x = self.rfile.read(min(resta, 1 << 20))
+            if not x:
+                raise Rifiuto("interrotto")
+            scrivi(x)
+            resta -= len(x)
+        return n
+
+    def do_POST(self):
+        if not self.ammesso():
+            return
+        p = self.server.ponte
+        try:
+            if self.path == "/c":
+                b = bytearray()
+                self.corpo(b.extend, PEZZO + 65536)
+                try:
+                    return self.fuori(200, p.messaggio(bytes(b), self.headers.get("User-Agent", ""), self.mio_ip), "application/octet-stream")
+                except Rifiuto as e:
+                    time.sleep(0.3)
+                    return self.fuori(410 if str(e) in ("sconosciuto", "codice", "tv") else 403)
+            m = re.fullmatch(r"/p/([\w-]{32})", self.path)
+            if not m:
+                raise Rifiuto("via")
+            d = p.dal_segreto(m.group(1), self.mio_ip)
+            if self.headers.get("Expect", "").lower() == "100-continue":
+                pass                                                  # già risposto da BaseHTTPRequestHandler
+            os.makedirs(cartella(), exist_ok=True)
+            libero = shutil.disk_usage(cartella()).free - 512 * 1024 ** 2
+            fd, tmp = tempfile.mkstemp(prefix=".in-arrivo-", dir=cartella())
+            try:
+                with os.fdopen(fd, "wb") as fh:
+                    n = self.corpo(fh.write, max(0, min(MASSIMO, libero // 2)))
+                ok = n and p.modulo(tmp, self.headers.get("Content-Type", ""), d)
+            finally:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+            self.fuori(200, "Arrivato sul PC".encode() if ok else "Non c'era niente da mandare".encode())
+        except Exception as e:                                         # richiesta storta: si chiude senza dare spiegazioni
+            self.close_connection = True
+            if not isinstance(e, (Rifiuto, OSError)):
+                print("ponte: richiesta:", type(e).__name__, flush=True)
+            try:
+                self.fuori(403)
+            except OSError:
+                pass
+
+
+def servizio():
+    p = Ponte()
+    via = sock_path()
+    try:
+        os.remove(via)
+    except FileNotFoundError:
+        pass
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.bind(via)
+    os.chmod(via, 0o600)
+    s.listen(8)
+    p.aggiorna_rete()
+    for vecchio in (os.listdir(cartella()) if os.path.isdir(cartella()) else []):      # resti di un trasferimento interrotto
+        if vecchio.startswith(".in-arrivo-"):
+            os.remove(os.path.join(cartella(), vecchio))
+    threading.Thread(target=p.segui_rete, daemon=True).start()
+    vuoto = time.time()
+    s.settimeout(10)
+    while True:
+        try:
+            c, _ = s.accept()
+            c.settimeout(None)
+            threading.Thread(target=Cliente(p, c).ascolta, daemon=True).start()
+            vuoto = time.time()
+        except socket.timeout:
+            if p.conf["attivo"] or p.clienti:
+                vuoto = time.time()
+            elif time.time() - vuoto > 25:                              # spento e nessuno lo usa: se ne va
+                return 0
+
+
+# ------------------------------------------------------------------ chi parla col servizio (Mocha TV, la finestra)
+class Filo:
+    """Collegamento al servizio, che parte da solo se serve. `riceve` è chiamata da un altro thread."""
+    def __init__(self, riceve, all_inizio=()):
+        self.riceve, self.c, self.lock = riceve, None, threading.Lock()
+        self.saluti = list(all_inizio)
+        threading.Thread(target=self._giro, daemon=True).start()
+
+    def _giro(self):
+        attesa = 0.3
+        while True:
+            c = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            try:
+                c.connect(sock_path())
+            except OSError:
+                c.close()
+                subprocess.run(["systemctl", "--user", "start", UNITA], capture_output=True)
+                time.sleep(attesa)
+                attesa = min(20, attesa * 1.6)
+                continue
+            attesa = 0.3
+            with self.lock:
+                self.c = c
+            for m in self.saluti:
+                self.manda(m)
+            try:
+                for riga in c.makefile("r", encoding="utf-8"):
+                    self.riceve(json.loads(riga))
+            except (OSError, ValueError):
+                pass
+            with self.lock:
+                self.c = None
+            c.close()
+            self.riceve({"op": "caduto"})
+            time.sleep(1)
+
+    def manda(self, m):
+        with self.lock:
+            c = self.c
+        try:
+            if c:
+                c.sendall((json.dumps(m, ensure_ascii=False) + "\n").encode())
+                return True
+        except OSError:
+            pass
+        return False
+
+
+def scheda(ev):
+    """L'arrivo, come scheda dell'isola."""
+    from tools import island
+    da = ev.get("da") or "telefono"
+    base = {"kind": "ponte", "color": "", "sempre": True, "durata": 9000}
+    if ev["tipo"] == "abbinato":
+        return dict(base, icon="smartphone", label=da + " abbinato", sub="Ora può mandarti foto, link e testo", detail="", actions=[], durata=5000)
+    if ev["tipo"] == "link":
+        return dict(base, icon="internet-services", label="Link da " + da, sub=re.sub(r"^https?://(www\.)?", "", ev["testo"])[:60], detail=ev["testo"],
+                    actions=[{"id": "open", "label": "Apri"}])
+    if ev["tipo"] == "testo":
+        c = island.classify_clip(ev["testo"]) or {}
+        una = " ".join(ev["testo"].split())
+        return dict(base, icon="edit-paste", label="Testo da " + da, sub="Copiato  ·  " + una[:50] + ("…" if len(una) > 50 else ""),
+                    detail=c.get("detail", ev["testo"]), result=c.get("result", ""), actions=c.get("actions", []))
+    f = [x for x in ev["file"] if os.path.exists(x)]
+    if not f:
+        return None
+    peso = island.peso(sum(os.path.getsize(x) for x in f))
+    conv = [a for a in (island.classify_files(f) or {}).get("actions", []) if a["id"] in ("conv:jpg", "conv:unico", "conv:leggero")][:1]
+    az = ([{"id": "open", "label": "Apri"}] if len(f) == 1 else []) + [{"id": "show", "label": "Mostra"}] + conv + [{"id": "shelf-add", "label": "Scaffale"}]
+    return dict(base, icon=island.file_icon(f[0]), label=os.path.basename(f[0]) if len(f) == 1 else "%d file da %s" % (len(f), da),
+                sub=(("Da %s  ·  " % da) if len(f) == 1 else "") + peso, detail="\n".join(f), actions=az, durata=12000)
+
+
+# ------------------------------------------------------------------ la finestra
+def finestra():
+    from PySide6.QtCore import QObject, Signal, Slot
+
+    class Api(QObject):
+        arrivo = Signal("QVariantMap")
+
+        def __init__(self):
+            super().__init__()
+            self.filo = Filo(self.arrivo.emit, [{"op": "stato"}])
+
+        @Slot(str)
+        def chiedi(self, op):
+            self.filo.manda({"op": op})
+
+        @Slot(bool)
+        def accendi(self, si):
+            def giro():
+                self.filo.manda({"op": "accendi" if si else "spegni"})
+                subprocess.run(["systemctl", "--user", "enable" if si else "disable", UNITA], capture_output=True)
+            threading.Thread(target=giro, daemon=True).start()
+
+        @Slot()
+        def apriPorta(self):
+            def giro():
+                ok, frase = apri_porta()
+                self.arrivo.emit({"op": "porta", "ok": ok, "frase": frase})
+                self.filo.manda({"op": "stato"})
+            threading.Thread(target=giro, daemon=True).start()
+
+        @Slot(bool)
+        def codice(self, numerico):
+            self.filo.manda({"op": "codice", "numerico": numerico})
+
+        @Slot(str)
+        def togli(self, ident):
+            self.filo.manda({"op": "togli", "id": ident})
+
+        @Slot()
+        def apriCartella(self):
+            os.makedirs(cartella(), exist_ok=True)
+            subprocess.Popen(["xdg-open", cartella()], start_new_session=True)
+
+    return core.run("Ponte", Api())
+
+
+def main(cmd, args):
+    return servizio() if args and args[0] == "servizio" else finestra()

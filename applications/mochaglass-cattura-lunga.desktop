@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Cattura lunga
+Keywords=cattura;lunga;schermata;pagina;intera;scorri;screenshot;pdf;
+Comment=Una pagina intera in una sola immagine o in PDF
+Icon=mochaglass-cattura-lunga
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py cattura-lunga
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true

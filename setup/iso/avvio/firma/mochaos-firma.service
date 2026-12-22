@@ -1,0 +1,15 @@
+[Unit]
+Description=Mocha OS: firma alla fine della schermata di caricamento
+DefaultDependencies=no
+After=plymouth-start.service local-fs.target
+Before=plymouth-quit.service
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=-/usr/libexec/mochaos-firma parte
+TimeoutSec=6
+
+[Install]
+WantedBy=graphical.target

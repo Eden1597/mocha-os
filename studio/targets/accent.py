@@ -1,0 +1,31 @@
+"""Accento: modo (automatico dagli sfondi / corretto / fisso) e cosa colorare.
+Scrive accent.env letto da mochaglass-accent/accent.sh e lo rilancia."""
+import os
+
+from .common import H, run, write_atomic
+
+ENV = H + "/.config/mochaglass/studio/accent.env"
+SCRIPT = H + "/.local/share/mochaglass-accent/accent.sh"
+
+
+def render(v):
+    # tutti i valori arrivano già validati dallo schema (colore #rrggbb, numeri, scelte note)
+    return ("MG_MODE=%s\nMG_COLOR='%s'\nMG_HUE=%s\nMG_SAT=%s\nMG_LIGHT=%s\nMG_ICONS=%d\nMG_CURSOR=%d\nMG_APPS=%d\n" % (
+        v["accent.mode"], v["accent.color"][-7:] if len(v["accent.color"]) == 9 else v["accent.color"],
+        v["accent.hue"], v["accent.saturation"], v["accent.lightness"],
+        v["accent.icons"], v["accent.cursor"], v["accent.apps"]))
+
+
+def apply(values, runner=run):
+    text = render(values)
+    try:
+        with open(ENV) as fh:
+            if fh.read() == text:
+                return "ok (invariato)"
+    except OSError:
+        pass
+    write_atomic(ENV, text)
+    if not os.path.exists(SCRIPT):
+        return "saltato: script dell'accento non trovato"
+    r = runner("bash", SCRIPT, "--force", timeout=120)
+    return "ok" if r is not None and r.returncode == 0 else "errore nell'applicare l'accento"

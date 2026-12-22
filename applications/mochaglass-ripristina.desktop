@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ripristina Mocha OS
+Comment=Ripara Mocha OS o torna all'aspetto iniziale, senza toccare i tuoi file
+Icon=edit-undo
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py ripristina
+Categories=Qt;KDE;System;
+Keywords=ripristina;ripara;reset;mocha;snapshot;
+X-MochaGlass=true

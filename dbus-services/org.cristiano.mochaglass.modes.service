@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.cristiano.mochaglass.modes
+Exec=/usr/bin/python3 @MOCHAOS_HOME@/.local/share/mochaglass-modes/runner.py

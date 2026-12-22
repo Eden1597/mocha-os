@@ -1,0 +1,246 @@
+#!/usr/bin/python3
+"""Mocha OS: prepara la configurazione del primo avvio dentro il repository.
+
+  predefiniti.py REPOSITORY
+
+Scrive:
+  predefiniti/.config/…            impostazioni iniziali (vanno in /etc/skel della ISO e nel pacchetto)
+  plasma/look-and-feel/…/layouts   lo script che crea barra, dock, sfondo e widget su qualunque monitor
+
+Dal PC di chi sviluppa si legge SOLO lo stile (colori della barra, forma di dock e menu), per elenco di
+chiavi ammesse: niente preferenze, città, orari, app, percorsi o messaggi.
+"""
+import json
+import os
+import re
+import sys
+
+HOME = os.path.expanduser("~")
+QUI = os.path.dirname(os.path.abspath(__file__))
+SFONDO = "Mocha OS - Notte di luna.jpg"
+SFONDO_SISTEMA = "/usr/share/mochaos/payload/.local/share/mochaglass-sfondi/" + SFONDO
+ACCENTO = "#a490df"
+DOCK_APP = ["org.kde.dolphin", "org.mozilla.firefox", "kitty", "mochaglass-store", "mochaglass-studio",
+            "mochaglass-tv", "mochaglass-ai", "systemsettings"]
+DOCK_STILE = ["badgeColorMode", "badgeCustomColor", "clipIconBackgroundEnabled", "clipIconToShape", "cursorGlow",
+              "disableButtonInactiveSvg", "disableButtonSvg", "groupingStrategy", "iconClipRadius", "iconOnly",
+              "iconSizeOverride", "iconSizePx", "iconSpacing", "iconZoomDuration", "iconZoomFactor", "indicateAudioStreams",
+              "indicatorAccentColor", "indicatorActiveLength", "indicatorActiveSize", "indicatorDesaturate",
+              "indicatorDimInactive", "indicatorDominantColor", "indicatorEdgeOffset", "indicatorHoverLength",
+              "indicatorHoverSize", "indicatorInactiveOpacity", "indicatorLength", "indicatorLocation", "indicatorMaxLimit",
+              "indicatorRadius", "indicatorResize", "indicatorShowPlus", "indicatorSize", "indicatorStyle",
+              "indicatorsAnimated", "indicatorsEnabled", "middleClickAction", "previewSize", "showBadges",
+              "showLivePreview", "showToolTips", "smokeExplosionOnClose", "taskHoverEffect", "taskHoverEffectStyle",
+              "taskSpacingSize"]
+VASSOIO_NASCOSTI = ("org.kde.plasma.networkmanagement,org.kde.plasma.bluetooth,org.kde.plasma.volume,"
+                    "org.kde.plasma.brightness,org.kde.kdeconnect,org.kde.plasma.clipboard,org.kde.merkuro.contact.applet")
+
+
+def leggi(p):
+    with open(p, encoding="utf-8") as f:
+        return f.read()
+
+
+def scrivi(p, testo):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(testo)
+
+
+def applet(testo):
+    """{plugin: [ {chiave: valore} di [Configuration][General] ]} da appletsrc."""
+    gruppi, g = {}, None
+    for r in testo.split("\n"):
+        if r.startswith("["):
+            g = gruppi.setdefault(r.strip(), {})
+        elif g is not None and "=" in r:
+            k, v = r.split("=", 1)
+            g[k] = v
+    out = {}
+    for nome, val in gruppi.items():
+        if re.fullmatch(r"\[Containments\]\[\d+\]\[Applets\]\[\d+\]", nome) and "plugin" in val:
+            conf = gruppi.get(nome + "[Configuration][General]", {})
+            pos = gruppi.get(nome.split("[Applets]")[0], {}).get("location")
+            out.setdefault(val["plugin"], []).append((pos, conf))
+    return out
+
+
+def valore(v):
+    """Testo di KConfig -> stringa vera (barre raddoppiate)."""
+    return v.replace("\\\\", "\\").replace("\\s", " ")
+
+
+def layout(a):
+    def stile(plugin):
+        c = a.get(plugin, [(None, {})])[0][1].get("studioStyle", "{}")
+        json.loads(valore(c))                         # deve essere JSON valido
+        return valore(c)
+    barra = dock = None
+    for pos, conf in a["luisbocanegra.panel.colorizer"]:
+        g = json.loads(valore(conf["globalSettings"]))
+        if pos == "4":
+            dock = g
+        else:
+            barra = barra or g
+    d = {k: v for k, v in a["io.github.daydve.fancytasksng"][0][1].items() if k in DOCK_STILE}
+    d["launchers"] = ",".join("applications:%s.desktop" % x for x in DOCK_APP)
+    def pannello(colori):
+        return {"globalSettings": json.dumps(colori), "hideWidget": True, "enableDBusService": False,
+                "configurationOverrides": '{"overrides":{},"associations":[]}'}
+    imp = {
+        "luisbocanegra.panel.colorizer@top": pannello(barra),
+        "luisbocanegra.panel.colorizer@bottom": pannello(dock),
+        "org.cristiano.mochahover": {"studioStyle": stile("org.cristiano.mochahover")},
+        "org.cristiano.mochamenu": {"studioStyle": stile("org.cristiano.mochamenu"), "icon": ""},
+        "org.cristiano.quicktoggles": {"studioStyle": stile("org.cristiano.quicktoggles")},
+        "org.kde.plasma.systemtray": {"hiddenItems": VASSOIO_NASCOSTI},
+        "io.github.daydve.fancytasksng": d,
+        "@sfondo": {"plugin": "org.cristiano.mochavivo", "file": SFONDO}}
+    js = leggi(os.path.join(QUI, "layout-iniziale.js"))
+    for k, v in {"SFONDO": SFONDO, "IMPOSTAZIONI": json.dumps(imp)}.items():
+        js = js.replace("@%s@" % k, v)
+    return js
+
+
+def config():
+    """{percorso sotto .config: testo}"""
+    schema = leggi(os.path.join(HOME, ".local/share/color-schemes/CatppuccinMochaGlass.colors"))
+    colori = "\n".join(b for b in re.split(r"\n(?=\[)", schema) if re.match(r"\[(Colors:|ColorEffects:|WM)", b))
+    font = "%s,%d,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+    c = {}
+    c["kdeglobals"] = colori.rstrip() + "\n\n" + "\n".join([
+        "[General]", "AccentColorFromWallpaper=false", "ColorScheme=CatppuccinMochaGlass",
+        "TerminalApplication=kitty", "TerminalService=kitty.desktop", "XftAntialias=true", "XftHintStyle=hintslight",
+        "fixed=" + font % ("JetBrains Mono", 10), "font=" + font % ("Inter", 10), "menuFont=" + font % ("Inter", 10),
+        "smallestReadableFont=" + font % ("Inter", 8), "toolBarFont=" + font % ("Inter", 10), "",
+        "[Icons]", "Theme=MochaAccent", "", "[KDE]", "AnimationDurationFactor=1.25",
+        "LookAndFeelPackage=org.cristiano.mochaglass", "contrast=4", "frameContrast=0.2", "widgetStyle=Darkly", ""])
+    c["kwinrc"] = """[Desktops]
+Number=1
+Rows=1
+
+[EdgeBarrier]
+CornerBarrier=false
+EdgeBarrier=0
+
+[Effect-blur]
+BlurStrength=12
+NoiseStrength=5
+Saturation=120
+
+[NightColor]
+Active=true
+NightTemperature=4500
+
+[Plugins]
+blurEnabled=true
+contrastEnabled=true
+cubeEnabled=false
+dimscreenEnabled=true
+fadeEnabled=true
+fadedesktopEnabled=false
+fallapartEnabled=false
+glideEnabled=false
+magiclampEnabled=true
+mochaglass-finestreEnabled=true
+mochaglass-ontopEnabled=true
+mochaglass-screentimeEnabled=true
+mochaglass-scuotiEnabled=true
+mochahoverEnabled=true
+scaleEnabled=false
+sheetEnabled=false
+slideEnabled=true
+slidingpopupsEnabled=false
+squashEnabled=false
+translucencyEnabled=false
+wobblywindowsEnabled=false
+
+[TabBox]
+HighlightWindows=true
+LayoutName=mochaglass
+
+[org.kde.kdecoration2]
+BorderSize=None
+BorderSizeAuto=false
+ButtonsOnLeft=
+ButtonsOnRight=IAX
+library=org.kde.darkly
+theme=Darkly
+"""
+    c["plasmarc"] = "[Theme]\nname=MochaGlass\n"
+    c["kcminputrc"] = "[Mouse]\ncursorSize=24\ncursorTheme=MochaAccent-cursors\n"
+    c["ksplashrc"] = "[KSplash]\nEngine=KSplashQML\nTheme=org.cristiano.mochaglass\n"
+    c["kscreenlockerrc"] = ("[Daemon]\nLockGrace=10\nTimeout=10\n\n[Greeter][Wallpaper][org.kde.image][General]\n"
+                            "Image=file://%s\nPreviewImage=file://%s\n" % (SFONDO_SISTEMA, SFONDO_SISTEMA))
+    c["plasmanotifyrc"] = "[Notifications]\nPopupPosition=TopRight\nPopupTimeout=6000\n"
+    c["krunnerrc"] = "[General]\nFreeFloating=true\n"
+    c["dolphinrc"] = "[General]\nVersion=202\n\n[MainWindow]\nMenuBar=Disabled\n"
+    c["kwalletrc"] = ("[Wallet]\nClose When Idle=false\nClose on Screensaver=false\nEnabled=true\nFirst Use=false\n"
+                      "Leave Open=true\nPrompt on Open=false\nUse One Wallet=true\n")
+    c["kglobalshortcutsrc"] = ("[kwin]\nMochaGlassFrost=Meta+Alt+F,none,Mocha OS: vetro appannato sulle finestre dietro\n"
+                               "Window Above Other Windows=Meta+Shift+T,none,Tieni la finestra sopra le altre\n")
+    c["darklyrc"] = leggi(os.path.join(HOME, ".config/darklyrc"))
+    # Kitty: il file generato da Mocha, con l'accento di partenza al posto di quello di oggi
+    k = leggi(os.path.join(HOME, ".config/kitty/kitty.conf"))
+    m = re.search(r"^cursor (#[0-9a-fA-F]{6})$", k, re.M)
+    c["kitty/kitty.conf"] = k.replace(m.group(1), ACCENTO) if m else k
+    c["autostart/mochaglass-benvenuto.desktop"] = (
+        "[Desktop Entry]\nType=Application\nName=Benvenuto in Mocha OS\nIcon=mochaglass-benvenuto\n"
+        "Exec=/usr/bin/mochaos benvenuto primo\nX-KDE-autostart-phase=2\nNoDisplay=true\nX-MochaGlass=true\n")
+    # preferenze di Mocha: solo aspetto, il resto parte vuoto
+    con = lambda n: json.loads(leggi(os.path.join(HOME, ".config/mochaglass", n)))
+    j = lambda d: json.dumps(d, indent=1, ensure_ascii=False) + "\n"
+    isola = con("isola.json")
+    c["mochaglass/isola.json"] = j({k: isola[k] for k in ("notifiche", "mostra", "riposo", "aspetto") if k in isola})
+    c["mochaglass/orologio.json"] = j(con("orologio.json"))
+    c["mochaglass/icone.json"] = j({k: v for k, v in con("icone.json").items() if k in ("adatta", "forma", "raggio")})
+    ws = con("widget-stile.json")
+    c["mochaglass/widget-stile.json"] = j({"*": ws.get("*", {})})
+    c["mochaglass/widget-scelte.json"] = j({k: k in ("clock", "weather", "music") for k in con("widget-scelte.json")})
+    c["mochaglass/widgets.json"] = j({"units": "celsius", "mode": "auto"})
+    c["mochaglass/orari.json"] = j({"attivo": False, "regole": []})
+    return c
+
+
+DEFAULTS = """[kdeglobals][General]
+ColorScheme=CatppuccinMochaGlass
+
+[kdeglobals][Icons]
+Theme=MochaAccent
+
+[kdeglobals][KDE]
+widgetStyle=Darkly
+
+[plasmarc][Theme]
+name=MochaGlass
+
+[kcminputrc][Mouse]
+cursorTheme=MochaAccent-cursors
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.darkly
+theme=Darkly
+
+[ksplashrc][KSplash]
+Theme=org.cristiano.mochaglass
+"""
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    repo = os.path.abspath(os.path.expanduser(sys.argv[1]))
+    a = applet(leggi(os.path.join(HOME, ".config/plasma-org.kde.plasma.desktop-appletsrc")))
+    lnf = os.path.join(repo, "plasma/look-and-feel/org.cristiano.mochaglass/contents")
+    scrivi(os.path.join(lnf, "layouts/org.kde.plasma.desktop-layout.js"), layout(a))
+    scrivi(os.path.join(lnf, "defaults"), DEFAULTS)
+    c = config()
+    for p, t in c.items():
+        if HOME in t:
+            sys.exit("ERRORE: %s contiene il percorso della tua home" % p)
+        scrivi(os.path.join(repo, "predefiniti/.config", p), t)
+    print("configurazione iniziale: %d file + layout" % len(c))
+
+
+if __name__ == "__main__":
+    main()

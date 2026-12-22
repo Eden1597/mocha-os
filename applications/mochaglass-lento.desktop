@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Perché è lento?
+Keywords=lento;processi;cpu;memoria;ram;blocca;task manager;prestazioni;
+Comment=Cosa rallenta il PC adesso, e come rimediare
+Icon=mochaglass-lento
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py lento
+Categories=System;Monitor;Qt;KDE;
+X-MochaGlass=true
+X-KDE-Shortcuts=Meta+Esc

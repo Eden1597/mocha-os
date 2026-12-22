@@ -1,0 +1,9 @@
+[Unit]
+Description=Mocha OS: si accorge quando il pacchetto viene aggiornato
+
+[Path]
+PathChanged=/usr/share/mochaos/VERSION
+Unit=mochaos-aggiorna-sessione.service
+
+[Install]
+WantedBy=default.target

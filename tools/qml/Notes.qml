@@ -1,0 +1,75 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Mocha
+
+// Note veloci: scrivi e Invio per aggiungere; clic sul cerchio per spuntare.
+ApplicationWindow {
+    id: win
+    width: 440; height: 560
+    visible: true
+    color: "transparent"
+    title: "Note veloci"
+    flags: Qt.Window | Qt.FramelessWindowHint
+    property var notes: api.notes()
+    function reload() { notes = api.notes() }
+    Timer { interval: 3000; running: true; repeat: true; onTriggered: win.reload() }
+    Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
+
+    Glass {
+        anchors.fill: parent; anchors.margins: 10
+        opacityLevel: 0.95
+        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+        ColumnLayout {
+            anchors.fill: parent; spacing: 12
+            RowLayout {
+                Txt { text: "Note"; size: 24; display: true; font.weight: Font.Bold; Layout.fillWidth: true }
+                Btn { visible: win.notes.some(n => n.done); text: "Togli le fatte"; size: 12; implicitHeight: 32
+                      onClicked: { api.clean(); win.reload() } }
+                Chiudi { onClicked: Qt.quit() }
+            }
+            Rectangle {
+                Layout.fillWidth: true; height: 46; radius: 23; color: Qt.rgba(1, 1, 1, 0.07)
+                border.width: input.activeFocus ? 2 : 0; border.color: Theme.accent
+                TextField {
+                    id: input
+                    anchors.fill: parent; anchors.leftMargin: 18; anchors.rightMargin: 18
+                    placeholderText: "Scrivi una nota e premi Invio"
+                    placeholderTextColor: Theme.overlay
+                    color: Theme.text; font.family: "Inter"; font.pixelSize: 15
+                    background: null; focus: true
+                    onAccepted: { if (text.trim() !== "") { api.add(text); text = ""; win.reload() } }
+                }
+            }
+            ListView {
+                Layout.fillWidth: true; Layout.fillHeight: true
+                clip: true; spacing: 6
+                model: win.notes
+                add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.ms(180) } }
+                delegate: Rectangle {
+                    required property var modelData
+                    width: ListView.view.width; height: Math.max(48, t.implicitHeight + 24); radius: 16
+                    color: ma.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.04)
+                    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true }
+                    RowLayout {
+                        anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; spacing: 12
+                        Rectangle {
+                            width: 22; height: 22; radius: 11
+                            color: modelData.done ? Theme.accent : "transparent"
+                            border.width: 2; border.color: modelData.done ? Theme.accent : Theme.overlay
+                            Txt { anchors.centerIn: parent; visible: modelData.done; text: "✓"; size: 13; color: Theme.crust; font.weight: Font.Bold }
+                            MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
+                                        onClicked: { api.toggle(modelData.id); win.reload() } }
+                        }
+                        Txt { id: t; Layout.fillWidth: true; text: modelData.text; size: 14; wrapMode: Text.WordWrap
+                              alpha: modelData.done ? 0.45 : 1; font.strikeout: modelData.done }
+                        Txt { visible: ma.containsMouse; text: "✕"; size: 13; alpha: 0.5
+                              MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: { api.remove(modelData.id); win.reload() } } }
+                    }
+                }
+                Txt { anchors.centerIn: parent; visible: win.notes.length === 0; size: 13; alpha: 0.55
+                      text: "Nessuna nota. Anche da Hover: «nota comprare il latte»" }
+            }
+        }
+    }
+}

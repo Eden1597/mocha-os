@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Id": "mochaglass-ontop",
+        "Name": "Mocha OS: sempre in primo piano",
+        "Description": "Mostra la pillola OSD quando una finestra viene fissata sopra le altre (Meta+Shift+T)",
+        "EnabledByDefault": true,
+        "License": "GPL",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "javascript"
+}

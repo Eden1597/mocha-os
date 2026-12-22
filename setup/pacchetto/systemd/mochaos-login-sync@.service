@@ -1,0 +1,6 @@
+[Unit]
+Description=Mocha OS: schermata di accesso allineata alla lockscreen di %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/mochaos-login-sync %i

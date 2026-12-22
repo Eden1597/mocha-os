@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Dove eravamo
+Keywords=cronologia;recenti;linea del tempo;sessioni;riprendi;
+Comment=La linea del tempo di app, file e musica: riapri da dove eri
+Icon=mochaglass-dove
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py dove
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true
+X-KDE-Shortcuts=Meta+Z

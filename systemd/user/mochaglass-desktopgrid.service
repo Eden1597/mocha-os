@@ -1,0 +1,8 @@
+[Unit]
+Description=Griglia dei widget: aggiorna la copia del desktop di Plasma (Mocha Glass)
+ConditionPathExists=%h/.local/share/plasma/plasmoids/org.kde.desktopcontainment/.mochaglass-grid.json
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sleep 20
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-widgets/desktopgrid/grid.py apply

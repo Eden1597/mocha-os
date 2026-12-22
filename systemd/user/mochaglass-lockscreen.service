@@ -1,0 +1,9 @@
+[Unit]
+Description=Ricostruisce la lockscreen Mocha Glass dopo gli aggiornamenti di Plasma
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/mochaglass-lockscreen/rebuild.sh
+
+[Install]
+WantedBy=default.target

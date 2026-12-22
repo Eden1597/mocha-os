@@ -1,0 +1,590 @@
+#!/usr/bin/env python3
+"""Mocha OS: appunti, emoji e timer in Hover/KRunner (runner D-Bus "mochaglass-extra").
+
+  appunti [testo]     ultimi elementi copiati (filtrati dal testo); Invio li rimette negli appunti
+  :parola / emoji parola   emoji cercate in italiano; Invio copia l'emoji
+  timer 10 min [nome] / promemoria 1h30 [nome] / timer 90s
+                      avvia un timer che a fine tempo manda una notifica con suono
+  timer               mostra i timer attivi; Invio su uno lo annulla
+  testo / screenshot / registra   cattura una zona con Spectacle (testo riconosciuto, annotazioni, video)
+
+La cronologia degli appunti compare solo con la parola "appunti" (o "cb"), mai nelle ricerche normali.
+Il servizio parte alla prima ricerca (attivazione D-Bus) ed esce dopo qualche minuto senza ricerche.
+"""
+import os
+import json
+import re
+import subprocess
+import sys
+import time
+import unicodedata
+
+BUS = "org.cristiano.mochaglass.extra"
+PATH = "/runner"
+IDLE_EXIT_MS = 5 * 60 * 1000
+EMOJI_DICTS = ["/usr/share/ibus/dicts/emoji-it.dict", "/usr/share/ibus/dicts/emoji-en.dict"]
+UNIT_PREFIX = "mochaglass-timer-"
+# le piu' usate vincono a parita' di nome ("pollice" -> 👍 prima di 👎)
+POPULAR = ["❤️", "👍", "😂", "🔥", "🎉", "😊", "🙏", "😍", "👌", "😭", "🥰", "😘", "✅", "👏", "💪", "🐱",
+           "😎", "🤔", "😅", "🙂", "😉", "🤣", "✨", "⭐", "☕", "🍕", "🎂", "🚀", "💡", "⚠️"]
+SKIN_TONES = set(chr(c) for c in range(0x1F3FB, 0x1F400))
+
+
+def norm(s):
+    s = unicodedata.normalize("NFKD", (s or "").strip().lower())
+    return "".join(c for c in s if not unicodedata.combining(c))
+
+
+# ---------------------------------------------------------------- timer
+_UNITS = {"h": 3600, "ora": 3600, "ore": 3600, "m": 60, "min": 60, "minuto": 60, "minuti": 60,
+          "s": 1, "sec": 1, "secondo": 1, "secondi": 1}
+_DUR = re.compile(r"(\d+(?:[.,]\d+)?)\s*(ore|ora|h|minuti|minuto|min|m|secondi|secondo|sec|s)?(?![a-z])")
+
+
+def parse_timer(query):
+    """'timer 10 min tè' -> (600, 'tè'); 'promemoria 1h30 chiama' -> (5400, 'chiama'); altrimenti None."""
+    q = norm(query)
+    m = re.match(r"^(timer|promemoria|tra|fra)\s+(.*)$", q)
+    if not m:
+        return None
+    rest = query.strip().split(None, 1)[1] if len(query.strip().split(None, 1)) > 1 else ""
+    total, pos, last_unit = 0, 0, None
+    rn = norm(rest)
+    while True:
+        d = _DUR.match(rn, pos)
+        if not d or d.end() == pos:
+            break
+        num = float(d.group(1).replace(",", "."))
+        unit = d.group(2)
+        if unit is None:
+            # "1h30" -> 30 minuti; "10" da solo -> minuti
+            unit = "min" if last_unit in (None, "h", "ora", "ore") else "s"
+        total += num * _UNITS[unit]
+        last_unit = unit
+        pos = d.end()
+        while pos < len(rn) and rn[pos] in " e":   # "1 ora e 20 min"
+            if rn[pos] == "e" and (pos + 1 < len(rn) and rn[pos + 1] != " "):
+                break
+            pos += 1
+    if total <= 0 or total > 24 * 3600:
+        return None
+    label = rest[pos:].strip(" ,:-") if pos < len(rest) else ""
+    return int(round(total)), label
+
+
+def human(secs):
+    h, r = divmod(int(secs), 3600)
+    m, s = divmod(r, 60)
+    parts = []
+    if h:
+        parts.append("%d or%s" % (h, "a" if h == 1 else "e"))
+    if m:
+        parts.append("%d minut%s" % (m, "o" if m == 1 else "i"))
+    if s:
+        parts.append("%d second%s" % (s, "o" if s == 1 else "i"))
+    return " e ".join(parts) or "0 secondi"
+
+
+def start_timer(secs, label):
+    unit = UNIT_PREFIX + str(int(time.time()))
+    title = label or "Timer"
+    body = "Sono passati " + human(secs)
+    script = ('notify-send -a "Mocha Hover" -i alarm-symbolic -u critical "%s" "%s"; '
+              'canberra-gtk-play -i alarm-clock-elapsed 2>/dev/null || '
+              'paplay /usr/share/sounds/freedesktop/stereo/complete.oga 2>/dev/null') % (
+        title.replace('"', "'"), body)
+    subprocess.Popen(["systemd-run", "--user", "--quiet", "--unit", unit, "--on-active=%ds" % secs,
+                      "--description", "Mocha timer: " + title + " (" + human(secs) + ")",
+                      "/bin/sh", "-c", script], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.Popen(["notify-send", "-a", "Mocha Hover", "-i", "alarm-symbolic", "-t", "2500",
+                      "Timer avviato", title + ": " + human(secs)],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def active_timers():
+    """[(unit, descrizione, secondi rimanenti)] dai timer systemd dell'utente."""
+    try:
+        out = subprocess.run(["systemctl", "--user", "list-timers", "--all", "--no-legend", "--output=json"],
+                             capture_output=True, text=True, timeout=3).stdout
+        import json
+        items = json.loads(out or "[]")
+    except Exception:
+        return []
+    res = []
+    now = time.time()
+    for it in items:
+        unit = it.get("unit", "")
+        if not unit.startswith(UNIT_PREFIX):
+            continue
+        nxt = it.get("next") or 0
+        left = max(0, nxt / 1e6 - now) if nxt else 0
+        desc = subprocess.run(["systemctl", "--user", "show", "-P", "Description", unit],
+                              capture_output=True, text=True, timeout=3).stdout.strip()
+        res.append((unit, desc.replace("Mocha timer: ", ""), left))
+    return res
+
+
+# ---------------------------------------------------------------- emoji
+_EMOJI = None
+
+
+def emoji_index():
+    global _EMOJI
+    if _EMOJI is None:
+        _EMOJI = []
+        seen = set()
+        try:
+            import gi
+            gi.require_version("IBus", "1.0")
+            from gi.repository import IBus
+            for path in EMOJI_DICTS:
+                if not os.path.exists(path):
+                    continue
+                for e in IBus.EmojiData.load(path):
+                    ch = e.get_emoji()
+                    if any(c in SKIN_TONES for c in ch):
+                        continue   # le varianti del colore della pelle affollerebbero la lista
+                    words = [norm(e.get_description())] + [norm(a) for a in e.get_annotations()]
+                    if ch in seen:
+                        for x in _EMOJI:
+                            if x[0] == ch:
+                                x[2].extend(words)
+                                break
+                        continue
+                    seen.add(ch)
+                    _EMOJI.append((ch, e.get_description(), words))
+        except Exception:
+            pass
+    return _EMOJI
+
+
+def search_emoji(term, index=None, limit=8):
+    t = norm(term)
+    if not t:
+        return []
+    scored = []
+    for i, (ch, desc, words) in enumerate(index if index is not None else emoji_index()):
+        best = 0
+        for w in words:
+            if w == t:
+                best = max(best, 3)
+            elif w.startswith(t):
+                best = max(best, 2)
+            elif t in w:
+                best = max(best, 1)
+        if best:
+            d = norm(desc)
+            # a parita': prima l'emoji che si chiama proprio cosi' ("cuore rosso" prima di "faccina ... a cuore")
+            bonus = 2 if d == t else 1 if d.startswith(t) else 0
+            pop = len(POPULAR) - POPULAR.index(ch) if ch in POPULAR else 0
+            scored.append((-min(best, 2), -pop, -best, -bonus, len(desc), i, ch, desc))
+    scored.sort()
+    return [(ch, desc) for *_, ch, desc in scored[:limit]]
+
+
+# ---------------------------------------------------------------- appunti
+def klipper(method, *args):
+    cmd = ["gdbus", "call", "--session", "--dest", "org.kde.klipper", "--object-path", "/klipper",
+           "--method", "org.kde.klipper.klipper." + method] + list(args)
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=3).stdout
+
+
+def clipboard_history():
+    import ast
+    out = klipper("getClipboardHistoryMenu").strip()
+    try:
+        val = ast.literal_eval(out)
+        return [x for x in (val[0] if isinstance(val, tuple) else val) if x and x.strip()]
+    except Exception:
+        return []
+
+
+def filter_clips(items, term, limit=8):
+    t = norm(term)
+    res = [x for x in items if not t or t in norm(x)]
+    return res[:limit]
+
+
+def one_line(s, n=70):
+    s = " ".join(s.split())
+    return s if len(s) <= n else s[:n - 1] + "…"
+
+
+# ---------------------------------------------------------------- ricerca
+# ---------------------------------------------------------------- Mocha Tools (mt.py)
+MT = os.path.expanduser("~/.local/share/mochaglass-tools/mt.py")
+TOOLS = [  # (parole, comando mt, testo, sottotesto, icona)
+    (("colore", "contagocce", "prendi colore", "color picker"), "colore", "Prendi un colore dallo schermo",
+     "Clic su un punto: il codice va negli appunti", "color-picker"),
+    (("giochi", "mocha giochi", "libreria giochi"), "giochi", "Mocha Giochi", "La libreria Steam a tutto schermo",
+     "input-gaming"),
+    (("audio", "uscita audio", "mixer", "volume app"), "audio", "Mixer audio", "Uscita e volume di ogni app",
+     "audio-volume-high"),
+    (("cambia uscita", "prossima uscita", "cuffie", "casse"), "audio prossima", "Passa alla prossima uscita audio",
+     "Anche con Meta+Alt+A", "audio-card"),
+    (("schermi", "monitor", "duplica schermo", "proiettore"), "schermi", "Schermi in un tocco",
+     "Entrambi, solo uno, duplica", "video-display"),
+    (("oggi", "buongiorno", "riepilogo di oggi"), "oggi", "Oggi", "Meteo, impegni, note e aggiornamenti",
+     "view-calendar-day"),
+    (("riepilogo settimana", "settimana"), "riepilogo", "Riepilogo della settimana", "Tempo d'uso e app preferite",
+     "view-statistics"),
+    (("tempo d'uso", "tempo uso", "screen time"), "tempo", "Tempo d'uso", "Ultimi 7 giorni", "chronometer"),
+    (("note", "note veloci", "post-it"), "note", "Note veloci", "Le tue note e liste", "knotes"),
+    (("lavoro", "studio", "serata", "attivita"), "attivita", "Avvia un'attività", "Lavoro, Studio o Serata",
+     "preferences-activities"),
+    (("dove eravamo", "dove ero", "linea del tempo", "cronologia giornata", "cosa ho fatto"), "dove", "Dove eravamo",
+     "La giornata su una linea del tempo · Meta+Z", "view-history"),
+    (("perche e lento", "perche lento", "lento", "rallenta", "cosa consuma", "chi usa la cpu"), "lento", "Perché è lento?",
+     "Chi usa processore, memoria e disco · Meta+Esc", "speedometer"),
+    (("pulizia", "pulisci", "spazio disco", "libera spazio", "disco pieno"), "pulizia", "Pulizia",
+     "Cosa occupa spazio e quanto si recupera", "edit-clear-all"),
+    (("incolla come", "incolla senza formattazione", "incolla speciale"), "incolla", "Incolla come…",
+     "Le forme utili di quello che hai copiato · Meta+Shift+V", "edit-paste"),
+    (("custodia", "backup", "copia di sicurezza", "salva i file", "file cancellato"), "custodia", "Custodia",
+     "Copie cifrate dei tuoi file su un disco esterno", "document-save-all"),
+    (("foto iphone", "importa foto", "foto dal telefono"), "foto-iphone", "Foto dell'iPhone",
+     "Importa col cavo solo le foto nuove", "smartphone"),
+    (("chi usa la rete", "chi scarica", "rete lenta", "internet lento"), "lento rete", "Chi usa la rete",
+     "Quale programma sta scaricando, e quanto", "network-wired"),
+    (("cosa occupa spazio", "mappa del disco", "cartelle grandi"), "pulizia mappa", "Cosa occupa spazio",
+     "Una mappa: più grande è il riquadro, più spazio occupa", "folder"),
+    (("sottotitoli", "sottotitoli dal vivo", "trascrivi audio"), "sottotitoli", "Sottotitoli dal vivo",
+     "Scrive quello che si sente dal PC. Di nuovo per spegnere", "mochaglass-sottotitoli"),
+    (("cattura lunga", "pagina intera", "schermata lunga"), "cattura-lunga", "Cattura lunga",
+     "La pagina scorre da sola e diventa una sola immagine", "mochaglass-cattura-lunga"),
+    (("trasmetti", "trasmetti alla tv", "miracast", "smart view"), "trasmetti", "Trasmetti alla TV",
+     "Lo schermo del PC sulla TV, senza cavo", "mochaglass-trasmetti"),
+    (("ponte rapido", "ponte", "telefono", "iphone", "manda al telefono", "abbina telefono"), "ponte", "Ponte rapido",
+     "Foto, link, testo e file fra il telefono e questo PC", "smartphone"),
+    (("perche non si apre", "non si apre", "app che si chiude"), "perche", "Perché non si apre",
+     "Il motivo dell'ultima app che si è chiusa da sola", "dialog-question"),
+    (("testo rapido", "testi rapidi", "frasi rapide"), "testo", "Testo rapido",
+     "Le frasi che scrivi spesso · Meta+Alt+T · oppure ;codice", "edit-paste"),
+]
+
+
+def session_matches(q, nq):
+    """«salva sessione <nome>» e «sessione <nome>» (riapre una sessione salvata)."""
+    m = re.match(r"^salva (?:la )?sessione\s*(.*)$", q, re.I)
+    if m:
+        name = m.group(1).strip()
+        return [{"id": "mt:sessione\tsalva\t" + name, "text": "Salva questo momento" + (": " + name if name else ""),
+                 "subtext": "Finestre, posizioni, file recenti e modalità", "icon": "document-save",
+                 "relevance": 1.0, "exact": True}]
+    m = re.match(r"^session[ei]\b\s*(.*)$", nq)
+    if not m:
+        return []
+    want = m.group(1).strip()
+    d = os.path.expanduser("~/.config/mochaglass/sessioni")
+    out = []
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not f.endswith(".json"):
+            continue
+        try:
+            data = json.load(open(os.path.join(d, f)))
+        except (OSError, ValueError):
+            continue
+        name = data.get("name", f[:-5])
+        if want and want not in norm(name):
+            continue
+        out.append({"id": "mt:sessione\tapri\t" + f[:-5], "text": "Riapri la sessione: " + name,
+                    "subtext": "%d finestre · rimesse al loro posto" % len(data.get("windows", [])),
+                    "icon": "window-duplicate", "relevance": 0.97, "exact": bool(want)})
+    return out
+
+
+def snippet_matches(q):
+    """«;codice»: i testi rapidi (Invio = incolla nell'app di prima)."""
+    if not q.startswith(";"):
+        return []
+    sys.path.insert(0, os.path.dirname(MT))
+    try:
+        from tools import snippets
+        items = snippets.search(snippets.load(), q)[:6]
+    except Exception:
+        return []
+    return [{"id": "mt:testo\tinserisci\t" + i["code"], "text": i["code"] + "  " + (one_line(snippets.expand(i["text"]), 60) or "— vuoto —"),
+             "subtext": i.get("note") or "Invio: incolla il testo", "icon": "edit-paste",
+             "relevance": 1.0 if n == 0 else 0.95, "exact": True} for n, i in enumerate(items)]
+
+
+def reminder_matches(q, nq):
+    """«ricordami ...» / «promemoria ...»: mostra quando e cosa, Invio lo salva."""
+    if not re.match(r"^(ricordami|promemoria|ricordarmi|mi ricordi)\b", nq):
+        return []
+    sys.path.insert(0, os.path.dirname(MT))
+    try:
+        from tools import reminders
+        r = reminders.parse(q)
+    except Exception:
+        return []
+    if not r:
+        return [{"id": "noop:", "text": "Promemoria: quando?", "icon": "appointment-new", "relevance": 0.9, "exact": True,
+                 "subtext": "Es. «ricordami domani alle 9 di chiamare Luca» o «tra 20 minuti di …»"}]
+    when, what = r
+    import datetime
+    d = when.date() - datetime.date.today()
+    day = "oggi" if d.days == 0 else "domani" if d.days == 1 else when.strftime("%d/%m")
+    return [{"id": "mt:promemoria\t" + q, "text": "Promemoria: " + what, "icon": "appointment-new",
+             "subtext": "%s alle %s · Invio per salvarlo nel calendario" % (day.capitalize(), when.strftime("%H:%M")),
+             "relevance": 1.0, "exact": True}]
+
+
+def tool_matches(q, nq):
+    out = snippet_matches(q) or session_matches(q, nq) or reminder_matches(q, nq)
+    if out:
+        return out
+    m = re.match(r"^(nota|ricorda)\s+(.+)$", q, re.I)
+    if m:
+        return [{"id": "mt:nota\t" + m.group(2), "text": "Nuova nota: " + one_line(m.group(2), 60),
+                 "subtext": "Invio: salvala nelle note veloci", "icon": "knotes", "relevance": 1.0, "exact": True}]
+    m = re.match(r"^(spegni|sospendi|riavvia)\b(.*)$", nq) or re.match(r"^(annulla) spegnimento$", nq)
+    if m and (re.search(r"\b(tra|alle)\b", nq) or nq.startswith("annulla")):
+        sys.path.insert(0, os.path.dirname(MT))
+        try:
+            from tools import shutdown
+            r = shutdown.parse(q)
+        except Exception:
+            r = None
+        if r and r[0] == "annulla":
+            out.append({"id": "mt:spegni\tannulla", "text": "Annulla lo spegnimento programmato", "subtext": "",
+                        "icon": "dialog-cancel", "relevance": 1.0, "exact": True})
+        elif r:
+            label = {"spegni": "Spegni", "sospendi": "Sospendi", "riavvia": "Riavvia"}[r[0]]
+            out.append({"id": "mt:spegni\t" + q, "text": "%s alle %s" % (label, r[1].strftime("%H:%M")),
+                        "subtext": "Invio: programma · avviso 5 minuti prima, si può annullare",
+                        "icon": "system-shutdown", "relevance": 1.0, "exact": True})
+        return out
+    m = re.match(r"^attivita\s+(lavoro|studio|serata)$", nq) or re.match(r"^(lavoro|studio|serata)$", nq)
+    if m:
+        out.append({"id": "mt:attivita\t" + m.group(1), "text": "Avvia attività: " + m.group(1).capitalize(),
+                    "subtext": "Apre le app e la modalità di questa attività", "icon": "preferences-activities",
+                    "relevance": 0.95, "exact": True})
+    if nq in ("accento musica", "colore musica", "accento dalla musica"):
+        out.append({"id": "mt:accento\tmusica", "text": "Accento dalla musica: attiva/disattiva",
+                    "subtext": "Il colore segue la copertina del brano", "icon": "media-album-cover",
+                    "relevance": 0.95, "exact": True})
+    if nq in ("accento respira", "accento calore", "accento caldo", "respiro accento"):
+        out.append({"id": "mt:accento\trespira", "text": "Accento che respira: attiva/disattiva",
+                    "subtext": "Il colore si scalda quando il PC lavora sodo", "icon": "temperature-warm",
+                    "relevance": 0.95, "exact": True})
+    if len(nq) >= 3:
+        for words, cmd, text, sub, icon in TOOLS:
+            if any(w.startswith(nq) or nq == w for w in words):
+                out.append({"id": "mt:" + cmd.replace(" ", "\t"), "text": text, "subtext": sub, "icon": icon,
+                            "relevance": 0.85, "exact": nq in words})
+    return out
+
+
+def content_search(text, limit=8):
+    try:
+        r = subprocess.run(["baloosearch6", "-l", str(limit), text], capture_output=True, text=True, timeout=4)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return [l.strip() for l in r.stdout.splitlines() if l.strip().startswith("/") and os.path.exists(l.strip())][:limit]
+
+
+def content_matches(text, search=content_search):
+    found = search(text)
+    if not found:
+        return [{"id": "noop:", "text": "Nessun file contiene «%s»" % text, "subtext": "Cerco in Documenti, Scaricati, Scrivania, Immagini, Musica, Video",
+                 "icon": "edit-find", "relevance": 0.5, "exact": False}]
+    home = os.path.expanduser("~")
+    return [{"id": "file:" + p, "text": os.path.basename(p), "subtext": "contiene «%s»  ·  %s" % (text, " › ".join(os.path.relpath(os.path.dirname(p), home).split(os.sep)) if os.path.dirname(p).startswith(home) else os.path.dirname(p)),
+             "icon": "document-open", "relevance": 1.0 - i * 0.01, "exact": True} for i, p in enumerate(found)]
+
+
+AI_DIR = os.path.expanduser("~/.local/share/mochaglass-ai")
+CMD_ICON = {"luminosita": "brightness-high", "volume": "audio-volume-high", "muto": "audio-volume-muted",
+            "power": "system-shutdown", "promemoria": "appointment-new", "nota": "knotes", "timer": "chronometer-start",
+            "notturna": "redshift-status-on", "dnd": "notifications-disabled", "modalita": "games-config-options",
+            "concentrazione": "view-calendar-day", "cerca": "system-search", "apri_percorso": "folder-open", "app": "system-run"}
+
+
+def command_match(q):
+    """Comandi di sistema capiti in locale (comandi.py): niente IA."""
+    if len(q) < 3:
+        return None
+    try:
+        if AI_DIR not in sys.path:
+            sys.path.insert(0, AI_DIR)
+        import comandi
+        acts = comandi.parse(q)
+    except Exception:
+        return None
+    if not acts or (len(acts) == 1 and acts[0]["kind"] in ("app", "timer")):   # app e timer singoli: ci pensano gia' le altre ricerche
+        return None
+    text = "  ·  ".join(a["label"] for a in acts)
+    sub = "Invio: lo faccio subito" + ("" if len(acts) == 1 else " (%d azioni)" % len(acts))
+    return {"id": "cmd:" + q, "text": text, "subtext": sub, "icon": CMD_ICON.get(acts[0]["kind"], "system-run"),
+            "relevance": 1.0, "exact": True}
+
+
+def matches(query, history=None, timers=None):
+    """Lista di dict {id, text, subtext, icon, relevance, exact} per la query."""
+    q = query.strip()
+    nq = norm(q)
+    # «? domanda» (o «chiedi …»): Mocha AI
+    m = re.match(r"^(?:\?|chiedi\s+a\s+mocha\s+|chiedi\s+)\s*(.+)$", q, re.I)
+    if m and len(m.group(1).strip()) >= 2:
+        ask = m.group(1).strip()
+        return [{"id": "mt:chiedi\t" + ask, "text": "Chiedi a Mocha AI: " + ask, "subtext": "Invio: risponde o lo fa per te",
+                 "icon": "help-hint", "relevance": 1.0, "exact": True}]
+    # «dentro parola» / «contiene parola»: cerca nel contenuto dei file (indice di Baloo)
+    m = re.match(r"^(?:dentro|contiene|nei file)\s+(.{2,})$", q, re.I)
+    if m:
+        return content_matches(m.group(1).strip())
+    cmd = command_match(q)
+    out = tool_matches(q, nq)
+    if cmd:
+        out = [cmd] + out
+    if out and out[0]["relevance"] >= 1.0:
+        return out
+    # emoji
+    em = None
+    if q.startswith(":") and len(q) >= 3:
+        em = q[1:]
+    elif nq.startswith("emoji "):
+        em = q.split(None, 1)[1]
+    if em:
+        for ch, desc in search_emoji(em):
+            out.append({"id": "emoji:" + ch, "text": ch + "  " + desc, "subtext": "Invio: copia l'emoji",
+                        "icon": "face-smile", "relevance": 0.9, "exact": True})
+        return out
+    # appunti
+    m = re.match(r"^(appunti|cb)(?:\s+(.*))?$", nq)
+    if m:
+        items = clipboard_history() if history is None else history
+        for i, x in enumerate(filter_clips(items, m.group(2) or "")):
+            out.append({"id": "clip:%d" % items.index(x), "text": one_line(x),
+                        "subtext": "Invio: rimetti negli appunti", "icon": "edit-paste",
+                        "relevance": 0.95 - i * 0.01, "exact": True})
+        if not out:
+            out.append({"id": "none", "text": "Nessun elemento negli appunti", "subtext": "",
+                        "icon": "edit-paste", "relevance": 0.5, "exact": True})
+        return out
+    # cattura dello schermo (Spectacle: testo riconosciuto, annotazioni, registrazione)
+    for words, mid, text, sub, icon in SHOTS:
+        if nq in words:
+            return [{"id": mid, "text": text, "subtext": sub, "icon": icon, "relevance": 1.0, "exact": True}]
+    # timer
+    p = parse_timer(q)
+    if p:
+        secs, label = p
+        out.append({"id": "timer:%d:%s" % (secs, label), "text": "Avvia timer: " + human(secs),
+                    "subtext": (label + " · " if label else "") + "Invio: parte subito, ti avviso con una notifica",
+                    "icon": "chronometer-start", "relevance": 1.0, "exact": True})
+        return out
+    if nq in ("timer", "timers", "promemoria"):
+        for unit, desc, left in (active_timers() if timers is None else timers):
+            out.append({"id": "cancel:" + unit, "text": desc or "Timer",
+                        "subtext": "Mancano %s · Invio: annulla" % human(round(left)),
+                        "icon": "chronometer", "relevance": 0.9, "exact": True})
+        if not out:
+            out.append({"id": "none", "text": "Scrivi per esempio: timer 10 min tè",
+                        "subtext": "Nessun timer attivo", "icon": "chronometer", "relevance": 0.6, "exact": True})
+    return out
+
+
+SHOTS = [
+    (("testo", "ocr", "copia testo", "leggi testo", "testo schermo"), "shot:text",
+     "Copia il testo da una zona dello schermo", "Seleziona la zona, poi in Spectacle: Estrai testo",
+     "edit-select-text"),
+    (("screenshot", "cattura", "schermata", "screen"), "shot:region",
+     "Cattura una zona dello schermo", "Poi puoi annotarla, copiarla o salvarla", "spectacle"),
+    (("registra", "registra schermo", "registrazione", "video schermo"), "shot:record",
+     "Registra una zona dello schermo", "Invio: scegli la zona e parte la registrazione", "media-record"),
+]
+
+
+def run(match_id):
+    kind, _, rest = match_id.partition(":")
+    if kind == "mt":
+        subprocess.Popen([sys.executable, MT] + rest.split("\t"), stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
+        return
+    if kind == "shot":
+        args = {"text": ["-r"], "region": ["-r"], "record": ["-R", "region"]}.get(rest)
+        if args:
+            subprocess.Popen(["spectacle"] + args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
+        return
+    if kind == "noop":
+        return
+    if kind == "cmd":
+        import comandi
+        acts = comandi.parse(rest)
+        if acts:
+            res = comandi.execute(acts)
+            if not any(a["kind"] in ("luminosita", "volume", "muto", "power", "nota", "timer", "promemoria") for a in acts) \
+                    or len(acts) > 1:
+                subprocess.Popen(["notify-send", "-a", "Mocha Hover", "-i", "dialog-ok", "-t", "3000", "Fatto",
+                                  "\n".join(r.split("\n")[0] for r in res)],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
+    if kind == "file":
+        subprocess.Popen(["xdg-open", rest], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return
+    if kind == "emoji":
+        klipper("setClipboardContents", rest)
+    elif kind == "clip":
+        items = clipboard_history()
+        i = int(rest)
+        if 0 <= i < len(items):
+            klipper("setClipboardContents", items[i])
+    elif kind == "timer":
+        secs, _, label = rest.partition(":")
+        start_timer(int(secs), label)
+    elif kind == "cancel" and rest.startswith(UNIT_PREFIX):
+        base = rest[:-6] if rest.endswith(".timer") else rest
+        subprocess.run(["systemctl", "--user", "stop", base + ".timer", base + ".service"],
+                       capture_output=True, timeout=5)
+
+
+def serve():
+    import dbus
+    import dbus.service
+    from dbus.mainloop.glib import DBusGMainLoop
+    from gi.repository import GLib
+
+    DBusGMainLoop(set_as_default=True)
+    loop = GLib.MainLoop()
+    idle = {"id": None}
+
+    def touch():
+        if idle["id"]:
+            GLib.source_remove(idle["id"])
+        idle["id"] = GLib.timeout_add(IDLE_EXIT_MS, loop.quit)
+
+    class Runner(dbus.service.Object):
+        @dbus.service.method("org.kde.krunner1", in_signature="s", out_signature="a(sssida{sv})")
+        def Match(self, query):
+            touch()
+            res = []
+            for m in matches(query):
+                res.append((m["id"], m["text"], m["icon"], 100 if m["exact"] else 30, m["relevance"],
+                            dbus.Dictionary({"subtext": m["subtext"]}, signature="sv")))
+            return res
+
+        @dbus.service.method("org.kde.krunner1", in_signature="", out_signature="a(sss)")
+        def Actions(self):
+            return []
+
+        @dbus.service.method("org.kde.krunner1", in_signature="ss", out_signature="")
+        def Run(self, match_id, action_id):
+            touch()
+            run(match_id)
+
+        @dbus.service.method("org.kde.krunner1", in_signature="", out_signature="")
+        def Teardown(self):
+            touch()
+
+    name = dbus.service.BusName(BUS, dbus.SessionBus())  # noqa: F841
+    Runner(dbus.SessionBus(), PATH)
+    emoji_index()   # carica le emoji subito, cosi' la prima ricerca e' gia' pronta
+    touch()
+    loop.run()
+
+
+if __name__ == "__main__":
+    serve()

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Mixer audio
+Keywords=volume;audio;suono;cuffie;casse;uscita;microfono;
+Comment=Volume di ogni app e uscita audio
+Icon=mochaglass-mixer
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py audio
+Categories=AudioVideo;Audio;Mixer;Qt;KDE;
+X-MochaGlass=true
+X-KDE-Shortcuts=Meta+Alt+M

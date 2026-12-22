@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Note veloci
+Keywords=note;appunti;promemoria;da fare;lista;todo;
+Comment=Appunti e cose da fare, sempre a portata
+Icon=mochaglass-note
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py note
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true
+X-KDE-Shortcuts=Meta+Alt+N

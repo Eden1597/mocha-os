@@ -1,0 +1,2 @@
+fedora	system,oci
+flathub	system

@@ -1,0 +1,102 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import org.kde.layershell as LayerShell
+import Mocha
+
+// Mixer di vetro in alto a destra: uscita audio, volume generale e volume di ogni app.
+Window {
+    id: win
+    width: 420; height: Math.min(720, body.implicitHeight + 56)
+    color: "transparent"
+    title: "Mixer audio"
+    LayerShell.Window.scope: "mochaglass-mixer"
+    LayerShell.Window.wantsToBeOnActiveScreen: true
+    LayerShell.Window.layer: LayerShell.Window.LayerTop
+    LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorRight
+    LayerShell.Window.margins.top: 12
+    LayerShell.Window.margins.right: 12
+    LayerShell.Window.exclusionZone: -1
+    LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityOnDemand
+    Component.onCompleted: visible = true
+    onActiveChanged: if (!active && seen) Qt.quit()
+    property bool seen: false
+    Timer { interval: 600; running: true; onTriggered: win.seen = true }
+
+    property var outs: api.outputs()
+    property var apps: api.streams()
+    property var def: outs.find(o => o.default) || null
+    Timer { interval: 1500; running: true; repeat: true; onTriggered: { if (!drag) { win.outs = api.outputs(); win.apps = api.streams() } } }
+    property bool drag: false
+    Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
+
+    component Slide: Slider {
+        id: sl
+        from: 0; to: 100; stepSize: 1
+        onPressedChanged: win.drag = pressed
+        background: Rectangle {
+            x: sl.leftPadding; y: sl.topPadding + sl.availableHeight / 2 - height / 2
+            width: sl.availableWidth; height: 8; radius: 4; color: Qt.rgba(1, 1, 1, 0.12)
+            Rectangle { width: sl.visualPosition * parent.width; height: parent.height; radius: 4; color: Theme.accent }
+        }
+        handle: Rectangle {
+            x: sl.leftPadding + sl.visualPosition * (sl.availableWidth - width); y: sl.topPadding + sl.availableHeight / 2 - height / 2
+            width: 20; height: 20; radius: 10; color: Theme.text
+        }
+    }
+
+    Glass {
+        anchors.fill: parent; anchors.margins: 8
+        opacityLevel: 0.94
+        opacity: 0; Component.onCompleted: opacity = 1
+        Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
+        ColumnLayout {
+            id: body
+            anchors.left: parent.left; anchors.right: parent.right
+            spacing: 12
+            Txt { text: "Uscita audio"; size: 13; alpha: 0.6; font.weight: Font.Medium }
+            Repeater {
+                model: win.outs
+                delegate: Rectangle {
+                    required property var modelData
+                    Layout.fillWidth: true; height: 48; radius: 16
+                    color: modelData.default ? Theme.alpha(Theme.accent, 0.22) : (oa.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.04))
+                    border.width: modelData.default ? 1 : 0; border.color: Theme.alpha(Theme.accent, 0.6)
+                    RowLayout {
+                        anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; spacing: 12
+                        Ico { name: modelData.icon; px: 22 }
+                        Txt { Layout.fillWidth: true; text: modelData.label; size: 14; font.weight: modelData.default ? Font.DemiBold : Font.Normal }
+                        Txt { visible: modelData.default; text: "✓"; color: Theme.accent; size: 16 }
+                    }
+                    MouseArea { id: oa; anchors.fill: parent; hoverEnabled: true; onClicked: { api.setDefault(modelData.name); win.outs = api.outputs() } }
+                }
+            }
+            RowLayout {
+                visible: win.def !== null
+                Layout.fillWidth: true; spacing: 10
+                Ico { name: win.def && win.def.muted ? "audio-volume-muted" : "audio-volume-high"; px: 20
+                      MouseArea { anchors.fill: parent; onClicked: api.muteSink(win.def.index, !win.def.muted) } }
+                Slide { Layout.fillWidth: true; value: win.def ? win.def.volume : 0; onMoved: api.setSinkVolume(win.def.index, value) }
+                Txt { text: win.def ? win.def.volume + "%" : ""; size: 13; alpha: 0.7; Layout.preferredWidth: 40 }
+            }
+            Rectangle { Layout.fillWidth: true; height: 1; color: Qt.rgba(1, 1, 1, 0.08); visible: win.apps.length > 0 }
+            Txt { visible: win.apps.length > 0; text: "App"; size: 13; alpha: 0.6; font.weight: Font.Medium }
+            Txt { visible: win.apps.length === 0; text: "Nessuna app sta riproducendo audio."; size: 13; alpha: 0.6 }
+            Repeater {
+                model: win.apps
+                delegate: ColumnLayout {
+                    required property var modelData
+                    Layout.fillWidth: true; spacing: 2
+                    RowLayout {
+                        Layout.fillWidth: true; spacing: 10
+                        Ico { name: modelData.icon; px: 20 }
+                        Txt { Layout.fillWidth: true; text: modelData.app + (modelData.media && modelData.media !== modelData.app ? " · " + modelData.media : ""); size: 13 }
+                        Txt { text: modelData.muted ? "muto" : modelData.volume + "%"; size: 12; alpha: 0.7
+                              MouseArea { anchors.fill: parent; onClicked: api.muteStream(modelData.index, !modelData.muted) } }
+                    }
+                    Slide { Layout.fillWidth: true; value: modelData.volume; onMoved: api.setStreamVolume(modelData.index, value) }
+                }
+            }
+        }
+    }
+}

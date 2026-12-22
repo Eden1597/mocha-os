@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Riepilogo della settimana
+NoDisplay=true
+Keywords=settimana;riepilogo;
+Comment=Il tempo davanti allo schermo degli ultimi 7 giorni
+Icon=mochaglass-riepilogo
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py riepilogo
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true

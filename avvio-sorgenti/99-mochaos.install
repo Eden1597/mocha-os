@@ -1,0 +1,15 @@
+#!/bin/sh
+# Mocha OS: nel menu di avvio le voci si chiamano "Mocha OS (Linux X.Y.Z)" invece di "Fedora Linux (...)".
+# Plugin di kernel-install: gira dopo che ogni nuovo kernel ha creato la sua voce (installato da avvio-mocha-os.sh).
+COMMAND="$1"; KVER="$2"
+[ "$COMMAND" = add ] || exit 0
+ROOT="${KERNEL_INSTALL_BOOT_ROOT:-/boot}"
+for f in "$ROOT"/loader/entries/*"$KVER"*.conf; do
+    [ -f "$f" ] || continue
+    sed -E -i \
+        -e 's/^title[ \t].*\(0-rescue-[^)]*\).*/title Mocha OS (ripristino)/' \
+        -e 's/^title[ \t]+[^(]*\(([0-9]+\.[0-9]+(\.[0-9]+)?)[^)]*\)[^(]*(.*with debugging.*)?.*$/title Mocha OS (Linux \1)\3/' \
+        -e 's/^(title Mocha OS \(Linux [0-9.]+\)).*with debugging.*/\1 (debug)/' \
+        "$f"
+done
+exit 0

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Trasmetti alla TV
+Keywords=trasmetti;tv;miracast;smart;view;schermo;proietta;senza;fili;duplica;
+Comment=Lo schermo del PC sulla TV, senza cavo
+Icon=mochaglass-trasmetti
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py trasmetti
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true

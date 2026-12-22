@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Cristiano" }],
+    "Category": "Multimedia",
+    "Description": "Lettore a vetro: copertina, titolo e comandi; si colora con la copertina",
+    "Icon": "media-album-cover",
+    "Id": "org.cristiano.mgmusic",
+    "Name": "Musica (Mocha OS)",
+    "Version": "1.0",
+    "License": "GPL-3.0-or-later",
+    "FormFactors": ["desktop"]
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

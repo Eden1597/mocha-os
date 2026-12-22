@@ -1,0 +1,6 @@
+[Unit]
+Description=Sfondo successivo (Mocha Glass)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-accent/wallpapers.py next

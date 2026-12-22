@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Id": "mochaglass-finestre",
+        "Name": "Mocha OS: finestre di vetro",
+        "Description": "Le finestre si aprono dal punto del clic e ci si richiudono; quelle dietro la finestra attiva diventano vetro appannato (passandoci sopra si puliscono). Meta+Alt+F accende e spegne il vetro appannato.",
+        "Category": "Appearance",
+        "EnabledByDefault": true,
+        "License": "GPL",
+        "Version": "1.0"
+    },
+    "X-KDE-Ordering": 55,
+    "X-Plasma-API": "javascript"
+}

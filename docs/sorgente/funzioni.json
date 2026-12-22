@@ -1,0 +1,664 @@
+{
+ "aree": [
+  {
+   "id": "aspetto",
+   "nome": "Aspetto e Studio"
+  },
+  {
+   "id": "barra",
+   "nome": "Barra, menu e isola"
+  },
+  {
+   "id": "widget",
+   "nome": "Widget"
+  },
+  {
+   "id": "strumenti",
+   "nome": "Strumenti"
+  },
+  {
+   "id": "ai",
+   "nome": "Mocha AI"
+  },
+  {
+   "id": "auto",
+   "nome": "Automatismi"
+  },
+  {
+   "id": "giochi",
+   "nome": "Giochi e TV"
+  },
+  {
+   "id": "file",
+   "nome": "File e documenti"
+  },
+  {
+   "id": "sistema",
+   "nome": "Sistema e sicurezza"
+  },
+  {
+   "id": "avvio",
+   "nome": "Avvio, accesso e blocco"
+  }
+ ],
+ "funzioni": [
+  {
+   "a": "aspetto",
+   "n": "Mocha Studio",
+   "d": "Il pannello di controllo dell'aspetto: colori, pannelli, menu, isola, widget, icone, lockscreen, modalità. Poche opzioni essenziali con anteprima, il resto in «Opzioni avanzate». Profili salvabili e modifiche dal vivo.",
+   "c": "Dock › pennello, oppure «Mocha Studio» nel menu",
+   "q": "2026-12-12"
+  },
+  {
+   "a": "aspetto",
+   "n": "Colore d'accento",
+   "d": "Un colore guida per tutto: icone delle cartelle, bordi, pulsanti, terminale, Firefox, Telegram, VS Code, Steam. Può seguire l'ora del giorno, la copertina del brano in ascolto o il carico del processore.",
+   "c": "Studio › Generale",
+   "q": "2026-12-12"
+  },
+  {
+   "a": "aspetto",
+   "n": "Sfondi Mocha OS",
+   "d": "Sfondi originali generati sulla scheda video in alta qualità, più gli sfondi vivi (nuvole, stelle, sole che si muovono piano).",
+   "c": "Studio › Sfondi",
+   "q": "2026-12-16"
+  },
+  {
+   "a": "aspetto",
+   "n": "Icone uniformi",
+   "d": "Le icone delle app prendono una forma comune (tessera con il colore del logo). Gli strumenti di Mocha hanno icone proprie, disegnate su misura, che seguono l'accento.",
+   "c": "Studio › Icone",
+   "q": "2026-12-17",
+   "nuovo": true
+  },
+  {
+   "a": "aspetto",
+   "n": "Finestre che nascono dal clic",
+   "d": "Le finestre si aprono dal punto in cui hai cliccato, quelle dietro si smerigliano leggermente. Scuoti una finestra per ridurre le altre; Meta+Shift+T la tiene sempre in primo piano.",
+   "c": "Automatico",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "aspetto",
+   "n": "Alt+Tab di vetro",
+   "d": "Il cambio finestra con anteprime su vetro, nello stile di Mocha.",
+   "c": "Alt+Tab",
+   "q": "2026-12-12"
+  },
+  {
+   "a": "aspetto",
+   "n": "Pillola OSD",
+   "d": "Volume, luminosità e avvisi rapidi compaiono in una pillola elegante invece del riquadro di KDE.",
+   "c": "Automatico",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "aspetto",
+   "n": "Suoni Mocha",
+   "d": "Suoni di sistema originali e discreti, con una variante più morbida per la notte.",
+   "c": "Impostazioni › Suono",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "aspetto",
+   "n": "Modalità",
+   "d": "Concentrazione, Gioco, Relax, Presentazione: ognuna cambia notifiche, energia e aspetto. Possono partire da sole per orario o per app aperta.",
+   "c": "Toggle in alto a destra, oppure Studio › Modalità",
+   "q": "2026-12-12"
+  },
+  {
+   "a": "aspetto",
+   "n": "Angoli attivi",
+   "d": "Spingi il puntatore in un angolo dello schermo: tutte le finestre, i desktop, la scrivania o il blocco. Scegli anche quanto le nuove finestre possono interromperti.",
+   "c": "Studio › Tema e finestre",
+   "q": "2026-12-22"
+  },
+  {
+   "a": "barra",
+   "n": "Barra a capsule",
+   "d": "La barra in alto è fatta di capsule scure nello stile dell'isola, uguali in tutta la barra.",
+   "c": "Sempre visibile",
+   "q": "2026-12-17"
+  },
+  {
+   "a": "barra",
+   "n": "Menu «Momenti»",
+   "d": "Il menu si apre dalla pillola in alto a sinistra e cambia col momento della giornata: riprendi il documento, il gioco o la musica di prima, app consigliate per l'ora, preferite e ricerca.",
+   "c": "Pillola in alto a sinistra, oppure Alt+F1",
+   "q": "2026-12-17"
+  },
+  {
+   "a": "barra",
+   "n": "Centro di controllo",
+   "d": "Wi-Fi, Bluetooth, Non disturbare, luce notturna, modalità, volume e luminosità, iPhone, notifiche, screenshot e registrazione dello schermo. Si apre crescendo dalla sua pillola.",
+   "c": "Pillola in alto a destra",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "barra",
+   "n": "Apertura come l'isola",
+   "d": "Menu e centro di controllo nascono dalla loro pillola e si allargano senza rimbalzi; ora partono subito, senza attese.",
+   "c": "Automatico",
+   "q": "2026-12-17",
+   "nuovo": true
+  },
+  {
+   "a": "barra",
+   "n": "Mocha Island",
+   "d": "La pillola al centro: orologio sempre visibile, musica, timer, registrazione, download, volume, notifiche con risposta, appunti che capiscono email, colori, IBAN, pacchi. Clic per mese e agenda; schede personalizzabili. Converte file, misure, valute e orari, e legge il testo dallo schermo.",
+   "c": "Al centro della barra · Studio › Isola",
+   "q": "2026-12-22"
+  },
+  {
+   "a": "barra",
+   "n": "Scaffale",
+   "d": "Un ripiano sul bordo dell'isola: trascina dentro file e testi per ritrovarli dopo, trascinali fuori dove servono.",
+   "c": "Bordo destro dell'isola",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "barra",
+   "n": "Hover",
+   "d": "Cerca app, file e anche dentro i documenti. Capisce comandi: calcoli, :emoji, timer, «nota …», «ricordami domani alle 9 di …», «spegni tra 30 min», «? domanda» per Mocha AI, «;codice» per i testi rapidi. Clic destro su un file o una cartella: «Mostra nella cartella» (anche Ctrl+Invio) e «Copia percorso».",
+   "c": "Alt+Spazio",
+   "q": "2026-12-13",
+   "nuovo": true
+  },
+  {
+   "a": "widget",
+   "n": "Widget di vetro",
+   "d": "Dodici widget per la scrivania: orologio, meteo, musica, calendario, sistema, tempo d'uso, batterie, foto, concentrazione, giochi recenti, note, promemoria. Si adattano alla grandezza.",
+   "c": "Clic destro sulla scrivania › Aggiungi oggetti",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "widget",
+   "n": "Consigli intelligenti",
+   "d": "I widget suggeriscono cose utili al momento giusto: «la riunione è tra 10 minuti», ricordi di un anno fa nelle foto, una pausa dopo tanto lavoro, una nota che sembra un promemoria.",
+   "c": "Automatico · Studio › Widget",
+   "q": "2026-12-17"
+  },
+  {
+   "a": "widget",
+   "n": "Personalizza questo widget",
+   "d": "Ogni widget ha poche opzioni con anteprima: stile (vetro, fumo, colore, pieno, nudo), trasparenza, angoli, ombra.",
+   "c": "Clic destro sul widget",
+   "q": "2026-12-16"
+  },
+  {
+   "a": "widget",
+   "n": "Musica",
+   "d": "Copertina, controlli e testo della canzone; cerca e avvia brani anche quando non suona nulla.",
+   "c": "Widget Musica",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "widget",
+   "n": "Meteo",
+   "d": "Dodici ore e sette giorni, pioggia, alba e tramonto, con consigli («porta l'ombrello»).",
+   "c": "Widget Meteo",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "strumenti",
+   "n": "Contagocce",
+   "d": "Prende un colore dallo schermo e lo copia negli appunti.",
+   "c": "Meta+Shift+C",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "strumenti",
+   "n": "Mixer audio",
+   "d": "Uscite audio e volume per ogni app; Meta+Alt+A passa all'uscita successiva.",
+   "c": "Meta+Alt+M",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "strumenti",
+   "n": "Schermi",
+   "d": "Scelta rapida della disposizione dei monitor.",
+   "c": "Meta+Shift+P",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "strumenti",
+   "n": "Oggi",
+   "d": "Il riassunto della giornata: meteo, agenda, promemoria, musica. Compare da solo al primo accesso del mattino.",
+   "c": "Meta+Alt+O",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "strumenti",
+   "n": "Note veloci",
+   "d": "Appunti al volo, anche da Hover («nota …»).",
+   "c": "Meta+Alt+N",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "strumenti",
+   "n": "Dove eravamo",
+   "d": "Riapre le finestre e i file di un momento passato; le sessioni si possono salvare con un nome.",
+   "c": "Meta+Z",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "strumenti",
+   "n": "Testo rapido",
+   "d": "Frasi e dati che scrivi spesso, da incollare con un codice.",
+   "c": "Meta+Alt+T, oppure «;codice» in Hover",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "strumenti",
+   "n": "Incolla come…",
+   "d": "Quello che hai copiato, in un'altra forma: senza formattazione, su una riga, maiuscole, link pulito, tabella, testo di un'immagine.",
+   "c": "Meta+Shift+V, oppure Mocha Island › Scorciatoie",
+   "q": "2026-12-22"
+  },
+  {
+   "a": "strumenti",
+   "n": "Perché non si apre",
+   "d": "Se un'app si chiude appena aperta, l'isola dice il motivo e, quando può, la ripara.",
+   "c": "Da sola nell'isola; l'ultima in Mocha Island › Scorciatoie",
+   "q": "2026-12-22"
+  },
+  {
+   "a": "strumenti",
+   "n": "Foto dell'iPhone",
+   "d": "Colleghi il cavo e importi solo le foto nuove, in una cartella per mese. Sul telefono non viene toccato niente.",
+   "c": "Da sola quando colleghi l'iPhone, oppure menu › Foto dell'iPhone",
+   "q": "2026-12-22",
+   "nuovo": true
+  },
+  {
+   "a": "strumenti",
+   "n": "Cosa occupa spazio",
+   "d": "Una mappa a riquadri: più grande è il riquadro, più spazio occupa. Clic per entrare, clic destro per aprire la cartella.",
+   "c": "Pulizia › Mappa",
+   "q": "2026-12-22",
+   "nuovo": true
+  },
+  {
+   "a": "strumenti",
+   "n": "Chi usa la rete",
+   "d": "Quale programma scarica o invia, quanto, e i pulsanti per metterlo in pausa o chiuderlo.",
+   "c": "Perché è lento? › Rete, oppure clic sul widget Rete",
+   "q": "2026-12-22",
+   "nuovo": true
+  },
+  {
+   "a": "strumenti",
+   "n": "Sottotitoli dal vivo",
+   "d": "Scrive in basso quello che si sente dal PC, in italiano e in altre lingue. Resta tutto sul PC, niente viene salvato.",
+   "c": "Menu, Hover «sottotitoli» o Isola › Scorciatoie. Di nuovo per spegnere",
+   "q": "2026-12-22",
+   "nuovo": true
+  },
+  {
+   "a": "strumenti",
+   "n": "Cattura lunga",
+   "d": "La pagina scorre da sola e diventa una sola immagine, o un PDF tagliato fra una riga e l'altra.",
+   "c": "Hover «cattura lunga» o Isola › Scorciatoie, poi puntatore sulla pagina",
+   "q": "2026-12-22",
+   "nuovo": true
+  },
+  {
+   "a": "strumenti",
+   "n": "Trasmetti alla TV",
+   "d": "Lo schermo del PC su una TV vicina, senza cavo.",
+   "c": "Menu o Hover «trasmetti»",
+   "q": "2026-12-22",
+   "nuovo": true
+  },
+  {
+   "a": "strumenti",
+   "n": "Custodia",
+   "d": "Copie cifrate di Documenti, Immagini, Scrivania e dell'aspetto di Mocha OS su un disco esterno. Quando lo colleghi, la copia parte da sola. Un file sparito o rovinato si riprende da un giorno passato, senza sovrascrivere niente.",
+   "c": "Menu › Custodia, Impostazioni › Sistema, o clic destro su un file › Versioni precedenti…",
+   "q": "2026-12-22",
+   "nuovo": true
+  },
+  {
+   "a": "strumenti",
+   "n": "Ponte rapido",
+   "d": "Il telefono manda al PC foto, link, testo e file, e prende quello che hai copiato qui. Si abbina inquadrando un codice, senza app. Funziona solo nella rete di casa.",
+   "c": "Menu › Ponte rapido, oppure Impostazioni › Rete e Internet",
+   "q": "2026-12-22",
+   "nuovo": true
+  },
+  {
+   "a": "strumenti",
+   "n": "Perché è lento?",
+   "d": "Cosa sta consumando adesso, con Pausa, Riprendi e Chiudi.",
+   "c": "Meta+Esc",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "strumenti",
+   "n": "Pulizia",
+   "d": "Libera spazio sul disco mostrando prima cosa toglie; non parte mai da sola.",
+   "c": "Menu › Pulizia",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "strumenti",
+   "n": "Attività",
+   "d": "Lavoro, Studio, Serata: ognuna apre le sue app e imposta la modalità giusta.",
+   "c": "Meta+Alt+W",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "strumenti",
+   "n": "Tempo d'uso e riepilogo",
+   "d": "Quanto usi ogni app, giorno per giorno, e il riepilogo della settimana la domenica sera.",
+   "c": "Menu › Tempo d'uso",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "strumenti",
+   "n": "Il tuo Mocha",
+   "d": "L'anno in numeri, una scheda alla volta.",
+   "c": "Menu › Il tuo Mocha",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "strumenti",
+   "n": "Cattura e registrazione",
+   "d": "Screenshot di una zona, oppure video solo del riquadro scelto; l'isola mostra il tempo e «Ferma».",
+   "c": "Meta+R per registrare, centro di controllo",
+   "q": "2026-12-17"
+  },
+  {
+   "a": "strumenti",
+   "n": "Impostazioni Mocha OS",
+   "d": "Impostazioni di sistema riscritte in stile Mocha: rete, suono, schermi, aspetto, notifiche, Mocha AI.",
+   "c": "Meta+I, oppure icona «M» nel dock",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "ai",
+   "n": "Chiedi a Mocha AI",
+   "d": "Un assistente che risponde e agisce sul PC (apri, cerca, imposta). Usa il tuo abbonamento Claude, oppure altri fornitori.",
+   "c": "Meta+X, oppure «? domanda» in Hover",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "ai",
+   "n": "Mocha Lens",
+   "d": "Seleziona un pezzo di schermo e chiedi cosa c'è: spiega, traduci, estrai il testo.",
+   "c": "Meta+Shift+X",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "ai",
+   "n": "Comandi senza IA",
+   "d": "Le richieste semplici («apri Firefox e metti la luce notturna») vengono eseguite subito sul PC, senza connessione.",
+   "c": "Hover, isola, Mocha AI",
+   "q": "2026-12-16"
+  },
+  {
+   "a": "ai",
+   "n": "Riassumi, traduci, correggi",
+   "d": "Quando copi un testo lungo, l'isola propone di riassumerlo, tradurlo o correggerlo.",
+   "c": "Automatico dagli appunti",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "auto",
+   "n": "Gioco automatico",
+   "d": "Quando parte un gioco Steam, il PC passa in modalità Gioco (prestazioni, niente notifiche) e torna com'era dopo.",
+   "c": "Automatico",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "auto",
+   "n": "Profili per app",
+   "d": "OBS, videochiamate e Kodi impostano da soli la modalità adatta.",
+   "c": "Automatico",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "auto",
+   "n": "Orari",
+   "d": "Concentrazione nei giorni feriali dalle 9 alle 13, Relax la sera dalle 22.",
+   "c": "Studio › Modalità",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "auto",
+   "n": "Scaricati in ordine",
+   "d": "I download vengono messi in cartelle per tipo; non cancella mai nulla e salta i file in uso (es. lo sfondo).",
+   "c": "Automatico",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "auto",
+   "n": "Pause gentili",
+   "d": "Dopo tanto tempo al PC, un invito discreto a fare una pausa.",
+   "c": "Automatico",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "auto",
+   "n": "Privacy",
+   "d": "Una pillola avvisa quando microfono o webcam sono in uso.",
+   "c": "Automatico",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "auto",
+   "n": "Cuffie e chiavette",
+   "d": "Cuffie Bluetooth collegate: l'audio passa lì. Chiavetta inserita: una scheda con cosa contiene.",
+   "c": "Automatico",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "auto",
+   "n": "Promemoria",
+   "d": "«Ricordami domani alle 9 di …» da Hover; avviso all'ora giusta e nel calendario.",
+   "c": "Hover o widget Promemoria",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "auto",
+   "n": "Guardiano degli aggiornamenti",
+   "d": "Dopo un aggiornamento di sistema o di Steam, rimette a posto da solo ciò che Mocha aveva personalizzato.",
+   "c": "Automatico",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "giochi",
+   "n": "Mocha Giochi",
+   "d": "La libreria Steam a tutto schermo, con copertine.",
+   "c": "Meta+Shift+G",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "giochi",
+   "n": "Mocha TV",
+   "d": "Giochi, streaming (YouTube, RaiPlay, Twitch, Netflix, Prime…) e video a tutto schermo, da usare col controller dal divano.",
+   "c": "Menu › Mocha TV",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "giochi",
+   "n": "Telefono come telecomando",
+   "d": "Inquadri un codice sulla TV e il telefono fa da telecomando, piano tattile e tastiera, anche per le password.",
+   "c": "Mocha TV › Usa il telefono",
+   "q": "2026-12-22",
+   "nuovo": true
+  },
+  {
+   "a": "giochi",
+   "n": "Tema Steam Mocha",
+   "d": "Steam con i colori di Mocha, anche in Big Picture e nel negozio.",
+   "c": "Steam › Impostazioni › Temi",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "giochi",
+   "n": "Mocha Windows",
+   "d": "Programmi Windows (.exe, .msi) con Wine, senza configurazioni complicate.",
+   "c": "Doppio clic su un .exe",
+   "q": "2026-12-16"
+  },
+  {
+   "a": "file",
+   "n": "Menu di Dolphin",
+   "d": "Clic destro su un file: imposta come sfondo, converti, riduci, estrai il testo (OCR), condividi col telefono, chiedi a Mocha AI, strumenti PDF.",
+   "c": "Clic destro in Dolphin",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "file",
+   "n": "Anteprima veloce",
+   "d": "Spazio su un file per vederlo al volo; frecce per i file vicini.",
+   "c": "Spazio in Dolphin",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "file",
+   "n": "Rinomina intelligente",
+   "d": "Rinomina molti file insieme con anteprima.",
+   "c": "Clic destro › Rinomina",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "file",
+   "n": "Integrazione iPhone",
+   "d": "Invia file, apri link, appunti condivisi e controllo dello schermo dell'iPhone.",
+   "c": "Centro di controllo › iPhone",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "sistema",
+   "n": "Sicurezza e rete",
+   "d": "Blocco pubblicità e siti dannosi (con siti consentiti), firewall, telefono, AirPlay, accesso remoto, aggiornamenti di sicurezza automatici e backup dei file, tutto con interruttori.",
+   "c": "Studio › Sicurezza e rete",
+   "q": "2026-12-17",
+   "s": "da-attivare"
+  },
+  {
+   "a": "sistema",
+   "n": "Password di sistema Mocha",
+   "d": "La richiesta di password per i permessi di amministratore è una scheda di vetro Mocha, con foto, errori chiari e dettagli. Se non dovesse partire torna quella di KDE.",
+   "c": "Automatica",
+   "q": "2026-12-17",
+   "nuovo": true
+  },
+  {
+   "a": "sistema",
+   "n": "Portafoglio silenzioso",
+   "d": "Il portafoglio delle password (Wi-Fi, app) si apre con l'accesso e non chiede più nulla.",
+   "c": "Automatico",
+   "q": "2026-12-17",
+   "nuovo": true
+  },
+  {
+   "a": "sistema",
+   "n": "Mocha Store",
+   "d": "Un solo negozio per app Fedora, Flathub e progetti GitHub, con installazioni e aggiornamenti.",
+   "c": "Dock › Mocha Store",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "sistema",
+   "n": "Check-up",
+   "d": "Controlla lo stato del PC (disco, aggiornamenti, servizi) e propone le correzioni.",
+   "c": "Studio › Check-up",
+   "q": "2026-12-12"
+  },
+  {
+   "a": "sistema",
+   "n": "Istantanee",
+   "d": "Fotografie del sistema prima degli aggiornamenti, per tornare indietro se qualcosa va storto.",
+   "c": "Automatico",
+   "q": "2026-12-12"
+  },
+  {
+   "a": "sistema",
+   "n": "Prestazioni",
+   "d": "Memoria compressa, scheduler reattivo per i giochi, profili energetici per modalità, controllo periodico del disco.",
+   "c": "Automatico",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "sistema",
+   "n": "App essenziali",
+   "d": "Le voci doppie o tecniche (Wine, strumenti di debug, installatore del disco live) sono nascoste dal menu; restano installate.",
+   "c": "bash ~/.local/share/mochaglass-fixes/app-nascoste.sh --ripristina per rimetterle",
+   "q": "2026-12-17",
+   "nuovo": true
+  },
+  {
+   "a": "avvio",
+   "n": "Avvio Mocha OS",
+   "d": "Menu di avvio «Mocha OS», logo all'accensione, schermata di caricamento e animazione d'addio allo spegnimento.",
+   "c": "Automatico",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "avvio",
+   "n": "Schermata di blocco",
+   "d": "Orologio grande regolabile, campo password a pillola, meteo e musica; da ferma diventa uno schermo «ambiente».",
+   "c": "Meta+L · Studio › Lockscreen",
+   "q": "2026-12-13"
+  },
+  {
+   "a": "avvio",
+   "n": "Schermata di accesso",
+   "d": "Dopo il riavvio, la stessa grafica della schermata di blocco; si allinea da sola quando cambi orologio, colori o sfondo.",
+   "c": "sudo bash ~/.local/share/mochaglass-fixes/mattina.sh",
+   "q": "2026-12-17",
+   "s": "da-attivare",
+   "nuovo": true
+  },
+  {
+   "a": "avvio",
+   "n": "Benvenuto",
+   "d": "Una guida al primo avvio, con le cose più utili da sapere.",
+   "c": "Menu › Benvenuto in Mocha OS",
+   "q": "2026-12-14"
+  },
+  {
+   "a": "sistema",
+   "n": "Funzioni e novità",
+   "d": "Questa pagina: tutte le funzioni con ricerca e filtri, il registro delle modifiche versione per versione e i comandi ancora da lanciare.",
+   "c": "~/Documenti/Mocha Glass/Mocha OS - Funzioni e novità.html",
+   "q": "2026-12-17",
+   "nuovo": true
+  },
+  {
+   "a": "sistema",
+   "n": "Driver",
+   "d": "I dispositivi collegati con il loro stato (funziona / senza driver) e i driver consigliati. Oppure descrivi un dispositivo («8BitDo Ultimate», «stampante Epson», «volante G29») e cerca in Fedora, RPM Fusion, firmware dei produttori e progetti della comunità, con i risultati divisi per tipo. Installa con un clic; avvisa da solo all'accesso se manca qualcosa d'importante (es. driver NVIDIA).",
+   "c": "Menu › Driver, oppure Hover: «driver»",
+   "q": "2026-12-17",
+   "nuovo": true
+  },
+  {
+   "a": "sistema",
+   "n": "Memoria grafica",
+   "d": "Decidi quanta RAM può prendere la grafica integrata AMD: Automatica (metà), Più grafica, Massima, oppure il valore preciso in «Opzioni avanzate». Mostra quanta ne usa adesso e quanta è riservata dal BIOS. Vale dal riavvio; la prima volta va attivata con la password.",
+   "c": "Impostazioni › Sistema › Memoria grafica",
+   "q": "2026-12-17",
+   "nuovo": true
+  },
+  {
+   "a": "widget",
+   "n": "Widget Rete",
+   "d": "Velocità di download e upload in tempo reale con il grafico dell'ultimo minuto, nome della rete e segnale Wi-Fi. Avvisa se sei offline o se il Wi-Fi è debole.",
+   "c": "Mocha Studio › Widget del desktop › Rete",
+   "q": "2026-12-17",
+   "nuovo": true
+  },
+  {
+   "a": "widget",
+   "n": "Widget Conto alla rovescia",
+   "d": "Quanti giorni mancano alle feste (Natale, Pasqua, Ferragosto…) e alle tue date: premi «+» e scrivi «12/03 Compleanno di Anna». Ti ricorda la data il giorno prima e il giorno stesso.",
+   "c": "Mocha Studio › Widget del desktop › Conto alla rovescia",
+   "q": "2026-12-17",
+   "nuovo": true
+  }
+ ]
+}

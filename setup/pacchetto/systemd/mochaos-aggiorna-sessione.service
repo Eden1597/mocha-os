@@ -1,0 +1,6 @@
+[Unit]
+Description=Mocha OS: aggiornamento arrivato durante la sessione
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/mochaos-aggiorna

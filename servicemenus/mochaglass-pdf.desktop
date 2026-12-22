@@ -1,0 +1,42 @@
+[Desktop Entry]
+Type=Service
+MimeType=application/pdf;
+Actions=unisci;dividi;estrai;ruota;comprimi;ocr;firma
+X-KDE-Submenu=Strumenti PDF
+X-KDE-Priority=TopLevel
+Icon=application-pdf
+
+[Desktop Action unisci]
+Name=Unisci i PDF selezionati
+Icon=merge
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf unisci %F
+
+[Desktop Action dividi]
+Name=Dividi in pagine singole
+Icon=split
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf dividi %F
+
+[Desktop Action estrai]
+Name=Estrai pagine…
+Icon=document-export
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf estrai %f
+
+[Desktop Action ruota]
+Name=Ruota di 90° (copia)
+Icon=object-rotate-right
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf ruota %F
+
+[Desktop Action comprimi]
+Name=Riduci peso (copia)
+Icon=transform-scale
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf comprimi %F
+
+[Desktop Action ocr]
+Name=Rendi ricercabile (OCR)
+Icon=edit-find
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf ocr %F
+
+[Desktop Action firma]
+Name=Firma con la mia firma…
+Icon=document-sign
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf firma %f

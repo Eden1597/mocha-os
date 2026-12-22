@@ -1,0 +1,8 @@
+[Wallet]
+Close When Idle=false
+Close on Screensaver=false
+Enabled=true
+First Use=false
+Leave Open=true
+Prompt on Open=false
+Use One Wallet=true

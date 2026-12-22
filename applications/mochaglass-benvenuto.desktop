@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Benvenuto in Mocha OS
+Comment=Le scorciatoie, gli strumenti e i widget di Mocha OS in un minuto
+Icon=mochaglass-benvenuto
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py benvenuto
+Categories=Qt;KDE;System;
+Keywords=benvenuto;guida;aiuto;scorciatoie;mocha;
+X-MochaGlass=true

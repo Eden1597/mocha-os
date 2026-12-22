@@ -1,0 +1,7 @@
+[Unit]
+Description=Mocha OS: avvia i servizi appena attivati (solo al primo accesso)
+After=plasma-workspace.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/mochaos-aggiorna --avvia-servizi

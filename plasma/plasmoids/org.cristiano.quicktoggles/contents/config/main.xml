@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="showWifi" type="Bool"><default>true</default></entry>
+    <entry name="showBluetooth" type="Bool"><default>true</default></entry>
+    <entry name="showDnd" type="Bool"><default>true</default></entry>
+    <entry name="showNight" type="Bool"><default>true</default></entry>
+    <entry name="showDay" type="Bool"><default>true</default></entry>
+    <entry name="showModes" type="Bool"><default>true</default></entry>
+    <entry name="showVpn" type="Bool"><default>true</default></entry>
+    <entry name="showProfile" type="Bool"><default>true</default></entry>
+    <entry name="showCaffeine" type="Bool"><default>true</default></entry>
+    <entry name="showMic" type="Bool"><default>true</default></entry>
+    <entry name="showVolume" type="Bool"><default>true</default></entry>
+    <entry name="showBrightness" type="Bool"><default>true</default></entry>
+    <entry name="showActions" type="Bool"><default>true</default></entry>
+    <entry name="showPhone" type="Bool"><default>true</default></entry>
+    <entry name="wallRotate" type="Bool"><default>true</default></entry>
+    <entry name="wallMinutes" type="Int"><default>60</default></entry>
+    <entry name="wallFolder" type="String"><default></default></entry>
+    <entry name="useSystemAccent" type="Bool"><default>true</default></entry>
+    <entry name="accentColor" type="String"><default>#b4befe</default></entry>
+    <entry name="studioStyle" type="String"><default></default></entry>
+    <entry name="replyRequest" type="String"><default></default></entry>
+  </group>
+</kcfg>

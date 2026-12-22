@@ -1,0 +1,8 @@
+{
+ "*": {
+  "stile": "vetro",
+  "trasparenza": 0.13,
+  "raggio": 26,
+  "ombra": true
+ }
+}

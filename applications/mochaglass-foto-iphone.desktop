@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Foto dell'iPhone
+Keywords=iphone;foto;importa;telefono;cavo;video;
+Comment=Importa col cavo solo le foto nuove
+Icon=mochaglass-foto-iphone
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py foto-iphone
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true

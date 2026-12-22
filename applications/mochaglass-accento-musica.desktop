@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Accento dalla musica
+Keywords=colore;musica;copertina;accento;tema;
+Comment=Il colore del sistema segue la copertina del brano
+Icon=mochaglass-accento-musica
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py accento musica
+Categories=Settings;Qt;KDE;
+X-MochaGlass=true

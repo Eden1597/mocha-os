@@ -1,0 +1,16 @@
+# Crediti
+
+Mocha OS è GPL-3.0-or-later. Usa e ridistribuisce anche lavoro di altri, ognuno con la sua licenza.
+
+| Cosa | Di chi | Licenza |
+|---|---|---|
+| Colori Catppuccin | [catppuccin](https://github.com/catppuccin) | MIT |
+| Icone Colloid | [vinceliuice](https://github.com/vinceliuice/Colloid-icon-theme) | GPL-3.0 |
+| Cursori Catppuccin | [catppuccin/cursors](https://github.com/catppuccin/cursors), da Volantes Cursors | GPL-2.0 |
+| FancyTasksNG (dock, adattato) | [daydve](https://github.com/daydve/FancyTasksNG) | GPL-3.0-or-later |
+| Panel Colorizer (barra, adattato) | [luisbocanegra](https://github.com/luisbocanegra/plasma-panel-colorizer) | GPL-3.0-or-later |
+| Schermata di blocco e di accesso | KDE, da Breeze | GPL-2.0-or-later, LGPL-2.0-or-later |
+
+I 12 sfondi «Mocha OS» sono originali, fatti per Mocha OS, con la sua stessa licenza.
+
+Da installare a parte, non copiati qui: KDE Plasma, Darkly, i caratteri Inter, JetBrains Mono e Comfortaa (OFL).

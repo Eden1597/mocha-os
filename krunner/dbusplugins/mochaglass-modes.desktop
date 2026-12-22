@@ -1,0 +1,15 @@
+[Desktop Entry]
+Name=Modalità di Mocha OS
+Comment=Accende e spegne Concentrazione, Gioco, Presentazione e Relax
+X-KDE-ServiceTypes=Plasma/Runner
+Type=Service
+Icon=preferences-desktop-effects
+X-KDE-PluginInfo-Name=mochaglass-modes
+X-KDE-PluginInfo-Version=1.0
+X-KDE-PluginInfo-License=GPL
+X-KDE-PluginInfo-EnabledByDefault=true
+X-Plasma-API=DBus
+X-Plasma-Runner-Min-Letter-Count=2
+X-Plasma-DBusRunner-Service=org.cristiano.mochaglass.modes
+X-Plasma-DBusRunner-Path=/runner
+X-Plasma-Request-Actions-Once=true

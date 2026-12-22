@@ -1,0 +1,13 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Cristiano" }],
+    "Category": "Plasma Theme",
+    "Description": "Vetro Catppuccin con angoli arrotondati, abbinato a Darkly",
+    "EnabledByDefault": true,
+    "Id": "MochaGlass",
+    "License": "GPLv2",
+    "Name": "Mocha OS",
+    "Version": "1.0"
+  },
+  "X-Plasma-API": "5.0"
+}

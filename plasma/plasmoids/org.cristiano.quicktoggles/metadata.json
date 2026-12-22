@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Cristiano" }],
+    "Category": "System Information",
+    "Description": "Pannello di toggle rapidi personalizzabile",
+    "Icon": "preferences-system",
+    "Id": "org.cristiano.quicktoggles",
+    "Name": "Quick Toggles",
+    "Version": "1.0",
+    "License": "GPL-3.0-or-later"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

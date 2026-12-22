@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Tempo d'uso
+Keywords=tempo;uso;schermo;settimana;riepilogo;statistiche;
+Comment=Quanto usi il PC e quali app, negli ultimi 7 giorni
+Icon=mochaglass-tempo
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py tempo
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true

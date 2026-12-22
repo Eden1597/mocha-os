@@ -1,0 +1,4 @@
+#!/bin/sh
+# Mocha OS: apre uno strumento («mochaos benvenuto», «mochaos ripristina», «mochaos tv»…).
+# Senza argomenti elenca gli strumenti.
+exec python3 "$HOME/.local/share/mochaglass-tools/mt.py" "$@"

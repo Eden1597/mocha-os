@@ -1,0 +1,7 @@
+[Unit]
+Description=Check-up di Mocha Glass all'accesso
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-checkup/checkup.py login
+TimeoutStartSec=15min

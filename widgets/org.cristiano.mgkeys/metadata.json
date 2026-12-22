@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Cristiano" }],
+    "Category": "Utilities",
+    "Description": "Meta+/ mostra tutte le scorciatoie da tastiera, e i conflitti",
+    "Icon": "input-keyboard",
+    "Id": "org.cristiano.mgkeys",
+    "Name": "Scorciatoie (Mocha OS)",
+    "Version": "1.0",
+    "License": "GPL-3.0-or-later",
+    "FormFactors": ["horizontal", "vertical"]
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Mocha Lens
+Comment=Seleziona un pezzo di schermo e chiedi cosa c'è
+Icon=mochaglass-lens
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py lens
+X-KDE-Shortcuts=Meta+Shift+X
+Categories=Qt;KDE;Utility;
+Keywords=lens;schermo;traduci;spiega;ocr;
+X-MochaGlass=true

@@ -1,0 +1,471 @@
+#!/usr/bin/python3
+"""Mocha OS: porta nella home dell'utente la versione installata dal pacchetto.
+
+Il pacchetto RPM installa una copia di riferimento in /usr/share/mochaos/payload, con la stessa
+struttura della home (.local/share/mochaglass-*, .config/systemd/user, …). Questo programma gira a
+ogni accesso (e quando il pacchetto viene aggiornato) e, per ogni file:
+
+  - se manca nella home                       → lo copia;
+  - se è ancora quello della versione scorsa  → lo sostituisce con il nuovo;
+  - se è codice (.py, .qml, .js, .sh…) modificato a mano
+                                              → lo sostituisce e conserva la copia vecchia;
+  - se è un dato modificato (preferenze, preset, file generati)
+                                              → lo lascia com'è;
+  - se il pacchetto non lo ha più e non è stato modificato → lo toglie.
+
+Le impostazioni di Plasma (payload/.config-predefinita) si copiano solo se mancano: mai sovrascritte.
+Nella home resta l'elenco di quello che è stato installato: ~/.local/state/mochaos/installato.json.
+
+  mochaos-aggiorna            aggiorna (silenzioso se non c'è niente da fare)
+  mochaos-aggiorna --prova    dice cosa farebbe, senza toccare nulla
+  mochaos-aggiorna --stato    versione installata nel sistema e nella home
+  mochaos-aggiorna --ripara   rimette a posto TUTTO il codice di Mocha (anche se la versione è la stessa) e i servizi
+  mochaos-aggiorna --inizio   riporta aspetto e scrivania al primo avvio (prima ne salva una copia)
+
+Chi sviluppa Mocha direttamente nella home crea ~/.config/mochaos/sviluppo: allora non tocca nulla.
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+BASE = os.environ.get("MOCHAOS_BASE", "/usr/share/mochaos")
+PAYLOAD = os.path.join(BASE, "payload")
+PREDEFINITI = os.path.join(BASE, "config-predefinita")
+HOME = os.path.expanduser("~")
+STATO_DIR = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.join(HOME, ".local/state")), "mochaos")
+STATO = os.path.join(STATO_DIR, "installato.json")
+SVILUPPO = os.path.join(HOME, ".config/mochaos/sviluppo")
+SEGNAPOSTO = b"@MOCHAOS_HOME@"
+CODICE = (".py", ".qml", ".js", ".mjs", ".sh", ".frag", ".vert", ".glsl", ".desktop", ".service", ".timer",
+          ".path", ".target", ".svg", ".css", ".qmldir", "qmldir", "metadata.json", "metadata.desktop", ".ui")
+
+
+# si attivano solo da chi li vuole (Impostazioni): cambiare sfondo da soli non è un comportamento di partenza
+NON_ATTIVARE = {"mochaglass-wallpapers.timer", "mochaglass-ponte.service"}          # il ponte si accende solo dalla sua finestra
+# «Torna all'inizio»: impostazioni di aspetto che si azzerano. Documenti, app, account e chiavi non c'entrano.
+ASPETTO = ["plasma-org.kde.plasma.desktop-appletsrc", "plasmashellrc", "kdeglobals", "kwinrc", "plasmarc", "kcminputrc",
+           "ksplashrc", "kscreenlockerrc", "darklyrc", "kdedefaults", "mochaglass/studio", "mochaglass/isola.json",
+           "mochaglass/orologio.json", "mochaglass/icone.json", "mochaglass/widget-stile.json",
+           "mochaglass/widget-scelte.json", "mochaglass/wallpapers.json", "mochaglass/wallpaper-keys.json"]
+
+
+def leggi(p):
+    with open(p, "rb") as f:
+        return f.read()
+
+
+def contenuto(sorgente):
+    """Il file come deve essere in questa home: il segnaposto diventa il percorso vero."""
+    dati = leggi(sorgente)
+    if SEGNAPOSTO in dati:
+        dati = dati.replace(SEGNAPOSTO, HOME.encode())
+    return dati
+
+
+def impronta(dati):
+    return hashlib.sha256(dati).hexdigest()
+
+
+def impronta_file(p):
+    try:
+        return impronta(leggi(p))
+    except OSError:
+        return None
+
+
+def e_codice(rel):
+    n = os.path.basename(rel)
+    return n.endswith(CODICE) or n in CODICE
+
+
+def scrivi(dest, dati, modo):
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    tmp = dest + ".mochaos-nuovo"
+    with open(tmp, "wb") as f:
+        f.write(dati)
+    os.chmod(tmp, modo)
+    if os.path.isdir(dest) and not os.path.islink(dest):
+        shutil.rmtree(dest)
+    os.replace(tmp, dest)           # sostituisce anche un collegamento, senza seguirlo
+
+
+def elenco(radice):
+    out = {}
+    for d, dirs, files in os.walk(radice):
+        dirs.sort()
+        for f in sorted(files):
+            p = os.path.join(d, f)
+            if os.path.islink(p) or not os.path.isfile(p):
+                continue
+            out[os.path.relpath(p, radice)] = p
+    return out
+
+
+def versione_sistema():
+    try:
+        return open(os.path.join(BASE, "VERSION")).read().strip()
+    except OSError:
+        return None
+
+
+def carica_stato():
+    try:
+        with open(STATO) as f:
+            s = json.load(f)
+        if isinstance(s.get("file"), dict):
+            return s
+    except (OSError, ValueError):
+        pass
+    return {"versione": None, "file": {}}
+
+
+def togli_cartelle_vuote(p, fino_a):
+    d = os.path.dirname(p)
+    while d.startswith(fino_a + os.sep) and d != fino_a:
+        try:
+            os.rmdir(d)
+        except OSError:
+            return
+        d = os.path.dirname(d)
+
+
+RPM_BLOCCO = "/usr/lib/sysimage/rpm/.rpm.lock"
+
+
+def attendi_rpm(massimo=900):
+    """Mentre rpm installa tiene un blocco su questo file: si aspetta che finisca, perché a metà
+    aggiornamento i file del pacchetto non sono ancora tutti al loro posto."""
+    import fcntl
+    fine = time.time() + massimo
+    while time.time() < fine:
+        try:
+            with open(RPM_BLOCCO) as f:
+                fcntl.lockf(f, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            return
+        except FileNotFoundError:
+            return
+        except OSError:
+            time.sleep(2)
+
+
+def aggiorna(prova=False, tentativi=3):
+    attendi_rpm()
+    try:
+        return _aggiorna(prova)
+    except FileNotFoundError as e:
+        # un file del pacchetto è sparito mentre lo leggevo: c'è un aggiornamento in corso, si riprova dopo
+        if tentativi <= 1 or not str(getattr(e, "filename", "")).startswith(PAYLOAD):
+            raise
+        print("Aggiornamento del pacchetto in corso, riprovo fra poco.")
+        time.sleep(10)
+        return aggiorna(prova, tentativi - 1)
+
+
+def _aggiorna(prova=False):
+    ver = versione_sistema()
+    if ver is None or not os.path.isdir(PAYLOAD):
+        print("Mocha OS non è installato nel sistema (manca %s)." % PAYLOAD)
+        return 1
+    if os.path.exists(SVILUPPO):
+        print("Modalità sviluppo (%s): non tocco nulla." % SVILUPPO)
+        return 0
+    stato = carica_stato()
+    vecchi = stato["file"]
+    prima_volta = stato["versione"] is None
+    nuovi = {}
+    fatti = {"copiati": [], "aggiornati": [], "conservati": [], "tenuti": [], "tolti": []}
+    archivio = os.path.join(STATO_DIR, "copie-precedenti", time.strftime("%Y%m%d-%H%M%S"))
+
+    for rel, src in elenco(PAYLOAD).items():
+        dati = contenuto(src)
+        h = impronta(dati)
+        dest = os.path.join(HOME, rel)
+        modo = os.stat(src).st_mode & 0o777 | 0o600
+        attuale = impronta_file(dest) if os.path.isfile(dest) and not os.path.islink(dest) else None
+        if attuale == h:
+            nuovi[rel] = h
+            continue
+        if attuale is None:
+            fatti["copiati"].append(rel)
+        elif vecchi.get(rel) == attuale:
+            fatti["aggiornati"].append(rel)
+        elif e_codice(rel):
+            fatti["conservati"].append(rel)
+            if not prova:
+                os.makedirs(os.path.dirname(os.path.join(archivio, rel)), exist_ok=True)
+                shutil.copy2(dest, os.path.join(archivio, rel))
+        else:
+            fatti["tenuti"].append(rel)        # dato modificato: resta quello dell'utente
+            continue
+        if not prova:
+            scrivi(dest, dati, modo)
+        nuovi[rel] = h
+
+    for rel, h in vecchi.items():
+        if rel in nuovi or rel in fatti["tenuti"]:
+            continue
+        dest = os.path.join(HOME, rel)
+        if os.path.isfile(dest) and impronta_file(dest) == h:
+            fatti["tolti"].append(rel)
+            if not prova:
+                os.remove(dest)
+                togli_cartelle_vuote(dest, HOME)
+
+    predefiniti = []
+    if os.path.isdir(PREDEFINITI):
+        for rel, src in elenco(PREDEFINITI).items():
+            dest = os.path.join(HOME, rel)
+            if not os.path.exists(dest):
+                predefiniti.append(rel)
+                if not prova:
+                    scrivi(dest, contenuto(src), 0o644)
+
+    cambiati = [r for k in ("copiati", "aggiornati", "conservati", "tolti") for r in fatti[k]]
+    if prova:
+        print("Versione nel sistema: %s, nella home: %s" % (ver, stato["versione"] or "nessuna"))
+        for k, v in fatti.items():
+            print("%-11s %d" % (k, len(v)))
+            for r in v[:15]:
+                print("    " + r)
+            if len(v) > 15:
+                print("    …")
+        print("predefiniti  %d" % len(predefiniti))
+        return 0
+
+    os.makedirs(STATO_DIR, exist_ok=True)
+    tmp = STATO + ".nuovo"
+    with open(tmp, "w") as f:
+        json.dump({"versione": ver, "aggiornato": time.strftime("%Y-%m-%d %H:%M:%S"), "file": nuovi}, f, indent=0)
+    os.replace(tmp, STATO)
+
+    dopo(prima_volta, ver, stato["versione"], cambiati + predefiniti)
+    if cambiati or predefiniti:
+        print("Mocha OS %s: %d file copiati, %d aggiornati, %d tolti, %d dati tuoi tenuti, %d impostazioni predefinite."
+              % (ver, len(fatti["copiati"]), len(fatti["aggiornati"]), len(fatti["tolti"]), len(fatti["tenuti"]),
+                 len(predefiniti)))
+        if fatti["conservati"]:
+            print("%d file di codice modificati a mano sono stati sostituiti: le copie vecchie sono in %s"
+                  % (len(fatti["conservati"]), archivio))
+    return 0
+
+
+def sh(*cmd):
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60, check=False)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def da_attivare():
+    """Servizi di Mocha con una sezione [Install]."""
+    ud = os.path.join(PAYLOAD, ".config/systemd/user")
+    out = []
+    for f in sorted(os.listdir(ud)) if os.path.isdir(ud) else []:
+        p = os.path.join(ud, f)
+        if os.path.isfile(p) and f not in NON_ATTIVARE and "[Install]" in open(p, errors="replace").read():
+            out.append(f)
+    return out
+
+
+def copia_di_sicurezza(rel, verso):
+    src = os.path.join(HOME, ".config", rel)
+    dst = os.path.join(verso, ".config", rel)
+    if os.path.isdir(src):
+        shutil.copytree(src, dst, dirs_exist_ok=True)
+    elif os.path.isfile(src):
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
+
+
+def ripara():
+    """Rimette il codice di Mocha com'è nel pacchetto e riattiva i servizi. Le preferenze restano."""
+    rc = aggiorna()
+    if rc == 0 and os.environ.get("MOCHAOS_NIENTE_SERVIZI") != "1" and not os.path.exists(SVILUPPO):
+        u = da_attivare()
+        sh("systemctl", "--user", "daemon-reload")
+        sh("systemctl", "--user", "enable", *u)
+        sh("systemctl", "--user", "restart", "--no-block", *u)
+        sh("kbuildsycoca6")
+    return rc
+
+
+def inizio():
+    """Aspetto e scrivania come al primo avvio. La copia di prima resta in ~/.local/state/mochaos/aspetto-precedente."""
+    if not os.path.isdir(PREDEFINITI):
+        print("Mancano le impostazioni di partenza (%s)." % PREDEFINITI)
+        return 1
+    if os.path.exists(SVILUPPO):
+        print("Modalità sviluppo (%s): non tocco nulla." % SVILUPPO)
+        return 1
+    copia = os.path.join(STATO_DIR, "aspetto-precedente", time.strftime("%Y%m%d-%H%M%S"))
+    for rel in ASPETTO:                                  # prima TUTTE le copie, poi si toglie
+        copia_di_sicurezza(rel, copia)
+    servizi = os.environ.get("MOCHAOS_NIENTE_SERVIZI") != "1"
+    if servizi:                                          # ferma, la barra riscriverebbe la sua configurazione uscendo
+        sh("systemctl", "--user", "stop", "plasma-plasmashell.service")
+    try:
+        for rel in ASPETTO:
+            p = os.path.join(HOME, ".config", rel)
+            if os.path.isdir(p) and not os.path.islink(p):
+                shutil.rmtree(p)
+            elif os.path.lexists(p):
+                os.remove(p)
+        for rel, src in elenco(PREDEFINITI).items():
+            if rel[len(".config/"):] in ASPETTO:
+                scrivi(os.path.join(HOME, rel), contenuto(src), 0o644)
+        try:                                             # l'accento si ricalcola sul nuovo sfondo
+            os.remove(os.path.join(HOME, ".local/share/mochaglass-accent/.stamp"))
+        except OSError:
+            pass
+    finally:
+        if servizi:
+            sh("systemctl", "--user", "start", "plasma-plasmashell.service")
+            sh("gdbus", "call", "--session", "--dest", "org.kde.KWin", "--object-path", "/KWin",
+               "--method", "org.kde.KWin.reconfigure")
+            subprocess.Popen([sys.executable, os.path.abspath(__file__), "--pannelli"], start_new_session=True,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print("Aspetto riportato all'inizio. Copia di prima: %s" % copia)
+    return 0
+
+
+PANNELLI_JS = """
+var p = panels(), rimessi = [];
+for (var i = 0; i < p.length; i++) {
+    for (var nome in IMPOSTAZIONI) {
+        var parti = nome.split("@");
+        if (!parti[0]) continue;                                    // «@sfondo»: più sotto
+        if (parti[1] && (parti[1] == "bottom") != (p[i].location == "bottom")) continue;
+        var tutti = p[i].widgets(parti[0]), voluti = IMPOSTAZIONI[nome];
+        for (var j = 0; j < tutti.length; j++) {
+            var w = tutti[j], persi = [];
+            w.currentConfigGroup = ["General"];
+            for (var k in voluti) {
+                var ora = w.readConfig(k, "@manca@");
+                if (k == "globalSettings" && ora != "@manca@") {        // valori di fabbrica di Panel Colorizer
+                    var g = {};
+                    try { g = JSON.parse(ora); } catch (e) {}
+                    if (!g.panel || (!g.panel.normal.enabled && g.nativePanel.background.enabled)) ora = "@manca@";
+                }
+                if (ora == "@manca@") persi.push(k);
+            }
+            for (var n = 0; n < persi.length; n++) {
+                w.writeConfig(persi[n], voluti[persi[n]]);
+                rimessi.push(w.id + ":" + persi[n]);
+            }
+            if (persi.length) w.reloadConfig();
+        }
+    }
+}
+var sf = IMPOSTAZIONI["@sfondo"];
+if (sf) {
+    var img = "file://" + userDataPath() + "/.local/share/mochaglass-sfondi/" + sf.file, dd = desktops();
+    for (var i = 0; i < dd.length; i++) {
+        if (dd[i].wallpaperPlugin == sf.plugin) continue;
+        dd[i].wallpaperPlugin = sf.plugin;
+        dd[i].currentConfigGroup = ["Wallpaper", sf.plugin, "General"];
+        dd[i].writeConfig("Image", img);
+        dd[i].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+        dd[i].writeConfig("Image", img);
+        dd[i].writeConfig("FillMode", 2);
+        rimessi.push("sfondo" + dd[i].id);
+    }
+}
+print(rimessi.join(","));
+"""
+
+
+def pannelli(attesa=90, calmo=30):
+    """Appena creata la scrivania alcuni widget partono prima di leggere le impostazioni e ci salvano sopra i valori
+    di fabbrica (barra e dock squadrati, scrivania nera). Rimette quelle perse finché tutto resta a posto per `calmo` secondi."""
+    riga = None
+    for base in (os.path.join(HOME, ".local/share"), "/usr/share"):
+        try:
+            with open(os.path.join(base, "plasma/look-and-feel/org.cristiano.mochaglass/contents/layouts/"
+                                         "org.kde.plasma.desktop-layout.js"), encoding="utf-8") as f:
+                riga = next((r for r in f if r.startswith("var IMPOSTAZIONI =")), None)
+        except OSError:
+            continue
+        if riga:
+            break
+    if not riga:
+        return
+    voci = json.loads(riga.split("=", 1)[1].strip().rstrip(";"))
+    fine, buono, volte = time.monotonic() + attesa, None, {}
+    while time.monotonic() < fine:
+        fermo = True
+        for nome, voluti in voci.items():                   # uno alla volta: un argomento non può superare 128 KB
+            r = subprocess.run(["busctl", "--user", "--json=short", "call", "org.kde.plasmashell", "/PlasmaShell",
+                                "org.kde.PlasmaShell", "evaluateScript", "s",
+                                "var IMPOSTAZIONI = %s;\n%s" % (json.dumps({nome: voluti}), PANNELLI_JS)],
+                               capture_output=True, text=True, check=False)
+            try:
+                rimessi = [x for x in json.loads(r.stdout)["data"][0].strip().split(",") if x]
+            except (ValueError, KeyError, IndexError):
+                fermo = False                               # Plasma non risponde ancora
+                break
+            for x in rimessi:
+                volte[x] = volte.get(x, 0) + 1
+                fermo = fermo and volte[x] > 3              # una voce che non resta mai non conta
+        if not fermo:
+            buono = None
+        elif buono is None:
+            buono = time.monotonic()
+        elif time.monotonic() - buono >= calmo:
+            break
+        time.sleep(3)
+    if volte:
+        print("Impostazioni dei widget rimesse a posto: %d" % len(volte))
+
+
+def dopo(prima_volta, ver, vecchia, cambiati):
+    if prima_volta:                                         # griglia dei widget, prima che Plasma parta
+        subprocess.run([sys.executable, os.path.join(HOME, ".local/share/mochaglass-widgets/desktopgrid/grid.py"), "apply"],
+                       env=dict(os.environ, MOCHAOS_DA_ACCESSO="1"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    if os.environ.get("MOCHAOS_NIENTE_SERVIZI") == "1":     # prove: non toccare la sessione vera
+        return
+    unita = [r for r in cambiati if r.startswith(".config/systemd/user/")]
+    if unita:
+        sh("systemctl", "--user", "daemon-reload")
+    if prima_volta:
+        # la prima volta si attivano i servizi di Mocha che dichiarano [Install]; l'accesso è già in corso,
+        # quindi si avviano a parte appena la scrivania è pronta (altrimenti partirebbero dal secondo accesso)
+        u = da_attivare()
+        if u:
+            sh("systemctl", "--user", "enable", *u)
+            sh("systemctl", "--user", "start", "--no-block", "mochaos-primo-avvio.service")
+    if any(r.startswith(".local/share/applications/") for r in cambiati):
+        sh("kbuildsycoca6")
+    # dentro la sessione (dopo un «dnf upgrade»): avviso; all'accesso non serve, si vede già tutto
+    if vecchia and vecchia != ver and os.environ.get("MOCHAOS_DA_ACCESSO") != "1":
+        sh("notify-send", "-a", "Mocha OS", "-i", "mochaglass", "Mocha OS aggiornato a %s" % ver,
+           "Le novità si vedono del tutto dal prossimo accesso.")
+
+
+def main():
+    a = sys.argv[1:]
+    if "-h" in a or "--help" in a:
+        print(__doc__)
+        return 0
+    if "--stato" in a:
+        print("sistema: %s\nhome:    %s" % (versione_sistema() or "non installato", carica_stato()["versione"] or "nessuna"))
+        return 0
+    if "--avvia-servizi" in a:
+        sh("systemctl", "--user", "start", "--no-block", *da_attivare())
+        pannelli()
+        return 0
+    if "--pannelli" in a:
+        pannelli()
+        return 0
+    if "--ripara" in a:
+        return ripara()
+    if "--inizio" in a:
+        return inizio()
+    return aggiorna(prova="--prova" in a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

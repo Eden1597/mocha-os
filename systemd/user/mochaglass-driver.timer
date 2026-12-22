@@ -1,0 +1,8 @@
+[Unit]
+Description=Mocha OS: controllo driver qualche minuto dopo l'accesso
+
+[Timer]
+OnStartupSec=3min
+
+[Install]
+WantedBy=timers.target

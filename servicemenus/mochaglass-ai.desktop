@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=text/plain;application/pdf;image/png;image/jpeg;image/webp;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/msword;application/vnd.oasis.opendocument.text;application/rtf;text/markdown;text/csv;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.oasis.opendocument.spreadsheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;
+Actions=chiedi
+X-KDE-Priority=TopLevel
+Icon=help-hint
+
+[Desktop Action chiedi]
+Name=Chiedi a Mocha AI
+Icon=help-hint
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py chiedi --file %f

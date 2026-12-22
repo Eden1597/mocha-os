@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=application/octet-stream;
+Actions=condividi
+X-KDE-Priority=TopLevel
+Icon=document-share
+
+[Desktop Action condividi]
+Name=Condividi con un dispositivo…
+Icon=document-share
+Exec=@MOCHAOS_HOME@/.local/share/mochaglass-dolphin/mgfile.sh condividi %F

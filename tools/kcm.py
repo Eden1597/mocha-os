@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Modulo di KDE -> pagina di Mocha OS. Lo chiama ~/.local/bin/systemsettings.
+
+  kcm.py [MODULO] [ARGOMENTI…]       kcm.py --prova MODULO   stampa soltanto cosa aprirebbe
+"""
+import os
+import re
+import sys
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+SH = os.path.dirname(QUI)
+MT = ["python3", os.path.join(QUI, "mt.py")]
+STUDIO = ["python3", os.path.join(SH, "mochaglass-studio/studio.py")]
+KDE = "/usr/bin/systemsettings"
+
+# aspetto: in Mocha OS si regola da Mocha Studio
+SEZIONI = {"kcm_wallpaper": "Sfondi", "kcm_colors": "Generale", "kcm_desktoptheme": "Tema e finestre",
+           "kcm_lookandfeel": "Generale", "kcm_style": "Tema e finestre", "kcm_kwindecoration": "Tema e finestre",
+           "kcm_icons": "Icone", "kcm_landingpage": None}
+# moduli vicini, senza una voce propria
+SIMILI = {"kcm_nighttime": "schermi", "kcm_touchpad": "input", "kcm_touchscreen": "input", "kcm_activities": None,
+          "kcm_push_notifications": "notifiche"}
+
+
+def categorie():
+    """{modulo: categoria} letto dall'elenco delle Impostazioni di Mocha OS (senza caricare Qt)."""
+    out, cat = {}, None
+    with open(os.path.join(QUI, "tools/settings.py"), encoding="utf-8") as f:
+        for r in f:
+            m = re.search(r'\{"id": "(\w+)"', r)
+            if m:
+                cat = m.group(1)
+            for k in re.findall(r'P\("(kcm_[\w-]+)"', r):
+                out.setdefault(k, cat)
+            if r.startswith("TOOLS"):
+                break
+    return out
+
+
+def comando(args):
+    modulo = next((a for a in args if not a.startswith("-")), "")
+    modulo = re.sub(r"\.desktop$", "", modulo.rsplit("/", 1)[-1])
+    altro = [a for a in args if a not in ("--args",) and not a.startswith("-")][1:]
+    if any(a in ("--list", "--help", "-h", "--version", "-v") for a in args):
+        return [KDE] + args
+    if not modulo:
+        return MT + ["impostazioni"]
+    if SEZIONI.get(modulo):
+        return STUDIO + [SEZIONI[modulo]]
+    if modulo in SEZIONI:
+        return MT + ["impostazioni"]
+    cat = categorie().get(modulo) or SIMILI.get(modulo)
+    if cat and not altro:
+        return MT + ["impostazioni", cat + ":" + modulo]
+    # una cosa precisa (quella rete, quell'attività…) o un modulo che Mocha OS non ha: resta la pagina di KDE
+    return [KDE] + args
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["--prova"]:
+        print(" ".join(os.path.basename(x) for x in comando(a[1:])))
+        sys.exit(0)
+    c = comando(a)
+    os.execvp(c[0], c)

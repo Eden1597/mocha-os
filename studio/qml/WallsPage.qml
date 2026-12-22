@@ -1,0 +1,502 @@
+import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
+import QtQuick.Dialogs
+import org.kde.kirigami as Kirigami
+
+// Pagina Sfondi: tutti i monitor insieme. Uno per monitor, lo stesso ovunque o uno esteso.
+Item {
+    id: page
+    readonly property color accent: win.accentNow
+    property string mode: "per"                 // per | same | span
+    property int sel: walls.screens.length ? walls.screens[0].id : 0
+    property var picks: ({})                    // "0","1",... e "all": {path, file}
+    property string group: walls.groups.length ? walls.groups[0] : ""
+    readonly property bool onlineTab: group === "online"
+    // risoluzione minima suggerita: quella di un monitor, o dell'intera area per lo sfondo esteso
+    readonly property string fitRes: mode === "span" ? Math.round(bw) + "x" + Math.round(bh)
+        : (walls.screens.length ? walls.screens[0].w + "x" + walls.screens[0].h : "2560x1440")
+    function doSearch() {
+        walls.search({ query: q.text, minRes: resBox.model[resBox.currentIndex].v === "fit" ? fitRes : resBox.model[resBox.currentIndex].v,
+                       ratio: ratioBox.model[ratioBox.currentIndex].v, cats: catBox.model[catBox.currentIndex].v,
+                       sort: sortBox.model[sortBox.currentIndex].v, color: page.color })
+    }
+    property string color: ""
+    readonly property bool onlyWallhaven: color !== "" || ["010", "001"].indexOf(catBox.model[catBox.currentIndex].v) >= 0
+    // immagine intera pronta: l'anteprima dei monitor passa dalla miniatura all'originale
+    Connections {
+        target: walls
+        function onPrefetched(path, file) {
+            const p = Object.assign({}, page.picks)
+            let hit = false
+            for (const k in p) if (p[k].path === path) { p[k] = { path: path, file: file }; hit = true }
+            if (hit) page.picks = p
+        }
+    }
+    QQC2.Dialog {
+        id: keysDlg
+        title: "Fonti e chiavi"
+        modal: true; anchors.centerIn: parent
+        width: Math.min(720, page.width - 40); height: Math.min(page.height - 40, 760)
+        standardButtons: QQC2.Dialog.Close
+        ColumnLayout {
+            anchors.fill: parent; spacing: 10
+            QQC2.Label {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: "#cdd6f4"
+                text: "Queste fonti si attivano con credenziali gratuite: le chiedi tu sul loro sito (il pulsante apre la pagina giusta) e le incolli qui. Non serve mai la tua password. Restano solo su questo PC, leggibili solo da te, e non vengono più mostrate."
+            }
+            QQC2.ScrollView {
+                id: keysScroll
+                Layout.fillWidth: true; Layout.fillHeight: true
+                contentWidth: availableWidth
+                ColumnLayout {
+                    width: keysScroll.availableWidth
+                    spacing: 16
+                    Repeater {
+                        model: walls.keySources
+                        delegate: ColumnLayout {
+                            id: srcBlock
+                            required property var modelData
+                            readonly property bool on: !!walls.keys[modelData.id]
+                            property var vals: ({})
+                            Layout.fillWidth: true; spacing: 4
+                            RowLayout {
+                                Layout.fillWidth: true
+                                QQC2.Label { text: srcBlock.modelData.label; font.weight: Font.DemiBold; color: "#cdd6f4" }
+                                QQC2.Label { text: srcBlock.on ? "● attiva" : "○ non attiva"; color: srcBlock.on ? page.accent : "#cdd6f4"; opacity: srcBlock.on ? 1 : 0.5 }
+                                Item { Layout.fillWidth: true }
+                                QQC2.Button { text: "Ottieni le credenziali"; icon.name: "internet-services"; flat: true; onClicked: walls.openSignup(srcBlock.modelData.id) }
+                            }
+                            QQC2.Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: srcBlock.modelData.help; color: "#cdd6f4"; opacity: 0.6; font.pointSize: 8.5 }
+                            Repeater {
+                                model: srcBlock.modelData.fields
+                                delegate: RowLayout {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    QQC2.Label { text: modelData.label; color: "#cdd6f4"; opacity: 0.8; Layout.preferredWidth: 200; elide: Text.ElideRight }
+                                    QQC2.TextField {
+                                        Layout.fillWidth: true
+                                        echoMode: modelData.secret ? TextInput.Password : TextInput.Normal
+                                        color: "#cdd6f4"; leftPadding: 10
+                                        background: Rectangle {
+                                            radius: 8; color: Qt.rgba(1, 1, 1, 0.06)
+                                            border.width: 1; border.color: parent.activeFocus ? page.accent : Qt.rgba(1, 1, 1, 0.14)
+                                        }
+                                        placeholderText: srcBlock.on ? "salvato (scrivi per sostituire)" : (modelData.optional ? "facoltativo" : "incolla qui")
+                                        onTextChanged: { const v = Object.assign({}, srcBlock.vals); v[modelData.f] = text; srcBlock.vals = v }
+                                        Connections { target: walls; function onKeysChanged() { parent.text = "" } }
+                                    }
+                                }
+                            }
+                            RowLayout {
+                                Item { Layout.fillWidth: true }
+                                QQC2.Button {
+                                    text: "Salva"; icon.name: "document-save"
+                                    enabled: Object.keys(srcBlock.vals).some(k => (srcBlock.vals[k] || "").trim() !== "")
+                                    onClicked: walls.saveKey(srcBlock.modelData.id, srcBlock.vals)
+                                }
+                                QQC2.Button { text: "Rimuovi"; icon.name: "edit-delete"; visible: srcBlock.on; onClicked: walls.saveKey(srcBlock.modelData.id, {}) }
+                            }
+                            Rectangle { Layout.fillWidth: true; height: 1; color: Qt.rgba(1, 1, 1, 0.08) }
+                        }
+                    }
+                }
+            }
+            QQC2.Label {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: "#cdd6f4"; opacity: 0.6; font.pointSize: 8.5
+                text: walls.status
+            }
+        }
+    }
+    Component.onCompleted: if (walls.testQuery === "#chiavi") keysDlg.open(); else if (walls.testQuery) { group = "online"; q.text = walls.testQuery; doSearch() }
+
+    function pick(item) {
+        const p = Object.assign({}, picks)
+        const v = { path: item.path, file: item.file }
+        if (mode === "per") {
+            p[String(sel)] = v
+            // passa da solo al monitor successivo
+            const ids = walls.screens.map(s => s.id), i = ids.indexOf(sel)
+            if (i >= 0 && i < ids.length - 1 && !p[String(ids[i + 1])]) sel = ids[i + 1]
+        } else p["all"] = v
+        picks = p
+        if (onlineTab) walls.prefetch(item.path)
+    }
+    function shownFor(s) {
+        const k = mode === "per" ? String(s.id) : "all"
+        return picks[k] ? picks[k].file : (mode === "per" ? s.file : "")
+    }
+    function chosen(item) {
+        if (mode === "per") { const x = picks[String(sel)]; return !!x && x.path === item.path }
+        return !!picks["all"] && picks["all"].path === item.path
+    }
+    function applyPicks() {
+        const out = {}
+        for (const k in picks) out[k] = picks[k].path
+        walls.apply(mode, out)
+    }
+    // un'immagine qualsiasi dal PC
+    FileDialog {
+        id: fromPc
+        title: "Scegli uno sfondo dal PC"
+        nameFilters: ["Immagini (*.jpg *.jpeg *.png *.webp *.avif *.jxl *.bmp)"]
+        currentFolder: studio.homeUrl + "/Immagini"
+        onAccepted: { const f = decodeURIComponent(selectedFile.toString().replace("file://", "")); page.pick({ path: f, file: f }) }
+    }
+    readonly property bool ready: mode === "per" ? Object.keys(picks).some(k => k !== "all") : !!picks["all"]
+
+    // area complessiva dei monitor
+    readonly property real bx: walls.screens.length ? Math.min(...walls.screens.map(s => s.x)) : 0
+    readonly property real by: walls.screens.length ? Math.min(...walls.screens.map(s => s.y)) : 0
+    readonly property real bw: walls.screens.length ? Math.max(...walls.screens.map(s => s.x + s.w)) - bx : 1
+    readonly property real bh: walls.screens.length ? Math.max(...walls.screens.map(s => s.y + s.h)) - by : 1
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 22
+        spacing: 14
+
+        RowLayout {
+            Layout.fillWidth: true
+            QQC2.Label { Layout.fillWidth: true; text: "Sfondi"; font.pointSize: 17; font.weight: Font.DemiBold; color: "#cdd6f4" }
+            QQC2.Button {
+                icon.name: "document-open"; text: "Dal tuo PC…"
+                onClicked: fromPc.open()
+                QQC2.ToolTip.text: "Usa una tua immagine (va sul monitor scelto)"; QQC2.ToolTip.visible: hovered
+            }
+            QQC2.Button {
+                icon.name: "configure"; text: "Fonti e chiavi"
+                onClicked: keysDlg.open()
+                QQC2.ToolTip.text: "Attiva le fonti che richiedono una registrazione gratuita"; QQC2.ToolTip.visible: hovered
+            }
+            QQC2.Button {
+                icon.name: "view-refresh"; text: "Aggiorna"
+                onClicked: { page.picks = ({}); walls.refresh() }
+                QQC2.ToolTip.text: "Rilegge monitor e cartelle degli sfondi"; QQC2.ToolTip.visible: hovered
+            }
+        }
+
+        // ---- i monitor come sulla scrivania
+        Item {
+            id: desk
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(page.onlineTab ? 170 : 260, width * page.bh / page.bw)
+            Behavior on Layout.preferredHeight { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
+            readonly property real k: Math.min(width / page.bw, height / page.bh)
+            readonly property real gap: 10
+            Item {
+                width: page.bw * desk.k; height: page.bh * desk.k
+                anchors.centerIn: parent
+                Repeater {
+                    model: walls.screens
+                    delegate: Rectangle {
+                        id: mon
+                        required property var modelData
+                        readonly property bool cur: page.mode === "per" && page.sel === modelData.id
+                        x: (modelData.x - page.bx) * desk.k + desk.gap / 2
+                        y: (modelData.y - page.by) * desk.k + desk.gap / 2
+                        width: modelData.w * desk.k - desk.gap; height: modelData.h * desk.k - desk.gap
+                        radius: 10; color: "#11111b"; clip: true
+                        border.width: cur ? 3 : 1
+                        border.color: cur ? page.accent : Qt.rgba(1, 1, 1, 0.15)
+                        Behavior on border.color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
+                        // uno per monitor / lo stesso: l'immagine riempie il monitor
+                        Image {
+                            anchors.fill: parent; anchors.margins: mon.border.width
+                            visible: page.mode !== "span"
+                            source: page.shownFor(mon.modelData) ? "file://" + page.shownFor(mon.modelData) : ""
+                            fillMode: Image.PreserveAspectCrop; asynchronous: true
+                            sourceSize.width: 720
+                        }
+                        // esteso: ogni monitor mostra la sua parte di un'unica immagine
+                        Item {
+                            anchors.fill: parent; anchors.margins: mon.border.width
+                            visible: page.mode === "span"; clip: true
+                            Image {
+                                x: -(mon.modelData.x - page.bx) * desk.k - desk.gap / 2
+                                y: -(mon.modelData.y - page.by) * desk.k - desk.gap / 2
+                                width: page.bw * desk.k; height: page.bh * desk.k
+                                source: page.picks["all"] ? "file://" + page.picks["all"].file : ""
+                                fillMode: Image.PreserveAspectCrop; asynchronous: true
+                                sourceSize.width: 1400
+                            }
+                        }
+                        QQC2.Button {
+                            visible: !page.shownFor(mon.modelData) && !(page.mode === "span" && page.picks["all"])
+                            anchors.centerIn: parent; z: 2
+                            icon.name: "document-open"; text: "Scegli dal PC…"
+                            onClicked: { if (page.mode === "per") page.sel = mon.modelData.id; fromPc.open() }
+                        }
+                        Rectangle {
+                            anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 10
+                            radius: height / 2; height: 24; width: lbl.implicitWidth + 18
+                            color: Qt.rgba(0.07, 0.07, 0.11, 0.75)
+                            QQC2.Label {
+                                id: lbl; anchors.centerIn: parent; color: "#cdd6f4"; font.pointSize: 8.5
+                                text: (mon.modelData.x === page.bx ? "Sinistra" : mon.modelData.x + mon.modelData.w === page.bx + page.bw ? "Destra" : "Centro") + " · " + mon.modelData.w + "×" + mon.modelData.h
+                            }
+                        }
+                        MouseArea {
+                            anchors.fill: parent; enabled: page.mode === "per"
+                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: page.sel = mon.modelData.id
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---- modo
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: 8
+            Repeater {
+                model: [{ m: "per", t: "Uno per monitor", i: "view-split-left-right" },
+                        { m: "same", t: "Stesso su tutti", i: "edit-copy" },
+                        { m: "span", t: "Esteso su tutti", i: "zoom-fit-width" }]
+                delegate: QQC2.Button {
+                    required property var modelData
+                    text: modelData.t; icon.name: modelData.i
+                    checkable: true; checked: page.mode === modelData.m
+                    onClicked: page.mode = modelData.m
+                }
+            }
+        }
+        QQC2.Label {
+            Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+            color: "#cdd6f4"; opacity: 0.6; font.pointSize: 8.5
+            text: page.mode === "per" ? "Clicca un monitor, poi scegli il suo sfondo qui sotto."
+                : page.mode === "same" ? "Lo sfondo scelto va su tutti i monitor."
+                : "Un'unica immagine distribuita su tutti i monitor: ritagliata al centro, senza deformarla. Rende meglio con immagini molto larghe."
+        }
+
+        // ---- galleria
+        RowLayout {
+            Layout.fillWidth: true
+            QQC2.TabBar {
+                id: tabs
+                Repeater {
+                    model: walls.groups.concat(["online"])
+                    delegate: QQC2.TabButton {
+                        required property string modelData
+                        text: modelData === "online" ? "Cerca online" : modelData
+                        icon.name: modelData === "online" ? "search" : ""
+                        width: implicitWidth
+                        checked: page.group === modelData
+                        onClicked: { page.group = modelData; if (modelData === "online") q.forceActiveFocus() }
+                    }
+                }
+            }
+            Item { Layout.fillWidth: true }
+            QQC2.Label {
+                Layout.maximumWidth: page.width * 0.4; elide: Text.ElideRight
+                color: "#cdd6f4"; opacity: 0.6; font.pointSize: 8.5
+                text: page.onlineTab ? (walls.onlineBusy ? "Cerco…" : walls.onlineInfo)
+                                     : walls.gallery.filter(i => i.group === page.group).length + " immagini"
+            }
+        }
+        ColumnLayout {
+            visible: page.onlineTab
+            Layout.fillWidth: true
+            spacing: 8
+            RowLayout {
+                Layout.fillWidth: true
+                Kirigami.SearchField {
+                    id: q
+                    Layout.fillWidth: true
+                    placeholderText: "Parole chiave in inglese, es. mountains, zelda, cyberpunk city…"
+                    onAccepted: page.doSearch()
+                }
+                QQC2.Button { text: "Cerca"; icon.name: "search"; highlighted: true; enabled: !walls.onlineBusy; onClicked: page.doSearch() }
+                QQC2.Button {
+                    icon.name: "list-add"; text: "Altre fonti"
+                    onClicked: keysDlg.open()
+                    QQC2.ToolTip.text: "Unsplash, Pexels, Reddit, Flickr, Europeana, Smithsonian: si attivano con credenziali gratuite"; QQC2.ToolTip.visible: hovered
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                QQC2.Label { text: "Risoluzione"; color: "#cdd6f4"; opacity: 0.7; font.pointSize: 8.5 }
+                QQC2.ComboBox {
+                    id: resBox; textRole: "t"
+                    model: [{ t: "Adatta ai monitor", v: "fit" }, { t: "Almeno 1920×1080", v: "1920x1080" },
+                            { t: "Almeno 2560×1440", v: "2560x1440" }, { t: "Almeno 3840×2160 (4K)", v: "3840x2160" },
+                            { t: "Almeno 5120×1440", v: "5120x1440" }, { t: "Qualsiasi", v: "" }]
+                    onActivated: page.doSearch()
+                }
+                QQC2.Label { text: "Proporzioni"; color: "#cdd6f4"; opacity: 0.7; font.pointSize: 8.5 }
+                QQC2.ComboBox {
+                    id: ratioBox; textRole: "t"
+                    currentIndex: page.mode === "span" ? 1 : 0
+                    model: [{ t: "16:9", v: "16x9" }, { t: "Ultrawide 32:9", v: "32x9" }, { t: "21:9", v: "21x9" },
+                            { t: "16:10", v: "16x10" }, { t: "Tutte", v: "" }]
+                    onActivated: page.doSearch()
+                }
+                QQC2.Label { text: "Categoria"; color: "#cdd6f4"; opacity: 0.7; font.pointSize: 8.5 }
+                QQC2.ComboBox {
+                    id: catBox; textRole: "t"
+                    model: [{ t: "Tutte", v: "111" }, { t: "Generale", v: "100" }, { t: "Anime", v: "010" }, { t: "Persone", v: "001" }]
+                    onActivated: page.doSearch()
+                }
+                QQC2.Label { text: "Ordine"; color: "#cdd6f4"; opacity: 0.7; font.pointSize: 8.5 }
+                QQC2.ComboBox {
+                    id: sortBox; textRole: "t"
+                    model: [{ t: "Pertinenza", v: "relevance" }, { t: "I migliori", v: "toplist" }, { t: "Più visti", v: "views" },
+                            { t: "Preferiti", v: "favorites" }, { t: "Più recenti", v: "date_added" }, { t: "Casuale", v: "random" }]
+                    onActivated: page.doSearch()
+                }
+                Item { Layout.fillWidth: true }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 5
+                QQC2.Label { text: "Colore"; color: "#cdd6f4"; opacity: 0.7; font.pointSize: 8.5; rightPadding: 4 }
+                Repeater {
+                    model: ["", "660000", "cc0000", "ea4c88", "993399", "663399", "333399", "0066cc", "0099cc", "66cccc",
+                            "77cc33", "336600", "999900", "ffcc33", "ff9900", "ff6600", "996633", "000000", "999999", "ffffff"]
+                    delegate: Rectangle {
+                        required property string modelData
+                        readonly property bool on: page.color === modelData
+                        width: 20; height: 20; radius: 10
+                        color: modelData ? "#" + modelData : "transparent"
+                        border.width: on ? 2 : 1
+                        border.color: on ? page.accent : Qt.rgba(1, 1, 1, 0.35)
+                        QQC2.Label { visible: !parent.modelData; anchors.centerIn: parent; text: "✕"; color: "#cdd6f4"; font.pointSize: 7 }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { page.color = parent.modelData; page.doSearch() } }
+                        QQC2.ToolTip.text: modelData ? "Colore dominante" : "Qualsiasi colore"
+                        QQC2.ToolTip.visible: false
+                    }
+                }
+                QQC2.Label {
+                    Layout.fillWidth: true; elide: Text.ElideRight
+                    color: "#cdd6f4"; opacity: 0.5; font.pointSize: 8
+                    leftPadding: 12
+                    text: page.onlyWallhaven ? "Colore e categorie Anime/Persone li sa filtrare solo Wallhaven: per ora cerco solo lì"
+                        : "Wallhaven, Wikimedia, KDE Store, Rijksmuseum, Bing, Cleveland Museum, Met Museum, NASA" + walls.keySources.filter(s => walls.keys[s.id]).map(s => ", " + s.label).join("") + " · ogni risultato è misurato: niente sotto la risoluzione scelta · crediti in Immagini/Sfondi/CREDITI.txt"
+                }
+            }
+        }
+        GridView {
+            id: grid
+            Layout.fillWidth: true; Layout.fillHeight: true
+            clip: true
+            readonly property int cols: Math.max(2, Math.floor(width / 210))
+            cellWidth: width / cols; cellHeight: cellWidth * 9 / 16 + 30
+            model: page.onlineTab ? walls.online : walls.gallery.filter(i => i.group === page.group)
+            // in fondo ai risultati online carica la pagina successiva
+            onAtYEndChanged: if (atYEnd && page.onlineTab && walls.onlineMore) walls.searchMore()
+            QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
+            QQC2.Label {
+                anchors.centerIn: parent
+                visible: page.onlineTab && grid.count === 0 && !walls.onlineBusy
+                color: "#cdd6f4"; opacity: 0.55
+                text: walls.onlineInfo === "" ? "Scrivi cosa cerchi e premi Invio" : "Nessun risultato: prova altre parole o meno filtri"
+            }
+            delegate: Item {
+                id: cell
+                required property var modelData
+                width: grid.cellWidth; height: grid.cellHeight
+                readonly property bool on: page.chosen(modelData)
+                Rectangle {
+                    id: frame
+                    x: 5; y: 5; width: parent.width - 10; height: width * 9 / 16
+                    radius: 10; color: "#181825"; clip: true
+                    border.width: cell.on ? 3 : (ma.containsMouse ? 1 : 0)
+                    border.color: cell.on ? page.accent : Qt.rgba(1, 1, 1, 0.3)
+                    Image {
+                        anchors.fill: parent; anchors.margins: frame.border.width
+                        source: cell.modelData.thumb ? "file://" + cell.modelData.thumb : ""
+                        fillMode: Image.PreserveAspectCrop; asynchronous: true
+                        opacity: status === Image.Ready ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
+                    }
+                    Rectangle {
+                        visible: page.onlineTab && !!cell.modelData.source
+                        anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 6
+                        radius: height / 2; height: 20; width: srcLbl.implicitWidth + 14
+                        color: Qt.rgba(0.07, 0.07, 0.11, 0.78)
+                        QQC2.Label { id: srcLbl; anchors.centerIn: parent; text: cell.modelData.source || ""; color: "#cdd6f4"; font.pointSize: 7.5 }
+                    }
+                    Kirigami.Icon {
+                        visible: cell.on; source: "checkmark"; color: page.accent
+                        anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
+                        implicitWidth: 22; implicitHeight: 22
+                    }
+                }
+                QQC2.Label {
+                    anchors.top: frame.bottom; anchors.topMargin: 4
+                    x: 8; width: parent.width - 16; elide: Text.ElideRight
+                    text: !page.onlineTab ? cell.modelData.name
+                        : [cell.modelData.res, cell.modelData.name].filter(x => !!x).join("  ·  ")
+                    color: "#cdd6f4"; font.pointSize: 8.5
+                    opacity: cell.on ? 1 : 0.7
+                }
+                MouseArea {
+                    id: ma; anchors.fill: parent; hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                    onClicked: mouse => mouse.button === Qt.MiddleButton && page.onlineTab ? walls.openPage(cell.modelData.path) : page.pick(cell.modelData)
+                }
+                QQC2.ToolTip.text: page.onlineTab ? "Clic: scegli · clic centrale: apri la pagina originale" + (cell.modelData.credit ? "\n" + cell.modelData.credit : "") : cell.modelData.path; QQC2.ToolTip.visible: ma.containsMouse; QQC2.ToolTip.delay: 800
+            }
+        }
+
+        // ---- piede
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
+            QQC2.Switch {
+                text: "Rotazione automatica ogni " + walls.minutes + " min"
+                checked: walls.rotation
+                onToggled: walls.setRotation(checked)
+                QQC2.ToolTip.text: "Cambia da solo gli sfondi pescando da Immagini/Sfondi. Si spegne quando ne applichi uno a mano."
+                QQC2.ToolTip.visible: hovered
+            }
+            QQC2.Switch {
+                text: "Segui la giornata"
+                checked: walls.dayOn
+                onToggled: walls.setDay(checked)
+                QQC2.ToolTip.text: "All'alba e al tramonto sfondi caldi, di giorno chiari, di notte scuri: le immagini si dividono da sole guardandone i colori. "
+                                   + (walls.dayInfo || "")
+                QQC2.ToolTip.visible: hovered
+            }
+            QQC2.ComboBox {
+                visible: walls.dayOn
+                model: [{t: "Momento: segue l'ora", v: ""}, {t: "Sempre alba", v: "alba"}, {t: "Sempre giorno", v: "giorno"},
+                        {t: "Sempre tramonto", v: "tramonto"}, {t: "Sempre notte", v: "notte"}]
+                textRole: "t"; valueRole: "v"
+                currentIndex: Math.max(0, ["", "alba", "giorno", "tramonto", "notte"].indexOf(walls.dayLock))
+                onActivated: walls.setDayLock(currentValue)
+            }
+            QQC2.CheckBox {
+                visible: walls.dayOn
+                text: "Anche la luminosità"
+                checked: walls.dayBright
+                onToggled: walls.setDayBright(checked)
+                QQC2.ToolTip.text: "Monitor all'85% di giorno, 60% ad alba e tramonto, 35% di notte. Il vetro segue sempre la giornata: chiaro di giorno, scuro di notte."
+                QQC2.ToolTip.visible: hovered
+            }
+            QQC2.ComboBox {
+                visible: !walls.dayOn
+                model: [{t: "Vetro scuro", v: "scuro"}, {t: "Vetro chiaro", v: "chiaro"}]
+                textRole: "t"; valueRole: "v"
+                currentIndex: walls.dayGlass === "chiaro" ? 1 : 0
+                onActivated: walls.setGlass(currentValue)
+                QQC2.ToolTip.text: "Trasparenza di pannelli, dock e popup quando la giornata è spenta"
+                QQC2.ToolTip.visible: hovered
+            }
+            QQC2.Label {
+                Layout.fillWidth: true; elide: Text.ElideRight
+                text: walls.status; color: "#cdd6f4"; opacity: 0.75; font.pointSize: 8.5
+            }
+            QQC2.Button {
+                text: walls.busy ? "Applico…" : "Applica"
+                icon.name: "dialog-ok-apply"
+                highlighted: page.ready
+                enabled: page.ready && !walls.busy
+                onClicked: page.applyPicks()
+            }
+        }
+    }
+}

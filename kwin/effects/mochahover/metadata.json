@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Id": "mochahover",
+        "Name": "Mocha Hover",
+        "Description": "Apertura e chiusura morbide di Mocha Hover: anima l'intera finestra (vetro, ombra e contenuto)",
+        "Category": "Appearance",
+        "EnabledByDefault": true,
+        "License": "GPL",
+        "Version": "1.0"
+    },
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "javascript"
+}

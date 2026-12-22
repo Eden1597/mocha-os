@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Cristiano" }],
+    "Category": "Date and Time",
+    "Description": "Le cose da ricordare, con la spunta: le stesse di «ricordami …»",
+    "Icon": "view-task",
+    "Id": "org.cristiano.mgreminders",
+    "Name": "Promemoria (Mocha OS)",
+    "Version": "1.0",
+    "License": "GPL-3.0-or-later",
+    "FormFactors": ["desktop"]
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

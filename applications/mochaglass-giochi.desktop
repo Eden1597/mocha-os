@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Mocha Giochi
+Keywords=giochi;steam;libreria;controller;giocare;
+Comment=La tua libreria di giochi a tutto schermo, anche col controller
+Icon=mochaglass-giochi
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py giochi
+Categories=Game;Qt;KDE;
+X-MochaGlass=true
+X-KDE-Shortcuts=Meta+Shift+G

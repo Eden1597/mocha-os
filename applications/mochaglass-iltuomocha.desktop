@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Il tuo Mocha
+Comment=Il tuo anno su Mocha OS in numeri
+Icon=mochaglass-iltuomocha
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py iltuomocha
+Categories=Qt;KDE;Utility;
+Keywords=anno;statistiche;riepilogo;wrapped;numeri;
+X-MochaGlass=true

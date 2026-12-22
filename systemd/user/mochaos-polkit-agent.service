@@ -1,0 +1,14 @@
+[Unit]
+Description=Mocha OS - finestra della password di sistema
+PartOf=graphical-session.target
+After=plasma-core.target
+
+[Service]
+ExecStart=%h/.local/bin/mochaos-polkit-agent
+Slice=background.slice
+TimeoutStopSec=5sec
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=plasma-workspace.target

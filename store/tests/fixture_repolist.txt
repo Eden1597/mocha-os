@@ -1,0 +1,14 @@
+repo id                                                                repo name
+copr:copr.fedorainfracloud.org:deltacopy:darkly                        Copr repo for darkly owned by deltacopy
+copr:copr.fedorainfracloud.org:duxlabs:dms                             Copr repo for dms owned by duxlabs
+copr:copr.fedorainfracloud.org:duxlabs:dux-repo                        Copr repo for dux-repo owned by duxlabs
+copr:copr.fedorainfracloud.org:lionheartp:Hyprland                     Copr repo for Hyprland owned by lionheartp
+copr:copr.fedorainfracloud.org:peridot-augustus:plasma-panel-colorizer Copr repo for plasma-panel-colorizer owned by peridot-augustus
+copr:copr.fedorainfracloud.org:ruojiner:lavanda-kde-theme              Copr repo for lavanda-kde-theme owned by ruojiner
+coprdep:copr.fedorainfracloud.org:duxlabs:dux-repo                     Copr copr.fedorainfracloud.org/duxlabs/dms runtime dependency #1 - duxlabs/dux-repo
+fedora                                                                 Fedora 45 - x86_64
+fedora-cisco-openh264                                                  Fedora 45 openh264 (From Cisco) - x86_64
+google-chrome                                                          google-chrome
+rpmfusion-nonfree-nvidia-driver                                        RPM Fusion for Fedora 45 - Nonfree - NVIDIA Driver
+rpmfusion-nonfree-steam                                                RPM Fusion for Fedora 45 - Nonfree - Steam
+updates                                                                Fedora 45 - x86_64 - Updates

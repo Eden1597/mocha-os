@@ -1,0 +1,28 @@
+import QtQuick
+
+// Pulsante a pillola: `primary` pieno d'accento, altrimenti vetro tenue
+Rectangle {
+    id: b
+    property string text
+    property string icon: ""
+    property bool primary: false
+    property bool selected: false
+    property real size: 14
+    signal clicked()
+    implicitHeight: 40; implicitWidth: row.implicitWidth + 32
+    radius: height / 2
+    color: primary || selected ? Theme.accent : (ma.containsMouse || activeFocus ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.06))
+    border.width: activeFocus && !primary ? 2 : 0; border.color: Theme.accent
+    scale: ma.pressed ? 0.96 : 1
+    Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
+    Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
+    Keys.onReturnPressed: b.clicked()
+    Keys.onSpacePressed: b.clicked()
+    Row {
+        id: row; anchors.centerIn: parent; spacing: 8
+        Ico { visible: b.icon !== ""; name: b.icon; px: 18; anchors.verticalCenter: parent.verticalCenter }
+        Txt { text: b.text; size: b.size; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter
+              color: b.primary || b.selected ? Theme.crust : Theme.text }
+    }
+    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
+}

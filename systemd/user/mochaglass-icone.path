@@ -1,0 +1,13 @@
+[Unit]
+Description=Mocha OS: icone nella forma scelta anche per le app appena installate
+
+[Path]
+PathChanged=/usr/share/applications
+PathChanged=%h/.local/share/applications
+PathChanged=/var/lib/flatpak/exports/share/applications
+PathChanged=%h/.local/share/flatpak/exports/share/applications
+PathChanged=%h/.config/mochaglass/icone.json
+Unit=mochaglass-icone.service
+
+[Install]
+WantedBy=default.target

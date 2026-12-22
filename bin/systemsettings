@@ -1,0 +1,4 @@
+#!/bin/sh
+# Ogni «Configura…» di Plasma, KWin e delle app KDE chiama «systemsettings»: qui si apre la pagina di Mocha OS.
+# Le impostazioni originali di KDE restano in /usr/bin/systemsettings (Impostazioni › Tutte le impostazioni KDE).
+exec python3 "$HOME/.local/share/mochaglass-tools/kcm.py" "$@"

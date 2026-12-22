@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Mocha Studio
+GenericName=Personalizza lockscreen e desktop
+Comment=Regola colori, sfumature, proporzioni ed effetti di Mocha OS e salva i tuoi profili
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-studio/studio.py
+Icon=mochaglass-studio
+Terminal=false
+Categories=Settings;DesktopSettings;Qt;KDE;
+Keywords=tema;lockscreen;colori;accento;pannello;dock;profilo;
+StartupWMClass=mochaglass-studio
