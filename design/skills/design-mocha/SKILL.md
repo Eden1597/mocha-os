@@ -22,7 +22,14 @@ Per QML, animazioni, KDE e web ce ne sono di esterne: [references/skill-esterne.
 
 ## Controllo visivo
 
-`foto.sh` apre la finestra in un desktop virtuale separato, con dati finti. Non tocca la sessione di Cristiano. Circa 15 secondi ogni due stati.
+`foto.sh` apre la finestra in un desktop virtuale separato, con dati finti. Non tocca i dati né le finestre di Cristiano, ma **accendere un desktop virtuale blocca per un attimo tutto il suo PC, mouse compreso** (misurato il 22/12/2026: 60-110 ms all'accensione, fino a 376 ms durante le foto). Circa 20 secondi per stato.
+
+**Regole, sempre:**
+
+- **Una sola finestra alla volta.** Mai due `foto.sh`, o altri desktop virtuali, in parallelo.
+- **Niente foto in serie mentre Cristiano usa il PC.** Un giro su molte finestre si fa solo quando lui dice che può andare, o quando non lo sta usando. Nel dubbio, una foto sola: quella della finestra cambiata.
+- **Meno desktop virtuali possibile.** Tutti gli stati in una sola chiamata (ne accende uno solo). Prima di fotografare finisci le correzioni che si vedono dal codice.
+- **Non deve restare niente aperto.** `foto.sh` chiude da solo i processi della sua prova e avvisa con «RIMASTI APERTI». Uno script scritto a mano che usa `dbus-run-session` o `kwin_wayland --virtual` deve fare lo stesso: `kill` di KWin non basta, i servizi avviati dal suo D-Bus (`knighttimed`, portali, `ksecretd`) restano. Mai chiuderli per nome: si fermerebbero anche quelli veri.
 
 ```bash
 bash scripts/foto.sh FINESTRA.qml CARTELLA_USCITA attesa.py vuoto.py normale.py errore.py conferma.py
