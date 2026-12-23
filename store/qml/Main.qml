@@ -42,12 +42,11 @@ QQC2.ApplicationWindow {
             anchors.fill: parent
             anchors.leftMargin: 16; anchors.rightMargin: 16
             spacing: 12
-            Image {
-                // icona originale di Mocha Store
-                width: 36; height: 36
-                sourceSize: Qt.size(72, 72)
-                source: Qt.resolvedUrl("../icons/mochaglass-store.svg")
-                smooth: true
+            Kirigami.Icon {
+                // la Tazza del tema di icone: segue accento e forma scelta in Mocha Studio
+                implicitWidth: 36; implicitHeight: 36
+                source: "mochaglass-store"
+                fallback: Qt.resolvedUrl("../icons/mochaglass-store.svg")
             }
             ColumnLayout {
                 spacing: 0

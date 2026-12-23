@@ -6,16 +6,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
 
-from PySide6.QtCore import Qt, QObject, Property, QTimer, QUrl, Signal, Slot  # noqa: E402
+from PySide6.QtCore import Qt, QObject, Property, QSize, QTimer, QUrl, Signal, Slot  # noqa: E402
 from PySide6.QtGui import QFontDatabase, QGuiApplication, QIcon  # noqa: E402
 from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap  # noqa: E402
-from PySide6.QtQuick import QQuickWindow  # noqa: E402,F401
+from PySide6.QtQuick import QQuickImageProvider, QQuickWindow  # noqa: E402,F401
 
 import store  # noqa: E402
 from store import Schema, Store, Debouncer  # noqa: E402
 from targets.common import H, accent, kread, sub, wall_file  # noqa: E402
 import backup, engine, mgstudio  # noqa: E402
 from walls_qt import WallsBackend  # noqa: E402
+from temi_qt import TemiBackend  # noqa: E402
+import walls  # noqa: E402
 from sysmgr_qt import SysBackend  # noqa: E402
 from sicurezza_qt import SicBackend  # noqa: E402
 from checkup_qt import CheckBackend
@@ -25,6 +27,17 @@ LOCK_SRC = H + "/.local/share/mochaglass-lockscreen"
 
 
 SETTINGS = os.path.join(store.ROOT, "studio.json")
+
+
+class Icone(QQuickImageProvider):
+    """image://icon/NOME, come negli strumenti (mochaglass-tools/core.py)."""
+    def __init__(self):
+        super().__init__(QQuickImageProvider.Pixmap)
+
+    def requestPixmap(self, ident, size, requested):
+        nome = ident.split("?")[0]
+        ic = QIcon(nome) if nome.startswith("/") else QIcon.fromTheme(nome, QIcon.fromTheme("application-x-executable"))
+        return ic.pixmap(requested if requested.width() > 0 else QSize(64, 64))
 
 
 class Backend(QObject):
@@ -66,6 +79,8 @@ class Backend(QObject):
                 self._sections.append(p["section"])
         # pagina Sfondi: non ha parametri, la disegna WallsPage.qml
         self._sections.insert(1 if self._sections else 0, "Sfondi")
+        # pagina Temi: la disegna TemiPage.qml (temi_qt.py)
+        self._sections.append("Temi")
         # pagina Store e avvio: la disegna SystemPage.qml (aggiornamenti, snapshot, tema di avvio)
         self._sections.append("Store e avvio")
         # pagina Sicurezza e rete: la disegna SicurezzaPage.qml (sicurezza.py)
@@ -73,7 +88,7 @@ class Backend(QObject):
         # pagina Check-up: la disegna CheckupPage.qml (mochaglass-checkup)
         self._sections.append("Check-up")
         # ordine del menu: per argomento (i titoli dei gruppi li mette Main.qml)
-        ordine = ["Generale", "Sfondi", "Tema e finestre", "Icone",
+        ordine = ["Temi", "Generale", "Sfondi", "Tema e finestre", "Icone",
                   "Pannelli e dock", "Menu e Hover", "Impostazioni rapide", "Isola", "Widget del desktop", "Orologio della scrivania", "Lockscreen",
                   "Modalità", "Store e avvio", "Sicurezza e rete", "Check-up"]
         self._sections.sort(key=lambda x: ordine.index(x) if x in ordine else len(ordine))
@@ -87,6 +102,21 @@ class Backend(QObject):
         self._vals.insert("wall.rotate", on)
         self.valuesChanged.emit()
         self.pendingChanged.emit()
+
+    def ricarica(self, ids):
+        """Il motore dei temi ha cambiato questi valori da un altro processo: si rileggono, senza riapplicarli."""
+        altro = Store(self.schema)
+        vals = altro.values()
+        ids = [k for k in ids if k in self.schema.params]
+        for k in ids:
+            self.st.set(k, vals[k], record=False)
+            self._vals.insert(k, vals[k])
+        self.st.mark_applied(ids)
+        self.sync_rotation(walls.rotation()["enabled"])
+        self._accent = accent()
+        self.valuesChanged.emit()
+        self.pendingChanged.emit()
+        self.profilesChanged.emit()
 
     # ---- applicazione in un thread separato, una alla volta
     def _enqueue(self, targets):
@@ -416,6 +446,9 @@ def main():
     QQuickWindow.setDefaultAlphaBuffer(True)
     wb = WallsBackend(on_rotation=backend.sync_rotation)
     eng.rootContext().setContextProperty("walls", wb)
+    eng.addImageProvider("icon", Icone())                 # le icone dei componenti Mocha (Ico, Btn)
+    tb = TemiBackend(backend, wb)
+    eng.rootContext().setContextProperty("temi", tb)
     sb = SysBackend()
     eng.rootContext().setContextProperty("sysm", sb)
     sic = SicBackend()

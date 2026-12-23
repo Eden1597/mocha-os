@@ -6,6 +6,9 @@
   temi.py togli             torna a com'era prima dei temi
   temi.py aggiorna          porta lo sfondo al momento giusto, giorno o notte (lo chiama daycycle.py)
   temi.py stato             stato in JSON
+  temi.py sfondi per|same|span JSON   sfondi scelti a mano che di giorno e di notte cambiano colori (vedi coppia)
+  temi.py pulisci           toglie le colorazioni provate e non in uso
+  temi.py anteprime         prepara miniature e icone di prova per Mocha Studio, e le elenca (JSON, una riga ciascuna)
 
 Di notte lo sfondo e' la stessa immagine con altri colori (colorazioni.py). Se scegli uno sfondo a mano,
 il tema non lo tocca piu': restano icone e suoni. Il modello dell'orologio non cambia mai.
@@ -25,6 +28,8 @@ sys.path.insert(0, HERE)
 import colorazioni  # noqa: E402
 
 STATO = os.path.join(HOME, ".local/state/mochaglass-tema.json")
+COPPIA = os.path.join(HOME, ".local/state/mochaglass-coppia.json")             # sfondi scelti a mano che seguono giorno e notte
+COLORI = os.path.join(HOME, ".local/share/mochaglass-accent/span/colori")      # le loro colorazioni
 IMMAGINI = os.path.join(HOME, ".local/share/mochaglass-accent/span/tema")      # «span» resta fuori dall'archivio
 PRIMA = os.path.join(HOME, ".local/share/mochaglass-accent/span/prima")
 STUDIO = os.path.join(HOME, ".local/share/mochaglass-studio")
@@ -47,11 +52,26 @@ def leggi(path=None):
         return {}
 
 
-def scrivi(st):
-    os.makedirs(os.path.dirname(STATO), exist_ok=True)
-    with open(STATO + ".tmp", "w") as fh:
+def scrivi(st, path=None):
+    path = path or STATO
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".tmp", "w") as fh:
         json.dump(st, fh, ensure_ascii=False, indent=1)
-    os.replace(STATO + ".tmp", STATO)
+    os.replace(path + ".tmp", path)
+
+
+def leggi_coppia():
+    try:
+        with open(COPPIA) as fh:
+            d = json.load(fh)
+        return d if d.get("scelta") else {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def _butta_coppia():
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(COPPIA)
 
 
 @contextlib.contextmanager
@@ -178,9 +198,11 @@ def _barra(prima):
 
 
 def vetro_minimo():
-    """Per daycycle.set_glass: opacita' minima della barra in alto col tema di adesso (0 = nessun tema)."""
+    """Per daycycle.set_glass: opacita' minima della barra in alto con gli sfondi di adesso (0 = nessun tema)."""
     st = leggi()
-    return 0 if not st or st.get("libero") else st.get("barra", {}).get(st.get("momento"), 0)
+    if not st or st.get("libero"):
+        st = leggi_coppia()
+    return st.get("barra", {}).get(st.get("momento"), 0)
 
 
 def _copia_sfondi(attuali):
@@ -220,7 +242,11 @@ def applica(ident, dillo=print):
         attuali = {str(s["id"]): s["image"] for s in schermi}
         prima = st.get("prima") or _ricorda(attuali)
         if st and cambiato_a_mano(st, attuali):           # sfondo scelto a mano dopo il tema: e' a quello che si deve poter tornare
-            prima = dict(prima, sfondi=_copia_sfondi(attuali))
+            prima = dict(prima, sfondi=_copia_sfondi(attuali), coppia={})
+        c = leggi_coppia()
+        if c:
+            prima = dict(prima, coppia={} if cambiato_a_mano(c, attuali) else c)
+            _butta_coppia()
         dc, cfg, fase = _giornata()
         m = momento(cfg, fase)
         scrivi({"tema": ident, "momento": m, "sfondi": sfondi, "barra": barra, "schermi": misure(schermi), "prima": prima})
@@ -245,7 +271,10 @@ def togli(dillo=print):
         p, schermi = st["prima"], w.screens()
         attuali = {str(s["id"]): s["image"] for s in schermi}
         if not cambiato_a_mano(st, attuali):              # uno sfondo scelto dopo il tema resta
-            assegna = {k: f for k, f in p.get("sfondi", {}).items() if f and os.path.exists(f)}
+            c = p.get("coppia") or {}
+            assegna = {k: f for k, f in (c["sfondi"][c["momento"]] if c else p.get("sfondi", {})).items() if f and os.path.exists(f)}
+            if c:
+                scrivi(c, COPPIA)
             if assegna:
                 w.apply("per", assegna, schermi)
         if p.get("rotazione"):
@@ -271,14 +300,90 @@ def cambiato_a_mano(st, attuali):
     return any(f and f not in suoi for k, f in attuali.items() if k in st["sfondi"][st["momento"]])
 
 
+def _prepara_coppia(a):
+    m, mode, scelta, schermi = a
+    f = {k: colorazioni.crea(v["nome"], v["colore"], m, v["formato"], uscita=COLORI) if isinstance(v, dict) else v for k, v in scelta.items()}
+    w = _walls()
+    if mode == "span":
+        out = w.make_span(f["all"], schermi, os.path.join(COLORI, m))
+    else:
+        out = w.plan(mode, f, schermi)
+    out = {str(k): v for k, v in out.items()}
+    return m, out, max(opacita_barra(x) for x in set(out.values())), list(f.values())
+
+
+def _coppia(mode, scelta, schermi):
+    with ProcessPoolExecutor(2) as p:
+        fatti = list(p.map(_prepara_coppia, [(m, mode, scelta, schermi) for m in MOMENTI]))
+    return {"mode": mode, "scelta": scelta, "sfondi": {m: s for m, s, _, _ in fatti}, "barra": {m: b for m, _, b, _ in fatti},
+            "schermi": misure(schermi), "file": sorted({f for x in fatti for f in x[3]})}
+
+
+def coppia(mode, scelta):
+    """Sfondi scelti a mano nelle nostre colorazioni: stessa immagine di giorno e di notte.
+    scelta: {"all" o id schermo: {nome, colore, formato}, oppure il file di uno sfondo che resta sempre uguale}."""
+    w = _walls()
+    with uno_alla_volta():
+        schermi = w.screens()
+        if not schermi:
+            raise RuntimeError("Plasma non dice quali schermi ci sono")
+        if mode == "per":                                 # gli schermi non toccati tengono il loro sfondo, e la loro coppia
+            vecchia = leggi_coppia()
+            tieni = vecchia.get("scelta", {}) if vecchia.get("mode") == "per" else {}
+            for s in schermi:
+                k = str(s["id"])
+                if k not in scelta and k in tieni and not cambiato_a_mano(vecchia, {k: s["image"]}):
+                    scelta = {**scelta, k: tieni[k]}
+        c = _coppia(mode, scelta, schermi)
+        _, cfg, fase = _giornata()
+        c["momento"] = momento(cfg, fase)
+        scrivi(c, COPPIA)
+        w.apply("per", c["sfondi"][c["momento"]], schermi)
+    return c
+
+
+def pulisci_colori():
+    """Toglie le colorazioni provate in Studio e non piu' in uso."""
+    if not os.path.isdir(COLORI):
+        return
+    usati = json.dumps([leggi(), leggi_coppia(), [s["image"] for s in _walls().screens()]], ensure_ascii=False)
+    for d, _, ff in os.walk(COLORI):
+        for f in ff:
+            if json.dumps(os.path.join(d, f), ensure_ascii=False) not in usati:
+                os.remove(os.path.join(d, f))
+
+
+def _aggiorna_coppia(fase):
+    c = leggi_coppia()
+    if not c or (leggi() and not leggi().get("libero")):
+        return False
+    _, cfg, ora = _giornata()
+    m, w = momento(cfg, fase or ora), _walls()
+    schermi = w.screens()
+    if not schermi or (m == c["momento"] and misure(schermi) == c["schermi"]):
+        return False
+    if cambiato_a_mano(c, {str(s["id"]): s["image"] for s in schermi}):
+        _butta_coppia()
+        return False
+    if misure(schermi) != c["schermi"]:
+        c = _coppia(c["mode"], c["scelta"], schermi)
+    c["momento"] = m
+    scrivi(c, COPPIA)
+    w.apply("per", c["sfondi"][m], schermi)
+    return True
+
+
 def aggiorna(fase=None):
     """Giorno o notte? Se serve cambia lo sfondo. Con lo stesso momento e gli stessi schermi non fa niente."""
     if not leggi():
-        return False
+        if not leggi_coppia():
+            return False
+        with uno_alla_volta():
+            return _aggiorna_coppia(fase)
     with uno_alla_volta():
         st = leggi()
         if not st or st.get("libero"):
-            return False
+            return _aggiorna_coppia(fase)
         _, cfg, ora = _giornata()
         m, w = momento(cfg, fase or ora), _walls()
         schermi = w.screens()
@@ -286,7 +391,7 @@ def aggiorna(fase=None):
             return False
         if cambiato_a_mano(st, {str(s["id"]): s["image"] for s in schermi}):
             scrivi(dict(st, libero=True))
-            return False
+            return _aggiorna_coppia(fase)
         if misure(schermi) != st["schermi"]:              # monitor aggiunto, tolto o spostato
             t = next((x for x in temi() if x["id"] == st["tema"]), None)
             if not t:
@@ -301,6 +406,59 @@ def aggiorna(fase=None):
         return True
 
 
+# ------------------------------------------------------------------ anteprime per Mocha Studio
+ANTEPRIME = os.path.join(HOME, ".cache/mochaglass-accent/temi")
+ESEMPI = ("org.mozilla.firefox", "org.kde.dolphin", "org.telegram.desktop", "steam", "kitty", "org.kde.elisa", "org.kde.kate",
+          "org.kde.okular", "org.kde.gwenview", "org.kde.discover", "org.kde.kcalc")      # le prime cinque che ci sono
+
+
+def _miniatura(a):
+    t, m = a
+    return {"tema": t["id"], "momento": m, "file": colorazioni.crea(t["sfondo"], t["colore"], m, uscita=ANTEPRIME, misura="640x360")}
+
+
+def icone_di_prova():
+    """Cinque app installate e lo Store, come tessere intere in ogni forma: ANTEPRIME/icone/FORMA/ID.png."""
+    import forme
+    import icone_strumenti
+    import shapes
+    d = os.path.join(ANTEPRIME, "icone")
+    ids = {}
+    shapes.app_icons(ids)
+    nomi = {i: icona for icona, s in ids.items() for i in s}
+    scelte = [i for i in ESEMPI if i in nomi][:5]
+    acc = shapes.accent()
+    segno = json.dumps([scelte, acc, os.path.getmtime(forme.__file__)])
+    try:
+        with open(os.path.join(d, "segno")) as fh:
+            if fh.read() == segno:
+                return d, scelte + ["mochaglass-store"]
+    except OSError:
+        pass
+    app = shapes.qt()  # noqa: F841
+    base = shapes.base_theme()
+    src = {i: shapes.immagine(nomi[i], base) for i in scelte}
+    for f in forme.FORME:
+        os.makedirs(os.path.join(d, f), exist_ok=True)
+        for i in scelte:
+            img = forme.tessera(src[i], f, 160, 24, False) if src[i] is not None else None
+            if img is not None:
+                img.save(os.path.join(d, f, i + ".png"))
+        shapes.mocha_piena(forme.mocha_svg(icone_strumenti.GLIFI["mochaglass-store"], acc, f, 24, piena=True)) \
+            .save(os.path.join(d, f, "mochaglass-store.png"))
+    with open(os.path.join(d, "segno"), "w") as fh:
+        fh.write(segno)
+    return d, scelte + ["mochaglass-store"]
+
+
+def anteprime():
+    d, nomi = icone_di_prova()
+    print(json.dumps({"icone": d, "app": nomi}), flush=True)
+    with ProcessPoolExecutor(4) as p:
+        for x in p.map(_miniatura, [(t, m) for m in MOMENTI for t in temi()]):
+            print(json.dumps(x, ensure_ascii=False), flush=True)
+
+
 def main(a):
     cmd = a[0] if a else ""
     try:
@@ -313,6 +471,12 @@ def main(a):
             togli()
         elif cmd == "aggiorna":
             aggiorna()
+        elif cmd == "sfondi" and len(a) > 2:
+            coppia(a[1], json.loads(a[2]))
+        elif cmd == "pulisci":
+            pulisci_colori()
+        elif cmd == "anteprime":
+            anteprime()
         elif cmd == "stato":
             print(json.dumps(leggi(), ensure_ascii=False, indent=1))
         else:

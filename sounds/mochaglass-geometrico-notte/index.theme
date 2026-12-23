@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=Mocha OS: Geometrico (notte)
+Comment=Timbro «Geometrico», sintetizzato per Mocha OS
+Inherits=ocean,freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

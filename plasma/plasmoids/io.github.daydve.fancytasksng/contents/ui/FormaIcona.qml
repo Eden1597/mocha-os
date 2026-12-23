@@ -10,7 +10,9 @@ Item {
     property color accento: "white"
     readonly property bool copre: forme.inCorso && dopo.status === Image.Ready
     readonly property bool nostra: app.startsWith("mocha")
-    readonly property string ora: "?" + forme.giro
+    // tessere intere prima e dopo il passaggio (Mocha Studio passa le sue)
+    property string fontePrima: forme.primaTutte && app ? forme.cartella + "piene.prima/" + encodeURIComponent(app) + ".png?" + forme.giro : ""
+    property string fonteDopo: app ? forme.cartella + "piene/" + encodeURIComponent(app) + ".png?" + forme.giro : ""
 
     Item {
         id: disegno
@@ -18,9 +20,9 @@ Item {
         visible: false
         layer.enabled: true
         Image { id: prima; anchors.fill: parent; cache: false; smooth: true; mipmap: true
-                source: root.forme.primaTutte && root.app ? root.forme.cartella + "piene.prima/" + encodeURIComponent(root.app) + ".png" + root.ora : "" }
+                source: root.fontePrima }
         Image { id: dopo; anchors.fill: parent; cache: false; smooth: true; mipmap: true
-                source: root.app ? root.forme.cartella + "piene/" + encodeURIComponent(root.app) + ".png" + root.ora : ""
+                source: root.fonteDopo
                 opacity: prima.status === Image.Ready ? Math.min(1, Math.max(0, root.forme.x01)) : 1 }
     }
     Item {

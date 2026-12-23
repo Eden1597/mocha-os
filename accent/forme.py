@@ -13,7 +13,7 @@ PUNTI = 360
 # nome -> (etichetta, quanto spazio prende il disegno di un'icona gia' piena)
 FORME = {
     "squircle":     ("Morbida", 1.00),
-    "quadrato":     ("Quadrato arrotondato", 1.00),
+    "quadrato":     ("Quadrato", 1.00),
     "cerchio":      ("Cerchio", 0.92),
     "biscotto":     ("Biscotto", 0.90),
     "quadrifoglio": ("Quadrifoglio", 0.90),

@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=Mocha OS: Legno
+Comment=Timbro «Legno», sintetizzato per Mocha OS
+Inherits=ocean,freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

@@ -109,11 +109,20 @@ Item {
             }
         }
     }
-    Component.onCompleted: if (walls.testQuery === "#chiavi") keysDlg.open(); else if (walls.testQuery) { group = "online"; q.text = walls.testQuery; doSearch() }
+    Component.onCompleted: if (walls.testQuery === "#chiavi") keysDlg.open(); else if (walls.testQuery.startsWith("#colori")) provaColori.start(); else if (walls.testQuery) { group = "online"; q.text = walls.testQuery; doSearch() }
 
+    Timer { id: provaColori; interval: 1500         // collaudi: «#colori» o «#colori span»
+            onTriggered: { if (walls.testQuery.endsWith("span")) page.mode = "span"
+                           page.pick(walls.gallery.find(i => temi.momentoDi(i.path) !== "")); page.colora("oceano", "") } }
     function pick(item) {
         const p = Object.assign({}, picks)
         const v = { path: item.path, file: item.file }
+        // i nostri sfondi seguono giorno e notte: resta scelto questo monitor, così si vedono i colori
+        if (!onlineTab && temi.momentoDi(item.path) !== "") {
+            p[chiave] = v; picks = p
+            colora("originale", "")
+            return
+        }
         if (mode === "per") {
             p[String(sel)] = v
             // passa da solo al monitor successivo
@@ -123,17 +132,41 @@ Item {
         picks = p
         if (onlineTab) walls.prefetch(item.path)
     }
+    // ---- colorazioni dei nostri sfondi: {base, colore, momento} accanto a {path, file}
+    readonly property string chiave: mode === "per" ? String(sel) : "all"
+    readonly property var scelto: picks[chiave] || null
+    readonly property string base: scelto ? scelto.base || scelto.path : ""
+    readonly property string suo: base !== "" && !onlineTab ? temi.momentoDi(base) : ""
+    property bool coloro: false
+    function colora(colore, momento) {
+        const p = Object.assign({}, picks)
+        // momento "" = segue giorno e notte
+        p[chiave] = { path: base, file: scelto.file, base: base, colore: colore, momento: momento, attesa: true }
+        picks = p; coloro = true
+        temi.colora(base, colore, momento)
+    }
+    Connections {
+        target: temi
+        function onColorato(path, colore, momento, file) {
+            const p = Object.assign({}, page.picks)
+            for (const k in p) if (p[k].base === path && p[k].colore === colore && p[k].momento === momento)
+                p[k] = file ? { path: momento === "" ? path : file, file: file, base: path, colore: colore, momento: momento }
+                            : { path: path, file: path }
+            page.picks = p
+            page.coloro = Object.keys(p).some(k => p[k].attesa)
+        }
+    }
     function shownFor(s) {
         const k = mode === "per" ? String(s.id) : "all"
         return picks[k] ? picks[k].file : (mode === "per" ? s.file : "")
     }
     function chosen(item) {
-        if (mode === "per") { const x = picks[String(sel)]; return !!x && x.path === item.path }
-        return !!picks["all"] && picks["all"].path === item.path
+        if (mode === "per") { const x = picks[String(sel)]; return !!x && (x.base || x.path) === item.path }
+        return !!picks["all"] && (picks["all"].base || picks["all"].path) === item.path
     }
     function applyPicks() {
         const out = {}
-        for (const k in picks) out[k] = picks[k].path
+        for (const k in picks) out[k] = picks[k].base && picks[k].momento === "" ? { path: picks[k].base, colore: picks[k].colore } : picks[k].path
         walls.apply(mode, out)
     }
     // un'immagine qualsiasi dal PC
@@ -443,6 +476,59 @@ Item {
             }
         }
 
+        // ---- colorazioni dello sfondo scelto
+        Rectangle {
+            visible: page.suo !== ""
+            Layout.fillWidth: true
+            implicitHeight: 56; radius: 20
+            color: Qt.rgba(1, 1, 1, 0.05)
+            RowLayout {
+                anchors { fill: parent; leftMargin: 16; rightMargin: 8 }
+                spacing: 8
+                Txt { text: "Colori"; size: 14; font.weight: Font.DemiBold; rightPadding: 4 }
+                Repeater {
+                    model: temi.colori
+                    Rectangle {
+                        id: tinta
+                        required property var modelData
+                        readonly property bool on: (page.scelto && page.scelto.colore || "originale") === modelData.id
+                        implicitWidth: 40; implicitHeight: 40; radius: 20
+                        color: tocco.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : "transparent"
+                        border.width: on || activeFocus ? 2 : 0; border.color: on ? page.accent : Qt.rgba(1, 1, 1, 0.4)
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.RadioButton; Accessible.name: modelData.nome; Accessible.checked: on
+                        Accessible.onPressAction: prendi()
+                        Keys.onReturnPressed: prendi()
+                        Keys.onSpacePressed: prendi()
+                        function prendi() { page.colora(modelData.id, page.scelto.momento ?? "") }
+                        Rectangle {
+                            anchors.centerIn: parent; width: 26; height: 26; radius: 13
+                            color: tinta.modelData.tinta || Theme.surface0
+                            // «Originale»: lo sfondo stesso in piccolo
+                            Foto { anchors.fill: parent; raggio: 13; visible: !tinta.modelData.tinta
+                                   source: { const i = tinta.modelData.tinta ? null : walls.gallery.find(g => g.path === page.base); return i && i.thumb ? "file://" + i.thumb : "" } }
+                        }
+                        MouseArea { id: tocco; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tinta.prendi() }
+                        QQC2.ToolTip.text: modelData.nome; QQC2.ToolTip.visible: tocco.containsMouse
+                    }
+                }
+                Txt { Layout.fillWidth: true; size: 13; alpha: 0.75; leftPadding: 4
+                      text: page.coloro ? "Coloro lo sfondo…"
+                          : (temi.colori.find(c => c.id === (page.scelto && page.scelto.colore || "originale")) || {}).nome || "" }
+                Repeater {
+                    model: [["", "Segue giorno e notte"], ["giorno", "Giorno"], ["notte", "Notte"]]
+                    Btn {
+                        required property var modelData
+                        text: modelData[1]
+                        selected: !!page.scelto && (page.scelto.base ? page.scelto.momento === modelData[0] : page.suo === modelData[0])
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.RadioButton; Accessible.name: modelData[1]; Accessible.checked: selected
+                        onClicked: page.colora(page.scelto.colore || "originale", modelData[0])
+                    }
+                }
+            }
+        }
+
         // ---- piede
         RowLayout {
             Layout.fillWidth: true
@@ -495,7 +581,7 @@ Item {
                 text: walls.busy ? "Applico…" : "Applica"
                 icon.name: "dialog-ok-apply"
                 highlighted: page.ready
-                enabled: page.ready && !walls.busy
+                enabled: page.ready && !walls.busy && !page.coloro
                 onClicked: page.applyPicks()
             }
         }

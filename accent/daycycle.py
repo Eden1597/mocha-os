@@ -306,8 +306,8 @@ def mode_owns_brightness(path=MODE_STATE):
 
 
 def tema(funzione, *a):
-    """Chiede ai temi pronti (temi.py) qualcosa. Senza un tema applicato non fa niente."""
-    if not os.path.exists(os.path.join(HOME, ".local/state/mochaglass-tema.json")):
+    """Chiede ai temi pronti (temi.py) qualcosa. Senza un tema o una coppia di sfondi non fa niente."""
+    if not any(os.path.exists(os.path.join(HOME, ".local/state/mochaglass-%s.json" % n)) for n in ("tema", "coppia")):
         return None
     try:
         sys.path.insert(0, HERE)

@@ -9,7 +9,7 @@ Giorno e notte sono la STESSA immagine: stesse forme, cambiano solo luce e color
 c'e' un cielo il sole diventa luna e compaiono le stelle. Cosi' il passaggio e' una dissolvenza di colori.
 
   colorazioni.py elenco                          sfondi e colorazioni disponibili
-  colorazioni.py crea SFONDO COLORE [giorno|notte] [normale|esteso|verticale]   stampa il file creato
+  colorazioni.py crea SFONDO COLORE [giorno|notte] [normale|esteso|verticale] [CARTELLA]   stampa il file creato
 """
 import hashlib, math, os, re, subprocess, sys
 
@@ -275,7 +275,8 @@ def main(a):
     if a[:1] == ["crea"] and len(a) >= 3:
         formato = next((x for x in a[3:] if x in FORMATI), "normale")
         try:
-            print(crea(a[1], a[2], next((x for x in a[3:] if x in ("giorno", "notte")), ""), formato))
+            print(crea(a[1], a[2], next((x for x in a[3:] if x in ("giorno", "notte")), ""), formato,
+                       uscita=next((x for x in a[3:] if x.startswith("/")), USCITA)))
         except (ValueError, OSError, subprocess.CalledProcessError) as e:
             print("Non riesco a creare lo sfondo: %s" % e, file=sys.stderr)
             return 1

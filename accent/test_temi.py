@@ -98,6 +98,12 @@ class Motore(unittest.TestCase):
             self.assertEqual(a, b)
             self.assertEqual((open(b["0"]).read(), b["1"]), ("mio", "/altro.png"))
 
+    def test_una_scelta_a_mano_ferma_la_coppia(self):
+        c = {"momento": "notte", "sfondi": {"giorno": {"0": "/g"}, "notte": {"0": "/n"}}}
+        self.assertFalse(temi.cambiato_a_mano(c, {"0": "/n"}))
+        self.assertFalse(temi.cambiato_a_mano(c, {"0": "/g"}))
+        self.assertTrue(temi.cambiato_a_mano(c, {"0": "/altro"}))
+
     def test_nome_dei_suoni(self):
         self.assertEqual([temi.tema_suoni("vetro"), temi.tema_suoni("legno"), temi.tema_suoni("legno", True)],
                          ["mochaglass", "mochaglass-legno", "mochaglass-legno-notte"])

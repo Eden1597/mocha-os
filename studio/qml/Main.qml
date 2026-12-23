@@ -31,6 +31,7 @@ QQC2.ApplicationWindow {
     readonly property color line: Qt.rgba(1, 1, 1, 0.08)
     property string section: studio.startSection || studio.sections[0]
     property string query: ""
+    readonly property bool temiMode: query === "" && section === "Temi"
     readonly property bool wallsMode: query === "" && section === "Sfondi"
     readonly property bool sysMode: query === "" && section === "Store e avvio"
     readonly property bool chkMode: query === "" && section === "Check-up"
@@ -168,7 +169,7 @@ QQC2.ApplicationWindow {
                     delegate: ColumnLayout {
                     id: voce
                     required property string modelData
-                    readonly property string gruppo: ({ "Generale": "Aspetto", "Pannelli e dock": "Scrivania", "Modalità": "Sistema" })[modelData] || ""
+                    readonly property string gruppo: ({ "Temi": "Aspetto", "Pannelli e dock": "Scrivania", "Modalità": "Sistema" })[modelData] || ""
                     Layout.fillWidth: true; spacing: 4
                     QQC2.Label { visible: voce.gruppo !== ""; text: voce.gruppo; color: Theme.subtext; font.pointSize: 8; font.weight: Font.DemiBold
                                  Layout.leftMargin: 14; Layout.topMargin: voce.gruppo === "Aspetto" ? 0 : 6 }
@@ -186,7 +187,7 @@ QQC2.ApplicationWindow {
                             Kirigami.Icon {
                                 implicitWidth: 18; implicitHeight: 18; isMask: true
                                 color: parent.parent.cur ? win.accent : Theme.text
-                                source: ({ "Generale": "color-picker", "Lockscreen": "system-lock-screen",
+                                source: ({ "Temi": "preferences-desktop-appearance-symbolic", "Generale": "color-picker", "Lockscreen": "system-lock-screen",
                                            "Pannelli e dock": "user-desktop", "Impostazioni rapide": "configure-toolbars",
                                            "Menu e Hover": "view-app-grid-symbolic", "Modalità": "speedometer", "Widget del desktop": "widget-alternatives", "Tema e finestre": "window", "Sfondi": "viewimage", "Store e avvio": "package-symbolic", "Check-up": "kt-check-data", "Sicurezza e rete": "security-high-symbolic",
                                            "Isola": "notifications", "Orologio della scrivania": "clock", "Icone": "view-list-icons" })[modelData] || "configure"
@@ -209,6 +210,12 @@ QQC2.ApplicationWindow {
             }
         }
 
+        // ---- pagina Temi (sfondo, colore, icone e suoni insieme)
+        TemiPage {
+            visible: win.temiMode
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+        }
         // ---- pagina Sfondi (tutti i monitor insieme)
         WallsPage {
             visible: win.wallsMode
@@ -239,7 +246,7 @@ QQC2.ApplicationWindow {
         // ---- regolazioni
         QQC2.ScrollView {
             id: scroller
-            visible: !win.wallsMode && !win.sysMode && !win.chkMode && !win.sicMode
+            visible: !win.temiMode && !win.wallsMode && !win.sysMode && !win.chkMode && !win.sicMode
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: availableWidth
@@ -340,7 +347,7 @@ QQC2.ApplicationWindow {
         // ---- anteprima della sezione
         Rectangle {
             id: pvCol
-            visible: !win.wallsMode && !win.sysMode && !win.chkMode && !win.sicMode && ["Isola", "Icone"].indexOf(sec) < 0
+            visible: !win.temiMode && !win.wallsMode && !win.sysMode && !win.chkMode && !win.sicMode && sec !== "Isola"
             Layout.fillHeight: true
             Layout.preferredWidth: Math.min(700, win.width * 0.38)
             color: win.barra
@@ -382,6 +389,13 @@ QQC2.ApplicationWindow {
                 }
                 ClockPreview {
                     visible: pvCol.sec === "Orologio della scrivania"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: implicitHeight
+                    v: win.v
+                    acc: win.accentNow
+                }
+                IconePreview {
+                    visible: pvCol.sec === "Icone"
                     Layout.fillWidth: true
                     Layout.preferredHeight: implicitHeight
                     v: win.v
@@ -440,6 +454,7 @@ QQC2.ApplicationWindow {
                         "Menu e Hover": "Passa col mouse sulle icone per provare gli effetti; «Riproduci» mostra l'apertura.",
                         "Tema e finestre": "I pulsanti della finestra provano gli effetti: − riduce a icona, ✕ chiude, □ riapre. Trascina la barra del titolo per provare la trasparenza durante lo spostamento.",
                         "Pannelli e dock": "Passa col mouse sulle icone del dock per provare lo zoom.",
+                        "Icone": "Scegli una forma: vale per tutte le app. Nel dock le icone passano da una forma all'altra.",
                         "Widget del desktop": "Così appariranno i widget sul tuo sfondo. Uno stile scelto in «Un widget diverso dagli altri» vale solo per quel widget.",
                         "Modalità": "Le modalità si accendono dalle Impostazioni rapide. Le modifiche valgono dalla prossima volta che ne accendi una."
                     })[pvCol.sec] || ""

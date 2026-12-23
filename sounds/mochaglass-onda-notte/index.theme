@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=Mocha OS: Onda (notte)
+Comment=Timbro «Onda», sintetizzato per Mocha OS
+Inherits=ocean,freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

@@ -4,6 +4,24 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ## 1.0 — 23 dicembre 2026
 
+### Temi pronti
+
+- **Sette temi** in Mocha Studio › Temi: Mocha, Caffè, Lago, Bosco, Oceano, Ciliegia e Mosaico. Ognuno cambia insieme sfondo, colore, forma delle icone e suoni. «Ascolta» fa sentire un suono prima di scegliere.
+- **Giorno e notte:** l'immagine resta la stessa e cambiano solo i colori. Il passaggio segue «Segui la giornata».
+- **Tornare indietro:** «Torna a com'era» rimette sfondi, icone, suoni e trasparenza di prima.
+- **Colorazioni:** in Studio › Sfondi ogni sfondo Mocha OS ha sei colorazioni. Può seguire giorno e notte, oppure restare fisso.
+- **Forme delle icone:** dieci, in Studio › Icone, uguali per tutte le app. Nel dock le icone passano da una forma all'altra.
+- **Suoni:** sei timbri nuovi, ognuno con una versione più morbida per la notte.
+- **Mocha Store** ha un'icona nuova, una tazza a linea che prende il colore d'accento.
+
+### Apertura delle app
+
+- **La dock risponde subito:** l'icona cede appena la premi, fa un piccolo salto e poi respira finché non arriva la finestra. Se l'app non si apre, dopo 8 secondi torna ferma. Con le animazioni spente si allunga solo la pillola sotto l'icona.
+- **Prima apertura dopo l'accesso:** Mocha OS rilegge in anticipo i file di programma delle app della dock, a priorità bassissima. Non avvia le app, non apre finestre, non va in rete e non guarda i tuoi dati. La memoria usata è quella di scorta, che Linux libera da solo.
+- **Che cosa segna:** ogni 30 minuti annota quali file di programma usano le app della dock aperte in quel momento. Resta tutto sul PC, in `~/.local/state/mochaglass-pronte.json`; niente orari, documenti o contenuti. Si spegne da Impostazioni › App › «App pronte dopo l’accesso»: il timer si ferma e l’elenco viene cancellato.
+- **Telegram già pronto (spento, lo scegli tu):** con `pronte.py telegram on` parte nascosto insieme all'accesso. Resta collegato e tiene occupati circa 400 MB.
+- **Prove di Mocha OS:** i desktop virtuali non toccano più l'indice delle app di quello vero. Prima, finché uno restava aperto, Plasma teneva occupato quasi un core.
+
 ### Notifiche con icona animata
 
 - **Ogni avviso si anima quando arriva,** una volta sola e per meno di un secondo: la spunta si disegna, la batteria si svuota fino al livello vero, la campanella dondola, la freccia del download cade. Sedici disegni in tutto.

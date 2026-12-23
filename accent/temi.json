@@ -2,18 +2,25 @@
  "predefinito": "mocha",
  "temi": [
   {"id": "mocha", "nome": "Mocha", "frase": "Colline calde, col sole o con la luna",
-   "sfondo": "Colline al tramonto", "colore": "originale", "forma": "squircle", "suoni": "vetro"},
+   "sfondo": "Colline al tramonto", "colore": "originale", "forma": "squircle", "suoni": "vetro",
+   "accento": ["#f0ad80", "#f4a37b"]},
   {"id": "caffe", "nome": "Caffè", "frase": "Crema di giorno, espresso di sera",
-   "sfondo": "Crema", "colore": "originale", "forma": "biscotto", "suoni": "ceramica"},
+   "sfondo": "Crema", "colore": "originale", "forma": "biscotto", "suoni": "ceramica",
+   "accento": ["#dfb290", "#f4b17b"]},
   {"id": "lago", "nome": "Lago", "frase": "L'alba sull'acqua, poi le stelle",
-   "sfondo": "Lago all alba", "colore": "originale", "forma": "goccia", "suoni": "gocce"},
+   "sfondo": "Lago all alba", "colore": "originale", "forma": "goccia", "suoni": "gocce",
+   "accento": ["#909fdf", "#9096df"]},
   {"id": "bosco", "nome": "Bosco", "frase": "Nebbia tra i pini, poi il buio",
-   "sfondo": "Notte di luna", "colore": "salvia", "forma": "foglia", "suoni": "legno"},
+   "sfondo": "Notte di luna", "colore": "salvia", "forma": "foglia", "suoni": "legno",
+   "accento": ["#90dfa7", "#90dfad"]},
   {"id": "oceano", "nome": "Oceano", "frase": "Onde chiare che si fanno profonde",
-   "sfondo": "Fogli di crema", "colore": "oceano", "forma": "cerchio", "suoni": "onda"},
+   "sfondo": "Fogli di crema", "colore": "oceano", "forma": "cerchio", "suoni": "onda",
+   "accento": ["#87b7e8", "#7bbdf4"]},
   {"id": "ciliegia", "nome": "Ciliegia", "frase": "Rosa morbido, poi ciliegia scura",
-   "sfondo": "Moka notturna", "colore": "ciliegia", "forma": "quadrifoglio", "suoni": "carillon"},
+   "sfondo": "Moka notturna", "colore": "ciliegia", "forma": "quadrifoglio", "suoni": "carillon",
+   "accento": ["#f47b80", "#df90a5"]},
   {"id": "mosaico", "nome": "Mosaico", "frase": "Forme nette e colori pieni",
-   "sfondo": "Geometrico chiaro", "colore": "originale", "forma": "quadrato", "suoni": "geometrico"}
+   "sfondo": "Geometrico chiaro", "colore": "originale", "forma": "quadrato", "suoni": "geometrico",
+   "accento": ["#f4ad7b", "#f4af7b"]}
  ]
 }

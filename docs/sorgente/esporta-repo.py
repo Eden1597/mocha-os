@@ -37,7 +37,9 @@ PEZZI = {
     "kwin/scripts/mochaglass-screentime": "kwin/scripts/mochaglass-screentime",
     "kwin/scripts/mochaglass-scuoti": "kwin/scripts/mochaglass-scuoti",
     "kwin/tabbox/mochaglass": "kwin/tabbox/mochaglass",
-    "sounds/mochaglass": "sounds/mochaglass", "sounds/mochaglass-notte": "sounds/mochaglass-notte",
+    # il timbro di partenza e quelli dei temi pronti (suoni_temi.py installa), ognuno con la variante per la notte
+    **{"sounds/mochaglass" + t + n: "sounds/mochaglass" + t + n for n in ("", "-notte")
+       for t in ("", "-ceramica", "-gocce", "-legno", "-onda", "-carillon", "-geometrico")},
 }
 # plasmoidi di altri autori, con licenza libera, di cui Mocha OS usa una versione adattata (vedi CREDITI.md)
 TERZI = ["io.github.daydve.fancytasksng", "luisbocanegra.panel.colorizer"]

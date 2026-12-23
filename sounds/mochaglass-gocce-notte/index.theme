@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=Mocha OS: Gocce (notte)
+Comment=Timbro «Gocce», sintetizzato per Mocha OS
+Inherits=ocean,freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

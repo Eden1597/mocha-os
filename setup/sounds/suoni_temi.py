@@ -5,6 +5,7 @@ Melodie, durate ed eventi sono quelli di make-sounds.py: cambia lo strumento, no
 Il volume di ogni suono e' pareggiato su quello del tema «vetro», cosi' cambiare tema non alza la voce.
 
   suoni_temi.py TIMBRO CARTELLA [EVENTO...]   es. suoni_temi.py legno /tmp/prova desktop-login
+  suoni_temi.py installa [TIMBRO...]          temi completi in ~/.local/share/sounds, con la variante per la notte
 """
 import importlib.util
 import math
@@ -110,12 +111,39 @@ def crea(timbro, evento, cartella):
     return out
 
 
+def notte(a):
+    """La stessa nota di sera: meno brillante e un po' piu' piano, come nel tema «vetro (notte)»."""
+    da, verso = a
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", da, "-af", "lowpass=f=2600:p=1,volume=-2.5dB",
+                    "-c:a", "libvorbis", "-q:a", "6", verso], check=True)
+
+
 def _crea(a):
     return crea(*a)
 
 
+def installa(timbri, radice=os.path.expanduser("~/.local/share/sounds")):
+    with base.Pool(min(8, os.cpu_count() or 2)) as pool:
+        lavori = []
+        for t in timbri:
+            for coda in ("", "-notte"):
+                d = os.path.join(radice, "mochaglass-%s%s" % (t, coda))
+                os.makedirs(os.path.join(d, "stereo"), exist_ok=True)
+                with open(os.path.join(d, "index.theme"), "w") as fh:
+                    fh.write(base.INDEX.replace("Name=Mocha OS", "Name=Mocha OS: %s%s" % (TIMBRI[t]["nome"], " (notte)" if coda else ""))
+                             .replace("Suoni di vetro in Re pentatonico, sintetizzati", "Timbro «%s», sintetizzato" % TIMBRI[t]["nome"]))
+            lavori += [(t, e, os.path.join(radice, "mochaglass-" + t, "stereo")) for e in base.SOUNDS]
+        lavori.sort(key=lambda x: -base.SOUNDS[x[1]][0])
+        fatti = pool.map(_crea, lavori, chunksize=1)
+        pool.map(notte, [(f, f.replace("/stereo/", "-notte/stereo/")) for f in fatti], chunksize=4)
+    print(len(fatti), "suoni, piu' le varianti per la notte, in", radice)
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if a[:1] == ["installa"] and all(t in TIMBRI for t in a[1:]):
+        installa(a[1:] or list(TIMBRI))
+        sys.exit(0)
     if len(a) < 2 or a[0] not in TIMBRI:
         sys.exit(__doc__ + "\nTimbri: " + ", ".join(TIMBRI))
     os.makedirs(a[1], exist_ok=True)

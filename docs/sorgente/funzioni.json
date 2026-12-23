@@ -51,6 +51,14 @@
   },
   {
    "a": "aspetto",
+   "n": "Temi pronti",
+   "d": "Sette temi: Mocha, Caffè, Lago, Bosco, Oceano, Ciliegia e Mosaico. Ognuno cambia insieme sfondo, colore, forma delle icone e suoni. Di giorno e di notte l'immagine è la stessa, con altri colori. Un pulsante riporta tutto com'era.",
+   "c": "Studio › Temi",
+   "q": "2026-12-23",
+   "nuovo": true
+  },
+  {
+   "a": "aspetto",
    "n": "Colore d'accento",
    "d": "Un colore guida per tutto: icone delle cartelle, bordi, pulsanti, terminale, Firefox, Telegram, VS Code, Steam. Può seguire l'ora del giorno, la copertina del brano in ascolto o il carico del processore.",
    "c": "Studio › Generale",
@@ -59,14 +67,14 @@
   {
    "a": "aspetto",
    "n": "Sfondi Mocha OS",
-   "d": "Sfondi originali generati sulla scheda video in alta qualità, più gli sfondi vivi (nuvole, stelle, sole che si muovono piano).",
+   "d": "Sfondi originali generati sulla scheda video in alta qualità, più gli sfondi vivi (nuvole, stelle, sole che si muovono piano). Ognuno ha sei colorazioni, per il giorno e per la notte.",
    "c": "Studio › Sfondi",
    "q": "2026-12-16"
   },
   {
    "a": "aspetto",
    "n": "Icone uniformi",
-   "d": "Le icone delle app prendono una forma comune (tessera con il colore del logo). Gli strumenti di Mocha hanno icone proprie, disegnate su misura, che seguono l'accento.",
+   "d": "Le icone delle app prendono una forma comune, a scelta fra dieci, e nel dock passano da una all'altra con un'animazione. Gli strumenti di Mocha hanno icone proprie, disegnate su misura, che seguono l'accento.",
    "c": "Studio › Icone",
    "q": "2026-12-17",
    "nuovo": true

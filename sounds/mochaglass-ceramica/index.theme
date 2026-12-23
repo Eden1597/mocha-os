@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=Mocha OS: Ceramica
+Comment=Timbro «Ceramica», sintetizzato per Mocha OS
+Inherits=ocean,freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

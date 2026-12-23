@@ -5,6 +5,7 @@ from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot
 
 import online
 import sources
+import temi_qt
 import walls
 
 
@@ -357,6 +358,14 @@ class WallsBackend(QObject):
         self.busyChanged.emit()
         self._say("Applico gli sfondi…" if mode != "span" else "Preparo lo sfondo esteso…")
         scr = [dict(s) for s in self._screens]
+        # {path, colore}: nostro sfondo che di giorno e di notte cambia colori (temi.py)
+        coppie = {}
+        picks = dict(picks)
+        for k, v in picks.items():
+            if isinstance(v, dict):
+                nome, formato = temi_qt.leggi_nome(v["path"])
+                coppie[k] = {"nome": nome, "colore": v["colore"], "formato": formato}
+                picks[k] = v["path"]
         was_rot = self._rot["enabled"]
 
         known = dict(self._known)
@@ -384,7 +393,11 @@ class WallsBackend(QObject):
                         if w:
                             warn.append(w)
                     picks2[k] = v
-                res = walls.apply(mode, picks2, scr)
+                if coppie:
+                    res = temi_qt.applica_coppia(mode, {**picks2, **coppie})
+                else:
+                    res = walls.apply(mode, picks2, scr)
+                temi_qt.motore.pulisci_colori()
                 msg = ("ok|" + "; ".join(warn)) if res else "niente da applicare"
             except Exception as e:
                 msg = "errore: %s" % e

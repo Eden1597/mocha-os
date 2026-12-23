@@ -2,8 +2,10 @@
 
 Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima di rendere pubblico il repository.
 
-## Indirizzo email (193)
+## Indirizzo email (196)
 
+- `auto/pronte.py` (righe 89)
+- `auto/test_pronte.py` (righe 15, 17)
 - `login/greeter/org/kde/breeze/components/ActionButton.qml` (righe 3)
 - `login/greeter/org/kde/breeze/components/Battery.qml` (righe 2)
 - `login/greeter/org/kde/breeze/components/RejectPasswordAnimation.qml` (righe 2)
@@ -92,7 +94,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `auto/auto.py` (righe 27, 305, 306)
 - `dbus-services/org.cristiano.mochaglass.extra.service` (righe 2)
 - `dbus-services/org.cristiano.mochaglass.modes.service` (righe 2)
-- `docs/sorgente/esporta-repo.py` (righe 32, 32, 33, 33, 51, 66, 170)
+- `docs/sorgente/esporta-repo.py` (righe 32, 32, 33, 33, 53, 68, 172)
 - `hover-extra/install-runner.sh` (righe 19, 23, 25)
 - `hover-extra/runner.py` (righe 22)
 - `krunner/dbusplugins/mochaglass-extra.desktop` (righe 13)

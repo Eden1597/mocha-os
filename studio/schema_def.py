@@ -691,7 +691,7 @@ group("Icone delle app")
 CH("icone.adatta", "Quali icone adattare", "mancanti", [("mancanti", "Solo quelle senza un'icona fatta apposta (prendono il loro colore come tessera)"),
    ("tutte", "Tutte le app, nella stessa forma")])
 # le stesse di mochaglass-accent/forme.py (più «originale»)
-CH("icone.forma", "Forma della tessera", "squircle", [("squircle", "Morbida"), ("quadrato", "Quadrato arrotondato"),
+CH("icone.forma", "Forma della tessera", "squircle", [("squircle", "Morbida"), ("quadrato", "Quadrato"),
    ("cerchio", "Cerchio"), ("biscotto", "Biscotto"), ("quadrifoglio", "Quadrifoglio"), ("esagono", "Esagono"), ("foglia", "Foglia"),
    ("goccia", "Goccia"), ("arco", "Arco"), ("gemma", "Gemma"), ("originale", "Originale (le icone da adattare usano la forma morbida)")])
 N("icone.raggio", "Arrotondamento (solo «Quadrato arrotondato»)", 24, 0, 50, 1, "%")
