@@ -6,9 +6,9 @@
 
 <h1>Mocha OS</h1>
 
-Un desktop Linux dai colori caldi, costruito su Fedora e KDE Plasma.
+Il sistema operativo di tutti i giorni, come il caffè.
 
-<sub>Versione 1.0 · Fedora 45 · Plasma 6.8 · GPL-3.0-or-later</sub>
+<sub>Versione 1.0 · Basato su Fedora 45 e KDE Plasma 6.8 · GPL-3.0-or-later</sub>
 
 <br>
 
@@ -17,13 +17,25 @@ Un desktop Linux dai colori caldi, costruito su Fedora e KDE Plasma.
 <br>
 <br>
 
-[Il desktop](#il-desktop) &nbsp;·&nbsp; [Aspetto](#aspetto-e-impostazioni) &nbsp;·&nbsp; [Strumenti](#gli-strumenti) &nbsp;·&nbsp; [Mocha AI](#mocha-ai) &nbsp;·&nbsp; [Mocha TV](#mocha-tv) &nbsp;·&nbsp; [Stato](#a-che-punto-è) &nbsp;·&nbsp; [Installazione](#installazione)
+[L'obiettivo](#lobiettivo) &nbsp;·&nbsp; [Il desktop](#il-desktop) &nbsp;·&nbsp; [Aspetto](#aspetto-e-impostazioni) &nbsp;·&nbsp; [Strumenti](#gli-strumenti) &nbsp;·&nbsp; [Mocha AI](#mocha-ai) &nbsp;·&nbsp; [Mocha TV](#mocha-tv) &nbsp;·&nbsp; [Stato](#a-che-punto-è) &nbsp;·&nbsp; [Installazione](#installazione)
 
 </div>
 
 <br>
 
-Mocha OS cambia il modo in cui si usa Plasma senza sostituirlo. Sotto resta Fedora, con i suoi pacchetti e i suoi aggiornamenti. Sopra ci sono una barra nuova, un'isola al centro dello schermo, quindici widget e una serie di strumenti pensati per stare insieme: stessi colori, stesse finestre, stesse scorciatoie.
+## L'obiettivo
+
+Mocha OS vuole essere un sistema operativo alla portata di tutti: semplice, omogeneo, fatto per l'uso quotidiano. Il nome viene da qui. Il caffè è una cosa di tutti i giorni, e un sistema operativo dovrebbe esserlo allo stesso modo.
+
+Per chi arriva su Linux per la prima volta, certe operazioni possono sembrare complicate. Mocha OS prova a renderle semplici:
+
+- **Installare un'app:** si cerca nel Mocha Store, senza sapere da quale fonte arriva.
+- **Far funzionare un dispositivo:** Driver mostra cosa è collegato e cosa manca, e installa con un clic.
+- **Aprire un programma per Windows:** doppio clic sul file, al resto pensa Wine.
+- **Capire un problema:** «Perché è lento?» e «Perché non si apre» rispondono con una frase.
+- **Tornare indietro:** «Ripristina Mocha OS» rimette a posto Mocha OS o annulla gli ultimi aggiornamenti.
+
+Sotto c'è Fedora, con i suoi pacchetti e i suoi aggiornamenti. Sopra, un desktop in cui ogni parte segue lo stesso stile.
 
 È un progetto personale, in italiano, ancora in lavorazione.
 
