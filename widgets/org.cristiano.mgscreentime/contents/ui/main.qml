@@ -190,7 +190,7 @@ PlasmoidItem {
                           size: 15 * bigView.s; font.weight: Font.DemiBold }
                     Txt { visible: root.firstUse >= 0; text: "Primo utilizzo verso le " + root.firstUse + ":00"; size: 12.5 * bigView.s; alpha: 0.7 }
                     Txt { visible: root.apps.length > 0; text: "La più usata: " + (root.apps.length ? root.apps[0].name : ""); size: 12.5 * bigView.s; alpha: 0.7 }
-                    Txt { text: "Clic per gli ultimi 7 giorni"; size: 12 * bigView.s; alpha: 0.45 }
+                    Txt { text: "Clic per gli ultimi 7 giorni"; size: 12 * bigView.s; alpha: 0.72 }
                 }
             }
             ColumnLayout {

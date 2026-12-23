@@ -115,7 +115,7 @@ PlasmoidItem {
                 Item { Layout.fillHeight: true }
                 Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "Nessun dispositivo a batteria"; size: 13.5 * card.s; font.weight: Font.DemiBold }
                 Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 12 * card.s; alpha: 0.55
-                      text: "Collega cuffie o mouse Bluetooth, o il telefono con KDE Connect." }
+                      text: "Collega cuffie o mouse Bluetooth, o il telefono dall'app «Telefono»." }
                 Item { Layout.fillHeight: true }
             }
         }

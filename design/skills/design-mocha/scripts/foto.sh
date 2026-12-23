@@ -85,7 +85,8 @@ S=mocha-foto-$$
 kwin_wayland --virtual --width "${LARGO:-1280}" --height "${ALTO:-900}" --no-lockscreen --no-global-shortcuts --socket $S &
 K=$!
 for _ in $(seq 60); do [ -S "$XDG_RUNTIME_DIR/$S" ] && break; sleep 0.1; done
-export WAYLAND_DISPLAY=$S QT_QPA_PLATFORM=wayland; unset DISPLAY
+# Senza riaggancio: alla fine le finestre di prova si chiudono, invece di cadere cercando un desktop che non c'è più
+export WAYLAND_DISPLAY=$S QT_QPA_PLATFORM=wayland; unset DISPLAY QT_WAYLAND_RECONNECT
 W="$HOME/.local/share/mochaglass-sfondi"
 while [ $# -gt 0 ]; do
   D=$1 O=$2; shift 2; [ "$D" = - ] && D=

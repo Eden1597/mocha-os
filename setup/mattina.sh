@@ -47,9 +47,12 @@ install -m 755 -o root -g root "$L/mochaos-login-sync" "$SYNC"
 cat > /etc/systemd/system/mochaos-login-sync.service <<EOF
 [Unit]
 Description=Mocha OS - schermata di accesso allineata alla lockscreen
+# molti salvataggi insieme (un cambio di tema): aspetta che finiscano, senza mai smettere di seguirli
+StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
+ExecStartPre=/usr/bin/sleep 2
 ExecStart=$SYNC $U
 EOF
 cat > /etc/systemd/system/mochaos-login-sync.path <<EOF
@@ -60,8 +63,6 @@ Description=Mocha OS - segue i cambi di stile della lockscreen
 PathChanged=$UH/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MochaStyleData.js
 PathChanged=$UH/.config/kscreenlockerrc
 PathChanged=$UH/.config/kdeglobals
-TriggerLimitIntervalSec=10s
-TriggerLimitBurst=3
 
 [Install]
 WantedBy=multi-user.target

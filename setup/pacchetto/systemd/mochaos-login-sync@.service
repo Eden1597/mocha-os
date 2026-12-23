@@ -1,6 +1,9 @@
 [Unit]
 Description=Mocha OS: schermata di accesso allineata alla lockscreen di %i
+# molti salvataggi insieme (un cambio di tema): aspetta che finiscano, senza mai smettere di seguirli
+StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
+ExecStartPre=/usr/bin/sleep 2
 ExecStart=/usr/libexec/mochaos-login-sync %i

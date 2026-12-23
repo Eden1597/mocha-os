@@ -149,7 +149,7 @@ Item {
                     value: !!(st.firewall && st.firewall.on); cosa: "firewall"
                 }
                 Toggle {
-                    label: "Telefono (KDE Connect)"; hint: "Notifiche, file e appunti col telefono."
+                    label: "Telefono"; hint: "Notifiche, file e appunti col telefono."
                     value: !!(st.firewall && st.firewall.telefono); cosa: "telefono"
                 }
                 Toggle {

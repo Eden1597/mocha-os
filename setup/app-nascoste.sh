@@ -7,7 +7,8 @@ LISTA="wine-mime-msi wine-notepad wine-oleview wine-regedit wine-uninstaller win
 wine-winefile wine-winemine wine-winhelp wine-wordpad winetricks org.kde.akonadiimportwizard
 org.kde.kdebugsettings org.kde.kjournaldbrowser org.kde.kwalletmanager org.kde.kmenuedit org.kde.kcharselect
 org.kde.kdeconnect.nonplasma org.kde.kdeconnect.sms calamares firewall-config org.kde.kwatchgnupg
-org.kde.kleopatra kdesystemsettings org.kde.kinfocenter"
+org.kde.kleopatra kdesystemsettings org.kde.kinfocenter
+org.gnome.NetworkDisplays org.kde.kdeconnect.app"      # le usano «Trasmetti alla TV» e «Telefono»
 D="${MOCHA_APPLICAZIONI:-$HOME/.local/share/applications}"      # la ISO lo usa per tutti gli utenti
 mkdir -p "$D"
 SEGNO="X-MochaOS-Nascosta=true"

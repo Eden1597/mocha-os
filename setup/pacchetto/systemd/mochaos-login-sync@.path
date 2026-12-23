@@ -5,8 +5,6 @@ Description=Mocha OS: segue i cambi di stile della lockscreen di %i
 PathChanged=/home/%i/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MochaStyleData.js
 PathChanged=/home/%i/.config/kscreenlockerrc
 PathChanged=/home/%i/.config/kdeglobals
-TriggerLimitIntervalSec=10s
-TriggerLimitBurst=3
 
 [Install]
 WantedBy=multi-user.target
