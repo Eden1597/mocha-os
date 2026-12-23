@@ -4,6 +4,7 @@ import QtQuick.Effects
 import org.kde.layershell as LayerShell
 import org.kde.plasma.workspace.calendar as PlasmaCalendar
 import Mocha
+import "segni.js" as Segni
 
 // Mocha Island: un'unica isola nera in alto al centro che cambia forma con quello che succede,
 // disegnata come nella presentazione di Mocha OS. A riposo e' l'orologio; poi musica, timer,
@@ -84,7 +85,7 @@ QtObject {
             actions: [{ label: "Apri", kind: "custodia-apri", arg: "" }] })
         if (s.download) out.push({ key: "dl", kind: "generic", icon: "folder-download", color: root.acc, busy: true,
             text: s.download.name, short: "", sub: "Download · " + s.download.size + (s.download.count > 1 ? " · altri " + (s.download.count - 1) : ""), actions: [] })
-        if (s.done) out.push({ key: "done", kind: "generic", icon: "emblem-ok-symbolic", color: Theme.green, text: s.done.name, sub: "Download completato", short: "",
+        if (s.done) out.push({ key: "done", kind: "generic", icon: "emblem-ok-symbolic", segno: "download", anima: true, color: Theme.green, text: s.done.name, sub: "Download completato", short: "",
             actions: [{ label: "Apri", kind: "open", arg: s.done.path }, { label: "Mostra", kind: "show", arg: s.done.path }] })
         if (s.music) out.push({ key: "music", kind: "music", icon: "media-playback-start", art: s.music.art, color: root.acc, eq: s.music.playing,
             text: s.music.title, sub: s.music.artist, short: "", music: s.music,
@@ -128,7 +129,7 @@ QtObject {
         return parts.join("  ·  ")
     }
     readonly property var clockItem: ({ key: "clock", kind: "clock", icon: "", color: root.acc, text: hhmm, short: "", actions: [] })
-    readonly property var cur: note ? note : flash ? flash : (items.length ? items[0] : clockItem)
+    readonly property var cur: flash && flash.sopra ? flash : note ? note : flash ? flash : (items.length ? items[0] : clockItem)
     readonly property bool idle: cur.kind === "clock"
 
     // quello che si vede: cambia a meta' della dissolvenza, cosi' forma e contenuto si muovono insieme
@@ -153,13 +154,41 @@ QtObject {
         }
     }
 
-    // notifiche: scheda come nella presentazione, poi l'isola torna com'era
-    function showNote(n) {
-        root.open = false
-        root.note = Object.assign({ key: "n" + n.id + "-" + Date.now(), kind: "note" }, n)
-        if (n.urgent) noteEnd.stop(); else noteEnd.restart()
+    // icone animate: ogni avviso si anima una volta sola, anche se la sua scheda torna a vedersi
+    property var animati: []
+    function daAnimare(k) {
+        if (animati.indexOf(k) >= 0) return false
+        animati = animati.concat([k]).slice(-20)
+        return true
     }
-    function dismissNote() { noteEnd.stop(); root.note = null; root.notePaused = false; root.hot = 0; root.replying = false }
+
+    // notifiche: scheda come nella presentazione, poi l'isola torna com'era
+    property var urgenti: []          // avvisi in attesa: urgenti coperti da uno più nuovo, o arrivati mentre scrivi una risposta
+    function showNote(n) {
+        const v = root.note, stessa = v && v.id === n.id       // un avviso che si aggiorna (un avanzamento) non riparte da capo
+        if (v && root.replying && !stessa) {       // stai scrivendo: la risposta deve andare a chi la stavi mandando
+            root.urgenti = root.urgenti.filter(u => u.id !== n.id).concat([Object.assign({ key: "n" + n.id + "-" + Date.now(), kind: "note" }, n)]).slice(-20)
+            return
+        }
+        root.open = false
+        if (v && !stessa && v.urgent) root.urgenti = root.urgenti.concat([v]).slice(-20)
+        root.urgenti = root.urgenti.filter(u => u.id !== n.id)
+        root.note = Object.assign({ key: stessa ? v.key : "n" + n.id + "-" + Date.now(), kind: "note" }, n)
+        conta()
+    }
+    function conta() {               // quanto resta: gli urgenti finché non li tocchi
+        const n = root.note
+        if (!n || n.urgent) { noteEnd.stop(); return }
+        noteEnd.interval = n.nostra && n.timeout > 0 ? Math.max(2500, Math.min(15000, n.timeout)) : 7000
+        noteEnd.restart()
+    }
+    function dismissNote() {
+        noteEnd.stop(); root.notePaused = false; root.hot = 0; root.replying = false
+        const u = root.urgenti.length ? root.urgenti[root.urgenti.length - 1] : null
+        if (u) root.urgenti = root.urgenti.slice(0, -1)
+        root.note = u
+        conta()
+    }
     // risposta scritta nell'isola: la consegna il backend (risposta vera dove l'app la offre,
     // altrimenti apre la chat giusta e la scrive li')
     function sendReply(text) {
@@ -167,7 +196,7 @@ QtObject {
         if (!n || !text.trim()) { root.replying = false; return }
         api.notifReply(n.id, text)
         root.dismissNote()
-        root.flash = { key: "reply" + Date.now(), kind: "generic", icon: "mail-reply-sender", color: root.acc,
+        root.flash = { key: "reply" + Date.now(), kind: "generic", icon: "mail-reply-sender", anima: true, sopra: true, color: root.acc,
             text: "Risposta inviata", sub: n.title || "", short: "", until: Date.now() + 2200, actions: [] }
         flashEnd.interval = 2300; flashEnd.restart()
     }
@@ -182,12 +211,13 @@ QtObject {
         target: api
         function onChanged(s) {
             root.st = s
+            if (!s.done) root.animati = root.animati.filter(k => k.indexOf("done") !== 0)     // il prossimo download si anima di nuovo
             if (root.flash && Date.now() > root.flash.until) root.flash = null
             root.sync()
         }
         function onClip(c) {
             if (!c.sempre && !root.on("appunti")) return
-            root.flash = { key: "clip" + Date.now(), kind: "generic", icon: c.icon, color: c.color || root.acc, text: c.label, sub: c.sub !== undefined ? c.sub : c.detail, short: "",
+            root.flash = { key: "clip" + Date.now(), kind: "generic", icon: c.icon, segno: c.segno || "", anima: true, color: c.color || root.acc, text: c.label, sub: c.sub !== undefined ? c.sub : c.detail, short: "",
                 until: Date.now() + (c.durata || 7000), actions: c.actions.map(a => ({ label: a.label, kind: a.id,
                     arg: a.id === "copyresult" ? c.result : a.id === "copyrgb" ? c.detail : a.id === "copyclean" ? c.detail.replace(/[^\d+A-Z]/gi, "") : c.detail })) }
             flashEnd.interval = (c.durata || 7000) + 100; flashEnd.restart()
@@ -200,12 +230,12 @@ QtObject {
             flashEnd.interval = 1700; flashEnd.restart()
         }
         function onSaid(text, ok) {
-            root.flash = { key: "said" + Date.now(), kind: "generic", icon: ok ? "emblem-ok-symbolic" : "dialog-warning",
+            root.flash = { key: "said" + Date.now(), kind: "generic", icon: ok ? "emblem-ok-symbolic" : "dialog-warning", anima: true,
                 color: ok ? root.acc : Theme.yellow, text: text, sub: "", short: "", until: Date.now() + 3500, actions: [] }
             flashEnd.interval = 3600; flashEnd.restart()
         }
         function onNotif(n) { root.showNote(n) }
-        function onNotifGone(id) { if (root.note && root.note.id === id) root.dismissNote() }
+        function onNotifGone(id) { root.urgenti = root.urgenti.filter(u => u.id !== id); if (root.note && root.note.id === id) root.dismissNote() }
         function onGlow(color, urgent) { for (let i = 0; i < glows.count; i++) glows.objectAt(i).fire(color, urgent) }
     }
     property Timer _flash: Timer { id: flashEnd; interval: 1700
@@ -371,7 +401,7 @@ QtObject {
             }
             HoverHandler { id: hover
                 onHoveredChanged: {
-                    if (root.note) { root.notePaused = hovered; if (!hovered) noteEnd.restart(); return }
+                    if (root.note) { root.notePaused = hovered; if (!hovered) root.conta(); return }
                     hovered ? openTimer.restart() : closeTimer.restart()
                 } }
             TapHandler {
@@ -386,8 +416,8 @@ QtObject {
                 anchors.fill: parent
                 keys: ["text/uri-list"]
                 onEntered: (drag) => { if (!drag.hasUrls) { drag.accepted = false; return }
-                    root.open = false; root.dismissNote()
-                    root.flash = { key: "lascia", kind: "generic", icon: "document-import", color: root.acc, text: "Lascia qui", sub: "Converti o tieni nello scaffale",
+                    root.open = false; if (root.note && !root.note.urgent) root.dismissNote()
+                    root.flash = { key: "lascia", sopra: true, kind: "generic", icon: "document-import", color: root.acc, text: "Lascia qui", sub: "Converti o tieni nello scaffale",
                                    short: "", until: Date.now() + 60000, actions: [] } }
                 onExited: if (root.flash && root.flash.key === "lascia") root.flash = null
                 onDropped: (drop) => { root.flash = null; api.drop(drop.urls.map(u => u.toString())); drop.accept(Qt.CopyAction); root.open = true; closeTimer.interval = 6000; closeTimer.restart() }
@@ -439,7 +469,8 @@ QtObject {
         Component { id: genericView
             Row {
                 spacing: 12
-                Glyph { item: root.view; px: 30; anchors.verticalCenter: parent.verticalCenter }
+                Glyph { visible: !root.view.anima; item: root.view; px: 30; anchors.verticalCenter: parent.verticalCenter }
+                Avviso { visible: !!root.view.anima; px: 30; anchors.verticalCenter: parent.verticalCenter }
                 Column { anchors.verticalCenter: parent.verticalCenter; spacing: 1
                     width: Math.min(300, Math.max(root.view.progress !== undefined ? 170 : 0, gt.implicitWidth, gs.visible ? gs.implicitWidth : 0))
                     Txt { id: gt; width: parent.width; text: root.view.text || ""; size: 14; font.weight: Font.Bold; color: root.ink; font.features: { "tnum": 1 } }
@@ -459,14 +490,7 @@ QtObject {
                 implicitWidth: 484
                 implicitHeight: root.replying ? field.y + field.height
                               : buttons.visible ? buttons.y + buttons.height : Math.max(40, body.y + body.height)
-                Item { width: 40; height: 40
-                    Rectangle { anchors.fill: parent; radius: 20; visible: avatar.status !== Image.Ready
-                        color: root.view.icon ? Theme.alpha(root.view.color || root.acc, 0.22) : (root.view.color || root.acc) }
-                    Image { id: avatar; anchors.fill: parent; asynchronous: true; sourceSize.width: 96; sourceSize.height: 96
-                        source: root.view.image ? "image://round/" + root.view.image + "?r=0.5" : "" }
-                    Ico { anchors.centerIn: parent; visible: avatar.status !== Image.Ready && !!root.view.icon; name: root.view.icon || ""; px: 24 }
-                    Txt { anchors.centerIn: parent; visible: avatar.status !== Image.Ready && !root.view.icon
-                          text: (root.view.title || "?").charAt(0).toUpperCase(); display: true; size: 20; font.weight: Font.Black; color: Theme.crust } }
+                Avviso { px: 40 }
                 Txt { id: title; x: 54; y: 0; width: parent.width - 54; text: root.view.title || ""; size: 16; font.weight: Font.Bold; color: root.ink }
                 Txt { id: body; x: 54; y: 22; width: parent.width - 54; visible: text !== ""; text: root.view.body || ""; size: 14; color: root.sub
                       wrapMode: Text.WordWrap; maximumLineCount: 2 }
@@ -476,7 +500,7 @@ QtObject {
                     readonly property var model: {
                         const a = (root.view.actions || []).slice()
                         if (!a.length && root.view.hasDefault) a.push({ key: "default", label: "Apri" })
-                        return a.length ? a.concat([{ key: "dismiss", label: "Più tardi" }]) : []
+                        return a.length > 2 ? a : a.length ? a.concat([{ key: "dismiss", label: "Più tardi" }]) : []
                     }
                     visible: model.length > 0 && !root.replying
                     Repeater {
@@ -511,7 +535,7 @@ QtObject {
                               text: "Scrivi la risposta…"; size: 14; color: root.sub }
                         Keys.onReturnPressed: root.sendReply(text)
                         Keys.onEnterPressed: root.sendReply(text)
-                        Keys.onEscapePressed: { root.replying = false; text = ""; noteEnd.restart() }
+                        Keys.onEscapePressed: { root.replying = false; text = ""; root.notePaused = false; root.conta() }
                         onVisibleChanged: if (visible) { text = ""; forceActiveFocus() }
                     }
                     Pill { anchors.right: parent.right; anchors.rightMargin: 3; anchors.verticalCenter: parent.verticalCenter
@@ -562,6 +586,18 @@ QtObject {
                     width: 4; radius: 2; color: root.acc; anchors.verticalCenter: parent.verticalCenter
                     opacity: bars.playing ? 1 : 0.5
                     height: bars.playing ? 6 + 18 * Math.abs(Math.sin(bars.ph * 6 + index * 1.4)) : 6 } } }
+    }
+
+    // icona di quello che è appena arrivato (notifica, avviso, conferma): si anima una volta sola
+    component Avviso: Segno {
+        id: av
+        readonly property var v: root.view || ({})
+        readonly property string chiave: v.kind === "note" || v.anima ? v.key + (v.kind === "note" ? "" : v.text) : ""
+        segno: Segni.scegli(v.segno, v.icon, v.image) || Segni.scegli("", v.iconaEvento, v.image)
+        icona: v.icon || ""; immagine: v.image || ""; iniziale: v.title || "?"; tinta: v.color || root.acc
+        livello: Segni.livello((v.title || "") + " " + (v.body || ""), v.iconaEvento || v.icon)
+        function arriva() { if (chiave && root.daAnimare(chiave)) parti(root.settle + Theme.ms(120)) }
+        onChiaveChanged: Qt.callLater(arriva)      // quando anche segno e colore sono quelli nuovi
     }
 
     // altre attivita' in corso (pallini dei loro colori)
@@ -769,7 +805,7 @@ QtObject {
                     Pill { icon: "media-skip-forward"; onClicked: api.action("Next", root.st.music.bus) } } }
         }
         RowLayout { visible: !!parent.m && parent.m.length > 0; Layout.fillWidth: true; spacing: 10
-            Txt { Layout.preferredWidth: 40; horizontalAlignment: Text.AlignRight; text: mp.tempo(mp.pos); size: 12; color: root.sub; font.features: { "tnum": 1 } }
+            Txt { Layout.preferredWidth: mp.m && mp.m.length >= 3600 ? 54 : 40; horizontalAlignment: Text.AlignRight; text: mp.tempo(mp.pos); size: 12; color: root.sub; font.features: { "tnum": 1 } }
             Item { Layout.fillWidth: true; implicitHeight: 16
                 Rectangle { id: pista; anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: pm2.containsMouse || pm2.pressed ? 7 : 4; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.12)
                     Behavior on height { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
@@ -780,7 +816,7 @@ QtObject {
                     onPositionChanged: (e) => { if (pressed) vai(e.x) }
                     onReleased: { mp.fermo = Date.now() + 1500; api.salta(mp.m.bus, mp.m.track, mp.pos) }
                     onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) } }
-            Txt { Layout.preferredWidth: 40; text: mp.m ? mp.tempo(mp.m.length || 0) : ""; size: 12; color: root.sub; font.features: { "tnum": 1 } } }
+            Txt { Layout.preferredWidth: mp.m && mp.m.length >= 3600 ? 54 : 40; text: mp.m ? mp.tempo(mp.m.length || 0) : ""; size: 12; color: root.sub; font.features: { "tnum": 1 } } }
     }
 
     component ShortcutsPage: GridLayout {

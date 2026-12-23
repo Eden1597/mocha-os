@@ -401,12 +401,54 @@ def screencasts(pwcli_text):
 
 
 NOTIFYRC = os.path.join(core.HOME, ".config", "plasmanotifyrc")
-OWN_APPS = ("Mocha OS", "Mocha Glass", "mochaglass-island", "Mocha Island")
+OWN_APPS = ("Mocha OS", "Mocha Glass", "mochaglass-island", "Mocha Island")     # niente bordo di luce per i nostri avvisi
+KDE_ALERTS = "/usr/share/knotifications6"       # un file .notifyrc per ogni servizio di KDE che manda avvisi (batteria, rete, disco...)
 # app che avvisano già al primo accesso (aggiornamenti, telefono): i popup di Plasma si spengono prima che
 # arrivi il primo avviso, altrimenti quello comparirebbe due volte. Un gruppo che non serve non cambia nulla.
 EARLY_APPS = (("Applications", "org.kde.discover.notifier"), ("Services", "discoverabstractnotifier"),
               ("Applications", "org.kde.discover"), ("Applications", "org.kde.kdeconnect.daemon"),
               ("Services", "kdeconnect"))
+
+
+LOW_LEVEL = ("freespacenotifier", "oom_notifier", "org.kde.kded.smart")     # spazio, memoria, disco che si guasta: sempre «attenzione»
+
+
+def event_icon(service, event, folder=KDE_ALERTS):
+    """Icona scritta da KDE per un suo avviso (Plasma inoltra solo quella del servizio): serve a scegliere il segno animato."""
+    if not re.fullmatch(r"[\w.-]+", service or "") or not event:
+        return ""
+    try:
+        lines = open(os.path.join(folder, service + ".notifyrc"), encoding="utf-8").read().splitlines()
+    except OSError:
+        return ""
+    cur, icons = "", {}
+    for line in lines:
+        if line.startswith("["):
+            cur = line.strip()
+        elif line.startswith("IconName="):
+            icons[cur] = line[9:].strip()
+    return icons.get("[Event/%s]" % event, "")
+
+
+def service_groups(folder=KDE_ALERTS):
+    """Avvisi senza un'app propria (i nostri, gli script) e quelli dei servizi di KDE -> gruppi di plasmanotifyrc."""
+    try:
+        names = sorted(f[:-9] for f in os.listdir(folder) if f.endswith(".notifyrc"))
+    except OSError:
+        names = []
+    return [("Applications", "@other")] + [("Services", n) for n in names]
+
+
+def critical_in_dnd(text):
+    """Gli avvisi urgenti passano anche con Non disturbare? (stessa scelta di KDE, di serie si')"""
+    cur = ""
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("["):
+            cur = line
+        elif cur == "[Notifications]" and line.split("=")[0].strip() == "CriticalInDndMode":
+            return line.split("=", 1)[-1].strip().lower() == "true"
+    return True
 
 
 def popup_groups(text):
@@ -447,6 +489,23 @@ KEYS = {"copia": "29:1 46:1 46:0 29:0", "incolla": "29:1 47:1 47:0 29:0", "tagli
         "tutto": "29:1 30:1 30:0 29:0", "annulla": "29:1 44:1 44:0 29:0"}
 
 
+def is_logo(path):
+    """Un marchio (angoli trasparenti, non tondo) si mostra intero; le foto e gli avatar riempiono il cerchio."""
+    if path.lower().endswith((".svg", ".svgz")):
+        return True
+    from PySide6.QtGui import QImage
+    im = QImage(path)
+    if im.isNull() or not im.hasAlphaChannel():
+        return False
+
+    def full(x, y):
+        return im.pixelColor(int(x * (im.width() - 1)), int(y * (im.height() - 1))).alphaF() > 0.5
+    if all(full(x, y) for x in (0.01, 0.99) for y in (0.01, 0.99)):
+        return False
+    tondo = all(full(x, y) for x, y in ((0.5, 0.04), (0.5, 0.96), (0.04, 0.5), (0.96, 0.5))) and not full(0.11, 0.11)
+    return not tondo
+
+
 def parse_notify(args, img_dir):
     """Argomenti di org.kde.NotificationWatcher.Notify -> dizionario per l'isola."""
     nid, app, _rep, icon, summary, body, actions, hints, timeout = args
@@ -458,7 +517,8 @@ def parse_notify(args, img_dir):
     # il testo, quindi "Rispondi" apre la chat nell'app (azione predefinita, o l'app stessa)
     if any(a["key"] == "inline-reply" for a in pairs) and not any(a["label"].strip().lower().startswith("rispond") for a in acts):
         acts.insert(0, {"key": REPLY, "label": "Rispondi"})
-    acts = acts[:2]
+    ours = str(app or "") in OWN_APPS
+    acts = acts[:3 if ours else 2]
     inline = any(a["key"] == "inline-reply" for a in pairs)
     image = ""
     data = hints.get("image-data") or hints.get("image_data") or hints.get("icon_data")
@@ -481,16 +541,22 @@ def parse_notify(args, img_dir):
             if cand.startswith("/") and os.path.exists(cand):
                 image = cand
     entry = str(hints.get("desktop-entry", "") or "")
-    theme_icon = icon if icon and not icon.startswith(("/", "file://")) else ""
+    # il nome dell'icona può stare anche in image-path (notify-send -i fa così): è quello scelto per questo avviso
+    theme_icon = next((c for c in (path, icon or "") if c and not c.startswith(("/", "file://"))), "")
     urg = hints.get("urgency", 1)
     urg = urg[0] if isinstance(urg, (bytes, bytearray)) else urg
+    if image and is_logo(image):
+        theme_icon, image = image, ""
     title, text = (summary or "").strip(), clean_body(body)
     if not title:
         title, text = app or "Notifica", text
     return {"id": int(nid), "app": str(app or ""), "title": title, "body": text, "image": image,
             "inlineReply": inline, "canType": any(a["key"] == REPLY for a in acts),
             "icon": theme_icon, "entry": entry, "actions": acts, "hasDefault": has_default,
-            "urgent": urg == 2, "timeout": int(timeout)}
+            "urgent": urg == 2, "timeout": int(timeout), "nostra": ours,
+            "iconaEvento": event_icon(str(hints.get("x-kde-appname", "") or ""), str(hints.get("x-kde-eventId", "") or "")),
+            "segno": str(hints.get("x-mocha-segno", "") or "")
+                     or ("attenzione" if hints.get("x-kde-appname") in LOW_LEVEL else "")}         # icona animata: vedi qml/segni.js
 
 
 def desktop_icon(entry):
@@ -554,7 +620,24 @@ def app_color(entry, icon, app):
 
 
 # ------------------------------------------------------------------ servizio
+def give_back_popups():
+    """Riaccende i riquadri di Plasma spenti dall'isola (config di isola.json): se l'isola muore, gli avvisi si vedono lo stesso."""
+    path = os.path.join(core.CONF, "isola.json")
+    conf = core.load_json(path, {})
+    for section, name in conf.get("popupSpenti", []):
+        plasma_popup(section, name, False)
+    if conf.pop("popupSpenti", None) is not None:
+        core.save_json(path, conf)
+
+
+def plasma_popup(section, name, hidden):
+    cmd = ["kwriteconfig6", "--notify", "--file", "plasmanotifyrc", "--group", section, "--group", name, "--key", "ShowPopups"]
+    subprocess.run(cmd + (["false"] if hidden else ["--delete"]), capture_output=True, timeout=5)
+
+
 def main(cmd, args):
+    if args[:1] == ["popup"]:                # dal servizio, dopo ogni chiusura dell'isola
+        return give_back_popups()
     os.environ["QT_WAYLAND_SHELL_INTEGRATION"] = "layer-shell"     # prima di creare l'applicazione
     from PySide6.QtCore import QObject, QTimer, Signal, Slot
     from PySide6.QtGui import QIcon, QRegion
@@ -613,8 +696,6 @@ def main(cmd, args):
                 bus.signal_subscribe(None, "org.mochaos.Custodia", "Copia", "/org/mochaos/Custodia", None, 0, self.on_custodia)
                 bus.signal_subscribe(None, "org.mochaos.Ponte", "Arrivo", "/org/mochaos/Ponte", None, 0, self.on_ponte)
                 self.watch_notifications()
-                if self.conf.get("notifiche", True):
-                    QTimer.singleShot(2000, self.sync_popups)
             import threading
             if "demo" not in sys.argv:
                 threading.Thread(target=self.watch_volume, daemon=True).start()
@@ -860,10 +941,15 @@ def main(cmd, args):
                               "org.kde.NotificationManager", "RegisterWatcher", None, None, 0, 3000, None)
                 self.watching = True
             except GLib.Error as e:
-                print("isola: notifiche non inoltrate (%s), uso il monitor" % e.message, file=sys.stderr)
+                print("isola: notifiche non inoltrate (%s): le mostra Plasma, riprovo" % e.message, file=sys.stderr, flush=True)
                 self.watching = False
                 if not getattr(self, "mon", None):
                     self.monitor()
+                self.restore_popups()                      # nessun avviso perso: intanto tornano i riquadri di Plasma
+                QTimer.singleShot(20000, self.register_watcher)
+                return
+            if self.conf.get("notifiche", True):
+                QTimer.singleShot(2000, self.sync_popups)
 
         def _filter(self, conn, msg, incoming):
             # thread di GDBus: si risponde subito e si passa il lavoro al thread principale
@@ -900,16 +986,19 @@ def main(cmd, args):
                             n["app"] = info.get_name()
                     except Exception:
                         pass
-            if n["app"] in OWN_APPS:
-                return
-            if self.dnd():
+            if self.dnd() and not (n["urgent"] and self.urgent_passes()):
                 print("notifica in silenzio (non disturbare):", n["app"], file=sys.stderr, flush=True)
                 return
             if not n["icon"] and n["entry"]:
                 n["icon"] = desktop_icon(n["entry"])
-            n["color"] = app_color(n["entry"], n["icon"] or n["image"], n["app"])
-            print("notifica:", n["app"], n["color"], "urgente" if n["urgent"] else "", file=sys.stderr, flush=True)
-            self.glow.emit(n["color"], n["urgent"])
+            try:
+                n["color"] = app_color(n["entry"], n["icon"] or n["image"], n["app"])
+            except Exception as e:                          # un colore non letto non deve far perdere l'avviso
+                print("isola: colore dell'app non letto:", e, file=sys.stderr, flush=True)
+                n["color"] = core.accent()
+            print("notifica:", n["app"], n["color"], "urgente" if n["urgent"] else "", "icona=" + n["icon"], "segno=" + n.get("segno", ""), file=sys.stderr, flush=True)
+            if n["app"] not in OWN_APPS:
+                self.glow.emit(n["color"], n["urgent"])
             self.seen[n["id"]] = n
             if len(self.seen) > 50:
                 self.seen.pop(next(iter(self.seen)))
@@ -992,34 +1081,27 @@ def main(cmd, args):
         # popup di Plasma: quando le notifiche le mostra l'isola, quelli di Plasma sarebbero un doppione.
         # Si spengono per app (ShowPopups=false) solo dove non li hai impostati tu, e si riaccendono
         # quando togli l'opzione o l'isola si chiude. La cronologia delle notifiche resta com'e'.
-        def _plasma_popups(self, section, name, hidden):
-            cmd = ["kwriteconfig6", "--notify", "--file", "plasmanotifyrc", "--group", section, "--group", name, "--key", "ShowPopups"]
-            subprocess.run(cmd + (["false"] if hidden else ["--delete"]), capture_output=True, timeout=5)
-
         def sync_popups(self):
-            if not self.conf.get("notifiche", True):
+            if not self.conf.get("notifiche", True) or not getattr(self, "watching", False):
                 return
             try:
                 groups = popup_groups(open(NOTIFYRC).read())
             except OSError:
                 groups = {}
-            for g in EARLY_APPS:
+            for g in EARLY_APPS + tuple(service_groups()):
                 groups.setdefault(g, False)
             mine = [tuple(g) for g in self.conf.get("popupSpenti", [])]
             new = [g for g, has in groups.items() if not has and g not in mine]
             for g in new:
-                self._plasma_popups(g[0], g[1], True)
+                plasma_popup(g[0], g[1], True)
             if new:
                 conf = self.read_conf()
                 conf["popupSpenti"] = [list(g) for g in mine + new]
                 self.write_conf(conf)
 
         def restore_popups(self):
-            conf = self.read_conf()
-            for g in conf.get("popupSpenti", []):
-                self._plasma_popups(g[0], g[1], False)
-            if conf.pop("popupSpenti", None) is not None:
-                self.write_conf(conf)
+            give_back_popups()
+            self.conf = self.read_conf()
 
         # --- vecchio metodo (se Plasma non accetta il watcher): solo bordo di luce
         def monitor(self):
@@ -1052,11 +1134,17 @@ def main(cmd, args):
 
         @Slot(str, str, str, bool)
         def fire_glow(self, app, icon, entry, urgent):
-            if app in ("Mocha OS", "Mocha Glass", "mochaglass-island") or self.dnd():
+            if getattr(self, "watching", False) or app in OWN_APPS or self.dnd():     # se Plasma ce le inoltra ci pensa on_watched
                 return
             col = app_color(entry, icon, app)
             print("bordo di luce:", app, col, "urgente" if urgent else "", file=sys.stderr, flush=True)
             self.glow.emit(col, urgent)
+
+        def urgent_passes(self):
+            try:
+                return critical_in_dnd(open(NOTIFYRC).read())
+            except OSError:
+                return True
 
         def dnd(self):
             try:

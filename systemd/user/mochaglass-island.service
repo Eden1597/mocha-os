@@ -5,6 +5,7 @@ After=plasma-workspace.target
 
 [Service]
 ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-tools/mt.py isola
+ExecStopPost=/usr/bin/python3 %h/.local/share/mochaglass-tools/mt.py isola popup
 Restart=always
 RestartSec=3
 Slice=app.slice

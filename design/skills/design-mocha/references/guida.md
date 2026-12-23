@@ -94,6 +94,8 @@ Sempre `Theme.ms(n)`; nei widget `n * Kirigami.Units.longDuration / 250`. Curva 
 | Apertura del contenuto | la fa `Glass` (240 e 340): non aggiungerne un'altra |
 | Isola, menu, Impostazioni rapide | 460 larghezza, 420 altezza, `OutBack` overshoot 1.2 |
 
+**Avvisi:** l'icona si anima una volta sola all'arrivo (`Segno.qml`). Per un avviso nuovo: `notify-send … -h string:x-mocha-segno:NOME`, con i nomi in `qml/segni.js` (successo, attenzione, errore, batteria, download, promemoria, timer, acqua, pausa…). Le icone delle altre app entrano intere, mai ridisegnate.
+
 `OutBack` solo per isola e pannelli che nascono da una capsula. Cicli infiniti: `running` legato a «si vede».
 
 ## Testi: tono
