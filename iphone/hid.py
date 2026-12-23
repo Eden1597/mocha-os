@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Mouse + tastiera Bluetooth LE (HID over GATT) per comandare l'iPhone dal PC.
+"""Tocco + tastiera Bluetooth LE (HID over GATT) per comandare l'iPhone dal PC.
 
-Il PC si presenta all'iPhone come una periferica Bluetooth (come un mouse/tastiera
-qualunque): l'iPhone lo abbina da Impostazioni > Bluetooth e, con AssistiveTouch
-attivo, mostra un puntatore. Gli eventi arrivano dalla finestra pad.py tramite un
-socket Unix nel runtime dir dell'utente.
+Il PC si presenta all'iPhone come uno schermo tattile e una tastiera. Con Zoom acceso (Accessibilità) e AssistiveTouch
+spento, iOS prende i punti mandati dal PC come dita vere, nel punto esatto: niente cerchietto da inseguire.
+Gli eventi arrivano dalla finestra iphone.py tramite un socket Unix nel runtime dir dell'utente.
 
 Protocollo del socket (datagrammi):
-  b'M' + <B buttons><h dx><h dy><b wheel><b pan>   movimento/pulsanti mouse
-  b'K' + 8 byte                                     report tastiera (mod, 0, 6 tasti)
+  b'T' + <B giù><H x><H y>   un dito, coordinate 0..10000 sullo schermo in verticale
+  b'K' + 8 byte              report tastiera (mod, 0, 6 tasti)
 """
-import os, signal, socket, struct, sys
+import os, signal, socket, struct, sys, time
 
 import dbus
 import dbus.mainloop.glib
@@ -31,9 +30,9 @@ GATT_CHR = "org.bluez.GattCharacteristic1"
 GATT_DSC = "org.bluez.GattDescriptor1"
 ADV = "org.bluez.LEAdvertisement1"
 BASE = "/org/mochaglass/hid"
+PASSO = 0.012      # secondi fra due punti dello stesso trascinamento
 
-# Due servizi HID separati e senza "report ID": iOS ignora il mouse se è nello stesso
-# report map della tastiera con report numerati (la tastiera funziona, il puntatore no).
+# Due servizi HID separati: con tocco e tastiera nella stessa mappa iOS ne ignora uno.
 KBD_MAP = bytes([
     0x05, 0x01, 0x09, 0x06, 0xA1, 0x01,
     0x05, 0x07, 0x19, 0xE0, 0x29, 0xE7, 0x15, 0x00, 0x25, 0x01, 0x75, 0x01, 0x95, 0x08, 0x81, 0x02,
@@ -43,14 +42,28 @@ KBD_MAP = bytes([
     0x95, 0x06, 0x75, 0x08, 0x15, 0x00, 0x26, 0xFF, 0x00, 0x05, 0x07, 0x19, 0x00, 0x2A, 0xFF, 0x00, 0x81, 0x00,
     0xC0,
 ])
-MOUSE_MAP = bytes([
-    0x05, 0x01, 0x09, 0x02, 0xA1, 0x01, 0x09, 0x01, 0xA1, 0x00,
-    0x05, 0x09, 0x19, 0x01, 0x29, 0x05, 0x15, 0x00, 0x25, 0x01, 0x95, 0x05, 0x75, 0x01, 0x81, 0x02,
-    0x95, 0x01, 0x75, 0x03, 0x81, 0x03,
-    0x05, 0x01, 0x09, 0x30, 0x09, 0x31, 0x09, 0x38, 0x15, 0x81, 0x25, 0x7F, 0x75, 0x08, 0x95, 0x03, 0x81, 0x06,
-    0x05, 0x0C, 0x0A, 0x38, 0x02, 0x15, 0x81, 0x25, 0x7F, 0x75, 0x08, 0x95, 0x01, 0x81, 0x06,
-    0xC0, 0xC0,
-])
+DITA = 5            # posti nel report: se ne usa uno, ma iOS si aspetta uno schermo a più dita
+
+
+def mappa_tocco():
+    """Digitizer / Touch Screen, report 1: per ogni dito stato, numero, X e Y (0..10000); in fondo quante dita."""
+    dito = [0x05, 0x0D, 0x09, 0x22, 0xA1, 0x02,                                        # Finger
+            0x09, 0x42, 0x15, 0x00, 0x25, 0x01, 0x75, 0x01, 0x95, 0x01, 0x81, 0x02,    # Tip Switch
+            0x75, 0x07, 0x95, 0x01, 0x81, 0x03,
+            0x09, 0x51, 0x75, 0x08, 0x95, 0x01, 0x15, 0x00, 0x26, 0xFF, 0x00, 0x81, 0x02,   # Contact Identifier
+            0x05, 0x01, 0x09, 0x30, 0x15, 0x00, 0x26, 0x10, 0x27, 0x75, 0x10, 0x95, 0x01, 0x81, 0x02,   # X
+            0x09, 0x31, 0x81, 0x02, 0xC0]                                              # Y
+    return bytes([0x05, 0x0D, 0x09, 0x04, 0xA1, 0x01, 0x85, 0x01] + dito * DITA
+                 + [0x05, 0x0D, 0x09, 0x54, 0x15, 0x00, 0x25, DITA, 0x75, 0x08, 0x95, 0x01, 0x81, 0x02, 0xC0])
+
+
+def report_tocco(giu, x, y, dita):
+    r = bytearray(6 * DITA + 1)
+    struct.pack_into("<BBHH", r, 0, 1 if giu else 0, 0, x, y)
+    for i in range(1, DITA):
+        r[6 * i + 1] = i
+    r[-1] = dita
+    return bytes(r)
 
 
 def ay(data):
@@ -119,6 +132,8 @@ class Characteristic(dbus.service.Object):
     @dbus.service.method(GATT_CHR, in_signature="a{sv}", out_signature="ay")
     def ReadValue(self, options):
         off = int(options.get("offset", 0))
+        if not off and self.uuid[4:8] == "2a4b":
+            print("legge la mappa di %s" % self.svc.path.rsplit("/", 1)[1], flush=True)
         return ay(self.value[off:])
 
     @dbus.service.method(GATT_CHR, in_signature="aya{sv}")
@@ -179,7 +194,7 @@ class Advertisement(dbus.service.Object):
         return {"Type": "peripheral",
                 "ServiceUUIDs": dbus.Array(["1812"], signature="s"),
                 "LocalName": NAME,
-                "Appearance": dbus.UInt16(0x03C2),   # mouse
+                "Appearance": dbus.UInt16(0x03C2),   # puntatore: iOS elenca solo gli accessori che riconosce
                 "Discoverable": True}
 
     @dbus.service.method(ADV)
@@ -203,11 +218,9 @@ class Hid:
             return h
 
         # i report richiedono il collegamento cifrato: è questo che fa partire l'abbinamento
-        m = hid_service(0, MOUSE_MAP)
-        self.mouse = Characteristic(bus, m, rep, ["encrypt-read", "notify"], bytes(5), self.update_state)
-        Descriptor(bus, self.mouse, ref, ["read"], [0, 1])
-        # report "boot": iOS può chiedere la modalità semplificata (pulsanti, X, Y)
-        self.boot_mouse = Characteristic(bus, m, "00002a33-0000-1000-8000-00805f9b34fb", ["read", "notify"], bytes(3))
+        m = hid_service(4, mappa_tocco())
+        self.tocco = Characteristic(bus, m, rep, ["read", "encrypt-read", "notify"], report_tocco(0, 0, 0, 0), self.update_state)
+        Descriptor(bus, self.tocco, ref, ["read"], [1, 1])
         k = hid_service(3, KBD_MAP)
         self.kbd = Characteristic(bus, k, rep, ["encrypt-read", "notify"], bytes(8), self.update_state)
         Descriptor(bus, self.kbd, ref, ["read"], [0, 1])
@@ -234,20 +247,60 @@ class Hid:
         self.adman = dbus.Interface(ad, "org.bluez.LEAdvertisingManager1")
         self.annuncia()
 
-        self.buttons, self.acc, self.sent = 0, [0, 0, 0, 0], 0
+        self.sent, self.dito, self.ultimo, self.attesa, self.quando = 0, False, (0, 0), None, 0.0
         GLib.timeout_add_seconds(5, self.report)
-        GLib.timeout_add(12, self.flush)
+        self.riletture, self.attesa_le, self.lontano = 0, 0, 0
+        GLib.timeout_add_seconds(1, self.fai_rileggere)
         self.update_state()
 
     def annuncia(self):
         """L'annuncio può fallire per un attimo (BlueFerry usa la stessa radio): si riprova senza uscire.
-        Uscendo, il servizio spariva e ricompariva e l'iPhone non si riattaccava al mouse."""
+        Uscendo, il servizio spariva e ricompariva e l'iPhone non si riattaccava."""
+        def fatto():
+            self.falliti = 0
+            print("annuncio attivo:", NAME, flush=True)
+            self.update_state()
+
         def errore(err):
+            self.falliti = getattr(self, "falliti", 0) + 1
             print("annuncio rimandato:", err, file=sys.stderr, flush=True)
+            self.update_state()
             GLib.timeout_add_seconds(2, self.annuncia)
-        self.adman.RegisterAdvertisement(self.adv.path, {}, error_handler=errore,
-                                         reply_handler=lambda: print("annuncio attivo:", NAME, flush=True))
+        self.adman.RegisterAdvertisement(self.adv.path, {}, reply_handler=fatto, error_handler=errore)
         return False
+
+    def fai_rileggere(self):
+        """L'iPhone legge l'elenco dei servizi quando si collega: se era già collegato prima che comparisse il tocco,
+        non lo vede (visto il 23/12/2026). Gli si chiude solo il collegamento LE: rientra da solo e lo rilegge.
+        Audio e messaggi (BR/EDR) restano su. Al massimo tre volte, sempre più rade."""
+        if self.tocco.notifying:
+            self.riletture = self.attesa_le = self.lontano = 0
+            return True
+        try:
+            objs = dbus.Interface(self.bus.get_object(BLUEZ, "/"), OM).GetManagedObjects(timeout=3)
+        except dbus.DBusException:
+            return True
+        vivi = [p for p, i in objs.items() if str(i.get("org.bluez.Device1", {}).get("Modalias", "")).lower().startswith("bluetooth:v004c")
+                and i["org.bluez.Device1"].get("Paired") and i.get("org.bluez.Bearer.LE1", {}).get("Connected")]
+        if not vivi:
+            self.attesa_le = 0
+            self.lontano += 1
+            if self.lontano > 30:                             # se n'è andato davvero: al ritorno si ricomincia
+                self.riletture = 0
+            return True
+        self.lontano = 0
+        if self.riletture >= 3:
+            return True
+        self.attesa_le += 1
+        if self.attesa_le < (3, 25, 40)[self.riletture]:      # il tempo di agganciarsi da solo
+            return True
+        self.attesa_le = 0
+        self.riletture += 1
+        print("l'iPhone non vede il tocco: gli faccio rileggere i servizi (%d)" % self.riletture, flush=True)
+        for p in vivi:
+            dbus.Interface(self.bus.get_object(BLUEZ, p), "org.bluez.Bearer.LE1").Disconnect(
+                reply_handler=lambda: None, error_handler=lambda e: print("rilettura non riuscita:", e.get_dbus_name(), file=sys.stderr, flush=True))
+        return True
 
     def fatal(self, err):
         print("errore BlueZ:", err, file=sys.stderr, flush=True)
@@ -256,40 +309,61 @@ class Hid:
 
     def report(self):
         if self.sent:
-            print("report mouse inviati: %d (iPhone in ascolto: %s)" % (self.sent, self.mouse.notifying), flush=True)
+            print("tocchi inviati: %d (iPhone in ascolto: %s)" % (self.sent, self.tocco.notifying), flush=True)
             self.sent = 0
         return True
 
     def update_state(self):
-        state("connesso" if self.mouse.notifying else "in attesa")
+        state("connesso" if self.tocco.notifying else "errore" if getattr(self, "falliti", 0) >= 3 else "in attesa")
 
     # ---- eventi dalla finestra di controllo
     def handle(self, data):
         kind, body = data[:1], data[1:]
-        if kind == b"M" and len(body) == 7:
-            btn, dx, dy, wh, pan = struct.unpack("<Bhhbb", body)
-            for i, v in enumerate((dx, dy, wh, pan)):
-                self.acc[i] += v
-            if btn != self.buttons:
-                self.buttons = btn
-                self.flush(force=True)
+        if kind == b"T" and len(body) == 5:
+            giu, x, y = struct.unpack("<BHH", body)
+            self.tocca(bool(giu), min(x, 10000), min(y, 10000))
         elif kind == b"K" and len(body) == 8:
             self.kbd.send(body)
             self.boot_kbd.send(body)
 
 
-    def flush(self, force=False):
-        # al massimo qualche report per intervallo: il collegamento BLE non regge di più
-        for _ in range(4):
-            if not force and not any(self.acc):
-                break
-            part = [max(-127, min(127, v)) for v in self.acc]
-            self.acc = [v - p for v, p in zip(self.acc, part)]
-            self.mouse.send(struct.pack("<Bbbbb", self.buttons, *part))
-            self.boot_mouse.send(struct.pack("<Bbb", self.buttons, part[0], part[1]))
-            self.sent += 1
-            force = False
-        return True
+    def tocca(self, giu, x, y):
+        """Appoggi e stacchi partono subito. Dei movimenti conta solo l'ultimo punto: al massimo uno ogni PASSO,
+        così non si forma una coda se il Bluetooth è lento."""
+        if giu and self.dito:
+            manca = PASSO - (time.monotonic() - self.quando)
+            if self.attesa is None and manca > 0:
+                GLib.timeout_add(max(1, int(manca * 1000)), self.spedisci)
+                self.attesa = (x, y)
+            elif self.attesa is not None:
+                self.attesa = (x, y)
+            else:
+                self.invia(1, x, y, 1)
+        elif giu:
+            self.dito = True
+            self.invia(1, x, y, 1)
+        elif self.dito:
+            self.dito, self.attesa = False, None
+            if (x, y) != self.ultimo:
+                self.invia(1, x, y, 1)                        # lo stacco è nello stesso punto dell'ultimo movimento
+            self.invia(0, x, y, 1)
+            GLib.timeout_add(12, self.vuoto)
+
+    def spedisci(self):
+        p, self.attesa = self.attesa, None
+        if p and self.dito:
+            self.invia(1, *p, 1)
+        return False
+
+    def vuoto(self):
+        if not self.dito:
+            self.invia(0, *self.ultimo, 0)
+        return False
+
+    def invia(self, giu, x, y, dita):
+        self.ultimo, self.quando = (x, y), time.monotonic()
+        self.tocco.send(report_tocco(giu, x, y, dita))
+        self.sent += 1
 
 
 def main():

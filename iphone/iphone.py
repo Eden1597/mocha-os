@@ -3,9 +3,12 @@
 con mouse e tastiera del PC (Bluetooth via hid.py). L'aspetto è quello del video di presentazione:
 cornice scura arrotondata, nome del telefono, ×, schermo.
 
-  puntatore sullo schermo   -> mouse e tastiera vanno all'iPhone (se la finestra è attiva; un clic la attiva)
-  spingi oltre il bordo     -> torni al PC (anche con Ctrl destro)
-  chiudi la finestra        -> spegne ricevitore AirPlay e mouse/tastiera Bluetooth
+  clic            -> tocco nello stesso punto dell'iPhone; tenendo premuto si trascina
+  rotella         -> si scorre
+  clic destro     -> pressione lunga
+  clic centrale   -> schermata Home
+  tastiera        -> scrive sull'iPhone, quando la finestra è attiva
+  chiudi          -> spegne ricevitore AirPlay e tocco/tastiera Bluetooth
 
 UxPlay manda i fotogrammi (I420 + caps serializzate con gdppay) su TCP locale; qui li leggo con
 GStreamer e li disegno con SDL3, che sa anche bloccare il puntatore su Wayland senza permessi
@@ -31,10 +34,8 @@ SOCK = os.path.join(RUN, "mochaglass-hid.sock")
 STATE = os.path.join(RUN, "mochaglass-hid.state")
 PORT = 47123          # canale video locale da UxPlay (solo 127.0.0.1)
 ACCENT_FILE = os.path.expanduser("~/.local/share/mochaglass-accent/current")
-SPEED = float(os.environ.get("MOCHA_IPHONE_VELOCITA", "1"))   # moltiplicatore del movimento del mouse
-RELEASE_KEY = 228    # Ctrl destro (scancode USB HID)
 PAD, TESTA, RAGGIO = 12, 54, 26        # cornice: bordo, intestazione, angolo (come nel video)
-SPINTA = 90          # quanto si spinge oltre il bordo per tornare al PC
+GIRATO = os.environ.get("MOCHA_IPHONE_GIRATO") == "1"    # iPhone in orizzontale col lato alto a destra
 SCHERMO0 = (390, 844)                  # schermo prima di sapere le misure vere
 TESTO, TENUE, FONDO, ROSSO = (205, 214, 244), (166, 173, 200), (33, 31, 43), (243, 139, 168)
 
@@ -85,19 +86,16 @@ SDL_DestroyTexture = fn(sdl, "SDL_DestroyTexture", None, P)
 SDL_UpdateTexture = fn(sdl, "SDL_UpdateTexture", B, P, P, P, I)
 SDL_SetTextureBlendMode = fn(sdl, "SDL_SetTextureBlendMode", B, P, U32)
 SDL_SetTextureAlphaMod = fn(sdl, "SDL_SetTextureAlphaMod", B, P, U8)
+SDL_SetTextureColorMod = fn(sdl, "SDL_SetTextureColorMod", B, P, U8, U8, U8)
 SDL_RenderFillRect = fn(sdl, "SDL_RenderFillRect", B, P, C.POINTER(FRect))
 SDL_GetWindowFlags = fn(sdl, "SDL_GetWindowFlags", C.c_uint64, P)
 SDL_SetWindowMinimumSize = fn(sdl, "SDL_SetWindowMinimumSize", B, P, I, I)
-SDL_WarpMouseInWindow = fn(sdl, "SDL_WarpMouseInWindow", None, P, F, F)
 SDL_GetDisplayForWindow = fn(sdl, "SDL_GetDisplayForWindow", U32, P)
 SDL_GetDisplayUsableBounds = fn(sdl, "SDL_GetDisplayUsableBounds", B, U32, C.POINTER(Rect))
 HITTEST = C.CFUNCTYPE(C.c_int, P, C.POINTER(Point), P)
 SDL_SetWindowHitTest = fn(sdl, "SDL_SetWindowHitTest", B, P, HITTEST, P)
 SDL_WaitEventTimeout = fn(sdl, "SDL_WaitEventTimeout", B, P, C.c_int32)
 SDL_PollEvent = fn(sdl, "SDL_PollEvent", B, P)
-SDL_SetWindowRelativeMouseMode = fn(sdl, "SDL_SetWindowRelativeMouseMode", B, P, B)
-SDL_SetWindowKeyboardGrab = fn(sdl, "SDL_SetWindowKeyboardGrab", B, P, B)
-SDL_GetRelativeMouseState = fn(sdl, "SDL_GetRelativeMouseState", U32, PF, PF)
 
 EV_QUIT, EV_FOCUS_LOST, EV_CLOSE = 0x100, 0x20F, 0x210
 EV_MOTION, EV_RESIZED, EV_PIXEL, EV_EXPOSED, EV_LEAVE, EV_FOCUS = 0x400, 0x206, 0x207, 0x204, 0x20D, 0x20E
@@ -105,7 +103,7 @@ EV_KEY_DOWN, EV_KEY_UP = 0x300, 0x301
 EV_BTN_DOWN, EV_BTN_UP, EV_WHEEL = 0x401, 0x402, 0x403
 PIXELFORMAT_IYUV = 0x56555949
 PIXELFORMAT_ARGB = 0x16362004
-HID_BTN = {1: 0x01, 2: 0x04, 3: 0x02, 4: 0x08, 5: 0x10}   # SDL -> bit HID (sx, dx, centrale)
+TACCA = 90           # punti dello schermo per ogni scatto della rotella
 
 
 def hexcol(h, a=255):
@@ -196,18 +194,16 @@ class Window:
         self.mirror = Mirror()
         self.streaming, self.inizio = False, 0.0
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
-        self.captured, self.attiva = False, False
-        self.capture_at = 0.0
-        self.pronto = True         # il puntatore è stato fuori dallo schermo: rientrando si riaggancia
-        self.stima = None          # dove dovrebbe essere il puntatore dell'iPhone, in punti dello schermo
-        self.spinta, self.passi, self.passo_at = 0.0, [], 0.0
+        self.attiva = False
+        self.dito, self.punto = None, (0, 0)       # chi sta toccando: "clic", "lungo", "rotella" o nessuno
+        self.scorri, self.scorri_a, self.scorri_at = [0.0, 0.0], [0.0, 0.0], 0.0
+        self.lungo_at = 0.0
+        self.cerchio, self.cerchio_at, self.cerchio_xy = None, 0.0, (0, 0)
         self.sopra_x = False
-        self.toast, self.toast_until = "", 0.0
-        self.buttons, self.mods, self.keys = 0, 0, []
-        self.fx = self.fy = self.wheel = self.pan = 0.0
+        self.mods, self.keys = 0, []
         self.state = ""
         self.scale = 1.0
-        self.sporco, self.sistema_at = True, 0.0
+        self.sporco, self.sistema_at, self.k = True, 0.0, 1.0
 
     def zona(self, _win, p, _data):
         """Che cosa fa un clic in quel punto: 1 sposta la finestra, 2-9 la ridimensiona, 0 niente."""
@@ -230,79 +226,64 @@ class Window:
         except OSError:
             pass
 
-    def send_mouse(self, force=False):
-        dx, dy = int(self.fx), int(self.fy)
-        wh, pn = int(self.wheel), int(self.pan)
-        if not (dx or dy or wh or pn or force):
+    def tocca(self, giu, x, y):
+        """Un dito nel punto (x, y) dello schermo, in punti della finestra. L'iPhone vuole le misure in verticale."""
+        if not self.video:
             return
-        self.fx -= dx; self.fy -= dy; self.wheel -= wh; self.pan -= pn
-        self.send(b"M" + struct.pack("<Bhhbb", self.buttons,
-                                     max(-32000, min(32000, dx)), max(-32000, min(32000, dy)),
-                                     max(-127, min(127, wh)), max(-127, min(127, pn))))
+        vw, vh = self.video[2:]
+        x, y = min(1.0, max(0.0, x / vw)), min(1.0, max(0.0, y / vh))
+        self.punto = (x * vw, y * vh)
+        if vw > vh:                    # in orizzontale, col lato alto dell'iPhone a sinistra (o a destra con GIRATO)
+            x, y = (y, 1 - x) if GIRATO else (1 - y, x)
+        self.send(b"T" + struct.pack("<BHH", bool(giu), round(x * 10000), round(y * 10000)))
+
+    def stacca(self):
+        if self.dito:
+            self.dito, self.lungo_at = None, 0.0
+            self.tocca(False, *self.punto)
+
+    def rotella(self, dx, dy, x, y):
+        """La rotella diventa un dito che striscia dal punto in cui sei."""
+        if self.dito in ("clic", "lungo"):
+            return
+        if self.dito != "rotella":
+            self.dito, self.scorri, self.scorri_a = "rotella", [x, y], [x, y]
+            self.tocca(True, x, y)
+        self.scorri_a[0] += dx * TACCA
+        self.scorri_a[1] += dy * TACCA
+        self.scorri_at = time.monotonic()
+
+    def anima(self, now):
+        """Fa avanzare rotella e pressione lunga. Chiamata a ogni giro."""
+        if self.dito == "rotella" and now >= getattr(self, "anima_at", 0):
+            self.anima_at = now + 0.012
+            if not self.video:
+                return self.stacca()
+            manca = [a - b for a, b in zip(self.scorri_a, self.scorri)]
+            if max(map(abs, manca)) > 0.5:
+                self.scorri = [p + m * 0.35 for p, m in zip(self.scorri, manca)]
+                self.tocca(True, *self.scorri)
+                lim = self.video[2:]
+                if any(p < 0.04 * l or p > 0.96 * l for p, l in zip(self.scorri, lim)):      # fine corsa: rialza il dito
+                    self.stacca()
+            elif now - self.scorri_at > 0.09:
+                self.stacca()
+        elif self.dito == "lungo" and now >= self.lungo_at:
+            self.stacca()
 
     def send_keys(self):
         self.send(b"K" + bytes([self.mods, 0] + (self.keys + [0] * 6)[:6]))
 
     def release_all(self):
-        self.buttons, self.mods, self.keys = 0, 0, []
-        self.fx = self.fy = self.wheel = self.pan = 0.0
-        self.passi = []
-        self.send_mouse(force=True)
-        self.send_keys()
+        self.stacca()
+        if self.mods or self.keys:
+            self.mods, self.keys = 0, []
+            self.send_keys()
 
-    def capture(self, on, dove=None):
-        """Il mouse passa all'iPhone (dove = punto dello schermo da cui entra) o torna al PC (dove = bordo da cui esce)."""
-        if on == self.captured:
-            return
-        self.captured, self.sporco = on, True
-        SDL_SetWindowRelativeMouseMode(self.win, on)
-        SDL_SetWindowKeyboardGrab(self.win, on)
-        SDL_GetRelativeMouseState(None, None)      # azzera il movimento accumulato
-        self.spinta = 0.0
-        if on:
-            self.capture_at = time.monotonic()
-            if self.stima is None:                 # la prima volta si va nell'angolo: così so da dove parto
-                self.passi = [(-60, -60)] * 40
-                self.stima = [0.0, 0.0]
-            if dove:
-                self.vai_a(*dove)
-            if not self.toast:
-                self.say("Spingi oltre il bordo per tornare al PC", 4)
-        else:
-            self.pronto = False
-            self.release_all()
-            if dove:
-                SDL_WarpMouseInWindow(self.win, *dove)
-
-    def vai_a(self, x, y):
-        """Porta il puntatore dell'iPhone in quel punto, a passi piccoli: iOS accelera quelli grandi."""
-        dx, dy = x - self.stima[0], y - self.stima[1]
-        n = max(1, math.ceil(max(abs(dx), abs(dy)) / 24))
-        self.passi += [(dx / n, dy / n)] * n
-        self.stima = [x, y]
-
-    def muovi(self, dx, dy):
-        """Movimento del mouse mentre comanda l'iPhone. Spingendo oltre il bordo si torna al PC."""
-        if not self.video or self.stima is None:
-            return
-        self.fx += dx * SPEED
-        self.fy += dy * SPEED
-        fuori = 0.0
-        lim = self.video[2:]
-        nuovo = [self.stima[0] + dx, self.stima[1] + dy]
-        for i in (0, 1):
-            fuori = max(fuori, -nuovo[i], nuovo[i] - lim[i])
-            self.stima[i] = min(lim[i], max(0.0, nuovo[i]))
-        self.spinta = self.spinta + fuori if fuori > 0 else 0.0
-        if self.spinta > SPINTA and not self.buttons:
-            vx, vy, vw, vh = self.video
-            x, y = self.stima
-            x = vx - 6 if x <= 0 else vx + vw + 6 if x >= vw else vx + x
-            y = vy - 6 if y <= 0 else vy + vh + 6 if y >= vh else vy + y
-            self.capture(False, (x, y))
-
-    def say(self, text, secs):
-        self.toast, self.toast_until, self.sporco = text, time.monotonic() + secs, True
+    def casa(self):
+        """Schermata Home: Comando+H della tastiera."""
+        self.send(b"K" + bytes([0x08, 0, 0x0B, 0, 0, 0, 0, 0]))
+        self.send(b"K" + bytes(8))
 
     # ---- disegno
     def misura(self):
@@ -343,8 +324,8 @@ class Window:
             c.arc(px, py, r, (a - 1) * math.pi / 2, a * math.pi / 2)
         c.close_path()
 
-    def etichetta(self, c, testo, y, forte=False):
-        """Avviso breve sopra lo schermo."""
+    def etichetta(self, c, testo, fondo):
+        """Avviso breve sopra lo schermo, appoggiato a «fondo»."""
         l = PangoCairo.create_layout(c)
         f = Pango.FontDescription.from_string("Inter")
         f.set_absolute_size(13 * Pango.SCALE)
@@ -352,14 +333,14 @@ class Window:
         l.set_font_description(f)
         l.set_text(testo, -1)
         l.set_alignment(Pango.Alignment.CENTER)
-        l.set_width(int((self.size[0] - 2 * PAD - 56) * Pango.SCALE))
+        l.set_width(int((self.video[2] - 56) * Pango.SCALE))
         _, r = l.get_pixel_extents()
         w, h = r.width + 32, r.height + 18
-        x = (self.size[0] - w) / 2
+        x, y = (self.size[0] - w) / 2, fondo - h
         self.tondo(c, x, y, w, h, min(18, h / 2))
-        c.set_source_rgba(*(v / 255 for v in (self.accent if forte else (17, 17, 27))), 1 if forte else 0.86)
+        c.set_source_rgba(17 / 255, 17 / 255, 27 / 255, 0.9)
         c.fill()
-        c.set_source_rgba(*(v / 255 for v in ((17, 17, 27) if forte else TESTO)), 1)
+        c.set_source_rgba(*(v / 255 for v in TESTO), 1)
         c.move_to(x + 16 - r.x, y + 9)
         PangoCairo.show_layout(c, l)
 
@@ -372,10 +353,7 @@ class Window:
         self.tondo(c, 0.75, 0.75, w - 1.5, h - 1.5, RAGGIO)
         c.set_source_rgba(*(v / 255 for v in FONDO), 1)
         c.fill_preserve()
-        if self.captured:
-            c.set_source_rgba(*(v / 255 for v in self.accent), 0.9)
-        else:
-            c.set_source_rgba(1, 1, 1, 0.25)
+        c.set_source_rgba(1, 1, 1, 0.25)
         c.set_line_width(1.5)
         c.stroke()
         self.scritta(c, self.nome, 24, 14, 20, (255, 255, 255), 600, w - 24 - 56, famiglia="Inter Display")
@@ -395,11 +373,9 @@ class Window:
             c.set_operator(cairo.OPERATOR_CLEAR)
             c.fill()
             c.set_operator(cairo.OPERATOR_OVER)
-            vy, vh = self.video[1], self.video[3]
             if self.state != "connesso":
-                self.etichetta(c, "Mouse e tastiera non ancora collegati.\nSull'iPhone spegni e riaccendi il Bluetooth.", vy + vh - 74)
-            if self.toast:
-                self.etichetta(c, self.toast, vy + 20, True)
+                self.etichetta(c, "Il controllo non risponde: il Bluetooth del PC è spento o bloccato" if self.state != "in attesa"
+                               else "Collego il controllo…", self.video[1] + self.video[3] - 20)
         else:
             self.attesa(c, w, h)
         img.flush()
@@ -412,6 +388,12 @@ class Window:
         c.fill()
         a = [v / 255 for v in self.accent]
         cx, largo = w / 2, w - 2 * PAD - 48
+        x = PAD + 24
+        basso = h - TESTA - PAD < 480                 # finestra bassa: solo i passi
+        if basso:
+            y = TESTA + max(12, (h - TESTA - PAD - 168) / 2)
+            self.passi_attesa(c, x, y, largo, a)
+            return
         y = TESTA + max(24, (h - TESTA - PAD) * 0.2)
         c.arc(cx, y + 36, 36, 0, 2 * math.pi)
         c.set_source_rgba(*a, 0.16)
@@ -423,20 +405,21 @@ class Window:
         c.move_to(cx - 3, y + 49)
         c.line_to(cx + 3, y + 49)
         c.stroke()
-        y += 100
-        x = PAD + 24
-        y += self.scritta(c, "Mostra qui il tuo iPhone", x, y, 20, (255, 255, 255), 600, largo, True, "Inter Display") + 20
+        self.passi_attesa(c, x, y + 100, largo, a)
+        frase = {"connesso": "Controllo collegato. Se i clic non arrivano, sull'iPhone apri Impostazioni › Accessibilità: Zoom acceso, AssistiveTouch spento.",
+                 "in attesa": "Il controllo aspetta l'iPhone. Se non si collega, spegni e riaccendi il suo Bluetooth."
+                 }.get(self.state, "Per comandarlo dal PC accendi il Bluetooth del PC.")
+        self.scritta(c, frase, x, h - PAD - 96, 13, TENUE, 400, largo, True)
+
+    def passi_attesa(self, c, x, y, largo, a):
+        y += self.scritta(c, "Mostra qui il tuo iPhone", x, y, 20, (255, 255, 255), 700, largo, True, "Inter Display") + 20
         for n, riga in enumerate(("Apri il Centro di Controllo", "Tocca «Duplica schermo»", "Scegli «%s»" % NOME), 1):
             c.arc(x + 14, y + 14, 14, 0, 2 * math.pi)
             c.set_source_rgba(*a, 0.16)
             c.fill()
             self.scritta(c, str(n), x, y + 5, 13, self.accent, 600, 28, True)
-            self.scritta(c, riga, x + 42, y + 4, 15, TESTO, 400, largo - 42)
+            self.scritta(c, riga, x + 42, y + 5, 14, TESTO, 400, largo - 42)
             y += 42
-        frase = {"connesso": "Mouse e tastiera collegati. Se non vedi il puntatore, sull'iPhone accendi AssistiveTouch: Impostazioni, Accessibilità, Tocco.",
-                 "in attesa": "Mouse e tastiera aspettano l'iPhone. Se non si collegano, spegni e riaccendi il suo Bluetooth."
-                 }.get(self.state, "Per usare mouse e tastiera accendi il Bluetooth del PC.")
-        self.scritta(c, frase, x, h - PAD - 96, 13, TENUE, 400, largo, True)
 
     def draw(self):
         ow, oh = self.misura()
@@ -446,10 +429,11 @@ class Window:
             tw, th = self.tex_size
             lw, lh = w - 2 * PAD, h - TESTA - PAD
             k = min(lw / tw, lh / th)
-            self.video = (PAD + (lw - tw * k) / 2, TESTA + (lh - th * k) / 2, tw * k, th * k)
+            vw, vh = round(tw * k), round(th * k)       # punti interi: niente filo chiaro fra cornice e immagine
+            self.video = (PAD + (lw - vw) // 2, TESTA + (lh - vh) // 2, vw, vh)
         else:
             self.video = None
-        com = (ow, oh, self.video, self.state, self.captured, self.sopra_x, self.toast, self.nome)
+        com = (ow, oh, self.video, self.state, self.sopra_x, self.nome)
         if com != self.telaio_com:
             img = self.cornice(ow, oh)
             if self.telaio_misura != (ow, oh):
@@ -472,8 +456,35 @@ class Window:
             SDL_SetTextureAlphaMod(self.tex, int(255 * entra))
             SDL_RenderTexture(self.ren, self.tex, None, C.byref(r))
         SDL_RenderTexture(self.ren, self.telaio, None, None)
+        cerchia = self.tondino(s) if self.video else False
         SDL_RenderPresent(self.ren)
-        self.sporco = entra < 1
+        self.sporco = entra < 1 or cerchia
+
+    def tondino(self, s):
+        """Il cerchio che si allarga dove hai toccato, come nel video."""
+        k = (time.monotonic() - self.cerchio_at) / 0.4
+        if not 0 <= k < 1:
+            return False
+        if not self.cerchio:
+            img = cairo.ImageSurface(cairo.FORMAT_ARGB32, 128, 128)
+            c = cairo.Context(img)
+            c.arc(64, 64, 61, 0, 2 * math.pi)
+            c.set_source_rgba(1, 1, 1, 0.28)
+            c.fill_preserve()
+            c.set_source_rgba(1, 1, 1, 0.9)
+            c.set_line_width(4)
+            c.stroke()
+            img.flush()
+            self.cerchio = SDL_CreateTexture(self.ren, PIXELFORMAT_ARGB, 1, 128, 128)
+            SDL_SetTextureBlendMode(self.cerchio, 0x10)
+            SDL_UpdateTexture(self.cerchio, None, bytes(img.get_data()), img.get_stride())
+        r = (10 + 14 * (1 - (1 - k) ** 3)) * s
+        v = int(255 * (1 - k))
+        SDL_SetTextureColorMod(self.cerchio, v, v, v)          # colori già moltiplicati: sfumano insieme alla trasparenza
+        SDL_SetTextureAlphaMod(self.cerchio, v)
+        x, y = self.cerchio_xy
+        SDL_RenderTexture(self.ren, self.cerchio, None, C.byref(FRect(x * s - r, y * s - r, 2 * r, 2 * r)))
+        return True
 
     # ---- video
     def adatta(self, w, h, lato):
@@ -482,6 +493,7 @@ class Window:
         r = Rect()
         if SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(self.win), C.byref(r)):
             k = min(k, (r.h * 0.94 - TESTA - PAD) / h, (r.w * 0.94 - 2 * PAD) / w)
+        self.k = k
         SDL_SetWindowSize(self.win, round(w * k) + 2 * PAD, round(h * k) + TESTA + PAD)
         self.sistema_at, self.sporco = 0.0, True
 
@@ -495,7 +507,9 @@ class Window:
             SDL_SetTextureScaleMode(self.tex, 1)        # lineare: niente "granelli" quando si scala
             self.misura()
             self.adatta(w, h, max(self.size[0] - 2 * PAD, self.size[1] - TESTA - PAD))
-            self.tex_size, self.stima = (w, h), None
+            self.tex_size = (w, h)
+            self.stacca()
+            print("schermo dell'iPhone: %d×%d" % (w, h), flush=True)
         base = C.cast(C.c_char_p(data), C.c_void_p).value
         st, of = info.stride, info.offset
         SDL_UpdateYUVTexture(self.tex, None, base + of[0], st[0], base + of[1], st[1], base + of[2], st[2])
@@ -510,7 +524,7 @@ class Window:
         if st != self.state:
             self.state, self.sporco = st, True
             if st != "connesso":
-                self.capture(False)
+                self.release_all()
             return True
         return False
 
@@ -534,54 +548,50 @@ class Window:
             self.attiva = True
         elif t == EV_FOCUS_LOST:
             self.attiva = False
-            self.capture(False)
+            self.release_all()
         elif t == EV_LEAVE:
-            self.pronto = True
             if self.sopra_x:
                 self.sopra_x, self.sporco = False, True
-        elif t == EV_MOTION and not self.captured:
+        elif t == EV_MOTION:
             x, y = struct.unpack_from("<ff", ev, 28)
             if self.su_x(x, y) != self.sopra_x:
                 self.sopra_x, self.sporco = not self.sopra_x, True
-            p = self.sullo_schermo(x, y)
-            if not p:
-                self.pronto = True
-            elif self.pronto and self.attiva and self.state == "connesso":
-                self.capture(True, p)
+            if self.dito == "clic" and self.video:
+                self.tocca(True, x - self.video[0], y - self.video[1])
         elif t in (EV_BTN_DOWN, EV_BTN_UP):
-            btn = ev[24]
-            if not self.captured:
-                if t == EV_BTN_DOWN and btn == 1:
-                    x, y = struct.unpack_from("<ff", ev, 28)
-                    p = self.sullo_schermo(x, y)
-                    if self.su_x(x, y):
-                        return False
-                    if p and self.state == "connesso":
-                        self.capture(True, p)
+            btn, giu = ev[24], t == EV_BTN_DOWN
+            x, y = struct.unpack_from("<ff", ev, 28)
+            if not giu:
+                if btn == 1 and self.dito == "clic":
+                    self.tocca(True, x - self.video[0], y - self.video[1]) if self.video else None
+                    self.stacca()
                 return True
-            if time.monotonic() - self.capture_at < 0.25 or (t == EV_BTN_DOWN and self.passi):
-                return True          # il clic che attiva la finestra non va all'iPhone
-            bit = HID_BTN.get(btn, 0)
-            self.buttons = (self.buttons | bit) if t == EV_BTN_DOWN else (self.buttons & ~bit)
-            self.send_mouse(force=True)
-        elif t == EV_WHEEL and self.captured:
-            x, y, d = struct.unpack_from("<ffI", ev, 24)
-            k = -1 if d == 1 else 1
-            self.wheel += y * k
-            self.pan += x * k
-        elif t in (EV_KEY_DOWN, EV_KEY_UP) and self.captured:
+            if btn == 1 and self.su_x(x, y):
+                return False
+            p = self.sullo_schermo(x, y)
+            if p and self.state == "connesso":
+                if btn == 2:
+                    self.casa()
+                elif btn in (1, 3):
+                    self.stacca()
+                    self.dito = "clic" if btn == 1 else "lungo"
+                    self.lungo_at = time.monotonic() + 0.7
+                    self.tocca(True, *p)
+                    self.cerchio_at, self.cerchio_xy, self.sporco = time.monotonic(), (x, y), True
+        elif t == EV_WHEEL:
+            dx, dy, verso, x, y = struct.unpack_from("<ffIff", ev, 24)
+            p = self.sullo_schermo(x, y)
+            if p and self.state == "connesso":
+                self.rotella(-dx, dy, *p)           # SDL dà già il verso scelto nelle impostazioni del PC
+        elif t in (EV_KEY_DOWN, EV_KEY_UP) and self.attiva and self.state == "connesso" and self.video:
             sc = struct.unpack_from("<I", ev, 24)[0]
             down, rep = ev[36], ev[37]
-            if sc == RELEASE_KEY:
-                if down:
-                    self.capture(False)
-                return True
             if rep:
                 return True
             if 224 <= sc <= 231:
                 bit = 1 << (sc - 224)
                 self.mods = (self.mods | bit) if down else (self.mods & ~bit)
-            elif 0 < sc < 256:
+            elif 0 < sc < 224:
                 if down and sc not in self.keys:
                     self.keys.append(sc)
                 elif not down and sc in self.keys:
@@ -600,23 +610,11 @@ class Window:
                     return
                 got = SDL_PollEvent(ev)
             now = time.monotonic()
-            if self.captured:
-                dx, dy = F(), F()
-                SDL_GetRelativeMouseState(C.byref(dx), C.byref(dy))
-                if self.passi:                      # il puntatore sta andando al punto d'ingresso
-                    if now >= self.passo_at:
-                        x, y = self.passi.pop(0)
-                        self.fx += x * SPEED
-                        self.fy += y * SPEED
-                        self.passo_at = now + 0.006
-                elif dx.value or dy.value:
-                    self.muovi(dx.value, dy.value)
-                if self.captured:
-                    self.send_mouse()
+            self.anima(now)
             frame = self.mirror.poll()
             if frame == "fine":
                 self.streaming, self.sporco = False, True
-                self.capture(False)
+                self.release_all()
             elif frame:
                 self.new_frame(*frame)
                 if not self.streaming:
@@ -624,14 +622,16 @@ class Window:
             if now - last_state > 0.5:
                 last_state = now
                 self.read_state()
-            if self.toast and now > self.toast_until:
-                self.toast, self.sporco = "", True
             if self.sistema_at and now > self.sistema_at:
                 self.sistema_at = 0.0
                 if self.video and not SDL_GetWindowFlags(self.win) & 0x81:      # non a tutto schermo
                     self.misura()
                     if abs(self.video[2] - self.size[0] + 2 * PAD) > 2 or abs(self.video[3] - self.size[1] + TESTA + PAD) > 2:
-                        self.adatta(*self.tex_size, max(self.video[2:]))
+                        # tirando un lato solo comanda quello che è cambiato di più
+                        tw, th = self.tex_size
+                        kw, kh = (self.size[0] - 2 * PAD) / tw, (self.size[1] - TESTA - PAD) / th
+                        k = kw if abs(kw - self.k) > abs(kh - self.k) else kh
+                        self.adatta(tw, th, max(240, k * max(tw, th)))
             if self.sporco:
                 self.draw()
 
@@ -644,7 +644,6 @@ def main():
     try:
         w.run()
     finally:
-        w.capture(False)
         w.release_all()
         w.mirror.stop()
         SDL_Quit()
