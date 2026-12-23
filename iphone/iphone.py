@@ -414,7 +414,7 @@ class Window:
             l.set_width(int(largo * Pango.SCALE))
             if centro:
                 l.set_wrap(Pango.WrapMode.WORD_CHAR)
-                l.set_line_spacing(1.25)
+                l.set_line_spacing(1.25 / self.scale)      # Pango lo moltiplica per la scala dello schermo
             else:
                 l.set_ellipsize(Pango.EllipsizeMode.END)
         if centro:
