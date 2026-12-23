@@ -98,6 +98,7 @@ Item {
         Txt { x: 36 * u; anchors.verticalCenter: parent.verticalCenter; visible: field.text === ""
               text: "Titolo di un film o di una serie…"; size: 32 * u; color: Theme.alpha(Theme.text, 0.6) }
         TextInput {
+            Destro {}
             id: field
             x: 36 * u; width: parent.width - 72 * u; anchors.verticalCenter: parent.verticalCenter
             font.family: "Inter"; font.pixelSize: 32 * u; color: "white"; clip: true
@@ -227,6 +228,7 @@ Item {
             Txt { x: 32 * u; anchors.verticalCenter: parent.verticalCenter; visible: keyField.text === ""
                   text: "Incolla qui la chiave e premi Invio"; size: 26 * u; color: Theme.alpha(Theme.text, 0.6) }
             TextInput {
+                Destro {}
                 id: keyField
                 x: 32 * u; width: parent.width - 64 * u; anchors.verticalCenter: parent.verticalCenter
                 font.family: "Inter"; font.pixelSize: 26 * u; color: "white"; clip: true

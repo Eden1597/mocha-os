@@ -52,6 +52,7 @@ Rectangle {
             Rectangle {
                 id: campo; visible: s.lunga; width: parent.width; height: 40; radius: 12; color: Qt.rgba(0, 0, 0, 0.25)
                 TextInput {
+                    Destro {}
                     id: cerca; anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; verticalAlignment: TextInput.AlignVCenter; clip: true
                     color: Theme.text; font.family: "Inter"; font.pixelSize: 14; selectByMouse: true; selectionColor: Theme.alpha(Theme.accent, 0.5)
                     onTextChanged: { elenco.filtro = text.trim(); lista.currentIndex = 0 }

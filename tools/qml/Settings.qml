@@ -191,9 +191,10 @@ Window {
                 border.width: search.activeFocus ? 2 : 0; border.color: Theme.accent
                 Ico { id: lens; name: "search"; px: 16; anchors.left: parent.left; anchors.leftMargin: 14; anchors.verticalCenter: parent.verticalCenter; opacity: 0.7 }
                 TextInput {
+                    Destro {}
                     id: search
                     anchors.left: lens.right; anchors.leftMargin: 10; anchors.right: parent.right; anchors.rightMargin: 14
-                    anchors.verticalCenter: parent.verticalCenter
+                    height: parent.height; verticalAlignment: TextInput.AlignVCenter
                     color: Theme.text; font.family: "Inter"; font.pixelSize: 14; selectByMouse: true; clip: true
                     selectionColor: Theme.alpha(Theme.accent, 0.5)
                     onTextChanged: { win.query = text.trim(); api.find(win.query) }
@@ -366,7 +367,7 @@ Window {
         Behavior on opacity { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } }
         Behavior on anchors.bottomMargin { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } }
         Txt { id: segno; anchors.left: parent.left; anchors.leftMargin: 18; anchors.verticalCenter: parent.verticalCenter; text: avviso.bene ? "✓" : "!"; size: 16; font.weight: Font.Bold; color: avviso.bene ? Theme.green : Theme.peach }
-        TextEdit { id: messaggio; anchors.left: segno.right; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 18; anchors.verticalCenter: parent.verticalCenter
+        TextEdit { Destro {} id: messaggio; anchors.left: segno.right; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 18; anchors.verticalCenter: parent.verticalCenter
                    readOnly: true; selectByMouse: true; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; color: Theme.text; selectionColor: Theme.alpha(Theme.accent, 0.5); font.family: "Inter"; font.pixelSize: 14 }
         HoverHandler { onHoveredChanged: if (avviso.bene) hovered ? via.stop() : via.restart() }
     }
@@ -583,7 +584,7 @@ Window {
                 RowLayout { visible: (win.st.ai || {}).backend === "custom"; Layout.fillWidth: true; spacing: 8
                     Rectangle { Layout.fillWidth: true; implicitHeight: 40; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
                         border.width: baseIn.activeFocus ? 2 : 0; border.color: Theme.accent
-                        TextInput { id: baseIn; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
+                        TextInput { Destro {} id: baseIn; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
                             color: Theme.text; font.family: "Inter"; font.pixelSize: 13; clip: true; text: (win.st.ai || {}).base || ""
                             onAccepted: api.setAiBase(text)
                             Txt { visible: baseIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "https://…/v1"; size: 13; alpha: 0.6 } } }
@@ -600,7 +601,7 @@ Window {
                         RowLayout { Layout.fillWidth: true; spacing: 8
                             Rectangle { Layout.fillWidth: true; implicitHeight: 40; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
                                 border.width: keyIn.activeFocus ? 2 : 0; border.color: Theme.accent
-                                TextInput { id: keyIn; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
+                                TextInput { Destro {} id: keyIn; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
                                     echoMode: TextInput.Password; color: Theme.text; font.family: "Inter"; font.pixelSize: 13; clip: true
                                     onAccepted: { api.saveAiKey(text); text = "" }
                                     Txt { visible: keyIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: (win.st.ai || {}).backend === "api" ? "sk-ant-…" : "Chiave API…"; size: 13; alpha: 0.6 } } }

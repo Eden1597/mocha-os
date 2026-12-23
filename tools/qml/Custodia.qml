@@ -121,7 +121,7 @@ Window {
                 }
                 RowLayout { visible: win.chiedi !== ""; Layout.fillWidth: true; spacing: 10
                     Rectangle { Layout.fillWidth: true; height: 44; radius: 16; color: Qt.rgba(0, 0, 0, 0.25); border.width: 2; border.color: campo.activeFocus ? Theme.accent : "transparent"
-                        TextInput { id: campo; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter; color: Theme.text; font.family: "JetBrains Mono"; font.pixelSize: 14; clip: true
+                        TextInput { Destro {} id: campo; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter; color: Theme.text; font.family: "JetBrains Mono"; font.pixelSize: 14; clip: true
                                     onAccepted: if (text) { win.lavora = true; api.accendi(win.chiedi, text) } }
                         Txt { visible: !campo.text; anchors.verticalCenter: parent.verticalCenter; x: 16; size: 14; alpha: 0.6; text: "La chiave del foglio di recupero" } }
                     Btn { text: "Apri"; primary: true; enabled: !win.lavora; onClicked: campo.accepted() } }

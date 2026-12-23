@@ -14,6 +14,7 @@ Window {
     property var dispositivi: null
     property var ricerca: null          // {gruppi, dispositivi}
     property string domanda: ""
+    readonly property Item cercato: campo
     property bool cercando: false
     property string inCorso: ""         // id della voce che si sta installando
     property var righe: []
@@ -114,7 +115,7 @@ Window {
                         background: null; color: Theme.text; font.pixelSize: 14
                         placeholderText: "Descrivi un dispositivo: «8BitDo Ultimate», «stampante Epson», «volante Logitech G29»…"
                         placeholderTextColor: Theme.alpha(Theme.text, 0.6)
-                        onAccepted: win.cerca()
+                        onAccepted: win.cerca(); QQC2.ContextMenu.menu: MenuTesto { campo: win.cercato }
                         Component.onCompleted: forceActiveFocus()
                     }
                     Btn { visible: win.domanda !== ""; text: "I miei dispositivi"; icon: "go-previous"; onClicked: win.pulisci() }

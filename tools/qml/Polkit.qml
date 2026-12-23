@@ -115,6 +115,7 @@ Window {
                 border.color: win.err !== "" ? Theme.red : (campo.activeFocus ? Theme.accent : Qt.rgba(1, 1, 1, 0.12))
                 Behavior on border.color { ColorAnimation { duration: Theme.ms(120) } }
                 TextInput {
+                    Destro {}
                     id: campo
                     anchors { fill: parent; leftMargin: 20; rightMargin: 48 }
                     verticalAlignment: TextInput.AlignVCenter

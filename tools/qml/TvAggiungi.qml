@@ -72,6 +72,7 @@ Item {
             Txt { x: 32 * u; anchors.verticalCenter: parent.verticalCenter; visible: link.text === ""
                   text: "Link della piattaforma, poi Invio"; size: 26 * u; color: Theme.alpha(Theme.text, 0.6) }
             TextInput {
+                Destro {}
                 id: link
                 x: 32 * u; width: parent.width - 64 * u; anchors.verticalCenter: parent.verticalCenter
                 font.family: "Inter"; font.pixelSize: 26 * u; color: "white"; clip: true; selectionColor: ag.acc
@@ -107,6 +108,7 @@ Item {
                     color: Qt.rgba(1, 1, 1, nome.activeFocus ? 0.12 : 0.07)
                     border.width: nome.activeFocus ? 3 * u : 1; border.color: nome.activeFocus ? ag.acc : Qt.rgba(1, 1, 1, 0.12)
                     TextInput {
+                        Destro {}
                         id: nome
                         x: 28 * u; width: parent.width - 56 * u; anchors.verticalCenter: parent.verticalCenter
                         font.family: "Inter"; font.pixelSize: 26 * u; color: "white"; clip: true; selectionColor: ag.acc; maximumLength: 40

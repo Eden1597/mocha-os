@@ -48,6 +48,7 @@ Window {
                 spacing: 12
                 Ico { name: "mochaglass-testo"; px: 48 }
                 TextInput {
+                    Destro {}
                     id: q
                     Layout.fillWidth: true
                     font.pixelSize: 20; font.family: "Inter"; color: Theme.text
@@ -104,6 +105,7 @@ Window {
                 Layout.fillWidth: true; Layout.fillHeight: multi; implicitHeight: multi ? 150 : 44; radius: 16
                 color: Qt.rgba(0, 0, 0, 0.25); border.width: inp.activeFocus ? 2 : 0; border.color: Theme.accent
                 TextEdit {
+                    Destro {}
                     id: inp
                     anchors.fill: parent; anchors.margins: 12
                     font.pixelSize: 14; font.family: "Inter"; color: Theme.text; wrapMode: TextEdit.Wrap

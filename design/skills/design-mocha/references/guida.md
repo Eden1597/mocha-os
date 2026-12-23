@@ -85,6 +85,10 @@ Intestazione (icona 48, titolo, sottotitolo che dice lo stato, `Chiudi` in alto 
 
 Esito riuscito: resta 5 secondi. Esito negativo: resta fino all'azione successiva.
 
+Campi di testo: dentro ogni `TextInput` o `TextEdit` metti `Destro {}` (tasto destro: Taglia, Copia, Incolla, Seleziona tutto); nei campi di QtQuick.Controls `ContextMenu.menu: MenuTesto { campo: … }`. Non nell'isola: il menu uscirebbe dalla parte cliccabile. Una domanda breve si fa con `mt.py domanda`, non con kdialog.
+
+Finestre con i controlli di Qt (Studio, Store): stile `MochaStile`, scelto con `QQuickStyle.setStyle`, mai con la variabile d'ambiente, che passerebbe ai programmi aperti da lì.
+
 Tastiera: `Btn` risponde a Invio e Spazio ma non riceve il fuoco con Tab e non ha un nome per chi usa la lettura dello schermo. Finché il componente è così, aggiungi `activeFocusOnTab: true` e `Accessible.role`/`Accessible.name` dove lo usi.
 
 ## Animazioni

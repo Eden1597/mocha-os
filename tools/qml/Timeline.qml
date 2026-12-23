@@ -273,6 +273,7 @@ Window {
                     implicitWidth: 260; implicitHeight: 40; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
                     border.width: nameIn.activeFocus ? 2 : 0; border.color: Theme.accent
                     TextInput {
+                        Destro {}
                         id: nameIn
                         anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16
                         verticalAlignment: Text.AlignVCenter; color: Theme.text; font.pixelSize: 13; font.family: "Inter"

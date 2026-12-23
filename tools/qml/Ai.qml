@@ -195,6 +195,7 @@ Window {
                 color: Qt.rgba(0, 0, 0, 0.25); border.width: field.activeFocus ? 2 : 0; border.color: Theme.accent
                 opacity: win.ready ? 1 : 0.4
                 TextEdit {
+                    Destro {}
                     id: field
                     anchors.left: parent.left; anchors.right: mic.left; anchors.verticalCenter: parent.verticalCenter
                     anchors.leftMargin: 20; anchors.rightMargin: 10

@@ -15,9 +15,10 @@ Rectangle {
     color: Qt.rgba(0, 0, 0, 0.25)
     border.width: t.activeFocus ? 2 : 1; border.color: t.activeFocus ? Theme.accent : Qt.rgba(1, 1, 1, 0.08)
     TextInput {
+        Destro {}
         id: t
         anchors.left: parent.left; anchors.leftMargin: 14; anchors.right: occhio.visible ? occhio.left : parent.right; anchors.rightMargin: occhio.visible ? 6 : 14
-        anchors.verticalCenter: parent.verticalCenter; clip: true
+        height: parent.height; verticalAlignment: TextInput.AlignVCenter; clip: true      // risponde al clic su tutta l'altezza
         color: Theme.text; font.family: "Inter"; font.pixelSize: 14; selectByMouse: true; selectionColor: Theme.alpha(Theme.accent, 0.5)
         echoMode: c.segreto && !c.visto ? TextInput.Password : TextInput.Normal
         activeFocusOnTab: true

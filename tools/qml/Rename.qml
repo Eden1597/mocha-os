@@ -39,6 +39,7 @@ Window {
                 Layout.fillWidth: true; spacing: 10
                 visible: win.mode !== "pulisci"
                 component Field: TextField {
+                    id: cam; ContextMenu.menu: MenuTesto { campo: cam }
                     Layout.fillWidth: true; implicitHeight: 40; color: Theme.text; font.family: "Inter"; font.pixelSize: 14
                     placeholderTextColor: Theme.alpha(Theme.text, 0.6); leftPadding: 14
                     background: Rectangle { radius: 16; color: Qt.rgba(0, 0, 0, 0.25); border.width: parent.activeFocus ? 2 : 0; border.color: Theme.accent }
@@ -49,7 +50,7 @@ Window {
                 SpinBox { id: start; visible: win.mode === "numera"; from: 0; to: 99999; value: 1; editable: true; onValueChanged: win.refresh()
                     implicitWidth: 136; implicitHeight: 40; leftPadding: 36; rightPadding: 36
                     background: Rectangle { radius: height / 2; color: Qt.rgba(1, 1, 1, 0.07) }
-                    contentItem: TextInput { text: start.displayText; color: Theme.text; font.pixelSize: 14; horizontalAlignment: Qt.AlignHCenter; verticalAlignment: Qt.AlignVCenter
+                    contentItem: TextInput { Destro {} text: start.displayText; color: Theme.text; font.pixelSize: 14; horizontalAlignment: Qt.AlignHCenter; verticalAlignment: Qt.AlignVCenter
                                              validator: start.validator; selectByMouse: true; selectionColor: Theme.alpha(Theme.accent, 0.5) }
                     down.indicator: Rectangle { x: 5; y: 5; width: 30; height: 30; radius: 15; color: Qt.rgba(1, 1, 1, start.down.pressed ? 0.2 : start.down.hovered ? 0.13 : 0.06)
                                                 Txt { anchors.centerIn: parent; text: "−"; size: 16 } }

@@ -18,6 +18,5 @@ TabBar 1.0 TabBar.qml
 TabButton 1.0 TabButton.qml
 Dialog 1.0 Dialog.qml
 DialogButtonBox 1.0 DialogButtonBox.qml
-MenuTesto 1.0 MenuTesto.qml
 Popup 1.0 Popup.qml
 ProgressBar 1.0 ProgressBar.qml

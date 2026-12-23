@@ -111,6 +111,7 @@ Window {
                 anchors.fill: parent; anchors.margins: 6
                 visible: cur.kind === "text"
                 TextArea {
+                    id: scritto; ContextMenu.menu: MenuTesto { campo: scritto }
                     readOnly: true; text: cur.text; wrapMode: TextEdit.NoWrap
                     font.family: "JetBrains Mono"; font.pixelSize: 13; color: Theme.text
                     selectionColor: Theme.alpha(Theme.accent, 0.45)

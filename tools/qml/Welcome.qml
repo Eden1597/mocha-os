@@ -414,7 +414,7 @@ Window {
                                 Behavior on border.color { ColorAnimation { duration: Theme.ms(180) } }
                                 Ico { x: 18; anchors.verticalCenter: parent.verticalCenter; name: "search"; px: 20 }
                                 Txt { x: 52; anchors.verticalCenter: parent.verticalCenter; visible: campo.text === ""; text: "Cerca un'app"; size: 15; alpha: 0.6 }
-                                TextInput { id: campo; objectName: "campo"; anchors.fill: parent; anchors.leftMargin: 52; anchors.rightMargin: 20; verticalAlignment: TextInput.AlignVCenter; clip: true
+                                TextInput { Destro {} id: campo; objectName: "campo"; anchors.fill: parent; anchors.leftMargin: 52; anchors.rightMargin: 20; verticalAlignment: TextInput.AlignVCenter; clip: true
                                     color: Theme.text; selectionColor: Theme.accent; selectedTextColor: Theme.crust; font.family: "Inter"; font.pixelSize: 15
                                     onTextChanged: aspetta.restart() }
                                 Timer { id: aspetta; interval: 220; onTriggered: api.cerca(campo.text) } } }
