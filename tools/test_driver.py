@@ -82,6 +82,11 @@ class Installazione(unittest.TestCase):
         c = d.comando_installa(self.regola("video-amd"))
         self.assertIn("dnf swap -y 'mesa-va-drivers' 'mesa-va-drivers-freeworld'", c)
 
+    def test_terra_senza_darkly(self):
+        c = d.comando_installa({"id": "xone", "attivaFonte": "terra", "pacchetti": ["xone"]})
+        self.assertLess(c.index("terra-release"), c.index("terra.excludepkgs=darkly*"))
+        self.assertLess(c.index("terra.excludepkgs=darkly*"), c.index("dnf install -y 'xone'"))
+
     def test_copr_di_gruppo(self):
         c = d.comando_installa({"id": "copr:x", "copr": "@kernel-vanilla/stable", "pacchetti": []})
         self.assertIn("copr:copr.fedorainfracloud.org:group_kernel-vanilla:stable", c)

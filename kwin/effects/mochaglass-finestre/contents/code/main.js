@@ -59,7 +59,7 @@ function opened(w) {
     }
     w.mochaOrigin = origin;
     const fromClick = origin !== c;
-    const d = animationTime(fromClick ? 340 : 220);
+    const d = animationTime(fromClick ? 270 : 180);
     const anims = [
         // Dissolvenza, scala e spostamento devono finire INSIEME: alla prima che finisce, `animationEnded` toglie
         // WindowForceBlurRole, e finché la finestra è ancora scalata KWin spegnerebbe la sfocatura (lampo di
@@ -85,7 +85,7 @@ function closed(w) {
     const c = centre(w);
     const o = w.mochaOrigin || c;
     const toClick = (o.x !== c.x || o.y !== c.y);
-    const d = animationTime(toClick ? 260 : 200);
+    const d = animationTime(toClick ? 200 : 160);
     const anims = [
         { type: Effect.Opacity, to: 0, curve: QEasingCurve.InCubic },
         { type: Effect.Scale, to: toClick ? 0.18 : 0.85, curve: QEasingCurve.InCubic },

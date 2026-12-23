@@ -5,7 +5,7 @@ import Mocha
 // «Custodia»: scegli il disco, poi le copie si fanno da sole. Da qui si torna a un giorno passato.
 Window {
     id: win
-    width: 820; height: 640
+    width: 820; height: misura.alta
     visible: true
     color: "transparent"
     title: "Custodia"
@@ -73,7 +73,9 @@ Window {
         anchors.fill: parent; anchors.margins: 12
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+        Altezza { id: misura; massima: 640; minima: 420; serve: colonna.implicitHeight; pronta: win.pronto && !win.lavora }
         ColumnLayout {
+            id: colonna
             anchors.fill: parent; spacing: 16
             Testata {
                 icona: "mochaglass-custodia"; titolo: win.file ? "Versioni precedenti" : "Custodia"; taglio: Text.ElideMiddle
@@ -111,7 +113,7 @@ Window {
                 Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 14; alpha: 0.7; lineHeight: 1.2
                       text: (win.s.dischi.length ? "" : "Comparirà qui da solo. ") + "Salvo " + win.s.cartelle.join(", ") + " e l'aspetto di Mocha OS. Quello che c'è già sul disco non si tocca." }
                 ListView {
-                    Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 8; model: win.s.dischi; boundsBehavior: Flickable.StopAtBounds
+                    Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: contentHeight; clip: true; spacing: 8; model: win.s.dischi; boundsBehavior: Flickable.StopAtBounds
                     delegate: Riga { required property var modelData
                         icona: "drive-harddisk"; titolo: modelData.nome; sotto: modelData.spazio + (modelData.custodia ? " · c'è già una Custodia" : "")
                         tasto: modelData.custodia ? "Riapri" : "Usa questo"
@@ -140,7 +142,7 @@ Window {
                 visible: win.s.accesa && win.s.collegato && win.file !== "" && !win.chiave
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 10
                 Txt { visible: win.versioni.length === 0; Layout.fillWidth: true; size: 14; alpha: 0.65; text: win.lavora ? "Cerco nelle copie…" : "Nelle copie questo file non c'è." }
-                ListView { Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 8; model: win.versioni; boundsBehavior: Flickable.StopAtBounds
+                ListView { Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: contentHeight; clip: true; spacing: 8; model: win.versioni; boundsBehavior: Flickable.StopAtBounds
                     delegate: Riga { required property var modelData
                         icona: "text-x-generic"; titolo: "Modificato " + win.quandoE(modelData.quando); sotto: win.peso(modelData.peso); tasto: "Riprendi"
                         onScelto: { win.lavora = true; api.riprendi(modelData.id, win.file) } } }
@@ -153,7 +155,7 @@ Window {
                 ColumnLayout { Layout.preferredWidth: 220; Layout.maximumWidth: 220; Layout.fillHeight: true; spacing: 10
                     Txt { text: "Giorni"; size: 16; font.weight: Font.Bold }
                     Txt { visible: win.giorni.length === 0; Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6; text: win.lavora ? "Leggo le copie…" : "Ancora nessuna copia. Premi «Copia adesso»." }
-                    ListView { Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 4; model: win.giorni; boundsBehavior: Flickable.StopAtBounds
+                    ListView { Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: contentHeight; clip: true; spacing: 4; model: win.giorni; boundsBehavior: Flickable.StopAtBounds
                         delegate: Rectangle { id: g; required property var modelData; readonly property bool qui: win.giorno === modelData.id
                             width: ListView.view.width; height: 40; radius: 16; color: qui ? Theme.accent : gm.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
                             Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
@@ -164,7 +166,7 @@ Window {
                     RowLayout { Layout.fillWidth: true; spacing: 10
                         Btn { visible: win.cartella !== ""; text: "Indietro"; size: 13; onClicked: win.su() }
                         Txt { Layout.fillWidth: true; elide: Text.ElideMiddle; size: 16; font.weight: Font.Bold; text: win.cartella ? win.cartella.split("/").pop() : win.giorno ? "Cosa c'era" : "" } }
-                    ListView { Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 8; boundsBehavior: Flickable.StopAtBounds
+                    ListView { Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: contentHeight; clip: true; spacing: 8; boundsBehavior: Flickable.StopAtBounds
                         model: win.cartella ? win.voci : win.radici().map(c => ({ nome: c.split("/").pop(), percorso: c, cartella: true, peso: 0, quando: "" }))
                         delegate: Riga { required property var modelData
                             icona: modelData.cartella ? "folder" : "text-x-generic"; titolo: modelData.nome; apribile: modelData.cartella && !win.lavora

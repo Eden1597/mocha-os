@@ -11,7 +11,8 @@ Window {
     visible: true
     readonly property bool sfocata: vetri.attivo
     color: sfocata ? Theme.alpha(Theme.crust, 0.76) : Theme.crust     // sfondo sfocato da KWin, come kitty
-    Component.onCompleted: if (sfocata) vetri.intera(win)
+    // sui portatili piccoli nasce più piccola, invece di uscire dallo schermo
+    Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 60) }; if (sfocata) vetri.intera(win) }
     title: "Impostazioni"
 
     readonly property var cats: JSON.parse(api.categories)
@@ -41,7 +42,8 @@ Window {
         property bool strong: false
         width: px * 1.9; height: width; radius: width * 0.32
         color: strong ? Theme.accent : Theme.alpha(Theme.accent, 0.16)
-        Ico { anchors.centerIn: parent; name: parent.icon; px: parent.px }
+        // le icone a linea prendono il colore d'accento (scuro se il fondo è già d'accento); quelle a colori restano com'erano
+        Ico { anchors.centerIn: parent; name: parent.icon; px: parent.px; tinta: /-symbolic$/.test(parent.icon) ? (parent.strong ? Theme.crust : Theme.accent) : "transparent" }
     }
     component Switch: Rectangle {
         id: sw
@@ -212,7 +214,7 @@ Window {
                         Rectangle { width: 32; height: 32; radius: 12   // icone monocromatiche, tutte dello stesso stile
                                     color: row.sel ? Theme.accent : Qt.rgba(1, 1, 1, rma.containsMouse ? 0.11 : 0.07)
                                     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-                                    Ico { anchors.centerIn: parent; name: row.modelData.sym || row.modelData.icon; px: 16; opacity: row.sel ? 1 : 0.85 } }
+                                    Ico { anchors.centerIn: parent; name: row.modelData.sym || row.modelData.icon; px: 16; tinta: row.sel ? Theme.crust : "transparent"; opacity: row.sel ? 1 : 0.85 } }
                         Txt { Layout.fillWidth: true; text: row.modelData.title; size: 14; font.weight: row.sel ? Font.DemiBold : Font.Normal }
                     }
                     MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.go(row.modelData.id) }
@@ -266,22 +268,22 @@ Window {
                             Txt { text: "Ciao" + (win.st.user ? ", " + win.st.user.split(" ")[0] : ""); size: 28; display: true; font.weight: Font.Bold }
                             Txt { text: ((win.st.about || {}).name || "Mocha OS") + " · " + ((win.st.about || {}).base || ""); size: 14; alpha: 0.65 }
                             Txt { text: (win.st.about || {}).host ? "Questo PC si chiama " + win.st.about.host : ""; size: 13; alpha: 0.6 } }
-                        Btn { text: "Sfondi e colori"; icon: "preferences-desktop-theme"; onClicked: win.go("aspetto") }
+                        Btn { text: "Sfondi e colori"; icon: "applications-graphics-symbolic"; onClicked: win.go("aspetto") }
                     }
                 }
                 // controlli rapidi
                 SectionTitle { text: "RAPIDI" }
                 GridLayout {
                     Layout.fillWidth: true; columns: body.width > 820 ? 3 : 2; rowSpacing: 12; columnSpacing: 12
-                    ToggleCard { Layout.fillWidth: true; icon: "network-wireless"; title: "Wi-Fi"; on: !!win.st.wifi
+                    ToggleCard { Layout.fillWidth: true; icon: "network-wireless-symbolic"; title: "Wi-Fi"; on: !!win.st.wifi
                                  status: win.st.wifi ? (win.st.net || "") : "Spento"; onToggled: v => api.toggle("wifi", v) }
-                    ToggleCard { Layout.fillWidth: true; icon: "preferences-system-bluetooth"; title: "Bluetooth"; on: !!win.st.bt
+                    ToggleCard { Layout.fillWidth: true; icon: "network-bluetooth-symbolic"; title: "Bluetooth"; on: !!win.st.bt
                                  status: win.st.bt ? (win.st.btDevices ? win.st.btDevices + " connessi" : "Acceso") : "Spento"; onToggled: v => api.toggle("bt", v) }
-                    ToggleCard { Layout.fillWidth: true; icon: "redshift-status-on"; title: "Luce notturna"; on: !!win.st.night
+                    ToggleCard { Layout.fillWidth: true; icon: "redshift-status-on-symbolic"; title: "Luce notturna"; on: !!win.st.night
                                  status: win.st.night ? "Colori caldi la sera" : "Spenta"; onToggled: v => api.toggle("night", v) }
-                    ToggleCard { Layout.fillWidth: true; icon: "notifications-disabled"; title: "Non disturbare"; on: !!win.st.dnd
+                    ToggleCard { Layout.fillWidth: true; icon: "notifications-disabled-symbolic"; title: "Non disturbare"; on: !!win.st.dnd
                                  status: win.st.dnd ? "Notifiche in silenzio" : "Spento"; onToggled: v => api.toggle("dnd", v) }
-                    LevelCard { Layout.fillWidth: true; Layout.columnSpan: body.width > 820 ? 2 : 2; icon: "audio-volume-high"; title: "Volume"
+                    LevelCard { Layout.fillWidth: true; Layout.columnSpan: body.width > 820 ? 2 : 2; icon: "audio-volume-high-symbolic"; title: "Volume"
                                 status: win.st.output || ""; value: win.st.volume || 0; muted: !!win.st.muted; canMute: true
                                 onMoved: v => api.setLevel("volume", v); onMute: m => api.toggle("mute", m) }
                 }
@@ -299,7 +301,7 @@ Window {
                             border.width: 1; border.color: cma.containsMouse ? Theme.alpha(Theme.accent, 0.5) : Qt.rgba(1, 1, 1, 0.07)
                             Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
                             RowLayout { anchors.fill: parent; anchors.margins: 16; spacing: 14
-                                Chip { icon: cc.modelData.icon; px: 22 }
+                                Chip { icon: cc.modelData.sym || cc.modelData.icon; px: 22 }
                                 ColumnLayout { Layout.fillWidth: true; spacing: 3
                                     Txt { Layout.fillWidth: true; text: cc.modelData.title; size: 14; font.weight: Font.DemiBold }
                                     Txt { Layout.fillWidth: true; text: cc.modelData.desc; size: 12; alpha: 0.6; wrapMode: Text.WordWrap; maximumLineCount: 2 } } }
@@ -313,7 +315,7 @@ Window {
             ColumnLayout {
                 visible: win.query === "" && win.cat !== null; Layout.fillWidth: true; spacing: 18
                 RowLayout { spacing: 18
-                    Chip { icon: win.cat ? win.cat.icon : ""; px: 28; strong: true }
+                    Chip { icon: win.cat ? win.cat.sym || win.cat.icon : ""; px: 28; strong: true }
                     ColumnLayout { spacing: 2
                         Txt { text: win.cat ? win.cat.title : ""; size: 28; display: true; font.weight: Font.Bold }
                         Txt { text: win.cat ? win.cat.desc : ""; size: 14; alpha: 0.6 } } }
@@ -340,29 +342,29 @@ Window {
 
     // ================= comandi rapidi =================
     Component { id: qWifi
-        ToggleCard { icon: "network-wireless"; title: "Wi-Fi"; on: !!win.st.wifi; status: win.st.wifi ? "Connesso a " + (win.st.net || "") : "Spento"
+        ToggleCard { icon: "network-wireless-symbolic"; title: "Wi-Fi"; on: !!win.st.wifi; status: win.st.wifi ? "Connesso a " + (win.st.net || "") : "Spento"
                      onToggled: v => api.toggle("wifi", v) } }
     Component { id: qBt
-        ToggleCard { icon: "preferences-system-bluetooth"; title: "Bluetooth"; on: !!win.st.bt
+        ToggleCard { icon: "network-bluetooth-symbolic"; title: "Bluetooth"; on: !!win.st.bt
                      status: win.st.bt ? (win.st.btDevices ? win.st.btDevices + " dispositivi connessi" : "Acceso, nessun dispositivo connesso") : "Spento"
                      onToggled: v => api.toggle("bt", v) } }
     Component { id: qVolume
-        LevelCard { icon: "audio-volume-high"; title: "Volume"; status: win.st.output || ""; value: win.st.volume || 0; max: 100
+        LevelCard { icon: "audio-volume-high-symbolic"; title: "Volume"; status: win.st.output || ""; value: win.st.volume || 0; max: 100
                     muted: !!win.st.muted; canMute: true; onMoved: v => api.setLevel("volume", v); onMute: m => api.toggle("mute", m) } }
     Component { id: qMic
-        LevelCard { icon: "audio-input-microphone"; title: "Microfono"; status: win.st.micMuted ? "Disattivato" : "Attivo"; value: win.st.mic || 0
+        LevelCard { icon: "audio-input-microphone-symbolic"; title: "Microfono"; status: win.st.micMuted ? "Disattivato" : "Attivo"; value: win.st.mic || 0
                     muted: !!win.st.micMuted; canMute: true; onMoved: v => api.setLevel("mic", v); onMute: m => api.toggle("micMute", m) } }
     Component { id: qBright
-        LevelCard { visible: (win.st.bright ?? -1) >= 0; icon: "brightness-high"; title: "Luminosità"; status: "Tutti gli schermi che la supportano"
+        LevelCard { visible: (win.st.bright ?? -1) >= 0; icon: "display-brightness-symbolic"; title: "Luminosità"; status: "Tutti gli schermi che la supportano"
                     value: Math.max(0, win.st.bright ?? 0); onMoved: v => api.setLevel("bright", v) } }
     Component { id: qNight
-        ToggleCard { icon: "redshift-status-on"; title: "Luce notturna"; on: !!win.st.night; status: win.st.night ? "Colori più caldi la sera" : "Spenta"
+        ToggleCard { icon: "redshift-status-on-symbolic"; title: "Luce notturna"; on: !!win.st.night; status: win.st.night ? "Colori più caldi la sera" : "Spenta"
                      onToggled: v => api.toggle("night", v) } }
     Component { id: qDnd
-        ToggleCard { icon: "notifications-disabled"; title: "Non disturbare"; on: !!win.st.dnd
+        ToggleCard { icon: "notifications-disabled-symbolic"; title: "Non disturbare"; on: !!win.st.dnd
                      status: win.st.dnd ? "Le notifiche arrivano in silenzio" : "Le notifiche si vedono subito"; onToggled: v => api.toggle("dnd", v) } }
     Component { id: qIsola
-        ToggleCard { icon: "notification-active"; title: "Notifiche nell'isola"; on: win.st.isola !== false
+        ToggleCard { icon: "preferences-desktop-notification-symbolic"; title: "Notifiche nell'isola"; on: win.st.isola !== false
                      status: win.st.isola !== false ? "Arrivano in Mocha Island, con i loro pulsanti" : "Usano i popup di Plasma"
                      onToggled: v => api.toggle("isola", v) } }
     Component { id: qScreens
@@ -388,7 +390,7 @@ Window {
                         Txt { text: "Colore d'accento"; size: 16; font.weight: Font.DemiBold }
                         Txt { text: win.st.accentMode === "fixed" ? "Scelto da te: " + (win.st.accent || "").toUpperCase()
                                                                   : "Di solito lo prende dallo sfondo. Puoi anche sceglierlo tu."; size: 13; alpha: 0.6 } }
-                    Btn { text: "Sfondi e colori"; icon: "preferences-desktop-theme"; onClicked: api.open("cmd", "studio") } }
+                    Btn { text: "Sfondi e colori"; icon: "applications-graphics-symbolic"; onClicked: api.open("cmd", "studio") } }
                 // i colori di Mocha, piu' «dallo sfondo»: un clic e cambia tutto il sistema
                 Row { spacing: 12
                     Rectangle {
@@ -416,7 +418,8 @@ Window {
                 Txt { text: "Cambiano insieme notifiche, prestazioni e luci in un clic."; size: 13; alpha: 0.6 }
                 Flow { Layout.fillWidth: true; spacing: 8
                     Repeater { model: win.st.modes || []
-                        Btn { required property var modelData; text: modelData.title; icon: modelData.icon
+                        Btn { required property var modelData; text: modelData.title
+                              icon: ({ gioco: "input-gaming-symbolic", relax: "weather-clear-night-symbolic", presentazione: "video-display-symbolic" })[modelData.id] || modelData.icon
                               selected: win.st.mode === modelData.id; onClicked: api.toggleMode(modelData.id) } } } } } }
     Component { id: qProfile
         Card {
@@ -470,7 +473,7 @@ Window {
             }
         } }
     Component { id: qVivi
-        ToggleCard { icon: "preferences-desktop-wallpaper"; title: "Sfondi vivi"; on: !!win.st.vivi
+        ToggleCard { icon: "preferences-desktop-wallpaper-symbolic"; title: "Sfondi vivi"; on: !!win.st.vivi
                      status: win.st.vivi ? "Lo sfondo respira e segue il meteo (pausa in Gioco)" : "Sfondo fermo"
                      onToggled: v => api.toggle("vivi", v) } }
     Component { id: qAi
@@ -570,7 +573,7 @@ Window {
                                             onClicked: api.setAiModel(modelData) } } } } }
                 // dettatura vocale (sul PC, niente audio in rete)
                 RowLayout { Layout.fillWidth: true; spacing: 12
-                    Chip { icon: "audio-input-microphone" }
+                    Chip { icon: "audio-input-microphone-symbolic" }
                     ColumnLayout { Layout.fillWidth: true; spacing: 2
                         Txt { text: "Dettatura vocale"; size: 14; font.weight: Font.DemiBold }
                         Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12; alpha: 0.6
@@ -586,7 +589,7 @@ Window {
     Component { id: qBrowser
         Card {
             RowLayout { width: parent.width; spacing: 14
-                Chip { icon: "internet-web-browser" }
+                Chip { icon: "internet-web-browser-symbolic" }
                 ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; spacing: 2
                     Txt { text: "Browser predefinito"; size: 16; font.weight: Font.DemiBold }
                     Txt { text: win.st.browser || "—"; size: 13; alpha: 0.6 } }
@@ -611,7 +614,7 @@ Window {
                                            [g.massimo || 0, "Massima", "IA e grafica 3D · " + (g.massimo || 0) + " GB"]]
             ColumnLayout { width: parent.width; spacing: 14
                 RowLayout { Layout.fillWidth: true; spacing: 14
-                    Chip { icon: "video-display"; strong: true }
+                    Chip { icon: "video-display-symbolic"; strong: true }
                     ColumnLayout { Layout.fillWidth: true; spacing: 2
                         Txt { text: "Memoria grafica"; size: 16; font.weight: Font.DemiBold }
                         Txt { Layout.fillWidth: true; size: 13; alpha: 0.6; wrapMode: Text.WordWrap

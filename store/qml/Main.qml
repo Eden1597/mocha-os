@@ -19,7 +19,7 @@ QQC2.ApplicationWindow {
     property string query: store.startQuery
     property string exploreCat: "games"
     property string openApp: ""
-    Component.onCompleted: { if (sfocata) vetri.intera(win); if (store.startApp) openApp = store.startApp }
+    Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 60) }; if (sfocata) vetri.intera(win); if (store.startApp) openApp = store.startApp }
 
     readonly property var pages: [
         { key: "home", label: "Home", icon: "go-home" },

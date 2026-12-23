@@ -40,7 +40,7 @@ Window {
                         text: win.d.registro.length ? win.d.registro.join("\n") : "Non ha scritto niente prima di chiudersi." }
                 }
             }
-            Txt { Layout.fillWidth: true; visible: !!win.d.comando; text: "Ripara esegue: " + win.d.comando; size: 11; alpha: 0.6; elide: Text.ElideRight }
+            Txt { Layout.fillWidth: true; visible: !!win.d.comando; text: "Ripara esegue: " + win.d.comando; size: 12; alpha: 0.6; elide: Text.ElideRight }
             RowLayout {
                 Layout.fillWidth: true; spacing: 10
                 Btn { text: "Copia"; icon: "edit-copy"; onClicked: { api.copia(); win.andata = true; win.stato = "Copiato" } }

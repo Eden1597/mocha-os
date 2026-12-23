@@ -5,7 +5,7 @@ import Mocha
 // «Perché è lento?»: la risposta in una frase, quattro indicatori e chi sta pesando di più.
 Window {
     id: win
-    width: 720; height: 700
+    width: 720; height: misura.alta
     visible: true
     color: "transparent"
     title: "Perché è lento?"
@@ -32,14 +32,16 @@ Window {
         Rectangle { Layout.fillWidth: true; height: 6; radius: 3; color: Qt.rgba(1, 1, 1, 0.08)
             Rectangle { height: parent.height; radius: 3; width: noto ? parent.width * Math.min(1, value / 100) : 0; color: hot ? Theme.red : Theme.accent
                         Behavior on width { NumberAnimation { duration: Theme.ms(500); easing.type: Easing.OutCubic } } } }
-        Txt { text: sub; size: 11; alpha: 0.6; visible: !!sub }
+        Txt { text: sub; size: 12; alpha: 0.6; visible: !!sub }
     }
 
     Glass {
         anchors.fill: parent; anchors.margins: 12
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+        Altezza { id: misura; massima: 700; minima: 360; serve: colonna.implicitHeight; pronta: win.inRete ? !!win.r : !!win.info }
         ColumnLayout {
+            id: colonna
             anchors.fill: parent; spacing: 16
             Testata {
                 icona: "mochaglass-lento"; aCapo: true; stato: win.tone; pulsa: !!win.info && win.info.kind !== "ok"
@@ -58,14 +60,14 @@ Window {
                 ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.alignment: Qt.AlignTop; spacing: 6
                     Txt { text: "Disco"; size: 12; alpha: 0.6 }
                     Txt { text: (win.info ? win.info.disk : 0) + " MB/s"; size: 28; display: true; font.weight: Font.Bold; font.features: { "tnum": 1 } }
-                    Txt { text: win.info && win.info.disk >= 120 ? "molto impegnato" : "tranquillo"; size: 11; alpha: 0.6 } }
+                    Txt { text: win.info && win.info.disk >= 120 ? "molto impegnato" : "tranquillo"; size: 12; alpha: 0.6 } }
             }
             Txt { text: win.inRete ? "Chi usa la rete" : win.info && win.info.kind === "mem" ? "Chi usa più memoria" : win.info && win.info.kind === "disk" ? "Chi usa di più il disco" : "Chi lavora di più"
                   size: 12; alpha: 0.6; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
             ListView {
                 id: list
-                Layout.fillWidth: true; Layout.fillHeight: true
-                clip: true; spacing: 6; interactive: false
+                Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: count * 60 - 6
+                clip: true; spacing: 6; interactive: contentHeight > height; boundsBehavior: Flickable.StopAtBounds
                 model: win.inRete ? (win.r ? win.r.apps : []) : win.info ? win.info.apps : []
                 delegate: Rectangle {
                     required property var modelData
@@ -80,7 +82,7 @@ Window {
                         Ico { name: modelData.icon; px: 26 }
                         ColumnLayout { Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: 0
                             Txt { text: modelData.name + (modelData.pids.length > 1 ? "  ·  " + modelData.pids.length + " parti" : ""); size: 14; font.weight: Font.DemiBold; Layout.fillWidth: true; elide: Text.ElideRight }
-                            Txt { text: modelData.stopped ? "In pausa" : modelData.altro ? "Giochi, chiamate e video che non dicono di chi sono" : modelData.system ? "Parte del sistema, non toccarla" : ""; size: 11; alpha: 0.6; visible: !!text } }
+                            Txt { text: modelData.stopped ? "In pausa" : modelData.altro ? "Giochi, chiamate e video che non dicono di chi sono" : modelData.system ? "Parte del sistema, non toccarla" : ""; size: 12; alpha: 0.6; visible: !!text } }
                         Txt { visible: win.inRete; text: modelData.totText ? modelData.totText + " finora" : ""; size: 12; alpha: 0.6; Layout.preferredWidth: 96; horizontalAlignment: Text.AlignRight }
                         Txt { visible: win.inRete; text: modelData.giuText ? "↓ " + modelData.giuText : ""; size: 13; alpha: 0.85; font.features: { "tnum": 1 }; Layout.preferredWidth: 84; horizontalAlignment: Text.AlignRight }
                         Txt { visible: win.inRete; text: modelData.suText ? "↑ " + modelData.suText : ""; size: 13; alpha: 0.85; font.features: { "tnum": 1 }; Layout.preferredWidth: 84; horizontalAlignment: Text.AlignRight }

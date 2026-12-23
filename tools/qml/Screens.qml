@@ -64,7 +64,7 @@ Window {
                                         border.width: 2; border.color: parent.k === "principale" ? Theme.overlay : Theme.accent }
                         }
                         Txt { text: modelData[1]; size: 14; font.weight: Font.DemiBold; anchors.horizontalCenter: parent.horizontalCenter }
-                        Txt { text: modelData[2]; size: 11; alpha: 0.6; anchors.horizontalCenter: parent.horizontalCenter }
+                        Txt { text: modelData[2]; size: 12; alpha: 0.6; anchors.horizontalCenter: parent.horizontalCenter }
                     }
                     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onEntered: win.sel = index; onClicked: win.pick(index) }
                 }

@@ -20,7 +20,8 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 SFONDO = "Mocha OS - Notte di luna.jpg"
 SFONDO_SISTEMA = "/usr/share/mochaos/payload/.local/share/mochaglass-sfondi/" + SFONDO
 ACCENTO = "#a490df"
-DOCK_APP = ["org.kde.dolphin", "org.mozilla.firefox", "kitty", "mochaglass-store", "mochaglass-studio",
+# per chi comincia: Terminale e Mocha Studio restano nel menu
+DOCK_APP = ["org.kde.dolphin", "org.mozilla.firefox", "libreoffice-writer", "mochaglass-store",
             "mochaglass-tv", "mochaglass-ai", "systemsettings"]
 DOCK_STILE = ["badgeColorMode", "badgeCustomColor", "clipIconBackgroundEnabled", "clipIconToShape", "cursorGlow",
               "disableButtonInactiveSvg", "disableButtonSvg", "groupingStrategy", "iconClipRadius", "iconOnly",

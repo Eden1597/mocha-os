@@ -244,6 +244,23 @@ def notify_async(title, body, icon, actions, on_action):
     threading.Thread(target=run, daemon=True).start()
 
 
+def dnd_attivo():
+    """«Non disturbare» acceso (plasmanotifyrc, Until nel futuro)."""
+    import datetime as dt
+    r = subprocess.run(["kreadconfig6", "--file", "plasmanotifyrc", "--group", "DoNotDisturb", "--key", "Until"], capture_output=True, text=True)
+    try:
+        n = [int(float(x)) for x in r.stdout.strip().split(",")]
+        return dt.datetime(*n[:6]) > dt.datetime.now()
+    except (TypeError, ValueError):
+        return False
+
+
+def suono(nome):
+    """Un suono di Mocha OS; suoni.py rispetta l'interruttore dei suoni di sistema."""
+    subprocess.Popen([sys.executable, os.path.join(HOME, ".local/share/mochaglass-tools/suoni.py"), "play", nome],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
 def osd(text, icon):
     subprocess.Popen(["gdbus", "call", "--session", "--dest", "org.kde.plasmashell", "--object-path", "/org/kde/osdService",
                       "--method", "org.kde.osdService.showText", icon, text], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -374,6 +391,8 @@ class Extras:
                 with open(path, "w") as fh:
                     json.dump(data, fh, indent=1, ensure_ascii=False)
             notify_async("Promemoria", text, "appointment-soon", {"fatto": "Fatto", "dopo": "Tra 10 minuti"}, act)
+        if changed and not dnd_attivo():
+            suono("mocha-reminder")          # uno solo, anche se scadono in più insieme
         if changed:
             with open(path, "w") as fh:
                 json.dump(items, fh, indent=1, ensure_ascii=False)

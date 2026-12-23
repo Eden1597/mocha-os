@@ -80,7 +80,10 @@ def scarta(nome):
 
 
 # cartelle da lasciare fuori solo in quel punto (altrove lo stesso nome è codice: accent/steam)
-SCARTA_PERCORSI = ["mochaglass-fixes/steam"]
+# l'ambiente Wine di «Programmi Windows»: file di Microsoft e dati di chi usa il PC
+SCARTA_PERCORSI = ["mochaglass-fixes/steam", "mochaglass-windows/prefix"]
+# file ancora in lavorazione altrove, da non salvare per ora: MOCHA_SALTA="mochaglass-accent/a.py:…" salva.sh
+SALTA = set(filter(None, os.environ.get("MOCHA_SALTA", "").split(":")))
 
 
 def copia(src, dst, saltati):
@@ -90,7 +93,7 @@ def copia(src, dst, saltati):
         rel = os.path.relpath(d, src)
         for f in sorted(files):
             p = os.path.join(d, f)
-            if scarta(f) or os.path.islink(p):
+            if scarta(f) or os.path.islink(p) or os.path.relpath(p, SH) in SALTA:
                 continue
             if os.path.getsize(p) > MAX_BYTE:
                 saltati.append(os.path.relpath(p, SH))

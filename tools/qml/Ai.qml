@@ -164,7 +164,7 @@ Window {
                         Txt {
                             visible: row.who === "ai" && !win.busy && row.text.length > 0 && bh.hovered
                             anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
-                            text: "Copia"; size: 11; color: Theme.accent
+                            text: "Copia"; size: 12; color: Theme.accent
                             MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: api.copy(row.text) }
                         }
                         HoverHandler { id: bh }

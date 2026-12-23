@@ -11,7 +11,7 @@ Rectangle {
     property bool selected: false
     property bool danger: false
     readonly property color tinta: danger ? Theme.red : Theme.accent
-    readonly property bool aLinea: /^(document|edit|folder|go|list|media|view)-|^(download|update-none|unlock|system-reboot)$/.test(icon)
+    readonly property bool aLinea: /^(document|edit|folder|go|list|media|view)-|^(download|update-none|unlock|system-reboot)$|-symbolic$/.test(icon)
     property real size: 14
     signal clicked()
     implicitHeight: 40; implicitWidth: row.implicitWidth + 32

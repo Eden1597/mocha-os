@@ -19,7 +19,7 @@ QQC2.ApplicationWindow {
     readonly property bool sfocata: vetri.attivo
     color: sfocata ? Qt.alpha(Theme.crust, 0.76) : Theme.crust
     readonly property color barra: sfocata ? Qt.rgba(0, 0, 0, 0.16) : Theme.mantle      // barre in alto e di lato
-    Component.onCompleted: if (sfocata) vetri.intera(win)
+    Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 60) }; if (sfocata) vetri.intera(win) }
 
     readonly property color accent: win.accentNow
     property bool closeOk: false

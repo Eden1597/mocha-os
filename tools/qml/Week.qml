@@ -57,7 +57,7 @@ Window {
                             }
                             Txt { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom
                                   anchors.bottomMargin: Math.max(6, parent.height * modelData.secs / win.maxDay) + 4
-                                  visible: modelData.secs >= 60; text: win.fmt(modelData.secs); size: 11; alpha: 0.7 }
+                                  visible: modelData.secs >= 60; text: win.fmt(modelData.secs); size: 12; alpha: 0.7 }
                         }
                         Txt { text: modelData.label; size: 12; alpha: index === 6 ? 1 : 0.6; Layout.alignment: Qt.AlignHCenter
                               font.weight: index === 6 ? Font.DemiBold : Font.Normal }

@@ -4,6 +4,16 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ## 1.0 — 23 dicembre 2026
 
+### Ritocchi prima della ISO
+
+- **Finestre su misura:** Pulizia, Note, «Perché è lento?» e Custodia sono alte quanto quello che mostrano. Sui portatili piccoli nessuna finestra esce più dallo schermo.
+- **Scritte più leggibili:** le più piccole passano da 11 a 12 punti.
+- **Impostazioni:** icone tutte a linea e di un colore solo. Quelle sul fondo colorato ora si vedono bene.
+- **Finestre più rapide:** si aprono e si chiudono in circa un quinto di tempo in meno. L'isola resta com'era.
+- **Promemoria:** quando ne scade uno senti un suono, tranne con «Non disturbare».
+- **Dock di chi installa Mocha OS:** c'è Writer; Terminale e Mocha Studio restano nel menu.
+- **Controller Xbox:** attivando la fonte dei driver gli aggiornamenti di sistema non si bloccano più.
+
 ### Mocha TV: scrivere e cercare con il controller
 
 - **Tastiera a schermo:** ora compare anche quando clicchi un campo col puntatore (levetta destra) e quando il campo si apre in ritardo, come le lenti di ricerca. Se la selezione è su un campo, in basso leggi «A per scrivere».

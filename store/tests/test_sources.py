@@ -76,6 +76,7 @@ class ReviewFixesSourcesTest(unittest.TestCase):
         ten = src["terra"].enable_cmd[-1]
         self.assertIn("rpm -q terra-release", ten)
         self.assertIn("terra.enabled=1", ten)
+        self.assertTrue(ten.endswith("&& dnf5 config-manager setopt 'terra.excludepkgs=darkly*'"))
 
 if __name__ == "__main__":
     unittest.main()

@@ -82,14 +82,14 @@ Window {
                             Txt { id: codeT; anchors.centerIn: parent; text: modelData.code; size: 13; font.family: "monospace"; color: Theme.accent } }
                         ColumnLayout { Layout.fillWidth: true; spacing: 0
                             Txt { Layout.fillWidth: true; text: modelData.preview || "— vuoto —"; size: 14; alpha: modelData.text ? 1 : 0.6 }
-                            Txt { Layout.fillWidth: true; visible: !!modelData.note; text: modelData.note || ""; size: 11; alpha: 0.6 } }
+                            Txt { Layout.fillWidth: true; visible: !!modelData.note; text: modelData.note || ""; size: 12; alpha: 0.6 } }
                         Txt { visible: rh.hovered; text: "Modifica"; size: 12; color: Theme.accent
                               MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: win.edit(modelData) } }
                     }
                     MouseArea { anchors.fill: parent; z: -1; onClicked: win.choose(index) }
                 }
             }
-            Txt { text: "Invio: incolla · Ctrl+E: modifica · Esc: chiudi"; size: 11; alpha: 0.6; Layout.alignment: Qt.AlignHCenter }
+            Txt { text: "Invio: incolla · Ctrl+E: modifica · Esc: chiudi"; size: 12; alpha: 0.6; Layout.alignment: Qt.AlignHCenter }
         }
 
         // ---- modifica

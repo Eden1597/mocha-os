@@ -6,7 +6,7 @@ import Mocha
 // «Ponte rapido»: accendi, inquadra il codice col telefono, e la lista dei telefoni abbinati.
 Window {
     id: win
-    width: 760; height: 680
+    width: 760; height: misura.alta
     visible: true
     color: "transparent"
     title: "Ponte rapido"
@@ -41,6 +41,7 @@ Window {
         anchors.fill: parent; anchors.margins: 12
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+        Altezza { id: misura; massima: 680; serve: 9999 }
         ColumnLayout {
             anchors.fill: parent; spacing: 16
             Testata {

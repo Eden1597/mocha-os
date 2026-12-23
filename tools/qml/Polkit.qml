@@ -163,8 +163,8 @@ Window {
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
                     spacing: 4
                     Txt { visible: api.prog !== ""; Layout.fillWidth: true; text: "Programma: " + api.prog
-                          size: 11; alpha: 0.7; elide: Text.ElideMiddle }
-                    Txt { Layout.fillWidth: true; text: "Permesso: " + api.azione; size: 11; alpha: 0.7
+                          size: 12; alpha: 0.7; elide: Text.ElideMiddle }
+                    Txt { Layout.fillWidth: true; text: "Permesso: " + api.azione; size: 12; alpha: 0.7
                           elide: Text.ElideMiddle }
                 }
             }

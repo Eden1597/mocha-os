@@ -37,6 +37,6 @@ Item {
         transform: Translate { id: rise; y: 12 }
         Component.onCompleted: enter.start()
         ParallelAnimation { id: enter
-            NumberAnimation { target: inner; property: "opacity"; to: 1; duration: Theme.ms(300); easing.type: Easing.OutCubic }
-            NumberAnimation { target: rise; property: "y"; to: 0; duration: Theme.ms(420); easing.type: Easing.OutCubic } } }
+            NumberAnimation { target: inner; property: "opacity"; to: 1; duration: Theme.ms(240); easing.type: Easing.OutCubic }
+            NumberAnimation { target: rise; property: "y"; to: 0; duration: Theme.ms(340); easing.type: Easing.OutCubic } } }
 }

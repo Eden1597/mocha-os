@@ -47,7 +47,9 @@ FONTI = {
                   "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-%s.noarch.rpm" % (RELEASE, RELEASE)},
     "terra": {
         "nome": "Terra (Fyra Labs)", "repo": "terra",
-        "attiva": "dnf install -y --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release"},
+        "attiva": "dnf install -y --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release\n"
+                  # Terra divide Darkly in pacchetti diversi da quelli in uso: senza questo si bloccano tutti gli aggiornamenti
+                  "dnf5 config-manager setopt 'terra.excludepkgs=darkly*'"},
 }
 
 

@@ -6,7 +6,7 @@ import re
 import sys
 
 ANGOLI = {32, 26, 24, 20, 16, 12}
-TESTI = {28, 20, 16, 14, 13, 12, 11}
+TESTI = {28, 20, 16, 14, 13, 12}
 TAVOLOZZA = {"cdd6f4", "11111b", "181825", "1e1e2e", "a6e3a1", "fab387", "f38ba8", "f9e2af", "b4befe"}
 grave = 0
 
@@ -35,7 +35,7 @@ for f in sys.argv[1:]:
             if float(t) < 11:
                 di(f, n, "DA CORREGGERE", "testo a %s pixel: il minimo è 11" % t)
             elif float(t) < 30 and float(t) not in TESTI:
-                di(f, n, "da guardare", "testo a %s fuori scala (28 20 16 14 13 12 11)" % t)
+                di(f, n, "da guardare", "testo a %s fuori scala (28 20 16 14 13 12)" % t)
         for a in re.findall(r"\balpha: *(0?\.\d+)", r):
             if float(a) < 0.6 and "enabled" not in r:
                 di(f, n, "DA CORREGGERE", "testo con opacità %s: il minimo è 0.6" % a)

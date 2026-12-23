@@ -5,7 +5,7 @@ import Mocha
 // Pulizia intelligente: cosa occupa spazio, quanto si recupera. Niente e' selezionato in partenza: scegli tu.
 Window {
     id: win
-    width: 820; height: 720
+    width: 820; height: misura.alta
     visible: true
     color: "transparent"
     title: "Pulizia"
@@ -45,7 +45,10 @@ Window {
         anchors.fill: parent; anchors.margins: 12
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+        // la mappa usa tutto lo spazio che c'è
+        Altezza { id: misura; massima: 720; minima: 360; serve: win.scheda === "mappa" ? 9999 : colonna.implicitHeight; pronta: win.scheda === "mappa" || !!win.info }
         ColumnLayout {
+            id: colonna
             anchors.fill: parent; spacing: 16
             Testata {
                 icona: "mochaglass-pulizia"; titolo: "Pulizia"
@@ -102,6 +105,7 @@ Window {
             }
             Item {
                 visible: win.scheda === "pulizia"
+                implicitHeight: Math.max(120, list.contentHeight)
                 Layout.fillWidth: true; Layout.fillHeight: true
                 Column { anchors.centerIn: parent; spacing: 12; visible: !win.info
                     Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 40; height: 40; radius: 20; color: "transparent"

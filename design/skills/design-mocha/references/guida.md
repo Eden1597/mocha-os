@@ -11,7 +11,7 @@ Gli piacciono (22/12/2026): Material Design, macOS, Dux Shell (duxlabs-dev), e i
 - **Una griglia sola** per finestra o widget; il vuoto è voluto e sta tra i gruppi, non dentro.
 - **Numero grande, etichetta piccola** quando c'è un dato da mostrare.
 - **Vetro fuori, riquadri tonali dentro:** mai una seconda sfocatura dentro una finestra.
-- **Icone di azione a linea, di un colore solo;** a colori solo le app e i file.
+- **Icone di azione a linea, di un colore solo;** a colori solo le app e i file. In Impostazioni si usano i nomi `…-symbolic`: `Chip` e `Btn` le tingono da soli (accento, o `Theme.crust` se il fondo è d'accento).
 - **Foto e copertine** a piena larghezza, con cornice di 1 pixel.
 - **Titoli sottili (Light, da 48 in su)** solo a tutto schermo: Benvenuto, Mocha TV, Il tuo Mocha. Nelle finestre 28 Bold.
 - Niente caratteri con le grazie nell'interfaccia.
@@ -66,13 +66,15 @@ Ombra solo sulla superficie esterna (la mette `Glass` o `Card`). Bordo di 1 pixe
 | Titolo di sezione | 16 | Bold | 1 |
 | Testo; nome di una riga | 14 | normale; DemiBold | 0.75 |
 | Dettaglio | 13 o 12 | normale | 0.6 |
-| Etichetta minuscola | 11 | normale | 0.6 |
+| Etichetta minuscola | 12 | normale | 0.6 |
 
-Inter; titoli Inter Display; codici e chiavi JetBrains Mono. Numeri che cambiano: `font.features: { "tnum": 1 }`.
+Niente testi sotto 12 (Cristiano, 23/12/2026). Inter; titoli Inter Display; codici e chiavi JetBrains Mono. Numeri che cambiano: `font.features: { "tnum": 1 }`.
 Distanze: 2, 4, 8, 12, 16, 20, 26. Elementi di una riga 12, blocchi di una finestra 16, titolo e sottotitolo 2.
 Icona nell'intestazione 48, in una riga 26, in un pulsante 18.
 
 ## Struttura di una finestra
+
+Altezza: quella del contenuto, con il componente `Altezza` (esempio in `Cleanup.qml`); mai più dello schermo meno 60. Gli elenchi che non ci stanno scorrono.
 
 Intestazione (icona 48, titolo, sottotitolo che dice lo stato, `Chiudi` in alto a destra), contenuto, riga in basso alta 40 con l'esito a sinistra e le azioni secondarie a destra. Si sposta trascinando il fondo (`win.startSystemMove()`). Esc torna indietro di un passo, poi chiude. Se è in corso qualcosa che non va interrotto, la prima volta avvisa e la seconda chiude.
 
@@ -89,7 +91,7 @@ Sempre `Theme.ms(n)`; nei widget `n * Kirigami.Units.longDuration / 250`. Curva 
 | Mouse sopra, pressione (scala 0.96) | 120 |
 | Dissolvenza, cambio di stato | 180 |
 | Spostamento | 240 |
-| Apertura del contenuto | la fa `Glass` (300 e 420): non aggiungerne un'altra |
+| Apertura del contenuto | la fa `Glass` (240 e 340): non aggiungerne un'altra |
 | Isola, menu, Impostazioni rapide | 460 larghezza, 420 altezza, `OutBack` overshoot 1.2 |
 
 `OutBack` solo per isola e pannelli che nascono da una capsula. Cicli infiniti: `running` legato a «si vede».

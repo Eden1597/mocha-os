@@ -87,7 +87,7 @@ Window {
                         Item {
                             x: lanes.width * index / (win.d.to - win.d.from); height: lanes.height
                             Rectangle { width: 1; height: parent.height - 4; y: 24; color: Qt.rgba(1, 1, 1, index % 2 ? 0.04 : 0.08) }
-                            Txt { y: 0; x: -width / 2; text: (win.d.from + index) + ":00"; size: 11; alpha: 0.6
+                            Txt { y: 0; x: -width / 2; text: (win.d.from + index) + ":00"; size: 12; alpha: 0.6
                                   visible: index < win.d.to - win.d.from || index === 0 }
                         }
                     }
@@ -194,7 +194,7 @@ Window {
                         visible: scrub.containsMouse || appHoverAny
                         property bool appHoverAny: false
                         x: scrub.mouseX; y: 22; width: 1; height: 250; color: Qt.rgba(1, 1, 1, 0.35)
-                        Txt { y: 252; x: -width / 2; text: win.hhmm(win.tOf(scrub.mouseX)); size: 11 }
+                        Txt { y: 252; x: -width / 2; text: win.hhmm(win.tOf(scrub.mouseX)); size: 12 }
                     }
                 }
             }
@@ -258,7 +258,7 @@ Window {
                                 Row { id: sr; anchors.centerIn: parent; spacing: 8
                                     Ico { name: "window-duplicate"; px: 16; anchors.verticalCenter: parent.verticalCenter }
                                     Txt { text: modelData.name; size: 13; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
-                                    Txt { text: modelData.n + " finestre · " + modelData.when; size: 11; alpha: 0.6; anchors.verticalCenter: parent.verticalCenter } }
+                                    Txt { text: modelData.n + " finestre · " + modelData.when; size: 12; alpha: 0.6; anchors.verticalCenter: parent.verticalCenter } }
                                 MouseArea { id: sh; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: m => { if (m.button === Qt.RightButton) { api.deleteSession(modelData.key); win.sess = api.sessions() }

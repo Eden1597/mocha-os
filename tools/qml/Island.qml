@@ -634,7 +634,7 @@ QtObject {
             Grid {
                 columns: 7; columnSpacing: 2; rowSpacing: 2
                 Repeater { model: ["L", "M", "M", "G", "V", "S", "D"]
-                    Txt { required property string modelData; width: 38; horizontalAlignment: Text.AlignHCenter; text: modelData; size: 11; alpha: 0.6; font.weight: Font.DemiBold } }
+                    Txt { required property string modelData; width: 38; horizontalAlignment: Text.AlignHCenter; text: modelData; size: 12; alpha: 0.6; font.weight: Font.DemiBold } }
                 Repeater {
                     model: 42
                     Item {
@@ -672,7 +672,7 @@ QtObject {
                     Rectangle { implicitWidth: 3; Layout.fillHeight: true; radius: 2; color: modelData.color }
                     ColumnLayout { Layout.fillWidth: true; spacing: 0
                         Txt { Layout.fillWidth: true; text: modelData.title; size: 13; font.weight: Font.DemiBold }
-                        Txt { size: 11; alpha: 0.6
+                        Txt { size: 12; alpha: 0.6
                               text: (ag.scelto ? (modelData.allDay ? "Tutto il giorno" : "") : modelData.day === 0 ? "Oggi" : modelData.day === 1 ? "Domani" : new Date(modelData.at).toLocaleDateString(Qt.locale(), "dddd"))
                                     + (modelData.allDay ? "" : (ag.scelto ? "" : " · ") + Qt.formatTime(new Date(modelData.at), "HH:mm")) + (modelData.reminder ? " · promemoria" : "") } }
                 }
@@ -700,7 +700,7 @@ QtObject {
         Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
         Column { anchors.centerIn: parent; spacing: 4
             Ico { anchors.horizontalCenter: parent.horizontalCenter; name: tile.icon; px: 20 }
-            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: tile.label; size: 11; color: tile.on ? root.ink : root.sub } }
+            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: tile.label; size: 12; color: tile.on ? root.ink : root.sub } }
         MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tile.clicked()
             onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) }
     }
@@ -726,10 +726,10 @@ QtObject {
         Row { visible: !!parent.w; Layout.alignment: Qt.AlignHCenter; spacing: 4
             Repeater { model: parent.parent.w ? parent.parent.w.hours : []
                 Column { required property var modelData; width: 64; spacing: 3
-                    Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.h; size: 11; alpha: 0.6 }
+                    Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.h; size: 12; alpha: 0.6 }
                     Ico { anchors.horizontalCenter: parent.horizontalCenter; name: modelData.icon; px: 22 }
                     Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.temp + "°"; size: 12; font.weight: Font.DemiBold }
-                    Txt { anchors.horizontalCenter: parent.horizontalCenter; visible: modelData.rain > 0; text: modelData.rain + "%"; size: 11; color: Theme.blue } } } }
+                    Txt { anchors.horizontalCenter: parent.horizontalCenter; visible: modelData.rain > 0; text: modelData.rain + "%"; size: 12; color: Theme.blue } } } }
         Rectangle { visible: !!parent.w; Layout.fillWidth: true; implicitHeight: 1; color: Qt.rgba(1, 1, 1, 0.08) }
         Repeater { model: parent.w ? parent.w.days : []
             RowLayout { required property var modelData; Layout.fillWidth: true; spacing: 12
@@ -769,7 +769,7 @@ QtObject {
                     Pill { icon: "media-skip-forward"; onClicked: api.action("Next", root.st.music.bus) } } }
         }
         RowLayout { visible: !!parent.m && parent.m.length > 0; Layout.fillWidth: true; spacing: 10
-            Txt { Layout.preferredWidth: 40; horizontalAlignment: Text.AlignRight; text: mp.tempo(mp.pos); size: 11; color: root.sub; font.features: { "tnum": 1 } }
+            Txt { Layout.preferredWidth: 40; horizontalAlignment: Text.AlignRight; text: mp.tempo(mp.pos); size: 12; color: root.sub; font.features: { "tnum": 1 } }
             Item { Layout.fillWidth: true; implicitHeight: 16
                 Rectangle { id: pista; anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: pm2.containsMouse || pm2.pressed ? 7 : 4; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.12)
                     Behavior on height { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
@@ -780,7 +780,7 @@ QtObject {
                     onPositionChanged: (e) => { if (pressed) vai(e.x) }
                     onReleased: { mp.fermo = Date.now() + 1500; api.salta(mp.m.bus, mp.m.track, mp.pos) }
                     onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) } }
-            Txt { Layout.preferredWidth: 40; text: mp.m ? mp.tempo(mp.m.length || 0) : ""; size: 11; color: root.sub; font.features: { "tnum": 1 } } }
+            Txt { Layout.preferredWidth: 40; text: mp.m ? mp.tempo(mp.m.length || 0) : ""; size: 12; color: root.sub; font.features: { "tnum": 1 } } }
     }
 
     component ShortcutsPage: GridLayout {

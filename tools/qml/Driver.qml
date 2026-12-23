@@ -6,7 +6,7 @@ import Mocha
 // Driver: i dispositivi collegati e cosa serve loro; oppure descrivi un dispositivo e cerco nelle fonti.
 Window {
     id: win
-    width: 900; height: 780
+    width: 900; height: misura.alta
     visible: true
     color: "transparent"
     title: "Driver"
@@ -66,7 +66,7 @@ Window {
                     Rectangle { visible: (win.nomiFonte[pr.v.tipo] || "") !== ""; radius: height / 2; height: 20; width: ft.implicitWidth + 14
                         color: pr.v.tipo === "comunita" ? Theme.alpha(Theme.peach, 0.18) : pr.v.tipo === "rpmfusion" ? Theme.alpha(Theme.blue, 0.18)
                              : Theme.alpha(Theme.accent, 0.16)
-                        Txt { id: ft; anchors.centerIn: parent; size: 11; font.weight: Font.DemiBold
+                        Txt { id: ft; anchors.centerIn: parent; size: 12; font.weight: Font.DemiBold
                               text: pr.v.copr ? "Copr" : pr.v.repo === "terra" || pr.v.attivaFonte === "terra" ? "Terra" : win.nomiFonte[pr.v.tipo] || "" } } }
                 Txt { Layout.fillWidth: true; visible: !!pr.v.spiega; text: pr.v.spiega || ""; size: 12; alpha: 0.65; wrapMode: Text.WordWrap }
                 Txt { Layout.fillWidth: true; visible: !!pr.v.attivaFonte && !pr.v.installato; size: 12; color: Theme.yellow; wrapMode: Text.WordWrap
@@ -74,7 +74,7 @@ Window {
                 Txt { Layout.fillWidth: true; visible: !!win.confermare[pr.v.id] && win.inCorso !== pr.v.id; size: 12; color: Theme.peach; wrapMode: Text.WordWrap
                       text: pr.v.tipo === "comunita" ? "Fonte della comunità: nessuno la controlla per te. " + (pr.v.nota || "") + " Premi di nuovo per installare."
                                                       : "Premi di nuovo per attivare la fonte e installare." }
-                Txt { Layout.fillWidth: true; visible: !!pr.v.pacchetti && pr.v.pacchetti.length > 0; size: 11; alpha: 0.6
+                Txt { Layout.fillWidth: true; visible: !!pr.v.pacchetti && pr.v.pacchetti.length > 0; size: 12; alpha: 0.6
                       text: (pr.v.pacchetti || []).join(" · ") }
             }
             Txt { visible: !!pr.v.installato; text: "✓ Installato"; size: 13; color: Theme.green; font.weight: Font.DemiBold }
@@ -92,6 +92,7 @@ Window {
         anchors.fill: parent; anchors.margins: 12
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+        Altezza { id: misura; massima: 780; serve: 9999 }
         ColumnLayout {
             anchors.fill: parent; spacing: 16
             Testata {
@@ -191,7 +192,7 @@ Window {
                 color: win.inCorso === "" ? Theme.alpha(win.esitoOk ? Theme.green : Theme.red, 0.12) : Qt.rgba(0, 0, 0, 0.25)
                 ColumnLayout { id: lcol; anchors.fill: parent; anchors.margins: 10; spacing: 2
                     Repeater { model: win.inCorso !== "" ? win.righe : []
-                        delegate: Txt { required property string modelData; Layout.fillWidth: true; text: modelData; size: 11; alpha: 0.6; elide: Text.ElideRight
+                        delegate: Txt { required property string modelData; Layout.fillWidth: true; text: modelData; size: 12; alpha: 0.6; elide: Text.ElideRight
                                         font.family: "monospace" } }
                     Txt { visible: win.inCorso === "" && win.esito !== ""; Layout.fillWidth: true; text: win.esito; size: 13; wrapMode: Text.WordWrap
                           color: win.esitoOk ? Theme.green : Theme.red } }

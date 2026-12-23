@@ -6,7 +6,7 @@ import Mocha
 // Note veloci: scrivi e Invio per aggiungere; clic sul cerchio per spuntare.
 ApplicationWindow {
     id: win
-    width: 440; height: 560
+    width: 440; height: misura.alta
     visible: true
     color: "transparent"
     title: "Note veloci"
@@ -20,7 +20,9 @@ ApplicationWindow {
         anchors.fill: parent; anchors.margins: 12
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+        Altezza { id: misura; massima: 560; serve: colonna.implicitHeight }
         ColumnLayout {
+            id: colonna
             anchors.fill: parent; spacing: 16
             Testata {
                 icona: "mochaglass-note"; titolo: "Note"; onChiudi: Qt.quit()
@@ -40,7 +42,7 @@ ApplicationWindow {
                 }
             }
             ListView {
-                Layout.fillWidth: true; Layout.fillHeight: true
+                Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: Math.max(80, contentHeight)
                 clip: true; spacing: 6
                 model: win.notes
                 add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.ms(180) } }

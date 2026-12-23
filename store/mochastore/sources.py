@@ -23,9 +23,11 @@ def reenable_or(check_pkgs, repos, install_sh):
 
 
 def terra_enable_cmd():
-    return reenable_or(["terra-release"], ["terra"],
-                       "dnf5 -y install --nogpgcheck --repofrompath "
-                       "'terra,https://repos.fyralabs.com/terra$releasever' terra-release")
+    c = reenable_or(["terra-release"], ["terra"],
+                    "dnf5 -y install --nogpgcheck --repofrompath "
+                    "'terra,https://repos.fyralabs.com/terra$releasever' terra-release")
+    # Terra divide Darkly in pacchetti diversi da quelli in uso: senza l'esclusione si bloccano tutti gli aggiornamenti
+    return c[:-1] + [c[-1] + " && dnf5 config-manager setopt 'terra.excludepkgs=darkly*'"]
 
 
 @dataclass
