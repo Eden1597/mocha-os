@@ -1,8 +1,8 @@
 """Impostazioni di Mocha OS: le impostazioni di sistema riorganizzate e in stile Mocha OS.
 
 Ogni categoria ha in alto i comandi rapidi (fatti qui, senza aprire niente: Wi-Fi, volume,
-luce notturna, profilo energetico...) e sotto le pagine complete di KDE, con nomi semplici,
-che si aprono in una finestra a parte (kcmshell6) con il tema Mocha.
+luce notturna, profilo energetico...) e sotto le pagine complete. Quasi tutte sono di Mocha OS
+(tools/pagine); le poche rimaste a KDE si aprono in una finestra a parte (kcmshell6).
 Le impostazioni KDE originali restano raggiungibili da "Tutte le impostazioni KDE".
 
 Uso: mt.py impostazioni [categoria]
@@ -17,9 +17,11 @@ import sys
 import threading
 import time
 
-from PySide6.QtCore import QObject, Property, Signal, Slot
+from PySide6.QtCore import Property, Signal, Slot
 
 import core
+from tools.pagine import PAGINE
+from tools.pagine.api import Pagine
 
 MODES_DIR = os.path.join(core.HOME, ".local/share/mochaglass-modes")
 STUDIO = os.path.join(core.HOME, ".local/share/mochaglass-studio/studio.py")
@@ -43,6 +45,7 @@ CATEGORIES = [
      "quick": ["wifi", "bt"],
      "items": [P("kcm_networkmanagement", "Connessioni", "Wi-Fi, cavo, VPN e password delle reti", "network-wired-symbolic", "wifi vpn rete ethernet password"),
                P("kcm_bluetooth", "Bluetooth", "Cuffie, mouse e altri dispositivi", "network-bluetooth-symbolic", "cuffie auricolari associa"),
+               P("kcm_mobile_hotspot", "Hotspot", "Condividi Internet di questo PC", "network-wireless-hotspot-symbolic", "hotspot tethering condividi wifi internet"),
                T("sottotitoli", "Sottotitoli dal vivo", "Scrive in basso quello che si sente dal PC", "mochaglass-sottotitoli", "sottotitoli trascrivi audio video chiamata sordo lingua"),
                T("cattura-lunga", "Cattura lunga", "Una pagina intera in una sola immagine o in PDF", "mochaglass-cattura-lunga", "cattura lunga schermata pagina intera scorri screenshot pdf"),
                T("trasmetti", "Trasmetti alla TV", "Lo schermo del PC sulla TV, senza cavo", "mochaglass-trasmetti", "trasmetti tv miracast smart view schermo proietta senza fili duplica"),
@@ -87,7 +90,12 @@ CATEGORIES = [
                P("kcm_gamecontroller", "Controller", "Joypad e volanti", "input-gaming-symbolic", "joypad gamepad"),
                P("kcm_tablet", "Tavoletta grafica", "Penna e tavoletta", "input-tablet-symbolic", "penna wacom"),
                P("kcm_kwinoptions", "Comportamento finestre", "Clic, focus e spostamento", "focus-windows-symbolic", "finestre clic"),
-               P("kcm_kwin_virtualdesktops", "Desktop virtuali", "Più scrivanie", "view-grid-symbolic", "desktop virtuali")]},
+               P("kcm_kwin_virtualdesktops", "Desktop virtuali", "Più scrivanie", "view-grid-symbolic", "desktop virtuali"),
+               P("kcm_kwintabbox", "Alt + Tab", "Come si passa da una finestra all'altra", "view-restore-symbolic", "alt tab cambia finestra"),
+               P("kcm_kwinscreenedges", "Bordi dello schermo", "Cosa succede portando il puntatore in un angolo", "video-display-symbolic", "angoli bordi angolo attivo"),
+               P("kcm_workspace", "Clic e suggerimenti", "Un clic o due, scorrimento e suggerimenti", "input-mouse-symbolic", "doppio clic singolo scorrimento tablet"),
+               P("kcm_touchpad", "Touchpad", "Tocco, gesti e scorrimento", "input-touchpad-symbolic", "touchpad tocco"),
+               P("kcm_virtualkeyboard", "Tastiera sullo schermo", "Per scrivere col tocco", "input-keyboard-virtual-symbolic", "tastiera virtuale schermo touch")]},
     {"id": "app", "sym": "view-app-grid-symbolic", "title": "App", "icon": "preferences-desktop-default-applications", "desc": "App predefinite, avvio e permessi",
      "quick": ["browser", "pronte", "profili"],
      "items": [T("store", "Mocha Store", "Installa e aggiorna le app", "mochaglass-store", "installa aggiorna negozio"),
@@ -96,14 +104,17 @@ CATEGORIES = [
                P("kcm_filetypes", "Tipi di file", "Con cosa aprire ogni tipo di file", "text-x-generic-symbolic", "apri con estensione"),
                P("kcm_autostart", "Avvio automatico", "App che partono all'accesso", "system-run-symbolic", "avvio esecuzione automatica"),
                P("kcm_app-permissions", "Permessi delle app", "Cosa può fare ogni app Flatpak", "security-high-symbolic", "flatpak permessi"),
-               P("kcm_plasmasearch", "Ricerca", "Cosa trova Hover", "search-symbolic", "hover krunner cerca")]},
+               P("kcm_plasmasearch", "Ricerca", "Cosa trova Hover", "search-symbolic", "hover krunner cerca"),
+               P("kcm_webshortcuts", "Ricerche sul web", "Motore di ricerca e sigle", "applications-internet-symbolic", "motore ricerca google duckduckgo web"),
+               P("kcm_kwinxwayland", "App meno recenti", "Compatibilità con i programmi per X11", "preferences-desktop-apps-symbolic", "x11 xwayland discord scorciatoie")]},
     {"id": "account", "sym": "system-users-symbolic", "title": "Account e privacy", "icon": "system-users", "desc": "Utenti, account online e sicurezza",
      "quick": ["user"],
      "items": [T("privacy", "Privacy", "Chi usa microfono, fotocamera e posizione", "security-high-symbolic", "microfono fotocamera"),
-               P("kcm_users", "Utenti", "Nome, immagine e password", "system-users-symbolic", "password utente foto"),
+               P("kcm_users", "Utente", "Nome, foto e password", "system-users-symbolic", "password utente foto"),
                P("kcm_kaccounts", "Account online", "Google, Nextcloud e altri", "applications-internet-symbolic", "google account"),
                P("kcm_kwallet", "Portafoglio", "Dove sono custodite le password", "dialog-password-symbolic", "password portafoglio"),
-               P("kcm_recentFiles", "Cronologia", "File e attività recenti", "document-open-recent-symbolic", "recenti cronologia")]},
+               P("kcm_recentFiles", "Cronologia", "File e attività recenti", "document-open-recent-symbolic", "recenti cronologia"),
+               P("kcm_feedback", "Dati inviati a KDE", "Statistiche d'uso anonime", "mail-send-symbolic", "telemetria statistiche dati")]},
     {"id": "sistema", "sym": "emblem-system-symbolic", "title": "Sistema", "icon": "computer", "desc": "Informazioni, aggiornamenti e manutenzione",
      "quick": ["about", "grafica"],
      "items": [T("checkup", "Check-up", "Controlla che sia tutto a posto", "checkmark-symbolic", "controllo salute"),
@@ -113,6 +124,8 @@ CATEGORIES = [
                P("kcm_regionandlang", "Lingua e formati", "Lingua, date, numeri e valuta", "preferences-desktop-locale-symbolic", "lingua italiano formato"),
                P("kcm_clock", "Data e ora", "Ora, fuso orario e sincronizzazione", "preferences-system-time-symbolic", "ora data fuso"),
                P("kcm_disks", "Dischi", "Salute dei dischi", "drive-harddisk-symbolic", "disco smart"),
+               P("kcm_device_automounter", "Dischi rimovibili", "Chiavette e dischi esterni", "drive-removable-media-symbolic", "usb chiavetta disco esterno monta espelli"),
+               P("kcm_desktoppaths", "Cartelle personali", "Dove finiscono documenti, foto e scaricati", "folder-symbolic", "cartelle documenti scaricati percorsi"),
                P("kcm_printer_manager", "Stampanti", "Aggiungi e gestisci le stampanti", "printer-symbolic", "stampa"),
                P("kcm_baloofile", "Ricerca file", "Indicizzazione dei file", "system-search-symbolic", "indicizza baloo"),
                P("kcm_about-distro", "Informazioni", "Dettagli tecnici del PC", "help-about-symbolic", "info versione hardware")]},
@@ -141,7 +154,14 @@ AI_DIR = os.path.join(core.HOME, ".local/share/mochaglass-ai")
 def available(items, have=None):
     """Toglie le pagine KDE che su questo PC non ci sono (kcm non installato)."""
     have = have if have is not None else installed_kcms()
-    return [i for i in items if i["kind"] != "kcm" or i["id"] in have]
+    return [i for i in items if i["kind"] != "kcm" or (i["id"] in have and not (i["id"] == "kcm_touchpad" and not ha_touchpad()))]
+
+
+def ha_touchpad():
+    try:
+        return "touchpad" in open("/proc/bus/input/devices").read().lower()
+    except OSError:
+        return True
 
 
 def installed_kcms():
@@ -303,7 +323,7 @@ def write_accent_env(mode, color=None, path=ACCENT_ENV):
         fh.write("\n".join(out) + "\n")
 
 
-class Api(QObject):
+class Api(Pagine):
     stateChanged = Signal()
     resultsChanged = Signal()
     _bg = Signal(str, object)
@@ -666,6 +686,11 @@ class Api(QObject):
     @Slot(str, str)
     def open(self, kind, ident):
         if kind == "kcm":
+            if ident in PAGINE:
+                self.vaiPagina.emit(ident)
+                return
+            cmd = ["kcmshell6", ident]
+        elif kind == "kde-pagina":              # la pagina di KDE anche dove Mocha OS ha la sua
             cmd = ["kcmshell6", ident]
         elif kind == "kde":
             cmd = ["/usr/bin/systemsettings"] + ([ident] if ident else [])

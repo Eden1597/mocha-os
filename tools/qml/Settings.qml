@@ -12,7 +12,7 @@ Window {
     readonly property bool sfocata: vetri.attivo
     color: sfocata ? Theme.alpha(Theme.crust, 0.76) : Theme.crust     // sfondo sfocato da KWin, come kitty
     // sui portatili piccoli nasce più piccola, invece di uscire dallo schermo
-    Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 60) }; if (sfocata) vetri.intera(win) }
+    Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 60) }; if (sfocata) vetri.intera(win); if (mocha.includes(evidenzia)) apriPagina(evidenzia) }
     title: "Impostazioni"
 
     readonly property var cats: JSON.parse(api.categories)
@@ -23,10 +23,28 @@ Window {
     property string query: ""
     readonly property var results: query === "" ? [] : JSON.parse(api.results)
     readonly property var cat: cats.find(c => c.id === page) || null
-    function go(id) { evidenzia = ""; query = ""; search.text = ""; page = id; scroller.contentY = 0 }
-    Timer { interval: 4000; repeat: true; running: win.active; onTriggered: api.refresh() }
+    // pagine scritte da Mocha OS (tools/pagine): si aprono qui dentro
+    readonly property var mocha: JSON.parse(api.pagineMocha)
+    property var pag: JSON.parse(api.pagina)
+    readonly property bool inPagina: query === "" && !!pag.id
+    Connections { target: api
+        function onPaginaCambiata() { win.pag = JSON.parse(api.pagina) }
+        function onVaiPagina(id) { win.apriPagina(id) }
+        function onAvviso(testo, bene) { avviso.mostra(testo, bene) }
+        function onChiediRitorno(s) { ritorno.resta = s; ritorno.visible = true; vaBene.forceActiveFocus() } }
+    function go(id) { evidenzia = ""; query = ""; search.text = ""; page = id; scroller.contentY = 0; if (pag.id) api.apriPagina("") }
+    function apriPagina(id) {
+        const c = cats.find(c => c.items.some(i => i.id === id))
+        query = ""; search.text = ""; evidenzia = ""
+        if (c) page = c.id
+        api.apriPagina(id); scroller.contentY = 0
+    }
+    function indietro() { avviso.chiudi(); api.apriPagina(""); scroller.contentY = 0 }
+    Timer { interval: 4000; repeat: true; running: win.active && !win.inPagina; onTriggered: api.refresh() }
+    Timer { interval: (win.pag.ogni || 60) * 1000; repeat: true; running: win.active && win.inPagina && (win.pag.ogni || 0) > 0 && !foglio.scrive && !ritorno.visible; onTriggered: api.leggiPagina() }
+    onActiveChanged: if (active && inPagina && !foglio.scrive && !ritorno.visible) api.leggiPagina()          // forse si è cambiato qualcosa nella pagina di KDE
     Shortcut { sequence: "Ctrl+F"; onActivated: search.forceActiveFocus() }
-    Shortcut { sequence: "Escape"; onActivated: { if (win.query !== "") { search.text = "" } else if (win.page !== "") win.go("") } }
+    Shortcut { sequence: "Escape"; enabled: !ritorno.visible; onActivated: { if (win.query !== "") { search.text = "" } else if (win.inPagina) win.indietro(); else if (win.page !== "") win.go("") } }
 
     // senza la sfocatura di KWin: lo sfondo del desktop, sfocato e scuro. Sopra, un velo d'accento
     Image { visible: !win.sfocata; anchors.fill: parent; source: win.sfocata ? "" : "image://blur/" + api.backdrop; fillMode: Image.PreserveAspectCrop; opacity: 0.9; asynchronous: true }
@@ -132,7 +150,8 @@ Window {
                 Txt { Layout.fillWidth: true; text: tl.item.title; size: 14; font.weight: Font.DemiBold }
                 Txt { Layout.fillWidth: true; text: tl.showCat ? tl.item.cat + " · " + tl.item.sub : tl.item.sub; size: 12; alpha: 0.6 } }
             // freccia: apre una finestra (pagina KDE) o uno strumento Mocha
-            Txt { text: tl.item.kind === "kcm" ? "↗" : "›"; size: tl.item.kind === "kcm" ? 16 : 22; alpha: tma.containsMouse ? 0.9 : 0.6; color: Theme.accent }
+            readonly property bool fuori: tl.item.kind === "kcm" && !win.mocha.includes(tl.item.id)
+            Txt { text: parent.fuori ? "↗" : "›"; size: parent.fuori ? 16 : 22; alpha: tma.containsMouse ? 0.9 : 0.6; color: Theme.accent }
         }
         MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                     onClicked: tl.item.kind === "page" ? win.go(tl.item.id) : api.open(tl.item.kind, tl.item.id) }
@@ -297,9 +316,12 @@ Window {
                 }
             }
 
+            // ---------- una pagina di Mocha OS ----------
+            Pagina { id: foglio; visible: win.inPagina; Layout.fillWidth: true; dati: win.pag; lavoro: api.lavoro; categoria: win.cat ? win.cat.title : ""; onIndietro: win.indietro() }
+
             // ---------- pagina di una categoria ----------
             ColumnLayout {
-                visible: win.query === "" && win.cat !== null; Layout.fillWidth: true; spacing: 18
+                visible: win.query === "" && win.cat !== null && !win.inPagina; Layout.fillWidth: true; spacing: 18
                 RowLayout { spacing: 18
                     Chip { icon: win.cat ? win.cat.sym || win.cat.icon : ""; px: 28; strong: true }
                     ColumnLayout { spacing: 2
@@ -324,6 +346,47 @@ Window {
                 }
             }
         }
+    }
+
+    // ================= com'è andata =================
+    Rectangle {
+        id: avviso
+        property bool bene: true
+        property bool su: false
+        function mostra(t, b) { messaggio.text = t; bene = b; su = true; if (b) via.restart(); else via.stop() }
+        function chiudi() { su = false }        // un errore resta fino all'azione successiva
+        Connections { target: api; function onLavoroChanged() { if (api.lavoro !== "") avviso.chiudi() } }
+        Connections { target: win; function onPageChanged() { avviso.chiudi() } }
+        Timer { id: via; interval: 5000; onTriggered: avviso.su = false }
+        anchors.horizontalCenter: scroller.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: su ? 24 : 8
+        width: Math.min(scroller.width - 80, messaggio.implicitWidth + 74); height: messaggio.implicitHeight + 26; radius: 20
+        color: Theme.mantle; border.width: 1; border.color: Theme.alpha(bene ? Theme.green : Theme.peach, 0.5)
+        opacity: su ? 1 : 0; visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } }
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } }
+        Txt { id: segno; anchors.left: parent.left; anchors.leftMargin: 18; anchors.verticalCenter: parent.verticalCenter; text: avviso.bene ? "✓" : "!"; size: 16; font.weight: Font.Bold; color: avviso.bene ? Theme.green : Theme.peach }
+        TextEdit { id: messaggio; anchors.left: segno.right; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 18; anchors.verticalCenter: parent.verticalCenter
+                   readOnly: true; selectByMouse: true; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; color: Theme.text; selectionColor: Theme.alpha(Theme.accent, 0.5); font.family: "Inter"; font.pixelSize: 14 }
+        HoverHandler { onHoveredChanged: if (avviso.bene) hovered ? via.stop() : via.restart() }
+    }
+    // schermi: senza risposta si torna com'era
+    Rectangle {
+        id: ritorno
+        property int resta: 15
+        visible: false; anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.55)
+        function rispondi(v) { visible = false; api.rispondiRitorno(v) }
+        MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: w => w.accepted = true }
+        Timer { interval: 1000; repeat: true; running: ritorno.visible; onTriggered: if (--ritorno.resta <= 0) { ritorno.visible = false; api.ritornoScaduto(); rileggi.restart() } }
+        Timer { id: rileggi; interval: 1500; onTriggered: api.leggiPagina() }
+        Shortcut { sequence: "Escape"; enabled: ritorno.visible; onActivated: ritorno.rispondi(false) }
+        Rectangle {
+            anchors.centerIn: parent; width: 420; height: dentro.implicitHeight + 48; radius: 24; color: Theme.mantle; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.12)
+            ColumnLayout { id: dentro; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.margins: 24; spacing: 8
+                Txt { text: "Va bene così?"; size: 20; display: true; font.weight: Font.DemiBold }
+                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 14; alpha: 0.75; text: "Se non rispondi, fra " + ritorno.resta + (ritorno.resta === 1 ? " secondo" : " secondi") + " lo schermo torna com'era." }
+                RowLayout { Layout.topMargin: 12; Layout.alignment: Qt.AlignRight; spacing: 8
+                    Btn { text: "Torna com'era"; activeFocusOnTab: true; onClicked: ritorno.rispondi(false) }
+                    Btn { id: vaBene; text: "Va bene"; primary: true; activeFocusOnTab: true; onClicked: ritorno.rispondi(true) } } } }
     }
 
     // ================= comandi rapidi =================

@@ -18,8 +18,11 @@ SEZIONI = {"kcm_wallpaper": "Sfondi", "kcm_colors": "Generale", "kcm_desktopthem
            "kcm_lookandfeel": "Generale", "kcm_style": "Tema e finestre", "kcm_kwindecoration": "Tema e finestre",
            "kcm_icons": "Icone", "kcm_landingpage": None}
 # moduli vicini, senza una voce propria
-SIMILI = {"kcm_nighttime": "schermi", "kcm_touchpad": "input", "kcm_touchscreen": "input", "kcm_activities": None,
+SIMILI = {"kcm_touchpad": "input", "kcm_touchscreen": "input", "kcm_activities": None,
           "kcm_push_notifications": "notifiche"}
+# lo stesso argomento con un altro nome: si apre la pagina di Mocha OS che lo contiene
+ALTRI_NOMI = {"kcm_mobile_wifi": "kcm_networkmanagement", "kcm_mobile_wired": "kcm_networkmanagement", "kcm_mobile_power": "kcm_powerdevilprofilesconfig",
+              "kcm_nighttime": "kcm_nightlight", "kcm_fontinst": "kcm_fonts", "kcm_plasmakeyboard": "kcm_virtualkeyboard"}
 
 
 def categorie():
@@ -57,6 +60,8 @@ def comando(args):
         return STUDIO + [SEZIONI[modulo]]
     if modulo in SEZIONI:
         return MT + ["impostazioni"]
+    if not altro:
+        modulo = ALTRI_NOMI.get(modulo, modulo)
     cat = categorie().get(modulo) or SIMILI.get(modulo)
     if cat and not altro:
         return MT + ["impostazioni", cat + ":" + modulo]

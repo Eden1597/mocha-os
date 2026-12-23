@@ -14,6 +14,7 @@ Rectangle {
     readonly property bool aLinea: /^(document|edit|folder|go|list|media|view)-|^(download|update-none|unlock|system-reboot)$|-symbolic$/.test(icon)
     property real size: 14
     signal clicked()
+    Accessible.role: Accessible.Button; Accessible.name: text; Accessible.onPressAction: b.clicked()
     implicitHeight: 40; implicitWidth: row.implicitWidth + 32
     radius: height / 2
     color: primary || selected ? tinta : (ma.containsMouse || activeFocus ? (danger ? Theme.alpha(Theme.red, 0.2) : Qt.rgba(1, 1, 1, 0.12)) : Qt.rgba(1, 1, 1, 0.06))
