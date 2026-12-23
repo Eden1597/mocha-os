@@ -8,22 +8,23 @@
 set -u
 act="$1"; shift
 say() { notify-send -a "Mocha OS" -i "$1" "$2" "$3"; }
+chiedi() { python3 "$HOME/.local/share/mochaglass-tools/mt.py" domanda "$@" 2>/dev/null; }
 
 case "$act" in
 sfondo)
     python3 "$HOME/.local/share/mochaglass-studio/walls.py" metti "$1" >/dev/null 2>&1 \
         && say preferences-desktop-wallpaper "Nuovo sfondo" "L'accento si adatta tra un istante." \
-        || say dialog-error "Sfondo non impostato" "$(basename "$1") non e' un'immagine valida."
+        || say dialog-error "Sfondo non impostato" "$(basename "$1") non è un'immagine valida."
     ;;
 converti)
-    fmt=$(kdialog --title "Converti immagini" --combobox "Formato:" png jpg webp avif --default webp) || exit 0
+    fmt=$(chiedi --titolo "Converti immagini" --testo "In quale formato? Gli originali restano." --icona image-x-generic --adesso webp webp=WebP jpg=JPG png=PNG avif=AVIF) || exit 0
     n=0
     for f in "$@"; do
         out="${f%.*}.$fmt"; [ "$out" = "$f" ] && continue
         [ -e "$out" ] && out="${f%.*}-convertita.$fmt"
         magick "$f" -quality 90 "$out" && n=$((n + 1))
     done
-    say image-x-generic "Conversione finita" "$n immagini in ${fmt^^}"
+    say image-x-generic "Conversione finita" "$([ "$n" = 1 ] && echo "1 immagine" || echo "$n immagini") in ${fmt^^}"
     ;;
 riduci)
     n=0; before=0; after=0
@@ -50,11 +51,11 @@ testo)
 condividi)
     items=()
     while IFS= read -r line; do
-        id="${line%% *}"; name="${line#* }"; [ -n "$id" ] && items+=("kc:$id" "$name")
+        id="${line%% *}"; name="${line#* }"; [ -n "$id" ] && items+=("kc:$id=$name")
     done < <(kdeconnect-cli -a --id-name-only 2>/dev/null)
-    flatpak info org.localsend.localsend_app >/dev/null 2>&1 && items+=("ls" "PC o telefono vicino (LocalSend)")
+    flatpak info org.localsend.localsend_app >/dev/null 2>&1 && items+=("ls=PC o telefono vicino (LocalSend)")
     [ ${#items[@]} -eq 0 ] && { say dialog-warning "Nessun dispositivo" "Collega il telefono dall'app «Telefono», oppure installa LocalSend da Mocha Store."; exit 1; }
-    pick=$(kdialog --title "Condividi" --menu "Invia $# file a:" "${items[@]}") || exit 0
+    pick=$(chiedi --titolo "Condividi" --testo "$([ $# = 1 ] && echo "A chi mando «$(basename "$1")»?" || echo "A chi mando $# file?")" --icona mochaglass-ponte "${items[@]}") || exit 0
     if [ "$pick" = ls ]; then
         flatpak run org.localsend.localsend_app "$@" >/dev/null 2>&1 &
     else

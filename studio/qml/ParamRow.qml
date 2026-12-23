@@ -27,7 +27,7 @@ ColumnLayout {
 
 
     QQC2.Label {
-        Layout.preferredWidth: 260
+        Layout.preferredWidth: win.stretta ? 150 : 230
         Layout.fillWidth: p.type === "bool"      // accanto a un interruttore c'è posto: niente testi tagliati
         Layout.alignment: Qt.AlignVCenter
         text: p.label
@@ -99,7 +99,8 @@ ColumnLayout {
             delegate: QQC2.ItemDelegate {
                 required property string modelData
                 required property int index
-                width: fontBox.width
+                width: ListView.view ? ListView.view.width : fontBox.width
+                Component.onCompleted: if ("scelta" in this) scelta = Qt.binding(() => fontBox.currentIndex === index)
                 text: modelData
                 font.family: modelData
                 highlighted: fontBox.highlightedIndex === index

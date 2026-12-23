@@ -66,7 +66,7 @@ Rectangle {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 6
-                        QQC2.Label { text: page.info.name || ""; color: Theme.text; font.pointSize: 22; font.weight: Font.Bold; elide: Text.ElideRight; Layout.fillWidth: true }
+                        QQC2.Label { text: page.info.name || ""; color: Theme.text; font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold; elide: Text.ElideRight; Layout.fillWidth: true }
                         QQC2.Label { text: page.info.summary || ""; color: Theme.subtext; font.pointSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
                         QQC2.Label { visible: !!page.info.developer; text: page.info.developer || ""; color: Theme.overlay }
                         RowLayout {

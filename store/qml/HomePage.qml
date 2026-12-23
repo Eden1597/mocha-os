@@ -38,7 +38,7 @@ QQC2.ScrollView {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 320
                     spacing: 8
-                    QQC2.Label { text: "Benvenuto nel tuo store"; color: Theme.text; font.pointSize: 22; font.weight: Font.Bold }
+                    QQC2.Label { text: "Benvenuto nel tuo store"; color: Theme.text; font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold }
                     QQC2.Label {
                         Layout.fillWidth: true
                         text: store.loading ? "Sto leggendo i cataloghi…"
@@ -106,7 +106,7 @@ QQC2.ScrollView {
                 RowLayout {
                     Layout.leftMargin: 28; Layout.rightMargin: 28
                     Kirigami.Icon { implicitWidth: 20; implicitHeight: 20; source: modelData.icon; color: win.accent; isMask: true }
-                    QQC2.Label { text: modelData.label; color: Theme.text; font.pointSize: 13; font.weight: Font.DemiBold; Layout.fillWidth: true }
+                    QQC2.Label { text: modelData.label; color: Theme.text; font.pixelSize: 16; font.weight: Font.Bold; Layout.fillWidth: true }
                     GlassButton { text: "Vedi tutte"; implicitHeight: 30; onClicked: { win.exploreCat = modelData.key; win.page = "explore" } }
                 }
                 ListView {

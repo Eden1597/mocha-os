@@ -23,6 +23,7 @@
   mt.py lens                   Mocha Lens: seleziona un pezzo di schermo e chiedi cosa c'è
   mt.py incolla                incolla come… (forme diverse di quello che hai copiato)
   mt.py perche                 perché l'ultima app non si è aperta
+  mt.py domanda …              una domanda breve in una scheda (scegliere o scrivere): la usano i menu di Dolphin e i PDF
   mt.py custodia [copia]       Custodia: copie cifrate dei file su un disco esterno
   mt.py telefono               Telefono: collega iPhone o Android, manda file, chi può comandare il PC
   mt.py sottotitoli            Sottotitoli dal vivo di quello che si sente dal PC (di nuovo per spegnere)
@@ -44,7 +45,7 @@ TOOLS = {
     "anteprima": "quicklook", "colore": "colorpick", "rinomina": "rename", "giochi": "games",
     "audio": "audio", "schermi": "screens", "usb": "usb", "foto-iphone": "iphone", "nota": "notes", "note": "notes",
     "spegni": "shutdown", "privacy": "privacy", "oggi": "today", "riepilogo": "weekly",
-    "tempo": "screentime", "attivita": "activities", "accento": "musicaccent", "isola": "island", "sessione": "sessions", "dove": "timeline", "testo": "snippets", "incolla": "incolla", "perche": "perche", "ponte": "ponte", "telefono": "ponte", "custodia": "custodia", "promemoria": "reminders", "ricordami": "reminders", "pdf": "pdf", "pulizia": "cleanup", "lento": "slow", "impostazioni": "settings", "benvenuto": "welcome", "live": "live", "ripristina": "ripristino", "chiedi": "ai", "lens": "ai", "tv": "tv", "iltuomocha": "year", "anno": "year", "password": "polkit", "password-ui": "polkit", "portale": "portale", "portale-ui": "portale", "abbina": "abbina", "driver": "driver", "driver-ui": "driver", "sottotitoli": "sottotitoli", "cattura-lunga": "lunga", "trasmetti": "trasmetti", "benessere": "benessere", "cambio": "cambio",
+    "tempo": "screentime", "attivita": "activities", "accento": "musicaccent", "isola": "island", "sessione": "sessions", "dove": "timeline", "testo": "snippets", "incolla": "incolla", "perche": "perche", "ponte": "ponte", "telefono": "ponte", "custodia": "custodia", "promemoria": "reminders", "ricordami": "reminders", "pdf": "pdf", "pulizia": "cleanup", "lento": "slow", "impostazioni": "settings", "benvenuto": "welcome", "live": "live", "ripristina": "ripristino", "chiedi": "ai", "lens": "ai", "tv": "tv", "iltuomocha": "year", "anno": "year", "password": "polkit", "password-ui": "polkit", "portale": "portale", "portale-ui": "portale", "abbina": "abbina", "domanda": "domanda", "driver": "driver", "driver-ui": "driver", "sottotitoli": "sottotitoli", "cattura-lunga": "lunga", "trasmetti": "trasmetti", "benessere": "benessere", "cambio": "cambio",
 }
 
 

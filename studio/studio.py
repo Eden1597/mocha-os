@@ -4,11 +4,11 @@ import colorsys, json, os, queue, re, subprocess, sys, threading, warnings
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
 
 from PySide6.QtCore import Qt, QObject, Property, QSize, QTimer, QUrl, Signal, Slot  # noqa: E402
 from PySide6.QtGui import QFontDatabase, QGuiApplication, QIcon  # noqa: E402
 from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap  # noqa: E402
+from PySide6.QtQuickControls2 import QQuickStyle  # noqa: E402
 from PySide6.QtQuick import QQuickImageProvider, QQuickWindow  # noqa: E402,F401
 
 import store  # noqa: E402
@@ -427,6 +427,11 @@ class Backend(QObject):
 
 def main():
     app = QGuiApplication(sys.argv)
+    # i controlli di Mocha OS. Non con una variabile d'ambiente: passerebbe ai programmi che apro, come la schermata di blocco di prova
+    stile = os.path.join(os.path.dirname(HERE), "mochaglass-tools", "qml", "MochaStile")
+    nostro = os.path.isdir(stile) and "--stile-kde" not in sys.argv
+    if not os.environ.get("QT_QUICK_CONTROLS_STYLE"):
+        QQuickStyle.setStyle("MochaStile" if nostro else "org.kde.desktop")
     app.setApplicationName("Mocha Studio")
     app.setDesktopFileName("mochaglass-studio")
     app.setWindowIcon(QIcon.fromTheme("mochaglass-studio"))
@@ -464,6 +469,8 @@ def main():
     eng.rootContext().setContextProperty("places", pb)
     eng.load(QUrl.fromLocalFile(os.path.join(HERE, "qml", "Main.qml")))
     if not eng.rootObjects():
+        if nostro:                                       # un aggiornamento di Qt ha rotto un controllo: meglio quelli di KDE che niente
+            os.execv(sys.executable, [sys.executable, os.path.abspath(__file__), "--stile-kde"] + sys.argv[1:])
         return 1
     def front(msg):
         w = eng.rootObjects()[0]

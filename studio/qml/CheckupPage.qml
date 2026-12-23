@@ -67,7 +67,7 @@ Item {
                     }
                     ColumnLayout { Layout.maximumWidth: 9999;
                         Layout.fillWidth: true; spacing: 2
-                        Kirigami.Heading { level: 1; text: chk.headline }
+                        QQC2.Label { font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold; color: Theme.text; text: chk.headline }
                         QQC2.Label {
                             opacity: 0.75
                             text: page.r.checkedAt ? "Controllato alle " + new Date(page.r.checkedAt * 1000).toLocaleTimeString(Qt.locale(), "HH:mm")
@@ -89,8 +89,8 @@ Item {
                     id: chg
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
                     spacing: 4
-                    Kirigami.Heading {
-                        level: 4
+                    QQC2.Label {
+                        font.pixelSize: 16; font.weight: Font.Bold; color: Theme.text
                         text: "Cosa è cambiato" + (page.r.changedAt ? " (" + new Date(page.r.changedAt * 1000).toLocaleDateString(Qt.locale(), "d MMMM") + ")" : "")
                     }
                     Repeater { model: page.r.changes || []; QQC2.Label { required property string modelData; text: "•  " + modelData } }

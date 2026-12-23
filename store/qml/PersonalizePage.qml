@@ -37,7 +37,6 @@ ColumnLayout {
             Layout.preferredWidth: 260
             placeholderText: "Cerca nel KDE Store…"
             color: Theme.text
-            background: Rectangle { radius: 17; color: Theme.glass; border.width: 1; border.color: filter.activeFocus ? win.accent : Theme.line }
             onAccepted: page.browse()
         }
     }
@@ -95,7 +94,7 @@ ColumnLayout {
                         GlassButton {
                             text: scheda.job ? "In corso…" : "Installa"
                             enabled: modelData.downloads.length > 0 && !scheda.job
-                            primary: true; implicitHeight: 30
+                            implicitHeight: 30
                             onClicked: store.kdeInstall(page.kind, modelData.id, dl.visible ? dl.currentIndex : 0)
                         }
                     }

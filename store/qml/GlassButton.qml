@@ -31,7 +31,7 @@ QQC2.AbstractButton {
                 visible: b.iconName !== ""
                 width: 16; height: 16
                 anchors.verticalCenter: parent.verticalCenter
-                source: b.iconName
+                source: b.iconName; isMask: true
                 color: b.primary ? Theme.base : (b.danger ? Theme.red : Theme.text)
             }
             QQC2.Label {

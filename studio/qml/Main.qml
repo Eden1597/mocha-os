@@ -17,6 +17,7 @@ QQC2.ApplicationWindow {
     minimumWidth: 1000; minimumHeight: 640
     title: "Mocha Studio" + (studio.activeProfile ? " — " + studio.activeProfile + (studio.dirty ? " •" : "") : "")
     readonly property bool sfocata: vetri.attivo
+    readonly property bool stretta: width < 1320        // barra in alto: restano le icone
     color: sfocata ? Qt.alpha(Theme.crust, 0.76) : Theme.crust
     readonly property color barra: sfocata ? Qt.rgba(0, 0, 0, 0.16) : Theme.mantle      // barre in alto e di lato
     Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 60) }; if (sfocata) vetri.intera(win) }
@@ -71,16 +72,15 @@ QQC2.ApplicationWindow {
                 Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: "draw-brush"; isMask: true; color: Theme.crust }
             }
             ColumnLayout {
-                spacing: 0
+                spacing: 0; Layout.fillWidth: true; Layout.minimumWidth: 110; Layout.preferredWidth: 110      // lo stato cede il posto ai pulsanti
                 QQC2.Label { text: "Mocha Studio"; font.weight: Font.DemiBold; font.pointSize: 12; color: Theme.text }
-                QQC2.Label { text: studio.status; opacity: 0.6; font.pointSize: 9; color: Theme.text; elide: Text.ElideRight; Layout.maximumWidth: 420 }
+                QQC2.Label { text: studio.status; opacity: 0.6; font.pointSize: 9; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
             }
-            Item { Layout.fillWidth: true }
 
             QQC2.Label { text: "Profilo"; color: Theme.subtext }
             QQC2.ComboBox {
                 id: profileBox
-                Layout.preferredWidth: 220
+                Layout.preferredWidth: win.stretta ? 180 : 220
                 model: studio.profiles
                 currentIndex: studio.profiles.indexOf(studio.activeProfile)
                 displayText: studio.activeProfile ? studio.activeProfile + (studio.dirty ? " (modificato)" : "") : "Nessun profilo"
@@ -89,9 +89,10 @@ QQC2.ApplicationWindow {
                     if (studio.dirty) { confirmLoad.target = n; confirmLoad.open() } else studio.loadProfile(n)
                 }
             }
-            QQC2.Button { icon.name: "document-save"; text: "Salva"; enabled: studio.dirty || !studio.activeProfile
+            QQC2.Button { icon.name: "document-save"; text: "Salva"; display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; enabled: studio.dirty || !studio.activeProfile
                           onClicked: studio.activeProfile ? studio.saveProfile(studio.activeProfile) : saveAs.open() }
-            QQC2.Button { icon.name: "document-save-as"; text: "Salva come…"; onClicked: saveAs.open() }
+            QQC2.Button { icon.name: "document-save-as"; text: "Salva come…"; display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; onClicked: saveAs.open()
+                          QQC2.ToolTip.text: "Salva come…"; QQC2.ToolTip.visible: hovered && win.stretta }
             QQC2.ToolButton {
                 icon.name: "overflow-menu"; onClicked: profMenu.popup()
                 QQC2.ToolTip.text: "Altre azioni sui profili"; QQC2.ToolTip.visible: hovered
@@ -124,7 +125,7 @@ QQC2.ApplicationWindow {
             }
             QQC2.Button {
                 visible: !studio.liveMode
-                icon.name: "edit-clear-history"; text: "Scarta"
+                icon.name: "edit-clear-history"; text: "Scarta"; display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon
                 enabled: studio.pendingCount > 0 && !studio.busy
                 onClicked: studio.discardDraft()
                 QQC2.ToolTip.text: "Torna a com'è ora il desktop (si può annullare)"; QQC2.ToolTip.visible: hovered
@@ -150,7 +151,7 @@ QQC2.ApplicationWindow {
         // ---- sezioni
         Rectangle {
             Layout.fillHeight: true
-            Layout.preferredWidth: 250
+            Layout.preferredWidth: win.stretta ? 238 : 250
             color: win.barra
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: win.line }
             ColumnLayout {
@@ -263,11 +264,11 @@ QQC2.ApplicationWindow {
                     QQC2.Label {
                         Layout.fillWidth: true
                         text: win.query !== "" ? "Risultati per «" + win.query + "»" : win.section
-                        font.pointSize: 17; font.weight: Font.DemiBold; color: Theme.text
+                        font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold; color: Theme.text; elide: Text.ElideRight
                     }
                     QQC2.Button {
                         visible: win.query === ""
-                        icon.name: "edit-reset"; text: "Ripristina sezione"
+                        icon.name: "edit-reset"; text: "Ripristina sezione"; display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon
                         onClicked: studio.reset(win.idsOf(win.visibleParams))
                         QQC2.ToolTip.text: "Riporta questa sezione ai valori di Mocha OS"; QQC2.ToolTip.visible: hovered
                     }
@@ -349,7 +350,7 @@ QQC2.ApplicationWindow {
             id: pvCol
             visible: !win.temiMode && !win.wallsMode && !win.sysMode && !win.chkMode && !win.sicMode && sec !== "Isola"
             Layout.fillHeight: true
-            Layout.preferredWidth: Math.min(700, win.width * 0.38)
+            Layout.preferredWidth: win.stretta ? Math.max(sec === "Orologio della scrivania" ? 390 : 290, win.width * 0.29) : Math.min(700, win.width * 0.38)
             color: win.barra
             // con la ricerca si mostra l'anteprima della sezione del primo risultato
             readonly property string sec: win.query !== "" ? (win.visibleParams.length ? win.visibleParams[0].section : "") : win.section
@@ -359,9 +360,9 @@ QQC2.ApplicationWindow {
                 anchors.margins: 16
                 spacing: 10
                 RowLayout {
-                    QQC2.Label { Layout.fillWidth: true; text: "Anteprima"; color: Theme.text; font.weight: Font.DemiBold }
+                    QQC2.Label { Layout.fillWidth: true; Layout.minimumWidth: 0; elide: Text.ElideRight; text: "Anteprima"; color: Theme.text; font.weight: Font.DemiBold }
                     QQC2.Switch { id: awake; visible: pvCol.sec === "Lockscreen"; text: "Al risveglio" }
-                    QQC2.Button { visible: pvCol.sec === "Lockscreen"; icon.name: "system-lock-screen"; text: "Prova blocco"; onClicked: studio.testLock()
+                    QQC2.Button { visible: pvCol.sec === "Lockscreen"; icon.name: "system-lock-screen"; text: "Prova blocco"; display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; onClicked: studio.testLock()
                                   QQC2.ToolTip.text: "Mostra la lockscreen vera con la bozza (si esce con la password)"; QQC2.ToolTip.visible: hovered }
                     QQC2.TabBar {
                         id: menuTabs
@@ -465,6 +466,7 @@ QQC2.ApplicationWindow {
     }
 
     // ======================= finestre di dialogo =======================
+    function verbo(b, testo, pericolo) { b.text = testo; if ("pericolo" in b) b.pericolo = pericolo }      // con i controlli di KDE «pericolo» non c'è
     QQC2.Dialog {
         id: saveAs
         title: "Salva come nuovo profilo"
@@ -480,6 +482,8 @@ QQC2.ApplicationWindow {
         title: mode === "dup" ? "Duplica «" + studio.activeProfile + "»" : "Rinomina «" + studio.activeProfile + "»"
         anchors.centerIn: parent; modal: true
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
+        // i pulsanti dicono cosa fanno
+        onAboutToShow: standardButton(QQC2.Dialog.Ok).text = mode === "dup" ? "Duplica" : "Rinomina"
         onOpened: { newName.text = mode === "dup" ? studio.activeProfile + " (copia)" : studio.activeProfile; newName.selectAll(); newName.forceActiveFocus() }
         onAccepted: {
             const n = newName.text.trim(); if (n === "") return
@@ -492,9 +496,11 @@ QQC2.ApplicationWindow {
         property string target
         title: "Modifiche non salvate"
         anchors.centerIn: parent; modal: true
-        standardButtons: QQC2.Dialog.Discard | QQC2.Dialog.Cancel
+        standardButtons: QQC2.Dialog.Yes | QQC2.Dialog.Cancel
+        onOpened: standardButton(QQC2.Dialog.Cancel).forceActiveFocus(Qt.TabFocusReason)
         QQC2.Label { text: "Il profilo «" + studio.activeProfile + "» ha modifiche non salvate.\nCaricando «" + confirmLoad.target + "» andranno perse (puoi sempre annullare con Ctrl+Z)." }
-        onDiscarded: { studio.loadProfile(target); close() }
+        Component.onCompleted: win.verbo(standardButton(QQC2.Dialog.Yes), "Carica e perdi le modifiche", true)
+        onAccepted: studio.loadProfile(target)
         onRejected: profileBox.currentIndex = studio.profiles.indexOf(studio.activeProfile)
     }
     QQC2.Dialog {
@@ -519,7 +525,9 @@ QQC2.ApplicationWindow {
         id: confirmDelete
         title: "Eliminare il profilo?"
         anchors.centerIn: parent; modal: true
-        standardButtons: QQC2.Dialog.Yes | QQC2.Dialog.No
+        standardButtons: QQC2.Dialog.Yes | QQC2.Dialog.Cancel
+        onOpened: standardButton(QQC2.Dialog.Cancel).forceActiveFocus(Qt.TabFocusReason)
+        Component.onCompleted: win.verbo(standardButton(QQC2.Dialog.Yes), "Elimina", true)
         QQC2.Label { text: "Il profilo «" + studio.activeProfile + "» verrà eliminato. L'aspetto attuale non cambia." }
         onAccepted: studio.deleteProfile(studio.activeProfile)
     }
@@ -527,7 +535,9 @@ QQC2.ApplicationWindow {
         id: confirmOriginal
         title: "Ripristinare Mocha OS originale?"
         anchors.centerIn: parent; modal: true
-        standardButtons: QQC2.Dialog.Yes | QQC2.Dialog.No
+        standardButtons: QQC2.Dialog.Yes | QQC2.Dialog.Cancel
+        onOpened: standardButton(QQC2.Dialog.Cancel).forceActiveFocus(Qt.TabFocusReason)
+        Component.onCompleted: win.verbo(standardButton(QQC2.Dialog.Yes), "Ripristina", true)
         QQC2.Label { text: "Tutti i valori tornano a quelli di partenza e i file di tema, colori ed effetti\nvengono rimessi com'erano al primo avvio dello Studio. I profili salvati restano." }
         onAccepted: studio.restoreOriginal()
     }

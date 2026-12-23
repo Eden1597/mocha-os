@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 import core
@@ -84,8 +85,9 @@ def done(title, path, extra=""):
     core.notify(title, os.path.basename(path) + (" · " + extra if extra else ""), icon="application-pdf")
 
 
-def ask(title, text, default=""):
-    r = subprocess.run(["kdialog", "--title", title, "--inputbox", text, default], capture_output=True, text=True)
+def ask(title, text, default="", azione="Continua"):
+    r = subprocess.run([sys.executable, os.path.join(core.HERE, "mt.py"), "domanda", "--titolo", title, "--testo", text,
+                        "--icona", "application-pdf", "--azione", azione, "--scrivi", default], capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else None
 
 
@@ -137,7 +139,7 @@ def extract(f):
     if not need("qpdf"):
         return
     n = pages_of(f)
-    text = ask("Estrai pagine", "Quali pagine? (il documento ne ha %d)\nEsempi: 2  ·  1-3  ·  1-3, 5, 8-" % n, "1-%d" % min(n, 2))
+    text = ask("Estrai pagine", "Quali pagine? (il documento ne ha %d)\nEsempi: 2  ·  1-3  ·  1-3, 5, 8-" % n, "1-%d" % min(n, 2), "Estrai")
     if text is None:
         return
     rng = valid_range(text, n)
@@ -173,7 +175,7 @@ def sign(f):
         subprocess.run(["magick", img, "-fuzz", "12%", "-transparent", "white", "-trim", "+repage", SIGN], capture_output=True)
         core.notify("Firma salvata", "La userò da ora in poi (è in ~/.config/mochaglass/firma.png)", icon="document-sign")
     n = pages_of(f)
-    page = ask("Firma", "Su quale pagina metto la firma? (in basso a destra)", str(n))
+    page = ask("Firma", "Su quale pagina metto la firma? (in basso a destra)", str(n), "Firma")
     if page is None or not page.isdigit() or not 1 <= int(page) <= n:
         return
     page = int(page)

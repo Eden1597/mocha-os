@@ -104,7 +104,6 @@ QQC2.ScrollView {
                         Layout.fillWidth: true
                         placeholderText: "Aggiungi un COPR: proprietario/progetto"
                         color: Theme.text
-                        background: Rectangle { radius: 16; color: Theme.glass; border.width: 1; border.color: coprName.activeFocus ? win.accent : Theme.line }
                     }
                     GlassButton {
                         text: "Aggiungi"; iconName: "list-add"
@@ -123,6 +122,7 @@ QQC2.ScrollView {
         width: 460
         title: page.pending ? (page.pending.on ? "Attivare " : "Disattivare ") + page.pending.name + "?" : ""
         standardButtons: QQC2.Dialog.Cancel | QQC2.Dialog.Ok
+        onAboutToShow: standardButton(QQC2.Dialog.Ok).text = page.pending && page.pending.on ? "Attiva" : "Disattiva"
         ColumnLayout {
             width: parent.width
             QQC2.Label {

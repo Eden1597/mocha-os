@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import Mocha as Comune
 import "."
 
 QQC2.ApplicationWindow {
@@ -15,6 +16,7 @@ QQC2.ApplicationWindow {
     readonly property color barra: sfocata ? Qt.rgba(0, 0, 0, 0.16) : Theme.mantle      // barre in alto e di lato
 
     readonly property color accent: store.accent
+    Binding { target: Comune.Theme; property: "accent"; value: win.accent }        // lo usano i controlli di MochaStile
     property string page: store.startPage
     property string query: store.startQuery
     property string exploreCat: "games"

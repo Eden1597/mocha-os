@@ -39,7 +39,7 @@ Item {
             RowLayout {
                 spacing: 10
                 Kirigami.Icon { source: icon; implicitWidth: 22; implicitHeight: 22 }
-                Kirigami.Heading { level: 4; text: title; Layout.fillWidth: true }
+                QQC2.Label { font.pixelSize: 16; font.weight: Font.Bold; color: Theme.text; text: title; Layout.fillWidth: true }
                 Rectangle {
                     implicitWidth: stLbl.implicitWidth + 18; implicitHeight: 22; radius: 11
                     color: good ? Qt.alpha(Theme.green, 0.16) : Qt.alpha(Theme.yellow, 0.16)
@@ -79,7 +79,7 @@ Item {
             x: 24
             spacing: 16
             Item { implicitHeight: 8 }
-            Kirigami.Heading { text: "Sicurezza e rete"; level: 2 }
+            QQC2.Label { text: "Sicurezza e rete"; font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold; color: Theme.text }
             Note { text: "Le protezioni del PC in un posto solo. Ogni cambio chiede la password di sistema, poi per qualche minuto non la richiede." }
 
             // ---- attivazione (una volta sola)
@@ -94,7 +94,7 @@ Item {
                     Note { text: "Per poter cambiare queste impostazioni da qui, lancia una volta questo comando nel terminale (ti chiederà la password). Intanto vedi già lo stato attuale." }
                     RowLayout {
                         Layout.fillWidth: true
-                        QQC2.TextField { Layout.fillWidth: true; readOnly: true; text: sic.setupCmd; font.family: "Fira Code"; font.pointSize: 9 }
+                        QQC2.TextField { Layout.fillWidth: true; readOnly: true; text: sic.setupCmd; font.family: "JetBrains Mono"; font.pixelSize: 12 }
                         QQC2.Button { text: "Copia"; icon.name: "edit-copy"; onClicked: sic.copy(sic.setupCmd) }
                         QQC2.Button { text: "Fatto, ricontrolla"; icon.name: "view-refresh"; onClicked: sic.refresh() }
                     }
@@ -129,7 +129,7 @@ Item {
                         Layout.fillWidth: true; Layout.preferredHeight: 110
                         text: (st.consentiti || []).join("\n")
                         placeholderText: "esempio.it"
-                        font.family: "Fira Code"; font.pointSize: 9.5
+                        font.family: "JetBrains Mono"; font.pixelSize: 13
                     }
                     RowLayout {
                         QQC2.Button { text: "Salva"; icon.name: "document-save"; highlighted: true; enabled: page.pronto && page.libero

@@ -96,7 +96,7 @@ Item {
                                     enabled: Object.keys(srcBlock.vals).some(k => (srcBlock.vals[k] || "").trim() !== "")
                                     onClicked: walls.saveKey(srcBlock.modelData.id, srcBlock.vals)
                                 }
-                                QQC2.Button { text: "Rimuovi"; icon.name: "edit-delete"; visible: srcBlock.on; onClicked: walls.saveKey(srcBlock.modelData.id, {}) }
+                                QQC2.Button { text: "Rimuovi"; icon.name: "edit-delete"; visible: srcBlock.on; Component.onCompleted: if ("pericolo" in this) pericolo = true; onClicked: walls.saveKey(srcBlock.modelData.id, {}) }
                             }
                             Rectangle { Layout.fillWidth: true; height: 1; color: Qt.rgba(1, 1, 1, 0.08) }
                         }
@@ -196,7 +196,7 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            QQC2.Label { Layout.fillWidth: true; text: "Sfondi"; font.pointSize: 17; font.weight: Font.DemiBold; color: Theme.text }
+            QQC2.Label { Layout.fillWidth: true; text: "Sfondi"; font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold; color: Theme.text }
             QQC2.Button {
                 icon.name: "document-open"; text: "Dal tuo PC…"
                 onClicked: fromPc.open()
@@ -352,10 +352,10 @@ Item {
                     QQC2.ToolTip.text: "Unsplash, Pexels, Reddit, Flickr, Europeana, Smithsonian: si attivano con credenziali gratuite"; QQC2.ToolTip.visible: hovered
                 }
             }
-            RowLayout {
+            Flow {
                 Layout.fillWidth: true
                 spacing: 8
-                QQC2.Label { text: "Risoluzione"; color: Theme.text; opacity: 0.7; font.pointSize: 9 }
+                QQC2.Label { text: "Risoluzione"; color: Theme.text; opacity: 0.7; font.pointSize: 9; height: 36; verticalAlignment: Text.AlignVCenter }
                 QQC2.ComboBox {
                     id: resBox; textRole: "t"
                     model: [{ t: "Adatta ai monitor", v: "fit" }, { t: "Almeno 1920×1080", v: "1920x1080" },
@@ -363,7 +363,7 @@ Item {
                             { t: "Almeno 5120×1440", v: "5120x1440" }, { t: "Qualsiasi", v: "" }]
                     onActivated: page.doSearch()
                 }
-                QQC2.Label { text: "Proporzioni"; color: Theme.text; opacity: 0.7; font.pointSize: 9 }
+                QQC2.Label { text: "Proporzioni"; color: Theme.text; opacity: 0.7; font.pointSize: 9; height: 36; verticalAlignment: Text.AlignVCenter }
                 QQC2.ComboBox {
                     id: ratioBox; textRole: "t"
                     currentIndex: page.mode === "span" ? 1 : 0
@@ -371,20 +371,19 @@ Item {
                             { t: "16:10", v: "16x10" }, { t: "Tutte", v: "" }]
                     onActivated: page.doSearch()
                 }
-                QQC2.Label { text: "Categoria"; color: Theme.text; opacity: 0.7; font.pointSize: 9 }
+                QQC2.Label { text: "Categoria"; color: Theme.text; opacity: 0.7; font.pointSize: 9; height: 36; verticalAlignment: Text.AlignVCenter }
                 QQC2.ComboBox {
                     id: catBox; textRole: "t"
                     model: [{ t: "Tutte", v: "111" }, { t: "Generale", v: "100" }, { t: "Anime", v: "010" }, { t: "Persone", v: "001" }]
                     onActivated: page.doSearch()
                 }
-                QQC2.Label { text: "Ordine"; color: Theme.text; opacity: 0.7; font.pointSize: 9 }
+                QQC2.Label { text: "Ordine"; color: Theme.text; opacity: 0.7; font.pointSize: 9; height: 36; verticalAlignment: Text.AlignVCenter }
                 QQC2.ComboBox {
                     id: sortBox; textRole: "t"
                     model: [{ t: "Pertinenza", v: "relevance" }, { t: "I migliori", v: "toplist" }, { t: "Più visti", v: "views" },
                             { t: "Preferiti", v: "favorites" }, { t: "Più recenti", v: "date_added" }, { t: "Casuale", v: "random" }]
                     onActivated: page.doSearch()
                 }
-                Item { Layout.fillWidth: true }
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -536,7 +535,7 @@ Item {
         }
 
         // ---- piede
-        RowLayout {
+        Flow {
             Layout.fillWidth: true
             spacing: 12
             QQC2.Switch {
@@ -563,6 +562,7 @@ Item {
                 onActivated: walls.setDayLock(currentValue)
             }
             QQC2.CheckBox {
+                height: 36
                 visible: walls.dayOn
                 text: "Anche la luminosità"
                 checked: walls.dayBright
@@ -579,8 +579,12 @@ Item {
                 QQC2.ToolTip.text: "Trasparenza di pannelli, dock e popup quando la giornata è spenta"
                 QQC2.ToolTip.visible: hovered
             }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
             QQC2.Label {
-                Layout.fillWidth: true; elide: Text.ElideRight
+                Layout.fillWidth: true; Layout.preferredWidth: 1; elide: Text.ElideRight        // cede lui il posto, non gli elenchi
                 text: walls.status; color: Theme.text; opacity: 0.75; font.pointSize: 9
             }
             QQC2.Button {

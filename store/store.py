@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Mocha Store — avvio dell'applicazione."""
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -23,11 +24,20 @@ def main():
     if not os.environ.get("MOCHASTORE_SHOT") and single.already_running("mocha-store"):
         return 0  # e' gia' aperto: l'altra finestra viene in primo piano (prima se ne apriva un'altra da ~500 MB)
     app.setWindowIcon(QIcon.fromTheme("mochaglass-store", QIcon(str(Path(__file__).resolve().parent / "icons" / "mochaglass-store.svg"))))
-    QQuickStyle.setStyle("org.kde.desktop")
+    stile = os.path.join(os.path.dirname(HERE), "mochaglass-tools", "qml", "MochaStile")
+    nostro = os.path.isdir(stile) and "--stile-kde" not in sys.argv
+    QQuickStyle.setStyle("MochaStile" if nostro else "org.kde.desktop")     # i controlli di Mocha OS, non quelli di KDE
     backend = Backend()
     engine = QQmlApplicationEngine()
     engine.addImportPath(os.path.join(os.path.dirname(HERE), "mochaglass-tools", "qml"))   # colori comuni
     engine.rootContext().setContextProperty("store", backend)
+    try:                                                  # «Lentezza animazioni», come in Studio: 1,25 è il valore di serie, 0 = spente
+        r = subprocess.run(["kreadconfig6", "--file", "kdeglobals", "--group", "KDE", "--key", "AnimationDurationFactor", "--default", "1.25"],
+                           capture_output=True, text=True, timeout=3)
+        lento = max(0.0, min(4.0, float(r.stdout))) / 1.25
+    except (ValueError, OSError, subprocess.SubprocessError):
+        lento = 1.0
+    engine.rootContext().setContextProperty("animFactor", lento)
     sys.path.append(os.path.join(os.path.dirname(HERE), "mochaglass-tools"))
     from PySide6.QtQuick import QQuickWindow
     from sfocato import Vetri
@@ -36,6 +46,8 @@ def main():
     QQuickWindow.setDefaultAlphaBuffer(True)
     engine.load(QUrl.fromLocalFile(os.path.join(HERE, "qml", "Main.qml")))
     if not engine.rootObjects():
+        if nostro:                                       # un aggiornamento di Qt ha rotto un controllo: meglio quelli di KDE che niente
+            os.execv(sys.executable, [sys.executable, os.path.abspath(__file__), "--stile-kde"] + sys.argv[1:])
         return 1
     def front(_msg):
         w = engine.rootObjects()[0]

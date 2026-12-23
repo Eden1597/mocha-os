@@ -17,7 +17,7 @@ QQC2.Drawer {
         anchors.fill: parent; anchors.margins: 16
         spacing: 10
         RowLayout {
-            QQC2.Label { text: "Operazioni"; color: Theme.text; font.pointSize: 14; font.weight: Font.DemiBold; Layout.fillWidth: true }
+            QQC2.Label { text: "Operazioni"; color: Theme.text; font.family: "Inter Display"; font.pixelSize: 20; font.weight: Font.Bold; Layout.fillWidth: true }
             GlassButton { text: "Pulisci"; implicitHeight: 30; onClicked: store.clearJobs() }
         }
         QQC2.Label { visible: store.jobs.length === 0; text: "Nessuna operazione."; color: Theme.subtext }

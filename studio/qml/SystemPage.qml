@@ -27,7 +27,7 @@ Item {
             RowLayout {
                 spacing: 10
                 Kirigami.Icon { source: icon; implicitWidth: 22; implicitHeight: 22 }
-                Kirigami.Heading { level: 4; text: title }
+                QQC2.Label { font.pixelSize: 16; font.weight: Font.Bold; color: Theme.text; text: title }
             }
         }
     }
@@ -39,7 +39,7 @@ Item {
         Layout.fillWidth: true
         QQC2.TextField {
             Layout.fillWidth: true; readOnly: true; text: cmd
-            font.family: "Fira Code"; font.pointSize: 9
+            font.family: "JetBrains Mono"; font.pixelSize: 12
         }
         QQC2.Button { text: "Copia"; icon.name: "edit-copy"; onClicked: sysm.copy(cmd) }
     }
@@ -52,7 +52,7 @@ Item {
             x: 24
             spacing: 16
             Item { implicitHeight: 8 }
-            Kirigami.Heading { text: "Store e avvio"; level: 2 }
+            QQC2.Label { text: "Store e avvio"; font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold; color: Theme.text }
             Note { text: "Aggiornamenti, Mocha Store, snapshot del sistema e aspetto dell'avvio, tutto in un posto." }
 
             // ---- aggiornamenti
