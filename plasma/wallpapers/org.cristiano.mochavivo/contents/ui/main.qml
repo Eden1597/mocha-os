@@ -1,6 +1,7 @@
 import QtQuick
 import QtCore
 import org.kde.plasma.plasmoid
+import org.kde.kirigami as Kirigami
 import org.kde.taskmanager as TaskManager
 
 // Sfondo vivo di Mocha OS: la stessa immagine scelta da rotazione e Studio, con
@@ -79,19 +80,32 @@ WallpaperItem {
 
     Rectangle { anchors.fill: parent; color: "#11111b" }
 
-    // Due immagini, una sopra l'altra: «a» sotto e sempre piena, «b» sopra. Per cambiare si carica quella nascosta e,
-    // quando è pronta, sfuma solo «b»: così a metà passaggio non si intravede il fondo scuro.
-    property bool flip: true              // true: si vede b
+    // Due immagini: una si vede, l'altra è nascosta. Per cambiare si carica quella nascosta e, quando è pronta, entra
+    // dietro un taglio di luce obliquo del colore d'accento, come nel video di presentazione (shader/luce.frag).
+    property bool flip: true              // true: si vede b, o sta entrando
     property bool carica: false           // l'immagine nascosta si sta aprendo
     property string mostrata: ""
     property string inArrivo: ""
-    // giorno e notte dello stesso tema sono la stessa immagine con altri colori: passano piano dall'uno all'altro
-    function lenta(x, y) { const t = s => { const m = /\/span\/tema\/([^\/]+)\/|Mocha OS - /.exec(s); return m ? m[1] || "originale" : "" }
-                           const p = t(x), q = t(y); return p !== "" && q !== "" && (p === q || p === "originale" || q === "originale") }
+    property real k: 1                    // passaggio in corso: 0 si vede ancora la vecchia, 1 solo la nuova
+    property color orlo: Kirigami.Theme.highlightColor
+    readonly property bool senzaShader: GraphicsInfo.api === GraphicsInfo.Software     // lì dissolvenza semplice
+    function leggiAccento() {
+        const v = readFile(home + "/.local/share/mochaglass-accent/current").trim()
+        orlo = /^#[0-9a-fA-F]{6}$/.test(v) ? v : Kirigami.Theme.highlightColor
+    }
+    // l'accento del nuovo sfondo arriva a passaggio iniziato: il filo di luce ci passa sfumando
+    Timer { interval: 150; repeat: true; running: passaggio.running; onTriggered: root.leggiAccento() }
+    Behavior on orlo { enabled: passaggio.running; ColorAnimation { duration: 200 } }
+    // giorno e notte dello stesso tema sono la stessa immagine con altri colori: la luce passa più piano
+    function lenta(x, y) {
+        const g = s => /\/span\/(tema\/[^\/]+|colori)\/(giorno|notte)\//.exec(s), p = g(x), q = g(y)
+        if (p && q) return p[1] === q[1] && p[2] !== q[2]
+        return !!(p || q) && /Mocha OS - /.test(p ? y : x)      // uno dei due momenti può essere l'originale
+    }
     function cambia() {
-        if (carica || drop.running || image === mostrata) return
+        if (carica || passaggio.running || image === mostrata) return
         const n = flip ? a : b
-        passaggio.duration = lenta(mostrata, image) ? 6000 : 1200
+        passaggio.duration = (lenta(mostrata, image) ? 2600 : 1150) * Kirigami.Units.longDuration / 250
         carica = true; inArrivo = image
         n.source = image
         if (n.status === Image.Ready) mostraNuova()      // già pronta: statusChanged non arriva
@@ -100,8 +114,10 @@ WallpaperItem {
         if (!carica) return
         carica = false
         mostrata = inArrivo
+        leggiAccento()
+        k = 0
         flip = !flip
-        drop.restart()
+        passaggio.restart()
     }
     onImageChanged: if (mostrata !== "") cambia()
     // se l'immagine non si apre (file spostato o disco non ancora pronto) riprova ogni 20 s
@@ -110,8 +126,8 @@ WallpaperItem {
             onTriggered: { const im = root.carica ? (root.flip ? a : b) : (root.flip ? b : a)
                            if (im.status !== Image.Error) return
                            if (root.carica) { root.carica = false; im.source = ""; root.cambia() } else { im.source = ""; im.source = root.image } } }
-    Timer { id: drop; interval: passaggio.duration + 300
-            onTriggered: { if (root.flip) a.source = ""; else b.source = ""; root.cambia() } }
+    NumberAnimation { id: passaggio; target: root; property: "k"; from: 0; to: 1; duration: 1150; easing.type: Easing.InOutCubic
+                      onFinished: { if (root.flip) a.source = ""; else b.source = ""; root.cambia() } }
     Item {
         id: stage
         width: root.width; height: root.height
@@ -122,13 +138,30 @@ WallpaperItem {
         scale: mosso ? 1.11 - 0.05 * Math.cos(2 * Math.PI * root.t / 80) : 1
         x: mosso ? -root.width * 0.025 * Math.cos(2 * Math.PI * root.t / 130) : 0
         y: mosso ? -root.height * 0.012 * Math.cos(2 * Math.PI * root.t / 110) : 0
-        Image { id: a; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false
-                sourceSize: Qt.size(root.width * 1.16, root.height * 1.16)
-                onStatusChanged: if (status === Image.Ready && root.flip) root.mostraNuova() }
-        Image { id: b; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false
-                sourceSize: Qt.size(root.width * 1.16, root.height * 1.16); opacity: root.flip ? 1 : 0
-                onStatusChanged: if (status === Image.Ready && !root.flip) root.mostraNuova()
-                Behavior on opacity { NumberAnimation { id: passaggio; duration: 1200; easing.type: Easing.InOutSine } } }
+        component Foto: Image {
+            property bool nuova           // è quella scelta: si vede da sola a passaggio finito
+            anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false
+            sourceSize: Qt.size(root.width * 1.16, root.height * 1.16)
+            visible: !nuova ? root.k < 1 : root.k >= 1 || root.senzaShader
+            opacity: nuova && root.senzaShader ? root.k : 1
+            z: nuova ? 1 : 0
+        }
+        Foto { id: a; nuova: !root.flip; onStatusChanged: if (status === Image.Ready && root.flip) root.mostraNuova() }
+        Foto { id: b; nuova: root.flip; onStatusChanged: if (status === Image.Ready && !root.flip) root.mostraNuova() }
+        ShaderEffect {
+            anchors.fill: parent; z: 2
+            visible: root.k < 1 && !root.senzaShader
+            property Image source: root.flip ? b : a
+            readonly property real k: root.k
+            readonly property color orlo: root.orlo
+            readonly property rect ritaglio: {
+                const w = source.implicitWidth, h = source.implicitHeight
+                if (!(w > 0 && h > 0 && width > 0 && height > 0)) return Qt.rect(0, 0, 1, 1)
+                const s = Math.max(width / w, height / h), x = width / (w * s), y = height / (h * s)
+                return Qt.rect((1 - x) / 2, (1 - y) / 2, x, y)
+            }
+            fragmentShader: "../shader/luce.frag.qsb"
+        }
         Component.onCompleted: { b.source = root.image; root.mostrata = root.image }
     }
 
