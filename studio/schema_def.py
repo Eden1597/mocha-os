@@ -695,6 +695,13 @@ N("icone.raggio", "Arrotondamento (solo «Quadrato arrotondato»)", 24, 0, 50, 1
 
 
 section("Orologio della scrivania", "clock")
+group("Modello")        # gli stessi id di mochaglass-widgets/org.cristiano.mgclock/contents/ui/modelli.js
+CH("clock.tipo", "Tipo", "digitale", [("digitale", "Digitale"), ("analogico", "Analogico")])
+CH("clock.digitale", "Modello digitale", "classico", [("classico", "Classico"), ("torre", "Torre"), ("schede", "Schede"),
+   ("capsule", "Capsule"), ("riga", "Riga"), ("parole", "Parole")])
+CH("clock.analogico", "Modello analogico", "vetro", [("vetro", "Vetro"), ("numeri", "Numeri"), ("anello", "Anello"),
+   ("petalo", "Petalo"), ("punti", "Punti"), ("quadrato", "Quadrato")])
+B("clock.anima", "Anima il cambio dell'ora", True)
 group("Ora")
 F("clock.font", "Carattere", "Inter Display")
 CH("clock.weight", "Spessore", 700, WEIGHTS)

@@ -25,6 +25,7 @@ wid.music.app wid.grid wid.city wid.units wid.stile wid.trasparenza wid.angoli w
 isola.show.notifiche isola.show.musica isola.show.timer isola.show.download isola.show.privacy
 isola.idle.stile isola.idle.meteo isola.idle.impegno isola.look.opacita isola.look.apriPassando
 icone.adatta icone.forma
+clock.tipo clock.digitale clock.analogico clock.anima
 clock.font clock.size clock.format clock.seconds clock.colorMode
 clock.date.visible clock.date.format clock.align clock.glow clock.pill
 """.split())

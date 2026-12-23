@@ -1,96 +1,131 @@
 import QtQuick
-import QtQuick.Effects
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import Mocha
+import "../../mochaglass-widgets/org.cristiano.mgclock/contents/ui" as Orologio
+import "../../mochaglass-widgets/org.cristiano.mgclock/contents/ui/modelli.js" as Modelli
 
-// Anteprima dell'orologio della scrivania: stessa resa del widget (mgclock) sopra il tuo sfondo.
-Rectangle {
+// Orologio della scrivania: l'anteprima sopra il tuo sfondo e la scelta del modello.
+// Il disegno è quello vero del widget (Quadrante.qml), non una copia.
+ColumnLayout {
     id: pv
     property var v: ({})
     property color acc: "#b4befe"
-    implicitHeight: width * 0.62
-    radius: 14; clip: true; color: "#11111b"
-    function o(k, d) { const x = pv.v["clock." + k]; return x !== undefined ? x : d }
-    function pick(mode, custom, fallback) { return mode === "accent" ? pv.acc : mode === "custom" ? custom : fallback }
+    spacing: 12
+    readonly property real ritmo: Kirigami.Units.longDuration < 10 ? 0 : Kirigami.Units.longDuration / 250
+    // le scelte «clock.*» con i nomi che usa il widget
+    readonly property var scelte: {
+        const r = {}
+        for (const k in pv.v) if (k.startsWith("clock.")) r[k.slice(6)] = pv.v[k]
+        return r
+    }
+    readonly property string tipo: scelte.tipo === "analogico" ? "analogico" : "digitale"
+    readonly property string modello: Modelli.valido(tipo, scelte[tipo])
+    function scegli(id, valore) { studio.set(id, valore); studio.release() }
+
+    property int avanti: 0              // minuti in più, per provare il cambio dell'ora
     property date now: new Date()
-    Timer { interval: 1000; running: pv.visible; repeat: true; onTriggered: pv.now = new Date() }
-    readonly property string fmt: o("format", "24")
-    readonly property string hh: Qt.formatTime(now, fmt === "24" ? "HH" : "h")
-    readonly property string mm: Qt.formatTime(now, "mm") + (o("seconds", false) ? ":" + Qt.formatTime(now, "ss") : "")
-    readonly property string ap: fmt === "12ap" ? " " + Qt.formatTime(now, "AP") : ""
-    readonly property color hourColor: pick(o("colorMode", "white"), o("color", "#ffffff"), "white")
-    readonly property color minColor: { const m = o("minutesMode", "same"); return m === "same" ? hourColor : pick(m, o("minutesColor", "#b4befe"), hourColor) }
-    readonly property color dateColor: pick(o("date.colorMode", "white"), o("date.color", "#cdd6f4"), Qt.rgba(1, 1, 1, 0.78))
-    function day(d) {
-        let s = d.toLocaleDateString(Qt.locale(), o("date.format", "dddd d MMMM"))
-        const c = o("date.case", "capital")
-        return c === "upper" ? s.toUpperCase() : c === "normal" ? s.toLowerCase() : s.charAt(0).toUpperCase() + s.slice(1)
+    function segna() { pv.now = new Date(Date.now() + pv.avanti * 60000) }
+    onAvantiChanged: segna()
+    Timer { interval: 1000; running: pv.visible; repeat: true; triggeredOnStart: true; onTriggered: pv.segna() }
+    Timer { id: torna; interval: 5000; onTriggered: pv.avanti = 0 }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.preferredHeight: width * 0.5
+        radius: 16; clip: true; color: Theme.crust
+        Image { anchors.fill: parent; source: win.lockWall; fillMode: Image.PreserveAspectCrop; asynchronous: true
+                sourceSize.width: 900 }
+        Orologio.Quadrante {            // il widget sul desktop, in scala
+            width: 640; height: 320
+            scale: parent.width * 0.72 / width
+            transformOrigin: Item.TopLeft
+            x: parent.width * 0.14; y: (parent.height - altezza * scale) / 2
+            s: pv.scelte; now: pv.now; acc: pv.acc; ritmo: pv.ritmo
+        }
     }
 
-    Image { anchors.fill: parent; source: win.lockWall; fillMode: Image.PreserveAspectCrop; asynchronous: true
-            sourceSize.width: 900 }
-    // il widget sul desktop, in scala
-    Item {
-        id: box
-        width: parent.width * 0.62; height: width * 230 / 560
-        x: parent.width * 0.08; y: parent.height * 0.12
-        readonly property bool stacked: pv.o("stacked", false)
-        readonly property int px: Math.round(Math.min(box.height * (stacked ? 0.4 : 0.62),
-                                                      box.width * (pv.o("seconds", false) ? 0.2 : 0.29)) * pv.o("size", 1.0))
-        readonly property string al: pv.o("align", "left")
-        Item {
-            id: face
-            anchors.fill: parent
-            // ombra/bagliore come «layer» dell'orologio stesso: se l'anteprima passa per un attimo a dimensione
-            // zero (cambio di pagina, finestra ridimensionata) si ridisegna da sola. Prima, con una sorgente
-            // nascosta, l'orologio poteva sparire e non tornare piu'.
-            layer.enabled: (pv.o("shadow", true) || pv.o("glow", false)) && width > 0 && height > 0
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: pv.o("glow", false) ? pv.acc : Qt.rgba(0, 0, 0, pv.o("shadowStrength", 0.45))
-                shadowBlur: pv.o("glow", false) ? 1.0 : 0.7
-                shadowVerticalOffset: pv.o("glow", false) ? 0 : 3
-                autoPaddingEnabled: true
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        Repeater {
+            model: [["digitale", "Digitale"], ["analogico", "Analogico"]]
+            Btn {
+                required property var modelData
+                text: modelData[1]
+                selected: pv.tipo === modelData[0]
+                // l'accento della bozza, come le anteprime
+                color: selected ? pv.acc : Qt.rgba(1, 1, 1, sopra.hovered || activeFocus ? 0.12 : 0.06)
+                HoverHandler { id: sopra }
+                activeFocusOnTab: true
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: modelData[1]
+                Accessible.checked: selected
+                onClicked: pv.scegli("clock.tipo", modelData[0])
             }
+        }
+        Item { Layout.fillWidth: true }
+        Btn {                           // manda avanti l'anteprima di un minuto; dopo cinque secondi torna l'ora giusta
+            icon: "media-playback-start"; text: "Prova il cambio"
+            enabled: pv.scelte.anima !== false
+            opacity: enabled ? 1 : 0.45
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: text
+            onClicked: { pv.avanti += 1; torna.restart() }
+        }
+    }
+
+    GridLayout {
+        Layout.fillWidth: true
+        columns: 3; rowSpacing: 8; columnSpacing: 8
+        Repeater {
+            model: Modelli.elenco(pv.tipo)
             Rectangle {
-                visible: pv.o("pill", false)
-                x: col.x - 16; y: col.y - 10; width: col.width + 32; height: col.height + 20; radius: 20
-                color: Qt.rgba(0.07, 0.07, 0.11, 0.45); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.08)
-            }
-            Column {
-                id: col
-                width: Math.max(time.implicitWidth, d1.implicitWidth, d2.implicitWidth)
-                x: box.al === "right" ? box.width - width - 4 : box.al === "center" ? (box.width - width) / 2 : 4
-                y: pv.o("pill", false) ? 10 : 0
-                opacity: pv.o("opacity", 1.0)
-                Text {
-                    id: d1
-                    visible: pv.o("date.visible", true) && pv.o("date.position", "below") === "above"
-                    width: col.width; horizontalAlignment: box.al === "right" ? Text.AlignRight : box.al === "center" ? Text.AlignHCenter : Text.AlignLeft
-                    text: pv.day(pv.now); color: pv.dateColor
-                    font.family: pv.o("date.font", "Inter"); font.weight: Font.Medium
-                    font.pixelSize: Math.max(8, Math.round(box.px * pv.o("date.size", 0.19)))
+                id: carta
+                required property var modelData
+                readonly property bool scelta: modelData.id === pv.modello
+                Layout.fillWidth: true
+                Layout.preferredWidth: 100
+                Layout.preferredHeight: width * 0.56 + 30
+                radius: 16
+                color: Qt.rgba(1, 1, 1, ma.containsMouse || activeFocus ? 0.09 : 0.05)
+                Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
+                border.width: scelta || activeFocus ? 2 : 0
+                border.color: scelta ? pv.acc : Qt.rgba(1, 1, 1, 0.4)
+                activeFocusOnTab: true
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: modelData.nome
+                Accessible.checked: scelta
+                Accessible.onPressAction: prendi()
+                Keys.onReturnPressed: prendi()
+                Keys.onSpacePressed: prendi()
+                function prendi() { pv.scegli("clock." + pv.tipo, modelData.id) }
+                Item {
+                    anchors { left: parent.left; right: parent.right; top: parent.top; bottom: nome.top; margins: 8; bottomMargin: 4 }
+                    Orologio.Quadrante {
+                        width: 640; height: 320
+                        scale: Math.min(parent.width / width, parent.height / height)
+                        transformOrigin: Item.TopLeft
+                        x: (parent.width - width * scale) / 2
+                        y: (parent.height - altezza * scale) / 2
+                        ombra: false; ritmo: 0
+                        now: new Date(2026, 0, 1, 10, 9)
+                        acc: pv.acc
+                        // carattere e colori scelti; il resto uguale per tutti, così si confrontano i modelli
+                        s: Object.assign({}, pv.scelte, { tipo: pv.tipo, digitale: carta.modelData.id, analogico: carta.modelData.id,
+                                                          size: 1, opacity: 1, align: "center", pill: false, stacked: false, seconds: false,
+                                                          format: "24", "date.visible": carta.modelData.id === "riga" || carta.modelData.id === "torre" })
+                    }
                 }
-                Text {
-                    id: time
-                    width: col.width
-                    horizontalAlignment: box.al === "right" ? Text.AlignRight : box.al === "center" ? Text.AlignHCenter : Text.AlignLeft
-                    textFormat: Text.StyledText
-                    text: "<font color='" + pv.hourColor + "'>" + pv.hh + "</font>" + (box.stacked ? "<br>" : ":")
-                          + "<font color='" + pv.minColor + "'>" + pv.mm + "</font>" + pv.ap
-                    color: pv.hourColor
-                    lineHeight: box.stacked ? 0.82 : 1.0
-                    font.family: pv.o("font", "Inter Display"); font.weight: pv.o("weight", 700)
-                    font.pixelSize: box.px
-                    font.letterSpacing: box.px * pv.o("spacing", -2.7) / 100
-                    font.features: { "tnum": 1 }
+                RowLayout {
+                    id: nome
+                    anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 8 }
+                    spacing: 4
+                    Kirigami.Icon { visible: carta.scelta; implicitWidth: 14; implicitHeight: 14; source: "checkmark-symbolic"; isMask: true; color: pv.acc }
+                    Txt { text: carta.modelData.nome; size: 12; font.weight: carta.scelta ? Font.DemiBold : Font.Normal }
                 }
-                Text {
-                    id: d2
-                    visible: pv.o("date.visible", true) && pv.o("date.position", "below") === "below"
-                    width: col.width; horizontalAlignment: box.al === "right" ? Text.AlignRight : box.al === "center" ? Text.AlignHCenter : Text.AlignLeft
-                    text: pv.day(pv.now); color: pv.dateColor
-                    font.family: pv.o("date.font", "Inter"); font.weight: Font.Medium
-                    font.pixelSize: Math.max(8, Math.round(box.px * pv.o("date.size", 0.19)))
-                }
+                MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: carta.prendi() }
             }
         }
     }
