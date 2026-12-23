@@ -1,0 +1,8 @@
+[Unit]
+Description=Mouse e tastiera Bluetooth per comandare l'iPhone (Mocha Glass)
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-iphone/hid.py
+Restart=on-failure
+RestartSec=3

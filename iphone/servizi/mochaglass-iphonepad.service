@@ -1,0 +1,7 @@
+[Unit]
+Description=Finestra "iPhone": schermo duplicato + mouse e tastiera (Mocha Glass)
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-iphone/iphone.py
+ExecStopPost=/usr/bin/systemctl --user stop mochaglass-iphonehid mochaglass-uxplay

@@ -15,7 +15,7 @@ GStreamer e li disegno con SDL3, che sa anche bloccare il puntatore su Wayland s
 speciali. Cornice e scritte sono disegnate con cairo e Pango, solo quando cambiano.
 """
 import ctypes as C
-import os, signal, socket, struct, subprocess, sys, time
+import os, select, signal, socket, statistics, struct, subprocess, sys, threading, time
 
 import gi
 gi.require_version("Gst", "1.0")
@@ -32,6 +32,8 @@ NOME = "PC di " + ((pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].split() or 
 RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 SOCK = os.path.join(RUN, "mochaglass-hid.sock")
 STATE = os.path.join(RUN, "mochaglass-hid.state")
+DECODIFICA = os.path.expanduser("~/.config/mochaglass/iphone-video.env")      # letto da mochaglass-uxplay.service
+MISURA = os.path.join(RUN, "mochaglass-iphone-misura")      # se esiste: per 80 s alterna sveglia spenta e accesa, per confrontarle
 PORT = 47123          # canale video locale da UxPlay (solo 127.0.0.1)
 ACCENT_FILE = os.path.expanduser("~/.local/share/mochaglass-accent/current")
 PAD, TESTA, RAGGIO = 12, 54, 26        # cornice: bordo, intestazione, angolo (come nel video)
@@ -95,10 +97,12 @@ SDL_GetDisplayUsableBounds = fn(sdl, "SDL_GetDisplayUsableBounds", B, U32, C.POI
 HITTEST = C.CFUNCTYPE(C.c_int, P, C.POINTER(Point), P)
 SDL_SetWindowHitTest = fn(sdl, "SDL_SetWindowHitTest", B, P, HITTEST, P)
 SDL_WaitEventTimeout = fn(sdl, "SDL_WaitEventTimeout", B, P, C.c_int32)
+SDL_PushEvent = fn(sdl, "SDL_PushEvent", B, P)
 SDL_PollEvent = fn(sdl, "SDL_PollEvent", B, P)
 
 EV_QUIT, EV_FOCUS_LOST, EV_CLOSE = 0x100, 0x20F, 0x210
 EV_MOTION, EV_RESIZED, EV_PIXEL, EV_EXPOSED, EV_LEAVE, EV_FOCUS = 0x400, 0x206, 0x207, 0x204, 0x20D, 0x20E
+EV_QUADRO = 0x8000          # è arrivata un'immagine: sveglia subito il giro
 EV_KEY_DOWN, EV_KEY_UP = 0x300, 0x301
 EV_BTN_DOWN, EV_BTN_UP, EV_WHEEL = 0x401, 0x402, 0x403
 PIXELFORMAT_IYUV = 0x56555949
@@ -125,6 +129,77 @@ def nome_telefono():
     return d[0].get("Alias") or "iPhone" if d else "iPhone"
 
 
+def indirizzo_iphone():
+    """L'indirizzo da cui l'iPhone manda il video (collegamento aperto sulla porta 7100), o None."""
+    for nome, fam in (("tcp6", socket.AF_INET6), ("tcp", socket.AF_INET)):
+        try:
+            righe = open("/proc/net/" + nome).read().splitlines()[1:]
+        except OSError:
+            continue
+        for r in righe:
+            c = r.split()
+            if c[1].endswith(":1BBC") and c[3] == "01":           # 7100, collegato
+                h = c[2].split(":")[0]
+                b = b"".join(bytes.fromhex(h[i:i + 8])[::-1] for i in range(0, len(h), 8))
+                if fam == socket.AF_INET:
+                    return fam, (socket.inet_ntop(fam, b), 0)
+                if b[:12] == bytes(10) + b"\xff\xff":
+                    return socket.AF_INET, (socket.inet_ntop(socket.AF_INET, b[12:]), 0)
+                if b[:2] == b"\xfe\x80":                            # indirizzo locale: serve anche la scheda di rete
+                    for i in open("/proc/net/route").read().splitlines()[1:]:
+                        if i.split()[1] == "00000000":
+                            return fam, (socket.inet_ntop(fam, b), 0, 0, socket.if_nametoindex(i.split()[0]))
+                return fam, (socket.inet_ntop(fam, b), 0, 0, 0)
+    return None
+
+
+class Sveglia(threading.Thread):
+    """Tiene sveglia l'antenna Wi-Fi dell'iPhone finché si duplica lo schermo: un segnale minuscolo ogni 10 ms.
+    Senza, fra un pacchetto e l'altro si addormenta: misurati 34 ms di risposta media contro 6 (23/12/2026)."""
+
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.acceso, self.vivo, self.tempi = False, True, []
+
+    def run(self):
+        while self.vivo:
+            dove = indirizzo_iphone() if self.acceso else None
+            if not dove:
+                time.sleep(0.5)
+                continue
+            fam, a = dove
+            try:
+                k = socket.socket(fam, socket.SOCK_DGRAM, socket.IPPROTO_ICMP if fam == socket.AF_INET else socket.IPPROTO_ICMPV6)
+                k.setblocking(False)
+                self.batti(k, a, 8 if fam == socket.AF_INET else 128)
+                k.close()
+            except OSError as e:
+                print("sveglia Wi-Fi non riuscita:", e, file=sys.stderr, flush=True)
+                time.sleep(5)
+
+    def batti(self, k, a, tipo):
+        n, inviati, fine = 0, {}, time.monotonic() + 30       # ogni 30 s ricontrolla l'indirizzo
+        while self.vivo and self.acceso and time.monotonic() < fine:
+            n = (n + 1) & 0xFFFF
+            inviati[n] = time.monotonic()
+            inviati.pop((n - 200) & 0xFFFF, None)
+            try:
+                k.sendto(struct.pack(">BBHHH8x", tipo, 0, 0, 0, n), a)      # 8 byte in più: vuoto, l'iPhone non risponde
+            except BlockingIOError:
+                pass
+            prossimo = time.monotonic() + 0.01
+            try:
+                while True:
+                    if not select.select([k], [], [], max(0, prossimo - time.monotonic()))[0]:
+                        break
+                    r = k.recv(64)
+                    t = inviati.pop(struct.unpack(">H", r[6:8])[0], None)
+                    if t:
+                        self.tempi.append((time.monotonic() - t) * 1000)
+            except BlockingIOError:
+                pass
+
+
 class Mirror:
     """Legge i fotogrammi che UxPlay pubblica sul socket shm."""
 
@@ -138,6 +213,12 @@ class Mirror:
             self.pipe.set_state(Gst.State.NULL)
         self.pipe = self.sink = None
 
+    def arrivato(self, _sink):
+        ev = C.create_string_buffer(128)
+        struct.pack_into("<I", ev, 0, EV_QUADRO)
+        SDL_PushEvent(ev)
+        return Gst.FlowReturn.OK
+
     def poll(self):
         """Ritorna (info, bytes) dell'ultimo fotogramma nuovo, oppure None."""
         now = time.monotonic()
@@ -149,8 +230,9 @@ class Mirror:
             # quindi ci si può collegare anche a flusso già iniziato
             self.pipe = Gst.parse_launch(
                 "tcpclientsrc host=127.0.0.1 port=%d ! gdpdepay ! "
-                "appsink name=sink max-buffers=1 drop=true sync=false" % PORT)
+                "appsink name=sink emit-signals=true max-buffers=1 drop=true sync=false" % PORT)
             self.sink = self.pipe.get_by_name("sink")
+            self.sink.connect("new-sample", self.arrivato)
             self.pipe.set_state(Gst.State.PLAYING)
         msg = self.pipe.get_bus().pop_filtered(Gst.MessageType.ERROR | Gst.MessageType.EOS)
         if msg:
@@ -186,13 +268,18 @@ class Window:
         self._hit = HITTEST(self.zona)               # va tenuto vivo
         SDL_SetWindowHitTest(self.win, self._hit, None)
         self.ren = SDL_CreateRenderer(self.win, None)
-        SDL_SetRenderVSync(self.ren, 1)
+        SDL_SetRenderVSync(self.ren, 0)      # niente attesa: ogni immagine va subito al compositore, che sincronizza lui
         self.tex, self.tex_size = None, (0, 0)
         self.telaio, self.telaio_misura, self.telaio_com = None, (0, 0), None
         self.video = None          # rettangolo dell'immagine, in punti della finestra
         self.size = (SCHERMO0[0] + 2 * PAD, SCHERMO0[1] + TESTA + PAD)
         self.mirror = Mirror()
         self.streaming, self.inizio = False, 0.0
+        self.senza_at = 0.0          # da quando l'iPhone manda video ma non esce nessuna immagine
+        self.sveglia = Sveglia()
+        self.sveglia.start()
+        self.quadri, self.risposte, self.tocco_at, self.conti_at = [], [], 0.0, 0.0
+        self.misura_at = time.monotonic() if os.path.exists(MISURA) else 0.0
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
         self.attiva = False
         self.dito, self.punto = None, (0, 0)       # chi sta toccando: "clic", "lungo", "rotella" o nessuno
@@ -577,6 +664,8 @@ class Window:
                     self.dito = "clic" if btn == 1 else "lungo"
                     self.lungo_at = time.monotonic() + 0.7
                     self.tocca(True, *p)
+                    if self.quadri and time.monotonic() - self.quadri[-1] > 0.25:
+                        self.tocco_at = time.monotonic()      # schermo fermo: la prossima immagine è la risposta
                     self.cerchio_at, self.cerchio_xy, self.sporco = time.monotonic(), (x, y), True
         elif t == EV_WHEEL:
             dx, dy, verso, x, y = struct.unpack_from("<ffIff", ev, 24)
@@ -599,6 +688,31 @@ class Window:
             self.send_keys()
         return True
 
+    def ripiego(self, now):
+        """Se la scheda video non digerisce il video dell'iPhone (collegato da 8 s, nessuna immagine) torna alla scelta automatica."""
+        if self.streaming or os.path.exists(DECODIFICA) or not indirizzo_iphone():
+            self.senza_at = 0.0
+        elif not self.senza_at:
+            self.senza_at = now
+        elif now - self.senza_at > 8:
+            self.senza_at = 0.0
+            os.makedirs(os.path.dirname(DECODIFICA), exist_ok=True)
+            with open(DECODIFICA, "w") as f:
+                f.write("DECODIFICA=decodebin\n")
+            print("la scheda video non apre il video dell'iPhone: passo alla scelta automatica", file=sys.stderr, flush=True)
+            subprocess.Popen(["systemctl", "--user", "restart", "mochaglass-uxplay"])
+
+    def conti(self, now):
+        """Ogni 10 s, se c'è stato movimento, una riga di numeri nel registro. Niente contenuti."""
+        q, r, t = self.quadri, self.risposte, self.sveglia.tempi
+        d = sorted((b - a) * 1000 for a, b in zip(q, q[1:]) if b - a < 0.25)      # le pause a schermo fermo non contano
+        if len(d) > 30:
+            print("fluidità: %d immagini, %.0f al secondo in movimento, intervallo %.0f ms, 95%% entro %.0f, oltre 50 ms: %d | tocco→immagine %s | rete %s | sveglia %s" % (
+                len(q), 1000 / statistics.mean(d), statistics.median(d), d[int(len(d) * .95)], sum(x > 50 for x in d),
+                "%.0f ms (%d)" % (statistics.median(r), len(r)) if r else "-", "%.0f ms" % statistics.mean(t) if t else "-",
+                "sì" if self.sveglia.acceso else "no"), flush=True)
+        self.quadri, self.risposte, self.sveglia.tempi, self.conti_at = q[-1:], [], [], now
+
     def run(self):
         ev = C.create_string_buffer(128)
         self.read_state()
@@ -617,11 +731,21 @@ class Window:
                 self.release_all()
             elif frame:
                 self.new_frame(*frame)
+                if self.tocco_at:
+                    if now - self.tocco_at < 1:
+                        self.risposte.append((now - self.tocco_at) * 1000)
+                    self.tocco_at = 0.0
+                self.quadri.append(now)
                 if not self.streaming:
                     self.streaming, self.inizio = True, now
             if now - last_state > 0.5:
                 last_state = now
+                fase = int((now - self.misura_at) // 10) if self.misura_at else 99
+                self.sveglia.acceso = self.streaming and (fase >= 8 or fase % 2 == 1)
+                if now - self.conti_at >= 10:
+                    self.conti(now)
                 self.read_state()
+                self.ripiego(now)
             if self.sistema_at and now > self.sistema_at:
                 self.sistema_at = 0.0
                 if self.video and not SDL_GetWindowFlags(self.win) & 0x81:      # non a tutto schermo
