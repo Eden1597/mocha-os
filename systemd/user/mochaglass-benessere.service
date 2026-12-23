@@ -1,0 +1,16 @@
+[Unit]
+Description=Mocha OS: promemoria per bere e fare una pausa (gira solo se ne accendi uno)
+PartOf=graphical-session.target
+After=plasma-workspace.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-tools/mt.py benessere servizio
+Restart=on-failure
+RestartSec=5
+Slice=app.slice
+NoNewPrivileges=yes
+MemoryMax=200M
+Nice=10
+
+[Install]
+WantedBy=plasma-workspace.target

@@ -14,6 +14,7 @@ KCM.SimpleKCM {
     property alias cfg_showProfile: profile.checked
     property alias cfg_showCaffeine: caf.checked
     property alias cfg_showMic: mic.checked
+    property alias cfg_showPause: pause.checked
     property alias cfg_showVolume: vol.checked
     property alias cfg_showBrightness: bri.checked
     property alias cfg_showActions: act.checked
@@ -33,6 +34,7 @@ KCM.SimpleKCM {
         QQC2.CheckBox { id: profile; text: "Profilo energetico" }
         QQC2.CheckBox { id: caf; text: "Caffeina (niente sospensione)" }
         QQC2.CheckBox { id: mic; text: "Microfono" }
+        QQC2.CheckBox { id: pause; text: "Acqua e pause" }
         Item { Kirigami.FormData.isSection: true }
         QQC2.CheckBox { id: vol; Kirigami.FormData.label: "Cursori:"; text: "Volume" }
         QQC2.CheckBox { id: bri; text: "Luminosità monitor" }

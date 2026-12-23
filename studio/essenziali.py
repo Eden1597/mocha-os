@@ -12,7 +12,7 @@ dock.iconSizePx dock.taskHoverEffect dock.iconZoomFactor dock.indicatorsEnabled 
 dock.showBadges dock.showToolTips
 qt.width qt.showTitle qt.columns qt.tileRadius qt.showSubtitle qt.useSystemAccent qt.activeStyle qt.openFx
 qt.showWifi qt.showBluetooth qt.showDnd qt.showNight qt.showDay qt.showModes qt.showVpn qt.showProfile
-qt.showCaffeine qt.showMic qt.showVolume qt.showBrightness qt.showPhone qt.showActions
+qt.showCaffeine qt.showMic qt.showPause qt.showVolume qt.showBrightness qt.showPhone qt.showActions
 menu.width menu.columns menu.iconSize menu.openFx spot.width spot.fontSize spot.openFx
 theme.dialogRadius theme.dialogOpacity kwin.blur kwin.blurStrength kwin.animSpeed kwin.openEffect kwin.wobbly
 kwin.dimInactive kwin.cornerRadius kwin.shadowSize kwin.blurTitle kwin.transparentDolphin kwin.tabboxHighlight

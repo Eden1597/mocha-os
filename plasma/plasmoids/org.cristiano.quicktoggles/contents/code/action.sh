@@ -27,7 +27,8 @@ case "$1" in
   wall)    shift; python3 "$HOME/.local/share/mochaglass-accent/wallpapers.py" "$@" ;;
   lock)    loginctl lock-session ;;
   power)   busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptAll ;;
-  open)    setsid -f systemsettings "$2" >/dev/null 2>&1 ;;
+  open)    if [ "$2" = benessere ]; then exec bash "$0" mt benessere; fi
+           setsid -f systemsettings "$2" >/dev/null 2>&1 ;;
   studio)  setsid -f python3 "$HOME/.local/share/mochaglass-studio/studio.py" ${2:+"$2"} >/dev/null 2>&1 ;;
   app)     setsid -f "$2" >/dev/null 2>&1 ;;
   mt)      shift; setsid -f python3 "$HOME/.local/share/mochaglass-tools/mt.py" "$@" >/dev/null 2>&1 ;;

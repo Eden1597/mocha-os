@@ -10,7 +10,7 @@ from .common import Skip, js_str, plasma, sub
 WIDGETS = {"qt": "org.cristiano.quicktoggles", "menu": "org.cristiano.mochamenu",
            "spot": "org.cristiano.mochahover"}
 QT_OWN_KEYS = ("showWifi", "showBluetooth", "showDnd", "showNight", "showVpn", "showProfile", "showCaffeine",
-               "showMic", "showVolume", "showBrightness", "showPhone", "showActions", "showDay", "showModes",
+               "showMic", "showPause", "showVolume", "showBrightness", "showPhone", "showActions", "showDay", "showModes",
                "useSystemAccent", "accentColor")
 
 

@@ -4,6 +4,28 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ## 1.0 — 23 dicembre 2026
 
+### Notifiche con icona animata
+
+- **Ogni avviso si anima quando arriva,** una volta sola e per meno di un secondo: la spunta si disegna, la batteria si svuota fino al livello vero, la campanella dondola, la freccia del download cade. Sedici disegni in tutto.
+- **Le altre app tengono il loro marchio:** l'icona entra intera, con un'onda del suo colore.
+- **Anche gli avvisi di Mocha OS e di KDE** (batteria, rete, disco) ora arrivano nell'isola e non più nel riquadro in alto a destra. Se l'isola si ferma, i riquadri tornano da soli.
+- **Urgenti:** restano finché non li tocchi. Se arriva altro, tornano subito dopo. Passano anche con «Non disturbare», come in KDE.
+- **Risposte:** se arriva un avviso mentre scrivi, aspetta che tu abbia finito.
+- Con le animazioni spente il disegno compare già finito. Nella cronologia le icone sono ferme.
+
+### Acqua e pause
+
+- **Due promemoria gentili:** bere un bicchiere d'acqua e alzarti un momento. Ognuno si accende per conto suo, e finché non lo fai restano spenti. Si trovano nelle Impostazioni rapide (riquadro «Acqua e pause»), nel menu e in Impostazioni › Notifiche.
+- **Tempi di partenza:** acqua ogni 90 minuti dalle 9 alle 21, pausa ogni 60 minuti davvero al PC. «Perché questi tempi» mostra le fonti. Intervallo, orari, rinvio e suono si cambiano.
+- **Quando tacciono:** film, giochi, schermo intero, presentazioni, «Non disturbare» e schermo bloccato. Se ti alzi da solo, la pausa conta lo stesso.
+- **Il vecchio invito alla pausa** si fa da parte quando accendi quello nuovo.
+
+### Orologio della scrivania: digitale o analogico
+
+- **Dodici modelli:** sei digitali (Classico, Torre, Schede, Capsule, Riga, Parole) e sei analogici (Vetro, Numeri, Anello, Petalo, Punti, Quadrato). Si scelgono dalle anteprime in Mocha Studio › Orologio della scrivania, o col tasto destro sull'orologio › Personalizza. Finché non scegli, resta quello di prima.
+- **Cambio dell'ora animato:** si muovono solo le cifre che cambiano, per un quarto di secondo; nell'analogico scattano le lancette. I secondi cambiano senza animazione. Si ferma con le animazioni di sistema spente, o con «Anima il cambio dell'ora».
+- **Per i temi:** il modello si indica con `clock.tipo`, `clock.digitale` e `clock.analogico`.
+
 ### Ritocchi prima della ISO
 
 - **Finestre su misura:** Pulizia, Note, «Perché è lento?» e Custodia sono alte quanto quello che mostrano. Sui portatili piccoli nessuna finestra esce più dallo schermo.

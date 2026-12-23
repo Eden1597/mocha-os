@@ -27,6 +27,7 @@ altro() {
   echo "mirror=$(systemctl --user is-active mochaglass-uxplay 2>/dev/null)"
   python3 "$HOME/.local/share/mochaglass-accent/daycycle.py" brief 2>/dev/null
   python3 "$HOME/.local/share/mochaglass-modes/modes.py" status 2>/dev/null
+  cat "$HOME/.local/state/mochaglass-benessere/breve" 2>/dev/null     # «Acqua e pause»: ben=, bent=
 }
 telefono() {
   # KDE Connect: primo dispositivo associato

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Acqua e pause
+Keywords=acqua;bere;pausa;promemoria;riposo;alzarsi;salute;
+Comment=Due promemoria gentili: bere un bicchiere e alzarti un momento
+Icon=mochaglass-benessere
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py benessere
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true

@@ -602,6 +602,10 @@ PlasmoidItem {
                 Tile { visible: root.cfg.showMic; active: !root.micMuted; icon: root.micMuted ? "microphone-sensitivity-muted" : "microphone-sensitivity-high"; title: "Microfono"; kcm: "kcm_pulseaudio"
                        subtitle: root.micMuted ? "Muto" : "Attivo"
                        onToggled: { root.setLocal("mic", root.micMuted ? "Volume: 1" : "Volume: 1 [MUTED]"); root.act("mic") } }
+                // clic: spegne o riaccende quelli scelti (la prima volta apre la finestra) · freccia o clic destro: i tempi
+                Tile { visible: root.cfg.showPause !== false; active: root.st.ben === "on"; icon: "mochaglass-acqua-symbolic"; title: "Acqua e pause"; kcm: "benessere"
+                       subtitle: root.st.bent || "Scegli cosa ricordarti"
+                       onToggled: { if (!root.st.ben) root.aperto = false; root.act("mt", "benessere", "interruttore") } }
             }
 
             // modalità con un clic (mochaglass-modes): un clic accende, un altro spegne e rimette tutto com'era

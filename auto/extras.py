@@ -485,6 +485,9 @@ class Extras:
 
     def check_break(self):
         now = time.monotonic()
+        if (_load(os.path.join(CONF, "benessere.json"), {}).get("pausa") or {}).get("attivo"):
+            self.used_since = now           # ci pensa «Acqua e pause»: mai due inviti
+            return
         if self.auto.locked or (self.away_since and now - self.away_since >= AWAY_RESET):
             self.used_since = now
             return

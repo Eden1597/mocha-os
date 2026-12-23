@@ -440,6 +440,13 @@
   },
   {
    "a": "auto",
+   "n": "Acqua e pause",
+   "d": "Due promemoria gentili, spenti finché non li accendi: bere un bicchiere e alzarti un momento. Tacciono con film, giochi e schermo intero.",
+   "c": "Impostazioni rapide › Acqua e pause",
+   "q": "2026-12-23"
+  },
+  {
+   "a": "auto",
    "n": "Privacy",
    "d": "Una pillola avvisa quando microfono o webcam sono in uso.",
    "c": "Automatico",

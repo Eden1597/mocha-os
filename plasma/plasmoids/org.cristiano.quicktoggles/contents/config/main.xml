@@ -12,6 +12,7 @@
     <entry name="showProfile" type="Bool"><default>true</default></entry>
     <entry name="showCaffeine" type="Bool"><default>true</default></entry>
     <entry name="showMic" type="Bool"><default>true</default></entry>
+    <entry name="showPause" type="Bool"><default>true</default></entry>
     <entry name="showVolume" type="Bool"><default>true</default></entry>
     <entry name="showBrightness" type="Bool"><default>true</default></entry>
     <entry name="showActions" type="Bool"><default>true</default></entry>

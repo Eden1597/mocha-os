@@ -141,5 +141,10 @@ GLIFI = {
         f'<path d="M25 14 V19 M32 14 V19 M39 14 V19 M25 45 V50 M32 45 V50 M39 45 V50 '
         f'M14 25 H19 M14 32 H19 M14 39 H19 M45 25 H50 M45 32 H50 M45 39 H50" {T}/>'
         f'<path d="M26 32.5 L30.5 37 L38.5 28" {L}/>',
+    # Acqua e pause: bicchiere d'acqua con la goccia
+    "mochaglass-benessere":
+        f'<path d="M18 23 L21.5 48 a4 4 0 0 0 4 3.5 H38.5 a4 4 0 0 0 4 -3.5 L46 23 Z" {L}/>'
+        f'<path d="M21.5 35 c3.5 -2.6 7 -2.6 10.5 0 c3.5 2.6 7 2.6 10.5 0 L41 47.5 a2.5 2.5 0 0 1 -2.5 2 H25.5 a2.5 2.5 0 0 1 -2.5 -2 Z" {SOFT}/>'
+        f'<path d="M32 8 c0 0 -4 4.6 -4 7.2 a4 4 0 0 0 8 0 c0 -2.6 -4 -7.2 -4 -7.2z" {F}/>',
 }
 
