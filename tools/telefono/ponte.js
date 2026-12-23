@@ -253,7 +253,7 @@ async function guarda(solo) {                     // solo: i file scelti sul PC 
   try {
     const [r] = await chiedi({ op: "guarda", solo });
     o.textContent = ""; $("guarda").textContent = solo ? "Mostra cosa c'è copiato" : "Aggiorna";
-    if (r.mandati && r.mandati.length) { const p = document.createElement("p"); p.className = "sottotitolo"; p.textContent = "Scelti per te sul PC"; o.append(p); for (const f of r.mandati) scaricabile(o, f, true); }
+    if (r.mandati && r.mandati.length) { const p = document.createElement("p"); p.className = "sottotitolo scelto"; p.textContent = "Scelti per te sul PC"; o.append(p); for (const f of r.mandati) scaricabile(o, f, true); }
     if (r.testo) {
       const d = document.createElement("div"); d.className = "copiato"; d.textContent = r.testo; o.append(d);
       const g = document.createElement("div"); g.className = "riga"; const b = document.createElement("button"); b.className = "tasto pieno"; b.textContent = "Copia"; b.onclick = () => copia(r.testo); g.append(b);
