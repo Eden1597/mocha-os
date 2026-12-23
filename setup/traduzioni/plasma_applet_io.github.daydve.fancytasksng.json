@@ -1,0 +1,1196 @@
+[
+ {
+  "contesto": "@info:tooltip",
+  "inglese": "There is %1 new message.",
+  "plurale": "There are %1 new messages.",
+  "italiano": [
+   "C'è %1 nuovo messaggio.",
+   "Ci sono %1 nuovi messaggi."
+  ]
+ },
+ {
+  "contesto": "@info:usagetip %1 application name",
+  "inglese": "Launch %1",
+  "italiano": "Avvia %1"
+ },
+ {
+  "contesto": "@info:usagetip %1 task name",
+  "inglese": "Open textual list of windows for %1",
+  "italiano": "Apri l'elenco testuale di finestre per %1"
+ },
+ {
+  "contesto": "@info:usagetip %1 task name",
+  "inglese": "Show Task tooltip for %1",
+  "italiano": "Mostra suggerimenti applicazioni per %1"
+ },
+ {
+  "contesto": "@info:usagetip %1 task name",
+  "inglese": "Show windows side by side for %1",
+  "italiano": "Mostra finestre affiancate per %1"
+ },
+ {
+  "contesto": "@item:inmenu",
+  "inglese": "&Close All",
+  "italiano": "&Chiudi tutto"
+ },
+ {
+  "contesto": "Activities a window is currently on (apart from the current one)",
+  "inglese": "Also available on %1",
+  "italiano": "Disponibile anche su %1"
+ },
+ {
+  "contesto": "Comma-separated list of desktops",
+  "inglese": "On %1",
+  "italiano": "Su %1"
+ },
+ {
+  "contesto": "Comma-separated list of desktops",
+  "inglese": "Pinned to all desktops",
+  "italiano": "Bloccata su tutti i desktop"
+ },
+ {
+  "contesto": "Invalid",
+  "inglese": "—",
+  "italiano": "—"
+ },
+ {
+  "contesto": "Open or bring to the front window of media player app",
+  "inglese": "Restore",
+  "italiano": "Ripristina"
+ },
+ {
+  "contesto": "Pause playback",
+  "inglese": "Pause",
+  "italiano": "Pausa"
+ },
+ {
+  "contesto": "Play next track",
+  "inglese": "Next Track",
+  "italiano": "Traccia successiva"
+ },
+ {
+  "contesto": "Play previous track",
+  "inglese": "Previous Track",
+  "italiano": "Traccia precedente"
+ },
+ {
+  "contesto": "Quit media player app",
+  "inglese": "Quit",
+  "italiano": "Esci"
+ },
+ {
+  "contesto": "Start playback",
+  "inglese": "Play",
+  "italiano": "Riproduci"
+ },
+ {
+  "contesto": "State",
+  "inglese": "Disabled",
+  "italiano": "Disattivato"
+ },
+ {
+  "contesto": "State",
+  "inglese": "Enabled",
+  "italiano": "Attivo"
+ },
+ {
+  "contesto": "Stop playback",
+  "inglese": "Stop",
+  "italiano": "Ferma"
+ },
+ {
+  "contesto": "Stream name and its number among streams with the same name",
+  "inglese": "%1 %2",
+  "italiano": "%1 %2"
+ },
+ {
+  "contesto": "Which activities a window is currently on",
+  "inglese": "Available on %1",
+  "italiano": "Disponibile su %1"
+ },
+ {
+  "contesto": "Which virtual desktop a window is currently on",
+  "inglese": "Available on all activities",
+  "italiano": "Disponibile su tutte le attività"
+ },
+ {
+  "inglese": "Hide 'Move to Desktop' if only one virtual desktop is used",
+  "italiano": "Nascondi «Sposta sul desktop» se c'è un solo desktop virtuale"
+ },
+ {
+  "inglese": "Show '+' on overflow",
+  "italiano": "Mostra «+» quando non ci stanno tutti"
+ },
+ {
+  "inglese": "%1 — %2",
+  "italiano": "%1 — %2"
+ },
+ {
+  "inglese": "&All Desktops",
+  "italiano": "&Tutti i desktop"
+ },
+ {
+  "inglese": "&Close",
+  "italiano": "&Chiudi"
+ },
+ {
+  "inglese": "&Fullscreen",
+  "italiano": "A tutto &schermo"
+ },
+ {
+  "inglese": "&Hide from Screencast",
+  "italiano": "&Nascondi nelle registrazioni dello schermo"
+ },
+ {
+  "inglese": "&Move",
+  "italiano": "&Sposta"
+ },
+ {
+  "inglese": "&New Desktop",
+  "italiano": "&Nuovo desktop"
+ },
+ {
+  "inglese": "&No Titlebar and Frame",
+  "italiano": "&Senza barra del titolo né bordo"
+ },
+ {
+  "inglese": "&Pin to Task Manager",
+  "italiano": "&Aggiungi al dock"
+ },
+ {
+  "inglese": "&Shade",
+  "italiano": "&Arrotola"
+ },
+ {
+  "inglese": "Absolute",
+  "italiano": "Assoluta"
+ },
+ {
+  "inglese": "Activate %1",
+  "italiano": "Apri %1"
+ },
+ {
+  "inglese": "Active application indicators:",
+  "italiano": "Indicatori delle app aperte:"
+ },
+ {
+  "inglese": "Adaptive (theme color)",
+  "italiano": "Automatico (colore del tema)"
+ },
+ {
+  "inglese": "Add Application",
+  "italiano": "Aggiungi app"
+ },
+ {
+  "inglese": "Add Application...",
+  "italiano": "Aggiungi app…"
+ },
+ {
+  "inglese": "Add Special Launcher...",
+  "italiano": "Aggiungi una voce speciale…"
+ },
+ {
+  "inglese": "Add To Current Activity",
+  "italiano": "Aggiungi all'attività corrente"
+ },
+ {
+  "inglese": "Add applications to pin to the taskbar. Drag items to reorder them.",
+  "italiano": "Scegli le app da tenere nel dock. Trascinale per cambiare l'ordine."
+ },
+ {
+  "inglese": "Additional action with Ctrl key",
+  "italiano": "Azione in più col tasto Ctrl"
+ },
+ {
+  "inglese": "Adjust system volume with Shift key",
+  "italiano": "Regola il volume del sistema col tasto Maiusc"
+ },
+ {
+  "inglese": "Adjusts volume of the window",
+  "italiano": "Regola il volume della finestra"
+ },
+ {
+  "inglese": "Advanced",
+  "italiano": "Avanzate"
+ },
+ {
+  "inglese": "Align Bottom",
+  "italiano": "In basso"
+ },
+ {
+  "inglese": "Align Center",
+  "italiano": "Al centro"
+ },
+ {
+  "inglese": "Align Left",
+  "italiano": "A sinistra"
+ },
+ {
+  "inglese": "Align Right",
+  "italiano": "A destra"
+ },
+ {
+  "inglese": "Align Top",
+  "italiano": "In alto"
+ },
+ {
+  "inglese": "Alignment:",
+  "italiano": "Allineamento:"
+ },
+ {
+  "inglese": "All Activities",
+  "italiano": "Tutte le attività"
+ },
+ {
+  "inglese": "Allow this program to be grouped",
+  "italiano": "Permetti di raggruppare questo programma"
+ },
+ {
+  "inglese": "Alphabetically",
+  "italiano": "In ordine alfabetico"
+ },
+ {
+  "inglese": "Always when panel is thick enough",
+  "italiano": "Sempre, se il pannello è abbastanza alto"
+ },
+ {
+  "inglese": "Animate indicators",
+  "italiano": "Anima gli indicatori"
+ },
+ {
+  "inglese": "Animate task icon when a window wants attention",
+  "italiano": "Anima l'icona quando una finestra chiede attenzione"
+ },
+ {
+  "inglese": "Animation of closing/removing an icon from the panel",
+  "italiano": "Animazione quando un'icona lascia il pannello"
+ },
+ {
+  "inglese": "App name",
+  "italiano": "Nome dell'app"
+ },
+ {
+  "inglese": "Appearance",
+  "italiano": "Aspetto"
+ },
+ {
+  "inglese": "As on bottom panel",
+  "italiano": "Come nel pannello in basso"
+ },
+ {
+  "inglese": "As on left panel",
+  "italiano": "Come nel pannello a sinistra"
+ },
+ {
+  "inglese": "As on right panel",
+  "italiano": "Come nel pannello a destra"
+ },
+ {
+  "inglese": "As on top panel",
+  "italiano": "Come nel pannello in alto"
+ },
+ {
+  "inglese": "Audio stream",
+  "italiano": "Flusso audio"
+ },
+ {
+  "inglese": "Automatically set to Large when in Touch mode",
+  "italiano": "Con lo schermo tattile diventa da solo «Grande»"
+ },
+ {
+  "inglese": "Average icon color",
+  "italiano": "Colore medio dell'icona"
+ },
+ {
+  "inglese": "Back",
+  "italiano": "Indietro"
+ },
+ {
+  "inglese": "Background color source:",
+  "italiano": "Colore dello sfondo:"
+ },
+ {
+  "inglese": "Background opacity:",
+  "italiano": "Opacità dello sfondo:"
+ },
+ {
+  "inglese": "Badge background color:",
+  "italiano": "Colore di sfondo dei contatori:"
+ },
+ {
+  "inglese": "Behavior",
+  "italiano": "Comportamento"
+ },
+ {
+  "inglese": "Behavior:",
+  "italiano": "Comportamento:"
+ },
+ {
+  "inglese": "Bottom",
+  "italiano": "In basso"
+ },
+ {
+  "inglese": "Brings it to the current virtual desktop",
+  "italiano": "La porta sul desktop virtuale corrente"
+ },
+ {
+  "inglese": "Browse the Web",
+  "italiano": "Naviga sul web"
+ },
+ {
+  "inglese": "Button Colors:",
+  "italiano": "Colori dei pulsanti:"
+ },
+ {
+  "inglese": "By activity",
+  "italiano": "Per attività"
+ },
+ {
+  "inglese": "By desktop",
+  "italiano": "Per desktop"
+ },
+ {
+  "inglese": "By horizontal window position",
+  "italiano": "Per posizione della finestra"
+ },
+ {
+  "inglese": "Center",
+  "italiano": "Al centro"
+ },
+ {
+  "inglese": "Classic panel",
+  "italiano": "Pannello classico"
+ },
+ {
+  "inglese": "Clicking active task minimizes the task",
+  "italiano": "Un clic sulla finestra attiva la riduce a icona"
+ },
+ {
+  "inglese": "Clicking group button:",
+  "italiano": "Clic su un gruppo:"
+ },
+ {
+  "inglese": "Clip icons to a custom shape",
+  "italiano": "Ritaglia le icone con una forma scelta da te"
+ },
+ {
+  "inglese": "Closes window or group",
+  "italiano": "Chiude la finestra o il gruppo"
+ },
+ {
+  "inglese": "Colorize inactive buttons",
+  "italiano": "Colora i pulsanti non attivi"
+ },
+ {
+  "inglese": "Colorize the task button when a window wants attention",
+  "italiano": "Colora il pulsante quando una finestra chiede attenzione"
+ },
+ {
+  "inglese": "Colors:",
+  "italiano": "Colori:"
+ },
+ {
+  "inglese": "Combine into one button by application name",
+  "italiano": "Un solo pulsante per app"
+ },
+ {
+  "inglese": "Configuration exported successfully.",
+  "italiano": "Configurazione esportata."
+ },
+ {
+  "inglese": "Configuration imported. Click Apply to save the changes.",
+  "italiano": "Configurazione importata. Premi «Applica» per salvarla."
+ },
+ {
+  "inglese": "Configuration:",
+  "italiano": "Configurazione:"
+ },
+ {
+  "inglese": "Context menu:",
+  "italiano": "Menu del tasto destro:"
+ },
+ {
+  "inglese": "Custom badge color:",
+  "italiano": "Colore dei contatori scelto da te:"
+ },
+ {
+  "inglese": "Custom color",
+  "italiano": "Colore scelto da te"
+ },
+ {
+  "inglese": "Custom color:",
+  "italiano": "Colore scelto da te:"
+ },
+ {
+  "inglese": "Cycles through all tasks (skip minimized)",
+  "italiano": "Passa tra tutte le finestre (salta quelle ridotte a icona)"
+ },
+ {
+  "inglese": "Cycles through all tasks",
+  "italiano": "Passa tra tutte le finestre"
+ },
+ {
+  "inglese": "Cycles through tasks of the current group (skip minimized)",
+  "italiano": "Passa tra le finestre del gruppo (salta quelle ridotte a icona)"
+ },
+ {
+  "inglese": "Cycles through tasks of the current group",
+  "italiano": "Passa tra le finestre del gruppo"
+ },
+ {
+  "inglese": "Cycles through tasks",
+  "italiano": "Passa tra le finestre"
+ },
+ {
+  "inglese": "Dashes",
+  "italiano": "Trattini"
+ },
+ {
+  "inglese": "Default Application",
+  "italiano": "App predefinita"
+ },
+ {
+  "inglese": "Default File Manager",
+  "italiano": "Gestore dei file predefinito"
+ },
+ {
+  "inglese": "Default Mail Client",
+  "italiano": "App di posta predefinita"
+ },
+ {
+  "inglese": "Default Web Browser",
+  "italiano": "Browser predefinito"
+ },
+ {
+  "inglese": "Desaturate when minimized",
+  "italiano": "Togli il colore se ridotta a icona"
+ },
+ {
+  "inglese": "Dim inactive indicators",
+  "italiano": "Attenua gli indicatori non attivi"
+ },
+ {
+  "inglese": "Disable plasma context decorations",
+  "italiano": "Togli le decorazioni di Plasma"
+ },
+ {
+  "inglese": "Display:",
+  "italiano": "Mostra:"
+ },
+ {
+  "inglese": "Does nothing",
+  "italiano": "Non fa niente"
+ },
+ {
+  "inglese": "Dominant icon color",
+  "italiano": "Colore dominante dell'icona"
+ },
+ {
+  "inglese": "Drag any task anywhere. A newly opened window of a pinned app goes to the end of the list.",
+  "italiano": "Trascina ogni finestra dove vuoi. Una finestra nuova di un'app fissata va in fondo all'elenco."
+ },
+ {
+  "inglese": "Duration of the zoom animation in milliseconds",
+  "italiano": "Durata dell'ingrandimento, in millisecondi"
+ },
+ {
+  "inglese": "Edge offset (px):",
+  "italiano": "Distanza dal bordo (px):"
+ },
+ {
+  "inglese": "Edge offset:",
+  "italiano": "Distanza dal bordo:"
+ },
+ {
+  "inglese": "Edge",
+  "italiano": "Bordo"
+ },
+ {
+  "inglese": "Effects:",
+  "italiano": "Effetti:"
+ },
+ {
+  "inglese": "Export Configuration…",
+  "italiano": "Esporta la configurazione…"
+ },
+ {
+  "inglese": "Export FancyTasksNG Configuration",
+  "italiano": "Esporta la configurazione del dock"
+ },
+ {
+  "inglese": "Failed to export configuration.",
+  "italiano": "Non sono riuscito a esportare la configurazione."
+ },
+ {
+  "inglese": "Failed to read the configuration file.",
+  "italiano": "Non sono riuscito a leggere il file di configurazione."
+ },
+ {
+  "inglese": "Feedback:",
+  "italiano": "Avanzamento:"
+ },
+ {
+  "inglese": "Fill (Bottom-Top)",
+  "italiano": "Riempimento (dal basso in alto)"
+ },
+ {
+  "inglese": "Fill (Left-Right)",
+  "italiano": "Riempimento (da sinistra a destra)"
+ },
+ {
+  "inglese": "Fill free space on panel",
+  "italiano": "Riempi lo spazio libero del pannello"
+ },
+ {
+  "inglese": "Fit button width to its title",
+  "italiano": "Adatta la larghezza del pulsante al titolo"
+ },
+ {
+  "inglese": "Fixed red (Classic)",
+  "italiano": "Rosso fisso (classico)"
+ },
+ {
+  "inglese": "Floating Mode Settings:",
+  "italiano": "Impostazioni del pannello fluttuante:"
+ },
+ {
+  "inglese": "For apps that play from one process for all their windows, such as web browsers. Apps with a process per window keep their controls on each window.",
+  "italiano": "Per le app che riproducono tutto da un solo processo, come i browser. Le app con un processo per finestra tengono i comandi su ogni finestra."
+ },
+ {
+  "inglese": "For inactive buttons:",
+  "italiano": "Per i pulsanti non attivi:"
+ },
+ {
+  "inglese": "Forget Recent Files",
+  "italiano": "Dimentica i file recenti"
+ },
+ {
+  "inglese": "From current activity",
+  "italiano": "Dell'attività corrente"
+ },
+ {
+  "inglese": "From current desktop",
+  "italiano": "Del desktop corrente"
+ },
+ {
+  "inglese": "From current screen",
+  "italiano": "Dello schermo corrente"
+ },
+ {
+  "inglese": "Glow following the cursor over task buttons",
+  "italiano": "Bagliore che segue il puntatore sui pulsanti"
+ },
+ {
+  "inglese": "Grouping of tasks:",
+  "italiano": "Raggruppamento:"
+ },
+ {
+  "inglese": "Hidden",
+  "italiano": "Nascosti"
+ },
+ {
+  "inglese": "Hide backgrounds for inactive buttons",
+  "italiano": "Nascondi lo sfondo dei pulsanti non attivi"
+ },
+ {
+  "inglese": "Hide matching tasks instead of showing them.",
+  "italiano": "Nascondi le finestre che corrispondono, invece di mostrarle."
+ },
+ {
+  "inglese": "Hide other windows when hovering over a window in the tooltip",
+  "italiano": "Nascondi le altre finestre quando passi su una nell'anteprima"
+ },
+ {
+  "inglese": "Highlight active window in group",
+  "italiano": "Evidenzia la finestra attiva del gruppo"
+ },
+ {
+  "inglese": "Highlight new notifications",
+  "italiano": "Evidenzia le notifiche nuove"
+ },
+ {
+  "inglese": "Hover style:",
+  "italiano": "Stile al passaggio del mouse:"
+ },
+ {
+  "inglese": "How much the icon should grow when hovered (in pixels)",
+  "italiano": "Di quanto cresce l'icona al passaggio del mouse, in pixel"
+ },
+ {
+  "inglese": "Huge",
+  "italiano": "Enorme"
+ },
+ {
+  "inglese": "Icon Shape:",
+  "italiano": "Forma delle icone:"
+ },
+ {
+  "inglese": "Icon corner radius:",
+  "italiano": "Angoli delle icone:"
+ },
+ {
+  "inglese": "Icon hover effects",
+  "italiano": "Effetti delle icone al passaggio del mouse"
+ },
+ {
+  "inglese": "Icon size:",
+  "italiano": "Dimensione delle icone:"
+ },
+ {
+  "inglese": "Icon zoom factor (px):",
+  "italiano": "Ingrandimento delle icone (px):"
+ },
+ {
+  "inglese": "Import Configuration…",
+  "italiano": "Importa una configurazione…"
+ },
+ {
+  "inglese": "Import FancyTasksNG Configuration",
+  "italiano": "Importa una configurazione del dock"
+ },
+ {
+  "inglese": "In any state",
+  "italiano": "In qualsiasi stato"
+ },
+ {
+  "inglese": "In group tooltips:",
+  "italiano": "Nelle anteprime dei gruppi:"
+ },
+ {
+  "inglese": "Inactive indicator opacity:",
+  "italiano": "Opacità degli indicatori non attivi:"
+ },
+ {
+  "inglese": "Indicators",
+  "italiano": "Indicatori"
+ },
+ {
+  "inglese": "Inner padding:",
+  "italiano": "Margine interno:"
+ },
+ {
+  "inglese": "Invert selected filters",
+  "italiano": "Inverti i filtri scelti"
+ },
+ {
+  "inglese": "JSON files (*.json)",
+  "italiano": "File JSON (*.json)"
+ },
+ {
+  "inglese": "Keep &Above Others",
+  "italiano": "Tieni &sopra le altre"
+ },
+ {
+  "inglese": "Keep &Below Others",
+  "italiano": "Tieni &sotto le altre"
+ },
+ {
+  "inglese": "Keep launchers separate",
+  "italiano": "Tieni separate le app fissate"
+ },
+ {
+  "inglese": "Large",
+  "italiano": "Grande"
+ },
+ {
+  "inglese": "Launch",
+  "italiano": "Apri"
+ },
+ {
+  "inglese": "Layout settings:",
+  "italiano": "Disposizione:"
+ },
+ {
+  "inglese": "Left",
+  "italiano": "A sinistra"
+ },
+ {
+  "inglese": "Length:",
+  "italiano": "Lunghezza:"
+ },
+ {
+  "inglese": "Line",
+  "italiano": "Linea"
+ },
+ {
+  "inglese": "Ma&ximize",
+  "italiano": "&Ingrandisci"
+ },
+ {
+  "inglese": "Manage Files",
+  "italiano": "Gestisci i file"
+ },
+ {
+  "inglese": "Manually",
+  "italiano": "A mano"
+ },
+ {
+  "inglese": "Mark applications playing audio",
+  "italiano": "Segnala le app che riproducono audio"
+ },
+ {
+  "inglese": "Match screen aspect ratio",
+  "italiano": "Proporzioni dello schermo"
+ },
+ {
+  "inglese": "Match window aspect ratio",
+  "italiano": "Proporzioni della finestra"
+ },
+ {
+  "inglese": "Max segments:",
+  "italiano": "Segmenti al massimo:"
+ },
+ {
+  "inglese": "Maximum button width (px):",
+  "italiano": "Larghezza massima dei pulsanti (px):"
+ },
+ {
+  "inglese": "Maximum columns:",
+  "italiano": "Colonne al massimo:"
+ },
+ {
+  "inglese": "Maximum rows:",
+  "italiano": "Righe al massimo:"
+ },
+ {
+  "inglese": "Media controls location:",
+  "italiano": "Posizione dei comandi multimediali:"
+ },
+ {
+  "inglese": "Mi&nimize",
+  "italiano": "&Riduci a icona"
+ },
+ {
+  "inglese": "Middle-clicking any task:",
+  "italiano": "Clic centrale su una finestra:"
+ },
+ {
+  "inglese": "Minimizes/Restores window or group",
+  "italiano": "Riduce a icona o riapre la finestra o il gruppo"
+ },
+ {
+  "inglese": "Minimum button width (px):",
+  "italiano": "Larghezza minima dei pulsanti (px):"
+ },
+ {
+  "inglese": "More",
+  "italiano": "Altro"
+ },
+ {
+  "inglese": "Mouse wheel:",
+  "italiano": "Rotella del mouse:"
+ },
+ {
+  "inglese": "Move &To Current Desktop",
+  "italiano": "Sposta sul &desktop corrente"
+ },
+ {
+  "inglese": "Move to %1",
+  "italiano": "Sposta su %1"
+ },
+ {
+  "inglese": "Move to &Desktop",
+  "italiano": "Sposta sul &desktop"
+ },
+ {
+  "inglese": "Mute",
+  "italiano": "Togli l'audio"
+ },
+ {
+  "inglese": "Never",
+  "italiano": "Mai"
+ },
+ {
+  "inglese": "New tasks appear:",
+  "italiano": "Le finestre nuove compaiono:"
+ },
+ {
+  "inglese": "Normal",
+  "italiano": "Normale"
+ },
+ {
+  "inglese": "Number of browser history items:",
+  "italiano": "Voci della cronologia del browser:"
+ },
+ {
+  "inglese": "On All Activities",
+  "italiano": "In tutte le attività"
+ },
+ {
+  "inglese": "On The Current Activity",
+  "italiano": "Nell'attività corrente"
+ },
+ {
+  "inglese": "On the bottom",
+  "italiano": "In basso"
+ },
+ {
+  "inglese": "On the top",
+  "italiano": "In alto"
+ },
+ {
+  "inglese": "On thumbnails (Overlay)",
+  "italiano": "Sulle miniature"
+ },
+ {
+  "inglese": "One panel below the windows",
+  "italiano": "Un solo riquadro sotto le finestre"
+ },
+ {
+  "inglese": "Only minimized",
+  "italiano": "Solo se ridotte a icona"
+ },
+ {
+  "inglese": "Only not minimized",
+  "italiano": "Solo se non ridotte a icona"
+ },
+ {
+  "inglese": "Opacity:",
+  "italiano": "Opacità:"
+ },
+ {
+  "inglese": "Open New Window",
+  "italiano": "Apri una nuova finestra"
+ },
+ {
+  "inglese": "Opens a new window",
+  "italiano": "Apre una nuova finestra"
+ },
+ {
+  "inglese": "Override indicator location",
+  "italiano": "Scegli tu dove stanno gli indicatori"
+ },
+ {
+  "inglese": "Override system direction",
+  "italiano": "Scegli tu la direzione"
+ },
+ {
+  "inglese": "Panel thickness (preview):",
+  "italiano": "Altezza del pannello (anteprima):"
+ },
+ {
+  "inglese": "Parabolic",
+  "italiano": "A onda"
+ },
+ {
+  "inglese": "Pinned Applications",
+  "italiano": "App fissate"
+ },
+ {
+  "inglese": "Pinned apps always come first and stay in place when launched. Pinned apps can be dragged among themselves, other tasks among themselves.",
+  "italiano": "Le app fissate stanno sempre per prime e restano al loro posto quando le apri. Puoi trascinarle tra loro, e le altre finestre tra loro."
+ },
+ {
+  "inglese": "Place windows of one application side-by-side",
+  "italiano": "Affianca le finestre della stessa app"
+ },
+ {
+  "inglese": "Places",
+  "italiano": "Posizioni"
+ },
+ {
+  "inglese": "Plasma accent color",
+  "italiano": "Colore d'accento di Plasma"
+ },
+ {
+  "inglese": "Play removal animation",
+  "italiano": "Mostra l'animazione quando togli un'app"
+ },
+ {
+  "inglese": "Preview",
+  "italiano": "Anteprima"
+ },
+ {
+  "inglese": "Progress color:",
+  "italiano": "Colore dell'avanzamento:"
+ },
+ {
+  "inglese": "Progress:",
+  "italiano": "Avanzamento:"
+ },
+ {
+  "inglese": "Re&size",
+  "italiano": "&Ridimensiona"
+ },
+ {
+  "inglese": "Recent Documents",
+  "italiano": "Documenti recenti"
+ },
+ {
+  "inglese": "Recent Folders",
+  "italiano": "Cartelle recenti"
+ },
+ {
+  "inglese": "Recent Pages",
+  "italiano": "Pagine recenti"
+ },
+ {
+  "inglese": "Relative",
+  "italiano": "Relativa"
+ },
+ {
+  "inglese": "Remove",
+  "italiano": "Togli"
+ },
+ {
+  "inglese": "Reset to default",
+  "italiano": "Torna al valore iniziale"
+ },
+ {
+  "inglese": "Resize indicators on activation/hover",
+  "italiano": "Ridimensiona gli indicatori quando la finestra è attiva o ci passi sopra"
+ },
+ {
+  "inglese": "Right",
+  "italiano": "A destra"
+ },
+ {
+  "inglese": "Roundness:",
+  "italiano": "Angoli:"
+ },
+ {
+  "inglese": "Scale icons from panel edge",
+  "italiano": "Ingrandisci le icone dal bordo del pannello"
+ },
+ {
+  "inglese": "Search applications...",
+  "italiano": "Cerca un'app…"
+ },
+ {
+  "inglese": "Segment alignment:",
+  "italiano": "Allineamento dei segmenti:"
+ },
+ {
+  "inglese": "Segment length:",
+  "italiano": "Lunghezza dei segmenti:"
+ },
+ {
+  "inglese": "Send and Receive Email",
+  "italiano": "Manda e ricevi la posta"
+ },
+ {
+  "inglese": "Separate settings for group indicators",
+  "italiano": "Impostazioni a parte per gli indicatori dei gruppi"
+ },
+ {
+  "inglese": "Separate settings for hovered indicators",
+  "italiano": "Impostazioni a parte per gli indicatori al passaggio del mouse"
+ },
+ {
+  "inglese": "Show background under clipped icons",
+  "italiano": "Mostra lo sfondo sotto le icone ritagliate"
+ },
+ {
+  "inglese": "Show badges on pinned application icons",
+  "italiano": "Mostra i contatori sulle app fissate"
+ },
+ {
+  "inglese": "Show badges",
+  "italiano": "Mostra i contatori"
+ },
+ {
+  "inglese": "Show browsing history in the context menu of web browsers (Experimental)",
+  "italiano": "Mostra la cronologia nel menu dei browser (sperimentale)"
+ },
+ {
+  "inglese": "Show counters even when the application has no windows in the current view (e.g., minimized to tray or on another screen/desktop/activity).",
+  "italiano": "Mostra i contatori anche se l'app non ha finestre qui, per esempio se è nel vassoio o su un altro schermo, desktop o attività."
+ },
+ {
+  "inglese": "Show icons only",
+  "italiano": "Mostra solo le icone"
+ },
+ {
+  "inglese": "Show in &Activities",
+  "italiano": "Mostra nelle &attività"
+ },
+ {
+  "inglese": "Show media controls",
+  "italiano": "Mostra i comandi multimediali"
+ },
+ {
+  "inglese": "Show only tasks:",
+  "italiano": "Mostra solo le finestre:"
+ },
+ {
+  "inglese": "Show tooltips when hovering over task buttons",
+  "italiano": "Mostra un'anteprima al passaggio del mouse"
+ },
+ {
+  "inglese": "Show where this is playing",
+  "italiano": "Mostra dove si sente"
+ },
+ {
+  "inglese": "Show window thumbnails in tooltips",
+  "italiano": "Mostra le miniature delle finestre nell'anteprima"
+ },
+ {
+  "inglese": "Shows large window previews",
+  "italiano": "Mostra anteprime grandi delle finestre"
+ },
+ {
+  "inglese": "Shows small window previews",
+  "italiano": "Mostra anteprime piccole delle finestre"
+ },
+ {
+  "inglese": "Shows textual list",
+  "italiano": "Mostra un elenco di testo"
+ },
+ {
+  "inglese": "Side padding:",
+  "italiano": "Margine laterale:"
+ },
+ {
+  "inglese": "Simple",
+  "italiano": "Semplice"
+ },
+ {
+  "inglese": "Small",
+  "italiano": "Piccola"
+ },
+ {
+  "inglese": "Sort tasks:",
+  "italiano": "Ordina le finestre:"
+ },
+ {
+  "inglese": "Space between taskbar items (px):",
+  "italiano": "Spazio tra gli elementi (px):"
+ },
+ {
+  "inglese": "Standard group overlay",
+  "italiano": "Simbolo standard dei gruppi"
+ },
+ {
+  "inglese": "Strip (Bottom)",
+  "italiano": "Striscia (in basso)"
+ },
+ {
+  "inglese": "Strip (Left)",
+  "italiano": "Striscia (a sinistra)"
+ },
+ {
+  "inglese": "Strip (Right)",
+  "italiano": "Striscia (a destra)"
+ },
+ {
+  "inglese": "Strip (Top)",
+  "italiano": "Striscia (in alto)"
+ },
+ {
+  "inglese": "Style:",
+  "italiano": "Stile:"
+ },
+ {
+  "inglese": "System accent color",
+  "italiano": "Colore d'accento del sistema"
+ },
+ {
+  "inglese": "These options are only available in icon-only mode.",
+  "italiano": "Queste opzioni valgono solo se mostri solo le icone."
+ },
+ {
+  "inglese": "These options are only available when the widget is on a panel.",
+  "italiano": "Queste opzioni valgono solo se il widget è in un pannello."
+ },
+ {
+  "inglese": "Thickness:",
+  "italiano": "Spessore:"
+ },
+ {
+  "inglese": "This file is not a valid FancyTasksNG configuration.",
+  "italiano": "Questo file non è una configurazione valida del dock."
+ },
+ {
+  "inglese": "This option is disabled when the widget is on a panel.",
+  "italiano": "Questa opzione non vale se il widget è in un pannello."
+ },
+ {
+  "inglese": "This setting only changes the appearance of this preview and does not affect your actual system panel.",
+  "italiano": "Cambia solo questa anteprima, non il tuo pannello."
+ },
+ {
+  "inglese": "Thumbnail aspect ratio:",
+  "italiano": "Proporzioni delle miniature:"
+ },
+ {
+  "inglese": "To the left",
+  "italiano": "A sinistra"
+ },
+ {
+  "inglese": "To the right",
+  "italiano": "A destra"
+ },
+ {
+  "inglese": "Toggles grouping",
+  "italiano": "Attiva o disattiva il raggruppamento"
+ },
+ {
+  "inglese": "Top",
+  "italiano": "In alto"
+ },
+ {
+  "inglese": "Trash",
+  "italiano": "Cestino"
+ },
+ {
+  "inglese": "Under thumbnails",
+  "italiano": "Sotto le miniature"
+ },
+ {
+  "inglese": "Unhide panel when a window wants attention",
+  "italiano": "Mostra il pannello quando una finestra chiede attenzione"
+ },
+ {
+  "inglese": "Unmute",
+  "italiano": "Riattiva l'audio"
+ },
+ {
+  "inglese": "Unpin app by dragging its icon off the panel",
+  "italiano": "Togli un'app trascinandola fuori dal pannello"
+ },
+ {
+  "inglese": "Unpin from Task Manager",
+  "italiano": "Togli dal dock"
+ },
+ {
+  "inglese": "Use dominant icon color",
+  "italiano": "Usa il colore dominante dell'icona"
+ },
+ {
+  "inglese": "Use multi-column view:",
+  "italiano": "Più colonne:"
+ },
+ {
+  "inglese": "Use multi-row view:",
+  "italiano": "Più righe:"
+ },
+ {
+  "inglese": "Use plasma accent color",
+  "italiano": "Usa il colore d'accento di Plasma"
+ },
+ {
+  "inglese": "Use plasma borders",
+  "italiano": "Usa i bordi di Plasma"
+ },
+ {
+  "inglese": "Using Plasma Style/Accent",
+  "italiano": "Stile e accento di Plasma"
+ },
+ {
+  "inglese": "When a window wants attention:",
+  "italiano": "Quando una finestra chiede attenzione:"
+ },
+ {
+  "inglese": "When panel is low on space and thick enough",
+  "italiano": "Se manca spazio e il pannello è abbastanza alto"
+ },
+ {
+  "inglese": "Window title",
+  "italiano": "Titolo della finestra"
+ },
+ {
+  "inglese": "Zoom animation duration (ms):",
+  "italiano": "Durata dell'ingrandimento (ms):"
+ }
+]

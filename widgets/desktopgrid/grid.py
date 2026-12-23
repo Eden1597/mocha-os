@@ -19,7 +19,7 @@ import shutil
 import subprocess
 import sys
 
-VERSION = 3
+VERSION = 4
 CELL = 64
 HOME = os.path.expanduser("~")
 SRC = "/usr/share/plasma/plasmoids/org.kde.desktopcontainment"
@@ -74,7 +74,7 @@ def patch(text, cell=CELL):
 VOCE = """            onTriggered: Plasmoid.containment.configureRequested(Plasmoid)
 """
 VOCE_MOCHA = """            text: "Sfondo e aspetto…"
-            icon.name: "preferences-desktop-wallpaper"
+            icon.name: "preferences-desktop-wallpaper-symbolic"
             shortcut: "Ctrl+Shift+D"
             // Mocha OS: Mocha Studio al posto della finestra di Plasma. MochaMenu
             onTriggered: mochaApri.connectSource("python3 \\"$HOME/.local/share/mochaglass-studio/studio.py\\" Sfondi #" + Date.now())
