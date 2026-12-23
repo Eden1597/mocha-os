@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import Mocha
 
 // Pagina "Store e avvio": aggiornamenti e Mocha Store, icona nel pannello, snapshot, avvio.
 Item {
