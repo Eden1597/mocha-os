@@ -7,6 +7,7 @@ import os
 import random
 import re
 import subprocess
+import sys
 import time
 import uuid
 
@@ -401,7 +402,7 @@ def bluetooth(b):
             c.info("Indirizzo", d.get("Address", ""))
         b.voce("d" + q, d.get("Alias") or d.get("Address"), sotto, ICONE_BT.get(d.get("Icon"), "network-bluetooth-symbolic"),
                [("gira", "Scollega" if su else "Collega", lambda _, q=q, su=su: chiama("Disconnect" if su else "Connect", q)),
-                ("via", "Dimentica", lambda _, q=q: bus(BT, p, BT + ".Adapter1", "RemoveDevice", "o", (q,), sistema=True, risposta=True) and None, {"pericolo": True, "conferma": "Per ricollegarti dovrai rimettere la password."})], det, forte=su)
+                ("via", "Dimentica", lambda _, q=q: bus(BT, p, BT + ".Adapter1", "RemoveDevice", "o", (q,), sistema=True, risposta=True) and None, {"pericolo": True, "conferma": "Per usarlo di nuovo dovrai riabbinarlo."})], det, forte=su)
     cerca = a.get("Discovering")
     nuovi = [d for d in dev if not d[1].get("Paired") and d[1].get("Name")]
     b.sezione("Aggiungi un dispositivo", "Mettilo in modalità abbinamento: di solito si tiene premuto il tasto Bluetooth.")
@@ -414,7 +415,10 @@ def bluetooth(b):
     b.voce("cerca", "Sto cercando…" if cerca else "Cerca dispositivi vicini", "", "system-search-symbolic", [] if cerca else [("vai", "Cerca", cerca_, {"scelto": True})])
     for q, d, _ in sorted(nuovi, key=lambda x: -(x[1].get("RSSI") or -200))[:15]:
         def abbina(_, q=q, d=d):
-            chiama("Pair", q, 60000)
+            r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "mt.py"), "abbina", q],
+                               capture_output=True, text=True, timeout=120)       # con i codici nella nostra finestra
+            if r.returncode:
+                raise errore_bt(r.stdout or r.stderr)
             metti(BT, q, BT + ".Device1", "Trusted", "b", True, sistema=True)
             chiama("Connect", q)
             return "«%s» abbinato." % (d.get("Alias") or "Dispositivo")

@@ -2,7 +2,7 @@
 
 Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima di rendere pubblico il repository.
 
-## Indirizzo email (196)
+## Indirizzo email (198)
 
 - `auto/pronte.py` (righe 89)
 - `auto/test_pronte.py` (righe 15, 17)
@@ -83,6 +83,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `setup/protezione-rete.sh` (righe 82)
 - `tools/test_island.py` (righe 16)
 - `tools/test_perche.py` (righe 12, 13, 14)
+- `tools/test_portale.py` (righe 32, 32)
 - `tools/tools/perche.py` (righe 24)
 
 ## Nome utente (226)
@@ -183,8 +184,8 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `studio/targets/widgets.py` (righe 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25 …)
 - `studio/tests/test_modelli_orologio.py` (righe 10)
 - `studio/tests/test_plasmoids.py` (righe 19, 37)
-- `studio/tests/test_sysmgr.py` (righe 37)
-- `studio/tests/test_widgets_target.py` (righe 33, 33, 40, 45, 46, 61)
+- `studio/tests/test_sysmgr.py` (righe 38)
+- `studio/tests/test_widgets_target.py` (righe 34, 34, 41, 46, 47, 62)
 - `studio/walls.py` (righe 146, 148)
 - `tools/attiva.sh` (righe 2)
 - `tools/tools/benessere.py` (righe 33, 34)

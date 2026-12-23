@@ -33,6 +33,7 @@
   mt.py tv                     Mocha TV: giochi, streaming e video a tutto schermo, dal divano
   mt.py iltuomocha [ANNO]      Il tuo Mocha: l'anno in numeri, una scheda alla volta
   mt.py password               finestra della password di sistema (agente polkit, resta attivo)
+  mt.py portale                permessi, «Apri con» e schermo condiviso chiesti dalle app (lo avvia D-Bus)
 """
 import importlib
 import os
@@ -44,7 +45,7 @@ TOOLS = {
     "anteprima": "quicklook", "colore": "colorpick", "rinomina": "rename", "giochi": "games",
     "audio": "audio", "schermi": "screens", "usb": "usb", "foto-iphone": "iphone", "nota": "notes", "note": "notes",
     "spegni": "shutdown", "privacy": "privacy", "oggi": "today", "riepilogo": "weekly",
-    "tempo": "screentime", "attivita": "activities", "accento": "musicaccent", "isola": "island", "sessione": "sessions", "dove": "timeline", "testo": "snippets", "incolla": "incolla", "perche": "perche", "ponte": "ponte", "telefono": "ponte", "custodia": "custodia", "promemoria": "reminders", "ricordami": "reminders", "pdf": "pdf", "pulizia": "cleanup", "lento": "slow", "impostazioni": "settings", "benvenuto": "welcome", "live": "live", "ripristina": "ripristino", "chiedi": "ai", "lens": "ai", "tv": "tv", "iltuomocha": "year", "anno": "year", "password": "polkit", "password-ui": "polkit", "driver": "driver", "driver-ui": "driver", "sottotitoli": "sottotitoli", "cattura-lunga": "lunga", "trasmetti": "trasmetti", "benessere": "benessere", "cambio": "cambio",
+    "tempo": "screentime", "attivita": "activities", "accento": "musicaccent", "isola": "island", "sessione": "sessions", "dove": "timeline", "testo": "snippets", "incolla": "incolla", "perche": "perche", "ponte": "ponte", "telefono": "ponte", "custodia": "custodia", "promemoria": "reminders", "ricordami": "reminders", "pdf": "pdf", "pulizia": "cleanup", "lento": "slow", "impostazioni": "settings", "benvenuto": "welcome", "live": "live", "ripristina": "ripristino", "chiedi": "ai", "lens": "ai", "tv": "tv", "iltuomocha": "year", "anno": "year", "password": "polkit", "password-ui": "polkit", "portale": "portale", "portale-ui": "portale", "abbina": "abbina", "driver": "driver", "driver-ui": "driver", "sottotitoli": "sottotitoli", "cattura-lunga": "lunga", "trasmetti": "trasmetti", "benessere": "benessere", "cambio": "cambio",
 }
 
 

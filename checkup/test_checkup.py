@@ -109,6 +109,8 @@ class NotifySettingTest(unittest.TestCase):
 
     def tearDown(self):
         C.CONFIG, C.STATE, C.versions, C.run_all, C.notify = self.old
+        import shutil
+        shutil.rmtree(self.d, ignore_errors=True)
 
     def test_default_on(self):
         self.assertTrue(C.notify_enabled())

@@ -114,6 +114,12 @@ class Agent:
             print("mochaos-polkit: registrazione non riuscita:", e, file=sys.stderr, flush=True)
             os._exit(3)
         print("mochaos-polkit: pronto per", subject.to_string(), file=sys.stderr, flush=True)
+        try:                        # anche la password del Wi-Fi; se non va, la chiede KDE come prima
+            from tools.segreti import AgenteRete
+            self._rete = AgenteRete()
+            self._rete.avvia(self._bus)
+        except Exception as e:
+            print("mochaos-polkit: agente di rete non avviato:", e, file=sys.stderr, flush=True)
 
     # --- D-Bus
     def _chiamata(self, conn, sender, path, iface, metodo, params, inv):

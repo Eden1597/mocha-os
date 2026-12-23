@@ -1,4 +1,5 @@
 import importlib.util, json, os, sys, tempfile, unittest
+_PROVE = tempfile.TemporaryDirectory(prefix="mocha-prove-"); tempfile.tempdir = _PROVE.name      # si svuota da sola alla fine
 
 CODE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "code")
 

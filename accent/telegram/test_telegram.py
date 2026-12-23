@@ -1,4 +1,5 @@
 import importlib.util, os, sys, tempfile, unittest, zipfile, shutil
+_PROVE = tempfile.TemporaryDirectory(prefix="mocha-prove-"); tempfile.tempdir = _PROVE.name      # si svuota da sola alla fine
 SRC = os.path.expanduser("~/.local/share/mochaglass-accent/apps-accent.py")
 spec = importlib.util.spec_from_file_location("apps_accent", SRC); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 

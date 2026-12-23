@@ -1,4 +1,5 @@
 import os, sys, tempfile, unittest
+_PROVE = tempfile.TemporaryDirectory(prefix="mocha-prove-"); tempfile.tempdir = _PROVE.name      # si svuota da sola alla fine
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import sysmgr as M  # noqa: E402

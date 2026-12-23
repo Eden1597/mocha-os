@@ -17,6 +17,9 @@ PATCHES = {
          r'if (main.panelColorizer && typeof main.panelColorizer.removeMaskRegion === "function") { // ' + TAG + r"\1main.panelColorizer.removeMaskRegion("),
         (r"function updateMaskDebounced\(\) \{(\s*)if \(rect\.throttleMaskUpdate\)",
          r"function updateMaskDebounced() {\1if (!rect || rect.throttleMaskUpdate)"),
+        # l'impronta delle icone serve solo a sostituirle: da spenta, con la libreria 7, ogni icona scriveva un errore
+        (r"hovered, main\.plasmaVersion, inTray, main\.panelColorizer\);",
+         r"hovered, main.plasmaVersion, inTray, main.systemTrayIconsReplacementEnabled ? main.panelColorizer : null); // " + TAG),
     ],
     "main.qml": [
         (r"(function updateScreenEdgeMargin\(\) \{\s*if \(!panelView \|\| !panelColorizer \|\| !isWayland\)\s*return;)(?!\s*// " + TAG + ")",

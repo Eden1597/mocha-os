@@ -1,4 +1,5 @@
 import os, tempfile, unittest
+_PROVE = tempfile.TemporaryDirectory(prefix="mocha-prove-"); tempfile.tempdir = _PROVE.name      # si svuota da sola alla fine
 from unittest import mock
 from PySide6.QtCore import QCoreApplication
 from mochastore.backends import rpm as R

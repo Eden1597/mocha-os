@@ -7,6 +7,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+_PROVE = tempfile.TemporaryDirectory(prefix="mocha-prove-"); tempfile.tempdir = _PROVE.name      # si svuota da sola alla fine
 import threading
 import time
 import unittest

@@ -3,6 +3,7 @@ import os
 import shutil
 import sys
 import tempfile
+_PROVE = tempfile.TemporaryDirectory(prefix="mocha-prove-"); tempfile.tempdir = _PROVE.name      # si svuota da sola alla fine
 import time
 import unittest
 

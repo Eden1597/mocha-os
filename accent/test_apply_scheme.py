@@ -1,4 +1,5 @@
 import importlib.util, os, tempfile, unittest
+_PROVE = tempfile.TemporaryDirectory(prefix="mocha-prove-"); tempfile.tempdir = _PROVE.name      # si svuota da sola alla fine
 HERE = os.path.dirname(os.path.abspath(__file__))
 s = importlib.util.spec_from_file_location("aps", os.path.join(HERE, "apply-scheme.py"))
 m = importlib.util.module_from_spec(s); s.loader.exec_module(m)

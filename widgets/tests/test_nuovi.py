@@ -3,6 +3,7 @@ import datetime
 import importlib.util
 import os
 import tempfile
+_PROVE = tempfile.TemporaryDirectory(prefix="mocha-prove-"); tempfile.tempdir = _PROVE.name      # si svuota da sola alla fine
 import unittest
 
 QUI = os.path.dirname(os.path.abspath(__file__))

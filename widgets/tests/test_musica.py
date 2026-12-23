@@ -1,5 +1,6 @@
 """App musicale del widget: scelta automatica e dove finisce un brano della ricerca (niente si apre davvero)."""
 import json, os, sys, tempfile, unittest
+_PROVE = tempfile.TemporaryDirectory(prefix="mocha-prove-"); tempfile.tempdir = _PROVE.name      # si svuota da sola alla fine
 from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "code"))
 import musica_app as M

@@ -1,4 +1,5 @@
 import os, tempfile, unittest
+_PROVE = tempfile.TemporaryDirectory(prefix="mocha-prove-"); tempfile.tempdir = _PROVE.name      # si svuota da sola alla fine
 from mochastore import theme
 
 

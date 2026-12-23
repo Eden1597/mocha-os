@@ -1,4 +1,5 @@
 import os, subprocess, sys, tempfile, unittest
+_PROVE = tempfile.TemporaryDirectory(prefix="mocha-prove-"); tempfile.tempdir = _PROVE.name      # si svuota da sola alla fine
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "resolve-wallpaper.py")
 def run(*a):
     return subprocess.run([sys.executable, SCRIPT, *a], capture_output=True, text=True).stdout.split("\n")[:-1]

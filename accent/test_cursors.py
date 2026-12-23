@@ -1,4 +1,5 @@
 import importlib.util, json, os, shutil, tempfile, unittest
+_PROVE = tempfile.TemporaryDirectory(prefix="mocha-prove-"); tempfile.tempdir = _PROVE.name      # si svuota da sola alla fine
 HERE = os.path.dirname(os.path.abspath(__file__))
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="#b4befe"/></svg>'
 

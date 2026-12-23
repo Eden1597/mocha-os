@@ -5,6 +5,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+_PROVE = tempfile.TemporaryDirectory(prefix="mocha-prove-"); tempfile.tempdir = _PROVE.name      # si svuota da sola alla fine
 import time
 import unittest
 from unittest import mock

@@ -57,7 +57,7 @@ Rectangle {
                 "iconName": ""
             };
         } else {
-            return Utils.getWidgetProperties(target, PlasmaCore.Types, hovered, main.plasmaVersion, inTray, main.panelColorizer);
+            return Utils.getWidgetProperties(target, PlasmaCore.Types, hovered, main.plasmaVersion, inTray, main.systemTrayIconsReplacementEnabled ? main.panelColorizer : null); // MochaGlass patch
         }
     }
     property string widgetName: widgetProperties.name
