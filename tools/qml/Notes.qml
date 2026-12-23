@@ -12,7 +12,7 @@ ApplicationWindow {
     title: "Note veloci"
     flags: Qt.Window | Qt.FramelessWindowHint
     property var notes: api.notes()
-    function reload() { notes = api.notes() }
+    function reload() { const n = api.notes(); if (JSON.stringify(n) !== JSON.stringify(notes)) notes = n }     // uguale: l'elenco resta dov'è
     Timer { interval: 3000; running: true; repeat: true; onTriggered: win.reload() }
     Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
 

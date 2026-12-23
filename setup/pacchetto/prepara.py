@@ -96,6 +96,8 @@ def main():
         installa(os.path.join(radice, "usr/lib/systemd/user", f), os.path.join(QUI, "systemd", f))
     installa(os.path.join(radice, "usr/lib/systemd/user-preset/80-mochaos.preset"), os.path.join(QUI, "systemd/80-mochaos.preset"))
 
+    installa(os.path.join(radice, "usr/lib/udev/rules.d/70-mochaos-uinput.rules"), os.path.join(QUI, "systemd/70-mochaos-uinput.rules"))
+
     # 3. schermata di accesso (sottopacchetto mocha-os-login)
     g = os.path.join(repo, "login/greeter")
     qml = os.path.join(base, "greeter-qml")

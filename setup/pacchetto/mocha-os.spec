@@ -18,7 +18,6 @@ Version:        @VERSIONE@
 Release:        1%{?dist}
 Summary:        Desktop di vetro per Fedora KDE Plasma: barra a isola, Studio, strumenti e widget
 License:        GPL-3.0-or-later AND GPL-2.0-only AND LGPL-2.0-or-later AND MIT
-URL:            https://github.com/@UTENTE_GITHUB@/mocha-os
 Source0:        mocha-os-%{version}.tar.gz
 BuildArch:      noarch
 
@@ -42,6 +41,8 @@ Requires:       librsvg2-tools
 Requires:       pulseaudio-utils
 Requires:       pipewire-utils
 Requires:       playerctl
+# Cattura lunga e testo rapido: rotella e incolla al posto dell'utente
+Requires:       ydotool
 Requires:       wl-clipboard
 Requires:       python3-cryptography
 Requires:       kf6-prison
@@ -102,6 +103,8 @@ primo utente. Se qualcosa non va, riparte da solo il programma di accesso standa
 python3 setup/pacchetto/prepara.py . %{buildroot} %{version} /usr/lib64
 
 %post
+udevadm control --reload >/dev/null 2>&1 || :
+udevadm trigger --sysname-match=uinput >/dev/null 2>&1 || :
 %systemd_user_post mochaos-aggiorna.service mochaos-aggiorna.path
 
 %preun
@@ -151,6 +154,7 @@ fi
 %{_userunitdir}/plasma-plasmashell.service.d/moch*.conf
 %{_userunitdir}/plasma-kwin_wayland.service.d/moch*.conf
 %{_userpresetdir}/80-mochaos.preset
+%{_udevrulesdir}/70-mochaos-uinput.rules
 
 %files login
 %{_datadir}/mochaos/greeter-qml

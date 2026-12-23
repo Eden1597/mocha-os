@@ -76,6 +76,8 @@ ffmpeg-free
 mesa-va-drivers-freeworld
 intel-media-driver
 playerctl
+# Cattura lunga e testo rapido
+ydotool
 pipewire-utils
 pulseaudio-utils
 wl-clipboard
@@ -165,6 +167,8 @@ install -D -m 755 /var/tmp/mocha-iso/avvio/41_mochaos "$R/etc/grub.d/41_mochaos"
 # password del disco cifrato chiesta in italiano (dracut la mette nell'avvio)
 cp -r /var/tmp/mocha-iso/avvio/dracut/90mochaos-password "$R/usr/lib/dracut/modules.d/"
 printf 'add_dracutmodules+=" mochaos-password "\n' > "$R/etc/dracut.conf.d/mochaos-password.conf"
+# fonti degli aggiornamenti fuori da Fedora: i «repo» qui sopra valgono solo mentre si costruisce
+install -m 644 /var/tmp/mocha-iso/fonti/*.repo "$R/etc/yum.repos.d/"
 # fuori dal menu le voci tecniche, per tutti gli utenti
 install -m 755 /var/tmp/mocha-iso/app-nascoste.sh "$R/var/tmp/app-nascoste.sh"
 # Flathub, per il Benvenuto e Mocha Store (da qui: dentro il nuovo sistema la rete può non esserci)
@@ -269,7 +273,9 @@ for f in usr/bin/mochaos-aggiorna usr/share/mochaos/payload/.local/share/mochagl
          etc/systemd/system/graphical.target.wants/mochaos-firma.service etc/grub.d/41_mochaos \
          usr/bin/checkisomd5 usr/lib64/calamares/modules/mochafs/main.py \
          usr/lib/dracut/modules.d/90mochaos-password/mochaos-password etc/dracut.conf.d/mochaos-password.conf \
-         usr/share/calamares/lang/calamares_it_IT.qm; do
+         usr/share/calamares/lang/calamares_it_IT.qm usr/bin/ydotoold usr/lib/udev/rules.d/70-mochaos-uinput.rules \
+         etc/yum.repos.d/_copr:copr.fedorainfracloud.org:deltacopy:darkly.repo \
+         etc/yum.repos.d/_copr:copr.fedorainfracloud.org:peridot-augustus:plasma-panel-colorizer.repo; do
     # -L: i collegamenti dei servizi sono assoluti, visti da qui porterebbero al PC che costruisce
     [ -e "$R/$f" ] || [ -L "$R/$f" ] || { echo "MANCA $f"; exit 1; }
 done

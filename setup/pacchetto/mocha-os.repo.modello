@@ -1,0 +1,10 @@
+[copr:copr.fedorainfracloud.org:@UTENTE_COPR@:mocha-os]
+name=Copr repo for mocha-os owned by @UTENTE_COPR@
+baseurl=https://download.copr.fedorainfracloud.org/results/@UTENTE_COPR@/mocha-os/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/@UTENTE_COPR@/mocha-os/pubkey.gpg
+repo_gpgcheck=0
+enabled=1
+enabled_metadata=1

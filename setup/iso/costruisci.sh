@@ -51,7 +51,7 @@ chiudi_anaconda
 stacca      # un tentativo interrotto può aver lasciato montata l'immagine
 rm -rf "$WORK" && mkdir -p "$WORK/repo"
 cp "$REPO"/build/RPMS/noarch/*.rpm "$WORK/repo/" && createrepo_c -q "$WORK/repo"
-cp "$QUI/mocha-primo-avvio.sh" "$QUI/mocha-live.sh" "$QUI/mocha-installa.sh" "$QUI/../app-nascoste.sh" "$WORK/" && cp -r "$QUI/calamares" "$QUI/avvio" "$WORK/"
+cp "$QUI/mocha-primo-avvio.sh" "$QUI/mocha-live.sh" "$QUI/mocha-installa.sh" "$QUI/../app-nascoste.sh" "$WORK/" && cp -r "$QUI/calamares" "$QUI/avvio" "$QUI/fonti" "$WORK/"
 python3 "$QUI/risolvi.py" "$WORK/repo" || { echo "Anaconda si fermerebbe qui: la ISO non parte."; exit 1; }
 # menu di avvio della ISO: i modelli di lorax con i nostri due file al posto dei suoi
 cp -r /usr/share/lorax/templates.d/99-generic "$WORK/lorax"

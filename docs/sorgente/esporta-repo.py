@@ -62,7 +62,7 @@ FILE_VERSO = {"applications": ".local/share/applications", "servicemenus": ".loc
 # temi di icone e cursori: un archivio ciascuno (migliaia di file e collegamenti), il pacchetto li apre in /usr/share/icons
 ICONE = ["Colloid-Dark", "Colloid-Light", "catppuccin-mocha-lavender-cursors"]
 # servizi legati ad accessori personali: non fanno parte di Mocha OS
-UNITA_FUORI = ["mochaglass-iphone*", "mochaglass-uxplay*", "mochaglass-ydotool*"]
+UNITA_FUORI = ["mochaglass-iphone*", "mochaglass-uxplay*"]
 PLASMOIDI = "plasma/plasmoids/org.cristiano.*"          # solo i nostri
 SCARTA = ["__pycache__", "*.pyc", "*.pre-*", "*.bak", "*.bak-*", "*.orig", "*.log", "*.tmp", "*~",
           "*.key", "*apikey*", "*api_key*", "*token*", "*secret*", "*.pem", "*.kwl", "*cache*", "storia*", "cronologia*", "history*",
@@ -82,7 +82,8 @@ def scarta(nome):
 # cartelle da lasciare fuori solo in quel punto (altrove lo stesso nome è codice: accent/steam)
 # l'ambiente Wine di «Programmi Windows»: file di Microsoft e dati di chi usa il PC
 SCARTA_PERCORSI = ["mochaglass-fixes/steam", "mochaglass-windows/prefix"]
-# file ancora in lavorazione altrove, da non salvare per ora: MOCHA_SALTA="mochaglass-accent/a.py:…" salva.sh
+# file NUOVI ancora in lavorazione altrove, da non salvare per ora: MOCHA_SALTA="mochaglass-accent/a.py:…" salva.sh
+# (non usarlo con un file già salvato: sparirebbe dall'archivio)
 SALTA = set(filter(None, os.environ.get("MOCHA_SALTA", "").split(":")))
 
 

@@ -1,0 +1,10 @@
+[copr:copr.fedorainfracloud.org:peridot-augustus:plasma-panel-colorizer]
+name=Copr repo for plasma-panel-colorizer owned by peridot-augustus
+baseurl=https://download.copr.fedorainfracloud.org/results/peridot-augustus/plasma-panel-colorizer/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/peridot-augustus/plasma-panel-colorizer/pubkey.gpg
+repo_gpgcheck=0
+enabled=1
+enabled_metadata=1

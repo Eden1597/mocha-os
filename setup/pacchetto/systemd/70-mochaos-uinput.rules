@@ -1,0 +1,3 @@
+# Mocha OS: Cattura lunga e testo rapido (ydotool) girano la rotella e incollano al posto di chi è seduto al PC.
+# È la stessa regola che installano già KDE Connect e i controller di Steam.
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"

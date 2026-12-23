@@ -46,7 +46,7 @@ Window {
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
         // la mappa usa tutto lo spazio che c'è
-        Altezza { id: misura; massima: 720; minima: 360; serve: win.scheda === "mappa" ? 9999 : colonna.implicitHeight; pronta: win.scheda === "mappa" || !!win.info }
+        Altezza { id: misura; massima: 720; minima: 360; vistaScelta: win.scheda; serve: win.scheda === "mappa" ? 9999 : colonna.implicitHeight; pronta: win.scheda === "mappa" || !!win.info }
         ColumnLayout {
             id: colonna
             anchors.fill: parent; spacing: 16

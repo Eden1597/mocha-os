@@ -1,0 +1,12 @@
+[Unit]
+Description=Mocha Glass: ydotoold per il testo rapido (incolla nell'app attiva)
+ConditionPathExists=/usr/bin/ydotoold
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/ydotoold --socket-path=%t/.ydotool_socket --socket-perm=0600
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

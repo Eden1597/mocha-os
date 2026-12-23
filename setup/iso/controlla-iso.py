@@ -172,15 +172,25 @@ def main():
         attivi = []
         for u in glob.glob(H + "/.config/systemd/user/moch*"):
             n = os.path.basename(u)
-            if os.path.isfile(u) and "[Install]" in leggi(u) and not re.search("iphone|uxplay|ydotool", n) \
+            if os.path.isfile(u) and "[Install]" in leggi(u) and not re.search("iphone|uxplay", n) \
                     and sh("systemctl", "--user", "is-enabled", n).stdout.strip() == "enabled" and not ha(".config/systemd/user/" + n):
                 attivi.append("attivo qui ma non nella ISO: " + n)
         esito(attivi, "tutti i servizi attivi qui ci sono anche nella ISO")
 
+    print("Aggiornamenti")
+    fonti = {os.path.basename(f): leggi(f) for f in glob.glob(QUI + "/fonti/*.repo")}
+    problemi = ["manca la fonte di " + n for n in ("darkly", "plasma-panel-colorizer") if not any(f.endswith(":%s.repo" % n) for f in fonti)]
+    problemi += [f + ": firma non controllata" for f, s in fonti.items() if not re.search(r"(?m)^gpgcheck=1$", s) or "gpgkey=https://" not in s]
+    problemi += [f + ": contiene un segnaposto" for f, s in fonti.items() if "@" in s]
+    esito(problemi, "fonti di Darkly e Panel Colorizer nel sistema installato")
+    esito([] if any(f.endswith(":mocha-os.repo") for f in fonti) else
+          ["Mocha OS non ha ancora una fonte: chi installa non riceve gli aggiornamenti (pacchetto/pubblica-copr.sh)"],
+          "fonte di Mocha OS", avvisi)
+
     print("Ricetta")
     r = sh("ksvalidator", KS)
     esito([] if r.returncode == 0 else [(r.stdout + r.stderr).strip()[-400:]], "sintassi della ricetta")
-    for s in ("costruisci.sh", "mocha-live.sh", "mocha-primo-avvio.sh", "mocha-installa.sh",
+    for s in ("costruisci.sh", "../pacchetto/pubblica-copr.sh", "mocha-live.sh", "mocha-primo-avvio.sh", "mocha-installa.sh",
               "avvio/firma/mochaos-firma", "avvio/dracut/90mochaos-password/mochaos-password", "avvio/dracut/90mochaos-password/module-setup.sh"):
         r = sh("bash", "-n", os.path.join(QUI, s))
         esito([s + ": " + r.stderr.strip()] if r.returncode else [], s)

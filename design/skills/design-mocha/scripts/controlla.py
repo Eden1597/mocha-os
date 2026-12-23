@@ -32,8 +32,8 @@ for f in sys.argv[1:]:
             if int(a) > 6 and int(a) not in ANGOLI:
                 di(f, n, "da guardare", "angolo %s fuori scala (32 26 24 20 16 12 o metà altezza)" % a)
         for t in re.findall(r"\b(?:size|pixelSize): *(\d+(?:\.\d+)?)\b", r):
-            if float(t) < 11:
-                di(f, n, "DA CORREGGERE", "testo a %s pixel: il minimo è 11" % t)
+            if float(t) < 12:
+                di(f, n, "DA CORREGGERE", "testo a %s pixel: il minimo è 12" % t)
             elif float(t) < 30 and float(t) not in TESTI:
                 di(f, n, "da guardare", "testo a %s fuori scala (28 20 16 14 13 12)" % t)
         for a in re.findall(r"\balpha: *(0?\.\d+)", r):

@@ -225,7 +225,7 @@ Window {
                 Layout.fillWidth: true; implicitHeight: 40; radius: 16
                 color: kma.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.03)
                 RowLayout { anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12; spacing: 10
-                    Ico { name: "preferences-system"; px: 16; opacity: 0.7 }
+                    Ico { name: "preferences-system-symbolic"; px: 16; tinta: Theme.text; opacity: 0.7 }
                     Txt { Layout.fillWidth: true; text: "Tutte le impostazioni KDE"; size: 13; alpha: 0.7 }
                     Txt { text: "↗"; size: 13; alpha: 0.6 } }
                 MouseArea { id: kma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.open("kde", "") }
@@ -279,7 +279,7 @@ Window {
                                  status: win.st.wifi ? (win.st.net || "") : "Spento"; onToggled: v => api.toggle("wifi", v) }
                     ToggleCard { Layout.fillWidth: true; icon: "network-bluetooth-symbolic"; title: "Bluetooth"; on: !!win.st.bt
                                  status: win.st.bt ? (win.st.btDevices ? win.st.btDevices + " connessi" : "Acceso") : "Spento"; onToggled: v => api.toggle("bt", v) }
-                    ToggleCard { Layout.fillWidth: true; icon: "redshift-status-on-symbolic"; title: "Luce notturna"; on: !!win.st.night
+                    ToggleCard { Layout.fillWidth: true; icon: "night-light-symbolic"; title: "Luce notturna"; on: !!win.st.night
                                  status: win.st.night ? "Colori caldi la sera" : "Spenta"; onToggled: v => api.toggle("night", v) }
                     ToggleCard { Layout.fillWidth: true; icon: "notifications-disabled-symbolic"; title: "Non disturbare"; on: !!win.st.dnd
                                  status: win.st.dnd ? "Notifiche in silenzio" : "Spento"; onToggled: v => api.toggle("dnd", v) }
@@ -358,7 +358,7 @@ Window {
         LevelCard { visible: (win.st.bright ?? -1) >= 0; icon: "display-brightness-symbolic"; title: "Luminosità"; status: "Tutti gli schermi che la supportano"
                     value: Math.max(0, win.st.bright ?? 0); onMoved: v => api.setLevel("bright", v) } }
     Component { id: qNight
-        ToggleCard { icon: "redshift-status-on-symbolic"; title: "Luce notturna"; on: !!win.st.night; status: win.st.night ? "Colori più caldi la sera" : "Spenta"
+        ToggleCard { icon: "night-light-symbolic"; title: "Luce notturna"; on: !!win.st.night; status: win.st.night ? "Colori più caldi la sera" : "Spenta"
                      onToggled: v => api.toggle("night", v) } }
     Component { id: qDnd
         ToggleCard { icon: "notifications-disabled-symbolic"; title: "Non disturbare"; on: !!win.st.dnd
@@ -378,7 +378,7 @@ Window {
                             Layout.fillWidth: true; implicitHeight: 92; radius: 16; color: Qt.rgba(1, 1, 1, 0.05)
                             border.width: modelData.primary ? 1.5 : 0; border.color: Theme.accent
                             ColumnLayout { anchors.centerIn: parent; spacing: 3
-                                Ico { name: "video-display"; px: 26; Layout.alignment: Qt.AlignHCenter }
+                                Ico { name: "video-display-symbolic"; px: 26; tinta: Theme.accent; Layout.alignment: Qt.AlignHCenter }
                                 Txt { Layout.alignment: Qt.AlignHCenter; text: modelData.name + (modelData.primary ? " · principale" : ""); size: 13; font.weight: Font.DemiBold }
                                 Txt { Layout.alignment: Qt.AlignHCenter; text: modelData.res + " · " + modelData.hz + " Hz · " + modelData.scale + "%"; size: 12; alpha: 0.6 } }
                         } } } } } }
@@ -705,14 +705,14 @@ Window {
                     Layout.fillWidth: true; columns: 2; columnSpacing: 12; rowSpacing: 10
                     Repeater {
                         model: { const a = win.st.about || {}
-                                 return [["cpu", "Processore", a.cpu], ["video-display", "Grafica", a.gpu], ["memory", "Memoria", a.ram],
-                                         ["drive-harddisk", "Disco", a.disk], ["computer", "Nome del PC", a.host], ["chronometer", "Acceso da", a.uptime],
-                                         ["plasma", "Desktop", "KDE Plasma " + (a.plasma || "")], ["system-run", "Kernel", "Linux " + (a.kernel || "")]] }
+                                 return [["cpu-symbolic", "Processore", a.cpu], ["video-display-symbolic", "Grafica", a.gpu], ["media-memory-symbolic", "Memoria", a.ram],
+                                         ["drive-harddisk-symbolic", "Disco", a.disk], ["computer-symbolic", "Nome del PC", a.host], ["chronometer-symbolic", "Acceso da", a.uptime],
+                                         ["user-desktop-symbolic", "Desktop", "KDE Plasma " + (a.plasma || "")], ["system-run-symbolic", "Kernel", "Linux " + (a.kernel || "")]] }
                         Rectangle {
                             required property var modelData
                             Layout.fillWidth: true; implicitHeight: 58; radius: 16; color: Qt.rgba(1, 1, 1, 0.04)
                             RowLayout { anchors.fill: parent; anchors.margins: 12; spacing: 12
-                                Ico { name: modelData[0]; px: 20; opacity: 0.85 }
+                                Ico { name: modelData[0]; px: 20; tinta: Theme.accent }
                                 ColumnLayout { Layout.fillWidth: true; spacing: 1
                                     Txt { text: modelData[1]; size: 12; alpha: 0.6 }
                                     Txt { Layout.fillWidth: true; text: modelData[2] || "—"; size: 14; font.weight: Font.DemiBold } } }

@@ -13,12 +13,14 @@ Window {
     property var info: null
     property string scheda: api.scheda()
     property var r: null
+    // i dati nuovi arrivano ogni 2 secondi: l'elenco resta al punto in cui l'hai fatto scorrere
+    function fermo(f) { const y = list.contentY; f(); list.forceLayout(); list.contentY = Math.max(0, Math.min(y, list.contentHeight - list.height)) }
     readonly property bool inRete: scheda === "rete"
     function vai(s) { scheda = s; r = null; api.mostra(s) }
     Timer { id: ripensaci; interval: 3000; onTriggered: win.asked = ({}) }     // «Sicuro?» torna «Chiudi» da solo
     property var asked: ({})            // nome -> "chiudi" in attesa di conferma
-    Connections { target: api; function onUpdate(d) { win.info = d }
-        function onRete(d) { win.r = d } }
+    Connections { target: api; function onUpdate(d) { win.fermo(() => win.info = d) }
+        function onRete(d) { win.fermo(() => win.r = d) } }
     Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
     readonly property color tone: !info ? Theme.accent : info.kind === "ok" ? Theme.green : info.kind === "mem" || info.cpu >= 85 ? Theme.red : Theme.peach
 
@@ -39,7 +41,7 @@ Window {
         anchors.fill: parent; anchors.margins: 12
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
-        Altezza { id: misura; massima: 700; minima: 360; serve: colonna.implicitHeight; pronta: win.inRete ? !!win.r : !!win.info }
+        Altezza { id: misura; massima: 700; minima: 360; vistaScelta: win.inRete; serve: colonna.implicitHeight; pronta: win.inRete ? !!win.r : !!win.info }
         ColumnLayout {
             id: colonna
             anchors.fill: parent; spacing: 16
