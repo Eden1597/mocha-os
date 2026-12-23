@@ -9,7 +9,7 @@ riceve la scelta come se fosse una di quelle che ricorda già («restore_data»)
 
 Rete di sicurezza: se la nostra finestra non parte o cade, la stessa richiesta passa al portale di KDE.
 
-Due processi: `mt.py portale` (solo GLib, avviato da D-Bus quando serve, si chiude da solo) e
+Due processi: `mt.py portale` (solo GLib, tenuto acceso da mochaos-portale.service: se sparisce dal bus le app non possono più condividere lo schermo) e
 `mt.py portale-ui` (la finestra: legge la richiesta da stdin e scrive la risposta su stdout, una riga JSON).
 """
 import json
@@ -23,7 +23,6 @@ NOME = "org.freedesktop.impl.portal.desktop.mocha"
 KDE = "org.freedesktop.impl.portal.desktop.kde"
 OGGETTO = "/org/freedesktop/portal/desktop"
 I = "org.freedesktop.impl.portal."
-RIPOSO_S = 120
 MT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mt.py")
 
 XML = """<node>
@@ -109,32 +108,18 @@ class Portale:
         self.sessioni = {}          # percorso della sessione -> {reg, app, opzioni, segnale}
         self.prop = {}
         self.attiva, self.coda = False, []      # una finestra alla volta: ognuna copre lo schermo e prende la tastiera
-        self._riposo = 0
         self.nodo = Gio.DBusNodeInfo.new_for_xml(XML)
         self.interfacce = {i.name: i for i in self.nodo.interfaces}
 
     def esegui(self):
         self.loop = self.GLib.MainLoop()
         self.Gio.bus_own_name(self.Gio.BusType.SESSION, NOME, self.Gio.BusNameOwnerFlags.NONE, self._bus, None, lambda *a: self.loop.quit())
-        self._riposa_dopo()
         self.loop.run()
 
     def _bus(self, conn, nome):
         self.conn = conn
         for n in ("AppChooser", "Access", "Account", "ScreenCast"):
             conn.register_object(OGGETTO, self.interfacce[I + n], self._chiamata, self._proprieta, None)
-
-    def _riposa_dopo(self):
-        if self._riposo:
-            self.GLib.source_remove(self._riposo)
-        self._riposo = self.GLib.timeout_add_seconds(RIPOSO_S, self._riposa)
-
-    def _riposa(self):
-        if self.richieste or self.sessioni:
-            return True
-        self._riposo = 0
-        self.loop.quit()
-        return False
 
     # --- verso KDE
     def _kde(self, oggetto, iface, metodo, params, fatto=None):
@@ -188,7 +173,6 @@ class Portale:
         r = self.richieste.pop(handle, None)
         if r and r["reg"]:
             self.conn.unregister_object(r["reg"])
-        self._riposa_dopo()
 
     def _chiudi_richiesta(self, conn, sender, path, iface, metodo, params, inv):
         r = self.richieste.get(path)
@@ -351,7 +335,6 @@ class Portale:
             self.conn.emit_signal(None, path, I + "Session", "Closed", None)
         self.conn.signal_unsubscribe(s["segnale"])
         self.conn.unregister_object(s["reg"])
-        self._riposa_dopo()
 
     def _SelectSources(self, params, inv):
         sess = params.unpack()[1]

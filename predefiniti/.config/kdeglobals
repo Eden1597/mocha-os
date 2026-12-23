@@ -143,6 +143,9 @@ Theme=MochaAccent
 [KDE]
 AnimationDurationFactor=1.25
 LookAndFeelPackage=org.cristiano.mochaglass
+DefaultDarkLookAndFeel=org.cristiano.mochaglass
+DefaultLightLookAndFeel=org.cristiano.mochaglass
+ShowIconsOnPushButtons=false
 contrast=4
 frameContrast=0.2
 widgetStyle=Darkly

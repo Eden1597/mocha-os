@@ -115,7 +115,7 @@ def config():
         "fixed=" + font % ("JetBrains Mono", 10), "font=" + font % ("Inter", 10), "menuFont=" + font % ("Inter", 10),
         "smallestReadableFont=" + font % ("Inter", 8), "toolBarFont=" + font % ("Inter", 10), "",
         "[Icons]", "Theme=MochaAccent", "", "[KDE]", "AnimationDurationFactor=1.25",
-        "LookAndFeelPackage=org.cristiano.mochaglass", "contrast=4", "frameContrast=0.2", "widgetStyle=Darkly", ""])
+        "LookAndFeelPackage=org.cristiano.mochaglass", "DefaultDarkLookAndFeel=org.cristiano.mochaglass", "DefaultLightLookAndFeel=org.cristiano.mochaglass", "ShowIconsOnPushButtons=false", "contrast=4", "frameContrast=0.2", "widgetStyle=Darkly", ""])
     c["kwinrc"] = """[Desktops]
 Number=1
 Rows=1

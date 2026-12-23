@@ -1,0 +1,13 @@
+[Unit]
+Description=Mocha OS - finestre con cui le app chiedono un permesso
+PartOf=graphical-session.target
+
+# Resta sempre acceso: se il nome sparisce dal bus, xdg-desktop-portal crede che non si possa più condividere lo schermo.
+[Service]
+Type=dbus
+BusName=org.freedesktop.impl.portal.desktop.mocha
+ExecStart=/usr/bin/python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py portale
+Slice=background.slice
+Restart=always
+RestartSec=1
+TimeoutStopSec=5sec

@@ -86,7 +86,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `tools/test_portale.py` (righe 32, 32)
 - `tools/tools/perche.py` (righe 24)
 
-## Nome utente (226)
+## Nome utente (230)
 
 - `accent/accent.sh` (righe 93)
 - `accent/vivi.py` (righe 2, 13)
@@ -158,7 +158,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `plasma/plasmoids/org.cristiano.mochaupdates/metadata.json` (righe 7)
 - `plasma/plasmoids/org.cristiano.quicktoggles/metadata.json` (righe 7)
 - `plasma/wallpapers/org.cristiano.mochavivo/metadata.json` (righe 7)
-- `predefiniti/.config/kdeglobals` (righe 145)
+- `predefiniti/.config/kdeglobals` (righe 145, 146, 147)
 - `predefiniti/.config/ksplashrc` (righe 3)
 - `setup/app-nuove.sh` (righe 11)
 - `setup/giro-prestazioni-utility.sh` (righe 12)
@@ -170,7 +170,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `setup/pacchetto/mappa.json` (righe 27, 27, 29, 29)
 - `setup/pacchetto/mocha-os.spec` (righe 150)
 - `setup/pacchetto/mochaos-aggiorna` (righe 399)
-- `setup/pacchetto/predefiniti.py` (righe 94, 94, 95, 95, 96, 96, 99, 118, 173, 226, 235)
+- `setup/pacchetto/predefiniti.py` (righe 94, 94, 95, 95, 96, 96, 99, 118, 118, 118, 173, 226 …)
 - `setup/pacchetto/prepara.py` (righe 72, 73)
 - `setup/terminale-kitty.sh` (righe 6)
 - `studio/backup.py` (righe 14, 15, 16)
