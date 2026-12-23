@@ -1254,8 +1254,11 @@ def scheda(ev):
 
 
 # ------------------------------------------------------------------ la finestra
-def finestra():
+def finestra(vista="", segno=""):
     from PySide6.QtCore import QObject, Signal, Slot
+    from tools import telefono
+    if telefono.gia_aperta(vista, segno):
+        return 0
 
     class Api(QObject):
         arrivo = Signal("QVariantMap")
@@ -1340,7 +1343,27 @@ def finestra():
             os.makedirs(cartella(), exist_ok=True)
             subprocess.Popen(["xdg-open", cartella()], start_new_session=True)
 
-    return core.run("Telefono", Api())
+    tel = telefono.crea(vista, segno)
+    esito = core.run("Telefono", Api(), props={"tel": tel})
+    tel.chiudi()
+    sys.stdout.flush()
+    os._exit(esito or 0)                                     # un lavoro rimasto a metà non deve tenere viva una finestra che non si vede più
+
+
+def chiedi_stato():
+    """Com'è messo il servizio, o {} se non risponde."""
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as c:
+            c.settimeout(5)
+            c.connect(sock_path())
+            c.sendall(b'{"op": "stato"}\n')
+            for riga in c.makefile("r", encoding="utf-8"):
+                m = json.loads(riga)
+                if m.get("op") == "stato":
+                    return m
+    except (OSError, ValueError):
+        pass
+    return {}
 
 
 def ordina(m):
@@ -1356,9 +1379,34 @@ def ordina(m):
         return 1
 
 
+def manda_file(f):
+    """File dalle Impostazioni rapide. Dice com'è andata: «pronti» solo se il telefono li può davvero prendere."""
+    s = chiedi_stato()
+    puo = bool(s.get("attivo") and s.get("qui") and s.get("porta") and s.get("dispositivi"))
+    e = ordina({"op": "offri", "file": f}) if puo else 1
+    subprocess.run(["notify-send", "-a", "Telefono", "-i", "mochaglass-ponte", "File non mandati" if e else "File pronti" if len(f) > 1 else "File pronto",
+                    "Apri Mocha sul telefono." if not e else "Accendi «File e telecomando» nella finestra «Telefono» e riprova." if s.get("dispositivi") else
+                    "Prima collega il telefono dalla finestra «Telefono»."])
+    return e
+
+
+def manda_scelti():
+    """«Manda file» dalle Impostazioni rapide: scegli i file, poi aspettano il telefono."""
+    r = subprocess.run(["kdialog", "--title", "Manda al telefono", "--multiple", "--separate-output", "--getopenfilename", core.HOME], capture_output=True, text=True)
+    f = [x for x in r.stdout.splitlines() if x]
+    return manda_file(f) if f else 0
+
+
 def main(cmd, args):
     if args and args[0] == "scollega":
         return ordina({"op": "scollega"})
     if len(args) > 1 and args[0] == "consenti":
         return ordina({"op": "consenti", "id": args[1]})
-    return servizio() if args and args[0] == "servizio" else finestra()
+    if len(args) > 1 and args[0] == "manda":
+        return manda_file([os.path.abspath(x) for x in args[1:]])
+    if args and args[0] == "servizio":
+        return servizio()
+    if args and args[0] == "scegli":
+        return manda_scelti()
+    segno = next((x.split("=", 1)[1] for x in args if x.startswith("--message=")), "")
+    return finestra("messaggi" if segno else args[0] if args and args[0] in ("messaggi", "collega", "schermo") else "", segno)

@@ -206,7 +206,7 @@ class Window:
         SDL_GetRelativeMouseState(None, None)      # azzera il movimento accumulato
         if on:
             self.capture_at = time.monotonic()
-            self.say("Ctrl destro per tornare al PC", 2.5)
+            self.say("Ctrl destro: torni al PC  ·  Super+H: schermata Home", 4)
         else:
             self.release_all()
 
@@ -291,7 +291,7 @@ class Window:
                     SDL_RenderLine(self.ren, vx + i, vy + i, vx + i, vy + vh - i)
                     SDL_RenderLine(self.ren, vx + vw - i, vy + i, vx + vw - i, vy + vh - i)
             elif self.state != "connesso":
-                self.pill("Abbina «%s» nel Bluetooth" % NOME, cx, oh - 64 * s)
+                self.pill("Mouse e tastiera non ancora collegati", cx, oh - 64 * s)
             elif time.monotonic() > self.toast_until:
                 self.pill("Clicca sullo schermo per controllare l'iPhone", cx, oh - 64 * s)
         else:
@@ -309,10 +309,11 @@ class Window:
                 _, h = self.text(line, cx, y, size=13, col=(205, 214, 244, 220))
                 y += h + 4 * s
             y += 24 * s
-            bt = ("Mouse e tastiera: collegati" if self.state == "connesso" else
-                  "Mouse e tastiera: abbina «%s» in Bluetooth" % NOME if self.state == "in attesa" else
-                  "Mouse e tastiera: Bluetooth non pronto")
-            self.text(bt, cx, y, size=11, col=(166, 173, 200, 200))
+            righe = {"connesso": ("Mouse e tastiera collegati.", "Se non vedi il puntatore, sull'iPhone accendi AssistiveTouch:", "Impostazioni › Accessibilità › Tocco."),
+                     "in attesa": ("Mouse e tastiera: aspetto l'iPhone.", "Se è già abbinato, spegni e riaccendi il suo Bluetooth.", "Altrimenti collegalo dalla finestra «Telefono».")}
+            for line in righe.get(self.state, ("Mouse e tastiera: accendi il Bluetooth del PC.",)):
+                _, h = self.text(line, cx, y, size=12, col=(166, 173, 200, 230))
+                y += h + 4 * s
         if self.toast and time.monotonic() < self.toast_until:
             self.pill(self.toast, cx, 24 * s, strong=True)
         SDL_RenderPresent(self.ren)
@@ -374,7 +375,7 @@ class Window:
                     if self.state == "connesso":
                         self.capture(True)
                     else:
-                        self.say("Prima abbina «%s» nel Bluetooth" % NOME, 3)
+                        self.say("Spegni e riaccendi il Bluetooth dell'iPhone", 4)
                 return True
             if time.monotonic() - self.capture_at < 0.25:
                 return True          # il clic che ha preso il controllo non va all'iPhone

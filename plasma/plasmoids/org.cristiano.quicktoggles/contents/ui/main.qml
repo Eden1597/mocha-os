@@ -72,6 +72,12 @@ PlasmoidItem {
     readonly property bool kcOn: st.kcreach === "true"
     readonly property bool mirrorOn: st.mirror === "active"
     readonly property bool padOn: st.pad === "on"
+    // telefono: iPhone via Bluetooth, oppure KDE Connect (vedi mochaglass-tools/tools/telefono.py)
+    readonly property bool telC: st.tel === "si"
+    readonly property bool telQui: st.telbt === "si" || kcOn
+    readonly property int telBat: parseInt(st.telbat || "-1")
+    readonly property int telNuovi: parseInt(st.telnuovi || "0")
+    function telefono(...a) { aperto = false; act("mt", "telefono", ...a) }
     readonly property int kcBat: parseInt(st.kcbat || "-1")
     readonly property bool kcCharging: st.kccharging === "true"
     function kc(cmd, ...files) { act("kc", cmd, st.kcid, ...files) }
@@ -171,7 +177,7 @@ PlasmoidItem {
     }
     function setLocal(k, v) { const o = Object.assign({}, st); o[k] = v; st = o }
     // chiuso serve solo quello che si vede nella barra (4 comandi invece di 40 ogni 8 secondi);
-    // aperto si legge tutto, e il telefono a parte perché KDE Connect ci mette 2 secondi
+    // aperto si legge tutto, e il telefono a parte perché può metterci di più
     function refresh(tutto) {
         now = new Date()
         for (const parte of (tutto || aperto ? ["pc", "telefono"] : ["barra"])) leggi(parte)
@@ -179,7 +185,7 @@ PlasmoidItem {
     function leggi(parte) {
         run("bash " + q(codeDir + "status.sh") + " " + parte, out => {
             const o = Object.assign({}, st)
-            if (parte === "telefono") Object.keys(o).filter(k => k.startsWith("kc")).forEach(k => delete o[k])
+            if (parte === "telefono") Object.keys(o).filter(k => k.startsWith("kc") || k.startsWith("tel")).forEach(k => delete o[k])
             out.split("\n").forEach(l => { const i = l.indexOf("="); if (i > 0) o[l.slice(0, i)] = l.slice(i + 1) })
             if (JSON.stringify(o) !== JSON.stringify(st)) st = o
         })
@@ -642,28 +648,30 @@ PlasmoidItem {
                 Timer { id: briTimer; property int v; interval: 350; onTriggered: root.act("bri", v) }
             }
 
-            // ---- Telefono (KDE Connect)
+            // ---- Telefono: la scheda porta alla finestra «Telefono»; i file si trascinano qui
             Rectangle {
                 id: phoneCard
                 Layout.fillWidth: true
-                visible: root.cfg.showPhone && root.kcHas
+                visible: root.cfg.showPhone
                 implicitHeight: phoneCol.implicitHeight + 24
                 radius: root.sv("cardRadius", 24)
                 color: drop.containsDrag ? Qt.alpha(root.accent, 0.18) : Qt.rgba(1, 1, 1, root.sv("cardGlass", 0.05))
                 border.width: drop.containsDrag ? 2 : 1
                 border.color: drop.containsDrag ? root.accent : Qt.rgba(1, 1, 1, 0.07)
                 Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
-
-                // trascina qui dei file per inviarli al telefono
                 DropArea {
                     id: drop
                     anchors.fill: parent
                     onDropped: d => {
                         const files = (d.urls || []).map(u => decodeURIComponent(String(u).replace("file://", "")))
                         if (!files.length) return
-                        if (root.kcOn) root.kc("share", ...files); else root.localSend(...files)
+                        if (root.kcOn) { root.kc("share", ...files); phoneCard.detto = "Mandato" }
+                        else { root.act("mt", "telefono", "manda", ...files); phoneCard.detto = "Preparo i file…" }
+                        zitto.restart()
                     }
                 }
+                property string detto: ""
+                Timer { id: zitto; interval: 5000; onTriggered: phoneCard.detto = "" }
 
                 ColumnLayout {
                     id: phoneCol
@@ -674,51 +682,59 @@ PlasmoidItem {
                         spacing: 12
                         Rectangle {
                             implicitWidth: 40; implicitHeight: 40; radius: 20
-                            color: root.kcOn ? root.accent : Qt.rgba(1, 1, 1, 0.08)
+                            color: root.telQui ? root.accent : Qt.rgba(1, 1, 1, 0.08)
                             Behavior on color { ColorAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
                             Kirigami.Icon { anchors.centerIn: parent; width: 20; height: 20; source: root.st.kctype === "tablet" ? "tablet" : "smartphone"
-                                            isMask: true; color: root.kcOn ? root.accentFg : Kirigami.Theme.textColor }
+                                            isMask: true; color: root.telQui ? root.accentFg : Kirigami.Theme.textColor }
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 0
-                            PC3.Label { Layout.fillWidth: true; text: root.st.kcname || "Telefono"; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                            PC3.Label { Layout.fillWidth: true; text: root.telC ? root.st.telnome : "Telefono"; textFormat: Text.PlainText; font.weight: Font.DemiBold; elide: Text.ElideRight }
                             PC3.Label {
-                                Layout.fillWidth: true; opacity: 0.7; elide: Text.ElideRight
+                                Layout.fillWidth: true; opacity: 0.75; elide: Text.ElideRight
                                 font.pointSize: Kirigami.Theme.smallFont.pointSize
-                                text: drop.containsDrag ? (root.kcOn ? "Rilascia per inviare" : "Rilascia per inviare con LocalSend")
-                                     : !root.kcOn ? "Non raggiungibile · usa LocalSend o riprova"
-                                     : "Connesso" + (root.kcBat >= 0 ? " · " + (root.kcCharging ? "in carica " : "") + root.kcBat + "%" : "")
+                                text: drop.containsDrag ? "Rilascia per mandarlo al telefono" : phoneCard.detto !== "" ? phoneCard.detto
+                                     : !root.telC ? "Messaggi, schermo, foto e file" : !root.telQui ? "Lontano o con il Bluetooth spento"
+                                     : (root.telBat >= 0 ? "Batteria " + root.telBat + "%" : "Collegato") + (root.kcOn && root.kcCharging ? " · in carica" : "")
                             }
                         }
-                        // batteria a pillola
                         Rectangle {
-                            visible: root.kcOn && root.kcBat >= 0
+                            visible: root.telQui && root.telBat >= 0
                             implicitWidth: 34; implicitHeight: 14; radius: 7
                             color: Qt.rgba(1, 1, 1, 0.12)
                             Rectangle {
                                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 2 }
-                                width: Math.max(radius * 2, (parent.width - 4) * root.kcBat / 100)
+                                width: Math.max(radius * 2, (parent.width - 4) * root.telBat / 100)
                                 radius: 5
-                                color: root.kcBat <= 20 && !root.kcCharging ? "#f38ba8" : root.accent
+                                color: root.telBat <= 20 && !(root.kcOn && root.kcCharging) ? "#f38ba8" : root.accent
                             }
                         }
                     }
-                    Row {
-                        Layout.fillWidth: true
-                        PhoneButton { icon: "find-location"; label: "Trova"; enabled: root.kcOn; onClicked: root.kc("ring") }
-                        PhoneButton { icon: "document-send"; label: "Invia"; enabled: root.kcOn; onClicked: { root.aperto = false; root.kc("share") } }
-                        PhoneButton { icon: "edit-paste"; label: "Appunti"; enabled: root.kcOn; onClicked: root.kc("clip") }
-                        PhoneButton { icon: "document-share"; label: "LocalSend"; onClicked: root.localSend() }
-                        PhoneButton { icon: root.kcOn ? "kdeconnect" : "view-refresh"; label: root.kcOn ? "Apri" : "Riprova"
-                                      onClicked: { if (root.kcOn) { root.aperto = false; root.kc("open") } else root.kc("refresh") } }
+                    // l'ultimo messaggio: un clic apre la conversazione
+                    Rectangle {
+                        visible: root.telC && (root.st.telda || "") !== ""
+                        Layout.fillWidth: true; implicitHeight: 48; radius: 14
+                        color: tma.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.05)
+                        RowLayout { anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12; spacing: 10
+                            Rectangle { visible: root.telNuovi > 0; implicitWidth: 8; implicitHeight: 8; radius: 4; color: root.accent }
+                            ColumnLayout { Layout.fillWidth: true; spacing: 0
+                                PC3.Label { Layout.fillWidth: true; text: root.st.telda || ""; textFormat: Text.PlainText; elide: Text.ElideRight; font.weight: Font.DemiBold }
+                                PC3.Label { Layout.fillWidth: true; text: root.st.teltesto || ""; textFormat: Text.PlainText; elide: Text.ElideRight; maximumLineCount: 1; opacity: 0.75; font.pointSize: Kirigami.Theme.smallFont.pointSize } } }
+                        MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.telefono("--message=" + (root.st.telchiave || "")) }
                     }
                     RowLayout {
+                        visible: root.telC
                         Layout.fillWidth: true
-                        spacing: 8
-                        PillToggle { icon: "screen-shared-symbolic"; label: root.padOn ? "iPhone sul PC: aperto" : "Schermo e controllo iPhone"; active: root.padOn
-                                     onClicked: { root.aperto = false; root.act("pad") } }
+                        spacing: 0
+                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; visible: root.st.telmotore === "si" && root.st.telandroid !== "si"; icon: "dialog-messages"; label: root.telNuovi > 0 ? "Messaggi · " + root.telNuovi : "Messaggi"; onClicked: root.telefono("messaggi") }
+                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; icon: "screen-shared-symbolic"; label: "Schermo"; active: root.padOn
+                                      onClicked: { if (root.st.telandroid === "si") root.telefono("schermo"); else { root.aperto = false; root.act("pad") } } }
+                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; icon: "document-send"; label: "Manda file"; onClicked: { root.aperto = false; if (root.kcOn) root.kc("share"); else root.act("mt", "telefono", "scegli") } }
+                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; visible: root.kcOn; icon: "find-location"; label: "Trova"; onClicked: root.kc("ring") }
+                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; icon: "go-next-symbolic"; label: "Altro"; onClicked: root.telefono() }
                     }
+                    PillToggle { visible: !root.telC; icon: "smartphone"; label: "Collega il telefono"; onClicked: root.telefono("collega") }
                 }
             }
 

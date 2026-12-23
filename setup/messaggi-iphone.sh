@@ -6,6 +6,7 @@
 set -euo pipefail
 if [ "${1:-}" = --annulla ]; then
   sudo dnf remove blueferry-qt blueferry-backend
+  rm -f ~/.local/bin/blueferry-qt ~/.local/share/applications/io.weirdware.BlueFerry.{Qt,Tray}.desktop
   sudo systemctl daemon-reload; sudo systemctl restart bluetooth
   echo "Tolto. Sull'iPhone: Impostazioni › Bluetooth › ⓘ accanto al PC › Dissocia."; exit 0
 fi
@@ -19,16 +20,37 @@ S
 chmod 755 "$T"
 sudo dnf install ./blueferry-backend-$V-1.fc45.noarch.rpm ./blueferry-qt-$V-1.fc45.noarch.rpm
 sudo systemctl daemon-reload; sudo systemctl restart bluetooth
+# Tutto passa dalla finestra «Telefono»: niente seconda app nel menu, e gli avvisi aprono lì la conversazione.
+mkdir -p ~/.local/bin ~/.local/share/applications
+cat > ~/.local/bin/blueferry-qt <<'F'
+#!/bin/sh
+# Mocha OS: gli avvisi dei messaggi aprono la conversazione in «Telefono», non nella finestra di BlueFerry (/usr/bin/blueferry-qt).
+exec python3 "$HOME/.local/share/mochaglass-tools/mt.py" telefono "$@"
+F
+chmod +x ~/.local/bin/blueferry-qt
+cat > ~/.local/share/applications/io.weirdware.BlueFerry.Qt.desktop <<'F'
+[Desktop Entry]
+# Mocha OS: gli avvisi portano il nome e l'icona di «Telefono»; nel menu resta una voce sola.
+Type=Application
+Name=Telefono
+Icon=mochaglass-ponte
+Exec=blueferry-qt %u
+NoDisplay=true
+StartupNotify=true
+F
+cat > ~/.local/share/applications/io.weirdware.BlueFerry.Tray.desktop <<'F'
+[Desktop Entry]
+# Mocha OS: una voce sola nel menu, «Telefono».
+Type=Application
+Name=Icona di BlueFerry
+Icon=io.weirdware.BlueFerry
+Exec=blueferry-tray
+NoDisplay=true
+F
 sleep 3; bluetoothctl power on || true
 # Il vecchio abbinamento dell'iPhone va tolto da tutti e due i lati, altrimenti quello nuovo può fallire.
 bluetoothctl devices Paired | while read -r _ m n; do
   case "$n" in *iPhone*) bluetoothctl remove "$m" >/dev/null && echo "Tolto dal PC il vecchio abbinamento: $n";; esac
 done
-cat <<'F'
-Installato. Ora:
-1. Sull'iPhone: Impostazioni › Bluetooth › ⓘ accanto a questo PC › Dissocia (se c'è). Poi resta su Bluetooth, con lo schermo acceso.
-2. Sul PC apri BlueFerry, premi «Scan», scegli l'iPhone e premi «Pair».
-3. Conferma quando i due schermi mostrano lo stesso codice (può metterci 15 secondi).
-4. Sull'iPhone tocca ⓘ accanto al PC e accendi «Mostra notifiche messaggi» e «Sincronizza contatti».
-Per togliere tutto: bash ~/.local/share/mochaglass-fixes/messaggi-iphone.sh --annulla
-F
+echo "Installato. Apri «Telefono», scegli iPhone e premi «Cerca l'iPhone»: ti guida la finestra."
+echo "Per togliere tutto: bash ~/.local/share/mochaglass-fixes/messaggi-iphone.sh --annulla"

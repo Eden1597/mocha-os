@@ -39,7 +39,7 @@ KCM.SimpleKCM {
         QQC2.CheckBox { id: vol; Kirigami.FormData.label: "Cursori:"; text: "Volume" }
         QQC2.CheckBox { id: bri; text: "Luminosità monitor" }
         Item { Kirigami.FormData.isSection: true }
-        QQC2.CheckBox { id: phone; Kirigami.FormData.label: "Telefono:"; text: "Scheda KDE Connect (batteria, trova, invia file)" }
+        QQC2.CheckBox { id: phone; Kirigami.FormData.label: "Telefono:"; text: "Scheda del telefono (batteria, messaggi, schermo, file)" }
         QQC2.CheckBox { id: act; Kirigami.FormData.label: "In basso:"; text: "Pulsanti azione (screenshot, impostazioni, blocca, spegni)" }
         Item { Kirigami.FormData.isSection: true }
         QQC2.CheckBox { id: wrot; Kirigami.FormData.label: "Sfondi:"; text: "Cambia sfondo automaticamente (accento, icone e cursore seguono)" }

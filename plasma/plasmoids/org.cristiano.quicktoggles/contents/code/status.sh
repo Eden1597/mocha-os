@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stato dei toggle in formato chiave=valore.
 # status.sh barra    solo ciò che si vede nella barra (chiuso, ogni pochi secondi: deve costare poco)
-# status.sh telefono KDE Connect (lento: circa 2 secondi)
+# status.sh telefono iPhone e KDE Connect
 # status.sh pc       tutto il resto · senza argomenti: tutto
 P=${1:-tutto}
 barra() {
@@ -30,18 +30,8 @@ altro() {
   cat "$HOME/.local/state/mochaglass-benessere/breve" 2>/dev/null     # «Acqua e pause»: ben=, bent=
 }
 telefono() {
-  # KDE Connect: primo dispositivo associato
-  KCID=$(kdeconnect-cli -l --id-only 2>/dev/null | head -1)
-  if [ -n "$KCID" ]; then
-    KP=/modules/kdeconnect/devices/$KCID
-    kcget() { gdbus call --session --dest org.kde.kdeconnect --object-path "$1" --method org.freedesktop.DBus.Properties.Get "$2" "$3" 2>/dev/null | sed -E "s/^\(<'?//; s/'?>,\)$//"; }
-    echo "kcid=$KCID"
-    echo "kcname=$(kcget $KP org.kde.kdeconnect.device name)"
-    echo "kctype=$(kcget $KP org.kde.kdeconnect.device type)"
-    echo "kcreach=$(kcget $KP org.kde.kdeconnect.device isReachable)"
-    echo "kcbat=$(kcget $KP/battery org.kde.kdeconnect.device.battery charge)"
-    echo "kccharging=$(kcget $KP/battery org.kde.kdeconnect.device.battery isCharging)"
-  fi
+  # iPhone (Bluetooth) e KDE Connect insieme: nome, batteria, ultimo messaggio
+  python3 "$HOME/.local/share/mochaglass-tools/tools/telefono.py" stato 2>/dev/null
 }
 case "$P" in
   barra) barra;;
