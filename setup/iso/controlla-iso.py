@@ -22,7 +22,7 @@ REPO = os.path.join(H, "Progetti/mocha-os")
 KS = os.path.join(QUI, "mocha-os.ks")
 # cose di questo PC che non vanno nella ISO, di proposito
 FUORI = {"mochaglass-archivio": "copie vecchie", "mochaglass-docs": "documentazione", "mochaglass-fixes": "strumenti di chi sviluppa",
-         "mochaglass-iphone": "accessorio personale", "mochaglass-promo": "presentazione", "mochaglass-tv": "dati di Mocha TV",
+         "mochaglass-promo": "presentazione", "mochaglass-tv": "dati di Mocha TV",
          "mochaglass-notes": "note personali"}
 # file che un motore web lascia nel profilo: dentro ci sono accessi e cronologia
 BROWSER = re.compile(r"(?i)(cookies(-journal)?|login data.*|web data.*|history(-journal)?|local storage|session storage|indexeddb|"
@@ -107,7 +107,7 @@ def main():
                  and d not in FUORI and not ha(".local/share/" + d)]
         for d in ("plasma/plasmoids", "kwin/effects", "kwin/scripts", "kwin/tabbox", "sounds"):
             manca += [d + "/" + n for n in sorted(os.listdir(os.path.join(SH, d))) if re.search("mocha|org.cristiano", n)
-                      and "iphone" not in n and not ha(".local/share/%s/%s" % (d, n))]
+                      and not ha(".local/share/%s/%s" % (d, n))]
         manca += [x for x in (".local/share/mochaglass-tools/keys.py", ".local/share/plasma/plasmoids/org.cristiano.mgkeys/metadata.json",
                               ".local/share/mochaglass-widgets/code/keys.py", ".local/bin/mochaos-polkit-agent",
                               ".local/share/applications/systemsettings.desktop") if not ha(x)]
@@ -172,7 +172,7 @@ def main():
         attivi = []
         for u in glob.glob(H + "/.config/systemd/user/moch*"):
             n = os.path.basename(u)
-            if os.path.isfile(u) and "[Install]" in leggi(u) and not re.search("iphone|uxplay", n) \
+            if os.path.isfile(u) and "[Install]" in leggi(u) \
                     and sh("systemctl", "--user", "is-enabled", n).stdout.strip() == "enabled" and not ha(".config/systemd/user/" + n):
                 attivi.append("attivo qui ma non nella ISO: " + n)
         esito(attivi, "tutti i servizi attivi qui ci sono anche nella ISO")

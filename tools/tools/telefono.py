@@ -323,7 +323,7 @@ def crea(vista="", segno=""):
 
         def _stato(self):
             i, k = iphone(), kdeconnect()
-            self.stato.emit(dict(i, kc=k, schermo=os.path.exists(os.path.join(HOME, ".config/systemd/user", IPHONE)), aperto=attivo(IPHONE),
+            self.stato.emit(dict(i, kc=k, schermo=bool(shutil.which("uxplay")) and os.path.exists(os.path.join(HOME, ".config/systemd/user", IPHONE)), aperto=attivo(IPHONE),
                                  scrcpy=bool(shutil.which("scrcpy") and shutil.which("adb"))))
 
         def _leggi(self):

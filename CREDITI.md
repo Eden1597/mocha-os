@@ -14,3 +14,4 @@ Mocha OS è GPL-3.0-or-later. Usa e ridistribuisce anche lavoro di altri, ognuno
 I 12 sfondi «Mocha OS» sono originali, fatti per Mocha OS, con la sua stessa licenza.
 
 Da installare a parte, non copiati qui: KDE Plasma, Darkly, i caratteri Inter, JetBrains Mono e Comfortaa (OFL).
+Lo schermo dell'iPhone passa da [UxPlay](https://github.com/FDH2/UxPlay) (GPL-3.0-or-later), un programma a parte preso da Fedora.

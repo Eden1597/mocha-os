@@ -3,5 +3,7 @@ Description=Finestra "iPhone": schermo duplicato + mouse e tastiera (Mocha Glass
 After=graphical-session.target
 
 [Service]
+# elenco dei decodificatori solo per questa finestra e il suo ricevitore: iphone.py lo rifà quando si aggiunge un codec
+Environment=GST_REGISTRY=%t/mochaglass-iphone-gst.bin
 ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-iphone/iphone.py
 ExecStopPost=/usr/bin/systemctl --user stop mochaglass-iphonehid mochaglass-uxplay

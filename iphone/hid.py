@@ -380,16 +380,26 @@ class Hid:
         self.sent += 1
 
 
+def senza():
+    """Nessun Bluetooth che sappia fare da accessorio: si esce senza errore, così systemd non riprova all'infinito."""
+    print("nessun adattatore Bluetooth LE", file=sys.stderr)
+    state("assente")
+
+
 def main():
     dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
     bus = dbus.SystemBus()
+    try:
+        c_e = any(n.startswith("hci") for n in os.listdir("/sys/class/bluetooth"))
+    except OSError:
+        c_e = False
+    if not c_e:
+        return senza()
     objs = dbus.Interface(bus.get_object(BLUEZ, "/"), OM).GetManagedObjects()
     adapter = next((p for p, i in objs.items() if "org.bluez.GattManager1" in i
                     and "org.bluez.LEAdvertisingManager1" in i), None)
     if not adapter:
-        print("nessun adattatore Bluetooth LE", file=sys.stderr)
-        state("errore")
-        sys.exit(1)
+        return senza()
     hid = Hid(bus, adapter)
 
     try:

@@ -11,10 +11,10 @@ import shutil
 import sys
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-FUORI = {"__pycache__", "tests", "iso", "pacchetto", ".git", "build"}       # cartelle che non vanno all'utente
-FUORI_FILE = ("test_", "PRIVACY-CHECK")
+FUORI = {"__pycache__", "tests", "iso", "pacchetto", ".git", "build", "prove"}       # cartelle che non vanno all'utente
+# messaggi-iphone.sh installa BlueFerry, scelto solo per il PC di chi sviluppa: senza, «Telefono» propone schermo e controllo
+FUORI_FILE = ("test_", "PRIVACY-CHECK", "messaggi-iphone.sh")
 FUORI_ESTENSIONI = (".pyc", ".orig", ".bak", ".log")
-FUORI_REPO = {"iphone"}        # abbinamento all'iPhone: personale, resta solo nel repository
 
 
 def copia_albero(src, dst):
@@ -62,7 +62,7 @@ def main():
     # 1. la copia di riferimento per le home
     totale = 0
     for cartella, verso in sorted(mappa.items()):
-        if cartella in FUORI_REPO or not os.path.isdir(os.path.join(repo, cartella)):
+        if not os.path.isdir(os.path.join(repo, cartella)):
             continue
         totale += copia_albero(os.path.join(repo, cartella), os.path.join(payload, verso))
     scrivi(os.path.join(base, "VERSION"), ver + "\n")
@@ -97,6 +97,11 @@ def main():
     installa(os.path.join(radice, "usr/lib/systemd/user-preset/80-mochaos.preset"), os.path.join(QUI, "systemd/80-mochaos.preset"))
 
     installa(os.path.join(radice, "usr/lib/udev/rules.d/70-mochaos-uinput.rules"), os.path.join(QUI, "systemd/70-mochaos-uinput.rules"))
+
+    # schermo dell'iPhone: le porte del firewall si aprono solo mentre la finestra è aperta
+    installa(os.path.join(radice, "usr/libexec/mochaos-iphone-rete"), os.path.join(QUI, "mochaos-iphone-rete"), 0o755)
+    installa(os.path.join(radice, "usr/lib/systemd/system/mochaos-iphone-rete.service"), os.path.join(QUI, "systemd/mochaos-iphone-rete.service"))
+    installa(os.path.join(radice, "usr/share/polkit-1/rules.d/60-mochaos-iphone.rules"), os.path.join(QUI, "systemd/60-mochaos-iphone.rules"))
 
     # 3. schermata di accesso (sottopacchetto mocha-os-login)
     g = os.path.join(repo, "login/greeter")

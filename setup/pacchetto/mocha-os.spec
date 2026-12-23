@@ -55,6 +55,17 @@ Requires:       usbmuxd
 Requires:       iproute
 Requires:       avahi
 Requires:       qt6-qttools
+# schermo e controllo dell'iPhone: ricevitore AirPlay (GPL-3.0, programma a parte), finestra, Bluetooth.
+# Niente decodificatore H.264 fra le dipendenze: è coperto da brevetti e lo propone il Benvenuto.
+Requires:       uxplay
+Requires:       SDL3
+Requires:       python3-cairo
+Requires:       pango
+Requires:       gstreamer1-plugins-base
+Requires:       gstreamer1-plugins-bad-free
+# fa usare al video dell'iPhone i codec aggiunti dal Benvenuto
+Requires:       gstreamer1-plugin-libav
+Requires:       bluez
 Requires:       rsms-inter-fonts
 Requires:       jetbrains-mono-fonts
 Requires:       aajohan-comfortaa-fonts
@@ -103,11 +114,13 @@ primo utente. Se qualcosa non va, riparte da solo il programma di accesso standa
 python3 setup/pacchetto/prepara.py . %{buildroot} %{version} /usr/lib64
 
 %post
+%systemd_post mochaos-iphone-rete.service
 udevadm control --reload >/dev/null 2>&1 || :
 udevadm trigger --sysname-match=uinput >/dev/null 2>&1 || :
 %systemd_user_post mochaos-aggiorna.service mochaos-aggiorna.path
 
 %preun
+%systemd_preun mochaos-iphone-rete.service
 %systemd_user_preun mochaos-aggiorna.service mochaos-aggiorna.path
 
 %post login
@@ -155,6 +168,9 @@ fi
 %{_userunitdir}/plasma-kwin_wayland.service.d/moch*.conf
 %{_userpresetdir}/80-mochaos.preset
 %{_udevrulesdir}/70-mochaos-uinput.rules
+%{_libexecdir}/mochaos-iphone-rete
+%{_unitdir}/mochaos-iphone-rete.service
+%{_datadir}/polkit-1/rules.d/60-mochaos-iphone.rules
 
 %files login
 %{_datadir}/mochaos/greeter-qml

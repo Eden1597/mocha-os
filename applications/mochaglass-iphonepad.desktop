@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Controllo iPhone
+Comment=Comanda l'iPhone con mouse e tastiera del PC
+Exec=systemctl --user start mochaglass-iphonepad
+Icon=mochaglass-iphonepad
+NoDisplay=true

@@ -14,6 +14,20 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Video e foto in ogni formato:** i codec non saranno nella ISO, per via dei brevetti. Li aggiunge un clic nel Benvenuto, alla pagina Programmi, oppure Driver.
 - **Marchi di Fedora:** nella ricetta della ISO i pacchetti con nome e logo di Fedora sono sostituiti da quelli neutri. L'avviso che Mocha OS non è fornito né assistito dal Progetto Fedora sta nell'installatore, in Impostazioni › Sistema e nella pagina del progetto.
 
+### Lo schermo dell'iPhone sul PC
+
+- **Lo vedi e lo comandi:** da Telefono premi «Schermo e controllo», poi sull'iPhone «Duplica schermo». Un clic è un tocco nello stesso punto, la rotella scorre, il clic destro tiene premuto, la tastiera scrive.
+- **Fluido:** con la scheda video AMD di questo PC resta quasi sempre a 60 immagini al secondo.
+- **Quando qualcosa manca lo dice:** Bluetooth spento o non adatto, codec da installare, clic che non arrivano. Con l'iPhone in orizzontale un pulsante scambia i lati.
+- **Adesso è nel pacchetto,** per chiunque installi Mocha OS. Ricevitore, Bluetooth e porte del firewall si accendono solo mentre la finestra è aperta.
+- **Che cosa serve:** PC e iPhone nella stessa rete. Per comandarlo, un Bluetooth adatto e, nell'Accessibilità dell'iPhone, Zoom acceso e AssistiveTouch spento. I film protetti restano neri.
+- **Da sapere:** finché la finestra è aperta, chi è nella stessa rete vede il PC fra gli schermi disponibili. Aprila in una rete di cui ti fidi.
+
+### Impostazioni senza cambiare finestra
+
+- **48 pagine** che prima aprivano quelle di KDE ora sono dentro Impostazioni, con lo stesso stile: rete, Bluetooth, schermi, energia, finestre, tastiera, mouse, stampanti e altre.
+- **Restano a KDE** quelle dove un errore costa caro o che qui non si possono provare: schermata di accesso, password e altri utenti, account online, calibrazione dei colori, tavolette grafiche.
+
 ### Cambiare tema senza scatti
 
 - **Prima si prepara, poi cambia tutto insieme.** Compare «Preparo il tema…» e, quando è tutto pronto, una lama di luce scopre sfondo, colori, icone e barra nello stesso momento, su ogni monitor. Vale anche per «Torna a com'era».
@@ -34,9 +48,12 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 Queste novità sono state provate con dati e dispositivi finti, o solo per poco:
 
-- **Telefono:** non ancora usato con un iPhone o un Android vero.
+- **Schermo e controllo dell'iPhone:** usati davvero con un solo iPhone e un solo PC (scheda video AMD). Altri iPhone, schede Intel e NVIDIA e l'iPhone in orizzontale sono da provare.
+- **Il resto di Telefono:** file, telecomando e icona sulla Home non ancora usati con un iPhone vero. Android mai provato.
+- **Pagine nuove di Impostazioni:** da provare davvero hotspot, reti nuove, stampanti e cambio di risoluzione.
+- **Menu di avvio con il mouse:** pronto, ma non attivo. È stato provato solo in una macchina virtuale.
 - **Temi, orologio, notifiche animate, acqua e pause:** controllati uno per uno nelle prove, non ancora nell'uso di tutti i giorni.
-- **Installazione:** pacchetto nuovo costruito e controllato, non ancora installato su un PC pulito.
+- **Installazione:** il pacchetto si installa, si apre e si toglie su una Fedora KDE pulita in macchina virtuale. Su un secondo PC vero non ancora.
 
 ### Telefono
 

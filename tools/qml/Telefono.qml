@@ -51,8 +51,12 @@ Window {
     onAMetaChanged: { if (avvisato) avviso = ""; avvisato = false }
     function esci() { if (aMeta && !avvisato) { avvisato = true; di(aMeta + ": premi di nuovo per chiudere.", false) } else Qt.quit() }
     onClosing: e => { if (aMeta && !avvisato) { e.accepted = false; esci() } }
+    property string scelto: ""                 // quale telefono sto collegando: iphone o android
     property bool diretto: false               // ci sono arrivato da un pulsante, non dalla scelta del telefono
     function vai(p, d) { diretto = d; passo = p; altro = true; if (p === "bt") bt.passo = { fase: t.abbinato ? "permessi" : "pronto" } }
+    // senza il motore dei messaggi (non fa parte di Mocha OS) l'iPhone si collega solo per schermo, controllo e file
+    readonly property bool soloSchermo: !t.motore && !t.puoInstallare
+    readonly property bool offreSchermo: soloSchermo && !!t.schermo && manca !== "rete"
     function schermo() { if (t.abbinato || !android) tel.schermo(); else schermoAndroid() }
     function schermoAndroid() { andro = { fase: "cerco" }; vai("android", true); tel.schermoAndroid() }
     function rifai() { if (mostraCodice) api.codicePer(numerico, comanda && s.telecomando) }
@@ -146,12 +150,12 @@ Window {
                         visible: win.collega && win.passo === "scegli"
                         Layout.fillWidth: true; Layout.topMargin: 4; spacing: 16; uniformCellSizes: true
                         Repeater {
-                            model: [{ id: "iphone", nome: "iPhone", cosa: "Messaggi, schermo e controllo, foto, file e telecomando." },
+                            model: [{ id: "iphone", nome: "iPhone", cosa: win.soloSchermo ? "Schermo e controllo, foto, file e telecomando." : "Messaggi, schermo e controllo, foto, file e telecomando." },
                                     { id: "android", nome: "Android", cosa: "Foto, file e telecomando. Poi, da qui, anche schermo e controllo." }]
                             Rectangle {
                                 id: qt
                                 required property var modelData
-                                function scegli() { win.passo = modelData.id === "iphone" && !win.t.permesso ? "bt" : "codice"; win.diretto = false; win.altro = true; if (win.passo === "bt") bt.passo = { fase: win.t.abbinato ? "permessi" : "pronto" } }
+                                function scegli() { win.scelto = modelData.id; win.passo = modelData.id === "iphone" && !win.t.permesso && !win.soloSchermo ? "bt" : "codice"; win.diretto = false; win.altro = true; if (win.passo === "bt") bt.passo = { fase: win.t.abbinato ? "permessi" : "pronto" } }
                                 Layout.fillWidth: true; implicitHeight: 190; radius: 20
                                 color: qm.containsMouse || activeFocus ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.05)
                                 border.width: activeFocus ? 2 : 0; border.color: Theme.accent
@@ -201,6 +205,7 @@ Window {
                                        porta: "Il firewall blocca il telefono. Va aperta una porta, solo per la rete di casa. Chiede la password una volta sola." })[win.manca] || "" }
                         TelTasto { Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 4; primary: true; visible: win.manca !== "" && win.manca !== "rete"
                               text: win.manca === "spento" ? "Collega" : win.manca === "nuova" ? "Usa anche qui" : "Apri la porta"; onClicked: win.avanti() }
+                        TelTasto { Layout.alignment: Qt.AlignHCenter; visible: win.offreSchermo && win.scelto === "iphone"; spento: win.t.aperto; text: win.t.aperto ? "Schermo aperto" : "Schermo e controllo dell'iPhone"; onClicked: tel.schermo() }
                     }
 
                     // ---- collega un telefono
@@ -216,7 +221,9 @@ Window {
                             TelPasso { n: "1"; testo: "Collega il telefono al Wi-Fi «" + win.s.rete + "»." }
                             TelPasso { n: "2"; testo: "Inquadra il codice con la fotocamera e apri il link." }
                             TelPasso { n: "3"; testo: win.numerico ? "Con questo codice non aggiungere l'icona: smette di funzionare se il PC cambia indirizzo." : "Sull'iPhone tocca «Aggiungi l'icona»: la prossima volta basta quella." }
-                            TelTasto { Layout.topMargin: 2; text: win.numerico ? "Torna al codice normale" : "Il link non si apre?"; size: 13; onClicked: win.numerico = !win.numerico }
+                            RowLayout { Layout.topMargin: 2; spacing: 8
+                                TelTasto { text: win.numerico ? "Torna al codice normale" : "Il link non si apre?"; size: 13; onClicked: win.numerico = !win.numerico }
+                                TelTasto { visible: win.offreSchermo && win.scelto === "iphone"; size: 13; spento: win.t.aperto; text: win.t.aperto ? "Schermo aperto" : "Schermo e controllo dell'iPhone"; onClicked: tel.schermo() } }
                         }
                     }
                     Rectangle {
@@ -289,10 +296,10 @@ Window {
                             TelTasto { primary: !win.t.abbinato; icon: "view-fullscreen"; text: "Schermo e controllo"; onClicked: win.schermoAndroid() } }
                     }
                     RowLayout {
-                        visible: win.casa && !win.t.abbinato && !win.android
+                        visible: win.casa && !win.t.abbinato && (win.soloSchermo ? win.offreSchermo && !win.altroTelefono : !win.android)
                         Layout.fillWidth: true; spacing: 12
-                        Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.75; text: "Con un iPhone puoi anche leggere i messaggi e comandarlo da qui." }
-                        TelTasto { size: 13; text: "Attiva"; onClicked: { win.vai("bt", true) } }
+                        Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.75; text: win.soloSchermo ? "Con un iPhone puoi vederne lo schermo e comandarlo da qui." : "Con un iPhone puoi anche leggere i messaggi e comandarlo da qui." }
+                        TelTasto { size: 13; spento: win.soloSchermo && win.t.aperto; text: !win.soloSchermo ? "Attiva" : win.t.aperto ? "Schermo aperto" : "Schermo e controllo"; onClicked: win.soloSchermo ? tel.schermo() : win.vai("bt", true) }
                     }
                     Flow {
                         visible: win.casa

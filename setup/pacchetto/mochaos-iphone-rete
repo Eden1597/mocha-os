@@ -1,0 +1,54 @@
+#!/usr/bin/python3
+"""Mocha OS: apre nel firewall le porte del ricevitore AirPlay solo mentre la finestra «iPhone» è aperta.
+
+  mochaos-iphone-rete apri | chiudi       (lo chiama mochaos-iphone-rete.service)
+
+Cambia solo le regole in memoria: un riavvio le azzera. Chiude soltanto quello che ha aperto lui.
+"""
+import os
+import re
+import subprocess
+import sys
+
+# la cartella la crea e la toglie systemd (RuntimeDirectory)
+APERTE = os.path.join(os.environ.get("RUNTIME_DIRECTORY", "/run"), "aperte")
+COSE = [("service", "mdns"), ("port", "7000-7001/tcp"), ("port", "7100/tcp"), ("port", "6000-6001/udp"), ("port", "7011/udp")]
+
+
+def fw(*a):
+    return subprocess.run(["firewall-cmd", *a], capture_output=True, text=True)
+
+
+def zona():
+    """La zona della rete da cui passa Internet, non tutte."""
+    r = subprocess.run(["ip", "-o", "route", "show", "default"], capture_output=True, text=True).stdout
+    m = re.search(r" dev (\S+)", r)
+    z = fw("--get-zone-of-interface=" + m.group(1)) if m else None
+    return z.stdout.strip() if z and z.returncode == 0 else fw("--get-default-zone").stdout.strip()
+
+
+def apri():
+    z = "--zone=" + zona()
+    with open(APERTE, "w") as f:
+        for tipo, cosa in COSE:
+            if fw(z, "--query-%s=%s" % (tipo, cosa)).returncode == 0:
+                continue                      # era già aperta: non è nostra
+            if fw(z, "--add-%s=%s" % (tipo, cosa)).returncode == 0:
+                f.write("%s %s %s\n" % (z, tipo, cosa))
+                f.flush()
+
+
+def chiudi():
+    if os.path.exists(APERTE):
+        with open(APERTE) as f:
+            for z, tipo, cosa in map(str.split, f):
+                fw(z, "--remove-%s=%s" % (tipo, cosa))
+
+
+if __name__ == "__main__":
+    fa = {"apri": apri, "chiudi": chiudi}.get(sys.argv[1] if len(sys.argv) > 1 else "")
+    if not fa:
+        sys.exit(__doc__)
+    # firewall spento: niente da fare (firewall-cmd resterebbe ad aspettarlo)
+    if subprocess.run(["systemctl", "is-active", "-q", "firewalld"]).returncode == 0:
+        fa()

@@ -32,9 +32,13 @@ RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 SOCK = os.path.join(RUN, "mochaglass-hid.sock")
 STATE = os.path.join(RUN, "mochaglass-hid.state")
 DECODIFICA = os.path.join(RUN, "mochaglass-iphone-video.env")      # letto da mochaglass-uxplay.service; vale fino al prossimo accesso
+MANCAVA = os.path.join(RUN, "mochaglass-iphone-senza-codec")
 MISURA = os.path.join(RUN, "mochaglass-iphone-misura")      # se esiste: per 80 s alterna sveglia spenta e accesa, per confrontarle
 PORT = 47123          # canale video locale da UxPlay (solo 127.0.0.1)
 AIUTO = "sull'iPhone apri Impostazioni › Accessibilità: accendi Zoom e, in Tocco, spegni AssistiveTouch."
+ABBINA = "sull'iPhone apri Impostazioni › Bluetooth e tocca «%s». Se è già in elenco, spegni e riaccendi il Bluetooth." % NOME
+CODEC = "Il video dell'iPhone usa un formato coperto da brevetti, che si aggiunge a parte."
+SENZA_BT = "Lo schermo si vede, ma da qui non si comanda: il PC non ha un Bluetooth adatto. Basta una chiavetta Bluetooth LE."
 ACCENT_FILE = os.path.expanduser("~/.local/share/mochaglass-accent/current")
 PAD, TESTA, RAGGIO = 12, 54, 26        # cornice: bordo, intestazione, angolo (come nel video)
 GIRATO = os.environ.get("MOCHA_IPHONE_GIRATO") == "1"    # iPhone in orizzontale col lato alto a destra
@@ -113,6 +117,24 @@ TACCA = 90           # punti dello schermo per ogni scatto della rotella
 def hexcol(h, a=255):
     h = h.strip().lstrip("#")
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+def manca_codec():
+    """Vero se su questo PC niente sa aprire il video H.264 dell'iPhone (su un sistema appena installato è normale: è coperto da brevetti)."""
+    if any(Gst.ElementFactory.find(n) for n in ("vah264dec", "nvh264dec", "avdec_h264")):
+        return False
+    if not Gst.ElementFactory.find("openh264dec"):
+        return True
+    # Fedora mette al posto di openh264 una libreria vuota con lo stesso nome: si prova a creare un decodificatore
+    for n in ("libopenh264.so.8", "libopenh264.so.7"):
+        try:
+            lib, d = C.CDLL(n), C.c_void_p()
+            if lib.WelsCreateDecoder(C.byref(d)) == 0 and d.value:
+                lib.WelsDestroyDecoder(d)
+                return False
+        except (OSError, AttributeError):
+            pass
+    return True
 
 
 def nome_telefono():
@@ -276,6 +298,7 @@ class Window:
         self.mirror = Mirror()
         self.streaming, self.inizio = False, 0.0
         self.senza_at = 0.0          # da quando l'iPhone manda video ma non esce nessuna immagine
+        self.senza_codec = manca_codec()
         self.sveglia = Sveglia()
         self.sveglia.start()
         self.quadri, self.risposte, self.tocco_at, self.conti_at = [], [], 0.0, 0.0
@@ -319,10 +342,12 @@ class Window:
             return "Se i clic cadono dal lato opposto, premi qui"
         if self.state == "connesso":
             return "I clic non arrivano? " + AIUTO[0].upper() + AIUTO[1:] if self.muti >= 3 else ""
+        if self.state == "assente":
+            return SENZA_BT if time.monotonic() - self.inizio < 12 else ""        # lo dice all'inizio, poi lascia libero lo schermo
         if self.state != "in attesa":
             return "Il controllo non risponde: il Bluetooth del PC è spento o bloccato"
         if time.monotonic() - self.cerca_at > 45:
-            return "Il controllo non si collega. Spegni e riaccendi il Bluetooth dell'iPhone, oppure abbinalo dalla finestra «Telefono»."
+            return "Il controllo non si collega: " + ABBINA
         return "Collego il controllo…"
 
     # ---- invio verso hid.py
@@ -402,7 +427,7 @@ class Window:
         self.scale = ow.value / max(1, ww.value)
         return ow.value, oh.value
 
-    def scritta(self, c, testo, x, y, px, col=TESTO, peso=400, largo=None, centro=False, famiglia="Inter"):
+    def scritta(self, c, testo, x, y, px, col=TESTO, peso=400, largo=None, centro=False, famiglia="Inter", dal_basso=False):
         """Scrive e restituisce l'altezza. Con «largo» va a capo se centrato, altrimenti taglia coi puntini."""
         l = PangoCairo.create_layout(c)
         f = Pango.FontDescription.from_string(famiglia)
@@ -421,7 +446,7 @@ class Window:
             l.set_alignment(Pango.Alignment.CENTER)
         w, h = l.get_pixel_size()
         c.set_source_rgba(*(v / 255 for v in col[:3]), 1)
-        c.move_to(x, y)
+        c.move_to(x, y - h if dal_basso else y)
         PangoCairo.show_layout(c, l)
         return h
 
@@ -507,15 +532,16 @@ class Window:
         a = [v / 255 for v in self.accent]
         cx, largo = w / 2, w - 2 * PAD - 48
         x = PAD + 24
-        frase = ("Il video non partiva e ho cambiato metodo: sull'iPhone rifai «Duplica schermo»." if self.rifai else
+        frase = (CODEC if self.senza_codec else
+                 "Il video non partiva e ho cambiato metodo: sull'iPhone rifai «Duplica schermo»." if self.rifai else
                  {"connesso": "Controllo collegato. Se i clic non arrivano, " + AIUTO,
-                  "in attesa": "Il controllo aspetta l'iPhone. Se non si collega, spegni e riaccendi il suo Bluetooth, oppure abbinalo dalla finestra «Telefono»."
+                  "assente": SENZA_BT, "in attesa": "Per comandarlo: " + ABBINA
                   }.get(self.state, "Per comandarlo dal PC accendi il Bluetooth del PC."))
         if h - TESTA - PAD < 480:                     # finestra bassa: i passi e, se ci sta, la frase
             resta = h - TESTA - PAD - 168
             self.passi_attesa(c, x, TESTA + max(12, (resta - 60) / 2 if resta > 80 else resta / 2), largo, a)
             if resta > 80:
-                self.scritta(c, frase, x, h - PAD - 60, 13, TENUE, 400, largo, True)
+                self.scritta(c, frase, x, h - PAD - 10, 13, TENUE, 400, largo, True, dal_basso=True)
             return
         y = TESTA + max(24, (h - TESTA - PAD) * 0.2)
         c.arc(cx, y + 36, 36, 0, 2 * math.pi)
@@ -529,11 +555,13 @@ class Window:
         c.line_to(cx + 3, y + 49)
         c.stroke()
         self.passi_attesa(c, x, y + 100, largo, a)
-        self.scritta(c, frase, x, h - PAD - 96, 13, TENUE, 400, largo, True)
+        self.scritta(c, frase, x, h - PAD - 30, 13, TENUE, 400, largo, True, dal_basso=True)
 
     def passi_attesa(self, c, x, y, largo, a):
-        y += self.scritta(c, "Mostra qui il tuo iPhone", x, y, 20, (255, 255, 255), 700, largo, True, "Inter Display") + 20
-        for n, riga in enumerate(("Apri il Centro di Controllo", "Tocca «Duplica schermo»", "Scegli «%s»" % NOME), 1):
+        y += self.scritta(c, "Manca un pezzo per il video" if self.senza_codec else "Mostra qui il tuo iPhone", x, y, 20, (255, 255, 255), 700, largo, True, "Inter Display") + 20
+        passi = (("Apri «Benvenuto in Mocha OS» dal menu", "In Programmi premi «Aggiungi»", "Chiudi e riapri questa finestra") if self.senza_codec else
+                 ("Apri il Centro di Controllo", "Tocca «Duplica schermo»", "Scegli «%s»" % NOME))
+        for n, riga in enumerate(passi, 1):
             c.arc(x + 14, y + 14, 14, 0, 2 * math.pi)
             c.set_source_rgba(*a, 0.16)
             c.fill()
@@ -807,8 +835,20 @@ class Window:
                 self.draw()
 
 
+def rileggi_codec():
+    """GStreamer tiene un elenco dei decodificatori e non si accorge di un codec appena aggiunto: se l'ultima volta mancava, si rifà."""
+    elenco = os.environ.get("GST_REGISTRY", "")
+    if os.path.exists(MANCAVA) and elenco.startswith(RUN):
+        for f in (elenco, MANCAVA):
+            if os.path.exists(f):
+                os.unlink(f)
+
+
 def main():
+    rileggi_codec()
     Gst.init(None)
+    if manca_codec():
+        open(MANCAVA, "w").close()
     signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))
     subprocess.run(["systemctl", "--user", "start", "mochaglass-iphonehid", "mochaglass-uxplay"], check=False)
     w = Window()

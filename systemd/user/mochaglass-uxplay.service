@@ -1,6 +1,7 @@
 [Unit]
 Description=UxPlay - ricevitore AirPlay per la finestra iPhone (Mocha Glass)
 After=graphical-session.target
+ConditionPathExists=/usr/bin/uxplay
 
 [Service]
 # -nh: nome senza "@hostname"; -s 2560x1440@60: chiede all'iPhone un flusso nitido; -reset 30: libera
@@ -11,7 +12,11 @@ After=graphical-session.target
 # -vd vah264dec: decodifica la scheda video. Con la scelta automatica UxPlay finiva sul decodificatore software (openh264),
 # che trattiene un'immagine: 22-39 ms invece di 6-7. compliance=flexible: l'iPhone non dice che le immagini sono già in ordine
 # e senza questo la scheda video ne trattiene 6-8 (98 ms misurati il 23/12/2026). Se non funziona, iphone.py scrive DECODIFICA=decodebin nel file qui sotto.
+# Le porte si aprono solo mentre il ricevitore è acceso (servizio di sistema del pacchetto; se manca si va avanti lo stesso)
+ExecStartPre=-/usr/bin/systemctl --no-ask-password start mochaos-iphone-rete.service
+ExecStopPost=-/usr/bin/systemctl --no-ask-password stop mochaos-iphone-rete.service
+Environment=GST_REGISTRY=%t/mochaglass-iphone-gst.bin
 EnvironmentFile=-%t/mochaglass-iphone-video.env
-ExecStart=/bin/sh -c 'gst-inspect-1.0 --exists vah264dec || DECODIFICA=decodebin; exec /usr/bin/stdbuf -oL /usr/bin/uxplay -p -n "PC di $$(getent passwd %U | cut -d: -f5 | cut -d" " -f1)" -nh -s 2560x1440@60 -fps 60 -vsync no -vd "$${DECODIFICA:-vah264dec compliance=flexible}" -reset 30 -vs "videoconvert ! video/x-raw,format=I420 ! gdppay ! tcpserversink host=127.0.0.1 port=47123"'
+ExecStart=/bin/sh -c 'gst-inspect-1.0 --exists vah264dec || DECODIFICA=decodebin; N=$$(getent passwd %U | cut -d: -f5 | cut -d, -f1 | cut -d" " -f1); exec /usr/bin/stdbuf -oL /usr/bin/uxplay -p -n "PC di $${N:-%u}" -nh -s 2560x1440@60 -fps 60 -vsync no -vd "$${DECODIFICA:-vah264dec compliance=flexible}" -reset 30 -vs "videoconvert ! video/x-raw,format=I420 ! gdppay ! tcpserversink host=127.0.0.1 port=47123"'
 Restart=on-failure
 RestartSec=2

@@ -63,7 +63,9 @@ Il colore d'accento si prende dallo sfondo e arriva ovunque: icone, pulsanti, te
 
 **I temi pronti** sono sette: Mocha, Caffè, Lago, Bosco, Oceano, Ciliegia e Mosaico. Ognuno mette insieme sfondo, colore, forma delle icone e suoni. Di giorno e di notte l'immagine resta la stessa, cambiano i colori. Se non piace, «Torna a com'era» rimette tutto a posto.
 
-**Mocha Studio** raccoglie tutto quello che riguarda l'aspetto, con l'anteprima accanto. **Impostazioni** fa lo stesso per rete, suono, schermi e notifiche, e quando serve apre la pagina completa di KDE.
+**Mocha Studio** raccoglie tutto quello che riguarda l'aspetto, con l'anteprima accanto. **Impostazioni** fa lo stesso per rete, Bluetooth, suono, schermi, energia, tastiera e stampanti. Le poche pagine che restano a KDE si aprono da lì.
+
+Quando cambia lo sfondo o il tema, una lama di luce attraversa lo schermo e scopre quello nuovo.
 
 Gli sfondi inclusi sono dodici, ognuno in sei colorazioni. Quelli vivi seguono il meteo: nuvole, pioggia, neve, stelle.
 
@@ -90,7 +92,7 @@ Tra gli altri:
 | **Sottotitoli dal vivo** | Scrive quello che si sente dal PC, senza salvarlo |
 | **Cattura lunga** | Una pagina intera in una sola immagine o in PDF |
 | **Custodia** | Copie cifrate dei file su un disco esterno |
-| **Telefono** | Scambia foto, file e testo con il telefono e lo usa come telecomando, senza app |
+| **Telefono** | Mostra lo schermo dell'iPhone e lo comanda con mouse e tastiera. Scambia foto, file e testo, senza app |
 | **Acqua e pause** | Ricorda di bere e di alzarsi, solo se lo si accende |
 | **Mocha Store** | App di Fedora, Flathub e GitHub in un posto solo |
 
@@ -137,7 +139,8 @@ Giochi, streaming e video a tutto schermo, da usare con il controller dal divano
 Alcune parti sono state provate solo con dispositivi simulati e vanno considerate sperimentali:
 
 - **Custodia**, non ancora provata con un disco esterno vero
-- **Telefono**, telecomando compreso, e **Foto dell'iPhone**, non ancora provati con un telefono vero
+- **Schermo e controllo dell'iPhone**: usati con un iPhone vero, ma su un solo PC con scheda video AMD. Senza un Bluetooth adatto si vede lo schermo e basta
+- **Telefono**, per file e telecomando, e **Foto dell'iPhone**, non ancora provati con un telefono vero
 - **Trasmetti alla TV**, non ancora provato con una TV
 - **Netflix, Prime Video e Disney+** in Mocha TV: la riproduzione con un account non è ancora verificata
 - **Temi pronti**, **orologio**, **notifiche animate** e **Acqua e pause**: sono appena arrivati e hanno alle spalle solo le prove, non l'uso di tutti i giorni

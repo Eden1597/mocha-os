@@ -11,6 +11,12 @@ sudo dnf install ./build/RPMS/noarch/mocha-os-1.0-1.fc45.noarch.rpm ./build/RPMS
 Poi esci e rientra: al primo accesso `mochaos-aggiorna` copia Mocha OS nella tua home
 (`~/.local/share/mochaglass-*`) e attiva i suoi servizi.
 
+Se Plasma ha già un suo aspetto, resta quello. Per avere barra, widget e colori di Mocha OS (prima ne salva una copia):
+
+```bash
+mochaos-aggiorna --inizio
+```
+
 - **`mocha-os`**: tutto Mocha OS. Il codice resta nella home perché i componenti scrivono lì colori, temi e preset generati. Il pacchetto ne tiene una copia di riferimento in `/usr/share/mochaos/payload`.
 - **`mocha-os-login`** (facoltativo): la schermata di accesso uguale a quella di blocco. Si allinea da sola alla lockscreen del primo utente.
 
@@ -34,6 +40,12 @@ mochaos-aggiorna --prova     # cosa farebbe, senza toccare nulla
 ```
 
 Chi sviluppa Mocha direttamente nella home crea `~/.config/mochaos/sviluppo`: `mochaos-aggiorna` allora non tocca nulla.
+
+### Schermo dell'iPhone
+
+Il ricevitore è [UxPlay](https://github.com/FDH2/UxPlay), che arriva da Fedora insieme al pacchetto. Si accende solo con la finestra aperta, e solo in quel momento si aprono le porte che gli servono (7000-7001 e 7100 TCP, 6000-6001 e 7011 UDP).
+
+Per vedere il video serve un decodificatore H.264. Fedora KDE installa da sé quello di Cisco; se manca, la finestra lo dice e il Benvenuto propone quelli di RPM Fusion.
 
 ### Disinstallare
 

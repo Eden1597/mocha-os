@@ -63,8 +63,6 @@ FILE_VERSO = {"applications": ".local/share/applications", "servicemenus": ".loc
               "sfondi": ".local/share/mochaglass-sfondi", "plasma/plasmoids": ".local/share/plasma/plasmoids"}
 # temi di icone e cursori: un archivio ciascuno (migliaia di file e collegamenti), il pacchetto li apre in /usr/share/icons
 ICONE = ["Colloid-Dark", "Colloid-Light", "catppuccin-mocha-lavender-cursors"]
-# servizi legati ad accessori personali: non fanno parte di Mocha OS
-UNITA_FUORI = ["mochaglass-iphone*", "mochaglass-uxplay*"]
 PLASMOIDI = "plasma/plasmoids/org.cristiano.*"          # solo i nostri
 SCARTA = ["__pycache__", "*.pyc", "*.pre-*", "*.bak", "*.bak-*", "*.orig", "*.log", "*.tmp", "*~",
           "*.key", "*apikey*", "*api_key*", "*token*", "*secret*", "*.pem", "*.kwl", "*cache*", "storia*", "cronologia*", "history*",
@@ -83,7 +81,8 @@ def scarta(nome):
 
 # cartelle da lasciare fuori solo in quel punto (altrove lo stesso nome è codice: accent/steam)
 # l'ambiente Wine di «Programmi Windows»: file di Microsoft e dati di chi usa il PC
-SCARTA_PERCORSI = ["mochaglass-fixes/steam", "mochaglass-windows/prefix"]
+# iphone/servizi: copie dei servizi che stanno già in systemd/user
+SCARTA_PERCORSI = ["mochaglass-fixes/steam", "mochaglass-windows/prefix", "mochaglass-iphone/servizi"]
 # file NUOVI ancora in lavorazione altrove, da non salvare per ora: MOCHA_SALTA="mochaglass-accent/a.py:…" salva.sh
 # (non usarlo con un file già salvato: sparirebbe dall'archivio)
 SALTA = set(filter(None, os.environ.get("MOCHA_SALTA", "").split(":")))
@@ -163,7 +162,7 @@ def icone(repo):
     src, app = os.path.join(SH, "icons/hicolor/scalable/apps"), os.path.join(dst, "hicolor/scalable/apps")
     os.makedirs(app, exist_ok=True)
     for f in sorted(os.listdir(src)):
-        if f.startswith("mochaglass") and ("iphone" not in f or "foto-iphone" in f):
+        if f.startswith("mochaglass"):
             with open(os.path.join(src, f)) as h, open(os.path.join(app, f), "w") as g:
                 g.write(h.read().replace(accento, ACCENTO))
 
@@ -268,8 +267,6 @@ def main():
     for modello, verso in FILE.items():
         for p in sorted(glob.glob(os.path.join(HOME, modello))):
             n = os.path.basename(p)
-            if verso == "systemd/user" and any(fnmatch.fnmatch(n, x) for x in UNITA_FUORI) or ("iphone" in n and "foto-iphone" not in n):
-                continue
             if os.path.isdir(p):
                 copia(p, os.path.join(repo, verso, n), saltati)
             elif not os.path.islink(p) and not scarta(n):

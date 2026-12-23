@@ -1,0 +1,10 @@
+[Unit]
+Description=Mocha OS: porte per lo schermo dell'iPhone, solo a finestra aperta
+After=firewalld.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+RuntimeDirectory=mochaos-iphone-rete
+ExecStart=/usr/libexec/mochaos-iphone-rete apri
+ExecStop=/usr/libexec/mochaos-iphone-rete chiudi

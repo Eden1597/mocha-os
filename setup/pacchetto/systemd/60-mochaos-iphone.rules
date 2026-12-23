@@ -1,0 +1,9 @@
+// Mocha OS: chi è seduto al PC può aprire la finestra «iPhone» senza password.
+// Vale solo per questo servizio, che apre e richiude le porte del ricevitore AirPlay.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" && action.lookup("unit") == "mochaos-iphone-rete.service") {
+        var verbo = action.lookup("verb");
+        if (verbo == "stop" || (verbo == "start" && subject.local && subject.active))
+            return polkit.Result.YES;
+    }
+});

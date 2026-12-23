@@ -329,7 +329,7 @@
   {
    "a": "strumenti",
    "n": "Telefono",
-   "d": "Una finestra sola per il telefono: messaggi dell'iPhone, schermo e controllo dal PC (iPhone o Android), foto, file, link e testo, e scegli tu quali telefoni possono comandare il PC. Si collega inquadrando un codice, senza app, e sull'iPhone resta come icona sulla schermata Home. Funziona solo nella rete di casa e mai a schermo bloccato.",
+   "d": "Una finestra sola per il telefono: schermo e controllo dal PC (iPhone o Android), foto, file, link e testo, e scegli tu quali telefoni possono comandare il PC. Si collega inquadrando un codice, senza app, e sull'iPhone resta come icona sulla schermata Home. Funziona solo nella rete di casa e mai a schermo bloccato.",
    "c": "Menu › Telefono, oppure Impostazioni › Rete e Internet",
    "q": "2026-12-22",
    "nuovo": true
@@ -379,7 +379,7 @@
   {
    "a": "strumenti",
    "n": "Impostazioni Mocha OS",
-   "d": "Impostazioni di sistema riscritte in stile Mocha: rete, suono, schermi, aspetto, notifiche, Mocha AI.",
+   "d": "Impostazioni di sistema riscritte in stile Mocha: rete, Bluetooth, suono, schermi, energia, tastiera, stampanti, notifiche, Mocha AI. 48 pagine che prima erano di KDE hanno lo stesso stile.",
    "c": "Meta+I, oppure icona «M» nel dock",
    "q": "2026-12-14"
   },
@@ -541,7 +541,7 @@
   {
    "a": "file",
    "n": "Integrazione iPhone",
-   "d": "Invia file, apri link, appunti condivisi e controllo dello schermo dell'iPhone.",
+   "d": "Invia file, apri link, appunti condivisi. Con «Schermo» vedi l'iPhone sul PC e lo comandi con mouse e tastiera.",
    "c": "Centro di controllo › iPhone",
    "q": "2026-12-13"
   },
