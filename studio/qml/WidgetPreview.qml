@@ -39,7 +39,7 @@ Item {
                     Kirigami.Icon { source: "weather-few-clouds"; implicitWidth: 44; implicitHeight: 44 }
                     ColumnLayout { spacing: 0
                         Text { text: "8°"; color: "#cdd6f4"; font.pixelSize: 30; font.weight: Font.Bold }
-                        Text { text: "Parzialmente nuvoloso"; color: "#a6adc8"; font.pixelSize: 11 } }
+                        Text { text: "Parzialmente nuvoloso"; color: "#a6adc8"; font.pixelSize: 12 } }
                     Item { Layout.fillWidth: true } } }
             // Musica
             Card { key: "music"; Layout.fillWidth: true; Layout.preferredHeight: root.height * 0.36
@@ -48,7 +48,7 @@ Item {
                         Kirigami.Icon { anchors.centerIn: parent; source: "media-playback-start"; width: 22; height: 22 } }
                     ColumnLayout { spacing: 2; Layout.fillWidth: true
                         Text { text: "Moonlit Harbor"; color: "#cdd6f4"; font.pixelSize: 14; font.weight: Font.Bold; elide: Text.ElideRight; Layout.fillWidth: true }
-                        Text { text: "Paper Kites Trio"; color: "#a6adc8"; font.pixelSize: 11 }
+                        Text { text: "Paper Kites Trio"; color: "#a6adc8"; font.pixelSize: 12 }
                         Rectangle { Layout.fillWidth: true; Layout.topMargin: 6; implicitHeight: 4; radius: 2; color: Qt.rgba(1, 1, 1, 0.15)
                             Rectangle { width: parent.width * 0.4; height: 4; radius: 2; color: root.acc } } } } }
             // Sistema
@@ -59,7 +59,7 @@ Item {
                             Text { text: Math.round(modelData[1] * 100) + (modelData[0] === "Temperatura" ? "°" : "%"); color: "#cdd6f4"; font.pixelSize: 20; font.weight: Font.Bold }
                             Rectangle { Layout.fillWidth: true; implicitHeight: 4; radius: 2; color: Qt.rgba(1, 1, 1, 0.15)
                                 Rectangle { width: parent.width * modelData[1]; height: 4; radius: 2; color: root.acc } }
-                            Text { text: modelData[0]; color: "#a6adc8"; font.pixelSize: 10 } } } } }
+                            Text { text: modelData[0]; color: "#a6adc8"; font.pixelSize: 12 } } } } }
         }
     }
 

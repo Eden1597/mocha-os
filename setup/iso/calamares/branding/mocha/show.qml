@@ -16,6 +16,12 @@ Presentation {
     }
     Rectangle { anchors.centerIn: parent; width: 132; height: 132; radius: 40; color: "#e6181825"
         Image { anchors.centerIn: parent; width: 100; height: 100; source: "logo.png"; fillMode: Image.PreserveAspectFit; smooth: true } }
+    // chiesto da Fedora a chi distribuisce un sistema derivato
+    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 20
+        width: Math.min(p.width - 40, avviso.implicitWidth + 32); height: avviso.height + 16; radius: 16; color: "#e6181825"
+        Text { id: avviso; anchors.centerIn: parent; width: Math.min(implicitWidth, p.width - 72); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
+            color: "#cdd6f4"; font.family: "Inter"; font.pixelSize: 13
+            text: "Basato su Fedora Linux, ma non fornito né assistito dal Progetto Fedora. Fedora originale: fedoraproject.org" } }
     function onActivate() { p.n = 0 }
     function onLeave() {}
 }

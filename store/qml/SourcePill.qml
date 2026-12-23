@@ -20,7 +20,7 @@ Rectangle {
         anchors.centerIn: parent
         text: Theme.sourceNames[pill.source] || pill.source
         color: pill.tint
-        font.pointSize: pill.big ? 9.5 : 7.5
+        font.pointSize: pill.big ? 9.5 : 9
         font.weight: Font.DemiBold
     }
     MouseArea { anchors.fill: parent; enabled: pill.big; cursorShape: Qt.PointingHandCursor; onClicked: pill.clicked() }

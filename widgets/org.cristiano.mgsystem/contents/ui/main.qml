@@ -83,7 +83,7 @@ PlasmoidItem {
                 }
             }
             // passando sopra, l'etichetta diventa il dettaglio
-            Txt { width: st.width; text: sm.containsMouse && st.detail !== "" ? st.detail : st.label; size: 11 * st.s
+            Txt { width: st.width + 6 * st.s; text: sm.containsMouse && st.detail !== "" ? st.detail : st.label; size: 12 * st.s
                   alpha: sm.containsMouse ? 0.9 : 0.6; font.weight: Font.Medium }
         }
         Press { id: sm; anchors.fill: parent; radius: 12 * st.s; pad: 5 * st.s; onClicked: root.openMonitor(st.page) }
@@ -187,9 +187,9 @@ PlasmoidItem {
         radius: 16 * s; color: Qt.rgba(1, 1, 1, 0.06)
         Row {
             id: ph; anchors.left: parent.left; anchors.top: parent.top; anchors.margins: 12 * pn.s; spacing: 10 * pn.s
-            Txt { text: pn.title; size: 11.5 * pn.s; alpha: 0.7; font.weight: Font.DemiBold }
-            Txt { text: pn.value; size: 11.5 * pn.s; color: pn.c1; font.weight: Font.Bold; visible: pn.value !== "" }
-            Txt { text: pn.value2; size: 11.5 * pn.s; color: pn.c2; font.weight: Font.Bold; visible: pn.value2 !== "" }
+            Txt { text: pn.title; size: 12 * pn.s; alpha: 0.7; font.weight: Font.DemiBold }
+            Txt { text: pn.value; size: 12 * pn.s; color: pn.c1; font.weight: Font.Bold; visible: pn.value !== "" }
+            Txt { text: pn.value2; size: 12 * pn.s; color: pn.c2; font.weight: Font.Bold; visible: pn.value2 !== "" }
         }
         Item { id: box; anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.top: ph.bottom
                anchors.margins: 10 * pn.s; anchors.topMargin: 6 * pn.s }
@@ -216,13 +216,13 @@ PlasmoidItem {
             id: stats
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
             spacing: 8 * card.s
-            Stat { s: card.s; icon: "cpu-symbolic"; label: "Processore"; value: cpu.value || 0; text: Math.round(cpu.value || 0) + "%"
+            Stat { s: card.s; icon: "cpu-symbolic"; label: width < 78 * card.s ? "CPU" : "Processore"; value: cpu.value || 0; text: Math.round(cpu.value || 0) + "%"
                    detail: ((freq.value || 0) / 1000).toLocaleString(Qt.locale("it_IT"), "f", 1) + " GHz" }
             Stat { s: card.s; icon: "memory"; label: "Memoria"; value: mem.value || 0; text: Math.round(mem.value || 0) + "%"
                    detail: root.gb(memUsed.value || 0) + " di " + Math.round((memTotal.value || 0) / 1073741824) + " GB" }
             Stat { s: card.s; icon: "drive-harddisk-symbolic"; label: "Disco"; value: disk.value || 0; text: Math.round(disk.value || 0) + "%"
                    detail: Math.round((diskFree.value || 0) / 1073741824) + " GB liberi" }
-            Stat { s: card.s; icon: "temperature-normal-symbolic"; label: "Temperatura"; value: temp.value || 0; text: Math.round(temp.value || 0) + "°"; color: root.warm(temp.value || 0)
+            Stat { s: card.s; icon: "temperature-normal-symbolic"; label: width < 78 * card.s ? "Calore" : "Temperatura"; value: temp.value || 0; text: Math.round(temp.value || 0) + "°"; color: root.warm(temp.value || 0)
                    detail: gpuTemp.value > 0 ? "Grafica " + Math.round(gpuTemp.value) + "°" : "Processore" }
         }
         Press { anchors.fill: net; radius: 8 * card.s; visible: !card.big; onClicked: root.openMonitor("") }
@@ -274,7 +274,7 @@ PlasmoidItem {
                             required property var modelData
                             width: parent.width; height: 22 * card.s; spacing: 8 * card.s
                             Txt { Layout.fillWidth: true; text: modelData.name; size: 12.5 * card.s; font.weight: Font.Medium }
-                            Txt { text: (modelData.mem / 1048576).toLocaleString(Qt.locale("it_IT"), "f", 1) + " GB"; size: 11.5 * card.s; alpha: 0.6
+                            Txt { text: (modelData.mem / 1048576).toLocaleString(Qt.locale("it_IT"), "f", 1) + " GB"; size: 12 * card.s; alpha: 0.6
                                   visible: modelData.mem > 1048576 / 2 }
                             Txt { Layout.preferredWidth: 44 * card.s; horizontalAlignment: Text.AlignRight
                                   text: Math.round(modelData.cpu) + "%"; size: 12.5 * card.s; font.weight: Font.DemiBold

@@ -149,7 +149,7 @@ Item {
                             width: 18; height: 18; radius: 9
                             readonly property int m: dp.v("dock.badgeColorMode", 0)
                             color: m === 2 ? dp.v("dock.badgeCustomColor", "#ff3b30") : m === 1 ? "#89b4fa" : dp.accent
-                            Text { anchors.centerIn: parent; text: "3"; font.pixelSize: 11; font.bold: true; color: "#11111b" }
+                            Text { anchors.centerIn: parent; text: "3"; font.pixelSize: 12; font.bold: true; color: "#11111b" }
                         }
                         MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true }
                     }

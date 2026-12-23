@@ -107,7 +107,7 @@ Rectangle {
                         QQC2.Label {
                             Layout.fillWidth: true
                             text: page.chosen === page.info.recommended && !page.offer.installed ? "Sorgente consigliata" : (page.offer.version ? "Versione " + page.offer.version : "")
-                            color: Theme.overlay; font.pointSize: 8.5; horizontalAlignment: Text.AlignHCenter
+                            color: Theme.overlay; font.pointSize: 9; horizontalAlignment: Text.AlignHCenter
                         }
                     }
                 }
@@ -177,12 +177,12 @@ Rectangle {
                                 required property var modelData
                                 SourcePill { source: modelData.source }
                                 QQC2.Label { text: modelData.version || "—"; color: Theme.subtext; Layout.fillWidth: true; elide: Text.ElideRight }
-                                QQC2.Label { visible: modelData.installed; text: "installata"; color: Theme.green; font.pointSize: 8.5 }
+                                QQC2.Label { visible: modelData.installed; text: "installata"; color: Theme.green; font.pointSize: 9 }
                             }
                         }
                         QQC2.Label { visible: !!page.info.license; text: "Licenza: " + (page.info.license || ""); color: Theme.subtext; wrapMode: Text.Wrap; Layout.fillWidth: true }
                         QQC2.Label {
-                            Layout.fillWidth: true; wrapMode: Text.Wrap; font.pointSize: 8.5; color: Theme.overlay
+                            Layout.fillWidth: true; wrapMode: Text.Wrap; font.pointSize: 9; color: Theme.overlay
                             text: page.chosen === "flathub" ? "Flathub: app in sandbox, aggiornata dallo sviluppatore."
                                 : page.chosen === "appimage" ? "AppImage: un solo file in ~/Applications, senza sandbox."
                                 : page.chosen === "terra" || page.chosen === "copr" ? "Sorgente non ufficiale: installa solo se ti fidi."

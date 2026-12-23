@@ -68,7 +68,7 @@ Item {
                                 Item { Layout.fillWidth: true }
                                 QQC2.Button { text: "Ottieni le credenziali"; icon.name: "internet-services"; flat: true; onClicked: walls.openSignup(srcBlock.modelData.id) }
                             }
-                            QQC2.Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: srcBlock.modelData.help; color: Theme.text; opacity: 0.6; font.pointSize: 8.5 }
+                            QQC2.Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: srcBlock.modelData.help; color: Theme.text; opacity: 0.6; font.pointSize: 9 }
                             Repeater {
                                 model: srcBlock.modelData.fields
                                 delegate: RowLayout {
@@ -104,7 +104,7 @@ Item {
                 }
             }
             QQC2.Label {
-                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; opacity: 0.6; font.pointSize: 8.5
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; opacity: 0.6; font.pointSize: 9
                 text: walls.status
             }
         }
@@ -270,7 +270,7 @@ Item {
                             radius: height / 2; height: 24; width: lbl.implicitWidth + 18
                             color: Qt.rgba(0.07, 0.07, 0.11, 0.75)
                             QQC2.Label {
-                                id: lbl; anchors.centerIn: parent; color: Theme.text; font.pointSize: 8.5
+                                id: lbl; anchors.centerIn: parent; color: Theme.text; font.pointSize: 9
                                 text: (mon.modelData.x === page.bx ? "Sinistra" : mon.modelData.x + mon.modelData.w === page.bx + page.bw ? "Destra" : "Centro") + " · " + mon.modelData.w + "×" + mon.modelData.h
                             }
                         }
@@ -302,7 +302,7 @@ Item {
         }
         QQC2.Label {
             Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-            color: Theme.text; opacity: 0.6; font.pointSize: 8.5
+            color: Theme.text; opacity: 0.6; font.pointSize: 9
             text: page.mode === "per" ? "Clicca un monitor, poi scegli il suo sfondo qui sotto."
                 : page.mode === "same" ? "Lo sfondo scelto va su tutti i monitor."
                 : "Un'unica immagine distribuita su tutti i monitor: ritagliata al centro, senza deformarla. Rende meglio con immagini molto larghe."
@@ -328,7 +328,7 @@ Item {
             Item { Layout.fillWidth: true }
             QQC2.Label {
                 Layout.maximumWidth: page.width * 0.4; elide: Text.ElideRight
-                color: Theme.text; opacity: 0.6; font.pointSize: 8.5
+                color: Theme.text; opacity: 0.6; font.pointSize: 9
                 text: page.onlineTab ? (walls.onlineBusy ? "Cerco…" : walls.onlineInfo)
                                      : walls.gallery.filter(i => i.group === page.group).length + " immagini"
             }
@@ -355,7 +355,7 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
-                QQC2.Label { text: "Risoluzione"; color: Theme.text; opacity: 0.7; font.pointSize: 8.5 }
+                QQC2.Label { text: "Risoluzione"; color: Theme.text; opacity: 0.7; font.pointSize: 9 }
                 QQC2.ComboBox {
                     id: resBox; textRole: "t"
                     model: [{ t: "Adatta ai monitor", v: "fit" }, { t: "Almeno 1920×1080", v: "1920x1080" },
@@ -363,7 +363,7 @@ Item {
                             { t: "Almeno 5120×1440", v: "5120x1440" }, { t: "Qualsiasi", v: "" }]
                     onActivated: page.doSearch()
                 }
-                QQC2.Label { text: "Proporzioni"; color: Theme.text; opacity: 0.7; font.pointSize: 8.5 }
+                QQC2.Label { text: "Proporzioni"; color: Theme.text; opacity: 0.7; font.pointSize: 9 }
                 QQC2.ComboBox {
                     id: ratioBox; textRole: "t"
                     currentIndex: page.mode === "span" ? 1 : 0
@@ -371,13 +371,13 @@ Item {
                             { t: "16:10", v: "16x10" }, { t: "Tutte", v: "" }]
                     onActivated: page.doSearch()
                 }
-                QQC2.Label { text: "Categoria"; color: Theme.text; opacity: 0.7; font.pointSize: 8.5 }
+                QQC2.Label { text: "Categoria"; color: Theme.text; opacity: 0.7; font.pointSize: 9 }
                 QQC2.ComboBox {
                     id: catBox; textRole: "t"
                     model: [{ t: "Tutte", v: "111" }, { t: "Generale", v: "100" }, { t: "Anime", v: "010" }, { t: "Persone", v: "001" }]
                     onActivated: page.doSearch()
                 }
-                QQC2.Label { text: "Ordine"; color: Theme.text; opacity: 0.7; font.pointSize: 8.5 }
+                QQC2.Label { text: "Ordine"; color: Theme.text; opacity: 0.7; font.pointSize: 9 }
                 QQC2.ComboBox {
                     id: sortBox; textRole: "t"
                     model: [{ t: "Pertinenza", v: "relevance" }, { t: "I migliori", v: "toplist" }, { t: "Più visti", v: "views" },
@@ -389,7 +389,7 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 5
-                QQC2.Label { text: "Colore"; color: Theme.text; opacity: 0.7; font.pointSize: 8.5; rightPadding: 4 }
+                QQC2.Label { text: "Colore"; color: Theme.text; opacity: 0.7; font.pointSize: 9; rightPadding: 4 }
                 Repeater {
                     model: ["", "660000", "cc0000", "ea4c88", "993399", "663399", "333399", "0066cc", "0099cc", "66cccc",
                             "77cc33", "336600", "999900", "ffcc33", "ff9900", "ff6600", "996633", "000000", "999999", "ffffff"]
@@ -400,7 +400,7 @@ Item {
                         color: modelData ? "#" + modelData : "transparent"
                         border.width: on ? 2 : 1
                         border.color: on ? page.accent : Qt.rgba(1, 1, 1, 0.35)
-                        QQC2.Label { visible: !parent.modelData; anchors.centerIn: parent; text: "✕"; color: Theme.text; font.pointSize: 7 }
+                        QQC2.Label { visible: !parent.modelData; anchors.centerIn: parent; text: "✕"; color: Theme.text; font.pointSize: 9 }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { page.color = parent.modelData; page.doSearch() } }
                         QQC2.ToolTip.text: modelData ? "Colore dominante" : "Qualsiasi colore"
                         QQC2.ToolTip.visible: false
@@ -408,7 +408,7 @@ Item {
                 }
                 QQC2.Label {
                     Layout.fillWidth: true; elide: Text.ElideRight
-                    color: Theme.text; opacity: 0.5; font.pointSize: 8
+                    color: Theme.text; opacity: 0.5; font.pointSize: 9
                     leftPadding: 12
                     text: page.onlyWallhaven ? "Colore e categorie Anime/Persone li sa filtrare solo Wallhaven: per ora cerco solo lì"
                         : "Wallhaven, Wikimedia, KDE Store, Rijksmuseum, Bing, Cleveland Museum, Met Museum, NASA" + walls.keySources.filter(s => walls.keys[s.id]).map(s => ", " + s.label).join("") + " · ogni risultato è misurato: niente sotto la risoluzione scelta · crediti in Immagini/Sfondi/CREDITI.txt"
@@ -454,7 +454,7 @@ Item {
                         anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 6
                         radius: height / 2; height: 20; width: srcLbl.implicitWidth + 14
                         color: Qt.rgba(0.07, 0.07, 0.11, 0.78)
-                        QQC2.Label { id: srcLbl; anchors.centerIn: parent; text: cell.modelData.source || ""; color: Theme.text; font.pointSize: 7.5 }
+                        QQC2.Label { id: srcLbl; anchors.centerIn: parent; text: cell.modelData.source || ""; color: Theme.text; font.pointSize: 9 }
                     }
                     Kirigami.Icon {
                         visible: cell.on; source: "checkmark"; color: page.accent
@@ -467,7 +467,7 @@ Item {
                     x: 8; width: parent.width - 16; elide: Text.ElideRight
                     text: !page.onlineTab ? cell.modelData.name
                         : [cell.modelData.res, cell.modelData.name].filter(x => !!x).join("  ·  ")
-                    color: Theme.text; font.pointSize: 8.5
+                    color: Theme.text; font.pointSize: 9
                     opacity: cell.on ? 1 : 0.7
                 }
                 MouseArea {
@@ -581,7 +581,7 @@ Item {
             }
             QQC2.Label {
                 Layout.fillWidth: true; elide: Text.ElideRight
-                text: walls.status; color: Theme.text; opacity: 0.75; font.pointSize: 8.5
+                text: walls.status; color: Theme.text; opacity: 0.75; font.pointSize: 9
             }
             QQC2.Button {
                 text: walls.busy ? "Applico…" : "Applica"

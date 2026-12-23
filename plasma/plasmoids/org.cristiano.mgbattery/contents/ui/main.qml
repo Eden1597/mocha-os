@@ -80,10 +80,10 @@ PlasmoidItem {
                             Glyph { anchors.centerIn: parent; name: modelData.icon; tint: "white"; width: 24 * card.s; height: width }
                             Rectangle { visible: modelData.charging; anchors.right: parent.right; anchors.top: parent.top
                                         width: 18 * card.s; height: width; radius: width / 2; color: "#a6e3a1"
-                                        Txt { anchors.centerIn: parent; text: "⚡"; size: 10 * card.s; color: "#11111b" } }
+                                        Txt { anchors.centerIn: parent; text: "⚡"; size: 12 * card.s; color: "#11111b" } }
                         }
                         Txt { Layout.alignment: Qt.AlignHCenter; text: modelData.pct + "%"; size: 15 * card.s; font.weight: Font.DemiBold }
-                        Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: modelData.name; size: 11 * card.s; alpha: 0.6 }
+                        Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: modelData.name; size: 12 * card.s; alpha: 0.6 }
                     }
                 }
             }
@@ -114,7 +114,7 @@ PlasmoidItem {
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 4 * card.s
                 Item { Layout.fillHeight: true }
                 Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "Nessun dispositivo a batteria"; size: 13.5 * card.s; font.weight: Font.DemiBold }
-                Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 11.5 * card.s; alpha: 0.55
+                Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 12 * card.s; alpha: 0.55
                       text: "Collega cuffie o mouse Bluetooth, o il telefono con KDE Connect." }
                 Item { Layout.fillHeight: true }
             }

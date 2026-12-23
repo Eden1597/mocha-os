@@ -42,7 +42,7 @@ Item {
                     visible: qp.v("showTitle", true)
                     Text { text: Qt.formatTime(new Date(), "HH:mm"); color: qp.text; font.weight: Font.Light; font.pixelSize: 26 * qp.v("titleScale", 1.15) / 1.15 * 1.15 }
                     Text { readonly property string dd: new Date().toLocaleDateString(Qt.locale("it_IT"), "dddd d MMMM")
-                           text: dd.charAt(0).toUpperCase() + dd.slice(1); color: qp.text; opacity: 0.7; font.pixelSize: 11 }
+                           text: dd.charAt(0).toUpperCase() + dd.slice(1); color: qp.text; opacity: 0.7; font.pixelSize: 12 }
                 }
                 Item { Layout.fillWidth: true }
                 Repeater {
@@ -88,7 +88,7 @@ Item {
                             color: modelData[2] ? qp.accent : Qt.rgba(1, 1, 1, qp.v("glass", 0.07))
                             Kirigami.Icon { anchors.centerIn: parent; width: 20; height: 20; source: modelData[0]; isMask: true; color: modelData[2] ? qp.accentFg : qp.text }
                         }
-                        Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData[1]; color: qp.text; opacity: 0.75; font.pixelSize: 10; elide: Text.ElideRight }
+                        Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData[1]; color: qp.text; opacity: 0.75; font.pixelSize: 12; elide: Text.ElideRight }
                     }
                 }
             }
@@ -133,7 +133,7 @@ Item {
                         Row {
                             anchors.centerIn: parent; spacing: 7
                             Kirigami.Icon { anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; source: ab.modelData[0]; isMask: true; color: qp.text }
-                            Text { anchors.verticalCenter: parent.verticalCenter; text: ab.modelData[1]; color: qp.text; font.pixelSize: 11; font.weight: Font.DemiBold }
+                            Text { anchors.verticalCenter: parent.verticalCenter; text: ab.modelData[1]; color: qp.text; font.pixelSize: 12; font.weight: Font.DemiBold }
                         }
                         MouseArea { id: abm; anchors.fill: parent; hoverEnabled: true; onPressed: m => afx.trigger(m.x, m.y) }
                     }
@@ -185,7 +185,7 @@ Item {
                 Layout.fillWidth: true
                 Text { width: parent.width; text: t.title; color: t.fg; font.weight: Font.DemiBold; font.pixelSize: 13; elide: Text.ElideRight }
                 Text { width: parent.width; text: t.subtitle; color: t.fg; opacity: qp.v("subtitle", 0.72); visible: qp.v("showSubtitle", true)
-                       font.pixelSize: 11; elide: Text.ElideRight }
+                       font.pixelSize: 12; elide: Text.ElideRight }
             }
         }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onPressed: m => fx.trigger(m.x, m.y); onClicked: t.on = !t.on }

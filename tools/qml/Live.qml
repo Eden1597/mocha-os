@@ -5,7 +5,7 @@ import Mocha
 // Prima finestra della sessione live: due scelte e basta.
 Window {
     id: win
-    width: 620; height: 380; visible: true; color: "transparent"
+    width: 620; height: 410; visible: true; color: "transparent"
     title: "Mocha OS"
     flags: Qt.Window | Qt.FramelessWindowHint
     Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
@@ -46,6 +46,9 @@ Window {
                 Scheda { titolo: "Prova"; sotto: "Il PC resta com'è"; onPremuta: Qt.quit() }
                 Scheda { titolo: "Installa"; sotto: "Su questo PC"; pieno: true; onPremuta: { api.installa(); Qt.quit() } } }
             Item { Layout.fillHeight: true }
+            // avviso chiesto da Fedora a chi distribuisce un sistema derivato
+            Txt { Layout.fillWidth: true; Layout.bottomMargin: -14; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 12; color: Theme.subtext
+                  text: "Basato su Fedora Linux, ma non fornito né assistito dal Progetto Fedora.\nFedora originale: fedoraproject.org" }
         }
     }
 }

@@ -97,7 +97,7 @@ Item {
             Txt {
                 anchors.verticalCenter: parent.verticalCenter
                 width: riga.width - 18 * h.s - btn.width - chiudi.width - 3 * riga.spacing
-                text: h.attuale.testo || ""; size: 11.5 * h.s; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                text: h.attuale.testo || ""; size: 12 * h.s; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
             }
             Rectangle {
                 id: btn
@@ -105,7 +105,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: visible ? bt.implicitWidth + 20 * h.s : 0; height: 26 * h.s; radius: height / 2
                 color: ba.containsMouse ? Qt.lighter(Kirigami.Theme.highlightColor, 1.15) : Kirigami.Theme.highlightColor
-                Txt { id: bt; anchors.centerIn: parent; text: h.attuale.azione ? h.attuale.azione.etichetta : ""; size: 11 * h.s
+                Txt { id: bt; anchors.centerIn: parent; text: h.attuale.azione ? h.attuale.azione.etichetta : ""; size: 12 * h.s
                       color: "#11111b"; font.weight: Font.DemiBold }
                 MouseArea { id: ba; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: h.esegui() }
             }
@@ -113,7 +113,7 @@ Item {
                 id: chiudi
                 anchors.verticalCenter: parent.verticalCenter
                 width: 22 * h.s; height: width
-                Txt { anchors.centerIn: parent; text: "✕"; size: 11 * h.s; alpha: ca.containsMouse ? 0.9 : 0.5 }
+                Txt { anchors.centerIn: parent; text: "✕"; size: 12 * h.s; alpha: ca.containsMouse ? 0.9 : 0.5 }
                 MouseArea { id: ca; anchors.fill: parent; hoverEnabled: true; onClicked: {
                                  h.aperto = false
                                  // una nota rifiutata non viene piu' proposta

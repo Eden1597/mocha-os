@@ -216,6 +216,12 @@ def main():
             "calamares/lang/calamares_it_IT-3.3.14.ts")),
         ("manca la password del disco in italiano", os.access(os.path.join(QUI, "avvio/dracut/90mochaos-password/mochaos-password"), os.X_OK)
          and "90mochaos-password" in leggi(KS)),
+        ("i marchi di Fedora vanno tolti (generic-logos, generic-release, generic-release-notes)", {"generic-logos", "generic-release", "generic-release-notes",
+            "redhat-systemd-presets-desktop"} <= set(pacchetti_ks()) and "\n-fedora-logos\n-fedora-release*\n" in leggi(KS)),
+        ("codec coperti da brevetti nella ricetta: li propone il Benvenuto", not [p for p in pacchetti_ks() if "freeworld" in p or p in
+            ("intel-media-driver", "gstreamer1-plugins-ugly", "libva-intel-driver", "fdk-aac")]),
+        ("manca l'avviso «non fornito da Fedora» nell'installatore", "Progetto Fedora" in leggi(os.path.join(QUI, "calamares/branding/mocha/show.qml"))
+         and "Progetto Fedora" in leggi(os.path.join(QUI, "calamares/branding/mocha/lang/calamares-mocha_it_IT.py"))),
         ("mancano i menu di avvio", all(os.path.exists(os.path.join(QUI, "grub/grub2-%s.cfg" % g)) for g in ("efi", "bios"))),
     ) if not buono], "installatore e menu di avvio")
     if "--veloce" not in a:

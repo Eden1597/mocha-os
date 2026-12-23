@@ -70,8 +70,8 @@ PlasmoidItem {
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: info.implicitHeight + 12 * cv.s
             radius: 12 * cv.s; color: "#e611111b"
             Column { id: info; anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 6 * cv.s
-                Txt { width: parent.width; text: cv.g.name || ""; size: 11.5 * cv.s; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; maximumLineCount: 2 }
-                Txt { width: parent.width; visible: !!cv.g.played; text: cv.g.played || ""; size: 10.5 * cv.s; alpha: 0.6 } }
+                Txt { width: parent.width; text: cv.g.name || ""; size: 12 * cv.s; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; maximumLineCount: 2 }
+                Txt { width: parent.width; visible: !!cv.g.played; text: cv.g.played || ""; size: 12 * cv.s; alpha: 0.6 } }
         }
         Press { id: pr; anchors.fill: parent; radius: 12 * cv.s; pad: 0; onClicked: root.play(cv.g) }
     }

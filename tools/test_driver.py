@@ -1,6 +1,7 @@
 """Prove di Driver e del modulo hw (senza rete, senza dnf: dispositivi finti)."""
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -29,13 +30,13 @@ class Regole(unittest.TestCase):
         return [r["id"] for r in d.regole_per(x)]
 
     def test_nvidia_recente(self):
-        self.assertEqual(self.ids(dev("pci", "10de:2786", "Scheda video", "0300", "AD104", ["nouveau"])), ["nvidia"])
+        self.assertEqual(self.ids(dev("pci", "10de:2786", "Scheda video", "0300", "AD104", ["nouveau"])), ["nvidia", "codec"])
 
     def test_nvidia_pascal_usa_ramo_580(self):
-        self.assertEqual(self.ids(dev("pci", "10de:1b80", "Scheda video", "0300", "GP104", ["nouveau"])), ["nvidia-580"])
+        self.assertEqual(self.ids(dev("pci", "10de:1b80", "Scheda video", "0300", "GP104", ["nouveau"])), ["nvidia-580", "codec"])
 
     def test_nvidia_kepler_usa_ramo_470(self):
-        self.assertEqual(self.ids(dev("pci", "10de:1180", "Scheda video", "0300", "GK104", [])), ["nvidia-470"])
+        self.assertEqual(self.ids(dev("pci", "10de:1180", "Scheda video", "0300", "GK104", [])), ["nvidia-470", "codec"])
 
     def test_audio_nvidia_non_chiede_driver_video(self):
         self.assertEqual(self.ids(dev("pci", "10de:22bb", "Audio", "0403", "", ["snd_hda_intel"])), [])
@@ -50,8 +51,8 @@ class Regole(unittest.TestCase):
         self.assertEqual(self.ids(dev("usb", "046d:c52b", "Tastiere e mouse", driver=["logitech-djreceiver"])), ["solaar"])
 
     def test_scheda_amd_e_intel(self):
-        self.assertEqual(self.ids(dev("pci", "1002:1900", "Scheda video", "0300", "", ["amdgpu"])), ["video-amd"])
-        self.assertEqual(self.ids(dev("pci", "8086:46a6", "Scheda video", "0300", "", ["i915"])), ["video-intel"])
+        self.assertEqual(self.ids(dev("pci", "1002:1900", "Scheda video", "0300", "", ["amdgpu"])), ["video-amd", "codec"])
+        self.assertEqual(self.ids(dev("pci", "8086:46a6", "Scheda video", "0300", "", ["i915"])), ["video-intel", "codec"])
 
 
 class Ricerca(unittest.TestCase):
@@ -81,6 +82,29 @@ class Installazione(unittest.TestCase):
     def test_amd_scambia_mesa(self):
         c = d.comando_installa(self.regola("video-amd"))
         self.assertIn("dnf swap -y 'mesa-va-drivers' 'mesa-va-drivers-freeworld'", c)
+
+    def test_video_tutto_insieme(self):
+        r = {x["id"]: x for x in d.REGOLE}
+        amd = {"bus": "pci", "id": "1002:744c", "classe": "0300", "categoria": "Scheda video", "funziona": True, "driver": ["amdgpu"]}
+        self.assertEqual([x["id"] for x in d.regole_per(amd)], ["video-amd", "codec"])
+        self.assertNotIn("codec", [x["id"] for x in d.regole_per(dict(amd, bus="usb", classe=""))])
+        voci = d.video_mancanti([{"consigli": [d.proposta(r[k], {}, set(), set()) for k in ("video-amd", "codec")]}])
+        self.assertEqual([v["id"] for v in voci], ["codec", "video-amd"])
+        c = d.comando_installa_tutti(voci)
+        self.assertIn("'libavcodec-freeworld'", c)
+        self.assertIn("'mesa-va-drivers-freeworld'", c)
+        self.assertEqual(d.video_mancanti([{"consigli": [d.proposta(r["codec"], {}, set(r["codec"]["pacchetti"]), set())]}]), [])
+
+    def test_primo_avvio_senza_rete(self):
+        from unittest import mock
+        r = [x for x in d.REGOLE if x["id"] == "codec"][0]
+        v = d.proposta(r, {}, set(), {"rpmfusion-free"})
+        self.assertTrue(v["disponibile"])
+        self.assertEqual(v["attivaFonte"], "")
+        self.assertFalse(d.proposta(r, {"altro": "fedora"}, set(), {"rpmfusion-free"})["disponibile"])
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(d, "CACHE", t + "/c.json"), mock.patch.object(d, "_esegui", lambda *a, **k: ""):
+            self.assertEqual(d._cache_pacchetti(["x"]), {})
+            self.assertFalse(os.path.exists(t + "/c.json"))
 
     def test_terra_senza_darkly(self):
         c = d.comando_installa({"id": "xone", "attivaFonte": "terra", "pacchetti": ["xone"]})

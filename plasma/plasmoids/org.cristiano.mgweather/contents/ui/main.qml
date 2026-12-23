@@ -97,11 +97,11 @@ PlasmoidItem {
             Column {
                 required property var modelData
                 Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: 3 * hr.s      // colonne tutte uguali
-                Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.h; size: 11 * hr.s; alpha: 0.7; font.weight: Font.Medium }
+                Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.h; size: 12 * hr.s; alpha: 0.7; font.weight: Font.Medium }
                 Glyph { anchors.horizontalCenter: parent.horizontalCenter; name: modelData.icon; width: 16 * hr.s; height: width }
                 Txt { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.temp + "°"; size: 13 * hr.s; font.weight: Font.DemiBold }
                 // probabilita' di pioggia: si vede solo quando conta (dal 20%)
-                Txt { anchors.horizontalCenter: parent.horizontalCenter; visible: hr.showRain; size: 10.5 * hr.s; font.weight: Font.DemiBold
+                Txt { anchors.horizontalCenter: parent.horizontalCenter; visible: hr.showRain; size: 12 * hr.s; font.weight: Font.DemiBold
                       color: "#89dceb"; text: modelData.rain != null && modelData.rain >= 20 ? modelData.rain + "%" : " " }
             }
         }
@@ -153,7 +153,7 @@ PlasmoidItem {
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 Txt { text: ch.value; size: 14 * ch.s; font.weight: Font.DemiBold }
-                Txt { text: ch.label; size: 10.5 * ch.s; alpha: 0.7 }
+                Txt { text: ch.label; size: 12 * ch.s; alpha: 0.7 }
             }
         }
     }
@@ -209,7 +209,7 @@ PlasmoidItem {
                     RowLayout {
                         Layout.fillWidth: true
                         Txt { Layout.fillWidth: true; text: "Prossimi giorni"; size: 13 * card.s; font.weight: Font.DemiBold }
-                        Txt { size: 11.5 * card.s; alpha: 0.75
+                        Txt { size: 12 * card.s; alpha: 0.75
                               text: "Percepita " + (root.w.feels ?? "–") + "° · Umidità " + (root.w.humidity ?? "–") + "% · Vento " + (root.w.wind ?? "–") + " km/h" }
                     }
                     Days { Layout.fillWidth: true; Layout.fillHeight: true; s: card.s; count: 4 }
@@ -364,7 +364,7 @@ PlasmoidItem {
                 text: root.advice.testo || ""; size: 15 * adv.s; font.weight: Font.DemiBold
             }
             Txt { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 22 * card.s
-                  text: "Tocca per i prossimi giorni"; size: 10.5 * card.s; alpha: 0.6; visible: !card.big }
+                  text: "Tocca per i prossimi giorni"; size: 12 * card.s; alpha: 0.6; visible: !card.big }
         }
     }
 }

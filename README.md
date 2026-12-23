@@ -186,6 +186,8 @@ Quasi tutto è Python e QML.
 
 Mocha OS si appoggia al lavoro di altri: KDE Plasma, Fedora, i colori e i cursori Catppuccin, le icone Colloid, FancyTasksNG, Panel Colorizer. Autori e licenze sono in [CREDITI.md](CREDITI.md).
 
+Mocha OS non è fornito né assistito dal Progetto Fedora. La versione originale di Fedora® si scarica da [fedoraproject.org](https://fedoraproject.org/). Fedora è un marchio registrato di Red Hat, Inc.
+
 Il codice è distribuito con licenza [GPL-3.0-or-later](LICENSE). Le parti prese da altri progetti mantengono la loro.
 
 <sub>Le schermate mostrano le finestre vere con dati di esempio.</sub>

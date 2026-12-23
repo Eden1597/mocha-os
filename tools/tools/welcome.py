@@ -242,6 +242,7 @@ class Api(QObject):
     funzioniPronte = Signal("QVariant")
     lavori = Signal("QVariant")                # {id: "attesa" | "installo" | "fatto" | "errore"}
     programmiPronti = Signal("QVariant")
+    videoManca = Signal(bool)                  # mancano i codec per alcuni video
     catalogo = Signal(str, int)                # "carico" | "scarico" | "pronto" | "errore", quante app
     trovati = Signal(str, "QVariant")          # testo cercato, risultati
 
@@ -251,6 +252,7 @@ class Api(QObject):
         self._lavori, self._coda, self._operaio, self._chiave = {}, queue.Queue(), None, threading.Lock()
         self._app, self._carico = None, False
         self._cerca = ""
+        self._video = []
 
     @Slot(result=int)
     def start(self):
@@ -353,6 +355,23 @@ class Api(QObject):
                 for c, _, el in CATEGORIE])
         self._dietro(run)
 
+    @Slot()
+    def leggiVideo(self):
+        def run():
+            from tools import driver
+            try:
+                self._video = driver.video_mancanti(driver.panoramica())
+            except Exception:                            # senza rete o senza dnf: li proporrà Driver
+                self._video = []
+            self._di(self.videoManca, bool(self._video))
+        self._dietro(run)
+
+    @Slot()
+    def installaVideo(self):
+        if self._video:
+            from tools import driver
+            self._accoda("codec-video", "Formati video", ["pkexec", "/bin/bash", "-c", driver.comando_installa_tutti(self._video)])
+
     @Slot("QVariant")
     def installa(self, ids):
         for i, nome, cmd in comandi(ids.toVariant() if hasattr(ids, "toVariant") else list(ids or [])):
@@ -406,7 +425,7 @@ class Api(QObject):
             (fatti if ok else falliti).append(nome)
             self._segna(chiave, "fatto" if ok else "errore")
         if falliti:
-            core.notify("Non installati", ", ".join(falliti) + ". Riprova da Mocha Store.", "dialog-warning")
+            core.notify("Non installati", ", ".join(falliti) + (". Riprova da Driver." if falliti == ["Formati video"] else ". Riprova da Mocha Store."), "dialog-warning")
         elif fatti:
             core.notify("Programmi installati", ", ".join(fatti), "system-software-install")
 

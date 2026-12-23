@@ -52,7 +52,7 @@ QQC2.Drawer {
                     }
                     QQC2.Label {
                         visible: modelData.message !== ""
-                        text: modelData.message; color: Theme.subtext; font.pointSize: 8.5
+                        text: modelData.message; color: Theme.subtext; font.pointSize: 9
                         wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; Layout.fillWidth: true
                     }
                     RowLayout {

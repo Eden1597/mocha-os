@@ -182,7 +182,7 @@ PlasmoidItem {
                         Column {
                             width: parent.width - 11 * card.s
                             Txt { width: parent.width; text: ev.modelData.title; size: 12.5 * card.s; font.weight: Font.DemiBold }
-                            Txt { width: parent.width; text: ev.modelData.when + (ev.modelData.time ? " · " + ev.modelData.time : ""); size: 11 * card.s; alpha: 0.6 }
+                            Txt { width: parent.width; text: ev.modelData.when + (ev.modelData.time ? " · " + ev.modelData.time : ""); size: 12 * card.s; alpha: 0.6 }
                         }
                     }
                     }
@@ -199,7 +199,7 @@ PlasmoidItem {
                 Txt { id: mname; anchors.verticalCenter: parent.verticalCenter; text: root.view.toLocaleDateString(Qt.locale(), "MMMM yyyy")
                       size: 12.5 * card.s; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize; alpha: root.onToday ? 0.75 : 1 }
                 Txt { anchors.left: mname.right; anchors.leftMargin: 8 * card.s; anchors.verticalCenter: parent.verticalCenter
-                      visible: !root.onToday || root.selected !== null; text: "Oggi"; color: acc.color; size: 11.5 * card.s; font.weight: Font.Bold }
+                      visible: !root.onToday || root.selected !== null; text: "Oggi"; color: acc.color; size: 12 * card.s; font.weight: Font.Bold }
                 Press { anchors.fill: parent; anchors.rightMargin: parent.width - mname.width - 50 * card.s; radius: 6 * card.s; onClicked: root.goToday() }
             }
             Repeater {
@@ -222,7 +222,7 @@ PlasmoidItem {
                     required property string modelData
                     required property int index
                     Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
-                    text: modelData; size: 11 * card.s; font.weight: Font.DemiBold; alpha: index >= 5 ? 0.4 : 0.55
+                    text: modelData; size: 12 * card.s; font.weight: Font.DemiBold; alpha: index >= 5 ? 0.4 : 0.55
                 }
             }
             Repeater {
@@ -279,14 +279,14 @@ PlasmoidItem {
                         Press { anchors.fill: parent; radius: 8 * card.s; onClicked: root.openOrganizer() }
                         Row {
                             id: agRow; width: parent.width; spacing: 10 * card.s
-                            Txt { width: 74 * card.s; text: root.selected ? "" : (ag.newDay ? ag.modelData.when : ""); size: 11.5 * card.s
+                            Txt { width: 74 * card.s; text: root.selected ? "" : (ag.newDay ? ag.modelData.when : ""); size: 12 * card.s
                                   color: acc.color; font.weight: Font.Bold; anchors.verticalCenter: parent.verticalCenter; visible: !root.selected }
                             Rectangle { width: 3 * card.s; height: 36 * card.s; radius: width / 2; color: ag.modelData.color }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width - (root.selected ? 13 : 87) * card.s
                                 Txt { width: parent.width; text: ag.modelData.title; size: 13 * card.s; font.weight: Font.DemiBold }
-                                Txt { width: parent.width; size: 11.5 * card.s; alpha: 0.6
+                                Txt { width: parent.width; size: 12 * card.s; alpha: 0.6
                                       text: root.selected ? ag.modelData.when : (ag.modelData.time || "Tutto il giorno") }
                             }
                         }

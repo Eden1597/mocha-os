@@ -118,7 +118,7 @@ Item {
                             Column {
                                 spacing: 4
                                 Kirigami.Icon { width: 64; height: 64; source: "folder" }
-                                Text { text: "Cartella " + (index + 1); color: wp.v("palette.subtext", "#a6adc8"); font.pixelSize: 11 }
+                                Text { text: "Cartella " + (index + 1); color: wp.v("palette.subtext", "#a6adc8"); font.pixelSize: 12 }
                             }
                         }
                     }

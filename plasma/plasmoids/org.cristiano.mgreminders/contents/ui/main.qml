@@ -119,7 +119,7 @@ PlasmoidItem {
                             id: col; Layout.fillWidth: true; spacing: 1
                             Txt { Layout.fillWidth: true; text: row.modelData.text; size: 13.5 * card.s; wrapMode: Text.WordWrap; maximumLineCount: 2
                                   font.strikeout: tick.done; alpha: tick.done ? 0.45 : 1 }
-                            Txt { text: root.when(row.modelData.at); size: 11.5 * card.s
+                            Txt { text: root.when(row.modelData.at); size: 12 * card.s
                                   color: row.modelData.late ? "#f38ba8" : Qt.rgba(1, 1, 1, 0.55) }
                         }
                     }
@@ -131,7 +131,7 @@ PlasmoidItem {
                             implicitWidth: 30 * card.s; implicitHeight: implicitWidth; opacity: 0.8 }
                     Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "Niente da ricordare"; size: 14 * card.s; font.weight: Font.DemiBold }
                     Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 12 * card.s; alpha: 0.55
-                          text: "Scrivi qui sopra, o in Hover: «ricordami tra 20 minuti …»" }
+                          text: "Scrivi qui sopra, oppure in Hover" }
                 }
             }
         }

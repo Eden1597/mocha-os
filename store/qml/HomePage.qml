@@ -70,7 +70,7 @@ QQC2.ScrollView {
                             spacing: 6
                             Kirigami.Icon { Layout.preferredWidth: 64; Layout.preferredHeight: 64; Layout.alignment: Qt.AlignHCenter; source: modelData.icon; fallback: "application-x-executable" }
                             QQC2.Label { Layout.fillWidth: true; text: modelData.name; color: Theme.text; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight }
-                            QQC2.Label { Layout.fillWidth: true; Layout.fillHeight: true; text: modelData.summary; color: Theme.subtext; font.pointSize: 8; wrapMode: Text.Wrap; elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter; maximumLineCount: 3 }
+                            QQC2.Label { Layout.fillWidth: true; Layout.fillHeight: true; text: modelData.summary; color: Theme.subtext; font.pointSize: 9; wrapMode: Text.Wrap; elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter; maximumLineCount: 3 }
                             SourcePill { Layout.alignment: Qt.AlignHCenter; source: modelData.recommended }
                         }
                     }

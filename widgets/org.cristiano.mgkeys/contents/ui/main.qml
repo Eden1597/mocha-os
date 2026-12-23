@@ -150,7 +150,7 @@ PlasmoidItem {
                                         id: col
                                         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
                                         spacing: 8
-                                        Txt { text: sec.modelData.title.toUpperCase(); color: acc.color; size: 11.5; font.weight: Font.Bold; font.letterSpacing: 1 }
+                                        Txt { text: sec.modelData.title.toUpperCase(); color: acc.color; size: 12; font.weight: Font.Bold; font.letterSpacing: 1 }
                                         Repeater {
                                             model: sec.modelData.items
                                             RowLayout {

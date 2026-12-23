@@ -85,7 +85,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `tools/test_perche.py` (righe 12, 13, 14)
 - `tools/tools/perche.py` (righe 24)
 
-## Nome utente (223)
+## Nome utente (226)
 
 - `accent/accent.sh` (righe 71)
 - `accent/vivi.py` (righe 2, 13)
@@ -190,6 +190,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `tools/tools/benessere.py` (righe 33, 34)
 - `tools/tools/island.py` (righe 1035)
 - `tools/tools/sessions.py` (righe 82, 82, 82)
+- `tools/tools/telefono.py` (righe 24, 304, 589)
 - `tools/tools/today.py` (righe 107)
 - `tools/tools/welcome.py` (righe 29, 106, 106, 106)
 - `widgets/common/Card.qml` (righe 27)

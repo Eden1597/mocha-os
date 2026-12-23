@@ -70,7 +70,7 @@ Ombra solo sulla superficie esterna (la mette `Glass` o `Card`). Bordo di 1 pixe
 
 Niente testi sotto 12 (Cristiano, 23/12/2026). Inter; titoli Inter Display; codici e chiavi JetBrains Mono. Numeri che cambiano: `font.features: { "tnum": 1 }`.
 Distanze: 2, 4, 8, 12, 16, 20, 26. Elementi di una riga 12, blocchi di una finestra 16, titolo e sottotitolo 2.
-Icona nell'intestazione 48, in una riga 26, in un pulsante 18.
+Icona nell'intestazione 48, in una riga 26, in un pulsante 18. Interruttore sempre 48×28: `Interruttore` in `Mocha/`, non rifatto a mano.
 
 ## Struttura di una finestra
 

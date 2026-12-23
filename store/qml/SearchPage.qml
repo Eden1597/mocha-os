@@ -104,15 +104,15 @@ ColumnLayout {
                                     required property string modelData
                                     implicitWidth: osl.implicitWidth + 14; implicitHeight: 18; radius: 9
                                     color: modelData === "Linux" ? Qt.rgba(0.65, 0.89, 0.63, 0.18) : Qt.rgba(1, 1, 1, 0.08)
-                                    QQC2.Label { id: osl; anchors.centerIn: parent; text: modelData; font.pointSize: 8
+                                    QQC2.Label { id: osl; anchors.centerIn: parent; text: modelData; font.pointSize: 9
                                         color: modelData === "Linux" ? Theme.green : Theme.subtext }
                                 }
                             }
-                            QQC2.Label { visible: !!modelData.checking; text: "verifico…"; color: Theme.subtext; font.pointSize: 8 } }
+                            QQC2.Label { visible: !!modelData.checking; text: "verifico…"; color: Theme.subtext; font.pointSize: 9 } }
                         QQC2.Label { Layout.fillWidth: true; text: modelData.summary || modelData.language; color: Theme.subtext; elide: Text.ElideRight } }
                     QQC2.Label {    // niente da installare: si dice perché, al posto del pulsante
                         visible: !modelData.installed && !modelData.checking && !modelData.kind && !modelData.unknown
-                        color: Theme.subtext; font.pointSize: 8.5
+                        color: Theme.subtext; font.pointSize: 9
                         text: !modelData.hasRelease ? "Nessuna versione da scaricare"
                             : (modelData.platforms || []).indexOf("Windows") >= 0 && (modelData.platforms || []).indexOf("Linux") < 0
                               ? "Solo Windows: attiva Mocha Windows" : "Niente per questo PC"

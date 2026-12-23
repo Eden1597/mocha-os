@@ -24,23 +24,6 @@ Window {
     Timer { interval: win.attesa ? 700 : 5000; repeat: true; running: win.visible; onTriggered: api.leggi() }
     Shortcut { sequence: "Escape"; onActivated: win.fonti ? win.fonti = false : Qt.quit() }
 
-    component Interruttore: Rectangle {
-        id: sw
-        property bool on: false
-        property string nome
-        signal toggled(bool v)
-        implicitWidth: 48; implicitHeight: 28; radius: 14
-        color: on ? Theme.accent : Qt.rgba(1, 1, 1, 0.14)
-        border.width: activeFocus ? 2 : 0; border.color: Theme.text
-        activeFocusOnTab: true
-        Accessible.role: Accessible.CheckBox; Accessible.name: nome; Accessible.checked: on
-        Keys.onSpacePressed: sw.toggled(!sw.on)
-        Keys.onReturnPressed: sw.toggled(!sw.on)
-        Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-        Rectangle { width: 22; height: 22; radius: 11; y: 3; x: sw.on ? sw.width - width - 3 : 3; color: sw.on ? Theme.crust : Theme.text
-            Behavior on x { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } } }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sw.toggled(!sw.on) }
-    }
     component Tondo: Rectangle {
         id: t
         property string segno

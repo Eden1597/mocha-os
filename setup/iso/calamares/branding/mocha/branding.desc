@@ -13,8 +13,8 @@ strings:
     versionedName:       Mocha OS 1.0
     shortVersionedName:  Mocha OS 1.0
     bootloaderEntryName: Mocha OS
-    productUrl:          https://fedoraproject.org/
-    supportUrl:          https://discussion.fedoraproject.org/
+    productUrl:          ""
+    supportUrl:          ""
 images:
     productLogo:         "logo.png"
     productIcon:         "logo.png"

@@ -53,7 +53,7 @@ ColumnLayout {
     }
     QQC2.Label {
         Layout.leftMargin: 28; Layout.rightMargin: 28; Layout.fillWidth: true
-        wrapMode: Text.Wrap; font.pointSize: 8.5
+        wrapMode: Text.Wrap; font.pointSize: 9
         color: store.snapshotsReady ? Theme.green : Theme.subtext
         text: store.snapshotsReady
               ? "✓ Prima di aggiornare il sistema viene salvata una snapshot: se qualcosa va storto puoi tornare indietro con Btrfs Assistant."

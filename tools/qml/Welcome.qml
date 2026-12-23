@@ -28,6 +28,7 @@ Window {
     property int funzione: 0
     // programmi
     property var categorie: []
+    property bool videoManca: false
     property int categoria: 0
     property var scelti: []
     property var lavori: ({})
@@ -40,8 +41,8 @@ Window {
     function lavoro(id) { return lavori[id.toLowerCase()] || "" }
     function stato(app) { const l = lavoro(app.id)
         return l === "attesa" ? "In attesa" : l === "installo" ? "Installazione…" : l === "errore" ? "Non riuscito" : (l === "fatto" || app.presente) ? "Installato" : "" }
-    Component.onCompleted: { page = api.start(); api.leggiSfondi(); api.leggiStato(); api.leggiFunzioni(); api.leggiProgrammi() }
-    onPageChanged: if (page >= 3) api.leggiCatalogo()
+    Component.onCompleted: { page = api.start(); api.leggiSfondi(); api.leggiStato(); api.leggiFunzioni(); api.leggiProgrammi(); api.leggiVideo() }
+    onPageChanged: { if (page >= 3) api.leggiCatalogo(); if (page === 4 && !videoManca) api.leggiVideo() }
     Connections { target: api
         function onSfondiPronti(r) { win.schermi = r.schermi; win.estendibile = r.estendibile; win.esteso = r.estendibile; win.sfondi = r.elenco
             const a = r.elenco.find(x => x.attuale); if (a) win.sfondo = a.file }
@@ -49,6 +50,7 @@ Window {
         function onStatoPronto(s) { win.dock = s.dock; win.widgetAccesi = s.widget }
         function onFunzioniPronte(s) { win.accese = s }
         function onProgrammiPronti(l) { win.categorie = l }
+        function onVideoManca(v) { win.videoManca = v }
         function onLavori(l) { win.lavori = l }
         function onCatalogo(s, n) { win.catalogo = s; if (s === "scarico") win.scaricato = true
             if (s === "pronto" && win.scaricato) { win.scaricato = false; api.leggiProgrammi() } }
@@ -89,16 +91,6 @@ Window {
         Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
         Txt { anchors.centerIn: parent; text: "✓"; size: 13; font.weight: Font.Bold; color: Theme.crust; scale: sp.acceso ? 1 : 0
               Behavior on scale { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutBack } } }
-    }
-    component Interruttore: Rectangle {
-        id: it2
-        property bool acceso
-        signal premuto()
-        implicitWidth: 42; implicitHeight: 24; radius: 12; color: acceso ? Theme.accent : win.riga2
-        Behavior on color { ColorAnimation { duration: Theme.ms(180) } }
-        Rectangle { y: 3; x: it2.acceso ? 21 : 3; width: 18; height: 18; radius: 9; color: it2.acceso ? Theme.crust : Theme.subtext
-                    Behavior on x { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutBack } } }
-        MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: it2.premuto() }
     }
     component Segmenti: Rectangle {          // scelta fra poche voci, con la pillola che scorre
         id: sg
@@ -342,8 +334,8 @@ Window {
                                                 Behavior on height { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutBack } } }
                                     Txt { x: 18; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.nome; size: 14.5; font.weight: Font.DemiBold }
                                     Interruttore { visible: !fr.modelData.apri; anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
-                                        acceso: !!win.accese[fr.modelData.id]
-                                        onPremuto: { pFunz.scegli(fr.index); const v = !acceso, o = Object.assign({}, win.accese); o[fr.modelData.id] = v; win.accese = o
+                                        on: !!win.accese[fr.modelData.id]; nome: fr.modelData.nome
+                                        onToggled: v => { pFunz.scegli(fr.index); const o = Object.assign({}, win.accese); o[fr.modelData.id] = v; win.accese = o
                                                      api.cambiaFunzione(fr.modelData.id, v) } }
                                     Txt { visible: fr.modelData.apri; anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
                                           text: "Configura"; size: 13; font.weight: Font.DemiBold; color: Theme.accent
@@ -390,6 +382,18 @@ Window {
                                 Item { visible: gr.visible && win.categorie.length > 0 && win.categorie[win.categoria].app.length === 1; Layout.fillWidth: true; Layout.preferredWidth: 1 }
                             }
                         }
+                        Blocco { viva: pProg.viva; n: 3; Layout.fillWidth: true; visible: win.videoManca
+                            Rectangle { id: cv
+                                readonly property string st: win.stato({ id: "codec-video", presente: false })
+                                Layout.fillWidth: true; implicitHeight: 70; radius: 18; color: win.riga
+                                RowLayout { anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; spacing: 13
+                                    Ico { name: "video-x-generic"; px: 38 }
+                                    ColumnLayout { Layout.fillWidth: true; spacing: 2
+                                        Txt { text: "Altri formati video e foto"; size: 14.5; font.weight: Font.DemiBold }
+                                        Txt { Layout.fillWidth: true; size: 12; alpha: cv.st === "Non riuscito" ? 1 : 0.65; color: cv.st === "Non riuscito" ? Theme.peach : Theme.text
+                                              text: cv.st === "Non riuscito" ? "Non riuscito. Controlla la rete e riprova." : "Servono per la TV in streaming e le foto dell'iPhone. Arrivano da RPM Fusion."; elide: Text.ElideRight } }
+                                    Txt { visible: cv.st !== "" && cv.st !== "Non riuscito"; text: cv.st; size: 13; font.weight: Font.DemiBold; color: Theme.accent }
+                                    Btn { visible: cv.st === "" || cv.st === "Non riuscito"; text: cv.st === "" ? "Aggiungi" : "Riprova"; activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: text; onClicked: api.installaVideo() } } } }
                         Item { Layout.fillHeight: true }
                         RowLayout { spacing: 14; Layout.preferredHeight: 40
                             Btn { primary: true; visible: opacity > 0; opacity: win.scelti.length > 0 ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }

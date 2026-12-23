@@ -136,14 +136,17 @@ PlasmoidItem {
                         Row { spacing: 4 * card.s
                             Txt { text: modelData[0]; size: 20 * card.s; color: modelData[3] === 1 ? acc.color : Qt.rgba(1, 1, 1, 0.7); anchors.baseline: num.baseline }
                             Txt { id: num; text: root.velocita(modelData[1])[0]; size: (modelData[3] === 1 ? 34 : 24) * card.s; display: true; font.weight: Font.DemiBold }
-                            Txt { text: root.velocita(modelData[1])[1]; size: 11.5 * card.s; alpha: 0.55; anchors.baseline: num.baseline } }
-                        Txt { text: modelData[2]; size: 11 * card.s; alpha: 0.5 }
+                            Txt { text: root.velocita(modelData[1])[1]; size: 12 * card.s; alpha: 0.55; anchors.baseline: num.baseline } }
+                        Txt { text: modelData[2]; size: 12 * card.s; alpha: 0.5 }
                     }
                 }
                 Item { Layout.fillWidth: true }
             }
-            Txt { visible: card.big && root.info.ip !== ""; text: "Questo PC in casa: " + root.info.ip; size: 11.5 * card.s; alpha: 0.5 }
+            Txt { visible: card.big && root.info.ip !== ""; text: "Questo PC in casa: " + root.info.ip; size: 12 * card.s; alpha: 0.5 }
             Item { Layout.fillHeight: true }
         }
+        // clic: quale programma sta usando la rete
+        Press { anchors.fill: parent; radius: 16 * card.s; pad: 0
+                onClicked: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-tools/mt.py\" lento rete") }
     }
 }

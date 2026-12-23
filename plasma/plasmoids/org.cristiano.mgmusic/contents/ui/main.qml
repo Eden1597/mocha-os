@@ -185,7 +185,7 @@ PlasmoidItem {
         spacing: 2 * s
         Txt {
             id: appName
-            width: parent.width; size: 10.5 * inf.s; font.weight: Font.Bold; font.letterSpacing: 0.8 * inf.s; horizontalAlignment: inf.align
+            width: parent.width; size: 12 * inf.s; font.weight: Font.Bold; font.letterSpacing: 0.8 * inf.s; horizontalAlignment: inf.align
             text: (root.has ? (root.player.identity || "In riproduzione") + (root.isVideo ? " · VIDEO" : root.media.video ? " · BRANO" : "") : "Musica").toUpperCase()
             color: Qt.lighter(root.tint, 1.25)
             // clic sul nome dell'app: la porta in primo piano
@@ -265,7 +265,7 @@ PlasmoidItem {
         property real s: 1
         property bool searching: false
         height: 44 * s
-        Txt { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; size: 11 * ctl.s; alpha: 0.6; text: root.has ? root.fmt(root.pos) : ""; visible: !ctl.searching }
+        Txt { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; size: 12 * ctl.s; alpha: 0.6; text: root.has ? root.fmt(root.pos) : ""; visible: !ctl.searching }
         Row {
             anchors.centerIn: parent; spacing: 14 * ctl.s
             visible: !ctl.searching
@@ -297,7 +297,7 @@ PlasmoidItem {
                 onActiveFocusChanged: if (!activeFocus && !text) ctl.searching = false
             }
         }
-        Txt { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; size: 11 * ctl.s; alpha: 0.6; text: root.has && root.player.length > 0 ? root.fmt(root.player.length) : ""; visible: !ctl.searching }
+        Txt { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; size: 12 * ctl.s; alpha: 0.6; text: root.has && root.player.length > 0 ? root.fmt(root.player.length) : ""; visible: !ctl.searching }
     }
 
     // testo che scorre con la canzone; clic su una riga = salta li'
@@ -434,7 +434,7 @@ PlasmoidItem {
                 Cover { width: 84; height: 84; r: 16; hint: "" }
                 Column {
                     width: parent.width - 98; anchors.verticalCenter: parent.verticalCenter; spacing: 3
-                    Txt { width: parent.width; text: "TESTO"; size: 10.5; font.weight: Font.Bold; font.letterSpacing: 0.8; color: Qt.lighter(root.tint, 1.25) }
+                    Txt { width: parent.width; text: "TESTO"; size: 12; font.weight: Font.Bold; font.letterSpacing: 0.8; color: Qt.lighter(root.tint, 1.25) }
                     Txt { width: parent.width; text: root.has ? root.player.track : ""; size: 16; font.weight: Font.DemiBold; maximumLineCount: 2; wrapMode: Text.Wrap }
                     Txt { width: parent.width; text: root.has ? (root.player.artist || "") : ""; size: 13; alpha: 0.65 }
                     VideoChip { s: 1; onClicked: lyricsWin.visible = false }
@@ -550,7 +550,7 @@ PlasmoidItem {
                     Press { id: rp; anchors.fill: parent; radius: 12; pad: 0; onClicked: root.playResult(rw.modelData) }
                 }
             }
-            Txt { id: sPiede; anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; size: 11.5
+            Txt { id: sPiede; anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; size: 12
                   alpha: root.errore ? 1 : 0.5; color: root.errore ? "#f38ba8" : "white"
                   text: root.errore || (root.dove ? "Si apre in " + root.dove : "") }
             // stato: sta cercando / niente trovato
@@ -691,7 +691,7 @@ PlasmoidItem {
                 anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom
                 Row {
                     id: wideHead; spacing: 10 * bigWide.s
-                    Txt { anchors.verticalCenter: parent.verticalCenter; text: "TESTO"; size: 10.5 * bigWide.s; font.weight: Font.Bold
+                    Txt { anchors.verticalCenter: parent.verticalCenter; text: "TESTO"; size: 12 * bigWide.s; font.weight: Font.Bold
                           font.letterSpacing: 0.8 * bigWide.s; color: Qt.lighter(root.tint, 1.25) }
                     VideoChip { s: bigWide.s * 0.9 }
                 }
@@ -717,7 +717,7 @@ PlasmoidItem {
                     anchors.verticalCenter: parent.verticalCenter; width: 60 * card.s; height: 4 * card.s; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.25)
                     Rectangle { width: parent.width * Math.max(0, root.shownVol); height: parent.height; radius: height / 2; color: "white" }
                 }
-                Txt { text: Math.round(Math.max(0, root.shownVol) * 100) + "%"; size: 11 * card.s; font.weight: Font.DemiBold }
+                Txt { text: Math.round(Math.max(0, root.shownVol) * 100) + "%"; size: 12 * card.s; font.weight: Font.DemiBold }
             }
         }
     }

@@ -52,7 +52,7 @@ QQC2.ApplicationWindow {
                 spacing: 0
                 Layout.preferredWidth: 170
                 QQC2.Label { text: "Mocha Store"; font.weight: Font.DemiBold; font.pointSize: 12; color: Theme.text }
-                QQC2.Label { text: store.loading ? "Carico i cataloghi…" : store.appCount + " app disponibili"; color: Theme.subtext; font.pointSize: 8.5 }
+                QQC2.Label { text: store.loading ? "Carico i cataloghi…" : store.appCount + " app disponibili"; color: Theme.subtext; font.pointSize: 9 }
             }
             Item { Layout.fillWidth: true }
             QQC2.TextField {
@@ -110,7 +110,7 @@ QQC2.ApplicationWindow {
                             Rectangle {
                                 visible: modelData.key === "updates" && store.updates.length > 0
                                 height: 20; width: Math.max(20, cnt.implicitWidth + 10); radius: 10; color: win.accent
-                                QQC2.Label { id: cnt; anchors.centerIn: parent; text: store.updates.length; color: Theme.base; font.pointSize: 8; font.weight: Font.Bold }
+                                QQC2.Label { id: cnt; anchors.centerIn: parent; text: store.updates.length; color: Theme.base; font.pointSize: 9; font.weight: Font.Bold }
                             }
                         }
                         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -119,7 +119,7 @@ QQC2.ApplicationWindow {
                 }
                 Item { Layout.fillHeight: true }
                 // legenda sorgenti attive
-                QQC2.Label { text: "Sorgenti attive"; color: Theme.overlay; font.pointSize: 8.5; Layout.leftMargin: 6 }
+                QQC2.Label { text: "Sorgenti attive"; color: Theme.overlay; font.pointSize: 9; Layout.leftMargin: 6 }
                 Flow {
                     Layout.fillWidth: true; Layout.leftMargin: 6
                     spacing: 4

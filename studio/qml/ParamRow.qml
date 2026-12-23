@@ -203,7 +203,7 @@ ColumnLayout {
                 Behavior on scale { NumberAnimation { duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
                 Text {  // l'accento ha un segno, così si distingue
                     visible: chip.modelData === "accento"
-                    anchors.centerIn: parent; text: "A"; font.pixelSize: 11; font.bold: true
+                    anchors.centerIn: parent; text: "A"; font.pixelSize: 12; font.bold: true
                     color: chips.dark ? Theme.text : Theme.crust
                 }
                 MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor

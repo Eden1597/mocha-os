@@ -18,7 +18,7 @@ shutdown
 url --metalink=https://mirrors.fedoraproject.org/metalink?repo=fedora-45&arch=x86_64
 repo --name=iso-updates --metalink=https://mirrors.fedoraproject.org/metalink?repo=updates-released-f45&arch=x86_64
 # RPM Fusion: driver NVIDIA, Wi-Fi Broadcom, accelerazione video, codec. Sulla ISO c'è solo la configurazione
-# delle fonti (nessun driver non libero installato): li propone «Driver» al primo accesso, se servono.
+# delle fonti: driver e codec li propongono il Benvenuto e «Driver», e si installano solo se lo si chiede.
 repo --name=iso-rpmfusion-free --mirrorlist=https://mirrors.rpmfusion.org/mirrorlist?repo=free-fedora-45&arch=x86_64
 repo --name=iso-rpmfusion-free-updates --mirrorlist=https://mirrors.rpmfusion.org/mirrorlist?repo=free-fedora-updates-released-45&arch=x86_64
 repo --name=iso-rpmfusion-nonfree --mirrorlist=https://mirrors.rpmfusion.org/mirrorlist?repo=nonfree-fedora-45&arch=x86_64
@@ -72,9 +72,6 @@ kscreen
 librsvg2-tools
 ImageMagick
 ffmpeg-free
-# video H.264/H.265 (RaiPlay, Mediaset, Twitch): senza la decodifica della scheda video Mocha TV non li apre
-mesa-va-drivers-freeworld
-intel-media-driver
 playerctl
 # Cattura lunga e testo rapido
 ydotool
@@ -123,8 +120,29 @@ snapper
 libdnf5-plugin-actions
 btrfs-assistant
 
+# marchi: chi distribuisce Fedora insieme ad altro deve togliere questi tre pacchetti e usare quelli neutri
+generic-logos
+generic-release
+generic-release-notes
+-fedora-logos
+-fedora-release*
+# lo portava fedora-release: senza, l'accesso remoto SSH nascerebbe acceso
+redhat-systemd-presets-desktop
+
+# codec coperti da brevetti: nella ISO no (RPM Fusion li aggiunge ai gruppi), li propone il Benvenuto
+-mesa-va-drivers-freeworld
+-intel-media-driver
+-gstreamer1-plugins-bad-freeworld
+-gstreamer1-plugins-ugly
+-libheif-freeworld
+-libavcodec-freeworld
+-vlc-plugins-freeworld
+-fdk-aac
+-libfreeaptx
+-pipewire-codec-aptx
+-libva-intel-driver
+
 # l'utente lo crea l'installatore, la guida è quella di Mocha OS
--mesa-va-drivers
 -plasma-setup
 -plasma-welcome
 -plasma-welcome-fedora
@@ -241,11 +259,26 @@ mkdir -p /etc/X11/xorg.conf.d
 printf 'Section "InputClass"\n    Identifier "system-keyboard"\n    MatchIsKeyboard "on"\n    Option "XkbLayout" "it"\nEndSection\n' > /etc/X11/xorg.conf.d/00-keyboard.conf
 
 # il nome cambia, VERSION_ID resta quello di Fedora: serve agli aggiornamenti.
-# Un aggiornamento di fedora-release lo riporterebbe a «Fedora Linux»: si ricontrolla a ogni avvio.
+# Un aggiornamento di generic-release rimetterebbe i suoi file: si ricontrolla a ogni avvio.
 cat > /usr/libexec/mocha-nome <<'N'
 #!/bin/sh
-grep -q '^NAME="Mocha OS"' /usr/lib/os-release && exit 0
-sed -i -e 's/^PRETTY_NAME=.*/PRETTY_NAME="Mocha OS 1.0"/' -e 's/^VERSION=.*/VERSION="1.0"/' -e 's/^NAME=.*/NAME="Mocha OS"/' /usr/lib/os-release
+# in generic-release questa riga non viene tradotta e «dnf copr enable» fallisce: senza, dnf usa la versione giusta
+sed -i '/%{releasever}/d' /usr/share/dnf/plugins/copr.vendor.conf 2>/dev/null
+grep -q '^ID=mochaos$' /usr/lib/os-release && exit 0
+V="$(sed -n 's/^VERSION_ID="\{0,1\}\([0-9]*\).*/\1/p' /usr/lib/os-release)"
+[ -n "$V" ] || exit 1
+cat > /usr/lib/os-release.nuovo <<R
+NAME="Mocha OS"
+VERSION="1.0"
+ID=mochaos
+ID_LIKE=fedora
+VERSION_ID=$V
+PLATFORM_ID="platform:f$V"
+PRETTY_NAME="Mocha OS 1.0"
+LOGO=mochaglass-benvenuto
+DEFAULT_HOSTNAME="mocha-os"
+R
+chmod 644 /usr/lib/os-release.nuovo && mv -f /usr/lib/os-release.nuovo /usr/lib/os-release
 N
 chmod 755 /usr/libexec/mocha-nome
 /usr/libexec/mocha-nome
@@ -279,4 +312,12 @@ for f in usr/bin/mochaos-aggiorna usr/share/mochaos/payload/.local/share/mochagl
     # -L: i collegamenti dei servizi sono assoluti, visti da qui porterebbero al PC che costruisce
     [ -e "$R/$f" ] || [ -L "$R/$f" ] || { echo "MANCA $f"; exit 1; }
 done
+# niente marchi di Fedora, niente codec coperti da brevetti, SSH spento
+for p in fedora-logos fedora-release-common fedora-release-notes; do
+    ! rpm --root "$R" -q "$p" >/dev/null 2>&1 || { echo "DI TROPPO $p"; exit 1; }
+done
+FUSIONE="$(rpm --root "$R" -qa --qf '%{NAME}|%{VENDOR}\n' | grep '|RPM Fusion' | grep -vE '^rpmfusion-(non)?free-(release|appstream-data)' || true)"
+[ -z "$FUSIONE" ] || { echo "DI TROPPO $FUSIONE"; exit 1; }
+grep -q '^ID=mochaos$' "$R/usr/lib/os-release" || { echo "NOME DEL SISTEMA SBAGLIATO"; exit 1; }
+[ ! -L "$R/etc/systemd/system/multi-user.target.wants/sshd.service" ] || { echo "SSH ACCESO"; exit 1; }
 %end

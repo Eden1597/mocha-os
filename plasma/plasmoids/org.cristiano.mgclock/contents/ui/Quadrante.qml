@@ -50,7 +50,7 @@ Item {
     readonly property bool dataDentro: modello === "torre" || modello === "riga"
     readonly property bool pill: o("pill", false) && !analogico && ["schede", "capsule", "riga"].indexOf(modello) < 0
     readonly property real dataRel: o("date.size", 0.19) / 0.19     // 1 = come Mocha OS
-    readonly property int pxData: Math.max(Math.round(10 * k), Math.round(px * (analogico ? 0.12 * dataRel : modello === "parole" ? 0.42 * dataRel
+    readonly property int pxData: Math.max(Math.round(12 * k), Math.round(px * (analogico ? 0.12 * dataRel : modello === "parole" ? 0.42 * dataRel
         : secondi && (modello === "schede" || modello === "capsule") ? 0.27 * dataRel : o("date.size", 0.19))))
 
     // misura del modello: altezza delle cifre, o diametro del quadrante

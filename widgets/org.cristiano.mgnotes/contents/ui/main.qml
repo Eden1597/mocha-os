@@ -78,7 +78,7 @@ PlasmoidItem {
                         width: 18; height: 18; radius: 9
                         color: modelData.done ? acc.color : "transparent"
                         border.width: 2; border.color: modelData.done ? acc.color : "#7f849c"
-                        Txt { anchors.centerIn: parent; visible: modelData.done; text: "✓"; size: 11; color: "#11111b"; font.weight: Font.Bold }
+                        Txt { anchors.centerIn: parent; visible: modelData.done; text: "✓"; size: 12; color: "#11111b"; font.weight: Font.Bold }
                         MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
                                     onClicked: root.run("note spunta " + modelData.id) }
                     }

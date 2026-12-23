@@ -60,7 +60,7 @@ Item {
                                 required property var modelData
                                 width: lab.implicitWidth + 18; height: 24; radius: 12
                                 color: Qt.alpha(pp.v(modelData[1], modelData[2]), 0.2)
-                                Text { id: lab; anchors.centerIn: parent; text: modelData[0]; color: pp.v(modelData[1], modelData[2]); font.pixelSize: 11 }
+                                Text { id: lab; anchors.centerIn: parent; text: modelData[0]; color: pp.v(modelData[1], modelData[2]); font.pixelSize: 12 }
                             }
                         }
                     }

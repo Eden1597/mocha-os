@@ -43,7 +43,7 @@ Item {
                 Rectangle {
                     implicitWidth: stLbl.implicitWidth + 18; implicitHeight: 22; radius: 11
                     color: good ? Qt.alpha(Theme.green, 0.16) : Qt.alpha(Theme.yellow, 0.16)
-                    QQC2.Label { id: stLbl; anchors.centerIn: parent; font.pointSize: 8.5
+                    QQC2.Label { id: stLbl; anchors.centerIn: parent; font.pointSize: 9
                                  text: good ? "Protetto" : "Da guardare"; color: good ? Theme.green : Theme.yellow }
                 }
             }

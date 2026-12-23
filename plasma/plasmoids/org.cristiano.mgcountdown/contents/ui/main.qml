@@ -96,7 +96,7 @@ PlasmoidItem {
                         Keys.onEscapePressed: root.scrivo = false
                     }
                 }
-                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 11 * card.s
+                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12 * card.s
                       color: root.errore ? "#f38ba8" : Qt.rgba(1, 1, 1, 0.5)
                       text: root.errore || "Invio per salvare. Senza anno si ripete ogni anno." }
             }
@@ -130,7 +130,7 @@ PlasmoidItem {
                         Txt { anchors.centerIn: parent; text: modelData.giorni; size: 14 * card.s; font.weight: Font.DemiBold } }
                     ColumnLayout { Layout.fillWidth: true; spacing: 0
                         Txt { Layout.fillWidth: true; text: modelData.nome; size: 13 * card.s; font.weight: Font.Medium }
-                        Txt { text: modelData.settimana + " " + modelData.data; size: 11 * card.s; alpha: 0.5 } }
+                        Txt { text: modelData.settimana + " " + modelData.data; size: 12 * card.s; alpha: 0.5 } }
                     Txt { visible: modelData.mia; text: "×"; size: 15 * card.s; alpha: tma.containsMouse ? 0.9 : 0.35
                           MouseArea { id: tma; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                       onClicked: root.togli(modelData.id) } }

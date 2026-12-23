@@ -73,7 +73,7 @@ QQC2.ApplicationWindow {
             ColumnLayout {
                 spacing: 0
                 QQC2.Label { text: "Mocha Studio"; font.weight: Font.DemiBold; font.pointSize: 12; color: Theme.text }
-                QQC2.Label { text: studio.status; opacity: 0.6; font.pointSize: 8.5; color: Theme.text; elide: Text.ElideRight; Layout.maximumWidth: 420 }
+                QQC2.Label { text: studio.status; opacity: 0.6; font.pointSize: 9; color: Theme.text; elide: Text.ElideRight; Layout.maximumWidth: 420 }
             }
             Item { Layout.fillWidth: true }
 
@@ -171,7 +171,7 @@ QQC2.ApplicationWindow {
                     required property string modelData
                     readonly property string gruppo: ({ "Temi": "Aspetto", "Pannelli e dock": "Scrivania", "Modalità": "Sistema" })[modelData] || ""
                     Layout.fillWidth: true; spacing: 4
-                    QQC2.Label { visible: voce.gruppo !== ""; text: voce.gruppo; color: Theme.subtext; font.pointSize: 8; font.weight: Font.DemiBold
+                    QQC2.Label { visible: voce.gruppo !== ""; text: voce.gruppo; color: Theme.subtext; font.pointSize: 9; font.weight: Font.DemiBold
                                  Layout.leftMargin: 14; Layout.topMargin: voce.gruppo === "Aspetto" ? 0 : 6 }
                     Rectangle {
                         readonly property string modelData: voce.modelData
@@ -195,7 +195,7 @@ QQC2.ApplicationWindow {
                             QQC2.Label { Layout.fillWidth: true; text: modelData; color: Theme.text; font.weight: parent.parent.cur ? Font.DemiBold : Font.Normal }
                             QQC2.Label {
                                 readonly property int n: studio.changedCounts[modelData] || 0
-                                visible: n > 0; text: n; color: win.accent; font.pointSize: 8.5
+                                visible: n > 0; text: n; color: win.accent; font.pointSize: 9
                             }
                         }
                         MouseArea { id: secMa; anchors.fill: parent; hoverEnabled: true; onClicked: { search.text = ""; win.section = modelData } }
@@ -204,8 +204,8 @@ QQC2.ApplicationWindow {
                 }
                 Item { Layout.fillHeight: true }
                 QQC2.Label {
-                    Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.55; font.pointSize: 8.5; color: Theme.text
-                    text: studio.liveMode ? "Dal vivo: ogni modifica va subito sul desktop. Il numero accanto alla sezione conta i valori diversi da Mocha OS." : "Regola guardando l'anteprima, poi premi Applica (Ctrl+Invio) per mandare tutto al desktop. Il numero accanto alla sezione conta i valori diversi da Mocha OS."
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.55; font.pointSize: 9; color: Theme.text
+                    text: studio.liveMode ? "Dal vivo: ogni modifica va subito sul desktop. Il numero accanto alla sezione conta i valori diversi da Mocha OS." : "Guarda l'anteprima, poi premi Applica (Ctrl+Invio). Il numero conta i valori diversi da Mocha OS."
                 }
             }
         }
@@ -446,7 +446,7 @@ QQC2.ApplicationWindow {
                     }
                 }
                 QQC2.Label {
-                    Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.6; color: Theme.text; font.pointSize: 8.5
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.6; color: Theme.text; font.pointSize: 9
                     text: ({
                         "Lockscreen": "Orologio, data, secondi e aurora sono disegnati con gli stessi file della lockscreen vera. Campo password e avatar sono un'imitazione: per vederli dal vero usa «Prova blocco».",
                         "Generale": "L'accento mostrato è quello che otterrai: con l'origine automatica dipende dallo sfondo del momento.",

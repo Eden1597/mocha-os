@@ -288,7 +288,7 @@ PlasmoidItem {
                 elide: Text.ElideRight
                 maximumLineCount: 2
                 wrapMode: Text.Wrap
-                font.pointSize: Kirigami.Theme.smallFont.pointSize + 0.5
+                font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize)
                 color: root.fg
             }
         }
@@ -357,9 +357,9 @@ PlasmoidItem {
             }
             ColumnLayout {
                 Layout.fillWidth: true; spacing: 1
-                PC3.Label { Layout.fillWidth: true; text: mo.kind; elide: Text.ElideRight; color: root.accent; font.pointSize: Kirigami.Theme.smallFont.pointSize; font.weight: Font.DemiBold }
+                PC3.Label { Layout.fillWidth: true; text: mo.kind; elide: Text.ElideRight; color: root.accent; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); font.weight: Font.DemiBold }
                 PC3.Label { Layout.fillWidth: true; text: mo.title; elide: Text.ElideRight; color: root.fg; font.weight: Font.DemiBold }
-                PC3.Label { Layout.fillWidth: true; text: mo.sub; elide: Text.ElideRight; color: root.fg; opacity: 0.6; font.pointSize: Kirigami.Theme.smallFont.pointSize; visible: text !== "" }
+                PC3.Label { Layout.fillWidth: true; text: mo.sub; elide: Text.ElideRight; color: root.fg; opacity: 0.6; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); visible: text !== "" }
             }
         }
         MouseArea { id: moMa; anchors.fill: parent; hoverEnabled: true; onClicked: mo.clicked() }
@@ -382,7 +382,7 @@ PlasmoidItem {
                 id: actRow
                 anchors.centerIn: parent
                 spacing: 4
-                PC3.Label { text: stl.action; color: root.fg; font.pointSize: Kirigami.Theme.smallFont.pointSize + 0.5 }
+                PC3.Label { text: stl.action; color: root.fg; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
                 Kirigami.Icon { implicitWidth: 12; implicitHeight: 12; source: "go-next-symbolic"; isMask: true; color: root.fg }
             }
             MouseArea { id: actMa; anchors.fill: parent; hoverEnabled: true; onClicked: stl.actionClicked() }
@@ -469,7 +469,7 @@ PlasmoidItem {
                         Rectangle {
                             implicitWidth: momLbl.implicitWidth + 22; implicitHeight: 28; radius: 14
                             color: Qt.alpha(root.accent, 0.18); border.width: 1; border.color: Qt.alpha(root.accent, 0.4)
-                            PC3.Label { id: momLbl; anchors.centerIn: parent; color: root.fg; font.pointSize: Kirigami.Theme.smallFont.pointSize + 0.5
+                            PC3.Label { id: momLbl; anchors.centerIn: parent; color: root.fg; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize)
                                         text: (root.mom.momento || "") + (root.mom.modo ? " · " + root.mom.modo : "") }
                         }
                     }
@@ -524,7 +524,7 @@ PlasmoidItem {
                                                     scale: amMa.pressed ? 0.92 : amMa.containsMouse ? 1.06 : 1
                                                     Behavior on scale { NumberAnimation { duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } } }
                                     PC3.Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; wrapMode: Text.WordWrap; maximumLineCount: 2; height: Math.ceil(font.pixelSize * 2.6); text: modelData.nome
-                                                color: root.fg; font.pointSize: Kirigami.Theme.smallFont.pointSize + 0.5 }
+                                                color: root.fg; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
                                 }
                                 MouseArea { id: amMa; anchors.fill: parent; hoverEnabled: true
                                             onClicked: { root.sh("gtk-launch " + modelData.id.replace(/\.desktop$/, "")); root.aperto = false } }
@@ -625,7 +625,7 @@ PlasmoidItem {
                                 spacing: 0
                                 PC3.Label { Layout.fillWidth: true; text: model.display; elide: Text.ElideRight; color: root.fg; font.weight: index === resultList.currentIndex ? Font.DemiBold : Font.Normal }
                                 PC3.Label { Layout.fillWidth: true; text: model.description || ""; elide: Text.ElideRight; opacity: 0.6
-                                            font.pointSize: Kirigami.Theme.smallFont.pointSize; visible: text !== ""; color: root.fg }
+                                            font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); visible: text !== ""; color: root.fg }
                             }
                         }
                         MouseArea {
@@ -734,7 +734,7 @@ PlasmoidItem {
                         spacing: 0
                         Layout.fillWidth: true
                         PC3.Label { text: kuser.fullName || kuser.loginName; font.weight: Font.DemiBold; color: root.fg }
-                        PC3.Label { text: kuser.host || ""; opacity: 0.6; font.pointSize: Kirigami.Theme.smallFont.pointSize; color: root.fg; visible: text !== "" }
+                        PC3.Label { text: kuser.host || ""; opacity: 0.6; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); color: root.fg; visible: text !== "" }
                     }
                     RoundButton { icon: "configure"; tip: "Impostazioni di sistema"; onClicked: { root.sh("setsid -f systemsettings"); root.aperto = false } }
                     RoundButton { icon: "system-lock-screen"; tip: "Blocca"; onClicked: { root.aperto = false; root.sh("loginctl lock-session") } }

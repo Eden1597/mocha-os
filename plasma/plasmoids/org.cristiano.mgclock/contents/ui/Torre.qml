@@ -36,7 +36,7 @@ Item {
                 text: t.quadro.giorno.replace(" ", "\n")
                 color: t.quadro.dateColor
                 font.family: t.quadro.o("date.font", "Inter"); font.weight: Font.Medium
-                font.pixelSize: Math.max(10 * t.quadro.k, Math.round(t.quadro.px * 0.22 * t.quadro.dataRel))
+                font.pixelSize: Math.max(12 * t.quadro.k, Math.round(t.quadro.px * 0.22 * t.quadro.dataRel))
             }
         }
     }

@@ -105,7 +105,7 @@ PlasmoidItem {
             anchors.centerIn: parent; spacing: 0
             Txt { anchors.horizontalCenter: parent.horizontalCenter; text: root.fmt(root.total); display: true
                   size: (root.total >= 3600 ? 17 : 20) * rg.s * rg.width / (128 * rg.s); font.weight: Font.DemiBold }
-            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: "oggi"; size: 11 * rg.s; alpha: 0.6 }
+            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: "oggi"; size: 12 * rg.s; alpha: 0.6 }
         }
     }
     component AppRow: RowLayout {
@@ -185,12 +185,12 @@ PlasmoidItem {
                     anchors.verticalCenter: card.wide ? undefined : bigRing.verticalCenter
                     anchors.right: parent.right
                     spacing: 6 * bigView.s
-                    Txt { text: "TEMPO D'USO"; size: 10.5 * bigView.s; font.weight: Font.Bold; font.letterSpacing: 0.8 * bigView.s; color: Qt.lighter(acc.color, 1.2) }
+                    Txt { text: "TEMPO D'USO"; size: 12 * bigView.s; font.weight: Font.Bold; font.letterSpacing: 0.8 * bigView.s; color: Qt.lighter(acc.color, 1.2) }
                     Txt { text: root.apps.length ? root.apps.length + (root.apps.length === 1 ? " app usata" : " app usate") : "Nessuna app ancora"
                           size: 15 * bigView.s; font.weight: Font.DemiBold }
                     Txt { visible: root.firstUse >= 0; text: "Primo utilizzo verso le " + root.firstUse + ":00"; size: 12.5 * bigView.s; alpha: 0.7 }
                     Txt { visible: root.apps.length > 0; text: "La più usata: " + (root.apps.length ? root.apps[0].name : ""); size: 12.5 * bigView.s; alpha: 0.7 }
-                    Txt { text: "Clic per gli ultimi 7 giorni"; size: 11.5 * bigView.s; alpha: 0.45 }
+                    Txt { text: "Clic per gli ultimi 7 giorni"; size: 12 * bigView.s; alpha: 0.45 }
                 }
             }
             ColumnLayout {
@@ -232,7 +232,7 @@ PlasmoidItem {
                             model: [day.from, Math.round((day.from + day.to) / 2), day.to - 1]
                             Txt { required property var modelData; required property int index
                                   x: index === 0 ? 0 : index === 2 ? parent.width - width : (parent.width - width) / 2
-                                  text: modelData + ":00"; size: 10.5 * bigView.s; alpha: 0.5 }
+                                  text: modelData + ":00"; size: 12 * bigView.s; alpha: 0.5 }
                         }
                     }
                 }

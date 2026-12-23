@@ -45,20 +45,6 @@ Window {
         // le icone a linea prendono il colore d'accento (scuro se il fondo è già d'accento); quelle a colori restano com'erano
         Ico { anchors.centerIn: parent; name: parent.icon; px: parent.px; tinta: /-symbolic$/.test(parent.icon) ? (parent.strong ? Theme.crust : Theme.accent) : "transparent" }
     }
-    component Switch: Rectangle {
-        id: sw
-        property bool on: false
-        signal toggled(bool v)
-        width: 48; height: 28; radius: 14
-        color: on ? Theme.accent : Qt.rgba(1, 1, 1, 0.14)
-        Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-        Rectangle {
-            width: 22; height: 22; radius: 11; y: 3; x: sw.on ? sw.width - width - 3 : 3
-            color: sw.on ? Theme.crust : Theme.text
-            Behavior on x { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } }
-        }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sw.toggled(!sw.on) }
-    }
     component Level: Item {                // cursore orizzontale 0..max
         id: lv
         property real value: 0
@@ -101,7 +87,7 @@ Window {
             ColumnLayout { Layout.fillWidth: true; spacing: 2
                 Txt { Layout.fillWidth: true; text: tc.title; size: 14; font.weight: Font.DemiBold }
                 Txt { Layout.fillWidth: true; text: tc.status; size: 13; alpha: 0.6 } }
-            Switch { on: tc.on; onToggled: v => tc.toggled(v) }
+            Interruttore { nome: tc.title; on: tc.on; onToggled: v => tc.toggled(v) }
         }
     }
     component LevelCard: Card {            // comando rapido a livello (volume, luminosita')
@@ -467,7 +453,7 @@ Window {
                         ColumnLayout { Layout.fillWidth: true; spacing: 0
                             Txt { text: modelData.name; size: 14; font.weight: Font.DemiBold }
                             Txt { text: modelData.desc; size: 12; alpha: 0.6; Layout.fillWidth: true; elide: Text.ElideRight } }
-                        Switch { on: !!modelData.on; onToggled: v => api.toggle("profilo:" + modelData.id, v) }
+                        Interruttore { nome: modelData.name; on: !!modelData.on; onToggled: v => api.toggle("profilo:" + modelData.id, v) }
                     }
                 }
             }
@@ -720,5 +706,10 @@ Window {
                                 ColumnLayout { Layout.fillWidth: true; spacing: 1
                                     Txt { text: modelData[1]; size: 12; alpha: 0.6 }
                                     Txt { Layout.fillWidth: true; text: modelData[2] || "—"; size: 14; font.weight: Font.DemiBold } } }
-                        } } } } } }
+                        } } }
+                // avviso chiesto da Fedora a chi distribuisce un sistema derivato
+                Txt { Layout.fillWidth: true; size: 12; wrapMode: Text.WordWrap; color: Theme.subtext; textFormat: Text.StyledText; linkColor: Theme.accent
+                      text: "Mocha OS non è fornito né assistito dal Progetto Fedora. Fedora originale: <a href='https://fedoraproject.org/'>fedoraproject.org</a>"
+                      onLinkActivated: l => Qt.openUrlExternally(l)
+                      HoverHandler { enabled: parent.hoveredLink !== ""; cursorShape: Qt.PointingHandCursor } } } } }
 }

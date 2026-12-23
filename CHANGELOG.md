@@ -11,6 +11,14 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **«App pronte dopo l'accesso» è già accesa.** Si spegne da Impostazioni › App.
 - **Acqua e pause** resta spento finché non lo accendi. Anche Telegram nascosto all'accesso, che per ora si accende solo dal terminale.
 
+- **Video e foto in ogni formato:** i codec non saranno nella ISO, per via dei brevetti. Li aggiunge un clic nel Benvenuto, alla pagina Programmi, oppure Driver.
+- **Marchi di Fedora:** nella ricetta della ISO i pacchetti con nome e logo di Fedora sono sostituiti da quelli neutri. L'avviso che Mocha OS non è fornito né assistito dal Progetto Fedora sta nell'installatore, in Impostazioni › Sistema e nella pagina del progetto.
+
+### Più facile da leggere
+
+- **Niente scritte sotto i 12 punti** nei widget, in Mocha Store, in Studio, nel menu delle app e nelle Impostazioni rapide.
+- **Un solo interruttore** in tutte le finestre degli strumenti: stessa misura, e si usa anche da tastiera.
+
 ### Ancora sperimentale
 
 Queste novità sono state provate con dati e dispositivi finti, o solo per poco:

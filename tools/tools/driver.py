@@ -90,6 +90,10 @@ REGOLE = [
     {"id": "video-amd", "titolo": "Video accelerato completo (AMD)", "tipo": "rpmfusion", "fonte": "rpmfusion-free",
      "pacchetti": ["mesa-va-drivers-freeworld"], "scambia": "mesa-va-drivers", "quando": {"pci": "1002", "classe": "03"}, "parole": ["radeon", "amd"],
      "spiega": "Aggiunge la decodifica hardware di H.264 e H.265, esclusa dal Fedora standard per motivi di brevetti."},
+    {"id": "codec", "titolo": "Altri formati video e foto", "tipo": "rpmfusion", "fonte": "rpmfusion-free",
+     "pacchetti": ["libavcodec-freeworld", "gstreamer1-plugins-bad-freeworld", "gstreamer1-plugins-ugly", "libheif-freeworld"],
+     "quando": {"classe": "03"}, "parole": ["codec", "h264", "h.264", "h265", "h.265", "hevc", "heic", "formati video"],
+     "spiega": "Apre i video H.264 e H.265 e le foto HEIC dell'iPhone. Fedora non li include per via dei brevetti."},
     {"id": "steam-devices", "titolo": "Controller e visori per Steam", "tipo": "ufficiale", "pacchetti": ["steam-devices"],
      "quando": {"usb": ["2dc8", "045e", "054c", "057e", "28de", "0f0d", "20d6", "0e6f", "24c6", "1532:0", "2563", "3537"],
                 "categoria": "Controller"},
@@ -305,6 +309,8 @@ def _cache_pacchetti(nomi, forza=False):
         if "|" in l:
             n, r = l.split("|", 1)
             repo.setdefault(n.strip(), r.strip())
+    if not repo:                                  # senza rete: non lo si ricorda, o per un giorno non si proporrebbe niente
+        return repo
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     json.dump({"t": time.time(), "visti": sorted(set(nomi)), "repo": repo}, open(CACHE, "w"))
     return repo
@@ -319,7 +325,8 @@ def proposta(regola, repo_pacchetti, gia, attivi):
         f = FONTI[regola["fonte"]]
         if f["repo"] not in attivi:
             fonte = regola["fonte"]
-    disponibile = bool(repo) or bool(fonte)
+    # fonte attiva ma elenchi non leggibili (primo avvio senza rete): si propone lo stesso
+    disponibile = bool(repo) or bool(fonte) or (not repo_pacchetti and bool(regola.get("fonte")))
     tipo = regola["tipo"] if regola["tipo"] == "app" else (tipo_da_repo(repo) if repo else regola["tipo"])
     return {"id": regola["id"], "titolo": regola["titolo"], "tipo": tipo, "pacchetti": pk, "scambia": regola.get("scambia", ""), "spiega": regola.get("spiega", ""),
             "nota": regola.get("nota", ""), "repo": repo, "attivaFonte": fonte or "",
@@ -348,6 +355,13 @@ def panoramica():
     return out
 
 
+def video_mancanti(pan):
+    """Quello che serve per aprire ogni video su questo PC e non c'è ancora: lo installa il Benvenuto, tutto insieme."""
+    visti = {c["id"]: c for d in pan for c in d["consigli"]
+             if c["id"] in ("codec", "video-amd", "video-intel") and c["disponibile"] and not c["installato"]}
+    return [visti[k] for k in sorted(visti)]
+
+
 def importanti(pan):
     """Consigli che vale la pena segnalare da soli (all'accesso): driver mancanti, NVIDIA, Wi-Fi."""
     out = []
@@ -355,7 +369,7 @@ def importanti(pan):
         for c in d["consigli"]:
             if c["installato"] or not c["disponibile"] or c["tipo"] == "app":
                 continue
-            if c["id"].startswith("nvidia") or c["id"] in ("broadcom-wl", "xone", "video-amd", "video-intel") or not d["funziona"]:
+            if c["id"].startswith("nvidia") or c["id"] in ("broadcom-wl", "xone", "video-amd", "video-intel", "codec") or not d["funziona"]:
                 out.append({"dispositivo": d["nome"], **c})
     return out
 
@@ -523,6 +537,11 @@ def comando_installa(voce, codice_mok=""):
         # il modulo si prepara dopo la chiave, così nasce già firmato
         passi.append("akmods --force >/dev/null 2>&1 || true")
     return "\n".join(passi)
+
+
+def comando_installa_tutti(voci):
+    """Più voci con una sola richiesta di password."""
+    return "\n".join(comando_installa(v) for v in voci)
 
 
 def _q(s):

@@ -42,7 +42,7 @@ GlassCard {
             }
             QQC2.Label {
                 text: card.app.summary || ""
-                color: Theme.subtext; font.pointSize: 8.5
+                color: Theme.subtext; font.pointSize: 9
                 wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
                 Layout.fillWidth: true
             }

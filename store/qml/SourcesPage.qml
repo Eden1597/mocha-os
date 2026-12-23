@@ -46,13 +46,13 @@ QQC2.ScrollView {
                                 visible: !modelData.official
                                 height: 18; width: nt.implicitWidth + 12; radius: 9
                                 color: Qt.alpha(Theme.yellow, 0.14); border.width: 1; border.color: Qt.alpha(Theme.yellow, 0.4)
-                                QQC2.Label { id: nt; anchors.centerIn: parent; text: "non ufficiale"; color: Theme.yellow; font.pointSize: 7.5 }
+                                QQC2.Label { id: nt; anchors.centerIn: parent; text: "non ufficiale"; color: Theme.yellow; font.pointSize: 9 }
                             }
                             Rectangle {
                                 visible: modelData.official
                                 height: 18; width: of.implicitWidth + 12; radius: 9
                                 color: Qt.alpha(Theme.green, 0.12); border.width: 1; border.color: Qt.alpha(Theme.green, 0.4)
-                                QQC2.Label { id: of; anchors.centerIn: parent; text: "ufficiale"; color: Theme.green; font.pointSize: 7.5 }
+                                QQC2.Label { id: of; anchors.centerIn: parent; text: "ufficiale"; color: Theme.green; font.pointSize: 9 }
                             }
                         }
                         QQC2.Label { text: modelData.description; color: Theme.subtext; wrapMode: Text.Wrap; Layout.fillWidth: true; font.pointSize: 9 }

@@ -331,7 +331,7 @@ PlasmoidItem {
                 spacing: 1
                 PC3.Label { Layout.fillWidth: true; text: t.title; color: t.fg; font.weight: Font.DemiBold; elide: Text.ElideRight }
                 PC3.Label { Layout.fillWidth: true; text: t.subtitle; color: t.fg; opacity: root.sv("subtitle", 0.72); visible: text !== "" && root.sv("showSubtitle", true); elide: Text.ElideRight
-                            font.pointSize: Kirigami.Theme.smallFont.pointSize }
+                            font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
             }
             // freccia per le impostazioni: compare solo passandoci sopra (anche clic destro sul riquadro)
             Rectangle {
@@ -423,7 +423,7 @@ PlasmoidItem {
             Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: pb.icon; isMask: true; color: pb.active ? root.accentFg : Kirigami.Theme.textColor }
             MouseArea { id: pbm; anchors.fill: parent; hoverEnabled: true; enabled: pb.enabled; onClicked: pb.clicked() }
         }
-        PC3.Label { Layout.alignment: Qt.AlignHCenter; text: pb.label; font.pointSize: Kirigami.Theme.smallFont.pointSize; opacity: 0.8 }
+        PC3.Label { Layout.alignment: Qt.AlignHCenter; text: pb.label; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); opacity: 0.8 }
     }
 
     component PillToggle: Rectangle {
@@ -492,7 +492,7 @@ PlasmoidItem {
             MouseArea { id: mbm; anchors.fill: parent; hoverEnabled: true; onClicked: mb.clicked() }
         }
         PC3.Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
-                    text: mb.label; font.pointSize: Kirigami.Theme.smallFont.pointSize; opacity: mb.active ? 1 : 0.75
+                    text: mb.label; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); opacity: mb.active ? 1 : 0.75
                     font.weight: mb.active ? Font.DemiBold : Font.Normal }
     }
 
@@ -514,7 +514,7 @@ PlasmoidItem {
             anchors.centerIn: parent
             spacing: 8
             Kirigami.Icon { anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; source: ab.icon; isMask: true; color: Kirigami.Theme.textColor }
-            PC3.Label { anchors.verticalCenter: parent.verticalCenter; text: ab.tip; font.pointSize: Kirigami.Theme.smallFont.pointSize; font.weight: Font.DemiBold
+            PC3.Label { anchors.verticalCenter: parent.verticalCenter; text: ab.tip; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); font.weight: Font.DemiBold
                         visible: ab.width > 110 }
         }
         MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; onPressed: m => afx.trigger(m.x, m.y); onClicked: ab.clicked() }
@@ -554,7 +554,7 @@ PlasmoidItem {
                                 font.weight: Font.Light; font.features: { "tnum": 1 } }
                     PC3.Label { readonly property string d: clock.now.toLocaleDateString(Qt.locale("it_IT"), "dddd d MMMM")
                                 text: d.charAt(0).toUpperCase() + d.slice(1); opacity: 0.7
-                                font.pointSize: Kirigami.Theme.smallFont.pointSize }
+                                font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
                     Timer { id: clock; property date now: new Date(); interval: 1000; running: root.aperto; repeat: true; triggeredOnStart: true; onTriggered: now = new Date() }
                 }
                 Item { Layout.fillWidth: true }
@@ -585,7 +585,8 @@ PlasmoidItem {
                        onToggled: { root.setLocal("night", root.nightOn ? "false" : "true"); root.act("night", root.nightOn ? "true" : "false") } }
                 Tile { visible: root.cfg.showDay !== false; active: root.dayOn; icon: root.dayIcons[root.st.dayphase] || "weather-clear"; title: "Giornata"
                        subtitle: !root.dayOn ? "Sfondi di sempre"
-                               : (root.dayNames[root.st.dayphase] || "—") + (root.st.daylock ? " (fisso)" : root.st.dayphase === "notte" || root.st.dayphase === "alba" ? " · alba " + root.st.dayrise : " · tramonto " + root.st.dayset)
+                               : root.st.daylock ? (root.dayNames[root.st.dayphase] || "—") + " (fisso)"
+                               : root.st.dayphase === "notte" || root.st.dayphase === "alba" ? "Alba alle " + root.st.dayrise : "Buio dalle " + root.st.dayset
                        onToggled: { root.setLocal("day", root.dayOn ? "off" : "on"); root.act("day", root.dayOn ? "off" : "on") } }
                 Tile { visible: root.cfg.showDay !== false && !root.dayOn; active: root.st.dayglass === "chiaro"
                        icon: "preferences-desktop-effects"; title: "Vetro"
@@ -610,7 +611,7 @@ PlasmoidItem {
                        onToggled: { root.setLocal("mic", root.micMuted ? "Volume: 1" : "Volume: 1 [MUTED]"); root.act("mic") } }
                 // clic: spegne o riaccende quelli scelti (la prima volta apre la finestra) · freccia o clic destro: i tempi
                 Tile { visible: root.cfg.showPause !== false; active: root.st.ben === "on"; icon: "mochaglass-acqua-symbolic"; title: "Acqua e pause"; kcm: "benessere"
-                       subtitle: root.st.bent || "Scegli cosa ricordarti"
+                       subtitle: root.st.bent || "Spenti"
                        onToggled: { if (!root.st.ben) root.aperto = false; root.act("mt", "benessere", "interruttore") } }
             }
 
@@ -693,7 +694,7 @@ PlasmoidItem {
                             PC3.Label { Layout.fillWidth: true; text: root.telC ? root.st.telnome : "Telefono"; textFormat: Text.PlainText; font.weight: Font.DemiBold; elide: Text.ElideRight }
                             PC3.Label {
                                 Layout.fillWidth: true; opacity: 0.75; elide: Text.ElideRight
-                                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                                font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize)
                                 text: drop.containsDrag ? "Rilascia per mandarlo al telefono" : phoneCard.detto !== "" ? phoneCard.detto
                                      : !root.telC ? "Messaggi, schermo, foto e file" : !root.telQui ? "Lontano o con il Bluetooth spento"
                                      : (root.telBat >= 0 ? "Batteria " + root.telBat + "%" : "Collegato") + (root.kcOn && root.kcCharging ? " · in carica" : "")
@@ -720,7 +721,7 @@ PlasmoidItem {
                             Rectangle { visible: root.telNuovi > 0; implicitWidth: 8; implicitHeight: 8; radius: 4; color: root.accent }
                             ColumnLayout { Layout.fillWidth: true; spacing: 0
                                 PC3.Label { Layout.fillWidth: true; text: root.st.telda || ""; textFormat: Text.PlainText; elide: Text.ElideRight; font.weight: Font.DemiBold }
-                                PC3.Label { Layout.fillWidth: true; text: root.st.teltesto || ""; textFormat: Text.PlainText; elide: Text.ElideRight; maximumLineCount: 1; opacity: 0.75; font.pointSize: Kirigami.Theme.smallFont.pointSize } } }
+                                PC3.Label { Layout.fillWidth: true; text: root.st.teltesto || ""; textFormat: Text.PlainText; elide: Text.ElideRight; maximumLineCount: 1; opacity: 0.75; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) } } }
                         MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.telefono("--message=" + (root.st.telchiave || "")) }
                     }
                     RowLayout {
@@ -750,8 +751,8 @@ PlasmoidItem {
                     PC3.ToolButton { visible: notifModel.count > 0; text: "Cancella"; icon.name: "edit-clear-history"; display: PC3.AbstractButton.TextBesideIcon
                                      onClicked: notifModel.clear(NotificationManager.Notifications.ClearExpired) }
                 }
-                PC3.Label { visible: notifModel.count === 0; text: root.dndOn ? "Non disturbare è acceso: le notifiche arrivano in silenzio." : "Nessuna notifica. Tutto tranquillo ✨"
-                            opacity: 0.55; font.pointSize: Kirigami.Theme.smallFont.pointSize; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                PC3.Label { visible: notifModel.count === 0; text: root.dndOn ? "Non disturbare è acceso: le notifiche arrivano in silenzio." : "Nessuna notifica. Tutto tranquillo."
+                            opacity: 0.55; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); Layout.fillWidth: true; wrapMode: Text.WordWrap }
                 Repeater {
                     model: notifModel
                     delegate: Rectangle {
@@ -772,10 +773,10 @@ PlasmoidItem {
                                 Layout.fillWidth: true; spacing: 0
                                 RowLayout { Layout.fillWidth: true
                                     PC3.Label { text: model.summary || model.applicationName || ""; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
-                                    PC3.Label { text: root.ago(model.updated || model.created); opacity: 0.5; font.pointSize: Kirigami.Theme.smallFont.pointSize } }
+                                    PC3.Label { text: root.ago(model.updated || model.created); opacity: 0.5; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) } }
                                 PC3.Label { visible: text !== ""; text: (model.body || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ")
                                             elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.WordWrap; Layout.fillWidth: true
-                                            opacity: 0.7; font.pointSize: Kirigami.Theme.smallFont.pointSize }
+                                            opacity: 0.7; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
                             }
                             PC3.ToolButton { icon.name: "window-close"; implicitWidth: 26; implicitHeight: 26; opacity: nma.containsMouse ? 0.8 : 0
                                              onClicked: notifModel.close(notifModel.index(index, 0)) }
@@ -784,7 +785,7 @@ PlasmoidItem {
                                     onClicked: if (model.hasDefaultAction) { notifModel.invokeDefaultAction(notifModel.index(index, 0)); root.aperto = false } }
                     }
                 }
-                PC3.Label { visible: notifModel.count > 4; text: "e altre " + (notifModel.count - 4) + "…"; opacity: 0.5; font.pointSize: Kirigami.Theme.smallFont.pointSize }
+                PC3.Label { visible: notifModel.count > 4; text: "e altre " + (notifModel.count - 4) + "…"; opacity: 0.5; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
             }
 
             RowLayout {
