@@ -130,6 +130,14 @@ def salva(item, nome=""):
 
 
 def rimuovi(ident):
-    lst = [p for p in elenco() if p["id"] != ident]
+    tutte = elenco()
+    lst = [p for p in tutte if p["id"] != ident]
     core.save_json(FILE, lst)
+    for p in tutte:                                     # la sua immagine non serve più
+        h = p.get("hero") or ""
+        if p["id"] == ident and os.path.dirname(h) == CACHE and all(x.get("hero") != h for x in lst):
+            try:
+                os.remove(h)
+            except OSError:
+                pass
     return lst

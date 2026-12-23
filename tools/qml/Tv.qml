@@ -40,10 +40,36 @@ Window {
         if (!it) return ""
         const k = key === "recenti" ? it.row : key
         if (k === "giochi") return it.sub === "Da installare" ? "Da installare  ·  Invio per installare" : "Gioco  ·  Invio per giocare"
+        if (k === "web" && it.custom) return win.daTogliere === it.id ? "Sicuro? Premi di nuovo " + win.tastoTogli + " per toglierla"
+                                            : it.sub + "  ·  Invio o A per aprire" + (win.pad === "telefono" ? "" : "  ·  " + win.tastoTogli + " per toglierla")
         if (k === "web") return it.sub + "  ·  Invio o A per aprire"
         if (k === "video") return (it.sub ? it.sub + "  ·  " : "") + "Invio per guardare"
         return it.sub || ""
     }
+
+    // togliere una piattaforma aggiunta da te: X (△ su PlayStation), Canc o clic destro, due volte
+    property string daTogliere: ""
+    property string pad: ""
+    readonly property string tastoTogli: pad === "" ? "Canc" : tastiera.isPs(pad) ? "△" : "X"
+    readonly property bool inCasa: !busy
+    onInCasaChanged: api.schermataPrincipale(inCasa)
+    Timer { id: ripensa; interval: 3000; onTriggered: win.daTogliere = "" }
+    function togli() {
+        const it = cur
+        if (busy || !it || !it.custom) return
+        if (daTogliere !== it.id) { daTogliere = it.id; ripensa.restart(); return }
+        daTogliere = ""
+        const riga = curRow, posto = rowsView.currentItem ? rowsView.currentItem.posto() : 0
+        player.uscito = Date.now()               // una pressione di troppo non chiude Mocha TV
+        api.rimuoviPiattaforma(it.id)
+        const i = rows.findIndex(r => r.key === riga)
+        row = Math.max(0, i >= 0 ? i : rows.findIndex(r => r.key === "web"))
+        Qt.callLater(() => { if (i >= 0 && rowsView.currentItem) rowsView.currentItem.vai(posto) })
+        toast.show("«" + it.name + "» tolta")
+    }
+    Connections { target: api
+        function onTogliScelta(p) { win.pad = p; win.togli() }
+        function onCampoPronto(si, p) { win.pad = p } }
 
     // ------------------------------------------------ sfondo: l'immagine grande dell'elemento scelto, nel buio
     property string hero: ""
@@ -77,7 +103,8 @@ Window {
         x: 96 * u; y: 190 * u; width: parent.width - 192 * u; height: 220 * u
         Txt { id: bigTitle; width: Math.min(parent.width, 1500 * u); text: win.cur.name || ""; display: true; size: 96 * u
               font.weight: Font.Black; font.letterSpacing: -2 * u; color: "white"; elide: Text.ElideRight }
-        Txt { y: 116 * u; width: parent.width; text: win.subline(win.cur, win.curRow); size: 26 * u; color: win.sub }
+        Txt { y: 116 * u; width: parent.width; text: win.subline(win.cur, win.curRow); size: 26 * u
+              color: win.daTogliere !== "" ? Theme.red : win.sub }
     }
 
     // ------------------------------------------------ righe (sotto il titolo, senza mai coprirlo)
@@ -102,6 +129,7 @@ Window {
             Keys.onReturnPressed: currentItem && currentItem.enter()
             Keys.onEnterPressed: currentItem && currentItem.enter()
             Keys.onSpacePressed: currentItem && currentItem.enter()
+            Keys.onDeletePressed: e => { if (e.isAutoRepeat) return; win.pad = ""; win.togli() }
             delegate: Item {
                 id: rowItem
                 required property var modelData
@@ -161,10 +189,13 @@ Window {
                                 width: 40 * win.u; height: width; radius: width / 2; color: Qt.rgba(0, 0, 0, 0.45)
                                 Txt { anchors.centerIn: parent; anchors.horizontalCenterOffset: 2 * win.u; text: "▶"; size: 16 * win.u; color: "white" } }
                         }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                            onClicked: { win.row = rowItem.index; items.currentIndex = tile.index; rowItem.enter() } }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onClicked: m => { win.row = rowItem.index; items.currentIndex = tile.index
+                                              if (m.button === Qt.RightButton) win.togli(); else rowItem.enter() } }
                     }
                 }
+                function posto() { return items.currentIndex }
+                function vai(i) { items.currentIndex = Math.max(0, Math.min(i, items.count - 1)) }
                 function step(d) { if (d < 0) items.decrementCurrentIndex(); else items.incrementCurrentIndex() }
                 function enter() { const it = modelData.items[items.currentIndex]; if (it) win.activate(it.row || modelData.key, it) }
             }
@@ -173,7 +204,7 @@ Window {
 
     function pick(it, key) {
         if (!it) return
-        cur = it; curRow = key
+        cur = it; curRow = key; daTogliere = ""
         hero = it.hero || (key === "giochi" ? it.cover || "" : "")
     }
     function activate(key, it) {
@@ -218,7 +249,7 @@ Window {
     }
     function apriServizio(p, titolo) {
         const s = api.servizioWeb(p.url)
-        if (p.appunti) { api.copia(p.appunti); toast.show("«" + p.appunti + "» copiato: incollalo nella ricerca con Ctrl+V") }
+        if (p.appunti) { api.copia(p.appunti); toast.show("«" + p.appunti + "» copiato: incollalo nella ricerca del sito", 4000) }
         if (s.embed) player.show(s)
         else if (s.drm) protezione.chiedi(s)
         else { api.open("web", s.id); toast.show("Apro " + (s.name || p.name) + "…") }

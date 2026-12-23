@@ -363,6 +363,7 @@ class Api(QObject):
     padTastiera = Signal(str)                       # tasto del controller mentre la tastiera a schermo è aperta
     apriTastiera = Signal(str)                      # A su un campo di testo: apre la tastiera (nome del controller)
     campoPronto = Signal(bool, str)                 # la selezione è (o non è più) su un campo: suggerimento «A per scrivere»
+    togliScelta = Signal(str)                       # X sul controller, nella schermata principale
     puntatore = Signal(float, float)                # levetta destra
     puntatoreClic = Signal()
     premutoOk = Signal()                            # A, OK o clic: da qui in poi la pagina che cambia l'ha voluta chi guarda
@@ -583,7 +584,10 @@ class Api(QObject):
 
     @Slot()
     def incolla(self):
-        t = subprocess.run(["wl-paste", "-n", "-t", "text"], capture_output=True, text=True).stdout
+        try:
+            t = subprocess.run(["wl-paste", "-n", "-t", "text"], capture_output=True, text=True, timeout=2).stdout
+        except (OSError, subprocess.TimeoutExpired):        # il programma da cui hai copiato non risponde
+            return
         self.scrivi(t.strip().split("\n")[0][:500])
 
     @staticmethod
@@ -701,7 +705,8 @@ class Api(QObject):
 
     @Slot(str)
     def copia(self, testo):
-        subprocess.run(["wl-copy", testo], capture_output=True)
+        # wl-copy resta in sottofondo finché non si copia altro: mai aspettarlo, o Mocha TV si ferma con lui
+        launch("wl-copy", "--", testo)
 
     @Slot(str, result="QVariant")
     def servizioWeb(self, url):
@@ -726,6 +731,7 @@ class Api(QObject):
         self.pads.key.connect(self.pad_key)
         self.pads.stick.connect(self.pad_stick)
         self._tastiera = self._punta = False
+        self._casa = True
         self._giro = 0                              # cresce a ogni tasto: chi aspettava un campo smette
         self._filo, self._tel_titolo, self._tel_ultimo = None, "Mocha TV", None
 
@@ -778,6 +784,11 @@ class Api(QObject):
         if QGuiApplication.focusWindow() is not None:
             self.puntatore.emit(x, y)
 
+    @Slot(bool)
+    def schermataPrincipale(self, si):
+        """Davanti c'è la schermata principale, non un sito, un video o un'altra pagina."""
+        self._casa = si
+
     @Slot(str, int, str)
     def pad_key(self, name, button=0, pad=""):
         from PySide6.QtCore import QCoreApplication, Qt
@@ -821,6 +832,9 @@ class Api(QObject):
         if button == 308:                            # Y: video a tutto schermo (lo fa tvnav.js), o si esce
             self._manda(Qt.Key_F9, win)
             return
+        if button == 307 and self._casa:            # X (o △) nella schermata principale: toglie una piattaforma aggiunta da te; altrove resta «indietro»
+            self.togliScelta.emit(pad)
+            return
         if name in PAD_EXTRA.values():              # fuori dalla tastiera non fanno niente
             return
         code = {"Return": Qt.Key_Return, "Back": Qt.Key_Escape, "Home": Qt.Key_Home, "Space": Qt.Key_Space,
@@ -838,7 +852,8 @@ class Api(QObject):
         rows.append({"key": "web", "title": "Guarda", "items": [
             {"id": "cerca", "name": "Cerca un film o una serie", "sub": "Ti dico dove guardarlo", "tint": "#f9e2af",
              "cerca": True}] + self.streaming() + [
-            {"id": "aggiungi", "name": "Aggiungi una piattaforma", "sub": "Basta il link: anche il tuo server di casa",
+            {"id": "aggiungi", "name": "Aggiungi o togli piattaforme" if piattaforme.elenco() else "Aggiungi una piattaforma",
+             "sub": "Basta il link: anche il tuo server di casa",
              "tint": "#a6adc8", "aggiungi": True}]})
         if self._videos:
             rows.append({"key": "video", "title": "I tuoi video", "items": self._videos})

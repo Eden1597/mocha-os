@@ -13,8 +13,20 @@ Item {
     property string msg: ""
     property string fase: "link"          // link | nome | elenco
 
-    function show() { visible = true; anteprima = null; msg = ""; link.text = ""; fase = "link"; link.forceActiveFocus() }
+    function show() { visible = true; anteprima = null; msg = ""; daTogliere = ""; link.text = ""; fase = "link"; link.forceActiveFocus() }
     function close() { visible = false }
+    // si toglie alla seconda pressione: la prima chiede conferma per tre secondi
+    property string daTogliere: ""
+    Timer { id: ripensa; interval: 3000; onTriggered: ag.daTogliere = "" }
+    function togli(i) {
+        const p = api.piattaforme[i]
+        if (!p) return
+        if (daTogliere !== p.id) { daTogliere = p.id; ripensa.restart(); return }
+        daTogliere = ""
+        api.rimuoviPiattaforma(p.id)
+        msg = "«" + p.name + "» tolta"
+        if (api.piattaforme.length) mie.currentIndex = Math.min(i, api.piattaforme.length - 1)
+    }
     function analizza() {
         if (!link.text.trim()) return
         attesa = true; msg = ""; anteprima = null
@@ -37,6 +49,7 @@ Item {
     }
 
     Rectangle { anchors.fill: parent; color: Theme.notte }
+    MouseArea { anchors.fill: parent }                    // i clic a vuoto non arrivano alle schede sotto
     Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true
             source: ag.anteprima && ag.anteprima.hero ? "file://" + ag.anteprima.hero : ""; opacity: status === Image.Ready ? 0.3 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.ms(300) } } }
@@ -44,7 +57,7 @@ Item {
         gradient: Gradient { orientation: Gradient.Horizontal
             GradientStop { position: 0; color: Theme.alpha(Theme.notte, 0.95) } GradientStop { position: 1; color: Theme.alpha(Theme.notte, 0.53) } } }
 
-    Txt { x: 96 * u; y: 64 * u; text: "Aggiungi una piattaforma"; display: true; size: 34 * u; font.weight: Font.Black; color: ag.acc }
+    Txt { x: 96 * u; y: 64 * u; text: api.piattaforme.length ? "Aggiungi o togli piattaforme" : "Aggiungi una piattaforma"; display: true; size: 34 * u; font.weight: Font.Black; color: ag.acc }
     Txt { anchors.right: parent.right; anchors.rightMargin: 96 * u; y: 74 * u; text: "Esc o B per tornare"; size: 20 * u; color: Theme.subtext }
 
     Column {
@@ -69,7 +82,7 @@ Item {
             }
         }
         Txt { visible: ag.attesa || ag.msg !== ""; text: ag.attesa ? "Leggo la pagina…" : ag.msg; size: 24 * u
-              color: ag.msg.indexOf("aggiunta") >= 0 ? Theme.green : ag.attesa ? Theme.subtext : Theme.red }
+              color: /» (aggiunta|tolta)/.test(ag.msg) ? Theme.green : ag.attesa ? Theme.subtext : Theme.red }
 
         // anteprima della scheda, con il nome modificabile
         Row {
@@ -107,7 +120,7 @@ Item {
         }
 
         // quelle già aggiunte
-        Txt { visible: api.piattaforme.length > 0; topPadding: 20 * u; text: "Aggiunte da te  ·  ↓ e Invio per togliere"
+        Txt { visible: api.piattaforme.length > 0; topPadding: 20 * u; text: "Aggiunte da te  ·  ↓, poi Invio o A per togliere"
               size: 24 * u; font.weight: Font.Bold; color: "white" }
         ListView {
             id: mie
@@ -115,8 +128,9 @@ Item {
             width: parent.width; height: Math.min(count, 5) * 72 * u; spacing: 10 * u; interactive: false; keyNavigationEnabled: true; clip: true
             model: api.piattaforme
             Keys.onUpPressed: if (currentIndex === 0) { ag.fase = "link"; link.forceActiveFocus() } else decrementCurrentIndex()
-            Keys.onReturnPressed: if (api.piattaforme[currentIndex]) api.rimuoviPiattaforma(api.piattaforme[currentIndex].id)
-            Keys.onEnterPressed: if (api.piattaforme[currentIndex]) api.rimuoviPiattaforma(api.piattaforme[currentIndex].id)
+            Keys.onReturnPressed: e => { if (!e.isAutoRepeat) ag.togli(currentIndex) }
+            Keys.onEnterPressed: e => { if (!e.isAutoRepeat) ag.togli(currentIndex) }
+            onCurrentIndexChanged: ag.daTogliere = ""
             onCountChanged: if (count === 0 && activeFocus) { ag.fase = "link"; link.forceActiveFocus() }
             delegate: Rectangle {
                 id: riga
@@ -128,10 +142,12 @@ Item {
                 border.width: foc ? 3 * ag.u : 0; border.color: Theme.red
                 Rectangle { x: 22 * ag.u; anchors.verticalCenter: parent.verticalCenter; width: 18 * ag.u; height: width; radius: width / 2
                             color: riga.modelData.tint || ag.acc }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                            onClicked: { ag.fase = "elenco"; mie.currentIndex = riga.index; mie.forceActiveFocus(); ag.togli(riga.index) } }
                 Txt { x: 56 * ag.u; anchors.verticalCenter: parent.verticalCenter; text: riga.modelData.name; size: 24 * ag.u; color: "white"
                       font.weight: Font.DemiBold; width: parent.width * 0.4 }
                 Txt { anchors.right: parent.right; anchors.rightMargin: 28 * ag.u; anchors.verticalCenter: parent.verticalCenter
-                      text: riga.foc ? "Invio per togliere" : riga.modelData.id; size: 20 * ag.u; color: riga.foc ? Theme.red : Theme.alpha(Theme.text, 0.6) }
+                      text: riga.foc && ag.daTogliere === riga.modelData.id ? "Sicuro? Premi di nuovo per toglierla" : riga.foc ? "Invio o A per togliere" : riga.modelData.id; size: 20 * ag.u; color: riga.foc ? Theme.red : Theme.alpha(Theme.text, 0.6) }
             }
         }
     }

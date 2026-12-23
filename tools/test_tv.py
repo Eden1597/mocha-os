@@ -102,6 +102,26 @@ class Widevine(unittest.TestCase):
         self.assertTrue(s["Netflix"]["embed"])
 
 
+class Appunti(unittest.TestCase):
+    def test_copia_non_aspetta(self):
+        """Il vero wl-copy lascia un figlio in sottofondo: aprire Disney+ dalla ricerca bloccava tutto."""
+        import tempfile
+        import time
+        with tempfile.TemporaryDirectory() as d:
+            finto = os.path.join(d, "wl-copy")
+            with open(finto, "w") as fh:
+                fh.write("#!/bin/sh\nsleep 4 &\n")
+            os.chmod(finto, 0o755)
+            vecchio = os.environ["PATH"]
+            os.environ["PATH"] = d + ":" + vecchio
+            try:
+                a = time.time()
+                tv.Api.copia(None, "Iron Man")
+                self.assertLess(time.time() - a, 1)
+            finally:
+                os.environ["PATH"] = vecchio
+
+
 class DalTelefono(unittest.TestCase):
     """Un campo vero di Mocha TV: lo stato deve partire (prima andava in errore) e le password restare nascoste."""
     QML = b"""import QtQuick

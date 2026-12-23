@@ -43,7 +43,7 @@ Item {
         { id: "spazio", t: "Spazio", w: 2 }, { id: "cancella", t: "⌫", w: 1 }, { id: "invio", t: "Invio", w: 1 }]
     readonly property var righe: [lettere, segni, rari][simboli]
 
-    function isPs(pad) { return /sony|playstation|dualsense|dualshock|wireless controller/i.test(pad) }
+    function isPs(pad) { return !/xbox|nintendo/i.test(pad) && /sony|playstation|dualsense|dualshock|wireless controller/i.test(pad) }
     function apri(nome) {
         pad = nome; ps = isPs(nome)
         riga = 1; col = 0; maiusc = 0; simboli = 0; aperta = true; api.tastieraAperta = true

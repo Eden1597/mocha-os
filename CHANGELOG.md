@@ -19,6 +19,11 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Scrittura in diretta:** quello che scrivi sul telefono compare subito sulla TV, correzioni comprese. Il pulsante «Scrivi» non serve più.
 - **Cancellare:** funziona il tasto della tastiera del telefono, e c'è un pulsante apposta che continua se lo tieni premuto. Le password restano nascoste.
 
+### Mocha TV: piattaforme e ricerca
+
+- **Disney+ e Mediaset Infinity si aprono dalla scheda del film:** prima Mocha TV si bloccava mentre copiava il titolo.
+- **Togliere le piattaforme aggiunte da te:** sulla scheda premi X (△ su PlayStation), Canc o il tasto destro, due volte. Oppure usa «Aggiungi o togli piattaforme». Quelle già presenti restano.
+
 ### Telecomando del PC dal telefono
 
 - **Sempre a portata di mano:** nella pagina del Ponte rapido c'è il pulsante «Telecomando», anche senza Mocha TV. Muove il puntatore, scrive, cambia volume, mette in pausa e apre Mocha TV. Se Mocha TV è davanti, passa da solo ai suoi comandi.
