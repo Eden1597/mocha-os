@@ -72,3 +72,4 @@ code { background: rgba(0,0,0,.35); border-radius: 6px; padding: 1px 6px; overfl
 .tele1 { background: var(--acc); color: var(--crosta); font-weight: 700; font-size: 18px; margin-top: 14px; border-radius: 24px; }
 .testa { display: flex; align-items: center; gap: 12px; } .testa h1 { font-size: 22px; } .testa .tasto { padding: 0 12px; display: grid; place-items: center; }
 #casaApri { margin-bottom: 16px; }
+#casaCopia { margin-bottom: 10px; }

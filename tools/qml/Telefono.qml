@@ -215,7 +215,7 @@ Window {
                             Layout.fillWidth: true; Layout.alignment: Qt.AlignTop; spacing: 12
                             TelPasso { n: "1"; testo: "Collega il telefono al Wi-Fi «" + win.s.rete + "»." }
                             TelPasso { n: "2"; testo: "Inquadra il codice con la fotocamera e apri il link." }
-                            TelPasso { n: "3"; testo: "Sull'iPhone tocca «Aggiungi l'icona»: la prossima volta basta quella." }
+                            TelPasso { n: "3"; testo: win.numerico ? "Con questo codice non aggiungere l'icona: smette di funzionare se il PC cambia indirizzo." : "Sull'iPhone tocca «Aggiungi l'icona»: la prossima volta basta quella." }
                             TelTasto { Layout.topMargin: 2; text: win.numerico ? "Torna al codice normale" : "Il link non si apre?"; size: 13; onClicked: win.numerico = !win.numerico }
                         }
                     }

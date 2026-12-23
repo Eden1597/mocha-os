@@ -148,6 +148,7 @@ const $ = id => document.getElementById(id);
 let avvisoFine = 0;
 function avviso(t) { const a = $("avviso"); a.textContent = t; a.classList.add("su-avviso"); clearTimeout(avvisoFine); avvisoFine = setTimeout(() => a.classList.remove("su-avviso"), 2600); }
 function mostra(p) {
+  $("incolla").hidden = true;
   for (const x of ["attesa", "ponte", "tele"]) $(x).hidden = x !== p;
   $("teleTesta").hidden = io.ospite;
   if (p === "ponte") casaVedi();
@@ -163,26 +164,41 @@ function perso() {
 }
 const daIcona = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 function nonAbbinato() {
-  if (daIcona()) fermo("Icona da rifare", "Toglila dalla schermata Home, poi sul PC apri Telefono, inquadra il codice e aggiungila di nuovo.");
+  if (daIcona()) { fermo("Collega l'icona", "Apri Mocha in Safari, tocca «Aggiungi l'icona», poi «Copia il codice». Torna qui e incollalo."); $("incolla").hidden = false; }
   else fermo("Telefono non collegato", "Sul PC apri Telefono e inquadra il codice con la fotocamera.");
 }
 
 // ---- l'icona sulla schermata Home (iPhone e iPad): ha una memoria sua, quindi porta con sé un codice che vale una volta
-const casaServe = () => !io.ospite && !daIcona() && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+const iphone = () => /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+const casaServe = () => !io.ospite && !daIcona() && iphone();
 function casaVedi() {                             // «Non ora» lo riduce a un pulsante in fondo, non lo fa sparire
   const no = !!localStorage.getItem("casa");
   $("casa").hidden = !casaServe() || no; $("casaApri").hidden = !casaServe() || !no;
 }
 $("casaApri").onclick = () => { localStorage.removeItem("casa"); $("casaPrima").hidden = false; $("casaPassi").hidden = true; casaVedi(); scrollTo(0, 0); };
+// l'indirizzo ha sempre dentro il codice: l'icona funziona comunque la si aggiunga, anche dal menu di Safari senza passare da qui
+async function preparaIcona() {
+  const [r] = await chiedi({ op: "icona" });
+  if (!r.codice) throw new Error("no");
+  history.replaceState(null, "", "/#i=" + r.codice);
+}
+$("casaCopia").onclick = () => {                                       // senza https gli appunti si scrivono solo così
+  const t = document.createElement("textarea"); t.value = location.hash.slice(1); t.readOnly = true; t.style.position = "fixed"; t.style.opacity = 0;
+  document.body.append(t); t.select(); t.setSelectionRange(0, 999);
+  avviso(document.execCommand("copy") ? "Copiato: ora incollalo nell'icona" : "Non riesco a copiare"); t.remove();
+};
+$("incollaVai").onclick = () => {
+  const m = CODICE.exec($("incollaTesto").value.trim());
+  if (!m) return avviso("Questo non è il codice di Mocha");
+  $("incollaTesto").value = ""; codice = m; parti();
+};
 $("casaVai").onclick = async () => {
   try {
-    const [r] = await chiedi({ op: "icona" });
-    if (!r.codice) throw new Error("no");
-    history.replaceState(null, "", "/#i=" + r.codice);                 // è l'indirizzo che l'icona si porta via
+    await preparaIcona();
     $("casaPrima").hidden = true; $("casaPassi").hidden = false;
   } catch (e) { e instanceof Perso ? perso() : avviso("Il PC non risponde: riprova"); }
 };
-function casaChiudi() { localStorage.setItem("casa", "1"); history.replaceState(null, "", "/"); casaVedi(); }
+function casaChiudi() { localStorage.setItem("casa", "1"); casaVedi(); }
 $("casaNo").onclick = $("casaFatto").onclick = casaChiudi;
 
 // ---- mandare
@@ -417,20 +433,36 @@ $("richiedi").onclick = async () => {
 };
 
 // ---- partenza
+const CODICE = /^(?:.*#)?([ai])=([0-9a-f]{16})\.([\w-]{43})$/;
+const caso = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, "0")).join("");
+const chi = caso();                               // questa pagina: può richiedere una risposta persa per strada
+const dorme = ms => new Promise(r => setTimeout(r, ms));
+let giri = 0;
 let codice = null;                                // letto dall'indirizzo ma non ancora usato: «Riprova» riparte da qui
 async function parti() {
   mostra("attesa"); $("giro").hidden = false; $("attesaTitolo").textContent = "Mi collego…"; $("attesaTesto").textContent = ""; $("riprova").hidden = true; errori = 0;
-  let m = /^#([ai])=([0-9a-f]{16})\.([\w-]{43})$/.exec(location.hash) || codice;
+  const giro = ++giri;
+  let m = codice || CODICE.exec(location.hash);
   codice = null;
-  if (m && m[1] === "i" && localStorage.getItem("ponte")) m = null;      // l'icona riaperta: il suo codice l'ha già usato
-  if (location.hash && (!m || m[1] === "a")) history.replaceState(null, "", "/");             // il codice non resta nella barra né nella cronologia
+  if (m && m[1] === "i" && localStorage.getItem("ponte")) m = null;      // già collegata: il codice serve solo se la memoria si perde
+  if (location.hash && !location.hash.startsWith("#i=")) history.replaceState(null, "", "/");             // il codice non resta nella barra né nella cronologia
   if (m) {
     try {
-      const [r] = await busta(m[2], deb64(m[3]), { op: "abbina" }, null, 10000);
+      const gia = JSON.parse(localStorage.getItem("ponte") || "null");
+      let r;
+      for (let i = 0; ; i++) {
+        [r] = await busta(m[2], deb64(m[3]), { op: "abbina", chi, gia, chiedi: !i }, null, 10000);
+        if (giro !== giri) return;
+        if (!r.attesa) break;
+        if (i > 40) { codice = m; return fermo("Il PC non ha risposto", "Tocca Riprova, poi premi «Consenti» sul PC.", true); }
+        $("attesaTitolo").textContent = "Premi «Consenti» sul PC"; $("attesaTesto").textContent = "L'icona chiede di ricollegarsi. È una sicurezza in più.";
+        await dorme(1500);
+      }
       io.id = r.id; io.k = deb64(r.k); io.ospite = r.ospite; io.s = "";
       localStorage.setItem(r.ospite ? "tele" : "ponte", JSON.stringify({ id: r.id, k: r.k }));
       if (m[1] === "a") for (const x of ["casa", "pagina"]) localStorage.removeItem(x);
     } catch (e) {
+      if (giro !== giri) return;
       if (e instanceof Perso) return m[1] === "i" ? nonAbbinato() : fermo("Codice scaduto", "Fanne uno nuovo sullo schermo del PC.");
       codice = m; return fermo("Non riesco a collegarmi", "Controlla che il telefono sia nella stessa rete Wi-Fi del PC.", true);
     }
@@ -439,10 +471,11 @@ async function parti() {
     if (!d) return nonAbbinato();
     io.id = d.id; io.k = deb64(d.k); io.ospite = !localStorage.getItem("ponte"); io.s = "";
   }
-  try { const r = await ciao(); tv.aperta = r.tv; tv.n = 0; tv.vivo = false; mostra(io.ospite || r.tv || localStorage.getItem("pagina") === "tele" ? "tele" : "ponte"); ascoltaTv(); }
+  try { const r = await ciao(); tv.aperta = r.tv; tv.n = 0; tv.vivo = false; mostra(io.ospite || r.tv || localStorage.getItem("pagina") === "tele" ? "tele" : "ponte"); ascoltaTv();
+    if (!io.ospite && !daIcona() && iphone()) preparaIcona().catch(() => {}); }
   catch (e) { e instanceof Perso ? perso() : fermo("Il PC non risponde", "Controlla che sia acceso e che il telefono sia nella stessa rete Wi-Fi.", true); }
 }
-$("riprova").onclick = parti;
+$("riprova").onclick = () => parti();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && io.s && $("attesa").hidden) ascoltaTv(); });
-window.addEventListener("hashchange", () => { if (location.hash.startsWith("#a=")) { tv.vivo = false; parti(); } });
+window.addEventListener("hashchange", () => { if (location.hash.startsWith("#a=")) { codice = null; tv.vivo = false; parti(); } });
 parti();

@@ -41,7 +41,7 @@ PAGINE = os.path.join(core.HERE, "telefono")
 UNITA = "mochaglass-ponte.service"
 SCHERMO = "mochaglass-iphonepad.service"
 CODICE_VALE = 120                       # secondi
-ICONA_VALE = 3600                       # il codice dentro l'icona sulla schermata Home: vale una volta, per un telefono già abbinato
+ICONA_VALE = 900                        # il codice dentro l'icona sulla schermata Home entra da solo una volta, entro questo tempo; dopo serve «Consenti» sul PC
 PEZZO = 1024 * 1024                     # i file viaggiano a pezzi da 1 MB
 MASSIMO = 4 * 1024 ** 3                 # un file solo, 4 GB
 TESTO_MAX = 1024 * 1024
@@ -358,7 +358,7 @@ class Ponte:
     def codice(self, ospite, ip=None, numerico=False, comanda=True):
         with self.lock:
             adesso = time.time()
-            self.codici = {k: v for k, v in self.codici.items() if v["scade"] > adesso and (v["ospite"] != ospite or v.get("per"))}
+            self.codici = {k: v for k, v in self.codici.items() if v["scade"] > adesso and (v["ospite"] != ospite or "dato" in v)}
             ident, chiave = secrets.token_hex(8), secrets.token_bytes(32)
             self.codici[ident] = {"chiave": chiave, "scade": adesso + CODICE_VALE, "ospite": ospite, "comanda": comanda}
             ip = ip or (next(iter(self.server), None))
@@ -368,29 +368,60 @@ class Ponte:
             return "http://%s:%d/#a=%s.%s" % (host, PORTA, ident, b64(chiave))
 
     def codice_icona(self, d):
-        """L'icona sulla Home dell'iPhone ha una memoria sua, separata da Safari: questo codice le passa lo stesso abbinamento."""
+        """L'icona sulla Home dell'iPhone ha una memoria sua, separata da Safari: questo codice le passa lo stesso abbinamento.
+        Resta riconosciuto finché il telefono non viene tolto, anche dopo un riavvio; ma da solo entra una volta sola."""
         with self.lock:
-            self.codici = {k: v for k, v in self.codici.items() if v.get("per") != d["id"]}
-            ident, chiave = secrets.token_hex(8), secrets.token_bytes(32)
-            self.codici[ident] = {"chiave": chiave, "scade": time.time() + ICONA_VALE, "ospite": False, "per": d["id"]}
-            return "%s.%s" % (ident, b64(chiave))
+            i = d.get("icona")
+            if not isinstance(i, dict):
+                i = d["icona"] = {"id": secrets.token_hex(8), "chiave": b64(secrets.token_bytes(32))}
+            i["libera"] = int(time.time()) + ICONA_VALE
+            self.salva()
+            return "%s.%s" % (i["id"], i["chiave"])
+
+    def di_icona(self, ident):
+        """Il telefono a cui appartiene questo codice dell'icona."""
+        return next((d for d in self.conf["dispositivi"] if isinstance(d.get("icona"), dict) and d["icona"]["id"] == ident), None)
+
+    def abbina_icona(self, d, testa):
+        """-> l'abbinamento, o «attesa» finché dal PC non dici «Consenti»."""
+        i, adesso = d["icona"], int(time.time())
+        if i.get("libera", 0) > adesso:
+            i["libera"] = min(i["libera"], adesso + 120)       # se la risposta si perde per strada può richiederla
+            self.salva()
+            return {"id": d["id"], "k": d["chiave"], "ospite": False, "pc": socket.gethostname()}
+        quale = "icona-" + d["id"]
+        if testa.get("chiedi") and adesso - self.domande.get(quale, 0) > 15:
+            self.domande[quale] = adesso
+            self.isola({"tipo": "consenti", "da": d["nome"], "id": quale, "icona": True})
+        return {"attesa": True}
 
     def abbina(self, ident, testa, ua):
-        c = self.codici.pop(ident, None)                  # vale una volta sola
+        c = self.codici.get(ident)
         if not c or c["scade"] < time.time():
             raise Rifiuto("codice")
-        if c.get("per"):                                  # è lo stesso telefono, non uno nuovo
-            d = next((d for d in self.conf["dispositivi"] if d["id"] == c["per"]), None)
+        chi = str(testa.get("chi") or "")
+        if "dato" in c:                                   # vale una volta sola; la stessa pagina può richiedere una risposta persa
+            d = self.dispositivo(c["dato"]) if chi and chi == c["chi"] else None
             if not d:
                 raise Rifiuto("codice")
-            d["icona"] = True
+            return d, c["chiave"]
+        gia = testa.get("gia") if isinstance(testa.get("gia"), dict) else {}
+        d = next((d for d in self.conf["dispositivi"] if d["id"] == gia.get("id") and secrets.compare_digest(d["chiave"].encode(), str(gia.get("k")).encode())), None)
+        if d and not c["ospite"]:                         # è lo stesso telefono che inquadra di nuovo, non uno nuovo
+            c["dato"], c["chi"] = d["id"], chi
+            d["comanda"] = c.get("comanda", True)
+            if d["comanda"]:
+                d.pop("fermo", None)
             self.salva()
+            self.avvisa({"op": "abbinato", "nome": d["nome"], "ospite": False})
+            self.isola({"tipo": "abbinato", "da": d["nome"]})
             return d, c["chiave"]
         d = {"id": secrets.token_hex(8), "chiave": b64(secrets.token_bytes(32)), "nome": nome_telefono(ua), "quando": int(time.time())}
         if c["ospite"]:
             if not self.tv:
                 raise Rifiuto("tv")
-            self.ospiti[d["id"]] = dict(d, ospite=True)
+            d["ospite"] = True
+            self.ospiti[d["id"]] = d
         else:
             nomi = {x["nome"] for x in self.conf["dispositivi"]}
             base, i = d["nome"], 2
@@ -399,6 +430,7 @@ class Ponte:
             d["comanda"] = c.get("comanda", True)
             self.conf["dispositivi"].append(d)
             self.salva()
+        c["dato"], c["chi"] = d["id"], chi
         self.avvisa({"op": "abbinato", "nome": d["nome"], "ospite": c["ospite"]})
         if not c["ospite"]:
             self.isola({"tipo": "abbinato", "da": d["nome"]})
@@ -409,7 +441,6 @@ class Ponte:
         with self.lock:
             self.conf["dispositivi"] = [d for d in self.conf["dispositivi"] if d["id"] != ident]
             self.sessioni.pop(ident, None)
-            self.codici = {k: v for k, v in self.codici.items() if v.get("per") != ident}
             self.salva()
         if self.mani:                                        # chi non è stato tolto si ricollega da solo al prossimo tocco
             self.mani.chiudi()
@@ -432,6 +463,17 @@ class Ponte:
             with self.lock:
                 d, chiave = self.abbina(ident, testa, ua)
             return cifra(chiave, b"pc" + corpo[:12], {"id": d["id"], "k": d["chiave"], "ospite": bool(d.get("ospite")), "pc": socket.gethostname()})
+        i = None if d else self.di_icona(ident)
+        if i:
+            chiave = unb64(i["icona"]["chiave"])
+            testa, _ = decifra(chiave, b"tel" + ident.encode(), corpo)
+            if testa.get("op") != "abbina":
+                raise Rifiuto("op")
+            if not self.conf["attivo"] or not self.rete_di_casa(ip):
+                raise Rifiuto("rete")
+            with self.lock:
+                r = self.abbina_icona(i, testa)
+            return cifra(chiave, b"pc" + corpo[:12], r)
         if not d:
             raise Rifiuto("sconosciuto")
         chiave = unb64(d["chiave"])
@@ -626,6 +668,13 @@ class Ponte:
         self.novita()
 
     def consenti(self, ident):
+        if ident.startswith("icona-"):                       # l'icona sulla Home ha perso la memoria: rientra una volta
+            with self.lock:
+                for d in self.conf["dispositivi"]:
+                    if "icona-" + d["id"] == ident and isinstance(d.get("icona"), dict) and self.domande.pop(ident, None):
+                        d["icona"]["libera"] = int(time.time()) + 120
+                self.salva()
+            return
         with self.lock:
             for d in self.conf["dispositivi"]:
                 if d["id"] == ident:
@@ -1232,6 +1281,9 @@ def scheda(ev):
     if ev["tipo"] == "telecomando":
         return dict(base, icon="smartphone", label=da + " comanda il PC", sub="Mouse, tastiera e volume", detail="",
                     actions=[{"id": "ponte-scollega", "label": "Scollega"}], durata=8000)
+    if ev["tipo"] == "consenti" and ev.get("icona"):
+        return dict(base, icon="smartphone", label=da + " vuole ricollegarsi", sub="Dall'icona sulla schermata Home", detail="",
+                    actions=[{"id": "ponte-consenti:" + ev["id"], "label": "Consenti"}], durata=15000)
     if ev["tipo"] == "consenti":
         return dict(base, icon="smartphone", label=da + " vuole comandare il PC", sub="L'avevi scollegato", detail="",
                     actions=[{"id": "ponte-consenti:" + ev["id"], "label": "Consenti"}], durata=15000)

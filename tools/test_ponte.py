@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -239,17 +240,61 @@ class Servizio(unittest.TestCase):
         self.assertFalse(os.path.exists(T.GETTONE) or self.p.conf["telecomando"] or self.p.mani.chi)
         T.GETTONE = vecchio
 
+    def icona(self, tel):
+        i, k = self.op(tel, op="icona")[0]["codice"].split(".")
+        return i, P.unb64(k)
+
+    def test_icona_dura(self):
+        """Il codice dell'icona sopravvive a un riavvio; dopo il primo uso rientra solo con «Consenti»."""
+        tel, _ = self.telefono()
+        c = self.icona(tel)
+        self.assertEqual(self.icona(tel), c)                                    # sempre lo stesso: l'icona già aggiunta resta buona
+        self.p.conf["dispositivi"] = json.loads(json.dumps(self.p.conf["dispositivi"]))
+        with open(P.CONF) as f:
+            self.assertEqual(json.load(f)["dispositivi"][0]["icona"]["id"], c[0])
+        d = self.p.conf["dispositivi"][0]
+        self.assertEqual(self.chiedi(c, {"op": "abbina"})[0]["id"], tel[0])
+        self.assertLessEqual(d["icona"]["libera"] - time.time(), 120)
+        d["icona"]["libera"] = 0
+        self.p.consenti("icona-" + d["id"])                                     # nessuno l'ha chiesto: non apre niente
+        self.assertEqual(self.chiedi(c, {"op": "abbina"})[0], {"attesa": True})
+        n = len(self.eventi)
+        self.chiedi(c, {"op": "abbina", "chiedi": True})
+        self.chiedi(c, {"op": "abbina", "chiedi": True})
+        self.assertEqual(self.eventi[n:], [{"tipo": "consenti", "da": d["nome"], "id": "icona-" + d["id"], "icona": True}])      # una scheda, non dieci
+        self.p.consenti("icona-" + d["id"])
+        self.assertEqual(P.unb64(self.chiedi(c, {"op": "abbina"})[0]["k"]), tel[1])
+        self.p.conf["reti"] = []
+        self.assertEqual(self.chiedi(c, {"op": "abbina"}), 403)                 # mai fuori dalla rete di casa
+
+    def test_stesso_telefono(self):
+        """Inquadrare di nuovo non crea un doppione; una risposta persa si può richiedere, ma solo dalla stessa pagina."""
+        def codice(**k):
+            i, c = self.p.codice(False, None, True, **k).split("#a=")[1].split(".")
+            return i, P.unb64(c)
+        tel, _ = self.telefono()
+        d = self.p.conf["dispositivi"][0]
+        d["fermo"] = True
+        gia = {"id": d["id"], "k": d["chiave"]}
+        c = codice(comanda=False)
+        self.assertEqual(self.chiedi(c, {"op": "abbina", "gia": gia, "chi": "x"})[0]["id"], tel[0])
+        self.assertTrue(d["fermo"] and not d["comanda"])
+        self.assertEqual(self.chiedi(c, {"op": "abbina", "chi": "x"})[0]["id"], tel[0])
+        self.assertEqual(self.chiedi(c, {"op": "abbina", "chi": "y"}), 410)
+        self.assertEqual(self.chiedi(c, {"op": "abbina"}), 410)
+        self.assertEqual(len(self.p.conf["dispositivi"]), 1)
+        self.chiedi(codice(), {"op": "abbina", "gia": dict(gia, k="sbagliata"), "chi": "x"})
+        self.assertEqual(len(self.p.conf["dispositivi"]), 2)                    # chi non sa la chiave è un telefono nuovo
+
     def test_icona(self):
-        """L'icona sulla schermata Home è lo stesso telefono: stesso nome, niente doppione, codice valido una volta."""
+        """L'icona sulla schermata Home è lo stesso telefono: stesso nome, niente doppione."""
         tel, _ = self.telefono()
         i, k = self.op(tel, op="icona")[0]["codice"].split(".")
         r, _x = self.chiedi((i, P.unb64(k)), {"op": "abbina"})
         self.assertEqual((r["id"], P.unb64(r["k"])), (tel[0], tel[1]))
         self.assertEqual(len(self.p.conf["dispositivi"]), 1)
-        self.assertEqual(self.chiedi((i, P.unb64(k)), {"op": "abbina"}), 410)
-        i, k = self.op(tel, op="icona")[0]["codice"].split(".")
         self.p.codice(False)                                                    # un codice nuovo per un altro telefono non lo cancella
-        self.assertIn(i, self.p.codici)
+        self.assertEqual(self.chiedi((i, P.unb64(k)), {"op": "abbina"})[0]["id"], tel[0])
         self.p.togli(tel[0])                                                    # tolto il telefono, muore anche il codice dell'icona
         self.assertEqual(self.chiedi((i, P.unb64(k)), {"op": "abbina"}), 410)
 

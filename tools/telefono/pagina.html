@@ -24,6 +24,10 @@
   <h1 id="attesaTitolo">Mi collego…</h1>
   <p id="attesaTesto"></p>
   <button id="riprova" class="tasto" hidden>Riprova</button>
+  <div id="incolla" class="riga" hidden>
+    <input id="incollaTesto" type="text" placeholder="Tieni premuto e incolla" aria-label="Codice dell'icona" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="incollaVai" class="tasto">Collega</button>
+  </div>
 </main>
 
 <main id="ponte" class="pagina" hidden>
@@ -37,8 +41,9 @@
       <ol>
         <li>Tocca <b>Condividi</b> <svg class="inlinea" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2"/></svg> in Safari. Se non c'è, tocca prima <b>⋯</b>.</li>
         <li>Scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>.</li>
-        <li>Apri subito l'icona <b>Mocha</b>: il collegamento passa a lei.</li>
+        <li>Apri subito l'icona <b>Mocha</b>: il collegamento passa a lei e ci resta. Se ti chiede un codice, copialo da qui sotto.</li>
       </ol>
+      <button id="casaCopia" class="tasto largo">Copia il codice</button>
       <button id="casaFatto" class="tasto largo">Fatto</button>
     </div>
   </section>
