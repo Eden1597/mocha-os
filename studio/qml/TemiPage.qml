@@ -7,6 +7,12 @@ import Mocha
 Item {
     id: page
     property bool notte: temi.momento === "notte"
+    // Tab può arrivare a una scheda fuori vista: la porta dentro
+    function mostra(o) {
+        const f = scorri.contentItem, y = o.mapToItem(f.contentItem, 0, 0).y
+        if (y < f.contentY + 20) f.contentY = Math.max(0, y - 20)
+        else if (y + o.height > f.contentY + f.height - 80) f.contentY = Math.min(f.contentHeight - f.height, y + o.height - f.height + 80)
+    }
     readonly property int colonne: Math.max(2, Math.floor((width - 44 + 16) / 296))
     onVisibleChanged: if (visible) temi.prepara()
     Component.onCompleted: if (visible) temi.prepara()
@@ -71,6 +77,12 @@ Item {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: width * 9 / 16
                                 Rectangle { anchors.fill: parent; radius: 14; color: Theme.crust }
+                                Txt {
+                                    anchors { fill: parent; margins: 16 }
+                                    visible: (page.notte ? carta.t.notte : carta.t.giorno) === ""
+                                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; wrapMode: Text.WordWrap
+                                    text: temi.attesa; size: 13; color: temi.fallite ? Theme.peach : Theme.text
+                                }
                                 Foto { anchors.fill: parent; source: carta.t.giorno }
                                 Foto { anchors.fill: parent; source: carta.t.notte; mostra: page.notte }
                                 Row {
@@ -108,12 +120,14 @@ Item {
                                     activeFocusOnTab: enabled
                                     Accessible.role: Accessible.Button; Accessible.name: "Applica il tema " + carta.t.nome
                                     onClicked: temi.applica(carta.t.id)
+                                    onActiveFocusChanged: if (activeFocus) page.mostra(this)
                                 }
                                 Btn {
                                     text: "Ascolta"; icon: "audio-volume-high-symbolic"
                                     activeFocusOnTab: true
                                     Accessible.role: Accessible.Button; Accessible.name: "Ascolta i suoni del tema " + carta.t.nome
                                     onClicked: temi.suona(carta.t.suoni)
+                                    onActiveFocusChanged: if (activeFocus) page.mostra(this)
                                 }
                             }
                         }
@@ -127,7 +141,7 @@ Item {
     // in basso: com'è andata, e il ritorno a com'era
     Rectangle {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 12 }
-        visible: esito.text !== "" || temi.attivo !== ""
+        visible: esito.text !== "" || temi.tornabile || temi.fallite
         height: 56; radius: 20
         color: Theme.mantle
         border.width: 1; border.color: win.line
@@ -135,10 +149,17 @@ Item {
             anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 8
             spacing: 12
             Txt { id: esito; Layout.fillWidth: true; elide: Text.ElideRight; size: 14
-                  color: temi.errore ? Theme.peach : Theme.text
-                  text: temi.messaggio !== "" ? temi.messaggio : temi.attivo !== "" ? "Il desktop di prima è salvato: puoi tornarci quando vuoi." : "" }
+                  color: temi.errore || temi.fallite && temi.messaggio === "" ? Theme.peach : Theme.text
+                  text: temi.messaggio !== "" ? temi.messaggio : temi.fallite ? "Alcune miniature non sono riuscite. I temi si possono applicare lo stesso." : temi.tornabile ? "Il desktop di prima è salvato: puoi tornarci quando vuoi." : "" }
             Btn {
-                visible: temi.attivo !== ""
+                visible: temi.fallite
+                text: "Riprova"; icon: "view-refresh-symbolic"
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button; Accessible.name: "Riprova a preparare le miniature"
+                onClicked: temi.prepara()
+            }
+            Btn {
+                visible: temi.tornabile
                 text: "Torna a com'era"; icon: "edit-undo-symbolic"
                 enabled: !temi.busy; opacity: enabled ? 1 : 0.45
                 activeFocusOnTab: true

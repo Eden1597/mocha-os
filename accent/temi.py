@@ -155,10 +155,20 @@ def _studio(*a):
 
 
 def _valori():
+    """I valori applicati davvero: una bozza di Studio mai applicata non e' «com'era»."""
     out = {}
+    try:
+        with open(os.path.join(HOME, ".config/mochaglass/studio/current.json")) as fh:
+            d = json.load(fh)
+        applicati, bozza = d["applied"], d.get("values", {})
+    except (OSError, ValueError, KeyError):
+        applicati = bozza = None
     for k in VALORI:
         try:
-            out[k] = json.loads(_studio("get", k).stdout)
+            if applicati is None or applicati.get(k) == bozza.get(k):
+                out[k] = json.loads(_studio("get", k).stdout)
+            else:
+                out[k] = applicati[k] if k in applicati else json.loads(_studio("get", k, "--default").stdout)
         except ValueError:
             pass
     return out
@@ -246,12 +256,19 @@ def applica(ident, dillo=print):
         c = leggi_coppia()
         if c:
             prima = dict(prima, coppia={} if cambiato_a_mano(c, attuali) else c)
-            _butta_coppia()
         dc, cfg, fase = _giornata()
         m = momento(cfg, fase)
         scrivi({"tema": ident, "momento": m, "sfondi": sfondi, "barra": barra, "schermi": misure(schermi), "prima": prima})
         dillo("Applico il tema «%s»…" % t["nome"])
-        w.apply("per", sfondi[m], schermi)
+        try:
+            w.apply("per", sfondi[m], schermi)
+        except Exception:                                 # Plasma non risponde: resta valido quello che c'era
+            if st:
+                scrivi(st)
+            else:
+                os.remove(STATO)
+            raise
+        _butta_coppia()
         _suoni(tema_suoni(t["suoni"]))
         _imposta({"icone.adatta": "tutte", "icone.forma": t["forma"], "accent.mode": "auto"})
         _barra(prima.get("valori", {}))
@@ -302,8 +319,9 @@ def cambiato_a_mano(st, attuali):
 
 def _prepara_coppia(a):
     m, mode, scelta, schermi = a
-    f = {k: colorazioni.crea(v["nome"], v["colore"], m, v["formato"], uscita=COLORI) if isinstance(v, dict) else v for k, v in scelta.items()}
     w = _walls()
+    f = {k: colorazioni.crea(v["nome"], v["colore"], m, v["formato"], uscita=COLORI) if isinstance(v, dict)
+         else w.resolve(v) or v for k, v in scelta.items()}      # un pacchetto di KDE e' una cartella
     if mode == "span":
         out = w.make_span(f["all"], schermi, os.path.join(COLORI, m))
     else:
@@ -337,8 +355,8 @@ def coppia(mode, scelta):
         c = _coppia(mode, scelta, schermi)
         _, cfg, fase = _giornata()
         c["momento"] = momento(cfg, fase)
-        scrivi(c, COPPIA)
         w.apply("per", c["sfondi"][c["momento"]], schermi)
+        scrivi(c, COPPIA)
     return c
 
 

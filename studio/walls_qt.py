@@ -52,6 +52,10 @@ class WallsBackend(QObject):
     def _clean_cache(days=7):
         """Le immagini intere scaricate per l'anteprima e mai applicate spariscono dopo una settimana."""
         import time
+        try:
+            temi_qt.motore.pulisci_colori()               # solo all'avvio: durante l'uso una colorazione provata puo' servire ancora
+        except Exception:
+            pass
         d = sources.FULL_CACHE
         try:
             for f in os.listdir(d):
@@ -397,7 +401,6 @@ class WallsBackend(QObject):
                     res = temi_qt.applica_coppia(mode, {**picks2, **coppie})
                 else:
                     res = walls.apply(mode, picks2, scr)
-                temi_qt.motore.pulisci_colori()
                 msg = ("ok|" + "; ".join(warn)) if res else "niente da applicare"
             except Exception as e:
                 msg = "errore: %s" % e

@@ -43,11 +43,13 @@ Sotto c'è Fedora, con i suoi pacchetti e i suoi aggiornamenti. Sopra, un deskto
 
 ## Il desktop
 
-**Mocha Island** è la pillola nera al centro della barra. Di solito mostra l'ora. Quando parte un brano, un timer, un download o una registrazione cambia forma e lo fa vedere, e da lì si può anche rispondere a una notifica. Un clic la apre su calendario, promemoria e scorciatoie.
+**Mocha Island** è la pillola nera al centro della barra. Di solito mostra l'ora. Quando parte un brano, un timer, un download o una registrazione cambia forma e lo fa vedere, e da lì si può anche rispondere a una notifica. Ogni avviso ha la sua icona animata: la batteria si svuota, la campanella dondola, la spunta si disegna. Un clic la apre su calendario, promemoria e scorciatoie.
 
 **Il menu** cambia durante la giornata: propone il documento lasciato a metà, il gioco o la musica di prima e le app che di solito si aprono a quell'ora.
 
 **Hover** si apre con <kbd>Alt</kbd> <kbd>Spazio</kbd>. Cerca app e file, anche dentro i documenti, fa i conti e capisce frasi come «ricordami domani alle 9 di…» o «spegni tra 30 min».
+
+**L'orologio** sulla scrivania ha dodici modelli, sei digitali e sei analogici. Quando scatta il minuto si muovono solo le cifre che cambiano.
 
 **I widget** vanno dal meteo alla musica, dalle note al conto alla rovescia. Si adattano allo spazio che hanno e ognuno ha il suo stile, dal vetro al colore pieno.
 
@@ -59,9 +61,11 @@ Sotto c'è Fedora, con i suoi pacchetti e i suoi aggiornamenti. Sopra, un deskto
 
 Il colore d'accento si prende dallo sfondo e arriva ovunque: icone, pulsanti, terminale, Firefox, Telegram, VS Code, Steam. Può anche seguire l'ora del giorno o la copertina del brano che sta suonando.
 
+**I temi pronti** sono sette: Mocha, Caffè, Lago, Bosco, Oceano, Ciliegia e Mosaico. Ognuno mette insieme sfondo, colore, forma delle icone e suoni. Di giorno e di notte l'immagine resta la stessa, cambiano i colori. Se non piace, «Torna a com'era» rimette tutto a posto.
+
 **Mocha Studio** raccoglie tutto quello che riguarda l'aspetto, con l'anteprima accanto. **Impostazioni** fa lo stesso per rete, suono, schermi e notifiche, e quando serve apre la pagina completa di KDE.
 
-Gli sfondi inclusi sono dodici. Quelli vivi seguono il meteo: nuvole, pioggia, neve, stelle.
+Gli sfondi inclusi sono dodici, ognuno in sei colorazioni. Quelli vivi seguono il meteo: nuvole, pioggia, neve, stelle.
 
 <br>
 
@@ -86,7 +90,8 @@ Tra gli altri:
 | **Sottotitoli dal vivo** | Scrive quello che si sente dal PC, senza salvarlo |
 | **Cattura lunga** | Una pagina intera in una sola immagine o in PDF |
 | **Custodia** | Copie cifrate dei file su un disco esterno |
-| **Ponte rapido** | Scambia foto, link e testo con il telefono, senza app |
+| **Telefono** | Scambia foto, file e testo con il telefono e lo usa come telecomando, senza app |
+| **Acqua e pause** | Ricorda di bere e di alzarsi, solo se lo si accende |
 | **Mocha Store** | App di Fedora, Flathub e GitHub in un posto solo |
 
 L'elenco completo, con ricerca e filtri, è in [docs/index.html](docs/index.html): va scaricato e aperto nel browser.
@@ -132,9 +137,10 @@ Giochi, streaming e video a tutto schermo, da usare con il controller dal divano
 Alcune parti sono state provate solo con dispositivi simulati e vanno considerate sperimentali:
 
 - **Custodia**, non ancora provata con un disco esterno vero
-- **Ponte rapido**, **telefono come telecomando** e **Foto dell'iPhone**, non ancora provati con un telefono vero
+- **Telefono**, telecomando compreso, e **Foto dell'iPhone**, non ancora provati con un telefono vero
 - **Trasmetti alla TV**, non ancora provato con una TV
 - **Netflix, Prime Video e Disney+** in Mocha TV: la riproduzione con un account non è ancora verificata
+- **Temi pronti**, **orologio**, **notifiche animate** e **Acqua e pause**: sono appena arrivati e hanno alle spalle solo le prove, non l'uso di tutti i giorni
 
 Non c'è ancora una ISO da scaricare. Le novità, giorno per giorno, sono nel [registro delle modifiche](CHANGELOG.md).
 

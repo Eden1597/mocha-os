@@ -4,6 +4,28 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ## 1.0 — 23 dicembre 2026
 
+### Per chi installa Mocha OS
+
+- **Cattura lunga e testo rapido** funzionano subito: il pacchetto porta con sé il programma che gira la rotella e incolla.
+- **Aggiornamenti:** la prossima ISO tiene attive le fonti di Darkly (stile delle finestre) e Panel Colorizer (vetro della barra). Prima quei due pacchetti non si aggiornavano più.
+- **«App pronte dopo l'accesso» è già accesa.** Si spegne da Impostazioni › App.
+- **Acqua e pause e Telegram nascosto all'accesso** restano spenti finché non li accendi.
+
+### Ancora sperimentale
+
+Queste novità sono state provate con dati e dispositivi finti, o solo per poco:
+
+- **Telefono:** non ancora usato con un iPhone o un Android vero.
+- **Temi, orologio, notifiche animate, acqua e pause:** controllati uno per uno nelle prove, non ancora nell'uso di tutti i giorni.
+- **Installazione:** pacchetto nuovo costruito e controllato, non ancora installato su un PC pulito.
+
+### Telefono
+
+- **Al posto di «Ponte rapido»:** una finestra sola per collegare un telefono, mandargli file, aprire quelli ricevuti e scegliere chi può comandare il PC. I telefoni già collegati restano.
+- **Telecomando per ogni telefono:** ognuno ha il suo interruttore. «Scollega» ferma subito chi sta comandando, che riprende solo quando premi «Consenti» sul PC. Mai a schermo bloccato, come prima.
+- **Pagina del telefono più semplice:** Telecomando in cima, foto, file e testo subito sotto. I file scelti sul PC compaiono da soli.
+- **iPhone:** la pagina si tiene come icona sulla schermata Home, senza collegare il telefono una seconda volta.
+
 ### Temi pronti
 
 - **Sette temi** in Mocha Studio › Temi: Mocha, Caffè, Lago, Bosco, Oceano, Ciliegia e Mosaico. Ognuno cambia insieme sfondo, colore, forma delle icone e suoni. «Ascolta» fa sentire un suono prima di scegliere.
@@ -47,8 +69,8 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 ### Ritocchi prima della ISO
 
 - **Finestre su misura:** Pulizia, Note, «Perché è lento?» e Custodia sono alte quanto quello che mostrano. Sui portatili piccoli nessuna finestra esce più dallo schermo.
-- **Scritte più leggibili:** le più piccole passano da 11 a 12 punti.
-- **Impostazioni:** icone tutte a linea e di un colore solo. Quelle sul fondo colorato ora si vedono bene.
+- **Scritte più leggibili:** le più piccole passano da 11 a 12 pixel.
+- **Impostazioni:** icone a linea e di un colore solo; restano a colori quelle delle app di Mocha OS. Quelle sul fondo colorato ora si vedono bene.
 - **Finestre più rapide:** si aprono e si chiudono in circa un quinto di tempo in meno. L'isola resta com'era.
 - **Promemoria:** quando ne scade uno senti un suono, tranne con «Non disturbare».
 - **Dock di chi installa Mocha OS:** c'è Writer; Terminale e Mocha Studio restano nel menu.
@@ -77,20 +99,13 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ### Telecomando del PC dal telefono
 
-- **Sempre a portata di mano:** nella pagina del Ponte rapido c'è il pulsante «Telecomando», anche senza Mocha TV. Muove il puntatore, scrive, cambia volume, mette in pausa e apre Mocha TV. Se Mocha TV è davanti, passa da solo ai suoi comandi.
-- **Spento finché non lo accendi:** si accende in Ponte rapido › Telecomando del PC, e KDE chiede conferma. Vale solo per i telefoni abbinati e nella rete di casa.
+- **Sempre a portata di mano:** nella pagina che si apre sul telefono c'è il pulsante «Telecomando», anche senza Mocha TV. Muove il puntatore, scrive, cambia volume, mette in pausa e apre Mocha TV. Se Mocha TV è davanti, passa da solo ai suoi comandi.
+- **Spento finché non lo accendi:** si accende nella finestra Telefono, e KDE chiede conferma. Vale solo per i telefoni abbinati e nella rete di casa.
 - **Si vede sempre:** finché un telefono comanda il PC l'isola lo mostra, con «Scollega». A schermo bloccato si ferma.
 
 ### Volume
 
 - **Tasti del volume:** dopo aver staccato e ricollegato le casse USB, il componente di KDE continuava a regolare l'uscita interna: la barra si muoveva, l'audio no. L'ho riavviato. Se ricapita, Mocha se ne accorge e lo riavvia da sola.
-
-### 23 dicembre 2026 – Telefono
-
-- **«Telefono» al posto di «Ponte rapido»**: una finestra sola per collegare un telefono, mandargli file, aprire quelli ricevuti e scegliere chi può comandare il PC. I telefoni già collegati restano.
-- **Telecomando per ogni telefono**: ognuno ha il suo interruttore. «Scollega» ferma subito chi sta comandando, che riprende solo quando premi «Consenti» sul PC. Mai a schermo bloccato, come prima.
-- **Pagina del telefono più semplice**: Telecomando in cima, foto, file e testo subito sotto. I file scelti sul PC compaiono da soli.
-- **iPhone**: la pagina si tiene come icona sulla schermata Home senza collegare il telefono una seconda volta. Da provare con un iPhone vero.
 
 ## 0.7 — 22 dicembre 2026
 

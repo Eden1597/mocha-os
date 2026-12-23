@@ -39,7 +39,7 @@ def main(a):
     first_run(st)
     cmd = a[0] if a else "status"
     if cmd == "get":
-        print(json.dumps(st.get(a[1]), ensure_ascii=False))
+        print(json.dumps(schema.params[a[1]]["default"] if "--default" in a[2:] else st.get(a[1]), ensure_ascii=False))
     elif cmd == "set":
         ids = []
         for pid, val in zip(a[1::2], a[2::2]):

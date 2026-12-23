@@ -694,7 +694,7 @@ CH("icone.adatta", "Quali icone adattare", "mancanti", [("mancanti", "Solo quell
 CH("icone.forma", "Forma della tessera", "squircle", [("squircle", "Morbida"), ("quadrato", "Quadrato"),
    ("cerchio", "Cerchio"), ("biscotto", "Biscotto"), ("quadrifoglio", "Quadrifoglio"), ("esagono", "Esagono"), ("foglia", "Foglia"),
    ("goccia", "Goccia"), ("arco", "Arco"), ("gemma", "Gemma"), ("originale", "Originale (le icone da adattare usano la forma morbida)")])
-N("icone.raggio", "Arrotondamento (solo «Quadrato arrotondato»)", 24, 0, 50, 1, "%")
+N("icone.raggio", "Arrotondamento (solo «Quadrato»)", 24, 0, 50, 1, "%")
 
 
 section("Orologio della scrivania", "clock")

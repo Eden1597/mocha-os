@@ -115,6 +115,7 @@ Item {
             onTriggered: { if (walls.testQuery.endsWith("span")) page.mode = "span"
                            page.pick(walls.gallery.find(i => temi.momentoDi(i.path) !== "")); page.colora("oceano", "") } }
     function pick(item) {
+        nonColorato = false
         const p = Object.assign({}, picks)
         const v = { path: item.path, file: item.file }
         // i nostri sfondi seguono giorno e notte: resta scelto questo monitor, così si vedono i colori
@@ -138,17 +139,20 @@ Item {
     readonly property string base: scelto ? scelto.base || scelto.path : ""
     readonly property string suo: base !== "" && !onlineTab ? temi.momentoDi(base) : ""
     property bool coloro: false
+    property bool nonColorato: false
     function colora(colore, momento) {
         const p = Object.assign({}, picks)
         // momento "" = segue giorno e notte
         p[chiave] = { path: base, file: scelto.file, base: base, colore: colore, momento: momento, attesa: true }
-        picks = p; coloro = true
+        picks = p; coloro = true; nonColorato = false
         temi.colora(base, colore, momento)
     }
     Connections {
         target: temi
         function onColorato(path, colore, momento, file) {
             const p = Object.assign({}, page.picks)
+            // non riuscita: si torna allo sfondo originale, e lo si dice
+            if (!file) page.nonColorato = true
             for (const k in p) if (p[k].base === path && p[k].colore === colore && p[k].momento === momento)
                 p[k] = file ? { path: momento === "" ? path : file, file: file, base: path, colore: colore, momento: momento }
                             : { path: path, file: path }
@@ -166,7 +170,7 @@ Item {
     }
     function applyPicks() {
         const out = {}
-        for (const k in picks) out[k] = picks[k].base && picks[k].momento === "" ? { path: picks[k].base, colore: picks[k].colore } : picks[k].path
+        for (const k in picks) if ((mode === "per") === (k !== "all")) out[k] = picks[k].base && picks[k].momento === "" ? { path: picks[k].base, colore: picks[k].colore } : picks[k].path
         walls.apply(mode, out)
     }
     // un'immagine qualsiasi dal PC
@@ -214,7 +218,7 @@ Item {
         Item {
             id: desk
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.min(page.onlineTab ? 170 : 260, width * page.bh / page.bw)
+            Layout.preferredHeight: Math.min(page.onlineTab ? 170 : (page.height < 640 ? 110 : 260), width * page.bh / page.bw)
             Behavior on Layout.preferredHeight { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
             readonly property real k: Math.min(width / page.bw, height / page.bh)
             readonly property real gap: 10
@@ -494,7 +498,7 @@ Item {
                         readonly property bool on: (page.scelto && page.scelto.colore || "originale") === modelData.id
                         implicitWidth: 40; implicitHeight: 40; radius: 20
                         color: tocco.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : "transparent"
-                        border.width: on || activeFocus ? 2 : 0; border.color: on ? page.accent : Qt.rgba(1, 1, 1, 0.4)
+                        border.width: on || activeFocus ? 2 : 0; border.color: activeFocus ? Theme.text : page.accent
                         activeFocusOnTab: true
                         Accessible.role: Accessible.RadioButton; Accessible.name: modelData.nome; Accessible.checked: on
                         Accessible.onPressAction: prendi()
@@ -513,10 +517,12 @@ Item {
                     }
                 }
                 Txt { Layout.fillWidth: true; size: 13; alpha: 0.75; leftPadding: 4
+                      color: page.nonColorato ? Theme.peach : Theme.text
                       text: page.coloro ? "Coloro lo sfondo…"
+                          : page.nonColorato ? "Colore non riuscito, resta l'originale. Riprova."
                           : (temi.colori.find(c => c.id === (page.scelto && page.scelto.colore || "originale")) || {}).nome || "" }
                 Repeater {
-                    model: [["", "Segue giorno e notte"], ["giorno", "Giorno"], ["notte", "Notte"]]
+                    model: [["", "Giorno e notte"], ["giorno", "Solo giorno"], ["notte", "Solo notte"]]
                     Btn {
                         required property var modelData
                         text: modelData[1]

@@ -6,7 +6,7 @@ import subprocess
 import sys
 import threading
 
-from PySide6.QtCore import QObject, Property, Signal, Slot
+from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot
 
 ACC = os.path.expanduser("~/.local/share/mochaglass-accent")
 MOTORE = os.path.join(ACC, "temi.py")
@@ -48,16 +48,23 @@ class TemiBackend(QObject):
     colorato = Signal(str, str, str, str)                 # sfondo originale, colore, momento, file («» se non riesce)
     _riga = Signal(str)
     _fine = Signal(bool, str)
+    _foto_fine = Signal(bool)
 
     def __init__(self, studio=None, sfondi=None):
         super().__init__()
         self._studio, self._sfondi = studio, sfondi
         self._foto, self._icone, self._app = {}, "", []
-        self._pronte = False
+        self._pronte = False                              # True mentre arrivano, e quando ci sono
+        self._foto_fallite = False
         self._busy, self._su, self._messaggio, self._errore = False, "", "", False
         self._stato = motore.leggi()
         self._riga.connect(self._leggi_riga)
         self._fine.connect(self._finito)
+        self._foto_fine.connect(self._anteprime_finite)
+        if sfondi:
+            sfondi.screensChanged.connect(self.cambiato)  # sfondo scelto a mano: il tema non e' piu' «In uso»
+        self._zitto = QTimer(self, singleShot=True, interval=5000)
+        self._zitto.timeout.connect(self._basta)
 
     # ---- anteprime: si preparano la prima volta che si apre la pagina
     @Slot()
@@ -66,7 +73,8 @@ class TemiBackend(QObject):
         self.cambiato.emit()
         if self._pronte:
             return
-        self._pronte = True
+        self._pronte, self._foto_fallite = True, False
+        self.cambiato.emit()
         threading.Thread(target=self._anteprime, daemon=True).start()
 
     def _anteprime(self):
@@ -74,9 +82,24 @@ class TemiBackend(QObject):
             p = subprocess.Popen(["nice", sys.executable, MOTORE, "anteprime"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
             for r in p.stdout:
                 self._riga.emit(r)
-            p.wait()
+            self._foto_fine.emit(p.wait() == 0)
         except OSError:
-            pass
+            self._foto_fine.emit(False)
+
+    def _anteprime_finite(self, ok):
+        self._pronte, self._foto_fallite = ok, not ok
+        self.cambiato.emit()
+
+    @Property(str, notify=cambiato)
+    def attesa(self):
+        """Che cosa dire al posto delle miniature che mancano."""
+        if self._foto_fallite:
+            return "Miniatura non riuscita. Premi «Riprova» in basso."
+        return "Preparo la miniatura…"
+
+    @Property(bool, notify=cambiato)
+    def fallite(self):
+        return self._foto_fallite
 
     def _leggi_riga(self, r):
         try:
@@ -98,7 +121,14 @@ class TemiBackend(QObject):
 
     @Property(str, notify=cambiato)
     def attivo(self):
-        return self._stato.get("tema", "")
+        """Il tema in uso; «» se dopo lo sfondo e' stato scelto a mano, cosi' lo si puo' riapplicare."""
+        st = self._stato
+        attuali = {str(s["id"]): s["image"] for s in (self._sfondi.screens if self._sfondi else [])}
+        return "" if not st or motore.cambiato_a_mano(st, attuali) else st["tema"]
+
+    @Property(bool, notify=cambiato)
+    def tornabile(self):
+        return bool(self._stato)
 
     @Property(str, notify=cambiato)
     def momento(self):
@@ -133,6 +163,7 @@ class TemiBackend(QObject):
         if self._busy:
             return
         self._busy, self._su, self._errore = True, su, False
+        self._zitto.stop()
         self._messaggio = "Preparo…" if su else "Rimetto tutto com'era…"
         self.cambiato.emit()
 
@@ -148,11 +179,17 @@ class TemiBackend(QObject):
     def _finito(self, ok, riga):
         self._busy, self._su, self._errore = False, "", not ok
         self._stato = motore.leggi()
+        if ok:
+            self._zitto.start()
         self._messaggio = riga + "." if ok else "Il tema non è cambiato (%s). Riprova tra poco." % riga
         if self._studio:
             self._studio.ricarica(list(motore.VALORI))    # valori cambiati dal motore, fuori da questa finestra
         if self._sfondi:
             self._sfondi.refresh()
+        self.cambiato.emit()
+
+    def _basta(self):
+        self._messaggio = ""
         self.cambiato.emit()
 
     @Slot(str)

@@ -48,6 +48,12 @@ ColumnLayout {
         }
     }
 
+    Txt {
+        visible: pv.v["icone.adatta"] !== "tutte"
+        Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.75
+        text: "Ora la forma vale solo per le app senza un'icona fatta apposta. Scegline una qui sotto per averla su tutte, come nell'anteprima."
+    }
+
     GridLayout {
         Layout.fillWidth: true
         columns: 5; rowSpacing: 8; columnSpacing: 8

@@ -372,7 +372,8 @@ def salva_piena(img, ids):
     from PySide6.QtCore import Qt
     d = PIENE + ".nuove"
     os.makedirs(d, exist_ok=True)
-    primo, *altri = sorted(ids)
+    # org.telegram.desktop.desktop: Plasma toglie «.desktop» due volte, e per il dock l'app e' org.telegram
+    primo, *altri = sorted(set(ids) | {i[:-8] for i in ids if i.endswith(".desktop")})
     img.scaled(160, 160, Qt.IgnoreAspectRatio, Qt.SmoothTransformation).save(os.path.join(d, primo + ".png"), "PNG", 80)
     for i in altri:
         shutil.copy(os.path.join(d, primo + ".png"), os.path.join(d, i + ".png"))

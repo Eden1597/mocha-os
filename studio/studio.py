@@ -438,6 +438,11 @@ def main():
     eng = QQmlApplicationEngine()
     eng.addImportPath(os.path.join(os.path.dirname(HERE), "mochaglass-tools", "qml"))   # colori comuni
     eng.rootContext().setContextProperty("studio", backend)
+    try:                                                  # «Lentezza animazioni», come negli strumenti: 1,25 e' il valore di serie, 0 = spente
+        lento = max(0.0, min(4.0, float(kread("kdeglobals", ["KDE"], "AnimationDurationFactor", "1.25")))) / 1.25
+    except ValueError:
+        lento = 1.0
+    eng.rootContext().setContextProperty("animFactor", lento)
     sys.path.append(os.path.join(os.path.dirname(HERE), "mochaglass-tools"))
     from PySide6.QtQuick import QQuickWindow
     from sfocato import Vetri

@@ -249,6 +249,12 @@ def main():
     for x in os.listdir(repo):
         if x not in tieni:
             p = os.path.join(repo, x)
+            if x == "docs":           # le schermate del README sono fatte a mano
+                for y in os.listdir(p):
+                    if y != "immagini":
+                        q = os.path.join(p, y)
+                        shutil.rmtree(q) if os.path.isdir(q) else os.remove(q)
+                continue
             shutil.rmtree(p) if os.path.isdir(p) and not os.path.islink(p) else os.remove(p)
     saltati = []
     for src, dst in PEZZI.items():
