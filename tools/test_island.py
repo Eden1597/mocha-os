@@ -44,6 +44,26 @@ class Screen(unittest.TestCase):
 
 
 
+class Schermi(unittest.TestCase):
+    """A schermo spento l'isola non disegna: capire quando lo sono davvero tutti."""
+
+    def prova(self, *stati):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            for i, (collegato, dpms) in enumerate(stati):
+                os.makedirs(f"{d}/card1-DP-{i}")
+                for nome, v in (("status", collegato), ("dpms", dpms)):
+                    with open(f"{d}/card1-DP-{i}/{nome}", "w") as fh:
+                        fh.write(v + "\n")
+            return I.schermi_spenti(d)
+
+    def test_schermi(self):
+        self.assertTrue(self.prova(("connected", "Off"), ("connected", "Off"), ("disconnected", "On"), ("unknown", "On")))
+        self.assertFalse(self.prova(("connected", "Off"), ("connected", "On")))
+        self.assertFalse(self.prova(("disconnected", "Off")))      # nessuno schermo riconosciuto: nel dubbio accesi
+        self.assertFalse(self.prova())
+
+
 class Notifications(unittest.TestCase):
     """Notifiche inoltrate da Plasma all'isola (org.kde.NotificationWatcher.Notify)."""
 

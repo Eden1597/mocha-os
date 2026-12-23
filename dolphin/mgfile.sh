@@ -50,10 +50,10 @@ testo)
 condividi)
     items=()
     while IFS= read -r line; do
-        id="${line%% *}"; name="${line#* }"; [ -n "$id" ] && items+=("kc:$id" "$name (KDE Connect)")
+        id="${line%% *}"; name="${line#* }"; [ -n "$id" ] && items+=("kc:$id" "$name")
     done < <(kdeconnect-cli -a --id-name-only 2>/dev/null)
     flatpak info org.localsend.localsend_app >/dev/null 2>&1 && items+=("ls" "PC o telefono vicino (LocalSend)")
-    [ ${#items[@]} -eq 0 ] && { say dialog-warning "Nessun dispositivo" "Apri KDE Connect o installa LocalSend."; exit 1; }
+    [ ${#items[@]} -eq 0 ] && { say dialog-warning "Nessun dispositivo" "Collega il telefono dall'app «Telefono», oppure installa LocalSend da Mocha Store."; exit 1; }
     pick=$(kdialog --title "Condividi" --menu "Invia $# file a:" "${items[@]}") || exit 0
     if [ "$pick" = ls ]; then
         flatpak run org.localsend.localsend_app "$@" >/dev/null 2>&1 &

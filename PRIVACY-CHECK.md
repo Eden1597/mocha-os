@@ -189,7 +189,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `studio/walls.py` (righe 146, 148)
 - `tools/attiva.sh` (righe 2)
 - `tools/tools/benessere.py` (righe 33, 34)
-- `tools/tools/island.py` (righe 1035)
+- `tools/tools/island.py` (righe 1079)
 - `tools/tools/sessions.py` (righe 82, 82, 82)
 - `tools/tools/telefono.py` (righe 24, 304, 589)
 - `tools/tools/today.py` (righe 107)

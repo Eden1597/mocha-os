@@ -37,13 +37,15 @@ CSS
 @define-color popover_bg_color @theme_base_color_breeze;
 @define-color popover_fg_color @theme_fg_color_breeze;
 CSS
-  # app GTK 3: angoli e pulsante principale come nelle nostre finestre
+  # app GTK 3: angoli da 10 come nei dialoghi di KDE (Darkly), pulsante principale col nostro accento
   [ "$v" = 3.0 ] && cat >> "$d/mochaglass-accent.css" <<'CSS'
 button.text-button, button.image-button, entry, spinbutton, combobox button { border-radius: 10px; }
 .linked > button, .linked > entry, .linked > combobox button, spinbutton button, headerbar button.titlebutton { border-radius: 0; }
 .linked:not(.vertical) > button:first-child, .linked:not(.vertical) > entry:first-child { border-radius: 10px 0 0 10px; }
 .linked:not(.vertical) > button:last-child, .linked:not(.vertical) > entry:last-child { border-radius: 0 10px 10px 0; }
-.linked:not(.vertical) > button:only-child, messagedialog .linked:not(.vertical) > button:nth-child(n) { border-radius: 10px; }
+.linked.vertical > button:first-child, .linked.vertical > entry:first-child { border-radius: 10px 10px 0 0; }
+.linked.vertical > button:last-child, .linked.vertical > entry:last-child { border-radius: 0 0 10px 10px; }
+.linked > button:only-child, .linked > entry:only-child, messagedialog .linked:not(.vertical) > button:nth-child(n) { border-radius: 10px; }
 button.suggested-action { background-color: @accent_bg_color; background-image: none; color: @accent_fg_color; }
 button.suggested-action:disabled { opacity: 0.45; }
 messagedialog.csd > decoration { border-radius: 16px; }

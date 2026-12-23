@@ -62,6 +62,7 @@ Ombra solo sulla superficie esterna (la mette `Glass` o `Card`). Bordo di 1 pixe
 | Uso | `size` | Peso | `alpha` minimo |
 | --- | --- | --- | --- |
 | Titolo della finestra | 28 `display: true` | Bold | 1 |
+| Titolo di una scheda che compare da sola (password, permessi, codici) | 20, centrato | Bold | 1 |
 | Titolo di uno stato vuoto | 20 `display: true` | Bold | 1 |
 | Titolo di sezione | 16 | Bold | 1 |
 | Testo; nome di una riga | 14 | normale; DemiBold | 0.75 |
@@ -70,6 +71,8 @@ Ombra solo sulla superficie esterna (la mette `Glass` o `Card`). Bordo di 1 pixe
 
 Niente testi sotto 12 (Cristiano, 23/12/2026). Inter; titoli Inter Display; codici e chiavi JetBrains Mono. Numeri che cambiano: `font.features: { "tnum": 1 }`.
 Distanze: 2, 4, 8, 12, 16, 20, 26. Elementi di una riga 12, blocchi di una finestra 16, titolo e sottotitolo 2.
+App di altri (KDE e GNOME): pulsanti e campi con angoli da 10, come li disegna Darkly. Le misure di questa guida valgono per le finestre nostre.
+
 Icona nell'intestazione 48, in una riga 26, in un pulsante 18. Interruttore sempre 48×28: `Interruttore` in `Mocha/`, non rifatto a mano.
 
 Elenco da cui scegliere, cursore e campo di testo: `Scelta`, `Cursore` e `Campo` in `Mocha/`. Una pagina di Impostazioni non si disegna: si scrive in `tools/pagine/` e la disegna `Pagina.qml`.

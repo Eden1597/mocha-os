@@ -5,6 +5,7 @@ e appena finiti, suggerimenti dagli appunti (indirizzo -> mappa, numero -> chiam
 Dallo stesso processo parte il "bordo di luce" quando arriva una notifica.
 Gira sempre (servizio utente mochaglass-island); quando non c'e' niente da mostrare non si vede.
 """
+import glob
 import json
 import os
 import re
@@ -451,6 +452,21 @@ def critical_in_dnd(text):
     return True
 
 
+def schermi_spenti(radice=os.environ.get("MOCHA_DRM", "/sys/class/drm")):      # MOCHA_DRM: solo per le prove
+    """True se tutti gli schermi collegati sono spenti (risparmio energetico). Nel dubbio: accesi."""
+    stati = []
+    for f in glob.glob(os.path.join(radice, "card*-*", "status")):
+        try:
+            with open(f) as fh:
+                if fh.read().strip() != "connected":
+                    continue
+            with open(os.path.join(os.path.dirname(f), "dpms")) as fh:
+                stati.append(fh.read().strip())
+        except OSError:
+            return False
+    return bool(stati) and all(x == "Off" for x in stati)
+
+
 def popup_groups(text):
     """Gruppi per app di plasmanotifyrc -> {(sezione, nome): ha_già_ShowPopups}."""
     out, cur = {}, None
@@ -688,6 +704,9 @@ def main(cmd, args):
             self._said_bg.connect(self.said.emit)
             self.tmax = {}
             self.seen = {}
+            self.attesa = []          # avvisi arrivati a schermo spento
+            self.sveglia = QTimer(self)
+            self.sveglia.timeout.connect(self.risveglio)
             self.portal_meta = {}     # notifiche del portale: id -> (azione predefinita, parametro GVariant)
             self.conf = self.read_conf()
             if not os.environ.get("MT_NOMON"):
@@ -967,9 +986,32 @@ def main(cmd, args):
             conn.send_message(msg.new_method_reply(), Gio.DBusSendMessageFlags.NONE)
             return None
 
+        # A schermo spento KWin non libera più le immagini delle finestre: mostrarne una (il bordo di luce) fermava
+        # tutta l'isola fino al risveglio, e se intanto ripartiva Plasma gli avvisi si perdevano. Quindi si aspetta.
+        def aspetta_schermo(self, ev):
+            """True se l'avviso è stato messo da parte. Al risveglio passano gli urgenti e gli ultimi 5."""
+            if not schermi_spenti():
+                return False
+            self.attesa.append(ev)
+            normali = [e for e in self.attesa if not e["n"]["urgent"]]
+            for e in normali[:-5]:
+                self.attesa.remove(e)
+            if not self.sveglia.isActive():
+                self.sveglia.start(2000)
+            return True
+
+        def risveglio(self):
+            if schermi_spenti():
+                return
+            self.sveglia.stop()
+            pronti, self.attesa = self.attesa, []
+            for ev in pronti:
+                self.on_watched(ev)
+
         @Slot("QVariant")
         def on_watched(self, ev):
             if ev["op"] == "close":
+                self.attesa = [e for e in self.attesa if e["n"]["id"] != ev["id"]]
                 self.notifGone.emit(ev["id"])
                 return
             n = ev["n"]
@@ -986,6 +1028,8 @@ def main(cmd, args):
                             n["app"] = info.get_name()
                     except Exception:
                         pass
+            if self.aspetta_schermo(ev):
+                return
             if self.dnd() and not (n["urgent"] and self.urgent_passes()):
                 print("notifica in silenzio (non disturbare):", n["app"], file=sys.stderr, flush=True)
                 return
@@ -1134,7 +1178,7 @@ def main(cmd, args):
 
         @Slot(str, str, str, bool)
         def fire_glow(self, app, icon, entry, urgent):
-            if getattr(self, "watching", False) or app in OWN_APPS or self.dnd():     # se Plasma ce le inoltra ci pensa on_watched
+            if getattr(self, "watching", False) or app in OWN_APPS or self.dnd() or schermi_spenti():     # se Plasma ce le inoltra ci pensa on_watched
                 return
             col = app_color(entry, icon, app)
             print("bordo di luce:", app, col, "urgente" if urgent else "", file=sys.stderr, flush=True)

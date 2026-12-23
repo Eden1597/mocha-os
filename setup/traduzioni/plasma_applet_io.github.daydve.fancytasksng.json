@@ -11,17 +11,17 @@
  {
   "contesto": "@info:usagetip %1 application name",
   "inglese": "Launch %1",
-  "italiano": "Avvia %1"
+  "italiano": "Apri %1"
  },
  {
   "contesto": "@info:usagetip %1 task name",
   "inglese": "Open textual list of windows for %1",
-  "italiano": "Apri l'elenco testuale di finestre per %1"
+  "italiano": "Apri l'elenco delle finestre di %1"
  },
  {
   "contesto": "@info:usagetip %1 task name",
   "inglese": "Show Task tooltip for %1",
-  "italiano": "Mostra suggerimenti applicazioni per %1"
+  "italiano": "Mostra l'anteprima di %1"
  },
  {
   "contesto": "@info:usagetip %1 task name",
@@ -46,7 +46,7 @@
  {
   "contesto": "Comma-separated list of desktops",
   "inglese": "Pinned to all desktops",
-  "italiano": "Bloccata su tutti i desktop"
+  "italiano": "Su tutti i desktop"
  },
  {
   "contesto": "Invalid",
@@ -91,7 +91,7 @@
  {
   "contesto": "State",
   "inglese": "Enabled",
-  "italiano": "Attivo"
+  "italiano": "Attivi"
  },
  {
   "contesto": "Stop playback",
@@ -135,7 +135,7 @@
  },
  {
   "inglese": "&Fullscreen",
-  "italiano": "A tutto &schermo"
+  "italiano": "A tutto s&chermo"
  },
  {
   "inglese": "&Hide from Screencast",
@@ -151,7 +151,7 @@
  },
  {
   "inglese": "&No Titlebar and Frame",
-  "italiano": "&Senza barra del titolo né bordo"
+  "italiano": "Senza &barra del titolo né bordo"
  },
  {
   "inglese": "&Pin to Task Manager",
@@ -475,7 +475,7 @@
  },
  {
   "inglese": "Display:",
-  "italiano": "Mostra:"
+  "italiano": "Contenuto:"
  },
  {
   "inglese": "Does nothing",
@@ -503,7 +503,7 @@
  },
  {
   "inglese": "Edge",
-  "italiano": "Bordo"
+  "italiano": "Al bordo"
  },
  {
   "inglese": "Effects:",
@@ -519,15 +519,15 @@
  },
  {
   "inglese": "Failed to export configuration.",
-  "italiano": "Non sono riuscito a esportare la configurazione."
+  "italiano": "Non sono riuscito a esportare la configurazione. Prova in un'altra cartella."
  },
  {
   "inglese": "Failed to read the configuration file.",
-  "italiano": "Non sono riuscito a leggere il file di configurazione."
+  "italiano": "Non riesco a leggere il file. Controlla che ci sia ancora, poi riprova."
  },
  {
   "inglese": "Feedback:",
-  "italiano": "Avanzamento:"
+  "italiano": "Segnali:"
  },
  {
   "inglese": "Fill (Bottom-Top)",
@@ -679,11 +679,11 @@
  },
  {
   "inglese": "Keep &Above Others",
-  "italiano": "Tieni &sopra le altre"
+  "italiano": "Tieni s&opra le altre"
  },
  {
   "inglese": "Keep &Below Others",
-  "italiano": "Tieni &sotto le altre"
+  "italiano": "Tieni so&tto le altre"
  },
  {
   "inglese": "Keep launchers separate",
@@ -887,7 +887,7 @@
  },
  {
   "inglese": "Places",
-  "italiano": "Posizioni"
+  "italiano": "Risorse"
  },
  {
   "inglese": "Plasma accent color",
@@ -1035,7 +1035,7 @@
  },
  {
   "inglese": "Shows textual list",
-  "italiano": "Mostra un elenco di testo"
+  "italiano": "Mostra l'elenco delle finestre"
  },
  {
   "inglese": "Side padding:",
@@ -1047,7 +1047,7 @@
  },
  {
   "inglese": "Small",
-  "italiano": "Piccola"
+  "italiano": "Piccolo"
  },
  {
   "inglese": "Sort tasks:",
@@ -1099,7 +1099,7 @@
  },
  {
   "inglese": "This file is not a valid FancyTasksNG configuration.",
-  "italiano": "Questo file non è una configurazione valida del dock."
+  "italiano": "Questo file non è una configurazione del dock. Scegline uno esportato da qui."
  },
  {
   "inglese": "This option is disabled when the widget is on a panel.",

@@ -222,7 +222,7 @@ PlasmoidItem {
                     required property string modelData
                     required property int index
                     Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
-                    text: modelData; size: 12 * card.s; font.weight: Font.DemiBold; alpha: index >= 5 ? 0.4 : 0.55
+                    text: modelData; size: 12 * card.s; font.weight: Font.DemiBold; alpha: index >= 5 ? 0.72 : 0.9
                 }
             }
             Repeater {
@@ -244,7 +244,7 @@ PlasmoidItem {
                     Txt {
                         anchors.centerIn: parent; text: modelData === null ? "" : modelData
                         size: 13 * card.s; font.weight: parent.isToday ? Font.Bold : Font.Medium
-                        color: parent.isToday ? "#11111b" : Qt.rgba(1, 1, 1, index % 7 >= 5 ? 0.55 : 0.9)
+                        color: parent.isToday ? "#11111b" : Qt.rgba(1, 1, 1, index % 7 >= 5 ? 0.72 : 0.95)
                     }
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.verticalCenter; anchors.topMargin: 10 * card.s

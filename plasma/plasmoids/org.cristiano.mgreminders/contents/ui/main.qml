@@ -120,7 +120,7 @@ PlasmoidItem {
                             Txt { Layout.fillWidth: true; text: row.modelData.text; size: 13.5 * card.s; wrapMode: Text.WordWrap; maximumLineCount: 2
                                   font.strikeout: tick.done; alpha: tick.done ? 0.45 : 1 }
                             Txt { text: root.when(row.modelData.at); size: 12 * card.s
-                                  color: row.modelData.late ? "#f38ba8" : Qt.rgba(1, 1, 1, 0.55) }
+                                  color: row.modelData.late ? "#f38ba8" : Qt.rgba(1, 1, 1, 0.72) }
                         }
                     }
                 }

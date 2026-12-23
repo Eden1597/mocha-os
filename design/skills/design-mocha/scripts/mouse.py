@@ -2,7 +2,7 @@
 """Mouse e tastiera finti, solo dentro il desktop virtuale delle prove (KWin EIS + libei).
 
 Uso: mouse.py AZIONE …   azioni in ordine:
-  sposta:X,Y   clic:X,Y   destro:X,Y   doppio:X,Y   tasto:CODICE[+CODICE]   aspetta:SECONDI
+  sposta:X,Y   clic:X,Y   destro:X,Y   doppio:X,Y   tasto:CODICE[+CODICE]   giu:CODICE   su:CODICE   aspetta:SECONDI
 I codici dei tasti sono quelli di linux/input-event-codes.h (28 Invio, 1 Esc, 15 Tab, 56 Alt, 125 Meta).
 Si rifiuta di partire fuori da una prova: i suoi clic non devono mai arrivare al desktop vero.
 """
@@ -88,6 +88,9 @@ for a in sys.argv[1:]:
     cosa, _, val = a.partition(":")
     if cosa == "aspetta":
         gira(float(val))
+    elif cosa in ("giu", "su"):
+        L.ei_device_keyboard_key(tasti, int(val), cosa == "giu")
+        fatto(tasti)
     elif cosa == "tasto":
         codici = [int(x) for x in val.split("+")]
         for giu, el in ((True, codici), (False, codici[::-1])):
