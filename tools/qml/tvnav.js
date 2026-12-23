@@ -344,6 +344,9 @@
     }, { passive: true });
 
     window.__mochaNav = {
+        // il film è già partito? (lo chiede tvavvia.js) I trailer sullo sfondo di Prime Video usano lo stesso lettore, ma muti
+        scelto() { return cur && cur.isConnected ? cur : null; },
+        lettore(premuto) { const v = playerVideo(); return !!v && !v.muted && (premuto || !!document.fullscreenElement || WATCH_URL.test(location.pathname)); },
         setAccent(a) { acc = a; paint(); },
         // tasto Indietro: true se ha chiuso qualcosa nella pagina (tutto schermo, finestra, menu)
         back() {

@@ -5,6 +5,8 @@ disponibile (abbonamento, gratis, noleggio, acquisto). La chiave TMDB è dell'ut
 ~/.config/mochaglass/tmdb.key (permessi 600). Va bene sia la «chiave API» (v3) sia il «token di lettura» (v4).
 """
 import concurrent.futures
+import html
+import http.client
 import json
 import os
 import re
@@ -103,6 +105,7 @@ def parse_results(data, limit=18):
             continue
         out.append({
             "id": int(r["id"]), "kind": kind, "name": title,
+            "originale": r.get("original_title") or r.get("original_name") or "",
             "year": _year(r.get("release_date") or r.get("first_air_date")),
             "tipo": "Film" if kind == "movie" else "Serie TV",
             "trama": (r.get("overview") or "").strip(),
@@ -166,7 +169,78 @@ def _tua(nome, mie):
     return None
 
 
-def parse_providers(data, titolo, paese="IT", mie=None):
+# ------------------------------------------------------------------ la pagina del film su ogni servizio
+# L'API dice solo «è su Disney+»; la pagina «dove guardarlo» dello stesso film ha anche il collegamento diretto.
+GENERI = {"flatrate": "guarda", "free": "guarda", "ads": "guarda", "rent": "noleggia", "buy": "acquista"}
+
+
+def _host(url):
+    return (urllib.parse.urlsplit(url).hostname or "").lower()
+
+
+def _parametri(url):
+    return urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+
+
+def _stesso_sito(a, b):
+    a, b = _host(a), _host(b)
+    return bool(a) and a.split(".")[-2:] == b.split(".")[-2:]
+
+
+def sistema_link(url, paga=False):
+    """Il collegamento pulito -> (indirizzo, pezzo che riconosce il titolo) oppure None."""
+    for _ in range(2):                                      # i rimandi pubblicitari portano l'indirizzo vero in «u»
+        u = _parametri(url).get("u", [""])[0]
+        if u.startswith("https://"):
+            url = u
+    p = urllib.parse.urlsplit(url)
+    host, via = (p.hostname or "").lower(), p.path.rstrip("/")
+    if p.scheme != "https" or not via or p.port or p.username or not re.fullmatch(r"([a-z0-9-]+\.)+[a-z]{2,}", host):
+        return None
+    q = _parametri(url)
+    m = re.search(r"/title/(\d+)", via)
+    if host.endswith("netflix.com") and m:                  # «watch» parte da solo e riprende da dove eri
+        return "https://www.netflix.com/watch/" + m[1], m[1]
+    if host.endswith("primevideo.com") and q.get("gti"):
+        return "https://app.primevideo.com/detail?gti=" + urllib.parse.quote(q["gti"][0]), q["gti"][0]
+    m = re.search(r"/(show|movie)/([0-9a-f-]{36})", via)
+    if host.endswith("hbomax.com") and m:                   # la serie, non il primo episodio: così riprende
+        return "https://play.hbomax.com/%s/%s" % (m[1], m[2]), m[2]
+    if host.endswith("nowtv.it"):
+        via = re.sub(r"/seasons/.*", "", via)
+    auto = "?autoplay=true" if host.endswith("timvision.it") and not paga else ""
+    return "https://" + host + via + auto, via.rsplit("/", 1)[-1]
+
+
+def parse_vie(pagina):
+    """HTML di «dove guardarlo» -> {(guarda|noleggia|acquista, nome del servizio): (indirizzo, chiave)}"""
+    out = {}
+    for a in re.findall(r"<a\s[^>]*>", pagina):
+        h, t = re.search(r'href="(https://[^"]+)"', a), re.search(r'title="([^"]*)"', a)
+        if not h or not t:
+            continue
+        m = re.match(r"(Guarda|Noleggia|Acquista) .* su (.+)$", html.unescape(t[1]))
+        vero = _parametri(html.unescape(h[1])).get("r", [""])[0]
+        try:
+            v = m and vero and sistema_link(vero, paga=m[1] != "Guarda")
+        except ValueError:                                  # un indirizzo scritto male non toglie gli altri
+            continue
+        if v:
+            out.setdefault((m[1].lower(), m[2].strip().lower()), v)
+    return out
+
+
+def vie(kind, ident):
+    req = urllib.request.Request("https://www.themoviedb.org/%s/%d/watch?locale=IT" % (kind, int(ident)),
+                                 headers={"User-Agent": "MochaTV/1.0", "Accept-Language": "it-IT"})
+    try:
+        with urllib.request.urlopen(req, timeout=6) as r:
+            return parse_vie(r.read(3_000_000).decode("utf-8", "replace"))
+    except (OSError, ValueError, http.client.HTTPException):  # senza, si apre il servizio e si cerca
+        return {}
+
+
+def parse_providers(data, titolo, paese="IT", mie=None, dirette=None):
     """Risposta di /watch/providers -> [{name, tipo, url, appunti}] (prima abbonamento e gratis)."""
     res = (data.get("results") or {}).get(paese) or {}
     out, visti = [], set()
@@ -188,11 +262,19 @@ def parse_providers(data, titolo, paese="IT", mie=None):
                 appunti = "" if s.get("cerca") else titolo
             else:          # servizio che Mocha TV non conosce: la pagina «dove guardarlo» di TMDB
                 url, appunti = res.get("link") or "", ""
-            out.append({"name": nome_vis, "tipo": etichetta, "url": url, "appunti": appunti, "noto": bool(s)})
+            voce = {"name": nome_vis, "tipo": etichetta, "url": url, "appunti": appunti, "noto": bool(s)}
+            d = (dirette or {}).get((GENERI[chiave], nome.strip().lower()))
+            if d and (not s or _stesso_sito(d[0], s["home"])):
+                # ripiego: la ricerca del servizio. Parte da solo quello che è già compreso, mai noleggi e acquisti
+                voce.update(url=d[0], chiave=d[1], ripiego=url, noto=True, parte=GENERI[chiave] == "guarda")
+            out.append(voce)
     return out
 
 
 def dove(kind, ident, titolo, mie=None):
     if kind not in ("movie", "tv"):
         return []
-    return parse_providers(_get("%s/%d/watch/providers" % (kind, int(ident))), titolo, mie=mie)
+    with concurrent.futures.ThreadPoolExecutor(1) as ex:
+        v = ex.submit(vie, kind, ident)
+        data = _get("%s/%d/watch/providers" % (kind, int(ident)))
+        return parse_providers(data, titolo, mie=mie, dirette=v.result())

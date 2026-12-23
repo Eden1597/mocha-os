@@ -9,7 +9,7 @@ Item {
     visible: false
     property real u: 1
     property color acc: Theme.accent
-    signal apri(var servizio, string titolo)       // l'apre Tv.qml (lettore o finestra TV)
+    signal apri(var servizio, var film)       // l'apre Tv.qml (lettore o finestra TV)
 
     property var risultati: []
     property string cercato: ""
@@ -186,9 +186,9 @@ Item {
             spacing: 12 * u; clip: true; interactive: false; keyNavigationEnabled: true
             model: cf.servizi
             highlightMoveDuration: 150
-            Keys.onReturnPressed: if (cf.servizi[currentIndex]) cf.apri(cf.servizi[currentIndex], cf.scelto.name)
-            Keys.onEnterPressed: if (cf.servizi[currentIndex]) cf.apri(cf.servizi[currentIndex], cf.scelto.name)
-            Keys.onSpacePressed: if (cf.servizi[currentIndex]) cf.apri(cf.servizi[currentIndex], cf.scelto.name)
+            Keys.onReturnPressed: if (cf.servizi[currentIndex]) cf.apri(cf.servizi[currentIndex], cf.scelto)
+            Keys.onEnterPressed: if (cf.servizi[currentIndex]) cf.apri(cf.servizi[currentIndex], cf.scelto)
+            Keys.onSpacePressed: if (cf.servizi[currentIndex]) cf.apri(cf.servizi[currentIndex], cf.scelto)
             Keys.onLeftPressed: cf.indietro()
             delegate: Rectangle {
                 id: chip
@@ -204,7 +204,7 @@ Item {
                       text: chip.modelData.tipo + (chip.modelData.noto ? "" : "  ·  pagina TMDB"); size: 22 * cf.u
                       color: chip.modelData.tipo.indexOf("Gratis") === 0 ? Theme.green : Theme.subtext }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                    onClicked: { lista.currentIndex = chip.index; cf.apri(chip.modelData, cf.scelto.name) } }
+                    onClicked: { lista.currentIndex = chip.index; cf.apri(chip.modelData, cf.scelto) } }
             }
         }
     }

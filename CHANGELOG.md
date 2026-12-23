@@ -22,6 +22,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 ### Mocha TV: piattaforme e ricerca
 
 - **Disney+ e Mediaset Infinity si aprono dalla scheda del film:** prima Mocha TV si bloccava mentre copiava il titolo.
+- **Il film parte da solo:** scegli il servizio dalla scheda e Mocha TV apre proprio quel film e preme «Riproduci». Se servono accesso, profilo o PIN li metti tu, poi riprende. Noleggi e acquisti si fermano sempre alla pagina del film.
 - **Togliere le piattaforme aggiunte da te:** sulla scheda premi X (△ su PlayStation), Canc o il tasto destro, due volte. Oppure usa «Aggiungi o togli piattaforme». Quelle già presenti restano.
 
 ### Telecomando del PC dal telefono

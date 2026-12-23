@@ -1,7 +1,10 @@
 """Prove del catalogo di Mocha TV (TMDB): ricerca e «dove guardarlo», senza rete."""
+import json
 import os
 import sys
 import unittest
+
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tools import catalogo as C  # noqa: E402
@@ -59,6 +62,71 @@ class Catalogo(unittest.TestCase):
     def test_image_path_is_checked(self):
         self.assertEqual(C._image("/../../etc/passwd", "w342"), "")
         self.assertEqual(C._image("", "w342"), "")
+
+    def _pagina(self, *voci):
+        import html
+        import urllib.parse
+        return "".join('<a href="https://click.justwatch.com/a?cx=1&amp;r=%s" title="%s" target="_blank">'
+                       % (html.escape(urllib.parse.quote(u, safe="")), t) for t, u in voci)
+
+    def test_vie_dirette(self):
+        v = C.parse_vie(self._pagina(
+            ("Guarda Iron Man su Disney Plus", "https://disneyplus.bn5x.net/c/1/2/3?u=https%3A%2F%2Fwww.disneyplus.com%2Fit-it%2Fbrowse%2Fentity-0c52"),
+            ("Guarda Dark su Netflix", "https://www.netflix.com/title/80100172"),
+            ("Guarda X su HBO Max", "https://www.hbomax.com/it/en/show/9a4a3645-74e0-4e4d-9f35-31464b402357/s1/e1-a/c8b6375a-061d-4c29-89fc-775ff6ac5105"),
+            ("Noleggia X su Timvision", "https://www.timvision.it/h/TVOD1?autoplay=true"),
+            ("Guarda X su Sky Go", "https://skygo.sky.it/"),
+            ("Guarda X su Rotto", "https://[1/x"), ("Guarda X su Male", "http://male.example/x"), ("Guarda X su Peggio", "javascript:alert(1)"), ("Guarda X su Casa", "https://192.168.1.1/x")))
+        self.assertEqual(v[("guarda", "disney plus")][0], "https://www.disneyplus.com/it-it/browse/entity-0c52")
+        self.assertEqual(v[("guarda", "netflix")], ("https://www.netflix.com/watch/80100172", "80100172"))
+        self.assertEqual(v[("guarda", "hbo max")][0], "https://play.hbomax.com/show/9a4a3645-74e0-4e4d-9f35-31464b402357")
+        self.assertEqual(v[("noleggia", "timvision")][0], "https://www.timvision.it/h/TVOD1")       # un noleggio non parte mai da solo
+        self.assertEqual(len(v), 4)
+
+    def test_noleggi_non_partono(self):
+        data = {"results": {"IT": {"link": "https://t/", "flatrate": [{"provider_name": "Disney Plus"}, {"provider_name": "Netflix"}],
+                                   "rent": [{"provider_name": "Amazon Video"}], "buy": [{"provider_name": "Apple TV Store"}]}}}
+        d = {("guarda", "disney plus"): ("https://www.disneyplus.com/it-it/browse/entity-1", "entity-1"),
+             ("guarda", "netflix"): ("https://www.truffa.example/watch/1", "1"),
+             ("noleggia", "amazon video"): ("https://app.primevideo.com/detail?gti=a", "a"),
+             ("acquista", "apple tv store"): ("https://tv.apple.com/it/movie/x/umc.1", "umc.1")}
+        p = {x["name"]: x for x in C.parse_providers(data, "Iron Man", dirette=d)}
+        self.assertTrue(p["Disney+"]["parte"])
+        self.assertEqual(p["Disney+"]["ripiego"], "https://www.disneyplus.com")
+        self.assertNotIn("parte", p["Netflix"])                 # un altro sito non prende il posto di Netflix
+        self.assertFalse(p["Prime Video"]["parte"])
+        self.assertFalse(p["Apple TV Store"]["parte"])
+
+    def test_pulsante_giusto(self):
+        from PySide6.QtGui import QGuiApplication
+        from PySide6.QtQml import QJSEngine
+        self.app = QGuiApplication.instance() or QGuiApplication([])
+        e = QJSEngine()
+        e.evaluate("var window = {}")
+        r = e.evaluate(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "qml/tvavvia.js")).read())
+        self.assertFalse(r.isError(), r.toString())
+        f = lambda t: e.evaluate("window.__mochaAvvia.buono(%s,['iron man'])" % json.dumps(t)).toBool()
+        for t in ("Riproduci", "RIPRODUCI", "Guarda ora", "Play", "Riprendi", "Resume", "Continua a guardare", "Riproduci Iron Man", "Play S1 E1",
+                  "Riprendi Stagione 2 Episodio 3", "Episodio 1\nGuarda ora", "Guarda il film", "Riproduci con pubblicità"):
+            self.assertTrue(f(t), t)
+        for t in ("", "Guarda il trailer", "Watch Anywhere", "Subscribe Watch with HBO Max Start your subscription", "Noleggia", "Guarda a 3,99 €",
+                  "Guarda ora 3.99 €", "Acquista", "Abbonati ora", "Prova gratis", "Riproduci dall'inizio", "Riproduci Iron Man 3 The Avengers", "Guarda con Prime",
+                  "Watch Party", "Guarda Episodio 1 con Prime", "Watch S1 E1 with MGM+", "Guarda episodio 1 EUR 1,99", "Riproduci Iron Man 2", "Guarda Episodio 1 a noleggio", "Ways to Watch", "More to Watch", "Accedi"):
+            self.assertFalse(f(t), t)
+        d = lambda a, b: e.evaluate("window.__mochaAvvia.daPremere(%s,%s,['iron man'])" % (json.dumps(a), json.dumps(b))).toBool()
+        self.assertTrue(d("Riproduci", "Riproduci Iron Man"))
+        self.assertTrue(d("Riprendi S1:E3", "Riprendi stagione 1 episodio 3 Il ritorno"))
+        self.assertTrue(d("", "Riproduci"))
+        for a, b in (("Riproduci", "Riproduci Thor"), ("Guarda ora", "Guarda ora con Prime"), ("Riproduci", "Guarda episodio 1 con MGM+"), ("Thor", "Riproduci")):
+            self.assertFalse(d(a, b), b)
+        self.assertTrue(e.evaluate("window.__mochaAvvia.iscrizione('/signup/planform')").toBool())
+        for u in ("/login", "/it-it/select-profile", "/ap/signin", "/ProfilesGate"):
+            self.assertTrue(e.evaluate("window.__mochaAvvia.accesso('%s')" % u).toBool(), u)
+        for u in ("/it-it/browse/entity-1", "/watch/80100172", "/movie/profilo-basso", "/film/accesso-negato"):
+            self.assertFalse(e.evaluate("window.__mochaAvvia.accesso('%s')" % u).toBool(), u)
+        for u in ("/", "/it-it", "/it-it/home", "/browse", "/watch/home"):
+            self.assertTrue(e.evaluate("window.__mochaAvvia.casa('%s')" % u).toBool(), u)
+        self.assertFalse(e.evaluate("window.__mochaAvvia.casa('/it-it/browse/entity-1')").toBool())
 
 
 if __name__ == "__main__":

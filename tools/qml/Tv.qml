@@ -240,17 +240,18 @@ Window {
         id: finder
         anchors.fill: parent; z: 8; u: win.u; acc: win.acc
         onVisibleChanged: if (!visible && !player.visible) rowsView.forceActiveFocus()
-        onApri: (p, titolo) => win.apriServizio(p, titolo)
+        onApri: (p, film) => win.apriServizio(p, film)
     }
     TvAggiungi {
         id: adder
         anchors.fill: parent; z: 8; u: win.u; acc: win.acc
         onVisibleChanged: if (!visible) rowsView.forceActiveFocus()
     }
-    function apriServizio(p, titolo) {
+    function apriServizio(p, film) {
         const s = api.servizioWeb(p.url)
-        if (p.appunti) { api.copia(p.appunti); toast.show("«" + p.appunti + "» copiato: incollalo nella ricerca del sito", 4000) }
-        if (s.embed) player.show(s)
+        if (!s.name) { s.name = p.name; if (p.chiave) s.ua = "chrome" }
+        if (p.appunti && !p.chiave) { api.copia(p.appunti); toast.show("«" + p.appunti + "» copiato: incollalo nella ricerca del sito", 4000) }
+        if (s.embed) { player.show(s); if (p.chiave) avvio.inizia(p, film) }
         else if (s.drm) protezione.chiedi(s)
         else { api.open("web", s.id); toast.show("Apro " + (s.name || p.name) + "…") }
     }
@@ -280,6 +281,7 @@ Window {
         property bool rimbalzo: false
         property bool bloccato: false           // la pagina non ha risposto all'ultimo «indietro»
         function show(it) {
+            avvio.basta()
             site = it
             nuovo = true; tornatoDa = ""; rimbalzo = bloccato = failMsg.chiusa = false; risposta.stop()
             tvProfile.httpUserAgent = it.ua === "chrome" ? tvProfile.chromeUA : (it.ua === "tv" ? "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) 76.0.3809.146/6.0 TV Safari/537.36" : tvProfile.defaultUA)
@@ -292,6 +294,7 @@ Window {
         }
         // indietro nel sito; se non c'è dove tornare si esce. Un sito che non risponde non trattiene nessuno: B di nuovo esce
         function back() {
+            avvio.basta()
             if (risposta.running || bloccato) return close()
             risposta.start()
             web.runJavaScript("window.__mochaNav ? window.__mochaNav.back() : false", done => {
@@ -309,9 +312,54 @@ Window {
         Connections { target: api
             function onPremutoOk() { player.tornatoDa = "" }
             function onPuntatoreClic() { player.tornatoDa = "" } }
+        // il film scelto dalla ricerca parte da solo (tvavvia.js guarda la pagina e preme «Riproduci»)
+        Timer {
+            id: avvio
+            property var p: ({})
+            property var film: ({})
+            property int premuti: 0
+            property int giri: 0                    // secondi passati senza riuscirci (l'accesso non conta)
+            property int attesa: 0
+            property int ritorni: 0
+            property bool accesso: false            // il servizio sta chiedendo accesso, profilo o PIN
+            property bool detto: false
+            property int secondi: 0
+            property int inVolo: 0                  // si chiede una cosa alla volta: una pagina occupata non riceve clic in coda
+            property int giro: 0                    // le risposte di un avvio precedente non contano
+            interval: 1000; repeat: true
+            function inizia(servizio, f) {
+                p = servizio; film = f; premuti = giri = attesa = ritorni = secondi = inVolo = 0; giro++; accesso = detto = false
+                start()
+            }
+            function basta() { stop() }
+            function tocca() { if (!accesso) stop() }                // hai scelto tu: non ti si passa sopra
+            function vai(u) { attesa = 3; giri = 0; web.url = u }
+            onTriggered: {
+                if (!player.visible || ++secondi > 900) return stop()
+                if ((web.loading && giri < 8) || (player.nuovo && giri < 4)) { giri++; return }      // «nuovo»: c'è ancora la pagina di prima
+                if (attesa > 0) { attesa--; return }
+                if (inVolo > 0 && ++inVolo < 12) return
+                inVolo = 1
+                const n = giro
+                web.runJavaScript("window.__mochaAvvia ? window.__mochaAvvia.guarda(" + JSON.stringify({
+                    titoli: [film.name || "", film.originale || ""], chiave: p.chiave, premuti: premuti, premi: !!p.parte && !detto && premuti < 2 }) + ") : ''", r => { if (n !== avvio.giro) return; avvio.inVolo = 0; if (avvio.running) avvio.esito(r) })
+            }
+            function esito(r) {
+                if (r === "parte") return stop()
+                if (r === "accesso") { accesso = true; giri = 0; return }
+                if (r === "manca") { stop(); if (p.appunti) api.copia(p.appunti)
+                                    web.url = p.ripiego; toast.show(p.name + " non ha più questa pagina: cercalo qui", 4000); return }
+                if (r === "premuto") { premuti++; attesa = 4; giri = 0; return }
+                if (r === "casa" && ritorni < 2 && (accesso || !detto)) { ritorni++; accesso = detto = false; return vai(p.url) }
+                if (accesso && r === "pagina") { accesso = detto = false; giri = 0 }
+                if (!p.parte && r === "pagina") return stop()               // noleggio o acquisto: decidi tu dalla pagina
+                if (++giri === 12 && !detto) { detto = true; toast.show("Non è partito da solo: scegli tu da qui", 4000) }
+            }
+        }
         Timer { id: risposta; interval: 1500; onTriggered: { player.bloccato = true; player.indietro() } }
         function close() {
             risposta.stop()
+            avvio.basta()
             uscito = Date.now()
             web.url = "about:blank"
             visible = false
@@ -347,11 +395,21 @@ Window {
             // messaggi da tvnav.js: «mocha-tv:reveal» = muovi davvero il puntatore (mostra la barra del lettore)
             onJavaScriptConsoleMessage: (level, message, line, source) => {
                 if (message === "MOCHA_VIDEO_NO") { toast.show("Questo PC non riesce a leggere il video: apri Driver e installa «Video accelerato»", 8000); return }
+                if (message === "mocha-tv-avvio:tocca") { avvio.tocca(); return }
+                if (message === "mocha-tv-avvio:accede") { avvio.accesso = true; return }
                 if (message === "mocha-tv:reveal") api.nudge(web.width / 2, web.height * 0.75)
                 else if (message.startsWith("mocha-tv:")) api.log(message.slice(9))
             }
             // frecce/controller dentro i siti: selezione che salta tra i riquadri (tvnav.js)
             Component.onCompleted: {
+                // prima di tvnav.js: deve sentire i tasti prima che lui li fermi
+                const av = WebEngine.script()
+                av.name = "mocha-tv-avvia"
+                av.sourceUrl = Qt.resolvedUrl("tvavvia.js")
+                av.injectionPoint = WebEngineScript.DocumentReady
+                av.worldId = WebEngineScript.MainWorld
+                av.runsOnSubFrames = false
+                web.userScripts.insert(av)
                 const sc = WebEngine.script()
                 sc.name = "mocha-tv-nav"
                 sc.sourceUrl = Qt.resolvedUrl("tvnav.js")
