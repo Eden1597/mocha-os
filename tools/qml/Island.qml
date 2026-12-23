@@ -393,7 +393,8 @@ QtObject {
                             delegate: Pill {
                                 required property var modelData
                                 label: modelData.label || ""; icon: modelData.icon || ""
-                                onClicked: { api.action(modelData.kind, modelData.arg); if (root.flash && root.flash.kind === "generic" && root.flash.until) root.flash = null }
+                                // prima chiudo la scheda, con tutto già da parte: chiudendosi porta via anche questo pulsante
+                                onClicked: { const m = modelData, r = root, a = api; if (r.flash && r.flash.kind === "generic" && r.flash.until) r.flash = null; a.action(m.kind, m.arg) }
                             }
                         }
                     }

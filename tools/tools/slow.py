@@ -23,9 +23,15 @@ NAMES = {  # nomi tecnici -> nomi che si capiscono
     "akonadi_indexing_agent": "Indicizzazione posta e calendario", "dolphin": "Dolphin", "konsole": "Konsole", "ghostty": "Terminale (Ghostty)",
     "code": "Visual Studio Code", "electron": "App Electron", "claude": "Claude", "spotify": "Spotify", "telegram-desktop": "Telegram",
     "python3": "Python", "gamescope": "Gamescope", "wine64-preloader": "Gioco Windows", "wineserver": "Gioco Windows",
+    "kscreenlocker_g": "Schermata di blocco", "blueferry-qt": "Messaggi dell'iPhone", "blueferry": "Messaggi dell'iPhone",
+    "claude-desktop": "Claude", "karere": "Karere (WhatsApp)",
 }
+POSTA = "Posta e calendario"      # Akonadi: una ventina di programmi, ognuno piccolo
 SYSTEM = {"kwin_wayland", "plasmashell", "Xwayland", "systemd", "pipewire", "wireplumber", "pipewire-pulse", "dbus-broker",
-          "kded6", "ksmserver", "kactivitymanagerd", "mt.py"}
+          "kded6", "ksmserver", "kactivitymanage", "mt.py",
+          # i nomi dei processi si fermano a 15 lettere. Fermare questi chiuderebbe fuori o toglierebbe password e vassoio
+          "kscreenlocker_g", "kscreenlocker_w", "mochaos-polkit-", "ksecretd", "kwalletd6", "xdg-desktop-por", "org_kde_powerde",
+          "kwin_wayland_wr", "startplasma-way", "ksystemstats", "dbus-broker-lau", "plasma_session"}
 
 
 # ------------------------------------------------------------------ logica (testata)
@@ -36,6 +42,8 @@ def nice_name(comm, cmdline):
         return "Mocha OS" if "mochaglass" in script else "Python: " + os.path.basename(script)
     if comm in NAMES:
         return NAMES[comm]
+    if comm.startswith("akonadi") or (comm in ("mysqld", "mariadbd") and "akonadi" in cmdline):
+        return POSTA
     if args and args[0].endswith(".exe"):
         return os.path.basename(args[0])[:-4]
     return comm[:1].upper() + comm[1:]
@@ -143,7 +151,7 @@ class Sampler:
             cpu = (ticks - p[0]) / CLK / dt * 100 / NCPU
             rate = max(0, io - p[1]) / dt
             mine = st.st_uid == ME
-            if cpu < 0.5 and rss < 150e6 and rate < 2e6:
+            if cpu < 0.5 and rss < 150e6 and rate < 2e6 and not comm.startswith("akonadi"):
                 continue
             cmd = read("/proc/%s/cmdline" % pid)
             name = nice_name(comm, cmd)
@@ -179,11 +187,15 @@ _ICONS = {}
 
 
 def icon_for(comm, cmd):
-    if comm in _ICONS:
+    if comm in _ICONS and not comm.startswith("python"):      # «python3» è Mocha OS o altro, secondo lo script
         return _ICONS[comm]
     guess = {"Isolated Web Co": "firefox", "Web Content": "firefox", "firefox-bin": "firefox", "steamwebhelper": "steam",
              "kwin_wayland": "preferences-system-windows", "plasmashell": "plasma", "baloo_file": "baloo", "baloo_file_extractor": "baloo",
-             "kswapd0": "memory", "python3": "text-x-python", "telegram-desktop": "org.telegram.desktop"}.get(comm, comm.lower())
+             "kswapd0": "memory", "telegram-desktop": "org.telegram.desktop",
+             "karere": "io.github.tobagin.karere", "kscreenlocker_g": "system-lock-screen", "blueferry-qt": "io.weirdware.BlueFerry",
+             "blueferry": "io.weirdware.BlueFerry", "Xwayland": "preferences-system-windows",
+             "claude": "claude-desktop"}.get(comm) or (
+        "org.kde.merkuro.mail" if nice_name(comm, cmd) == POSTA else "mochaglass-tools" if nice_name(comm, cmd) == "Mocha OS" else comm.lower())
     _ICONS[comm] = guess
     return guess
 

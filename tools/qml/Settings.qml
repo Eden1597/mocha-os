@@ -334,6 +334,7 @@ Window {
                     Loader {
                         required property string modelData
                         Layout.fillWidth: true
+                        visible: modelData !== "bright" || (win.st.bright ?? -1) >= 0      // senza schermi regolabili non resta un vuoto
                         sourceComponent: ({ wifi: qWifi, bt: qBt, volume: qVolume, mic: qMic, bright: qBright, night: qNight,
                                             screens: qScreens, accent: qAccent, modes: qModes, dnd: qDnd, profile: qProfile,
                                             keys: qKeys, browser: qBrowser, user: qUser, about: qAbout, grafica: qGrafica, ai: qAi, vivi: qVivi, profili: qProfili, pronte: qPronte, isola: qIsola })[modelData] || null
@@ -404,7 +405,7 @@ Window {
         LevelCard { icon: "audio-input-microphone-symbolic"; title: "Microfono"; status: win.st.micMuted ? "Disattivato" : "Attivo"; value: win.st.mic || 0
                     muted: !!win.st.micMuted; canMute: true; onMoved: v => api.setLevel("mic", v); onMute: m => api.toggle("micMute", m) } }
     Component { id: qBright
-        LevelCard { visible: (win.st.bright ?? -1) >= 0; icon: "display-brightness-symbolic"; title: "Luminosità"; status: "Tutti gli schermi che la supportano"
+        LevelCard { icon: "display-brightness-symbolic"; title: "Luminosità"; status: "Tutti gli schermi che la supportano"
                     value: Math.max(0, win.st.bright ?? 0); onMoved: v => api.setLevel("bright", v) } }
     Component { id: qNight
         ToggleCard { icon: "night-light-symbolic"; title: "Luce notturna"; on: !!win.st.night; status: win.st.night ? "Colori più caldi la sera" : "Spenta"

@@ -19,14 +19,14 @@ from mochastore.jobs import JobQueue
 from mochastore.network import Watcher
 
 CATEGORIES = [
-    dict(key="games", label="Giochi", icon="applications-games", cats=["Game"]),
-    dict(key="graphics", label="Grafica e foto", icon="applications-graphics", cats=["Graphics"]),
-    dict(key="media", label="Audio e video", icon="applications-multimedia", cats=["AudioVideo", "Audio", "Video"]),
-    dict(key="internet", label="Internet", icon="applications-internet", cats=["Network"]),
-    dict(key="office", label="Ufficio", icon="applications-office", cats=["Office"]),
-    dict(key="dev", label="Sviluppo", icon="applications-development", cats=["Development"]),
-    dict(key="education", label="Istruzione e scienza", icon="applications-education", cats=["Education", "Science"]),
-    dict(key="system", label="Sistema e utilità", icon="applications-utilities", cats=["System", "Utility", "Settings"]),
+    dict(key="games", label="Giochi", icon="applications-games-symbolic", cats=["Game"]),
+    dict(key="graphics", label="Grafica e foto", icon="applications-graphics-symbolic", cats=["Graphics"]),
+    dict(key="media", label="Audio e video", icon="applications-multimedia-symbolic", cats=["AudioVideo", "Audio", "Video"]),
+    dict(key="internet", label="Internet", icon="applications-internet-symbolic", cats=["Network"]),
+    dict(key="office", label="Ufficio", icon="applications-office-symbolic", cats=["Office"]),
+    dict(key="dev", label="Sviluppo", icon="applications-development-symbolic", cats=["Development"]),
+    dict(key="education", label="Istruzione e scienza", icon="applications-education-symbolic", cats=["Education", "Science"]),
+    dict(key="system", label="Sistema e utilità", icon="applications-utilities-symbolic", cats=["System", "Utility", "Settings"]),
 ]
 FEATURED = ["org.mozilla.firefox", "org.videolan.vlc", "com.obsproject.studio", "org.kde.krita",
             "org.gimp.gimp", "com.valvesoftware.steam", "org.libreoffice.libreoffice",

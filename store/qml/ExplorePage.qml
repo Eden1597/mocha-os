@@ -24,7 +24,7 @@ ColumnLayout {
                 Row {
                     id: chip
                     anchors.centerIn: parent; spacing: 7
-                    Kirigami.Icon { width: 16; height: 16; source: modelData.icon; anchors.verticalCenter: parent.verticalCenter }
+                    Kirigami.Icon { width: 16; height: 16; source: modelData.icon; color: cur ? win.accent : Theme.text; isMask: true; anchors.verticalCenter: parent.verticalCenter }
                     QQC2.Label { text: modelData.label; color: cur ? win.accent : Theme.text; anchors.verticalCenter: parent.verticalCenter }
                 }
                 MouseArea { id: chipMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.exploreCat = modelData.key }

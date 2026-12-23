@@ -105,7 +105,7 @@ QQC2.ScrollView {
                 visible: items.length > 0
                 RowLayout {
                     Layout.leftMargin: 28; Layout.rightMargin: 28
-                    Kirigami.Icon { implicitWidth: 20; implicitHeight: 20; source: modelData.icon }
+                    Kirigami.Icon { implicitWidth: 20; implicitHeight: 20; source: modelData.icon; color: win.accent; isMask: true }
                     QQC2.Label { text: modelData.label; color: Theme.text; font.pointSize: 13; font.weight: Font.DemiBold; Layout.fillWidth: true }
                     GlassButton { text: "Vedi tutte"; implicitHeight: 30; onClicked: { win.exploreCat = modelData.key; win.page = "explore" } }
                 }

@@ -26,6 +26,7 @@ QQC2.Drawer {
             spacing: 8; clip: true
             model: store.jobs
             delegate: GlassCard {
+                id: lavoro
                 required property var modelData
                 width: ListView.view.width
                 height: jc.implicitHeight + 24
@@ -39,7 +40,7 @@ QQC2.Drawer {
                     spacing: 6
                     RowLayout {
                         Kirigami.Icon {
-                            implicitWidth: 16; implicitHeight: 16; color: parent.parent.parent.stateColor
+                            implicitWidth: 16; implicitHeight: 16; color: lavoro.stateColor
                             source: modelData.state === "done" ? "checkmark" : modelData.state === "failed" ? "dialog-error"
                                   : modelData.state === "cancelled" ? "dialog-cancel" : "view-refresh"
                         }

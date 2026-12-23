@@ -22,6 +22,7 @@ Rectangle {
 
     readonly property var offer: (info.offers || []).find(o => o.source === chosen) || ({})
     readonly property var job: store.busy[appKey]
+    readonly property bool esiste: !!info.name          // finché il catalogo carica, o se l'app non c'è, niente scheda vuota con «Installa»
 
     QQC2.ScrollView {
         id: sv
@@ -37,8 +38,19 @@ Rectangle {
                 onClicked: win.openApp = ""
             }
 
+            QQC2.Label {
+                id: manca
+                visible: !page.esiste
+                property bool cercata: false
+                Timer { interval: 5000; running: manca.visible; onTriggered: manca.cercata = true }
+                Layout.fillWidth: true; Layout.topMargin: 60; horizontalAlignment: Text.AlignHCenter
+                text: cercata ? "Non trovo questa app nelle sorgenti attive." : "Cerco l'app…"
+                color: Theme.subtext
+            }
+
             // ------------- intestazione
             GlassCard {
+                visible: page.esiste
                 Layout.fillWidth: true; Layout.leftMargin: 28; Layout.rightMargin: 28
                 Layout.preferredHeight: 190
                 hoverable: false
@@ -143,6 +155,7 @@ Rectangle {
 
             // ------------- descrizione e dettagli
             RowLayout {
+                visible: page.esiste
                 Layout.fillWidth: true; Layout.leftMargin: 28; Layout.rightMargin: 28
                 spacing: 20
                 GlassCard {

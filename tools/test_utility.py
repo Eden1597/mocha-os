@@ -33,7 +33,7 @@ class Reminders(unittest.TestCase):
 
     def test_ics(self):
         ev = reminders.ics_event(NOW, "Pagare, subito; ora", "x1")
-        self.assertIn("SUMMARY:Pagare\\, subito\; ora", ev)
+        self.assertIn(r"SUMMARY:Pagare\, subito\; ora", ev)
         self.assertIn("UID:x1", ev)
 
 
@@ -69,6 +69,10 @@ class Slow(unittest.TestCase):
     def test_group_and_names(self):
         self.assertEqual(slow.nice_name("Isolated Web Co", ""), "Firefox (una scheda)")
         self.assertEqual(slow.nice_name("python3", "python3\0/x/mochaglass-auto/auto.py\0"), "Mocha OS")
+        self.assertEqual(slow.nice_name("akonadi_imap_re", "/usr/bin/akonadi_imap_resource\0"), slow.POSTA)
+        self.assertEqual(slow.nice_name("mysqld", "/usr/bin/mysqld\0--datadir=/h/.local/share/akonadi/db\0"), slow.POSTA)
+        self.assertEqual(slow.nice_name("mysqld", "/usr/bin/mysqld\0"), "Mysqld")
+        self.assertTrue(all(len(c) <= 15 for c in slow.SYSTEM), "i nomi dei processi si fermano a 15 lettere")
         rows = [{"pid": 1, "name": "Firefox", "cpu": 10, "mem": 5, "io": 0, "stopped": False, "system": False, "icon": "firefox"},
                 {"pid": 2, "name": "Firefox", "cpu": 5, "mem": 5, "io": 1, "stopped": False, "system": False, "icon": "firefox"}]
         g = slow.group(rows)

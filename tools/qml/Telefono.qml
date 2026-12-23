@@ -66,6 +66,8 @@ Window {
     onComandaChanged: rifai()
     Component.onCompleted: { api.chiedi("stato"); tel.pronta() }          // se il servizio aveva risposto prima che la finestra fosse pronta
     Timer { interval: 100000; running: win.mostraCodice; repeat: true; onTriggered: win.rifai() }
+    property bool muto: false                  // il servizio non risponde: lo dico, invece di restare su «Mi preparo…»
+    Timer { interval: 8000; running: !win.pronto || !win.visto; onTriggered: win.muto = true }
     Timer { interval: 10000; running: win.pronto; repeat: true; onTriggered: { api.chiedi("stato"); tel.aggiorna() } }
     Timer { id: pulito; interval: 5000; onTriggered: win.avviso = "" }
     function di(t, ok) { avviso = t; bene = ok; if (ok) pulito.restart(); else pulito.stop() }
@@ -107,7 +109,7 @@ Window {
         anchors.fill: parent; anchors.margins: 12
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
-        Altezza { id: misura; massima: 720; serve: colonna.implicitHeight; pronta: win.pronto; vistaScelta: win.collega + win.passo + win.pagina }
+        Altezza { id: misura; massima: 720; serve: colonna.implicitHeight; pronta: win.pronto || win.muto; vistaScelta: win.collega + win.passo + win.pagina }
         ColumnLayout {
             id: colonna
             anchors { left: parent.left; right: parent.right; top: parent.top }
@@ -115,7 +117,7 @@ Window {
             Testata {
                 id: testa
                 icona: "mochaglass-ponte"; titolo: win.collega ? "Collega il telefono" : "Telefono"
-                sotto: !win.pronto || !win.visto ? "Mi preparo…"
+                sotto: !win.pronto || !win.visto ? (win.muto ? "Non risponde ancora" : "Mi preparo…")
                      : win.collega ? ({ scegli: "Una volta sola, poi si ritrovano da soli", bt: "iPhone · messaggi e controllo", codice: "Foto, file e telecomando", android: "Android · schermo e controllo" })[win.passo]
                      : win.s.usa ? win.s.usa + " sta comandando il PC" : win.t.qui || win.t.kc.qui ? "Collegato" : win.unTelefono ? "Il telefono è lontano" : win.acceso ? "Pronto nella rete «" + win.s.rete + "»" : "Il collegamento è spento"
                 stato: !win.pronto || !win.visto || win.collega ? "transparent" : win.s.usa ? Theme.accent : win.t.qui || win.t.kc.qui || (!win.unTelefono && win.acceso) ? Theme.green : Theme.peach
@@ -130,6 +132,15 @@ Window {
                 Layout.fillWidth: true; spacing: 8
                 TelTasto { text: "Telefono"; selected: win.pagina === "casa"; onClicked: win.vista = "casa" }
                 TelTasto { text: win.nuovi ? "Messaggi · " + win.nuovi : "Messaggi"; selected: win.pagina === "messaggi"; onClicked: win.vista = "messaggi" }
+            }
+
+            // ---- il servizio non risponde (continuo a provare: appena risponde, questa parte sparisce)
+            ColumnLayout {
+                visible: win.muto && (!win.pronto || !win.visto)
+                Layout.fillWidth: true; Layout.topMargin: 26; Layout.bottomMargin: 26; spacing: 8
+                Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; size: 20; display: true; font.weight: Font.Bold; text: "Non riesco a partire" }
+                Txt { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 440; horizontalAlignment: Text.AlignHCenter; size: 14; alpha: 0.75; wrapMode: Text.WordWrap
+                      text: "Continuo a provare da solo. Se dura più di un minuto, chiudi la sessione e rientra." }
             }
 
             // ---- messaggi

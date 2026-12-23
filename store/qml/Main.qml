@@ -24,7 +24,7 @@ QQC2.ApplicationWindow {
     readonly property var pages: [
         { key: "home", label: "Home", icon: "go-home" },
         { key: "explore", label: "Esplora", icon: "view-list-icons" },
-        { key: "personalize", label: "Personalizza", icon: "preferences-desktop-theme" },
+        { key: "personalize", label: "Personalizza", icon: "draw-brush" },
         { key: "installed", label: "Installate", icon: "checkmark" },
         { key: "updates", label: "Aggiornamenti", icon: "update-none" },
         { key: "sources", label: "Sorgenti", icon: "folder-cloud" }

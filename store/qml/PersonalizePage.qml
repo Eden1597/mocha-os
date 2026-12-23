@@ -70,6 +70,7 @@ ColumnLayout {
             width: grid.cellWidth; height: grid.cellHeight
             GlassCard {
                 anchors.fill: parent; anchors.margins: 7
+                id: scheda
                 hoverable: false
                 readonly property var job: store.busy["kde:" + modelData.id]
                 ColumnLayout {
@@ -92,8 +93,8 @@ ColumnLayout {
                         }
                         Item { visible: modelData.downloads.length <= 1; Layout.fillWidth: true }
                         GlassButton {
-                            text: parent.parent.parent.job ? "In corso…" : "Installa"
-                            enabled: modelData.downloads.length > 0 && !parent.parent.parent.job
+                            text: scheda.job ? "In corso…" : "Installa"
+                            enabled: modelData.downloads.length > 0 && !scheda.job
                             primary: true; implicitHeight: 30
                             onClicked: store.kdeInstall(page.kind, modelData.id, dl.visible ? dl.currentIndex : 0)
                         }

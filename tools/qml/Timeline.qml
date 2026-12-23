@@ -8,7 +8,7 @@ import Mocha
 // e riaprirlo. In basso le sessioni con nome. Frecce sinistra/destra: giorno prima/dopo. Esc chiude.
 Window {
     id: win
-    width: 1480; height: 640
+    width: Math.min(1480, Screen.width > 0 ? Screen.width - 24 : 1480); height: 640     // sui portatili non esce dallo schermo
     color: "transparent"
     title: "Dove eravamo"
     LayerShell.Window.scope: "mochaglass-timeline"

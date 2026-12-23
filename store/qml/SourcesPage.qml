@@ -32,9 +32,9 @@ QQC2.ScrollView {
                         width: 44; height: 44; radius: 22
                         color: Qt.alpha(modelData.color, 0.16); border.width: 1; border.color: Qt.alpha(modelData.color, 0.5)
                         Kirigami.Icon {
-                            anchors.centerIn: parent; width: 22; height: 22; color: modelData.color
-                            source: modelData.kind === "flatpak" ? "flatpak-discover" : modelData.kind === "file" ? "application-x-executable"
-                                  : modelData.kind === "theme" ? "preferences-desktop-theme" : "package-x-generic"
+                            anchors.centerIn: parent; width: 22; height: 22; color: modelData.color; isMask: true
+                            source: modelData.kind === "flatpak" ? "folder-cloud" : modelData.kind === "file" ? "application-x-executable-symbolic"
+                                  : modelData.kind === "theme" ? "draw-brush" : "package-x-generic-symbolic"
                         }
                     }
                     ColumnLayout {
@@ -92,7 +92,7 @@ QQC2.ScrollView {
                     RowLayout {
                         required property string modelData
                         Layout.fillWidth: true
-                        Kirigami.Icon { implicitWidth: 16; implicitHeight: 16; source: "package-x-generic"; color: Theme.yellow }
+                        Kirigami.Icon { implicitWidth: 16; implicitHeight: 16; source: "package-x-generic-symbolic"; color: Theme.yellow; isMask: true }
                         QQC2.Label { text: modelData; color: Theme.text; Layout.fillWidth: true }
                         GlassButton { text: "Disattiva"; danger: true; implicitHeight: 28; onClicked: { page.pending = { key: "copr-remove", name: modelData, on: false, official: false, description: "" }; confirm.open() } }
                     }
