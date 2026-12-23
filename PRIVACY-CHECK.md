@@ -83,9 +83,8 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `tools/test_perche.py` (righe 12, 13, 14)
 - `tools/tools/perche.py` (righe 24)
 
-## Nome utente (218)
+## Nome utente (217)
 
-- `README.md` (righe 14)
 - `accent/accent.sh` (righe 71)
 - `accent/vivi.py` (righe 2, 13)
 - `accent/wallpapers.py` (righe 52, 109)

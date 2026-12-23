@@ -194,6 +194,59 @@ class Servizio(unittest.TestCase):
         self.p.tv_cambia(None, {})
         self.assertEqual(self.op(tel, op="tv", visto=0), 410)
 
+    def test_telecomando(self):
+        """Il PC si comanda solo da un telefono abbinato, solo se acceso, e mai se la pagina crede di parlare ad altri."""
+        from tools import telecomando as T
+        fatti = []
+
+        class Mani:
+            chi = ""
+
+            def esegui(self, c, chi, vale):
+                fatti.append(c)
+                self.chi = chi
+                return {"ok": True}
+
+            def chiudi(self):
+                self.chi = ""
+        self.p.mani = Mani()
+        tel, _ = self.telefono()
+        c = dict(op="comando", testo="ciao")
+        self.assertEqual(self.op(tel, op="tv", visto=0)[0]["modo"], "spento")
+        self.assertEqual(self.op(tel, per="pc", **c)[0], {"ok": False, "perche": "spento"})
+        self.p.conf["telecomando"] = True
+        self.assertEqual(self.op(tel, op="tv", visto=0)[0]["modo"], "pc")
+        self.assertEqual(self.op(tel, **c)[0]["perche"], "cambiato")            # scritto per Mocha TV, che intanto si è chiusa
+        self.assertEqual(fatti, [])
+        self.op(tel, per="pc", altro="x", **c)
+        self.assertEqual(fatti, [{"testo": "ciao"}])
+        self.assertEqual(self.eventi[-1], {"tipo": "telecomando", "da": self.p.conf["dispositivi"][0]["nome"]})
+
+        class Tv:
+            def manda(self, m):
+                return True
+        self.p.tv_cambia(Tv(), {"davanti": True})
+        self.assertEqual(self.op(tel, per="pc", **c)[0]["perche"], "cambiato")
+        osp, _ = self.telefono(True)
+        self.p.tv_cambia(self.p.tv, {"davanti": False})                         # Mocha TV coperta: l'ospite non passa al PC
+        self.assertEqual(self.op(osp, op="tv", visto=0)[0]["modo"], "tv")
+        self.assertEqual(self.op(osp, per="pc", **c)[0]["perche"], "cambiato")
+        self.assertEqual(self.op(tel, op="tv", visto=0)[0]["modo"], "pc")
+        self.assertEqual(len(fatti), 1)
+        vecchio, T.GETTONE = T.GETTONE, os.path.join(self.d, "permesso")
+        open(T.GETTONE, "w").close()
+        self.p.telecomando(False)
+        self.assertFalse(os.path.exists(T.GETTONE) or self.p.conf["telecomando"] or self.p.mani.chi)
+        T.GETTONE = vecchio
+
+    def test_passi(self):
+        from tools import telecomando as T
+        self.assertEqual(T.passi({"testo": "è€\n"}), [("tasto", 0xe8), ("tasto", 0x010020ac), ("tasto", 0x20)])      # l'a capo non preme Invio
+        self.assertEqual(T.passi({"tasto": "F4", "volume": "9", "dx": True, "dy": "3", "scorri": float("nan"), "cancella": -2, "clic": 1}), [])
+        self.assertEqual(len(T.passi({"cancella": 10 ** 9})), 500)
+        self.assertEqual(T.passi({"dx": 1e9})[0][:2], ("muovi", 1080.0))
+        self.assertEqual(T.passi({"cancella": 1, "testo": "a"}), [("tasto", T.CANCELLA), ("tasto", 97)])
+
     def test_segreto(self):
         tel, _ = self.telefono()
         s = self.op(tel, op="condividi")[0]["segreto"]

@@ -6,7 +6,7 @@ import Mocha
 // «Ponte rapido»: accendi, inquadra il codice col telefono, e la lista dei telefoni abbinati.
 Window {
     id: win
-    width: 760; height: 600
+    width: 760; height: 680
     visible: true
     color: "transparent"
     title: "Ponte rapido"
@@ -25,13 +25,14 @@ Window {
     Component.onCompleted: api.chiedi("stato")          // se il servizio aveva risposto prima che la finestra fosse pronta
     Timer { interval: 100000; running: win.mostraCodice; repeat: true; onTriggered: win.rifai() }
     Timer { id: pulito; interval: 5000; onTriggered: win.avviso = "" }
-    function di(t, ok) { avviso = t; bene = ok; pulito.restart() }
+    function di(t, ok) { avviso = t; bene = ok; if (ok) pulito.restart(); else pulito.stop() }
     Connections {
         target: api
         function onArrivo(m) {
             if (m.op === "stato") { win.s = m; win.pronto = true }
             else if (m.op === "codice") win.url = m.url
             else if (m.op === "abbinato" && !m.ospite) { win.di(m.nome + " abbinato", true); api.chiedi("stato"); win.rifai() }
+            else if (m.op === "negato") win.di("Il Telecomando è rimasto spento: premi Accendi e rispondi OK alla domanda di KDE", false)
             else if (m.op === "porta" && m.frase) win.di(m.frase, m.ok)
         }
     }
@@ -102,6 +103,21 @@ Window {
                         }
                     }
                 }
+            }
+            // ---- il Telecomando del PC: spento finché non lo accendi tu
+            Rectangle {
+                visible: win.pronto && win.mostraCodice
+                Layout.fillWidth: true; Layout.preferredHeight: 72; radius: 16; color: Qt.rgba(1, 1, 1, 0.05)
+                RowLayout { anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; spacing: 12
+                    Ico { name: "input-mouse"; px: 26 }
+                    ColumnLayout { Layout.fillWidth: true; spacing: 1
+                        Txt { Layout.fillWidth: true; size: 14; font.weight: Font.DemiBold; text: win.s.usa ? "Telecomando del PC · in uso da " + win.s.usa : "Telecomando del PC" }
+                        Txt { Layout.fillWidth: true; size: 12; alpha: 0.65; wrapMode: Text.WordWrap; maximumLineCount: 2
+                              text: win.s.chiede ? "KDE ti chiede il permesso: rispondi alla sua finestra."
+                                  : win.s.telecomando ? "Dal telefono apri «Telecomando». Non funziona a schermo bloccato."
+                                  : "Mouse, tastiera e volume dal telefono. Un telefono abbinato potrà fare quello che fai tu." } }
+                    Btn { text: win.s.telecomando ? "Spegni" : win.s.chiede ? "Aspetto…" : "Accendi"; size: 13; enabled: !win.s.chiede
+                          onClicked: api.telecomando(!win.s.telecomando) } }
             }
             Item { visible: !win.pronto; Layout.fillWidth: true; Layout.fillHeight: true
                 Txt { anchors.centerIn: parent; text: "Mi preparo…"; size: 14; alpha: 0.6 } }

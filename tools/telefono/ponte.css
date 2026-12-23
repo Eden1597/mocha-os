@@ -69,3 +69,4 @@ nav button.qui { color: var(--acc); background: color-mix(in srgb, var(--acc) 12
 @media (orientation: landscape) and (max-height: 500px) { .croce, .piano { width: min(52vh, 300px); height: min(52vh, 300px) } }
 @media (prefers-reduced-motion: reduce) { .pagina { animation: none } .giro { animation-duration: 3s } }
 #cancella { display: grid; place-items: center; touch-action: none; -webkit-user-select: none; user-select: none; } #cancella svg { width: 24px; height: 24px; }
+#tastiMouse .tasto { flex: 1; } #teleSpento { padding: 48px 12px; text-align: center; }

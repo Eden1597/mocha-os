@@ -149,7 +149,8 @@ let avvisoFine = 0;
 function avviso(t) { const a = $("avviso"); a.textContent = t; a.classList.add("su-avviso"); clearTimeout(avvisoFine); avvisoFine = setTimeout(() => a.classList.remove("su-avviso"), 2600); }
 function mostra(p) {
   for (const x of ["attesa", "ponte", "tele"]) $(x).hidden = x !== p;
-  $("barra").hidden = p === "attesa" || io.ospite || !tv.aperta;
+  $("barra").hidden = p === "attesa" || io.ospite;
+  if (p !== "attesa") localStorage.setItem("pagina", p);
   for (const b of $("barra").querySelectorAll("button")) b.classList.toggle("qui", b.dataset.p === p);
 }
 function fermo(titolo, testo, riprova) { mostra("attesa"); $("giro").hidden = true; $("attesaTitolo").textContent = titolo; $("attesaTesto").textContent = testo; $("riprova").hidden = !riprova; }
@@ -242,17 +243,18 @@ $("creaSegreto").onclick = async () => {
 $("copiaSegreto").onclick = () => copia($("segreto").textContent);
 
 // ---- telecomando
-const tv = { n: 0, aperta: false, stato: {}, vivo: false };
-let ultimoCampo = false, ultimaPassword = false, ultimoQuale = -1, errori = 0;
+const tv = { n: 0, aperta: false, stato: {}, vivo: false, modo: "" };
+let ultimoModo = "", ultimoCampo = false, ultimaPassword = false, ultimoQuale = -1, errori = 0;
 async function ascoltaTv() {
   if (tv.vivo) return; tv.vivo = true;
   while (tv.vivo) {
     if (document.hidden) { tv.vivo = false; break; }
     try {
       const [r] = await chiedi({ op: "tv", visto: tv.n }, null, 35000); errori = 0;
-      const prima = tv.aperta; tv.n = r.n; tv.aperta = r.aperta; tv.stato = r.stato || {};
+      const prima = tv.aperta; tv.n = r.n; tv.aperta = r.aperta; tv.stato = r.stato || {}; tv.modo = r.modo || "tv";
+      if (tv.modo === "pc") tv.stato = { campo: true, quale: tv.stato.quale };                    // il PC non dice se c'è un campo: si scrive dov'è il cursore
       if (io.ospite && !r.aperta) return perso();
-      if (r.aperta !== prima) mostra(r.aperta && !lavora() ? "tele" : "ponte");
+      if (r.aperta && !prima && !lavora()) mostra("tele");
       disegnaTv();
     } catch (e) {
       if (e instanceof Perso) return perso();
@@ -263,19 +265,29 @@ async function ascoltaTv() {
 }
 const lavora = () => $("invii").childElementCount > 0 || $("testo").value !== "" || !$("passi").hidden;
 function disegnaTv() {
-  const s = tv.stato;
-  $("dove").textContent = s.davanti === false ? "Mocha TV è coperta da un'altra finestra" : s.titolo || "Mocha TV";
-  $("scrivi").classList.toggle("chiama", !!s.campo);
-  $("scriviTitolo").textContent = s.campo ? (s.password ? "Scrivi qui la password" : "Scrivi qui, compare sulla TV") : "Scrivi sulla TV";
+  const s = tv.stato, pc = tv.modo === "pc";
+  if (tv.modo !== ultimoModo) {                     // cambia chi ascolta: niente di quello che c'era vale per l'altro
+    ultimoModo = tv.modo; daCapo(); $("parole").value = "";
+    $("teleSpento").hidden = tv.modo !== "spento"; $("teleAcceso").hidden = tv.modo === "spento";
+    $("iIndietro").textContent = pc ? "Esc" : "Indietro"; $("iInizio").textContent = pc ? "Mocha TV" : "Inizio";
+    puntatore(pc); if (pc) nascondi(false);
+  }
+  $("dove").textContent = pc ? "Comandi il PC" : s.davanti === false ? "Mocha TV è coperta da un'altra finestra" : s.titolo || "Mocha TV";
+  $("scrivi").classList.toggle("chiama", !!s.campo && !pc);
+  $("scriviTitolo").textContent = s.campo ? (s.password ? "Scrivi qui la password" : pc ? "Scrivi qui, compare sul PC" : "Scrivi qui, compare sulla TV") : "Scrivi sulla TV"; $("parole").setAttribute("aria-label", $("scriviTitolo").textContent);
   const altro = s.quale !== ultimoQuale || !!s.password !== ultimaPassword || !ultimoCampo; ultimoQuale = s.quale; ultimaPassword = !!s.password;
   if (altro) { daCapo(); if (s.campo) nascondi(ultimaPassword); }       // il campo nuovo può essere una password: subito nascosta
-  if (s.campo && !ultimoCampo) { $("scrivi").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  if (s.campo && !ultimoCampo && !pc) { $("scrivi").scrollIntoView({ behavior: "smooth", block: "center" }); }
   ultimoCampo = !!s.campo;
 }
 let ordini = Promise.resolve();                    // i tasti partono in fila, uno dietro l'altro
-function ordina(c) {
-  ordini = ordini.then(() => chiedi(Object.assign({ op: "comando" }, c), null, 6000)).then(([r]) => { if (!r.ok) avviso("Mocha TV non è aperta"); return r.ok; })
-    .catch(e => { if (e instanceof Perso) perso(); else avviso("Il PC non risponde"); return false; });
+const PERCHE = { bloccato: "Il PC è bloccato: sbloccalo dal PC", permesso: "Sul PC, KDE chiede il permesso", spento: "Accendi il Telecomando in Ponte rapido, sul PC",
+  cambiato: "Ora comandi un'altra cosa: riprova", errore: "Il PC non ha potuto farlo" };
+function ordina(c) {                                // -> true arrivato, false non fatto, null non si sa
+  const per = tv.modo || "tv";
+  ordini = ordini.then(() => chiedi(Object.assign({ op: "comando", per }, c), null, 6000)).then(([r]) => { if (!r.ok) avviso(PERCHE[r.perche] || "Mocha TV non è aperta"); return r.ok; })
+    .catch(e => { if (e instanceof Perso) perso(); else avviso("Il PC non risponde"); return null; });
+  if (per === "pc" && !("testo" in c || "cancella" in c || "volume" in c || "dx" in c || "scorri" in c)) daCapo();       // tasti e clic possono spostare il cursore
   return ordini;
 }
 let ripete = 0;
@@ -290,14 +302,16 @@ for (const b of document.querySelectorAll("[data-t]")) {
   b.addEventListener("contextmenu", e => e.preventDefault());
 }
 for (const b of document.querySelectorAll("[data-v]")) b.onclick = () => ordina({ volume: b.dataset.v });
-$("modo").onclick = () => { const p = $("piano").hidden; $("piano").hidden = !p; $("croce").hidden = p; $("modo").classList.toggle("qui", p); };
+function puntatore(p) { $("piano").hidden = !p; $("tastiMouse").hidden = !p || tv.modo !== "pc"; $("croce").hidden = p; $("iModo").textContent = p && tv.modo === "pc" ? "Frecce" : "Puntatore"; $("modo").classList.toggle("qui", p && tv.modo !== "pc"); }
+$("modo").onclick = () => puntatore($("piano").hidden);
+for (const b of document.querySelectorAll("[data-m]")) b.onclick = () => ordina({ [b.dataset.m]: true });
 { // piano tattile
   const dita = new Map(); let mosso = 0, dx = 0, dy = 0, giu = 0, occupato = false, due = false;
   const manda = async () => { if (occupato || (!dx && !dy)) return; occupato = true; const m = due ? { scorri: dy } : { dx, dy }; dx = dy = 0; await ordina(m); occupato = false; manda(); };
   const p = $("piano");
   p.addEventListener("pointerdown", e => { p.setPointerCapture(e.pointerId); dita.set(e.pointerId, [e.clientX, e.clientY]); if (dita.size === 1) { mosso = 0; giu = Date.now(); due = false; } else { due = true; dx = dy = 0; } });
   p.addEventListener("pointermove", e => { const a = dita.get(e.pointerId); if (!a) return; const q = 1 / dita.size; dx += (e.clientX - a[0]) * q; dy += (e.clientY - a[1]) * q; mosso += Math.abs(e.clientX - a[0]) + Math.abs(e.clientY - a[1]); dita.set(e.pointerId, [e.clientX, e.clientY]); manda(); });
-  const via = e => { if (!dita.delete(e.pointerId)) return; if (e.type === "pointerup" && !dita.size && !due && mosso < 10 && Date.now() - giu < 350) ordina({ clic: true }); };
+  const via = e => { if (!dita.delete(e.pointerId)) return; if (e.type === "pointerup" && !dita.size && mosso < 10 && Date.now() - giu < 350 && (!due || tv.modo === "pc")) ordina(due ? { destro: true } : { clic: true }); };
   p.addEventListener("pointerup", via); p.addEventListener("pointercancel", via);
 }
 function nascondi(si) { $("parole").type = si ? "password" : "text"; $("occhio").textContent = si ? "Mostra" : "Nascondi"; }
@@ -312,7 +326,7 @@ function differenza(prima, dopo) {
   while (i < a.length && i < b.length && a[i] === b[i]) i++;
   return { cancella: a.length - i, testo: b.slice(i).join("") };
 }
-const senzaCampo = () => { if (tv.stato.campo) return false; avviso("Prima scegli un campo di testo sulla TV"); return true; };
+const senzaCampo = () => { if (tv.stato.campo) return false; avviso(tv.modo === "spento" ? PERCHE.spento : "Prima scegli un campo di testo sulla TV"); return true; };
 const scritto = () => $("parole").value.normalize("NFC");
 function allinea() {
   if (inviando) return inviando;
@@ -321,11 +335,13 @@ function allinea() {
   const giro = async () => {
     while (scritto() !== mandato || incerto) {
       const t = scritto(), n = campoN, d = differenza(mandato, t), c = {};
+      if (incerto && tv.modo === "pc") { incerto = false; continue; }     // sul PC non si svuota niente alla cieca: si prosegue da qui
       if (incerto) { c.pulisci = true; if (t) c.testo = t; }
       else { if (d.cancella) c.cancella = d.cancella; if (d.testo) c.testo = d.testo; }
-      mandato = t;
+      const prima = mandato; mandato = t;
       const ok = await ordina(c);
       if (n !== campoN) { if (!tv.stato.campo) return false; continue; }      // intanto è cambiato campo
+      if (ok === false) { mandato = prima; return false; }                     // non fatto: si riprova con la prossima lettera
       incerto = !ok; if (!ok) return false;
     }
     return true;
@@ -351,7 +367,8 @@ $("scrivi").onsubmit = async e => {
   e.preventDefault(); if (senzaCampo() || !await allinea()) return;             // non arrivato: il testo resta qui
   const n = campoN; if (await ordina({ invio: true }) && n === campoN) daCapo();
 };
-$("pulisci").onclick = () => { $("parole").value = ""; if (!tv.stato.campo) { mandato = ""; return; } incerto = true; allinea(); };
+$("pulisci").onclick = () => { $("parole").value = ""; if (tv.modo === "pc") { allinea(); return; }        // sul PC toglie solo quello scritto da qui
+  if (!tv.stato.campo) { mandato = ""; return; } incerto = true; allinea(); };
 { // cancella: un tocco un carattere, tenuto premuto continua
   const b = $("cancella"); let tiene = 0, giu = false;
   const giro = async () => { if (giu && await cancellaUno() && giu) tiene = setTimeout(giro, 70); };
@@ -380,7 +397,7 @@ async function parti() {
     if (!d) return fermo("Telefono non abbinato", "Sul PC apri Ponte rapido e inquadra il codice.");
     io.id = d.id; io.k = deb64(d.k); io.ospite = !localStorage.getItem("ponte"); io.s = "";
   }
-  try { const r = await ciao(); tv.aperta = r.tv; tv.n = 0; tv.vivo = false; mostra(io.ospite || r.tv ? "tele" : "ponte"); ascoltaTv(); }
+  try { const r = await ciao(); tv.aperta = r.tv; tv.n = 0; tv.vivo = false; mostra(io.ospite || r.tv || localStorage.getItem("pagina") === "tele" ? "tele" : "ponte"); ascoltaTv(); }
   catch (e) { e instanceof Perso ? perso() : fermo("Il PC non risponde", "Controlla che sia acceso e che il telefono sia nella stessa rete Wi-Fi.", true); }
 }
 $("riprova").onclick = parti;

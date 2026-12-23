@@ -1,7 +1,8 @@
 """«Ponte rapido»: il telefono e questo PC si passano foto, file, link e testo, senza app sul telefono.
-Lo stesso servizio fa da telecomando per Mocha TV.
+Lo stesso servizio fa da telecomando per Mocha TV e, se lo accendi, per tutto il PC (tools/telecomando.py).
 
     mt.py ponte              la finestra: accendi, abbina un telefono, togli un telefono
+    mt.py ponte scollega     spegne subito il Telecomando del PC (lo usa l'isola)
     mt.py ponte servizio     il servizio (mochaglass-ponte.service)
 
 Come è protetto:
@@ -306,7 +307,7 @@ class Rifiuto(Exception):
 class Ponte:
     def __init__(self):
         self.lock = threading.RLock()
-        self.conf = {"attivo": False, "reti": [], "dispositivi": []}
+        self.conf = {"attivo": False, "telecomando": False, "reti": [], "dispositivi": []}
         self.conf.update(core.load_json(CONF, {}))
         self.codici = {}                 # codice in attesa: id -> {chiave, scade, ospite, chi}
         self.ospiti = {}                 # telefoni che fanno solo da telecomando, finché Mocha TV è aperta
@@ -324,6 +325,10 @@ class Ponte:
         self.arrivati = []
         self.timer = None
         self.bus = None
+        self.mani = None                 # il Telecomando del PC, creato la prima volta che serve
+        self.avvisi = threading.Lock()
+        self.mani_id = None              # quale telefono lo sta usando
+        self.chiedendo = False           # KDE sta chiedendo il permesso
 
     # ---- configurazione
     def salva(self):
@@ -382,6 +387,8 @@ class Ponte:
             self.conf["dispositivi"] = [d for d in self.conf["dispositivi"] if d["id"] != ident]
             self.sessioni.pop(ident, None)
             self.salva()
+        if self.mani:                                        # chi non è stato tolto si ricollega da solo al prossimo tocco
+            self.mani.chiudi()
         self.telefoni_alla_tv()
 
     # ---- messaggi della pagina
@@ -439,9 +446,15 @@ class Ponte:
             with self.lock:
                 while self.tv_n == t.get("visto") and time.time() < fine:
                     self.tv_novita.wait(fine - time.time())
-                return {"n": self.tv_n, "aperta": bool(self.tv), "stato": self.tv_stato}
+                return {"n": self.tv_n, "aperta": bool(self.tv), "stato": self.tv_stato, "modo": self.modo(d)}
         if op == "comando":
             c = {k: t[k] for k in ("tasto", "testo", "invio", "dx", "dy", "clic", "scorri", "volume", "pulisci", "cancella") if k in t}
+            # la pagina dice a chi crede di parlare: se intanto è cambiato (Mocha TV chiusa o coperta) il testo non finisce altrove
+            modo = self.modo(d)
+            if t.get("per", "tv") != modo:
+                return {"ok": False, "perche": "spento" if modo == "spento" else "cambiato"}
+            if modo == "pc":
+                return self.al_pc(dict(c, **({"destro": True} if t.get("destro") is True else {})), d)
             return {"ok": self.alla_tv(dict(c, op="comando"))}
         if d.get("ospite"):
             raise Rifiuto("ospite")
@@ -470,6 +483,67 @@ class Ponte:
                     self.salva()
             return {"segreto": d["segreto"]}
         raise Rifiuto("op")
+
+    # ---- telecomando del PC
+    def modo(self, d):
+        """A chi vanno i comandi: Mocha TV se è davanti, altrimenti il PC, ma solo dai telefoni abbinati e se l'hai acceso."""
+        if d.get("ospite") or (self.tv and self.tv_stato.get("davanti") is not False):
+            return "tv"
+        if self.conf["attivo"] and self.conf.get("telecomando"):
+            return "pc"
+        return "tv" if self.tv else "spento"
+
+    def al_pc(self, c, d):
+        with self.lock:
+            self.prepara_mani()
+            nuovo = self.mani_id != d["id"] or not self.mani.chi
+        r = self.mani.esegui(c, d["nome"], lambda: self.modo(d) == "pc" and self.dispositivo(d["id"]) is d)
+        if r["ok"] is not False and nuovo:
+            self.mani_id = d["id"]
+            self.isola({"tipo": "telecomando", "da": d["nome"]})
+        return r
+
+    def prepara_mani(self):
+        if self.mani is None:
+            from tools import telecomando
+            self.mani = telecomando.Telecomando(self.novita, lambda: self.telecomando(False))
+
+    def novita(self):
+        """Telecomando acceso, spento o in uso: lo sanno i telefoni e la finestra."""
+        with self.lock:
+            self.tv_n += 1
+            self.tv_novita.notify_all()
+        if self.clienti:
+            def giro():
+                with self.avvisi:                            # uno alla volta: l'ultimo che arriva è lo stato vero
+                    self.avvisa(self.stato())
+            threading.Thread(target=giro, daemon=True).start()
+
+    def telecomando(self, acceso):
+        """Accenderlo passa dalla domanda di KDE; spegnerlo è immediato e stacca chi lo sta usando."""
+        if acceso:
+            with self.lock:
+                if self.chiedendo or not self.conf["attivo"]:
+                    return
+                self.chiedendo = True
+                self.prepara_mani()
+            self.novita()
+            try:
+                acceso = self.mani.permesso()
+            finally:
+                self.chiedendo = False
+            if not acceso:
+                self.avvisa({"op": "negato"})
+        with self.lock:
+            self.conf["telecomando"] = bool(acceso and self.conf["attivo"])
+            self.salva()
+        if not acceso:                                       # via anche il permesso: riaccenderlo richiede un nuovo sì
+            if self.mani:
+                self.mani.chiudi()
+            from tools import telecomando
+            telecomando.dimentica()
+            telecomando.via_segno()
+        self.novita()
 
     def offerta(self):
         a = appunti()
@@ -696,6 +770,7 @@ class Ponte:
         r = next(iter([r for r in self.reti_ora if r["ip"] in self.server]), None) or next(iter(self.reti_ora), None)
         return {"op": "stato", "attivo": self.conf["attivo"], "rete": r["nome"] if r else "", "qui": bool(r and r["ip"] in self.server),
                 "scelta": bool(r and any(x["uuid"] == r["uuid"] for x in self.conf["reti"])), "reti": [x["nome"] for x in self.conf["reti"]],
+                "telecomando": bool(self.conf.get("telecomando")), "chiede": self.chiedendo, "usa": self.mani.chi if self.mani else "",
                 "porta": porta_aperta(r) if r else True, "indirizzo": self.nome or (r["ip"] if r else ""),
                 "dispositivi": [{"id": d["id"], "nome": d["nome"], "quando": time.strftime("%d/%m", time.localtime(d["quando"])),
                                  "condividi": bool(d.get("segreto"))} for d in self.conf["dispositivi"]]}
@@ -754,10 +829,13 @@ class Cliente:
                     self.manda(p.stato())
                 elif op == "spegni":
                     with p.lock:
-                        p.conf["attivo"] = False
+                        p.conf["attivo"] = p.conf["telecomando"] = False
                         p.salva()
+                    p.telecomando(False)
                     p.aggiorna_rete()
                     self.manda(p.stato())
+                elif op == "telecomando":
+                    threading.Thread(target=p.telecomando, args=(m.get("acceso") is True,), daemon=True).start()
                 elif op == "togli":
                     p.togli(str(m.get("id")))
                     self.manda(p.stato())
@@ -953,6 +1031,8 @@ def servizio():
     s.bind(via)
     os.chmod(via, 0o600)
     s.listen(8)
+    from tools import telecomando
+    telecomando.via_segno()                                  # se il servizio era caduto mentre un telefono comandava
     p.aggiorna_rete()
     for vecchio in (os.listdir(cartella()) if os.path.isdir(cartella()) else []):      # resti di un trasferimento interrotto
         if vecchio.startswith(".in-arrivo-"):
@@ -1028,6 +1108,9 @@ def scheda(ev):
     base = {"kind": "ponte", "color": "", "sempre": True, "durata": 9000}
     if ev["tipo"] == "abbinato":
         return dict(base, icon="smartphone", label=da + " abbinato", sub="Ora può mandarti foto, link e testo", detail="", actions=[], durata=5000)
+    if ev["tipo"] == "telecomando":
+        return dict(base, icon="smartphone", label=da + " comanda il PC", sub="Mouse, tastiera e volume", detail="",
+                    actions=[{"id": "ponte-scollega", "label": "Scollega"}], durata=8000)
     if ev["tipo"] == "link":
         return dict(base, icon="internet-services", label="Link da " + da, sub=re.sub(r"^https?://(www\.)?", "", ev["testo"])[:60], detail=ev["testo"],
                     actions=[{"id": "open", "label": "Apri"}])
@@ -1080,6 +1163,10 @@ def finestra():
         def codice(self, numerico):
             self.filo.manda({"op": "codice", "numerico": numerico})
 
+        @Slot(bool)
+        def telecomando(self, si):
+            self.filo.manda({"op": "telecomando", "acceso": si})
+
         @Slot(str)
         def togli(self, ident):
             self.filo.manda({"op": "togli", "id": ident})
@@ -1092,5 +1179,19 @@ def finestra():
     return core.run("Ponte", Api())
 
 
+def scollega():
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as c:
+            c.settimeout(5)
+            c.connect(sock_path())
+            c.sendall(b'{"op": "telecomando", "acceso": false}\n')
+            c.recv(65536)                                    # la conferma: è spento
+        return 0
+    except OSError:
+        return 1
+
+
 def main(cmd, args):
+    if args and args[0] == "scollega":
+        return scollega()
     return servizio() if args and args[0] == "servizio" else finestra()

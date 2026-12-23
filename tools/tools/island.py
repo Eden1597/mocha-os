@@ -1208,6 +1208,10 @@ def main(cmd, args):
                 left = (datetime.datetime.fromisoformat(sd["at"]) - datetime.datetime.now()).total_seconds()
                 if 0 < left <= 30 * 60:
                     st["shutdown"] = {"verb": shutdown.VERBS[sd["verb"]][1], "end": int(time.time() + left)}
+            try:                                          # un telefono sta comandando il PC: si vede finché dura
+                st["telecomando"] = open(os.path.join(RUNTIME, "mochaglass-telecomando")).read(60)
+            except OSError:
+                st["telecomando"] = ""
             self.downloads(st)
             self.log_music(st["music"])
             dump = json.dumps(st, sort_keys=True)
@@ -1324,6 +1328,8 @@ def main(cmd, args):
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             elif kind == "shutdown-cancel":
                 subprocess.Popen([sys.executable, os.path.join(core.HERE, "mt.py"), "spegni", "annulla"])
+            elif kind == "ponte-scollega":
+                subprocess.Popen([sys.executable, os.path.join(core.HERE, "mt.py"), "ponte", "scollega"])
             elif kind == "mute":
                 subprocess.Popen(["pactl", "set-source-mute", "@DEFAULT_SOURCE@", "toggle"])
             elif kind == "open":

@@ -19,6 +19,12 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Scrittura in diretta:** quello che scrivi sul telefono compare subito sulla TV, correzioni comprese. Il pulsante «Scrivi» non serve più.
 - **Cancellare:** funziona il tasto della tastiera del telefono, e c'è un pulsante apposta che continua se lo tieni premuto. Le password restano nascoste.
 
+### Telecomando del PC dal telefono
+
+- **Sempre a portata di mano:** nella pagina del Ponte rapido c'è il pulsante «Telecomando», anche senza Mocha TV. Muove il puntatore, scrive, cambia volume, mette in pausa e apre Mocha TV. Se Mocha TV è davanti, passa da solo ai suoi comandi.
+- **Spento finché non lo accendi:** si accende in Ponte rapido › Telecomando del PC, e KDE chiede conferma. Vale solo per i telefoni abbinati e nella rete di casa.
+- **Si vede sempre:** finché un telefono comanda il PC l'isola lo mostra, con «Scollega». A schermo bloccato si ferma.
+
 ### Volume
 
 - **Tasti del volume:** dopo aver staccato e ricollegato le casse USB, il componente di KDE continuava a regolare l'uscita interna: la barra si muoveva, l'audio no. L'ho riavviato. Se ricapita, Mocha se ne accorge e lo riavvia da sola.

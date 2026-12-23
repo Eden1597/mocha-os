@@ -67,6 +67,11 @@
 </main>
 
 <main id="tele" class="pagina tele" hidden>
+  <div id="teleSpento" class="centro" hidden>
+    <h1>Il Telecomando è spento</h1>
+    <p>Sul PC apri <b>Ponte rapido</b> e accendi <b>Telecomando del PC</b>.<br>Con Mocha TV aperta funziona da solo.</p>
+  </div>
+  <div id="teleAcceso">
   <p id="dove" class="dove"></p>
   <div id="croce" class="croce">
     <button data-t="Up" class="su" aria-label="Su"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
@@ -76,13 +81,14 @@
     <button data-t="Down" class="giu" aria-label="Giù"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
   </div>
   <div id="piano" class="piano" hidden><span>Scorri per muovere, tocca per premere, due dita per scorrere la pagina</span></div>
+  <div id="tastiMouse" class="riga" hidden><button data-m="clic" class="tasto">Clic</button><button data-m="destro" class="tasto">Clic destro</button></div>
   <div class="comandi">
-    <button data-t="Back" class="tondo"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg><i>Indietro</i></button>
-    <button data-t="Home" class="tondo"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><i>Inizio</i></button>
+    <button data-t="Back" class="tondo"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg><i id="iIndietro">Indietro</i></button>
+    <button data-t="Home" class="tondo"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><i id="iInizio">Inizio</i></button>
     <button data-t="Space" class="tondo"><svg viewBox="0 0 24 24"><path d="M5 5l8 7-8 7zM17 5v14M21 5v14"/></svg><i>Pausa</i></button>
     <button data-v="-" class="tondo"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 12h5"/></svg><i>Volume −</i></button>
     <button data-v="+" class="tondo"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 12h5M19.5 9.5v5"/></svg><i>Volume +</i></button>
-    <button id="modo" class="tondo"><svg viewBox="0 0 24 24"><path d="M6 3l12 9-6 1-3 6z"/></svg><i>Puntatore</i></button>
+    <button id="modo" class="tondo"><svg viewBox="0 0 24 24"><path d="M6 3l12 9-6 1-3 6z"/></svg><i id="iModo">Puntatore</i></button>
   </div>
   <form id="scrivi" class="scrivi" autocomplete="off">
     <p id="scriviTitolo">Scrivi sulla TV</p>
@@ -96,6 +102,7 @@
       <button type="submit" class="tasto pieno">Invio</button>
     </div>
   </form>
+  </div>
 </main>
 
 <nav id="barra" hidden>
