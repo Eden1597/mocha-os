@@ -86,6 +86,7 @@ PlasmoidItem {
     property bool _isDestroying: false
 
     FormaIcone { id: formaIcone }       // Mocha OS: cambio animato della forma delle icone
+    Avvii { id: avvii }                 // Mocha OS: risposta al clic finché non arriva la finestra
 
     Timer {
         id: startupTimer
@@ -308,6 +309,7 @@ PlasmoidItem {
 
 
     property alias formaIcone: formaIcone
+    property alias avvii: avvii
     property alias taskList: taskListView
     property alias effectWatcher: windowViewEffectWatcher
     property alias mediaRegistry: mediaRegistry

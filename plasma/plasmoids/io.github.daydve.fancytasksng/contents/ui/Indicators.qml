@@ -205,14 +205,17 @@ Flow {
             Behavior on width { PropertyAnimation {duration: indicatorsFlow.config.indicatorsAnimated ? 250 : 0} }
 
             // Mocha Glass: mentre l'app si avvia la pillola "respira" (si allunga e si schiarisce)
-            readonly property bool loading: !!(indicatorsFlow.taskItem.model && indicatorsFlow.taskItem.model.IsStartup)
+            // Con le animazioni spente resta allungata e più chiara, ferma
+            readonly property bool loading: !!indicatorsFlow.taskItem.inAvvio
+            readonly property bool mosso: Kirigami.Units.longDuration > 1
+            onLoadingChanged: if (!mosso) pulse = loading ? 1 : 0
             property real pulse: 0
             SequentialAnimation on pulse {
-                running: segmentWrapper.loading
+                running: segmentWrapper.loading && segmentWrapper.mosso && indicatorsFlow.visible
                 loops: Animation.Infinite
                 NumberAnimation { from: 0; to: 1; duration: 650; easing.type: Easing.InOutSine }
                 NumberAnimation { from: 1; to: 0; duration: 650; easing.type: Easing.InOutSine }
-                onRunningChanged: if (!running) segmentWrapper.pulse = 0
+                onRunningChanged: if (!running && segmentWrapper.mosso) segmentWrapper.pulse = 0
             }
             Behavior on pulse { enabled: !segmentWrapper.loading; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 

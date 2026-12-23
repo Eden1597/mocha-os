@@ -125,8 +125,46 @@ Item {
             }
             xScale: 1 + (iconBox.growSize / Math.max(1, iconBox.height))
             yScale: xScale
-        }
+        },
+        Scale {
+            origin.x: iconBox.width / 2
+            origin.y: iconBox.height / 2
+            xScale: iconBox.cede * (1 - 0.08 * iconBox.respiro)
+            yScale: xScale
+        },
+        Translate { y: iconBox.saltoY }
     ]
+
+    // Mocha OS: risposta al clic. L'icona cede appena la premi, al rilascio fa un piccolo salto e poi
+    // respira finché non arriva la finestra. Con le animazioni spente parla solo la pillola sotto.
+    readonly property bool mosso: Kirigami.Units.longDuration > 1
+    readonly property bool inAvvio: iconBox.taskItem ? !!iconBox.taskItem.inAvvio : false
+    readonly property real tempo: Kirigami.Units.longDuration / 250
+    property real cede: iconBox.mosso && iconBox.taskItem && iconBox.taskItem.premuto ? 0.96 : 1
+    property real saltoY: 0
+    property real respiro: 0
+    Behavior on cede { NumberAnimation { duration: 120 * iconBox.tempo; easing.type: Easing.OutCubic } }
+    SequentialAnimation {
+        id: salto
+        NumberAnimation { target: iconBox; property: "saltoY"; to: -6; duration: 120 * iconBox.tempo; easing.type: Easing.OutCubic }
+        NumberAnimation { target: iconBox; property: "saltoY"; to: 0; duration: 180 * iconBox.tempo; easing.type: Easing.OutCubic }
+    }
+    SequentialAnimation {
+        running: iconBox.inAvvio && iconBox.mosso && iconBox.visible
+        loops: Animation.Infinite
+        onRunningChanged: if (!running) torna.restart()
+        PauseAnimation { duration: 120 * iconBox.tempo }
+        NumberAnimation { target: iconBox; property: "respiro"; to: 1; duration: 420 * iconBox.tempo; easing.type: Easing.InOutSine }
+        NumberAnimation { target: iconBox; property: "respiro"; to: 0; duration: 420 * iconBox.tempo; easing.type: Easing.InOutSine }
+    }
+    NumberAnimation { id: torna; target: iconBox; property: "respiro"; to: 0; duration: 180 * iconBox.tempo; easing.type: Easing.OutCubic }
+    // il salto solo sul lancio premuto da te. Pochi ms dopo il clic la riga viene ricreata per l'avvio:
+    // riparte lì, altrimenti andrebbe perso con l'icona vecchia
+    function provaSalto(): void {
+        if (iconBox.inAvvio && iconBox.mosso && iconBox._taskHasModel && iconBox.tasksRoot && iconBox.tasksRoot.avvii
+            && iconBox.tasksRoot.avvii.appena(iconBox.taskItem.model.LauncherUrlWithoutIcon)) salto.restart()
+    }
+    onInAvvioChanged: provaSalto()
 
     SequentialAnimation {
         id: attentionAnimation

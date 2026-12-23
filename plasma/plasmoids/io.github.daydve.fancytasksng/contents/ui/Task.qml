@@ -162,6 +162,12 @@ Item {
     readonly property int pid: (task.model && task.model.AppPid) ? task.model.AppPid : 0
     readonly property string appName: (task.model && task.model.AppName) ? task.model.AppName : ""
     readonly property string appId: (task.model && task.model.AppId) ? task.model.AppId.replace(/\.desktop/, '') : ""
+    // Mocha OS: vero dal clic fino alla finestra (vedi Avvii.qml)
+    readonly property bool inAvvio: !!task.model && (!!task.model.IsStartup
+        || !!(task.model.IsLauncher && tasksRoot.avvii && tasksRoot.avvii.inAttesa(task.model.LauncherUrlWithoutIcon)))
+    readonly property bool finestraPronta: !!task.model && !task.model.IsLauncher && !task.model.IsStartup
+    onFinestraProntaChanged: if (finestraPronta && tasksRoot.avvii) tasksRoot.avvii.arrivata(task.model.LauncherUrlWithoutIcon)
+
     readonly property bool isIcon: task.model ? (tasksRoot.iconsOnly || !!task.model.IsLauncher) : tasksRoot.iconsOnly
     property bool toolTipOpen: false
     property bool inPopup: false
@@ -661,6 +667,7 @@ Item {
         onTriggered: menuTapHandler.longPressed()
     }
 
+    readonly property bool premuto: leftTapHandler.pressed      // Mocha OS: l'icona cede sotto il dito
     TapHandler {
         id: leftTapHandler
         acceptedButtons: Qt.LeftButton

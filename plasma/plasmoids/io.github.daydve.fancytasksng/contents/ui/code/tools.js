@@ -172,6 +172,8 @@ function activateTask(index, model, modifiers, task, plasmoid, tasks, windowView
             }
         }
     } else {
+        // Mocha OS: la dock risponde subito, senza aspettare l'avviso di avvio dell'app
+        if (model.IsLauncher && tasks.avvii) tasks.avvii.parte(model.LauncherUrlWithoutIcon);
         if (model.IsMinimized) {
             tasks.tasksModel.requestToggleMinimized(index);
             tasks.tasksModel.requestActivate(index);
