@@ -307,6 +307,7 @@ def inizio():
     copia = os.path.join(STATO_DIR, "aspetto-precedente", time.strftime("%Y%m%d-%H%M%S"))
     for rel in ASPETTO:                                  # prima TUTTE le copie, poi si toglie
         copia_di_sicurezza(rel, copia)
+    os.makedirs(copia, exist_ok=True)
     for f in STATO_TEMA:
         p = os.path.join(os.path.dirname(STATO_DIR), f)
         if os.path.isfile(p):

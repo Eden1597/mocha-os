@@ -32,7 +32,7 @@ Queste novità sono state provate con dati e dispositivi finti, o solo per poco:
 - **Giorno e notte:** l'immagine resta la stessa e cambiano solo i colori. Il passaggio segue «Segui la giornata».
 - **Tornare indietro:** «Torna a com'era» rimette sfondi, icone, suoni e trasparenza di prima.
 - **Colorazioni:** in Studio › Sfondi ogni sfondo Mocha OS ha sei colorazioni. Può seguire giorno e notte, oppure restare fisso.
-- **Forme delle icone:** dieci, in Studio › Icone, uguali per tutte le app. Nel dock le icone passano da una forma all'altra.
+- **Forme delle icone:** dieci, in Studio › Icone, uguali per tutte le app. Nel dock le icone passano da una forma all'altra. Limite noto: le finestre degli strumenti Mocha aperte nel dock cambiano forma senza animazione.
 - **Suoni:** sei timbri nuovi, ognuno con una versione più morbida per la notte.
 - **Mocha Store** ha un'icona nuova, una tazza a linea che prende il colore d'accento.
 
