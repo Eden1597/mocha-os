@@ -33,6 +33,7 @@ Requires:       python3-pyside6
 Requires:       python3-gobject
 Requires:       python3-dbus
 Requires:       python3-pillow
+Requires:       patch
 Requires:       polkit
 Requires:       libnotify
 Requires:       spectacle

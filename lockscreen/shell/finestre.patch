@@ -1,0 +1,708 @@
+diff -ruN a/configuration/AppletConfiguration.qml b/configuration/AppletConfiguration.qml
+--- a/configuration/AppletConfiguration.qml
++++ b/configuration/AppletConfiguration.qml
+@@ -17,6 +17,8 @@
+ import org.kde.plasma.configuration
+ import org.kde.plasma.plasmoid
+ 
++// Mocha OS: elenco a righe, pulsanti a pillola e margini della guida; il funzionamento è quello di KDE.
++
+ Rectangle {
+     id: root
+ 
+@@ -224,7 +226,7 @@
+             top: parent.top
+             bottom: parent.bottom
+         }
+-        width: Kirigami.Units.gridUnit * 7
++        width: Math.round(Math.max(208, Kirigami.Units.gridUnit * 11))
+         contentWidth: availableWidth
+         Kirigami.Theme.colorSet: Kirigami.Theme.View
+         Kirigami.Theme.inherit: false
+@@ -283,8 +285,9 @@
+         ColumnLayout {
+             id: categories
+ 
+-            spacing: 0
+-            width: categoriesScroll.contentWidth
++            spacing: 4
++            x: 10
++            width: categoriesScroll.contentWidth - 20
+             focus: true
+ 
+             function openCategory(item) {
+@@ -315,6 +318,7 @@
+                 }
+             }
+ 
++            Item { implicitHeight: 8 }
+             Repeater {
+                 Layout.fillWidth: true
+                 model: root.isContainment ? globalConfigModel : undefined
+@@ -341,24 +345,18 @@
+                 }
+                 delegate: categoryDelegate
+             }
++            Item { implicitHeight: 8 }
+         }
+     }
+ 
+     Kirigami.Separator {
+-        anchors {
+-            left: parent.left
+-            right: parent.right
+-            top: parent.top
+-        }
+-        z: 1
+-    }
+-    Kirigami.Separator {
+         id: verticalSeparator
+         anchors {
+             top: parent.top
+             left: categoriesScroll.right
+             bottom: parent.bottom
+         }
++        opacity: 0
+         z: 1
+     }
+ 
+@@ -403,34 +401,32 @@
+ 
+         footer: QQC2.Pane {
+ 
+-            padding: Kirigami.Units.largeSpacing
++            padding: 16
+ 
+             contentItem: RowLayout {
+                 id: buttonsRow
+-                spacing: Kirigami.Units.smallSpacing
++                spacing: 8
+ 
+                 Item {
+                     Layout.fillWidth: true
+                 }
+ 
+-                QQC2.Button {
+-                    icon.name: "dialog-ok"
+-                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "OK")
+-                    onClicked: acceptAction.trigger()
++                PillButton {
++                    visible: applyButton.enabled && !app.isAboutPage
++                    text: "Annulla"
++                    onClicked: cancelAction.trigger()
+                 }
+-                QQC2.Button {
++                PillButton {
+                     id: applyButton
+                     enabled: false
+-                    icon.name: "dialog-ok-apply"
+-                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Apply")
+-                    visible: !app.isAboutPage && app.pageStack.currentItem
++                    visible: enabled && !app.isAboutPage
++                    text: "Prova senza chiudere"
+                     onClicked: applyAction.trigger()
+                 }
+-                QQC2.Button {
+-                    icon.name: "dialog-cancel"
+-                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Cancel")
+-                    onClicked: cancelAction.trigger()
+-                    visible: !app.isAboutPage
++                PillButton {
++                    primary: applyButton.enabled
++                    text: applyButton.enabled ? "Salva" : "Chiudi"
++                    onClicked: acceptAction.trigger()
+                     KeyNavigation.tab: categories
+                 }
+             }
+diff -ruN a/configuration/ConfigCategoryDelegate.qml b/configuration/ConfigCategoryDelegate.qml
+--- a/configuration/ConfigCategoryDelegate.qml
++++ b/configuration/ConfigCategoryDelegate.qml
+@@ -42,29 +42,42 @@
+ //END connections
+ 
+ //BEGIN UI components
+-    contentItem: ColumnLayout {
+-        id: delegateContents
+-        spacing: Kirigami.Units.smallSpacing
+-
++    // Mocha OS: una riga con icona a linea; quella scelta è una pillola d'accento, come in Impostazioni.
++    implicitHeight: Math.max(44, nameLabel.implicitHeight + 20)
++    padding: 0
++    background: Rectangle {
++        radius: 12
++        color: delegate.highlighted ? Qt.alpha(Kirigami.Theme.highlightColor, 0.28) : delegate.hovered ? Qt.rgba(1, 1, 1, 0.07) : "transparent"
++        border.width: delegate.visualFocus ? 2 : 0; border.color: Kirigami.Theme.highlightColor
++        Behavior on color { ColorAnimation { duration: Kirigami.Units.longDuration / 2 } }
++    }
++    contentItem: RowLayout {
++        spacing: 12
+         Kirigami.Icon {
+-            Layout.alignment: Qt.AlignHCenter
+-            implicitWidth: Kirigami.Units.iconSizes.medium
+-            implicitHeight: Kirigami.Units.iconSizes.medium
+-            source: model.icon
+-            selected: Window.active && (delegate.highlighted || delegate.pressed)
++            Layout.leftMargin: 12
++            implicitWidth: 18; implicitHeight: 18
++            source: aLinea[model.icon] ?? (String(model.icon).endsWith("-symbolic") ? model.icon : "settings-configure-symbolic")
++            fallback: "settings-configure-symbolic"
++            isMask: true
++            color: delegate.highlighted ? Kirigami.Theme.highlightColor : "#cdd6f4"
++            // le icone a tessera, colorate di un colore solo, diventerebbero quadrati pieni: qui quelle a linea
++            readonly property var aLinea: ({
++                "preferences-desktop-keyboard": "input-keyboard-symbolic", "help-about": "help-about-symbolic", "preferences-desktop-icons": "view-list-icons-symbolic",
++                "preferences-desktop-filter": "view-filter-symbolic", "view-filter": "view-filter-symbolic", "folder": "folder-symbolic", "inode-directory": "folder-symbolic",
++                "preferences-desktop-color": "color-picker-grey-symbolic", "view-calendar": "view-calendar-symbolic", "preferences-system-time": "clock-symbolic", "clock": "clock-symbolic",
++                "preferences-desktop-wallpaper": "image-x-generic-symbolic", "preferences-desktop-mouse": "input-mouse-symbolic", "window-pin": "window-pin-symbolic",
++                "preferences-desktop-notification-bell": "notifications-symbolic", "preferences-desktop-notification": "notifications-symbolic", "configure": "settings-configure-symbolic" })
+         }
+-
+-        QQC2.Label {
++        Text {
+             id: nameLabel
+             Layout.fillWidth: true
+-            Layout.leftMargin: Kirigami.Units.smallSpacing
+-            Layout.rightMargin: Kirigami.Units.smallSpacing
++            Layout.rightMargin: 10
+             text: model.name
+             textFormat: Text.PlainText
+             wrapMode: Text.Wrap
+-            horizontalAlignment: Text.AlignHCenter
+-            color: Window.active && (delegate.highlighted || delegate.pressed) ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+-            font.bold: delegate.highlighted && delegate.parent.activeFocus
++            color: "#cdd6f4"
++            font.family: "Inter"; font.pixelSize: 14
++            font.weight: delegate.highlighted ? Font.DemiBold : Font.Normal
+             Accessible.ignored: true
+         }
+     }
+diff -ruN a/configuration/panelconfiguration/PanelRepresentation.qml b/configuration/panelconfiguration/PanelRepresentation.qml
+--- a/configuration/panelconfiguration/PanelRepresentation.qml
++++ b/configuration/panelconfiguration/PanelRepresentation.qml
+@@ -123,9 +123,9 @@
+             Layout.alignment: Qt.AlignHCenter
+             implicitWidth: Math.round(Math.min(Kirigami.Units.gridUnit * 6, Screen.width * 0.1))
+             implicitHeight: Math.round(Math.min(Kirigami.Units.gridUnit * 4, Screen.width * 0.1))
+-            color: Qt.tint(Kirigami.Theme.backgroundColor, Qt.rgba(1, 1, 1, 0.3))
+-            border.color: Kirigami.Theme.highlightColor
+-            radius: Kirigami.Units.cornerRadius
++            color: Qt.tint(Kirigami.Theme.backgroundColor, Qt.rgba(1, 1, 1, 0.12))
++            border.width: 0
++            radius: 10
+             clip: root.sunkenPanel
+ 
+             RowLayout {
+diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfiguration.qml
+--- a/configuration/PanelConfiguration.qml
++++ b/configuration/PanelConfiguration.qml
+@@ -15,6 +15,8 @@
+ import org.kde.kquickcontrols
+ import "panelconfiguration"
+ 
++// Mocha OS: titolo grande, testi e pulsanti della guida; il funzionamento è quello di KDE.
++
+ ColumnLayout {
+     id: dialogRoot
+     spacing: Kirigami.Units.largeSpacing * 2
+@@ -28,8 +30,6 @@
+ 
+     property bool vertical: (panel.location === PlasmaCore.Types.LeftEdge || panel.location === PlasmaCore.Types.RightEdge)
+ 
+-    readonly property int headingLevel: 2
+-
+     property Item panelRuler: Ruler {
+         id: ruler
+ 
+@@ -94,9 +94,11 @@
+             anchors.fill: parent
+             spacing: Kirigami.Units.largeSpacing
+ 
+-            Kirigami.Heading {
+-                Layout.leftMargin: Kirigami.Units.smallSpacing
+-                text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:window", "Panel Settings")
++            Text {
++                Layout.leftMargin: 8
++                font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold
++                color: "#cdd6f4"
++                text: "Pannello"
+                 textFormat: Text.PlainText
+             }
+ 
+@@ -105,7 +107,7 @@
+             PC3.ToolButton {
+                 id: addNewButton
+ 
+-                text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button label of button to open a menu that lets you add widgets or spacers",  "Add New")
++                text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button label of button to open a menu that lets you add widgets or spacers",  "Add New").replace("Aggiungi nuovo", "Aggiungi")
+                 icon.name: "list-add-symbolic"
+                 down: addMenu.opened
+                 Accessible.role: Accessible.ButtonMenu
+@@ -124,14 +126,14 @@
+ 
+                     PC3.MenuItem {
+                         text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:menu add a spacer", "Spacer")
+-                        icon.name: "distribute-horizontal-x"
++                        icon.name: "distribute-horizontal-x-symbolic"
+ 
+                         onClicked: configDialog.addPanelSpacer()
+                     }
+ 
+                     PC3.MenuItem {
+                         text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:menu add a margins separator", "Margins Separator")
+-                        icon.name: "distribute-horizontal-margin"
++                        icon.name: "distribute-horizontal-margin-symbolic"
+ 
+                         onClicked: configDialog.addPanelMarginsSeparator()
+                     }
+@@ -162,10 +164,10 @@
+ 
+         ColumnLayout {
+             Layout.alignment: Qt.AlignHCenter
+-            spacing: Kirigami.Units.mediumSpacing
++            spacing: 8
+             Kirigami.Heading {
+                 Layout.alignment: Qt.AlignHCenter
+-                level: dialogRoot.headingLevel
++                level: 4; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.DemiBold
+                 text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group", "Position")
+                 textFormat: Text.PlainText
+             }
+@@ -217,10 +219,10 @@
+ 
+         ColumnLayout {
+             Layout.alignment: Qt.AlignHCenter
+-            spacing: Kirigami.Units.mediumSpacing
++            spacing: 8
+             Kirigami.Heading {
+                 Layout.alignment: Qt.AlignHCenter
+-                level: dialogRoot.headingLevel
++                level: 4; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.DemiBold
+                 text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group", "Alignment")
+                 textFormat: Text.PlainText
+             }
+@@ -314,9 +316,9 @@
+ 
+         ColumnLayout {
+             Layout.alignment: Qt.AlignHCenter
+-            spacing: Kirigami.Units.mediumSpacing
++            spacing: 8
+             Kirigami.Heading {
+-                level: dialogRoot.headingLevel
++                level: 4; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.DemiBold
+                 Layout.alignment: Qt.AlignHCenter
+                 text: dialogRoot.vertical ? i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group panel height", "Height")
+                                           : i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group panel width", "Width")
+@@ -369,10 +371,10 @@
+ 
+         ColumnLayout {
+             Layout.alignment: Qt.AlignHCenter
+-            spacing: Kirigami.Units.mediumSpacing
++            spacing: 8
+             Kirigami.Heading {
+                 Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
+-                level: dialogRoot.headingLevel
++                level: 4; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.DemiBold
+                 text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group", "Visibility")
+                 textFormat: Text.PlainText
+             }
+@@ -449,13 +451,13 @@
+ 
+         ColumnLayout {
+             Layout.alignment: Qt.AlignHCenter
+-            spacing: Kirigami.Units.mediumSpacing
++            spacing: 8
+             RowLayout {
+                 Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
+                 spacing: 0
+ 
+                 Kirigami.Heading {
+-                    level: dialogRoot.headingLevel
++                    level: 4; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.DemiBold
+                     text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group", "Opacity")
+                     textFormat: Text.PlainText
+                 }
+@@ -514,9 +516,9 @@
+ 
+         ColumnLayout {
+             Layout.alignment: Qt.AlignHCenter
+-            spacing: Kirigami.Units.mediumSpacing
++            spacing: 8
+             Kirigami.Heading {
+-                level: dialogRoot.headingLevel
++                level: 4; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.DemiBold
+                 Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
+                 text: i18ndc("plasma_shell_org.kde.plasma.desktop","@title:group Degree of floatingness of panel and applets",  "Floating")
+                 textFormat: Text.PlainText
+@@ -703,7 +705,7 @@
+ 
+             PC3.ToolButton {
+                 text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button Delete the panel", "Delete Panel")
+-                icon.name: "delete"
++                icon.name: "delete-symbolic"
+ 
+                 PC3.ToolTip.text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:tooltip for button", "Remove this panel; this action can be undone")
+                 PC3.ToolTip.delay: Kirigami.Units.toolTipDelay
+@@ -726,14 +728,9 @@
+ 
+             Item {Layout.fillWidth: true}
+ 
+-            PC3.ToolButton {
+-                text: plasmoid.corona.enteredEditModeViaDesktop() ? i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button Close the panel configuration window", "Close") : i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button Close the panel configuration window and exit edit mode", "Exit Edit Mode")
+-                icon.name: "dialog-ok-symbolic"
+-
+-                PC3.ToolTip.text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:tooltip for button", "Close Panel Settings window and exit Edit Mode")
+-                PC3.ToolTip.delay: Kirigami.Units.toolTipDelay
+-                PC3.ToolTip.visible: hovered
+-
++            PillButton {
++                text: "Fine"
++                Accessible.description: i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:tooltip for button", "Close Panel Settings window and exit Edit Mode")
+                 onClicked: plasmoid.internalAction("configure").trigger()
+             }
+         }
+diff -ruN a/configuration/PillButton.qml b/configuration/PillButton.qml
+--- a/configuration/PillButton.qml
++++ b/configuration/PillButton.qml
+@@ -0,0 +1,30 @@
++import QtQuick
++import org.kde.kirigami as Kirigami
++
++// Pulsante a pillola di Mocha OS per le finestre della scrivania (come Mocha/Btn.qml, che qui non si può importare).
++Rectangle {
++    id: b
++    property string text
++    property bool primary: false
++    signal clicked()
++    readonly property color accento: Kirigami.Theme.highlightColor
++    implicitHeight: 40; implicitWidth: scritta.implicitWidth + 32
++    radius: height / 2
++    opacity: enabled ? 1 : 0.45
++    color: primary ? accento : ma.containsMouse || activeFocus ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.06)
++    border.width: activeFocus && !primary ? 2 : 0; border.color: accento
++    scale: ma.pressed ? 0.96 : 1
++    activeFocusOnTab: true
++    Accessible.role: Accessible.Button; Accessible.name: text; Accessible.onPressAction: b.clicked()
++    Behavior on color { ColorAnimation { duration: Kirigami.Units.longDuration / 2 } }
++    Behavior on scale { NumberAnimation { duration: Kirigami.Units.longDuration / 2; easing.type: Easing.OutCubic } }
++    Keys.onReturnPressed: b.clicked()
++    Keys.onSpacePressed: b.clicked()
++    Text {
++        id: scritta
++        anchors.centerIn: parent; text: b.text; textFormat: Text.PlainText
++        font.family: "Inter"; font.pixelSize: 14; font.weight: Font.DemiBold
++        color: b.primary ? "#11111b" : "#cdd6f4"
++    }
++    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { b.forceActiveFocus(Qt.MouseFocusReason); b.clicked() } }       // il fuoco conferma il valore scritto nei campi
++}
+diff -ruN a/explorer/AppletDelegate.qml b/explorer/AppletDelegate.qml
+--- a/explorer/AppletDelegate.qml
++++ b/explorer/AppletDelegate.qml
+@@ -109,25 +109,34 @@
+ 
+     }
+ 
++    Rectangle {
++        anchors.fill: parent; anchors.margins: 4
++        radius: 20
++        color: delegate.GridView.isCurrentItem ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.05)
++        border.width: delegate.GridView.isCurrentItem && list.activeFocus ? 2 : 0; border.color: Kirigami.Theme.highlightColor
++        scale: tapHandler.pressed ? 0.97 : 1
++        Behavior on color { ColorAnimation { duration: Kirigami.Units.longDuration / 2 } }
++        Behavior on scale { NumberAnimation { duration: Kirigami.Units.longDuration / 2; easing.type: Easing.OutCubic } }
++    }
++
+     ColumnLayout {
+         id: mainLayout
+ 
+-        readonly property color textColor: tapHandler.pressed ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
++        readonly property color textColor: "#cdd6f4"
+ 
+         spacing: Kirigami.Units.smallSpacing
+         anchors {
+             left: parent.left
+             right: parent.right
+             //bottom: parent.bottom
+-            margins: Kirigami.Units.smallSpacing * 2
+-            rightMargin: Kirigami.Units.smallSpacing * 2 // don't cram the text to the border too much
++            margins: 16
+             top: parent.top
+         }
+ 
+         Item {
+             id: iconContainer
+-            width: Kirigami.Units.iconSizes.enormous
+-            height: width
++            implicitWidth: 72; implicitHeight: 72
++            width: 72; height: 72
+             Layout.alignment: Qt.AlignHCenter
+             opacity: delegate.pendingUninstall ? 0.6 : 1
+             Behavior on opacity {
+@@ -148,8 +157,6 @@
+                     enabled: model.isSupported
+                 }
+                 Image {
+-                    width: Kirigami.Units.iconSizes.enormous
+-                    height: width
+                     anchors.fill: parent
+                     fillMode: Image.PreserveAspectFit
+                     source: model.screenshot
+@@ -205,9 +212,11 @@
+ 
+             PlasmaComponents.ToolButton {
+                 id: uninstallButton
++                parent: delegate        // all'angolo della scheda, non sopra l'icona
+                 anchors {
+                     top: parent.top
+                     right: parent.right
++                    margins: 12
+                 }
+                 text: delegate.pendingUninstall ? i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button tooltip and accessible cancel uninstall widget", "Cancel Uninstallation")
+                     : i18ndc("plasma_shell_org.kde.plasma.desktop","@action:button tooltip and accessible uninstall widget", "Mark for Uninstallation")
+@@ -252,10 +261,11 @@
+ 
+             PlasmaComponents.ToolButton {
+                 id: removeInstancesButton
++                parent: delegate
+                 anchors {
+                     top: parent.top
+-                    right: uninstallButton.visible ? uninstallButton.left : parent.right
+-                    rightMargin: uninstallButton.visible ? Kirigami.Units.smallSpacing : 0
++                    left: parent.left
++                    margins: 12
+                 }
+                 text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Remove all instances")
+                 display: PlasmaComponents.AbstractButton.IconOnly
+@@ -285,12 +295,12 @@
+             id: heading
+             Layout.fillWidth: true
+             level: 4
++            font.family: "Inter"; font.pixelSize: 14; font.weight: Font.DemiBold
+             text: model.name
+             textFormat: Text.PlainText
+             elide: Text.ElideRight
+             wrapMode: Text.WordWrap
+-            maximumLineCount: 3
+-            lineHeight: 0.95
++            maximumLineCount: 1
+             horizontalAlignment: Text.AlignHCenter
+             color: mainLayout.textColor
+         }
+@@ -299,12 +309,13 @@
+             // otherwise causes binding loop due to the way the Plasma sets the height
+             text: model.description
+             textFormat: Text.PlainText
+-            font: Kirigami.Theme.smallFont
++            font.family: "Inter"; font.pixelSize: 12
+             wrapMode: Text.WordWrap
+             elide: Text.ElideRight
+-            maximumLineCount: 5 - heading.lineCount
++            maximumLineCount: 3
+             horizontalAlignment: Text.AlignHCenter
+             color: mainLayout.textColor
++            opacity: 0.72
+         }
+     }
+ }
+diff -ruN a/explorer/WidgetExplorer.qml b/explorer/WidgetExplorer.qml
+--- a/explorer/WidgetExplorer.qml
++++ b/explorer/WidgetExplorer.qml
+@@ -19,15 +19,17 @@
+ 
+ import org.kde.plasma.private.shell
+ 
++// Mocha OS: schede a due colonne, titolo grande; il funzionamento è quello di KDE.
++
+ PC3.Page {
+     id: main
+ 
+-    width: Math.max(heading.paintedWidth, Kirigami.Units.iconSizes.enormous * 3 + Kirigami.Units.smallSpacing * 4 + Kirigami.Units.gridUnit * 5)
++    width: Math.max(heading.paintedWidth, 460)
+     height: 800//Screen.height
+ 
+     opacity: draggingWidget ? 0.3 : 1
+ 
+-    readonly property int contentMargins: Kirigami.Units.largeSpacing
++    readonly property int contentMargins: 16
+ 
+     property QtObject containment
+ 
+@@ -143,7 +145,7 @@
+         onClicked: model => {
+             list.contentX = 0
+             list.contentY = 0
+-            categoryButton.text = (model.filterData ? model.display : i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button like listbox, switches category to all widgets", "All Widgets"))
++            categoryButton.text = (model.filterData ? model.display : "Tutti")
+             widgetExplorer.widgetsModel.filterQuery = model.filterData
+             widgetExplorer.widgetsModel.filterType = model.filterType
+         }
+@@ -169,10 +171,11 @@
+ 
+             RowLayout {
+                 spacing: Kirigami.Units.smallSpacing
+-                Kirigami.Heading {
++                Text {
+                     id: heading
+-                    level: 1
+-                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group for widget grid", "Widgets")
++                    font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold
++                    color: "#cdd6f4"
++                    text: "Widget"
+                     textFormat: Text.PlainText
+                     elide: Text.ElideRight
+ 
+@@ -180,9 +183,9 @@
+                 }
+                 PC3.ToolButton {
+                     id: getWidgetsButton
+-                    icon.name: "get-hot-new-stuff"
+-                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button The word 'new' refers to widgets", "Get New…")
+-                    Accessible.name: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Get New Widgets…")
++                    icon.name: "download-symbolic"
++                    text: "Scarica altri…"
++                    Accessible.name: "Scarica altri widget…"
+ 
+ 
+                     KeyNavigation.right: closeButton
+@@ -196,7 +199,7 @@
+                 PC3.ToolButton {
+                     id: closeButton
+                     text: i18nc("@action:button accessible for close button", "Close Widget Explorer")
+-                    icon.name: "window-close"
++                    icon.name: "window-close-symbolic"
+                     display: PC3.AbstractButton.IconOnly
+ 
+                     KeyNavigation.down: categoryButton
+@@ -226,8 +229,8 @@
+                 }
+                 PC3.ToolButton {
+                     id: categoryButton
+-                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button like listbox, switches category to all widgets", "All Widgets")
+-                    icon.name: "view-filter"
++                    text: "Tutti"
++                    icon.name: "view-filter-symbolic"
+ 
+                     Accessible.role: Accessible.ButtonMenu
+                     down: categoriesDialog.status == PlasmaExtras.ModelContextMenu.Open || pressed
+@@ -320,31 +323,10 @@
+             bottomMargin: main.contentMargins
+ 
+             activeFocusOnTab: true
+-            cellWidth: Math.floor(effectiveWidth / 3)
+-            cellHeight: Kirigami.Units.iconSizes.enormous + Kirigami.Units.smallSpacing * 4 + headingFontMetrics.height * 3 * referenceHeading.lineHeight + descriptionFontMetrics.height * 2
+-
+-            // This element is used as a reference to size the
+-            // cellHeight and should be kept in sync with the
+-            // heading within the AppletDelegate.
+-            Kirigami.Heading {
+-                id: referenceHeading
+-                visible: false
+-                level: 4
+-                lineHeight: 0.95
+-            }
+-            FontMetrics {
+-                id: headingFontMetrics
+-                font: referenceHeading.font
+-            }
+-            FontMetrics {
+-                id: descriptionFontMetrics
+-                font: Kirigami.Theme.smallFont
+-            }
++            cellWidth: Math.floor(effectiveWidth / 2)
++            cellHeight: 176
+ 
+             delegate: AppletDelegate {}
+-            highlight: PlasmaExtras.Highlight {
+-                pressed: list.currentItem && list.currentItem.pressed
+-            }
+             highlightMoveDuration: 0
+             //highlightResizeDuration: 0
+ 
+diff -ruN a/views/DesktopEditMode.qml b/views/DesktopEditMode.qml
+--- a/views/DesktopEditMode.qml
++++ b/views/DesktopEditMode.qml
+@@ -14,6 +14,7 @@
+ import org.kde.kirigami as Kirigami
+ 
+ import org.kde.kcmutils as KCM
++import "../configuration" as Mocha
+ 
+ Item {
+     id: editModeItem
+@@ -54,8 +55,8 @@
+         Kirigami.ShadowedRectangle {
+             color: Kirigami.Theme.backgroundColor
+             width: Math.round(parent.width)
+-            height: Math.round(parent.height + toolBar.height + Kirigami.Units.largeSpacing)
+-            y: - toolBar.height - Kirigami.Units.largeSpacing
++            height: Math.round(parent.height + toolBar.height + 20)
++            y: - toolBar.height - 20
+             
+             // Needed especially for toolbar since containmentParent MouseArea is not covering it. 
+             // Do not fill the parent or it will prevent widget interaction
+@@ -70,7 +71,7 @@
+                 }
+             }
+ 
+-            radius: editModeItem.open ? Kirigami.Units.cornerRadius : 0
++            radius: editModeItem.open ? 20 : 0
+             Behavior on radius {
+                 NumberAnimation {
+                     duration: Kirigami.Units.longDuration
+@@ -92,7 +93,7 @@
+                     left: parent.left
+                     top: parent.top
+                     right: parent.right
+-                    margins: Kirigami.Units.smallSpacing
++                    margins: 10
+                 }
+                 Flow {
+                     Layout.fillWidth: true
+@@ -101,7 +102,7 @@
+                     PC.ToolButton {
+                         id: addWidgetButton
+                         property QtObject qAction: containment?.plasmoid.internalAction("add widgets") || null
+-                        text: qAction?.text
++                        text: "Aggiungi widget…"
+                         icon.name: "view-group-symbolic"
+                         onClicked: qAction.trigger()
+                     }
+@@ -111,7 +112,7 @@
+                         height: addWidgetButton.height
+                         property QtObject qAction: containment?.plasmoid.corona.action("add panel") || null
+                         text: qAction?.text
+-                        icon.name: "list-add"
++                        icon.name: "list-add-symbolic"
+                         Accessible.role: Accessible.ButtonMenu
+                         onClicked: containment.plasmoid.corona.showAddPanelContextMenu(mapToGlobal(0, height))
+                     }
+@@ -131,17 +132,17 @@
+ 
+                     visible: Kirigami.Settings.hasTransientTouchInput || Kirigami.Settings.tabletMode
+ 
+-                    icon.name: "overflow-menu"
++                    icon.name: "overflow-menu-symbolic"
+                     text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "More")
+ 
+                     onClicked: {
+                         containment.openContextMenu(mapToGlobal(0, height));
+                     }
+                 }
+-                PC.ToolButton {
++                Mocha.PillButton {
+                     Layout.alignment: Qt.AlignTop
+-                    icon.name: "dialog-ok-symbolic"
+-                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Exit Edit Mode")
++                    primary: true
++                    text: "Fine"
+                     onClicked: containment.plasmoid.corona.editMode = false
+                 }
+             }
+@@ -183,7 +184,7 @@
+                 height: editModeItem.roundedRootHeight
+                 color: "transparent"
+ 
+-                radius: editModeItem.open ? Kirigami.Units.cornerRadius : 0
++                radius: editModeItem.open ? 20 : 0
+                 Behavior on radius {
+                     NumberAnimation {
+                         duration: Kirigami.Units.longDuration

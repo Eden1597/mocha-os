@@ -6,7 +6,7 @@ SYS=/usr/share/plasma/shells/org.kde.plasma.desktop
 LOC=$HOME/.local/share/plasma/shells/org.kde.plasma.desktop
 SRC=$HOME/.local/share/mochaglass-lockscreen
 STAMP=$SRC/.stamp
-NEW=$(cat "$SYS/metadata.json" "$SYS/contents/lockscreen/LockScreenUi.qml" "$SYS/contents/logout/"*.qml "$SRC/"*.qml "$SRC/"*.js "$SRC/"*.py "$SRC/logout/"*  "$SYS/contents/lockscreen/MainBlock.qml" 2>/dev/null | sha256sum | cut -d' ' -f1)
+NEW=$(cat "$SYS/metadata.json" "$SYS/contents/lockscreen/LockScreenUi.qml" "$SYS/contents/logout/"*.qml "$SRC/"*.qml "$SRC/"*.js "$SRC/"*.py "$SRC/logout/"* "$SRC/shell/"* "$SYS/contents/configuration/"*.qml "$SYS/contents/configuration/panelconfiguration/"*.qml "$SYS/contents/explorer/"*.qml "$SYS/contents/views/DesktopEditMode.qml" "$SYS/contents/lockscreen/MainBlock.qml" 2>/dev/null | sha256sum | cut -d' ' -f1)
 if [ "${1:-}" != "--force" ] && [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$NEW" ] && [ -d "$LOC" ]; then
   exit 0
 fi
@@ -27,6 +27,12 @@ then
   # campo password e pulsante di sblocco (facoltativo, come il logout)
   python3 "$SRC/mainblock.py" "$TMP/shell/contents/lockscreen/MainBlock.qml" || echo "campo password: patch non applicabile" >&2
   python3 "$SRC/logout/patch.py" "$TMP/shell/contents/logout" || echo "logout: patch non applicabile, resta quella standard" >&2
+  # «Configura…», «Aggiungi widget», pannello e modalità di modifica: o tutte, o restano quelle standard
+  if patch -d "$TMP/shell/contents" -p1 -F1 --dry-run -s -f < "$SRC/shell/finestre.patch" >/dev/null 2>&1; then
+    patch -d "$TMP/shell/contents" -p1 -F1 -s -f --no-backup-if-mismatch < "$SRC/shell/finestre.patch"
+  else
+    echo "finestre di configurazione: patch non applicabile, restano quelle standard" >&2
+  fi
   rm -rf "$LOC.old"; [ -d "$LOC" ] && mv "$LOC" "$LOC.old"
   mkdir -p "$(dirname "$LOC")"; mv "$TMP/shell" "$LOC"; rm -rf "$LOC.old"
   echo "$NEW" > "$STAMP"

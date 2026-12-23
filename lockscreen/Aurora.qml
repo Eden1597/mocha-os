@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import Qt5Compat.GraphicalEffects
 import org.kde.kirigami as Kirigami
 import "MochaStyleData.js" as MS
@@ -21,11 +22,26 @@ Item {
     readonly property real pSpeed: Math.max(0.2, v("particles_speed", 1))
     readonly property string style: v("aurora_style", "aurora")   // aurora, bokeh, stars, waves
 
+    // Si anima solo se si vede: nascosta nelle scelte, o a schermo spento, non deve tenere occupato il processore.
+    // A schermo spento non arrivano più fotogrammi; il primo che torna la riaccende.
+    property bool schermoAcceso: true
+    property bool fotogramma: true
+    readonly property bool attiva: visible && schermoAcceso
+    Connections {
+        target: aurora.visible ? aurora.Window.window : null
+        function onFrameSwapped() { aurora.fotogramma = true; aurora.schermoAcceso = true }
+    }
+    Timer {
+        interval: 5000; repeat: true; running: aurora.attiva
+        onRunningChanged: aurora.fotogramma = true
+        onTriggered: { aurora.schermoAcceso = aurora.fotogramma; aurora.fotogramma = false }
+    }
+
     Rectangle { anchors.fill: parent; color: "#11111b"; opacity: aurora.v("aurora_tint", 0.35) }
 
     // ---- aurora: aloni di colore
     Repeater {
-        model: aurora.style === "aurora" ? 5 : 0
+        model: aurora.attiva && aurora.style === "aurora" ? 5 : 0
         delegate: RadialGradient {
             id: blob
             readonly property real s: Math.max(aurora.width, aurora.height) * (0.45 + (index % 3) * 0.12) * aurora.v("aurora_size", 1)
@@ -56,7 +72,7 @@ Item {
 
     // ---- bokeh: luci sfocate che respirano
     Repeater {
-        model: aurora.style === "bokeh" ? 22 : 0
+        model: aurora.attiva && aurora.style === "bokeh" ? 22 : 0
         delegate: RadialGradient {
             id: bk
             readonly property real s: (60 + Math.random() * 160) * aurora.v("aurora_size", 1)
@@ -81,7 +97,7 @@ Item {
 
     // ---- stelle cadenti
     Repeater {
-        model: aurora.style === "stars" ? 6 : 0
+        model: aurora.attiva && aurora.style === "stars" ? 6 : 0
         delegate: Item {
             id: star
             readonly property real len: (180 + Math.random() * 220) * aurora.v("aurora_size", 1)
@@ -116,7 +132,7 @@ Item {
 
     // ---- onde di luce
     Repeater {
-        model: aurora.style === "waves" ? 4 : 0
+        model: aurora.attiva && aurora.style === "waves" ? 4 : 0
         delegate: Rectangle {
             id: wave
             width: aurora.width * 1.6; height: aurora.height * 0.22 * aurora.v("aurora_size", 1)
@@ -144,7 +160,7 @@ Item {
 
     // particelle luminose che salgono lentamente
     Repeater {
-        model: aurora.v("particles_visible", true) ? Math.round(aurora.v("particles_count", 60)) : 0
+        model: aurora.attiva && aurora.v("particles_visible", true) ? Math.round(aurora.v("particles_count", 60)) : 0
         delegate: Rectangle {
             id: p
             readonly property real sz: (1.5 + Math.random() * 3) * aurora.v("particles_size", 1)
