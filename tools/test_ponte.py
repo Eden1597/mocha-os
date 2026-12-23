@@ -1,4 +1,4 @@
-"""Prove di «Ponte rapido»: cifratura (Python e pagina), abbinamento, permessi, file in arrivo."""
+"""Prove di «Telefono» (Ponte rapido): cifratura (Python e pagina), abbinamento, permessi, file in arrivo."""
 import http.client
 import json
 import os
@@ -188,7 +188,7 @@ class Servizio(unittest.TestCase):
         self.assertEqual(tv.presi[-1], {"op": "comando", "tasto": "Up"})
         self.op(tel, op="comando", cancella=3, testo="x")
         self.assertEqual(tv.presi[-1], {"op": "comando", "testo": "x", "cancella": 3})
-        for op in ("testo", "guarda", "file", "prendi", "condividi"):
+        for op in ("testo", "guarda", "file", "prendi", "condividi", "icona", "chiedi"):
             self.assertEqual(self.op(tel, op=op), 403)
         self.assertEqual(self.p.conf["dispositivi"], [])
         self.p.tv_cambia(None, {})
@@ -238,6 +238,118 @@ class Servizio(unittest.TestCase):
         self.p.telecomando(False)
         self.assertFalse(os.path.exists(T.GETTONE) or self.p.conf["telecomando"] or self.p.mani.chi)
         T.GETTONE = vecchio
+
+    def test_icona(self):
+        """L'icona sulla schermata Home è lo stesso telefono: stesso nome, niente doppione, codice valido una volta."""
+        tel, _ = self.telefono()
+        i, k = self.op(tel, op="icona")[0]["codice"].split(".")
+        r, _x = self.chiedi((i, P.unb64(k)), {"op": "abbina"})
+        self.assertEqual((r["id"], P.unb64(r["k"])), (tel[0], tel[1]))
+        self.assertEqual(len(self.p.conf["dispositivi"]), 1)
+        self.assertEqual(self.chiedi((i, P.unb64(k)), {"op": "abbina"}), 410)
+        i, k = self.op(tel, op="icona")[0]["codice"].split(".")
+        self.p.codice(False)                                                    # un codice nuovo per un altro telefono non lo cancella
+        self.assertIn(i, self.p.codici)
+        self.p.togli(tel[0])                                                    # tolto il telefono, muore anche il codice dell'icona
+        self.assertEqual(self.chiedi((i, P.unb64(k)), {"op": "abbina"}), 410)
+
+    def test_scollega(self):
+        """«Scollega» ferma chi comanda finché dal PC non arriva «Consenti»; il telefono può solo chiedere."""
+        class Mani:
+            chi = ""
+
+            def esegui(self, c, chi, vale):
+                self.chi = chi
+                return {"ok": True}
+
+            def chiudi(self):
+                self.chi = ""
+        self.p.mani = Mani()
+        self.p.conf["telecomando"] = True
+        a, _ = self.telefono()
+        b, _ = self.telefono()
+        c = dict(op="comando", per="pc", tasto="Up")
+        self.assertTrue(self.op(a, **c)[0]["ok"])
+        self.p.scollega()
+        self.assertEqual(self.op(a, **c)[0], {"ok": False, "perche": "fermo"})
+        self.assertEqual(self.op(a, op="tv", visto=0)[0]["modo"], "fermo")
+        self.assertTrue(self.op(b, **c)[0]["ok"])                                # l'altro non c'entra
+        n = len(self.eventi)
+        self.op(a, op="chiedi")
+        self.op(a, op="chiedi")                                                  # insistere non riempie lo schermo
+        self.assertEqual([e["tipo"] for e in self.eventi[n:]], ["consenti"])
+        self.assertEqual(self.op(a, **c)[0]["perche"], "fermo")                   # chiedere non basta
+        self.p.conf = json.load(open(P.CONF))                                    # nemmeno riavviare il servizio
+        self.assertEqual(self.op(a, op="tv", visto=0)[0]["modo"], "fermo")
+        self.p.consenti(a[0])
+        self.assertTrue(self.op(a, **c)[0]["ok"])
+        self.p.mani.chi = self.p.dispositivo(b[0])["nome"]                        # b sta entrando, l'ultimo comando riuscito era di a
+        self.p.scollega()
+        self.assertEqual([self.op(t, op="tv", visto=0)[0]["modo"] for t in (a, b)], ["pc", "fermo"])
+        self.p.consenti(b[0])
+        self.p.mani.chi = ""
+        self.p.scollega()                                                        # nessuno in uso: si fermano tutti
+        self.assertEqual([self.op(t, **c)[0]["perche"] for t in (a, b)], ["fermo", "fermo"])
+
+    def test_chi_comanda(self):
+        """Il permesso è per telefono, e accenderlo per uno non lo dà agli altri."""
+        chiesto = []
+
+        class Mani:
+            chi = ""
+
+            def permesso(self):
+                chiesto.append(1)
+                return True
+
+            def esegui(self, c, chi, vale):
+                return {"ok": True}
+
+            def chiudi(self):
+                self.chi = ""
+        self.p.mani = Mani()
+        a, _ = self.telefono()
+        b, _ = self.telefono()
+        modo = lambda t: self.op(t, op="tv", visto=0)[0]["modo"]
+        self.p.comanda(a[0], True)
+        self.assertEqual((modo(a), modo(b), len(chiesto)), ("pc", "spento", 1))
+        self.assertEqual(self.op(b, op="comando", per="pc", tasto="Up")[0], {"ok": False, "perche": "spento"})
+        self.p.conf["attivo"] = False                                            # a collegamento spento non cambia niente di nascosto
+        self.p.comanda(b[0], True)
+        self.p.conf["attivo"] = True
+        self.assertEqual((modo(a), modo(b)), ("pc", "spento"))
+        self.p.comanda(b[0], True)
+        self.p.comanda(a[0], False)
+        self.assertEqual((modo(a), modo(b), len(chiesto)), ("spento", "pc", 1))
+        i, k = self.p.codice(False, comanda=False).split("#a=")[1].split(".")
+        r, _x = self.chiedi((i, P.unb64(k)), {"op": "abbina"})
+        self.assertFalse(self.p.dispositivo(r["id"])["comanda"])
+        del self.p.dispositivo(b[0])["comanda"]                                  # i telefoni abbinati prima di «Telefono»
+        self.assertEqual(modo(b), "pc")
+
+    def test_mandati(self):
+        """I file scelti sul PC aspettano il telefono e spariscono dall'attesa quando li ha presi tutti."""
+        tel, _ = self.telefono()
+        f = os.path.join(self.d, "vacanze.pdf")
+        open(f, "wb").write(b"x" * 10)
+        self.p.offri([f, f, "/non/esiste", "relativo", 3])
+        self.assertEqual(self.op(tel, op="tv", visto=0)[0]["mandati"], 1)
+        m = self.op(tel, op="guarda")[0]["mandati"]
+        self.assertEqual([(x["nome"], x["peso"]) for x in m], [("vacanze.pdf", 10)])
+        self.assertEqual(self.op(tel, op="prendi", file=m[0]["id"], da=0)[1], b"x" * 10)
+        self.assertEqual(self.op(tel, op="tv", visto=0)[0]["mandati"], 0)
+        P.appunti = lambda: self.fail("i file scelti arrivano da soli, gli appunti no")
+        self.p.offri([f])
+        r = self.op(tel, op="guarda", solo=True)[0]
+        self.assertNotIn("testo", r)
+        self.p.ritira()                                                          # «Annulla»: anche il codice già dato non vale più
+        self.assertIn("errore", self.op(tel, op="prendi", file=r["mandati"][0]["id"], da=0)[0])
+        vuoto = os.path.join(self.d, "vuoto.txt")
+        open(vuoto, "w").close()
+        self.p.offri([vuoto])
+        k = self.op(tel, op="guarda", solo=True)[0]["mandati"][0]["id"]
+        self.assertEqual(self.op(tel, op="prendi", file=k, da=0)[1], b"")
+        self.assertEqual(self.p.mandati, [])
 
     def test_passi(self):
         from tools import telecomando as T

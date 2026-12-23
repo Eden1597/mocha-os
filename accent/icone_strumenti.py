@@ -10,6 +10,11 @@ F = 'fill="A"'
 SOFT = 'fill="A" fill-opacity="0.35"'
 
 GLIFI = {
+    # Mocha Store: un'app che scende nella tazza
+    "mochaglass-store":
+        f'<path d="M17 31 H42 V38 a10 10 0 0 1 -10 10 H27 a10 10 0 0 1 -10 -10Z" {L}/>'
+        f'<path d="M42 34 h2.5 a4.7 4.7 0 0 1 0 9.4 H41" {T}/>'
+        f'<path d="M29.5 12 V23 M24.5 18.5 l5 5 l5 -5" {L}/>',
     # Mocha Studio: pennello che dipinge una scia
     "mochaglass-studio":
         f'<path d="M47 15 L31 31" {L}/>'
@@ -147,4 +152,3 @@ GLIFI = {
         f'<path d="M21.5 35 c3.5 -2.6 7 -2.6 10.5 0 c3.5 2.6 7 2.6 10.5 0 L41 47.5 a2.5 2.5 0 0 1 -2.5 2 H25.5 a2.5 2.5 0 0 1 -2.5 -2 Z" {SOFT}/>'
         f'<path d="M32 8 c0 0 -4 4.6 -4 7.2 a4 4 0 0 0 8 0 c0 -2.6 -4 -7.2 -4 -7.2z" {F}/>',
 }
-

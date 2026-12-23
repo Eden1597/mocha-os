@@ -215,6 +215,7 @@ Item {
                 enabled: true
 
                 source: iconBox._taskHasModel ? iconBox.taskItem.model.decoration : ""
+                visible: !(passaggio.item && passaggio.item.copre)
                 opacity: 1.0
                 Behavior on opacity {
                     NumberAnimation { duration: 250 }
@@ -234,6 +235,18 @@ Item {
                     shadowVerticalOffset: 0
                     shadowColor: Qt.rgba(0, 0, 0, 0.5)
                     autoPaddingEnabled: true
+                }
+            }
+
+            // Mocha OS: passaggio animato da una forma all'altra
+            Loader {
+                id: passaggio
+                anchors.fill: innerIcon
+                active: iconBox.tasksRoot && iconBox.tasksRoot.formaIcone ? iconBox.tasksRoot.formaIcone.pronta : false
+                sourceComponent: FormaIcona {
+                    forme: iconBox.tasksRoot.formaIcone
+                    app: iconBox.taskItem ? iconBox.taskItem.appId : ""
+                    accento: Kirigami.Theme.highlightColor
                 }
             }
 

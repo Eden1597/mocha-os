@@ -79,14 +79,39 @@ WallpaperItem {
 
     Rectangle { anchors.fill: parent; color: "#11111b" }
 
-    // due immagini per la dissolvenza quando lo sfondo cambia
-    property bool flip: false
-    onImageChanged: { if (flip) a.source = image; else b.source = image; flip = !flip; drop.restart() }
+    // Due immagini, una sopra l'altra: «a» sotto e sempre piena, «b» sopra. Per cambiare si carica quella nascosta e,
+    // quando è pronta, sfuma solo «b»: così a metà passaggio non si intravede il fondo scuro.
+    property bool flip: true              // true: si vede b
+    property bool carica: false           // l'immagine nascosta si sta aprendo
+    property string mostrata: ""
+    property string inArrivo: ""
+    // giorno e notte dello stesso tema sono la stessa immagine con altri colori: passano piano dall'uno all'altro
+    function lenta(x, y) { const t = s => { const m = /\/span\/tema\/([^\/]+)\/|Mocha OS - /.exec(s); return m ? m[1] || "originale" : "" }
+                           const p = t(x), q = t(y); return p !== "" && q !== "" && (p === q || p === "originale" || q === "originale") }
+    function cambia() {
+        if (carica || drop.running || image === mostrata) return
+        const n = flip ? a : b
+        passaggio.duration = lenta(mostrata, image) ? 6000 : 1200
+        carica = true; inArrivo = image
+        n.source = image
+        if (n.status === Image.Ready) mostraNuova()      // già pronta: statusChanged non arriva
+    }
+    function mostraNuova() {
+        if (!carica) return
+        carica = false
+        mostrata = inArrivo
+        flip = !flip
+        drop.restart()
+    }
+    onImageChanged: if (mostrata !== "") cambia()
     // se l'immagine non si apre (file spostato o disco non ancora pronto) riprova ogni 20 s
     Timer { interval: 20000; repeat: true
-            running: (root.flip ? b.status : a.status) === Image.Error
-            onTriggered: { const im = root.flip ? b : a; im.source = ""; im.source = root.image } }
-    Timer { id: drop; interval: 1500; onTriggered: { if (root.flip) a.source = ""; else b.source = "" } }
+            running: root.carica || (root.flip ? b.status : a.status) === Image.Error
+            onTriggered: { const im = root.carica ? (root.flip ? a : b) : (root.flip ? b : a)
+                           if (im.status !== Image.Error) return
+                           if (root.carica) { root.carica = false; im.source = ""; root.cambia() } else { im.source = ""; im.source = root.image } } }
+    Timer { id: drop; interval: passaggio.duration + 300
+            onTriggered: { if (root.flip) a.source = ""; else b.source = ""; root.cambia() } }
     Item {
         id: stage
         width: root.width; height: root.height
@@ -98,12 +123,13 @@ WallpaperItem {
         x: mosso ? -root.width * 0.025 * Math.cos(2 * Math.PI * root.t / 130) : 0
         y: mosso ? -root.height * 0.012 * Math.cos(2 * Math.PI * root.t / 110) : 0
         Image { id: a; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false
-                sourceSize: Qt.size(root.width * 1.16, root.height * 1.16); opacity: !root.flip ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 1200; easing.type: Easing.InOutQuad } } }
+                sourceSize: Qt.size(root.width * 1.16, root.height * 1.16)
+                onStatusChanged: if (status === Image.Ready && root.flip) root.mostraNuova() }
         Image { id: b; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false
                 sourceSize: Qt.size(root.width * 1.16, root.height * 1.16); opacity: root.flip ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 1200; easing.type: Easing.InOutQuad } } }
-        Component.onCompleted: { b.source = root.image; root.flip = true }
+                onStatusChanged: if (status === Image.Ready && !root.flip) root.mostraNuova()
+                Behavior on opacity { NumberAnimation { id: passaggio; duration: 1200; easing.type: Easing.InOutSine } } }
+        Component.onCompleted: { b.source = root.image; root.mostrata = root.image }
     }
 
     // la sera un velo più scuro

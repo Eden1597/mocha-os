@@ -24,6 +24,7 @@
   mt.py incolla                incolla come… (forme diverse di quello che hai copiato)
   mt.py perche                 perché l'ultima app non si è aperta
   mt.py custodia [copia]       Custodia: copie cifrate dei file su un disco esterno
+  mt.py telefono               Telefono: collega iPhone o Android, manda file, chi può comandare il PC
   mt.py ponte [servizio]       Ponte rapido: foto, link, testo e file col telefono (e telecomando per la TV)
   mt.py sottotitoli            Sottotitoli dal vivo di quello che si sente dal PC (di nuovo per spegnere)
   mt.py cattura-lunga          Cattura lunga: la pagina scorre da sola e diventa una sola immagine o un PDF
@@ -43,7 +44,7 @@ TOOLS = {
     "anteprima": "quicklook", "colore": "colorpick", "rinomina": "rename", "giochi": "games",
     "audio": "audio", "schermi": "screens", "usb": "usb", "foto-iphone": "iphone", "nota": "notes", "note": "notes",
     "spegni": "shutdown", "privacy": "privacy", "oggi": "today", "riepilogo": "weekly",
-    "tempo": "screentime", "attivita": "activities", "accento": "musicaccent", "isola": "island", "sessione": "sessions", "dove": "timeline", "testo": "snippets", "incolla": "incolla", "perche": "perche", "ponte": "ponte", "custodia": "custodia", "promemoria": "reminders", "ricordami": "reminders", "pdf": "pdf", "pulizia": "cleanup", "lento": "slow", "impostazioni": "settings", "benvenuto": "welcome", "live": "live", "ripristina": "ripristino", "chiedi": "ai", "lens": "ai", "tv": "tv", "iltuomocha": "year", "anno": "year", "password": "polkit", "password-ui": "polkit", "driver": "driver", "driver-ui": "driver", "sottotitoli": "sottotitoli", "cattura-lunga": "lunga", "trasmetti": "trasmetti", "benessere": "benessere",
+    "tempo": "screentime", "attivita": "activities", "accento": "musicaccent", "isola": "island", "sessione": "sessions", "dove": "timeline", "testo": "snippets", "incolla": "incolla", "perche": "perche", "ponte": "ponte", "telefono": "ponte", "custodia": "custodia", "promemoria": "reminders", "ricordami": "reminders", "pdf": "pdf", "pulizia": "cleanup", "lento": "slow", "impostazioni": "settings", "benvenuto": "welcome", "live": "live", "ripristina": "ripristino", "chiedi": "ai", "lens": "ai", "tv": "tv", "iltuomocha": "year", "anno": "year", "password": "polkit", "password-ui": "polkit", "driver": "driver", "driver-ui": "driver", "sottotitoli": "sottotitoli", "cattura-lunga": "lunga", "trasmetti": "trasmetti", "benessere": "benessere",
 }
 
 

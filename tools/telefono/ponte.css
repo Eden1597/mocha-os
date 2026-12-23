@@ -3,7 +3,7 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; min-height: 100%; }
 body { font: 16px/1.4 Inter, -apple-system, system-ui, sans-serif; color: var(--testo); background: var(--crosta) radial-gradient(120% 60% at 20% 0, color-mix(in srgb, var(--acc) 18%, transparent), transparent 70%) no-repeat;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 84px) env(safe-area-inset-left); -webkit-text-size-adjust: 100%; }
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 24px) env(safe-area-inset-left); -webkit-text-size-adjust: 100%; }
 header { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 20px 4px; }
 .marchio { font-weight: 800; color: var(--acc); }
 .pc, .nota, .dove { color: var(--sotto); font-size: 14px; }
@@ -42,9 +42,6 @@ details p { margin-top: 12px; }
 ol { padding-left: 22px; } li { margin: 10px 0; }
 code { background: rgba(0,0,0,.35); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
 .indirizzo { display: flex; gap: 10px; align-items: center; } .indirizzo code { flex: 1; padding: 10px; font-size: 13px; user-select: all; -webkit-user-select: all; }
-nav { position: fixed; inset: auto 0 0 0; display: flex; justify-content: center; gap: 8px; padding: 8px 16px calc(env(safe-area-inset-bottom) + 8px); background: rgba(17,17,27,.88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid rgba(255,255,255,.07); }
-nav button { flex: 1; max-width: 220px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; color: var(--sotto); padding: 6px; border-radius: 16px; }
-nav button.qui { color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, transparent); }
 .tele { text-align: center; overscroll-behavior: none; }
 .dove { min-height: 20px; margin: 6px 0 14px; }
 .croce { position: relative; width: min(66vw, 264px); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; background: var(--carta); border: 1px solid rgba(255,255,255,.08); touch-action: none; }
@@ -64,9 +61,14 @@ nav button.qui { color: var(--acc); background: color-mix(in srgb, var(--acc) 12
 .scrivi p { margin: 0; font-weight: 700; } .scrivi .riga .tasto { flex: 1 0 auto; padding: 0 14px; } .scrivi .riga input { flex: 100 1 0; }
 .giro { width: 44px; height: 44px; border-radius: 50%; border: 4px solid rgba(255,255,255,.12); border-top-color: var(--acc); animation: gira .9s linear infinite; }
 @keyframes gira { to { transform: rotate(360deg) } }
-#avviso { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 96px); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; max-width: 88vw; padding: 12px 20px; border-radius: 24px; background: var(--acc); color: var(--crosta); font-weight: 700; transition: .24s cubic-bezier(.2,.8,.2,1); }
+#avviso { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 28px); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; max-width: 88vw; padding: 12px 20px; border-radius: 24px; background: var(--acc); color: var(--crosta); font-weight: 700; transition: .24s cubic-bezier(.2,.8,.2,1); }
 #avviso.su-avviso { opacity: 1; transform: translate(-50%, 0); }
 @media (orientation: landscape) and (max-height: 500px) { .croce, .piano { width: min(52vh, 300px); height: min(52vh, 300px) } }
 @media (prefers-reduced-motion: reduce) { .pagina { animation: none } .giro { animation-duration: 3s } }
 #cancella { display: grid; place-items: center; touch-action: none; -webkit-user-select: none; user-select: none; } #cancella svg { width: 24px; height: 24px; }
 #tastiMouse .tasto { flex: 1; } #teleSpento { padding: 48px 12px; text-align: center; }
+.chiama { border-color: color-mix(in srgb, var(--acc) 55%, transparent); background: color-mix(in srgb, var(--acc) 12%, transparent); }
+.inlinea { width: 20px; height: 20px; vertical-align: -4px; }
+.tele1 { background: var(--acc); color: var(--crosta); font-weight: 700; font-size: 18px; margin-top: 14px; border-radius: 24px; }
+.testa { display: flex; align-items: center; gap: 12px; } .testa h1 { font-size: 22px; } .testa .tasto { padding: 0 12px; display: grid; place-items: center; }
+#casaApri { margin-bottom: 16px; }

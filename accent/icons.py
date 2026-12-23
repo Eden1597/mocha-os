@@ -112,37 +112,42 @@ def main(accent):
     os.rename(tmp, DST)
     print(BASE, mapping)
 
-def app_icons(accent):
-    """Icone del dock come nella presentazione: «✦» per Mocha AI e «M» per le Impostazioni,
-    tessera scura con bordo e simbolo nel colore d'accento (in hicolor: valgono con ogni tema)."""
+def app_icons(accent, forma="", raggio=24):
+    """Icone degli strumenti di Mocha OS: simbolo e bordo nel colore d'accento (in hicolor: valgono con ogni tema).
+    Senza `forma` la tessera classica; con una forma di forme.py seguono le altre icone. Restituisce nome -> simbolo."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import forme
+    from icone_strumenti import GLIFI
     a = "#" + accent.lstrip("#")
     tile = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
             '<rect x="3" y="3" width="58" height="58" rx="16" fill="#1e1e2e"/>'
             '<rect x="3" y="3" width="58" height="58" rx="16" fill="%s" fill-opacity="0.18" stroke="%s" stroke-width="2.5"/>%s</svg>')
-    star = '<path d="M32 13 C33.6 25 39 30.4 51 32 C39 33.6 33.6 39 32 51 C30.4 39 25 33.6 13 32 C25 30.4 30.4 25 32 13 Z" fill="%s"/>' % a
-    m = '<path d="M18 46 V19 h6.5 L32 33 L39.5 19 H46 V46 h-6.4 V30.5 L33.6 42 h-3.2 L24.4 30.5 V46 Z" fill="%s"/>' % a
+    simboli = {
+        "mochaglass-ai": '<path d="M32 13 C33.6 25 39 30.4 51 32 C39 33.6 33.6 39 32 51 C30.4 39 25 33.6 13 32 C25 30.4 30.4 25 32 13 Z" fill="A"/>',
+        "mochaglass-impostazioni": '<path d="M18 46 V19 h6.5 L32 33 L39.5 19 H46 V46 h-6.4 V30.5 L33.6 42 h-3.2 L24.4 30.5 V46 Z" fill="A"/>',
+        **GLIFI}
     d = os.path.join(HOME, ".local/share/icons/hicolor/scalable/apps")
     os.makedirs(d, exist_ok=True)
-    simboli = [("mochaglass-ai", star), ("mochaglass-impostazioni", m)]
-    # gli strumenti di Mocha OS (Studio, Contagocce, Pulizia…): stessi simboli a tessera (icone_strumenti.py)
-    try:
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        from icone_strumenti import GLIFI
-        simboli += [(n, g.replace('"A"', '"%s"' % a)) for n, g in GLIFI.items()]
-    except Exception as e:
-        print("icone degli strumenti non rifatte:", e, file=sys.stderr)
-    for name, sym in simboli:
-        with open(os.path.join(d, name + ".svg"), "w") as fh:
-            fh.write(tile % (a, a, sym))
+    for name, sym in simboli.items():
+        svg = forme.mocha_svg(sym, a, forma, raggio) if forma in forme.FORME else tile % (a, a, sym.replace('"A"', '"%s"' % a))
+        p = os.path.join(d, name + ".svg")
+        with open(p + ".tmp", "w") as fh:                 # si sostituisce il nome, non il file a cui porta un collegamento
+            fh.write(svg)
+        os.replace(p + ".tmp", p)
+    return simboli
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
-    app_icons(sys.argv[1])
-    # icone delle app nella forma scelta (Mocha Studio › Icone): il tema e' stato appena rifatto da zero
-    try:
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import shapes
-        shapes.generate(sys.argv[1])
-    except Exception as e:  # le tessere non devono mai bloccare il cambio d'accento
-        print("forme delle icone non rifatte:", e, file=sys.stderr)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import shapes
+    with shapes.un_solo_giro():
+        main(sys.argv[1])
+        # icone delle app e degli strumenti nella forma scelta (Mocha Studio › Icone): il tema e' stato appena rifatto da zero
+        try:
+            avvio = shapes.generate(sys.argv[1])
+            if avvio:                                     # accent.sh avvisa KDE appena finiamo: si aspetta che il dock copra le icone
+                import time
+                time.sleep(max(0, avvio + 0.25 - time.time()))
+        except Exception as e:  # le tessere non devono mai bloccare il cambio d'accento
+            print("forme delle icone non rifatte:", e, file=sys.stderr)
+            app_icons(sys.argv[1])

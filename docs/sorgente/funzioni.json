@@ -320,9 +320,9 @@
   },
   {
    "a": "strumenti",
-   "n": "Ponte rapido",
-   "d": "Il telefono manda al PC foto, link, testo e file, e prende quello che hai copiato qui. Si abbina inquadrando un codice, senza app. Funziona solo nella rete di casa.",
-   "c": "Menu › Ponte rapido, oppure Impostazioni › Rete e Internet",
+   "n": "Telefono",
+   "d": "Una finestra sola per il telefono: manda e riceve foto, file, link e testo, e scegli tu quali telefoni possono comandare il PC. Si collega inquadrando un codice, senza app, e sull'iPhone resta come icona sulla schermata Home. Funziona solo nella rete di casa e mai a schermo bloccato.",
+   "c": "Menu › Telefono, oppure Impostazioni › Rete e Internet",
    "q": "2026-12-22",
    "nuovo": true
   },

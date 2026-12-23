@@ -22,6 +22,7 @@ QQC2.ApplicationWindow {
     Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 60) }; if (sfocata) vetri.intera(win) }
 
     readonly property color accent: win.accentNow
+    Binding { target: Theme; property: "accent"; value: win.accentNow }       // i pulsanti seguono l'accento anche mentre cambia
     property bool closeOk: false
     onClosing: close => {
         if (!closeOk && studio.pendingCount > 0 && !studio.liveMode) { close.accepted = false; confirmClose.open() }

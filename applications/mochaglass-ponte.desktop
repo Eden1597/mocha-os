@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Ponte rapido
-Keywords=telefono;iphone;android;foto;condividi;file;qr;telecomando;airdrop;
-Comment=Foto, link, testo e file fra il telefono e questo PC, senza app
+Name=Telefono
+Keywords=ponte;telefono;iphone;android;foto;condividi;file;qr;telecomando;airdrop;
+Comment=Foto, file, link e telecomando fra il telefono e questo PC, senza app
 Icon=mochaglass-ponte
-Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py ponte
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py telefono
 Categories=Utility;Qt;KDE;
 X-MochaGlass=true

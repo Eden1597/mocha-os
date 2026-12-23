@@ -2,10 +2,13 @@
 """Icone delle app tutte nello stesso stile (Mocha Studio › Icone).
 
 Per ogni app installata (.desktop) prende la sua icona e la ridisegna su una tessera con la forma
-scelta: squircle, cerchio, quadrato arrotondato (raggio a piacere) o originale.
+scelta: una di quelle di forme.py (dieci) o originale.
   - icone che riempiono già tutto il quadrato (la maggior parte delle app moderne): ritagliate nella forma;
   - icone "staccate" (un simbolo senza fondo, tipiche dei programmi senza un'icona adatta a Mocha OS):
     il simbolo va al centro di una tessera colorata (scura, nel colore d'accento, chiara o dal colore dell'icona).
+Con «adatta: tutte» il colore di ogni icona riempie la tessera (metodo di forme.py), anche per gli strumenti
+di Mocha OS. Quando la forma cambia, FORMA dice al dock da quale forma a quale passare e a che ora:
+il dock anima il passaggio con le tessere intere in PIENE, e sotto le icone vengono sostituite.
 Le tessere finiscono nel tema MochaAccent (apps/<misura>), quindi valgono in menu, dock, Hover e finestre.
 
 Con «adatta: mancanti» (predefinito) si toccano solo le app senza un'icona fatta apposta: quelle senza icona,
@@ -15,16 +18,26 @@ quelle con un simbolo staccato o un logo largo (es. Flow). Steam, lo Store e le 
   shapes.py prova NOME     disegna una sola icona in /tmp (per controllare l'aspetto)
 """
 import configparser
+import contextlib
+import fcntl
 import glob
 import json
 import os
 import re
 import shutil
 import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import forme  # noqa: E402
 
 HOME = os.path.expanduser("~")
 CONF = os.path.join(HOME, ".config/mochaglass/icone.json")
 THEME = os.path.join(HOME, ".local/share/icons/MochaAccent")
+CACHE = os.path.join(HOME, ".cache/mochaglass-accent")
+FORMA = os.path.join(CACHE, "forma.json")
+PIENE = os.path.join(CACHE, "piene")
+ANTICIPO = 1.7                  # secondi: il dock legge FORMA ogni secondo, poi tutti partono insieme
 TILE_DIR = "apps/mocha"     # tessere 256 px dentro SVG: KDE sceglie gli SVG prima dei PNG di qualsiasi tema
 DEFAULTS = {"forma": "squircle", "raggio": 24, "adatta": "mancanti"}
 APP_DIRS = ["/usr/share/applications", os.path.join(HOME, ".local/share/applications"),
@@ -51,8 +64,8 @@ def accent():
     return "#b4befe"
 
 
-def app_icons():
-    """Nomi delle icone delle app visibili nel menu."""
+def app_icons(ids=None):
+    """Nomi delle icone delle app visibili nel menu. In `ids` (se dato) mette icona -> nomi dei file .desktop."""
     names = {}
     for d in APP_DIRS:
         for p in glob.glob(os.path.join(d, "**/*.desktop"), recursive=True):
@@ -67,6 +80,8 @@ def app_icons():
             icon = e.get("Icon", "").strip()
             if icon and "/" not in icon and re.match(r"^[\w.+-]+$", icon):
                 names.setdefault(icon, e.get("Name", icon))
+                if ids is not None:
+                    ids.setdefault(icon, set()).add(os.path.relpath(p, d).replace("/", "-")[:-8])
     return dict(sorted(names.items()))
 
 
@@ -113,6 +128,8 @@ def shape_path(size, c):
     m = size * 0.04                     # margine: le tessere non toccano il bordo
     r = QRectF(m, m, size - 2 * m, size - 2 * m)
     f = c["forma"]
+    if f in forme.FORME and f not in ("squircle", "quadrato", "cerchio"):
+        return forme.percorso(f, size, float(c["raggio"]))
     if f == "cerchio":
         p.addEllipse(r)
     elif f == "squircle":               # superellisse (n=5): la forma "morbida" dei telefoni
@@ -249,10 +266,9 @@ def letter(name, size, c, acc):
     return out
 
 
-def render(icon, size, c, acc):
+def render(src, size, c, acc):
     from PySide6.QtGui import QImage, QPainter, QColor, QPen, QLinearGradient
     from PySide6.QtCore import Qt, QRectF
-    src = icon.pixmap(size, size).toImage().convertToFormat(QImage.Format_ARGB32)
     out = QImage(size, size, QImage.Format_ARGB32_Premultiplied)
     out.fill(Qt.transparent)
     p = QPainter(out)
@@ -288,7 +304,7 @@ def render(icon, size, c, acc):
     return out
 
 
-def save_tile(img, name):
+def save_tile(img, name, dest=None):
     """Salva la tessera come SVG con l'immagine dentro (in base64)."""
     import base64
     from PySide6.QtCore import QBuffer, QByteArray, QIODevice
@@ -296,7 +312,7 @@ def save_tile(img, name):
     buf = QBuffer(ba)
     buf.open(QIODevice.WriteOnly)
     img.save(buf, "PNG")
-    d = os.path.join(THEME, TILE_DIR)
+    d = dest or os.path.join(THEME, TILE_DIR)
     os.makedirs(d, exist_ok=True)
     n = img.width()
     with open(os.path.join(d, name + ".svg"), "w") as f:
@@ -305,52 +321,138 @@ def save_tile(img, name):
                 % (n, n, n, n, n, n, base64.b64encode(bytes(ba)).decode()))
 
 
+def cambio(prima, c, ora=None):
+    """Cosa scrivere in FORMA: {} se la forma non cambia, altrimenti da/a (120 raggi) e l'ora di partenza."""
+    a = dict(forma=c["forma"], raggio=c["raggio"], tutte=c["adatta"] == "tutte" and c["forma"] != "originale")
+    if not prima or {k: prima.get(k) for k in a} == a:
+        return dict(a, avvio=0)                           # prima volta o forma uguale: niente animazione
+    if not a["tutte"] and not prima.get("tutte"):
+        return dict(a, avvio=0)                           # cambia solo qualche tessera isolata
+    v = lambda f, r: [round(x, 4) for x in forme.raggi(f if f in forme.FORME else "squircle", float(r))[::3]]
+    return dict(a, avvio=(ora or time.time()) + ANTICIPO, da=v(prima["forma"], prima["raggio"]), verso=v(c["forma"], c["raggio"]),
+                primaTutte=bool(prima.get("tutte")))
+
+
+def scrivi_forma(d):
+    os.makedirs(CACHE, exist_ok=True)
+    with open(FORMA + ".tmp", "w") as f:
+        json.dump(d, f)
+    os.replace(FORMA + ".tmp", FORMA)
+
+
+def leggi_forma():
+    try:
+        with open(FORMA) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def immagine(name, base):
+    """L'icona originale dell'app a 256 px, dalla versione piu' grande che c'e'. None se manca."""
+    from PySide6.QtGui import QIcon, QImage
+    icon = QIcon.fromTheme(name)
+    if icon.isNull():
+        for ext in (".png", ".svg", ".xpm"):
+            if os.path.exists("/usr/share/pixmaps/" + name + ext):
+                icon = QIcon("/usr/share/pixmaps/" + name + ext)
+                break
+    if icon.isNull():
+        return None
+    big, bw_ = biggest_raster(name)
+    if big and bw_ > 128 and not themed(name, base) and not glob.glob("/usr/share/icons/hicolor/scalable/apps/" + name + ".svg"):
+        icon = QIcon(big)
+    return icon.pixmap(256, 256).toImage().convertToFormat(QImage.Format_ARGB32)
+
+
+def salva_piena(img, ids):
+    """Tessera non ritagliata, una copia per ogni nome di programma con cui il dock puo' cercarla."""
+    if img is None or not ids:
+        return
+    from PySide6.QtCore import Qt
+    d = PIENE + ".nuove"
+    os.makedirs(d, exist_ok=True)
+    primo, *altri = sorted(ids)
+    img.scaled(160, 160, Qt.IgnoreAspectRatio, Qt.SmoothTransformation).save(os.path.join(d, primo + ".png"), "PNG", 80)
+    for i in altri:
+        shutil.copy(os.path.join(d, primo + ".png"), os.path.join(d, i + ".png"))
+
+
+def mocha_piena(svg):
+    from PySide6.QtCore import QByteArray, Qt
+    from PySide6.QtGui import QImage, QPainter
+    from PySide6.QtSvg import QSvgRenderer
+    out = QImage(160, 160, QImage.Format_ARGB32_Premultiplied)
+    out.fill(Qt.transparent)
+    p = QPainter(out)
+    QSvgRenderer(QByteArray(svg.encode())).render(p)
+    p.end()
+    return out
+
+
 def generate(acc=None):
+    """Rifa' le tessere. Restituisce l'ora in cui il dock fa partire il passaggio (0 = nessuno)."""
     c = conf()
     acc = acc or accent()
     base = base_theme()
-    # via le tessere della volta prima
-    for old in glob.glob(os.path.join(THEME, "apps", "mocha*")):
-        shutil.rmtree(old, ignore_errors=True)
     if not os.path.isdir(THEME):
         return 0
     app = qt()  # noqa: F841
-    from PySide6.QtGui import QIcon, QImage
-    made = 0
-    for name, label in app_icons().items():
-        if QIcon.fromTheme(name).isNull() and not any(os.path.exists("/usr/share/pixmaps/" + name + e) for e in (".png", ".svg", ".xpm")):
+    import icons
+    tutte = c["adatta"] == "tutte" and c["forma"] != "originale"
+    raggio = float(c["raggio"])
+    nuove, made, ids = os.path.join(THEME, "apps", "mocha.nuove"), 0, {}
+    for d in (nuove, PIENE + ".nuove"):
+        shutil.rmtree(d, ignore_errors=True)
+    nostre = icons.app_icons(acc, c["forma"] if tutte else "", raggio)      # gli strumenti di Mocha OS: vettoriali
+    for name, label in app_icons(ids).items():
+        if name in nostre:
+            if tutte:
+                salva_piena(mocha_piena(forme.mocha_svg(nostre[name], acc, c["forma"], raggio, piena=True)), ids.get(name))
+            continue
+        src = immagine(name, base)
+        if src is None:
             # nessuna icona da nessuna parte: l'iniziale del nome (anche con la forma "originale")
-            save_tile(letter(label, 256, c, acc), name)
+            img = letter(label, 256, c, acc)
+            if tutte:
+                salva_piena(forme.tessera(img, c["forma"], 256, raggio, False), ids.get(name))
+            save_tile(img, name, nuove)
             made += 1
             continue
-        own = name.startswith("mochaglass") or themed(name, base)   # icone del tema e di Mocha: gia' nello stile
-        if c["adatta"] != "tutte" and own:
-            continue
-        icon = QIcon.fromTheme(name)
-        if icon.isNull():
-            for ext in (".png", ".svg", ".xpm"):
-                if os.path.exists("/usr/share/pixmaps/" + name + ext):
-                    icon = QIcon("/usr/share/pixmaps/" + name + ext)
-                    break
-        if icon.isNull():
-            continue
-        big, bw_ = biggest_raster(name)
-        if big and bw_ > 128 and not glob.glob("/usr/share/icons/hicolor/scalable/apps/" + name + ".svg"):
-            icon = QIcon(big)
-        src = icon.pixmap(256, 256).toImage().convertToFormat(QImage.Format_ARGB32)
-        ok = fits(src)
-        if ok and (c["adatta"] != "tutte" or c["forma"] == "originale"):
-            continue                    # icona dedicata (Steam, Store...): resta com'e'
-        # da adattare: se la forma scelta e' "originale" le icone che non stanno nello stile vanno comunque su squircle
-        cc = dict(c, forma="squircle") if c["forma"] == "originale" else c
-        img = render(icon, 256, cc, acc)
-        if img is not None:
-            save_tile(img, name)
-            made += 1
-            print("  adattata:", name, "(%s)" % label)
+        if tutte:
+            img = forme.tessera(src, c["forma"], 256, raggio)
+            if img is None:
+                continue
+            salva_piena(forme.tessera(src, c["forma"], 160, raggio, False), ids.get(name))
+        else:
+            if name.startswith("mochaglass") or themed(name, base) or fits(src):
+                continue                # icone del tema, di Mocha e dedicate (Steam, Store…): restano come sono
+            # se la forma scelta e' "originale" le icone che non stanno nello stile vanno comunque su squircle
+            img = render(src, 256, dict(c, forma="squircle") if c["forma"] == "originale" else c, acc)
+            if img is None:
+                continue
+        save_tile(img, name, nuove)
+        made += 1
+    # tutto pronto: si sostituisce in un colpo, cosi' nessuno trova la cartella a meta'
+    for old in glob.glob(os.path.join(THEME, "apps", "mocha*")):
+        if old != nuove:
+            shutil.rmtree(old, ignore_errors=True)
+    if made:
+        os.rename(nuove, os.path.join(THEME, TILE_DIR))
     write_index(made > 0)
+    d = cambio(leggi_forma(), c)
+    if d["avvio"]:
+        shutil.rmtree(PIENE + ".prima", ignore_errors=True)
+        if os.path.isdir(PIENE):
+            os.rename(PIENE, PIENE + ".prima")
+    shutil.rmtree(PIENE, ignore_errors=True)
+    if tutte and os.path.isdir(PIENE + ".nuove"):
+        os.rename(PIENE + ".nuove", PIENE)
+    if d["avvio"]:
+        d["avvio"] = time.time() + ANTICIPO
+    scrivi_forma(d)
     print("icone ridisegnate:", made)
-    return made
+    return d["avvio"]
 
 
 def write_index(on):
@@ -375,6 +477,15 @@ def write_index(on):
     os.replace(path + ".tmp", path)
 
 
+@contextlib.contextmanager
+def un_solo_giro():
+    """Cambio d'accento e cambio di forma possono arrivare insieme: uno alla volta."""
+    os.makedirs(CACHE, exist_ok=True)
+    with open(os.path.join(CACHE, "icone.lock"), "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
 def refresh():
     import subprocess
     subprocess.run(["dbus-send", "--session", "--type=signal", "/KIconLoader", "org.kde.KIconLoader.iconChanged", "int32:0"],
@@ -386,12 +497,16 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a and a[0] == "prova" and len(a) > 1:
         qt()
-        from PySide6.QtGui import QIcon
-        img = render(QIcon.fromTheme(a[1]), 256, conf(), accent())
+        c, src = conf(), immagine(a[1], base_theme())
+        img = None if src is None else forme.tessera(src, c["forma"], 256, float(c["raggio"])) \
+            if c["adatta"] == "tutte" and c["forma"] in forme.FORME else render(src, 256, c, accent())
         if img is None:
             sys.exit("icona non trovata: " + a[1])
         img.save("/tmp/mocha-icona-%s.png" % a[1])
         print("/tmp/mocha-icona-%s.png" % a[1])
     else:
-        generate(a[0] if a and a[0].startswith("#") else None)
-        refresh()
+        with un_solo_giro():
+            avvio = generate(a[0] if a and a[0].startswith("#") else None)
+            if avvio:                       # le icone si sostituiscono mentre il dock le copre con il passaggio
+                time.sleep(max(0, avvio + 0.25 - time.time()))
+            refresh()

@@ -46,7 +46,7 @@ CATEGORIES = [
                T("sottotitoli", "Sottotitoli dal vivo", "Scrive in basso quello che si sente dal PC", "mochaglass-sottotitoli", "sottotitoli trascrivi audio video chiamata sordo lingua"),
                T("cattura-lunga", "Cattura lunga", "Una pagina intera in una sola immagine o in PDF", "mochaglass-cattura-lunga", "cattura lunga schermata pagina intera scorri screenshot pdf"),
                T("trasmetti", "Trasmetti alla TV", "Lo schermo del PC sulla TV, senza cavo", "mochaglass-trasmetti", "trasmetti tv miracast smart view schermo proietta senza fili duplica"),
-               T("ponte", "Ponte rapido", "Foto, link e file dal telefono, senza app", "mochaglass-ponte", "telefono iphone android ponte condividi foto file airdrop telecomando qr abbina"),
+               T("ponte", "Telefono", "Foto, file e telecomando dal telefono, senza app", "mochaglass-ponte", "telefono iphone android ponte condividi foto file airdrop telecomando qr abbina"),
                P("kcm_proxy", "Proxy", "Uscire su Internet passando da un server", "preferences-system-network-proxy-symbolic", "proxy"),
                P("kcm_krdpserver", "Desktop remoto", "Controllare questo PC da un altro", "preferences-desktop-remote-desktop-symbolic", "remoto rdp")]},
     {"id": "suono", "sym": "audio-volume-high-symbolic", "title": "Suono", "icon": "audio-volume-high", "desc": "Volume, casse, cuffie e microfono",
@@ -131,7 +131,7 @@ TOOLS = {
     "lento": [MT, "lento"], "spegni": [MT, "spegni"], "accento-musica": [MT, "accento", "musica"],
     "studio": [STUDIO], "store": [STORE],
     "checkup": [os.path.join(core.HOME, ".local/share/mochaglass-checkup/checkup.py")],
-    "sottotitoli": [MT, "sottotitoli"], "cattura-lunga": [MT, "cattura-lunga"], "trasmetti": [MT, "trasmetti"], "ponte": [MT, "ponte"], "benessere": [MT, "benessere"], "custodia": [MT, "custodia"],
+    "sottotitoli": [MT, "sottotitoli"], "cattura-lunga": [MT, "cattura-lunga"], "trasmetti": [MT, "trasmetti"], "ponte": [MT, "telefono"], "benessere": [MT, "benessere"], "custodia": [MT, "custodia"],
     "chiedi": [MT, "chiedi"], "lens": [MT, "lens"],
     "windows": ["python3", os.path.join(core.HOME, ".local/share/mochaglass-windows/win.py"), "configura"],
 }

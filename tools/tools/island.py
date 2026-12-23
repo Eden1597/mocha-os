@@ -1418,6 +1418,8 @@ def main(cmd, args):
                 subprocess.Popen([sys.executable, os.path.join(core.HERE, "mt.py"), "spegni", "annulla"])
             elif kind == "ponte-scollega":
                 subprocess.Popen([sys.executable, os.path.join(core.HERE, "mt.py"), "ponte", "scollega"])
+            elif kind.startswith("ponte-consenti:"):
+                subprocess.Popen([sys.executable, os.path.join(core.HERE, "mt.py"), "ponte", "consenti", kind.split(":", 1)[1]])
             elif kind == "mute":
                 subprocess.Popen(["pactl", "set-source-mute", "@DEFAULT_SOURCE@", "toggle"])
             elif kind == "open":

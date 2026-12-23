@@ -50,7 +50,10 @@ def auto(now=None):
     cur = kread("Theme", "mochaglass")
     if not cur.startswith("mochaglass"):
         return cur                             # tema scelto a mano: non lo tocchiamo
-    want = "mochaglass-notte" if is_night(now) else "mochaglass"
+    base = cur.removesuffix("-notte")              # ogni timbro (mochaglass, mochaglass-legno…) ha la sua variante
+    want = base + "-notte" if is_night(now) else base
+    if not any(os.path.isdir(os.path.join(d, want)) for d in DIRS):
+        return cur
     if want != cur:
         subprocess.run(["kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "Sounds", "--key", "Theme", want])
     return want

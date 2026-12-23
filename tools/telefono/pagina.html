@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#11111b">
 <meta name="robots" content="noindex">
-<title>Mocha OS</title>
+<title>Mocha</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="/icona.png">
 <link rel="apple-touch-icon" href="/icona.png">
 <link rel="stylesheet" href="/ponte.css">
@@ -24,6 +27,22 @@
 </main>
 
 <main id="ponte" class="pagina" hidden>
+  <section id="casa" class="chiama" hidden>
+    <h2>Tieni Mocha sulla schermata Home</h2>
+    <div id="casaPrima">
+      <p>Si apre come un'app e resta collegata.</p>
+      <div class="riga"><button id="casaVai" class="tasto">Aggiungi l'icona</button><button id="casaNo" class="tasto">Non ora</button></div>
+    </div>
+    <div id="casaPassi" hidden>
+      <ol>
+        <li>Tocca <b>Condividi</b> <svg class="inlinea" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2"/></svg> in Safari. Se non c'è, tocca prima <b>⋯</b>.</li>
+        <li>Scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>.</li>
+        <li>Apri subito l'icona <b>Mocha</b>: il collegamento passa a lei.</li>
+      </ol>
+      <button id="casaFatto" class="tasto largo">Fatto</button>
+    </div>
+  </section>
+  <button id="vaiTele" class="grande largo tele1"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="4"/><circle cx="12" cy="8" r="2"/><path d="M10 14h4M10 17h4"/></svg><span id="vaiTeleNome">Telecomando</span></button>
   <section>
     <h2>Manda al PC</h2>
     <div class="griglia">
@@ -34,7 +53,7 @@
     </div>
     <div class="riga">
       <textarea id="testo" rows="2" placeholder="Un testo o un link" aria-label="Un testo o un link"></textarea>
-      <button id="mandaTesto" class="tasto pieno">Manda</button>
+      <button id="mandaTesto" class="tasto">Manda</button>
     </div>
     <div id="invii"></div>
   </section>
@@ -44,6 +63,7 @@
     <div id="offerta"></div>
   </section>
   <section>
+    <button id="casaApri" class="tasto largo" hidden>Tieni Mocha sulla schermata Home</button>
     <details id="guida">
       <summary>Mandare dal menu Condividi dell'iPhone</summary>
       <p>Si prepara una volta sola, con l'app <b>Comandi rapidi</b>. Poi dalle Foto o da Safari basta Condividi › Al PC.</p>
@@ -67,9 +87,15 @@
 </main>
 
 <main id="tele" class="pagina tele" hidden>
+  <div id="teleTesta" class="testa"><button id="teleVia" class="tasto" aria-label="Torna alla pagina principale"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h1>Telecomando</h1></div>
+  <div id="teleFermo" class="centro" hidden>
+    <h1>Scollegato dal PC</h1>
+    <p>Per riprendere serve un sì sul PC.</p>
+    <button id="richiedi" class="tasto pieno">Chiedi di riprendere</button>
+  </div>
   <div id="teleSpento" class="centro" hidden>
     <h1>Il Telecomando è spento</h1>
-    <p>Sul PC apri <b>Ponte rapido</b> e accendi <b>Telecomando del PC</b>.<br>Con Mocha TV aperta funziona da solo.</p>
+    <p>Sul PC apri <b>Telefono</b> e accendi <b>Telecomando</b> accanto a questo telefono.<br>Con Mocha TV aperta funziona da solo.</p>
   </div>
   <div id="teleAcceso">
   <p id="dove" class="dove"></p>
@@ -105,10 +131,6 @@
   </div>
 </main>
 
-<nav id="barra" hidden>
-  <button data-p="ponte"><svg viewBox="0 0 24 24"><path d="M7 4v13M3.5 7.5L7 4l3.5 3.5M17 20V7M13.5 16.5L17 20l3.5-3.5"/></svg>Ponte</button>
-  <button data-p="tele"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="4"/><circle cx="12" cy="8" r="2"/><path d="M10 14h4M10 17h4"/></svg>Telecomando</button>
-</nav>
 <div id="avviso" role="status" aria-live="polite"></div>
 <script src="/ponte.js"></script>
 </body>

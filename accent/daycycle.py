@@ -279,7 +279,8 @@ def luminosita_subito(pct):
 
 
 def set_glass(level):
-    vals = GLASS[level]
+    vals = dict(GLASS[level])
+    vals["top.bgAlpha"] = max(vals["top.bgAlpha"], tema("vetro_minimo") or 0)     # sfondi chiari dei temi: barra leggibile
     cur = {}
     for k in vals:                                    # niente da fare se e' gia' cosi'
         r = subprocess.run([sys.executable, STUDIO, "get", k], capture_output=True, text=True, timeout=30)
@@ -304,6 +305,19 @@ def mode_owns_brightness(path=MODE_STATE):
     return bool(st.get("ownsBright", st.get("mode") in ("presentazione", "relax")))
 
 
+def tema(funzione, *a):
+    """Chiede ai temi pronti (temi.py) qualcosa. Senza un tema applicato non fa niente."""
+    if not os.path.exists(os.path.join(HOME, ".local/state/mochaglass-tema.json")):
+        return None
+    try:
+        sys.path.insert(0, HERE)
+        import temi
+        return getattr(temi, funzione)(*a)
+    except Exception as e:                                # un tema rotto non ferma la giornata
+        print("tema:", e, file=sys.stderr)
+        return None
+
+
 def apply_look(ph, cfg=None):
     cfg = cfg or load(CONF, DEFAULT)
     if os.path.exists(STUDIO):
@@ -324,6 +338,8 @@ def tick(cfg, real_phase, state=STATE, advance=advance_wallpaper, rotating=None,
     save(state, {"phase": eff})
     if rotation_on() if rotating is None else rotating:
         advance()
+    if look is None:
+        tema("aggiorna", eff)                             # stessa immagine, colori del momento (prima del vetro)
     (look or (lambda ph: apply_look(ph, cfg)))(eff)
     return True
 
@@ -367,11 +383,13 @@ def main(argv):
             save(STATE, {"phase": ""})                 # al prossimo tick sfondo del momento
             tick(cfg, now_info(cfg)["phase"])
         elif os.path.exists(STUDIO):
+            tema("aggiorna")
             set_glass(glass_for(cfg, ""))              # torna al vetro scelto (chiaro o scuro)
     elif cmd == "glass" and len(argv) > 1 and argv[1] in ("chiaro", "scuro"):
         cfg["glass"] = argv[1]
         save(CONF, cfg)
         if not cfg.get("enabled"):
+            tema("aggiorna")
             set_glass(argv[1])
     elif cmd == "bright" and len(argv) > 1:
         cfg["followBright"] = argv[1] == "on"
@@ -398,7 +416,8 @@ def main(argv):
     elif cmd == "nightlight":
         nightlight(*coords(cfg))
     elif cmd == "tick":
-        tick(cfg, now_info(cfg)["phase"])
+        if not tick(cfg, now_info(cfg)["phase"]):
+            tema("aggiorna")                              # monitor cambiati, o PC spento al cambio di momento
         return 0
     elif cmd == "brief":                         # per Quick Toggles: veloce, niente analisi immagini
         i = now_info(cfg)

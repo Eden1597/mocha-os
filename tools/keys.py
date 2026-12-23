@@ -37,7 +37,7 @@ LAUNCHERS = [
     ("mochaglass-sottotitoli", "Sottotitoli dal vivo", "mochaglass-sottotitoli", "sottotitoli", None, True),
     ("mochaglass-cattura-lunga", "Cattura lunga", "mochaglass-cattura-lunga", "cattura-lunga", None, True),
     ("mochaglass-trasmetti", "Trasmetti alla TV", "mochaglass-trasmetti", "trasmetti", None, True),
-    ("mochaglass-ponte", "Ponte rapido", "mochaglass-ponte", "ponte", None, True),
+    ("mochaglass-ponte", "Telefono", "mochaglass-ponte", "telefono", None, True),
     ("mochaglass-lento", "Perché è lento?", "mochaglass-lento", "lento", (META, 0x01000000), True),
     ("mochaglass-pulizia", "Pulizia", "mochaglass-pulizia", "pulizia", None, True),
 ]

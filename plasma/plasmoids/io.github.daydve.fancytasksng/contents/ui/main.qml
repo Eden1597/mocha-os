@@ -85,6 +85,8 @@ PlasmoidItem {
     property bool _initialStartup: true
     property bool _isDestroying: false
 
+    FormaIcone { id: formaIcone }       // Mocha OS: cambio animato della forma delle icone
+
     Timer {
         id: startupTimer
         interval: 1500
@@ -305,6 +307,7 @@ PlasmoidItem {
     readonly property Component contextMenuComponent: Qt.createComponent("ContextMenu.qml")
 
 
+    property alias formaIcone: formaIcone
     property alias taskList: taskListView
     property alias effectWatcher: windowViewEffectWatcher
     property alias mediaRegistry: mediaRegistry

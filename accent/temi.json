@@ -1,0 +1,19 @@
+{
+ "predefinito": "mocha",
+ "temi": [
+  {"id": "mocha", "nome": "Mocha", "frase": "Colline calde, col sole o con la luna",
+   "sfondo": "Colline al tramonto", "colore": "originale", "forma": "squircle", "suoni": "vetro"},
+  {"id": "caffe", "nome": "Caffè", "frase": "Crema di giorno, espresso di sera",
+   "sfondo": "Crema", "colore": "originale", "forma": "biscotto", "suoni": "ceramica"},
+  {"id": "lago", "nome": "Lago", "frase": "L'alba sull'acqua, poi le stelle",
+   "sfondo": "Lago all alba", "colore": "originale", "forma": "goccia", "suoni": "gocce"},
+  {"id": "bosco", "nome": "Bosco", "frase": "Nebbia tra i pini, poi il buio",
+   "sfondo": "Notte di luna", "colore": "salvia", "forma": "foglia", "suoni": "legno"},
+  {"id": "oceano", "nome": "Oceano", "frase": "Onde chiare che si fanno profonde",
+   "sfondo": "Fogli di crema", "colore": "oceano", "forma": "cerchio", "suoni": "onda"},
+  {"id": "ciliegia", "nome": "Ciliegia", "frase": "Rosa morbido, poi ciliegia scura",
+   "sfondo": "Moka notturna", "colore": "ciliegia", "forma": "quadrifoglio", "suoni": "carillon"},
+  {"id": "mosaico", "nome": "Mosaico", "frase": "Forme nette e colori pieni",
+   "sfondo": "Geometrico chiaro", "colore": "originale", "forma": "quadrato", "suoni": "geometrico"}
+ ]
+}

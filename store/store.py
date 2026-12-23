@@ -22,7 +22,7 @@ def main():
     from mochastore import single
     if not os.environ.get("MOCHASTORE_SHOT") and single.already_running("mocha-store"):
         return 0  # e' gia' aperto: l'altra finestra viene in primo piano (prima se ne apriva un'altra da ~500 MB)
-    app.setWindowIcon(QIcon(str(Path(__file__).resolve().parent / "icons" / "mochaglass-store.svg")))
+    app.setWindowIcon(QIcon.fromTheme("mochaglass-store", QIcon(str(Path(__file__).resolve().parent / "icons" / "mochaglass-store.svg"))))
     QQuickStyle.setStyle("org.kde.desktop")
     backend = Backend()
     engine = QQmlApplicationEngine()

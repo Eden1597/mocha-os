@@ -67,6 +67,13 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 - **Tasti del volume:** dopo aver staccato e ricollegato le casse USB, il componente di KDE continuava a regolare l'uscita interna: la barra si muoveva, l'audio no. L'ho riavviato. Se ricapita, Mocha se ne accorge e lo riavvia da sola.
 
+### 23 dicembre 2026 – Telefono
+
+- **«Telefono» al posto di «Ponte rapido»**: una finestra sola per collegare un telefono, mandargli file, aprire quelli ricevuti e scegliere chi può comandare il PC. I telefoni già collegati restano.
+- **Telecomando per ogni telefono**: ognuno ha il suo interruttore. «Scollega» ferma subito chi sta comandando, che riprende solo quando premi «Consenti» sul PC. Mai a schermo bloccato, come prima.
+- **Pagina del telefono più semplice**: Telecomando in cima, foto, file e testo subito sotto. I file scelti sul PC compaiono da soli.
+- **iPhone**: la pagina si tiene come icona sulla schermata Home senza collegare il telefono una seconda volta. Da provare con un iPhone vero.
+
 ## 0.7 — 22 dicembre 2026
 
 ### Sottotitoli dal vivo, cattura lunga, trasmetti alla TV

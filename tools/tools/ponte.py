@@ -1,8 +1,10 @@
 """«Ponte rapido»: il telefono e questo PC si passano foto, file, link e testo, senza app sul telefono.
 Lo stesso servizio fa da telecomando per Mocha TV e, se lo accendi, per tutto il PC (tools/telecomando.py).
 
-    mt.py ponte              la finestra: accendi, abbina un telefono, togli un telefono
-    mt.py ponte scollega     spegne subito il Telecomando del PC (lo usa l'isola)
+    mt.py telefono           la finestra «Telefono»: collega, manda file, chi può comandare il PC
+    mt.py ponte              la finestra di prima, «Ponte rapido»
+    mt.py ponte scollega     ferma subito il telefono che comanda il PC, finché sul PC non dici «Consenti» (lo usa l'isola)
+    mt.py ponte consenti ID  quel telefono può riprendere
     mt.py ponte servizio     il servizio (mochaglass-ponte.service)
 
 Come è protetto:
@@ -37,7 +39,9 @@ PORTA = 47811
 CONF = os.path.join(core.CONF, "ponte.json")
 PAGINE = os.path.join(core.HERE, "telefono")
 UNITA = "mochaglass-ponte.service"
+SCHERMO = "mochaglass-iphonepad.service"
 CODICE_VALE = 120                       # secondi
+ICONA_VALE = 3600                       # il codice dentro l'icona sulla schermata Home: vale una volta, per un telefono già abbinato
 PEZZO = 1024 * 1024                     # i file viaggiano a pezzi da 1 MB
 MASSIMO = 4 * 1024 ** 3                 # un file solo, 4 GB
 TESTO_MAX = 1024 * 1024
@@ -329,6 +333,9 @@ class Ponte:
         self.avvisi = threading.Lock()
         self.mani_id = None              # quale telefono lo sta usando
         self.chiedendo = False           # KDE sta chiedendo il permesso
+        self.visti = {}                  # id del telefono -> quando si è fatto vivo
+        self.domande = {}                # id del telefono -> quando ha chiesto di riprendere
+        self.mandati = []                # file scelti sul PC, in attesa che il telefono li prenda
 
     # ---- configurazione
     def salva(self):
@@ -348,22 +355,37 @@ class Ponte:
         return bool(r) and any(x["uuid"] == r["uuid"] for x in self.conf["reti"])
 
     # ---- abbinamento
-    def codice(self, ospite, ip=None, numerico=False):
+    def codice(self, ospite, ip=None, numerico=False, comanda=True):
         with self.lock:
             adesso = time.time()
-            self.codici = {k: v for k, v in self.codici.items() if v["scade"] > adesso and v["ospite"] != ospite}
+            self.codici = {k: v for k, v in self.codici.items() if v["scade"] > adesso and (v["ospite"] != ospite or v.get("per"))}
             ident, chiave = secrets.token_hex(8), secrets.token_bytes(32)
-            self.codici[ident] = {"chiave": chiave, "scade": adesso + CODICE_VALE, "ospite": ospite}
+            self.codici[ident] = {"chiave": chiave, "scade": adesso + CODICE_VALE, "ospite": ospite, "comanda": comanda}
             ip = ip or (next(iter(self.server), None))
             if not ip:
                 return ""
             host = ip if numerico or not self.nome else self.nome
             return "http://%s:%d/#a=%s.%s" % (host, PORTA, ident, b64(chiave))
 
+    def codice_icona(self, d):
+        """L'icona sulla Home dell'iPhone ha una memoria sua, separata da Safari: questo codice le passa lo stesso abbinamento."""
+        with self.lock:
+            self.codici = {k: v for k, v in self.codici.items() if v.get("per") != d["id"]}
+            ident, chiave = secrets.token_hex(8), secrets.token_bytes(32)
+            self.codici[ident] = {"chiave": chiave, "scade": time.time() + ICONA_VALE, "ospite": False, "per": d["id"]}
+            return "%s.%s" % (ident, b64(chiave))
+
     def abbina(self, ident, testa, ua):
         c = self.codici.pop(ident, None)                  # vale una volta sola
         if not c or c["scade"] < time.time():
             raise Rifiuto("codice")
+        if c.get("per"):                                  # è lo stesso telefono, non uno nuovo
+            d = next((d for d in self.conf["dispositivi"] if d["id"] == c["per"]), None)
+            if not d:
+                raise Rifiuto("codice")
+            d["icona"] = True
+            self.salva()
+            return d, c["chiave"]
         d = {"id": secrets.token_hex(8), "chiave": b64(secrets.token_bytes(32)), "nome": nome_telefono(ua), "quando": int(time.time())}
         if c["ospite"]:
             if not self.tv:
@@ -374,6 +396,7 @@ class Ponte:
             base, i = d["nome"], 2
             while d["nome"] in nomi:
                 d["nome"], i = "%s %d" % (base, i), i + 1
+            d["comanda"] = c.get("comanda", True)
             self.conf["dispositivi"].append(d)
             self.salva()
         self.avvisa({"op": "abbinato", "nome": d["nome"], "ospite": c["ospite"]})
@@ -386,6 +409,7 @@ class Ponte:
         with self.lock:
             self.conf["dispositivi"] = [d for d in self.conf["dispositivi"] if d["id"] != ident]
             self.sessioni.pop(ident, None)
+            self.codici = {k: v for k, v in self.codici.items() if v.get("per") != ident}
             self.salva()
         if self.mani:                                        # chi non è stato tolto si ricollega da solo al prossimo tocco
             self.mani.chiudi()
@@ -414,6 +438,7 @@ class Ponte:
         testa, dati = decifra(chiave, b"tel" + ident.encode(), corpo)
         if not d.get("ospite") and not self.rete_di_casa(ip):
             raise Rifiuto("rete")
+        self.visti[ident] = time.time()
         fuori = b""
         if testa.get("op") == "ciao":
             s = secrets.token_hex(8)
@@ -446,13 +471,14 @@ class Ponte:
             with self.lock:
                 while self.tv_n == t.get("visto") and time.time() < fine:
                     self.tv_novita.wait(fine - time.time())
-                return {"n": self.tv_n, "aperta": bool(self.tv), "stato": self.tv_stato, "modo": self.modo(d)}
+                return {"n": self.tv_n, "aperta": bool(self.tv), "stato": self.tv_stato, "modo": self.modo(d),
+                        "mandati": 0 if d.get("ospite") else len(self.mandati)}
         if op == "comando":
             c = {k: t[k] for k in ("tasto", "testo", "invio", "dx", "dy", "clic", "scorri", "volume", "pulisci", "cancella") if k in t}
             # la pagina dice a chi crede di parlare: se intanto è cambiato (Mocha TV chiusa o coperta) il testo non finisce altrove
             modo = self.modo(d)
             if t.get("per", "tv") != modo:
-                return {"ok": False, "perche": "spento" if modo == "spento" else "cambiato"}
+                return {"ok": False, "perche": modo if modo in ("spento", "fermo") else "cambiato"}
             if modo == "pc":
                 return self.al_pc(dict(c, **({"destro": True} if t.get("destro") is True else {})), d)
             return {"ok": self.alla_tv(dict(c, op="comando"))}
@@ -467,7 +493,7 @@ class Ponte:
         if op == "file":
             return self.pezzo(d, t, dati)
         if op == "guarda":                                   # cosa c'è da prendere sul PC
-            return self.offerta()
+            return self.offerta(t.get("solo") is True)
         if op == "prendi":
             p = self.scarichi.get(t.get("file"))
             if not p or not os.path.isfile(p):
@@ -475,7 +501,19 @@ class Ponte:
             da = max(0, int(t.get("da", 0)))
             with open(p, "rb") as fh:
                 fh.seek(da)
-                return {"ok": True}, fh.read(PEZZO)
+                b = fh.read(PEZZO)
+            if da + len(b) >= os.path.getsize(p) and p in self.mandati:       # preso tutto: non è più in attesa
+                with self.lock:
+                    self.mandati = [x for x in self.mandati if x != p]
+                self.novita()
+            return {"ok": True}, b
+        if op == "icona":
+            return {"codice": self.codice_icona(d)}
+        if op == "chiedi":                                   # fermato con «Scollega»: chiede di riprendere, decide il PC
+            if self.modo(d) == "fermo" and time.time() - self.domande.get(d["id"], 0) > 15:
+                self.domande[d["id"]] = time.time()
+                self.isola({"tipo": "consenti", "da": d["nome"], "id": d["id"]})
+            return {"ok": True}
         if op == "condividi":                                # l'indirizzo segreto per i Comandi rapidi
             with self.lock:
                 if not d.get("segreto") or t.get("nuovo"):
@@ -489,8 +527,8 @@ class Ponte:
         """A chi vanno i comandi: Mocha TV se è davanti, altrimenti il PC, ma solo dai telefoni abbinati e se l'hai acceso."""
         if d.get("ospite") or (self.tv and self.tv_stato.get("davanti") is not False):
             return "tv"
-        if self.conf["attivo"] and self.conf.get("telecomando"):
-            return "pc"
+        if self.conf["attivo"] and self.conf.get("telecomando") and d.get("comanda", True):
+            return "fermo" if d.get("fermo") else "pc"
         return "tv" if self.tv else "spento"
 
     def al_pc(self, c, d):
@@ -498,6 +536,8 @@ class Ponte:
             self.prepara_mani()
             nuovo = self.mani_id != d["id"] or not self.mani.chi
         r = self.mani.esegui(c, d["nome"], lambda: self.modo(d) == "pc" and self.dispositivo(d["id"]) is d)
+        if r.get("perche") == "spento" and self.modo(d) == "fermo":
+            r["perche"] = "fermo"
         if r["ok"] is not False and nuovo:
             self.mani_id = d["id"]
             self.isola({"tipo": "telecomando", "da": d["nome"]})
@@ -536,6 +576,9 @@ class Ponte:
                 self.avvisa({"op": "negato"})
         with self.lock:
             self.conf["telecomando"] = bool(acceso and self.conf["attivo"])
+            if self.conf["telecomando"]:                     # l'hai appena riacceso dal PC: vale anche come «Consenti»
+                for d in self.conf["dispositivi"]:
+                    d.pop("fermo", None)
             self.salva()
         if not acceso:                                       # via anche il permesso: riaccenderlo richiede un nuovo sì
             if self.mani:
@@ -545,8 +588,71 @@ class Ponte:
             telecomando.via_segno()
         self.novita()
 
-    def offerta(self):
-        a = appunti()
+    def comanda(self, ident, si):
+        """Chi può comandare il PC, telefono per telefono. Il primo sì passa dalla domanda di KDE."""
+        with self.lock:
+            if not self.conf["attivo"]:
+                return
+            spento = not self.conf.get("telecomando")
+            for d in self.conf["dispositivi"]:
+                if d["id"] == ident:
+                    d["comanda"] = si
+                    d.pop("fermo", None)
+                elif si and spento:                          # era spento per tutti: si accende solo per questo
+                    d["comanda"] = False
+            self.salva()
+            ferma = not si and self.in_uso() == ident
+        if ferma:
+            self.mani.chiudi()
+        if si and spento:
+            return self.telecomando(True)
+        self.novita()
+
+    def in_uso(self):
+        """Il telefono che ha in mano il collegamento adesso (i nomi sono unici), o None."""
+        chi = self.mani.chi if self.mani else ""
+        return next((d["id"] for d in self.conf["dispositivi"] if chi and d["nome"] == chi), None)
+
+    def scollega(self):
+        """«Scollega»: chi sta comandando si ferma subito e riprende solo con «Consenti» dal PC. Il permesso di KDE resta."""
+        with self.lock:
+            usa = self.in_uso()
+            for d in self.conf["dispositivi"]:
+                if d.get("comanda", True) and usa in (None, d["id"]):
+                    d["fermo"] = True
+            self.salva()
+        if self.mani:
+            self.mani.chiudi()
+        self.novita()
+
+    def consenti(self, ident):
+        with self.lock:
+            for d in self.conf["dispositivi"]:
+                if d["id"] == ident:
+                    d.pop("fermo", None)
+            self.domande.pop(ident, None)
+            self.salva()
+        self.novita()
+
+    def offri(self, file):
+        """File scelti sul PC: il telefono li trova aprendo la pagina."""
+        with self.lock:
+            for f in file:
+                if isinstance(f, str) and os.path.isabs(f) and os.path.isfile(f) and f not in self.mandati:
+                    self.mandati.append(f)
+            self.mandati = self.mandati[-30:]
+        self.novita()
+
+    def ritira(self):
+        """Hai cambiato idea: i file scelti non si possono più prendere."""
+        with self.lock:
+            self.scarichi = {k: v for k, v in self.scarichi.items() if v not in self.mandati}
+            self.mandati = []
+        self.novita()
+
+    def offerta(self, solo=False):
+        """solo: soltanto i file scelti sul PC, senza guardare gli appunti."""
+        a = {"tipo": "solo"} if solo else appunti()
         with self.lock:
             self.scarichi = {k: v for k, v in list(self.scarichi.items())[-60:]}
 
@@ -554,7 +660,8 @@ class Ponte:
                 k = next((k for k, v in self.scarichi.items() if v == p), None) or secrets.token_hex(8)
                 self.scarichi[k] = p
                 return {"id": k, "nome": os.path.basename(p), "peso": os.path.getsize(p)}
-            r = {"tipo": a["tipo"], "file": [], "scaffale": []}
+            self.mandati = [p for p in self.mandati if os.path.isfile(p)]
+            r = {"tipo": a["tipo"], "file": [], "scaffale": [], "mandati": [file(p) for p in self.mandati]}
             if a["tipo"] == "testo":
                 r["testo"] = a["testo"]
             elif a["tipo"] == "immagine":
@@ -566,7 +673,7 @@ class Ponte:
             elif a["tipo"] == "file":
                 r["file"] = [file(p) for p in a["file"][:30]]
             from tools import island
-            r["scaffale"] = [file(p) for p in core.load_json(island.SHELF, []) if os.path.isfile(p)][:30]
+            r["scaffale"] = [] if solo else [file(p) for p in core.load_json(island.SHELF, []) if os.path.isfile(p)][:30]
         return r
 
     def pezzo(self, d, t, dati):
@@ -770,10 +877,11 @@ class Ponte:
         r = next(iter([r for r in self.reti_ora if r["ip"] in self.server]), None) or next(iter(self.reti_ora), None)
         return {"op": "stato", "attivo": self.conf["attivo"], "rete": r["nome"] if r else "", "qui": bool(r and r["ip"] in self.server),
                 "scelta": bool(r and any(x["uuid"] == r["uuid"] for x in self.conf["reti"])), "reti": [x["nome"] for x in self.conf["reti"]],
-                "telecomando": bool(self.conf.get("telecomando")), "chiede": self.chiedendo, "usa": self.mani.chi if self.mani else "",
+                "telecomando": bool(self.conf.get("telecomando")), "chiede": self.chiedendo, "usa": self.mani.chi if self.mani else "", "mandati": len(self.mandati),
                 "porta": porta_aperta(r) if r else True, "indirizzo": self.nome or (r["ip"] if r else ""),
                 "dispositivi": [{"id": d["id"], "nome": d["nome"], "quando": time.strftime("%d/%m", time.localtime(d["quando"])),
-                                 "condividi": bool(d.get("segreto"))} for d in self.conf["dispositivi"]]}
+                                 "condividi": bool(d.get("segreto")), "comanda": bool(d.get("comanda", True) and self.conf.get("telecomando")),
+                                 "fermo": bool(d.get("fermo")), "qui": time.time() - self.visti.get(d["id"], 0) < 30} for d in self.conf["dispositivi"]]}
 
 
 def open_range(p, a, b):
@@ -809,9 +917,9 @@ class Cliente:
                     if osp and p.tv is not self:
                         continue
                     with p.lock:
-                        url = p.codice(osp, "x", False)          # segna la richiesta, così l'ascolto si apre
+                        p.codice(osp, "x", False)                # segna la richiesta, così l'ascolto si apre
                     p.aggiorna_rete()
-                    url = p.codice(osp, None, bool(m.get("numerico")))
+                    url = p.codice(osp, None, bool(m.get("numerico")), m.get("comanda") is not False)
                     r = next((r for r in p.reti_ora if r["ip"] in p.server), None)
                     self.manda({"op": "codice", "url": url, "vale": CODICE_VALE, "porta": porta_aperta(r) if r else True, "rete": r["nome"] if r else ""})
                 elif op == "stato":
@@ -830,12 +938,25 @@ class Cliente:
                 elif op == "spegni":
                     with p.lock:
                         p.conf["attivo"] = p.conf["telecomando"] = False
+                        p.ritira()
                         p.salva()
                     p.telecomando(False)
                     p.aggiorna_rete()
                     self.manda(p.stato())
                 elif op == "telecomando":
                     threading.Thread(target=p.telecomando, args=(m.get("acceso") is True,), daemon=True).start()
+                elif op == "comanda":
+                    threading.Thread(target=p.comanda, args=(str(m.get("id")), m.get("si") is True), daemon=True).start()
+                elif op == "scollega":
+                    p.scollega()
+                    self.manda(p.stato())
+                elif op == "consenti":
+                    p.consenti(str(m.get("id")))
+                    self.manda(p.stato())
+                elif op == "offri":
+                    p.offri(m.get("file") if isinstance(m.get("file"), list) else [])
+                elif op == "ritira":
+                    p.ritira()
                 elif op == "togli":
                     p.togli(str(m.get("id")))
                     self.manda(p.stato())
@@ -1111,6 +1232,9 @@ def scheda(ev):
     if ev["tipo"] == "telecomando":
         return dict(base, icon="smartphone", label=da + " comanda il PC", sub="Mouse, tastiera e volume", detail="",
                     actions=[{"id": "ponte-scollega", "label": "Scollega"}], durata=8000)
+    if ev["tipo"] == "consenti":
+        return dict(base, icon="smartphone", label=da + " vuole comandare il PC", sub="L'avevi scollegato", detail="",
+                    actions=[{"id": "ponte-consenti:" + ev["id"], "label": "Consenti"}], durata=15000)
     if ev["tipo"] == "link":
         return dict(base, icon="internet-services", label="Link da " + da, sub=re.sub(r"^https?://(www\.)?", "", ev["testo"])[:60], detail=ev["testo"],
                     actions=[{"id": "open", "label": "Apri"}])
@@ -1130,7 +1254,7 @@ def scheda(ev):
 
 
 # ------------------------------------------------------------------ la finestra
-def finestra():
+def finestra(quale="Ponte"):
     from PySide6.QtCore import QObject, Signal, Slot
 
     class Api(QObject):
@@ -1163,6 +1287,46 @@ def finestra():
         def codice(self, numerico):
             self.filo.manda({"op": "codice", "numerico": numerico})
 
+        @Slot(bool, bool)
+        def codicePer(self, numerico, comanda):
+            self.filo.manda({"op": "codice", "numerico": numerico, "comanda": comanda})
+
+        @Slot(str, bool)
+        def comanda(self, ident, si):
+            self.filo.manda({"op": "comanda", "id": ident, "si": si})
+
+        @Slot()
+        def scollega(self):
+            self.filo.manda({"op": "scollega"})
+
+        @Slot(str)
+        def consenti(self, ident):
+            self.filo.manda({"op": "consenti", "id": ident})
+
+        @Slot()
+        def scegli(self):
+            """I file da mandare al telefono."""
+            def giro():
+                r = subprocess.run(["kdialog", "--title", "Manda al telefono", "--multiple", "--separate-output", "--getopenfilename", core.HOME],
+                                   capture_output=True, text=True)
+                f = [x for x in r.stdout.splitlines() if x]
+                if f:
+                    self.filo.manda({"op": "offri", "file": f})
+                    self.arrivo.emit({"op": "scelti", "quanti": len(f)})
+            threading.Thread(target=giro, daemon=True).start()
+
+        @Slot()
+        def foto(self):
+            subprocess.Popen([sys.executable, os.path.join(core.HERE, "mt.py"), "foto-iphone"], start_new_session=True)
+
+        @Slot(result=bool)
+        def haSchermo(self):
+            return os.path.exists(os.path.join(core.HOME, ".config/systemd/user", SCHERMO))
+
+        @Slot()
+        def schermo(self):
+            subprocess.Popen(["systemctl", "--user", "start", SCHERMO])
+
         @Slot(bool)
         def telecomando(self, si):
             self.filo.manda({"op": "telecomando", "acceso": si})
@@ -1176,16 +1340,17 @@ def finestra():
             os.makedirs(cartella(), exist_ok=True)
             subprocess.Popen(["xdg-open", cartella()], start_new_session=True)
 
-    return core.run("Ponte", Api())
+    return core.run(quale, Api())
 
 
-def scollega():
+def ordina(m):
+    """Un ordine dall'isola al servizio, con la conferma."""
     try:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as c:
             c.settimeout(5)
             c.connect(sock_path())
-            c.sendall(b'{"op": "telecomando", "acceso": false}\n')
-            c.recv(65536)                                    # la conferma: è spento
+            c.sendall((json.dumps(m) + "\n").encode())
+            c.recv(65536)                                    # la conferma: fatto
         return 0
     except OSError:
         return 1
@@ -1193,5 +1358,7 @@ def scollega():
 
 def main(cmd, args):
     if args and args[0] == "scollega":
-        return scollega()
-    return servizio() if args and args[0] == "servizio" else finestra()
+        return ordina({"op": "scollega"})
+    if len(args) > 1 and args[0] == "consenti":
+        return ordina({"op": "consenti", "id": args[1]})
+    return servizio() if args and args[0] == "servizio" else finestra("Telefono" if cmd == "telefono" else "Ponte")
