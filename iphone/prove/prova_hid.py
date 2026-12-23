@@ -8,10 +8,12 @@ class I:
     def Disconnect(s,reply_handler,error_handler): chiusi.append(s.n)
 m.dbus.Interface=I; N=types.SimpleNamespace
 h=m.Hid.__new__(m.Hid); h.bus=N(get_object=lambda *a:a); mand=[]; h.tocco=N(notifying=False,send=mand.append); h.riletture=h.attesa_le=h.lontano=0
+radio=[True]; ann=[]; st=[]; h.radio=N(Get=lambda *a,**k:radio[0]); h.acceso=True; h.annuncia=lambda:ann.append(1); m.state=st.append
 def giri(n): [h.fai_rileggere() for _ in range(n)]; return len(chiusi)
 assert giri(2)==0; assert giri(1)==1; assert giri(24)==1; assert giri(1)==2; assert giri(40)==3; assert giri(200)==3
 stato["le"]=False; giri(5); stato["le"]=True; assert giri(50)==3; stato["le"]=False; giri(31); stato["le"]=True; assert giri(3)==4
 assert all(c[1]=="/t" if isinstance(c,tuple) else True for c in chiusi); print("ok: rilettura")
+h.tocco.notifying=True; radio[0]=False; giri(3); assert st==["errore"] and not ann,(st,ann); radio[0]=True; giri(3); assert st[-1]=="connesso" and len(ann)==1; h.tocco.notifying=False; print("ok: Bluetooth del PC spento e riacceso")
 import time
 from gi.repository import GLib
 h.dito=False; h.ultimo=(0,0); h.attesa=None; h.quando=0.0; h.sent=0

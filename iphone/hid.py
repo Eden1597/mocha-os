@@ -244,6 +244,7 @@ class Hid:
         dbus.Interface(ad, "org.bluez.GattManager1").RegisterApplication(
             self.app.path, {}, reply_handler=lambda: print("GATT registrato", flush=True),
             error_handler=self.fatal)
+        self.radio, self.acceso = props, True
         self.adman = dbus.Interface(ad, "org.bluez.LEAdvertisingManager1")
         self.annuncia()
 
@@ -263,6 +264,8 @@ class Hid:
 
         def errore(err):
             self.falliti = getattr(self, "falliti", 0) + 1
+            if "AlreadyExists" in str(err.get_dbus_name()):
+                return fatto()
             print("annuncio rimandato:", err, file=sys.stderr, flush=True)
             self.update_state()
             GLib.timeout_add_seconds(2, self.annuncia)
@@ -273,6 +276,16 @@ class Hid:
         """L'iPhone legge l'elenco dei servizi quando si collega: se era già collegato prima che comparisse il tocco,
         non lo vede (visto il 23/12/2026). Gli si chiude solo il collegamento LE: rientra da solo e lo rilegge.
         Audio e messaggi (BR/EDR) restano su. Al massimo tre volte, sempre più rade."""
+        try:
+            acceso = bool(self.radio.Get("org.bluez.Adapter1", "Powered", timeout=2))
+        except dbus.DBusException:
+            acceso = False
+        if acceso != self.acceso:                             # Bluetooth del PC spento o riacceso a finestra aperta
+            self.acceso = acceso
+            print("Bluetooth del PC", "acceso" if acceso else "spento", flush=True)
+            self.update_state()
+            if acceso:
+                self.annuncia()
         if self.tocco.notifying:
             self.riletture = self.attesa_le = self.lontano = 0
             return True
@@ -314,7 +327,8 @@ class Hid:
         return True
 
     def update_state(self):
-        state("connesso" if self.tocco.notifying else "errore" if getattr(self, "falliti", 0) >= 3 else "in attesa")
+        state("errore" if not getattr(self, "acceso", True) or (not self.tocco.notifying and getattr(self, "falliti", 0) >= 3)
+              else "connesso" if self.tocco.notifying else "in attesa")
 
     # ---- eventi dalla finestra di controllo
     def handle(self, data):

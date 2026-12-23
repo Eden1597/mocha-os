@@ -11,8 +11,7 @@ cornice scura arrotondata, nome del telefono, ×, schermo.
   chiudi          -> spegne ricevitore AirPlay e tocco/tastiera Bluetooth
 
 UxPlay manda i fotogrammi (I420 + caps serializzate con gdppay) su TCP locale; qui li leggo con
-GStreamer e li disegno con SDL3, che sa anche bloccare il puntatore su Wayland senza permessi
-speciali. Cornice e scritte sono disegnate con cairo e Pango, solo quando cambiano.
+GStreamer e li disegno con SDL3. Cornice e scritte sono disegnate con cairo e Pango, solo quando cambiano.
 """
 import ctypes as C
 import os, select, signal, socket, statistics, struct, subprocess, sys, threading, time
@@ -32,9 +31,10 @@ NOME = "PC di " + ((pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].split() or 
 RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 SOCK = os.path.join(RUN, "mochaglass-hid.sock")
 STATE = os.path.join(RUN, "mochaglass-hid.state")
-DECODIFICA = os.path.expanduser("~/.config/mochaglass/iphone-video.env")      # letto da mochaglass-uxplay.service
+DECODIFICA = os.path.join(RUN, "mochaglass-iphone-video.env")      # letto da mochaglass-uxplay.service; vale fino al prossimo accesso
 MISURA = os.path.join(RUN, "mochaglass-iphone-misura")      # se esiste: per 80 s alterna sveglia spenta e accesa, per confrontarle
 PORT = 47123          # canale video locale da UxPlay (solo 127.0.0.1)
+AIUTO = "sull'iPhone apri Impostazioni › Accessibilità: accendi Zoom e, in Tocco, spegni AssistiveTouch."
 ACCENT_FILE = os.path.expanduser("~/.local/share/mochaglass-accent/current")
 PAD, TESTA, RAGGIO = 12, 54, 26        # cornice: bordo, intestazione, angolo (come nel video)
 GIRATO = os.environ.get("MOCHA_IPHONE_GIRATO") == "1"    # iPhone in orizzontale col lato alto a destra
@@ -286,7 +286,10 @@ class Window:
         self.scorri, self.scorri_a, self.scorri_at = [0.0, 0.0], [0.0, 0.0], 0.0
         self.lungo_at = 0.0
         self.cerchio, self.cerchio_at, self.cerchio_xy = None, 0.0, (0, 0)
-        self.sopra_x = False
+        self.sopra_x = self.sopra_giro = False
+        self.girato = GIRATO
+        self.nato = self.cerca_at = time.monotonic()      # da quando esiste la finestra, da quando il controllo non è collegato
+        self.muti, self.rifai = 0, False              # clic senza risposta di fila; il video va richiesto di nuovo
         self.mods, self.keys = 0, []
         self.state = ""
         self.scale = 1.0
@@ -301,10 +304,26 @@ class Window:
         for si, z in ((su and sx, 2), (su and dx, 4), (giu and dx, 6), (giu and sx, 8), (su, 3), (dx, 5), (giu, 7), (sx, 9)):
             if si:
                 return z
-        return 1 if y < TESTA and not self.su_x(x, y) else 0
+        return 1 if y < TESTA and not self.su_x(x, y) and not self.su_giro(x, y) else 0
 
     def su_x(self, x, y):
         return math.hypot(x - (self.size[0] - 28), y - TESTA / 2) <= 18
+
+    def su_giro(self, x, y):
+        """Il pulsante che scambia i lati, solo con l'iPhone in orizzontale: da qui non si sa da che parte è girato."""
+        return bool(self.video and self.video[2] > self.video[3]) and math.hypot(x - (self.size[0] - 66), y - TESTA / 2) <= 18
+
+    def avviso(self):
+        """La scritta sopra lo schermo, o niente."""
+        if self.sopra_giro:
+            return "Se i clic cadono dal lato opposto, premi qui"
+        if self.state == "connesso":
+            return "I clic non arrivano? " + AIUTO[0].upper() + AIUTO[1:] if self.muti >= 3 else ""
+        if self.state != "in attesa":
+            return "Il controllo non risponde: il Bluetooth del PC è spento o bloccato"
+        if time.monotonic() - self.cerca_at > 45:
+            return "Il controllo non si collega. Spegni e riaccendi il Bluetooth dell'iPhone, oppure abbinalo dalla finestra «Telefono»."
+        return "Collego il controllo…"
 
     # ---- invio verso hid.py
     def send(self, data):
@@ -321,7 +340,7 @@ class Window:
         x, y = min(1.0, max(0.0, x / vw)), min(1.0, max(0.0, y / vh))
         self.punto = (x * vw, y * vh)
         if vw > vh:                    # in orizzontale, col lato alto dell'iPhone a sinistra (o a destra con GIRATO)
-            x, y = (y, 1 - x) if GIRATO else (1 - y, x)
+            x, y = (y, 1 - x) if self.girato else (1 - y, x)
         self.send(b"T" + struct.pack("<BHH", bool(giu), round(x * 10000), round(y * 10000)))
 
     def stacca(self):
@@ -334,6 +353,8 @@ class Window:
         if self.dito in ("clic", "lungo"):
             return
         if self.dito != "rotella":
+            vw, vh = self.video[2:]                 # si parte lontano dal bordo, o l'iPhone la prende per un suo gesto
+            x, y = (min(max(x, 0.15 * vw), 0.85 * vw) if dx else x), (min(max(y, 0.15 * vh), 0.85 * vh) if dy else y)
             self.dito, self.scorri, self.scorri_a = "rotella", [x, y], [x, y]
             self.tocca(True, x, y)
         self.scorri_a[0] += dx * TACCA
@@ -351,7 +372,7 @@ class Window:
                 self.scorri = [p + m * 0.35 for p, m in zip(self.scorri, manca)]
                 self.tocca(True, *self.scorri)
                 lim = self.video[2:]
-                if any(p < 0.04 * l or p > 0.96 * l for p, l in zip(self.scorri, lim)):      # fine corsa: rialza il dito
+                if any((m < -0.5 and p < 0.04 * l) or (m > 0.5 and p > 0.96 * l) for p, m, l in zip(self.scorri, manca, lim)):      # fine corsa: rialza il dito
                     self.stacca()
             elif now - self.scorri_at > 0.09:
                 self.stacca()
@@ -443,7 +464,7 @@ class Window:
         c.set_source_rgba(1, 1, 1, 0.25)
         c.set_line_width(1.5)
         c.stroke()
-        self.scritta(c, self.nome, 24, 14, 20, (255, 255, 255), 600, w - 24 - 56, famiglia="Inter Display")
+        self.scritta(c, self.nome, 24, 14, 20, (255, 255, 255), 600, w - 24 - (94 if self.video and self.video[2] > self.video[3] else 56), famiglia="Inter Display")
         cx, cy = w - 28, TESTA / 2
         c.arc(cx, cy, 16, 0, 2 * math.pi)
         c.set_source_rgba(*((ROSSO[0] / 255, ROSSO[1] / 255, ROSSO[2] / 255, 0.22) if self.sopra_x else (1, 1, 1, 0.06)))
@@ -455,14 +476,24 @@ class Window:
             c.move_to(cx - 5, cy - 5 * s)
             c.line_to(cx + 5, cy + 5 * s)
         c.stroke()
+        if self.video and self.video[2] > self.video[3]:
+            cx -= 38
+            c.arc(cx, cy, 16, 0, 2 * math.pi)
+            c.set_source_rgba(1, 1, 1, 0.16 if self.sopra_giro else 0.06)
+            c.fill()
+            c.set_source_rgba(*(v / 255 for v in TESTO), 1)
+            for s in (1, -1):                       # due frecce opposte: scambia i lati
+                c.move_to(cx - 6 * s, cy - 3.5 * s)
+                c.line_to(cx + 6 * s, cy - 3.5 * s)
+                c.line_to(cx + 2.5 * s, cy - 7 * s)
+            c.stroke()
         if self.video:
             self.tondo(c, *self.video, 14)
             c.set_operator(cairo.OPERATOR_CLEAR)
             c.fill()
             c.set_operator(cairo.OPERATOR_OVER)
-            if self.state != "connesso":
-                self.etichetta(c, "Il controllo non risponde: il Bluetooth del PC è spento o bloccato" if self.state != "in attesa"
-                               else "Collego il controllo…", self.video[1] + self.video[3] - 20)
+            if self.avviso():
+                self.etichetta(c, self.avviso(), self.video[1] + self.video[3] - 20)
         else:
             self.attesa(c, w, h)
         img.flush()
@@ -476,10 +507,15 @@ class Window:
         a = [v / 255 for v in self.accent]
         cx, largo = w / 2, w - 2 * PAD - 48
         x = PAD + 24
-        basso = h - TESTA - PAD < 480                 # finestra bassa: solo i passi
-        if basso:
-            y = TESTA + max(12, (h - TESTA - PAD - 168) / 2)
-            self.passi_attesa(c, x, y, largo, a)
+        frase = ("Il video non partiva e ho cambiato metodo: sull'iPhone rifai «Duplica schermo»." if self.rifai else
+                 {"connesso": "Controllo collegato. Se i clic non arrivano, " + AIUTO,
+                  "in attesa": "Il controllo aspetta l'iPhone. Se non si collega, spegni e riaccendi il suo Bluetooth, oppure abbinalo dalla finestra «Telefono»."
+                  }.get(self.state, "Per comandarlo dal PC accendi il Bluetooth del PC."))
+        if h - TESTA - PAD < 480:                     # finestra bassa: i passi e, se ci sta, la frase
+            resta = h - TESTA - PAD - 168
+            self.passi_attesa(c, x, TESTA + max(12, (resta - 60) / 2 if resta > 80 else resta / 2), largo, a)
+            if resta > 80:
+                self.scritta(c, frase, x, h - PAD - 60, 13, TENUE, 400, largo, True)
             return
         y = TESTA + max(24, (h - TESTA - PAD) * 0.2)
         c.arc(cx, y + 36, 36, 0, 2 * math.pi)
@@ -493,9 +529,6 @@ class Window:
         c.line_to(cx + 3, y + 49)
         c.stroke()
         self.passi_attesa(c, x, y + 100, largo, a)
-        frase = {"connesso": "Controllo collegato. Se i clic non arrivano, sull'iPhone apri Impostazioni › Accessibilità: Zoom acceso, AssistiveTouch spento.",
-                 "in attesa": "Il controllo aspetta l'iPhone. Se non si collega, spegni e riaccendi il suo Bluetooth."
-                 }.get(self.state, "Per comandarlo dal PC accendi il Bluetooth del PC.")
         self.scritta(c, frase, x, h - PAD - 96, 13, TENUE, 400, largo, True)
 
     def passi_attesa(self, c, x, y, largo, a):
@@ -520,7 +553,7 @@ class Window:
             self.video = (PAD + (lw - vw) // 2, TESTA + (lh - vh) // 2, vw, vh)
         else:
             self.video = None
-        com = (ow, oh, self.video, self.state, self.sopra_x, self.nome)
+        com = (ow, oh, self.video, self.state, self.sopra_x, self.nome, self.rifai, self.girato, self.avviso() if self.video else "")
         if com != self.telaio_com:
             img = self.cornice(ow, oh)
             if self.telaio_misura != (ow, oh):
@@ -608,8 +641,10 @@ class Window:
             st = open(STATE).read().strip()
         except OSError:
             st = ""
+        if st in ("spento", "") and time.monotonic() - self.nato < 6:      # il servizio sta ancora partendo
+            st = "in attesa"
         if st != self.state:
-            self.state, self.sporco = st, True
+            self.state, self.sporco, self.cerca_at = st, True, time.monotonic()
             if st != "connesso":
                 self.release_all()
             return True
@@ -637,12 +672,14 @@ class Window:
             self.attiva = False
             self.release_all()
         elif t == EV_LEAVE:
-            if self.sopra_x:
-                self.sopra_x, self.sporco = False, True
+            if self.sopra_x or self.sopra_giro:
+                self.sopra_x, self.sopra_giro, self.sporco = False, False, True
         elif t == EV_MOTION:
             x, y = struct.unpack_from("<ff", ev, 28)
             if self.su_x(x, y) != self.sopra_x:
                 self.sopra_x, self.sporco = not self.sopra_x, True
+            if self.su_giro(x, y) != self.sopra_giro:
+                self.sopra_giro, self.sporco = not self.sopra_giro, True
             if self.dito == "clic" and self.video:
                 self.tocca(True, x - self.video[0], y - self.video[1])
         elif t in (EV_BTN_DOWN, EV_BTN_UP):
@@ -655,6 +692,10 @@ class Window:
                 return True
             if btn == 1 and self.su_x(x, y):
                 return False
+            if btn == 1 and self.su_giro(x, y):
+                self.stacca()
+                self.girato, self.sporco = not self.girato, True
+                return True
             p = self.sullo_schermo(x, y)
             if p and self.state == "connesso":
                 if btn == 2:
@@ -696,7 +737,7 @@ class Window:
             self.senza_at = now
         elif now - self.senza_at > 8:
             self.senza_at = 0.0
-            os.makedirs(os.path.dirname(DECODIFICA), exist_ok=True)
+            self.rifai = self.sporco = True
             with open(DECODIFICA, "w") as f:
                 f.write("DECODIFICA=decodebin\n")
             print("la scheda video non apre il video dell'iPhone: passo alla scelta automatica", file=sys.stderr, flush=True)
@@ -731,7 +772,9 @@ class Window:
                 self.release_all()
             elif frame:
                 self.new_frame(*frame)
+                self.rifai = False
                 if self.tocco_at:
+                    self.muti = 0
                     if now - self.tocco_at < 1:
                         self.risposte.append((now - self.tocco_at) * 1000)
                     self.tocco_at = 0.0
@@ -746,6 +789,10 @@ class Window:
                     self.conti(now)
                 self.read_state()
                 self.ripiego(now)
+                if self.tocco_at and now - self.tocco_at > 1.5:       # clic su schermo fermo e non è cambiato niente
+                    self.tocco_at, self.muti = 0.0, self.muti + 1
+                if self.video and self.telaio_com and self.avviso() != self.telaio_com[-1]:
+                    self.sporco = True
             if self.sistema_at and now > self.sistema_at:
                 self.sistema_at = 0.0
                 if self.video and not SDL_GetWindowFlags(self.win) & 0x81:      # non a tutto schermo

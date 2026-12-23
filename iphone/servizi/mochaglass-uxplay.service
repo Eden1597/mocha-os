@@ -11,7 +11,7 @@ After=graphical-session.target
 # -vd vah264dec: decodifica la scheda video. Con la scelta automatica UxPlay finiva sul decodificatore software (openh264),
 # che trattiene un'immagine: 22-39 ms invece di 6-7. compliance=flexible: l'iPhone non dice che le immagini sono già in ordine
 # e senza questo la scheda video ne trattiene 6-8 (98 ms misurati il 23/12/2026). Se non funziona, iphone.py scrive DECODIFICA=decodebin nel file qui sotto.
-EnvironmentFile=-%h/.config/mochaglass/iphone-video.env
+EnvironmentFile=-%t/mochaglass-iphone-video.env
 ExecStart=/bin/sh -c 'gst-inspect-1.0 --exists vah264dec || DECODIFICA=decodebin; exec /usr/bin/stdbuf -oL /usr/bin/uxplay -p -n "PC di $$(getent passwd %U | cut -d: -f5 | cut -d" " -f1)" -nh -s 2560x1440@60 -fps 60 -vsync no -vd "$${DECODIFICA:-vah264dec compliance=flexible}" -reset 30 -vs "videoconvert ! video/x-raw,format=I420 ! gdppay ! tcpserversink host=127.0.0.1 port=47123"'
 Restart=on-failure
 RestartSec=2

@@ -557,11 +557,14 @@ class Ponte:
                 self.isola({"tipo": "consenti", "da": d["nome"], "id": d["id"]})
             return {"ok": True}
         if op == "condividi":                                # l'indirizzo segreto per i Comandi rapidi
+            comando = comando_pronto()
+            if t.get("guarda") and not comando:               # aprire la sezione da solo non crea l'indirizzo
+                return {"comando": ""}
             with self.lock:
                 if not d.get("segreto") or t.get("nuovo"):
                     d["segreto"] = b64(secrets.token_bytes(24))
                     self.salva()
-            return {"segreto": d["segreto"]}
+            return {"segreto": d["segreto"], "comando": comando}
         raise Rifiuto("op")
 
     # ---- telecomando del PC
@@ -1045,6 +1048,16 @@ class Server(ThreadingHTTPServer):
 
     def handle_error(self, request, client_address):
         pass
+
+
+def comando_pronto():
+    """Il link iCloud del comando «Al PC» già fatto, uguale per tutti e senza indirizzi dentro. Vuoto: la pagina spiega come crearlo a mano."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "telefono", "comando.txt")) as fh:
+            m = re.fullmatch(r"https://www\.icloud\.com/shortcuts/[0-9a-f]{32}", fh.read().strip())
+            return m.group(0) if m else ""
+    except OSError:
+        return ""
 
 
 PAGINA = {"/": ("pagina.html", "text/html; charset=utf-8"), "/ponte.js": ("ponte.js", "text/javascript; charset=utf-8"),

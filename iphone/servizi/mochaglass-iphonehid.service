@@ -1,5 +1,5 @@
 [Unit]
-Description=Mouse e tastiera Bluetooth per comandare l'iPhone (Mocha Glass)
+Description=Tocco e tastiera Bluetooth per comandare l'iPhone (Mocha Glass)
 After=graphical-session.target
 
 [Service]

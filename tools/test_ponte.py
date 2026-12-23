@@ -406,6 +406,10 @@ class Servizio(unittest.TestCase):
 
     def test_segreto(self):
         tel, _ = self.telefono()
+        vero, P.comando_pronto = P.comando_pronto, lambda: ""
+        self.addCleanup(setattr, P, "comando_pronto", vero)
+        self.assertEqual(self.op(tel, op="condividi", guarda=True)[0], {"comando": ""})
+        self.assertFalse(any(d.get("segreto") for d in self.p.conf["dispositivi"]))
         s = self.op(tel, op="condividi")[0]["segreto"]
         via = "/p/" + s
         self.assertEqual(self.http("GET", via), (200, b"dal PC"))

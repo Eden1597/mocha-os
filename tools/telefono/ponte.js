@@ -281,8 +281,15 @@ async function guarda(solo) {                     // solo: i file scelti sul PC 
     if (r.scaffale.length) { const p = document.createElement("p"); p.className = "sottotitolo"; p.textContent = "Nello scaffale dell'isola"; o.append(p); for (const f of r.scaffale) scaricabile(o, f); }
   } catch (e) { e instanceof Perso ? perso() : avviso("Il PC non risponde"); }
 }
+async function indirizzoMio(guarda) { const [r] = await chiedi({ op: "condividi", guarda }); if (r.segreto) $("segreto").textContent = location.origin + "/p/" + r.segreto; return r; }
+$("guida").ontoggle = async () => {                                    // il comando già pronto: l'indirizzo dev'esserci prima del tocco, o Safari non lo copia
+  if (!$("guida").open || $("aggiungi").href) return;
+  try { const r = await indirizzoMio(true); if (!r.comando) return; $("aggiungi").href = r.comando; $("svelto").hidden = false; $("creaSegreto").hidden = true; } catch (e) { e instanceof Perso ? perso() : avviso("Il PC non risponde"); }
+};
+$("aggiungi").onclick = () => copia($("segreto").textContent);
+$("aMano").onclick = () => { $("svelto").hidden = true; $("passi").hidden = false; };
 $("creaSegreto").onclick = async () => {
-  try { const [r] = await chiedi({ op: "condividi" }); $("segreto").textContent = location.origin + "/p/" + r.segreto; $("passi").hidden = false; $("creaSegreto").hidden = true; } catch (e) { e instanceof Perso ? perso() : avviso("Il PC non risponde"); }
+  try { await indirizzoMio(); $("passi").hidden = false; $("creaSegreto").hidden = true; } catch (e) { e instanceof Perso ? perso() : avviso("Il PC non risponde"); }
 };
 $("copiaSegreto").onclick = () => copia($("segreto").textContent);
 

@@ -31,7 +31,7 @@ def letti():
         v.append(struct.unpack("<BHH",d[1:]) if d[:1]==b"T" else d)
 def vero(c,t): print(("ok  " if c else "NO  ")+t); vero.no+=not c
 vero.no=0
-w=m.Window("iPhone di Prova con un nome davvero lunghissimo"); w.read_state(); foto(w,"1-spento")
+w=m.Window("iPhone di Prova con un nome davvero lunghissimo"); w.read_state(); vero(w.state=="in attesa","appena aperta: niente falso allarme sul Bluetooth"); w.nato=-99; w.read_state(); foto(w,"1-spento")
 stato("in attesa"); w.read_state(); foto(w,"2-attesa"); w.nome="iPhone di Prova"; stato("connesso"); w.read_state(); foto(w,"3-collegato")
 w.new_frame(*quadro(662,1440)); w.streaming=True; w.inizio=0; foto(w,"4-schermo")
 vx,vy,vw,vh=w.video
@@ -54,9 +54,15 @@ w.handle(bytes(k)); vero(letti()==[],"finestra non attiva: i tasti restano al PC
 giu(vx+50,vy+50); letti(); w.handle(ev(m.EV_FOCUS_LOST)); r=letti(); vero(r[0][0]==0 and r[1]==b"K"+bytes(8),"cambio finestra: dito e tasti rilasciati")
 w.handle(ev(m.EV_FOCUS)); giu(vx+50,vy+50); w.new_frame(*quadro(1440,662,1)); w.misura(); w.draw(); r=letti(); vero(r[-1][0]==0 and w.dito is None,"iPhone che ruota: dito staccato")
 foto(w,"6-orizzontale"); vx,vy,vw,vh=w.video; giu(vx+vw/4,vy+vh/10); su(vx+vw/4,vy+vh/10); r=letti()[0]; vero(abs(r[1]-9000)<40 and abs(r[2]-2500)<40,"orizzontale: coordinate girate %s"%(r,))
+gx,gy=w.size[0]-66,27; w.handle(ev(m.EV_MOTION,gx,gy)); foto(w,"6b-lati"); giu(gx,gy); w.handle(ev(m.EV_MOTION,vx+9,vy+9)); vx,vy,vw,vh=w.video; giu(vx+vw/4,vy+vh/10); su(vx+vw/4,vy+vh/10); r=letti()[0]; vero(abs(r[1]-1000)<40 and abs(r[2]-7500)<40,"lati scambiati: %s"%(r,)); giu(gx,gy); letti()
 w.streaming=False; w.sporco=True; foto(w,"7-attesa-bassa"); w.streaming=True
 stato("in attesa"); w.read_state(); foto(w,"8-aspetta"); stato("errore"); w.read_state(); w.new_frame(*quadro(662,1440)); w.misura(); w.draw(); foto(w,"9-guasto")
 giu(w.video[0]+50,w.video[1]+50); vero(letti()==[],"scollegato: non manda niente")
+stato("in attesa"); w.read_state(); w.cerca_at-=60; w.sporco=True; w.cerchio_at=0; foto(w,"10-non-si-collega"); stato("connesso"); w.read_state(); w.muti=3; w.sporco=True; foto(w,"11-clic-muti"); w.muti=0
+w.streaming=False; w.rifai=True; foto(w,"12-rifai"); w.rifai=False; w.streaming=True; w.draw()
+vx,vy,vw,vh=w.video; e=bytearray(128); struct.pack_into("<I",e,0,m.EV_WHEEL); struct.pack_into("<ffIff",e,24,0,-1,0,vx+4,vy+vh-4); w.handle(bytes(e)); t=time.monotonic()
+while w.dito and time.monotonic()-t<2: w.anima(time.monotonic()); time.sleep(.004)
+r=letti(); vero(r[0][2]==8500 and abs((r[0][2]-r[-1][2])/10000*vh-90)<3,"rotella dal bordo: striscia intera, lontana dal bordo")
 h=w.size; m.SDL_SetWindowSize(w.win,h[0]-60,h[1]); w.misura(); w.draw(); tw,th=w.tex_size; kw=(w.size[0]-24)/tw; kh=(w.size[1]-66)/th; w.adatta(tw,th,max(240,(kw if abs(kw-w.k)>abs(kh-w.k) else kh)*th)); w.misura(); vero(abs(w.size[0]-(h[0]-60))<=1,"tirando un lato solo si ridimensiona %s"%(w.size,))
 vero(w.handle(ev(m.EV_BTN_DOWN,w.size[0]-28,27)) is False,"la × chiude")
 print("falliti:",vero.no); sys.exit(vero.no>0)
