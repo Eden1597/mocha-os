@@ -19,10 +19,16 @@ S
 chmod 755 "$T"
 sudo dnf install ./blueferry-backend-$V-1.fc45.noarch.rpm ./blueferry-qt-$V-1.fc45.noarch.rpm
 sudo systemctl daemon-reload; sudo systemctl restart bluetooth
-bluetoothctl power on || true
+sleep 3; bluetoothctl power on || true
+# Il vecchio abbinamento dell'iPhone va tolto da tutti e due i lati, altrimenti quello nuovo può fallire.
+bluetoothctl devices Paired | while read -r _ m n; do
+  case "$n" in *iPhone*) bluetoothctl remove "$m" >/dev/null && echo "Tolto dal PC il vecchio abbinamento: $n";; esac
+done
 cat <<'F'
 Installato. Ora:
-1. Sull'iPhone apri Impostazioni › Bluetooth e lascialo aperto.
-2. Sul PC apri BlueFerry (comando: blueferry-qt), scegli l'iPhone e conferma lo stesso codice sui due schermi.
-3. Sull'iPhone tocca ⓘ accanto al PC e accendi «Mostra notifiche messaggi» e «Sincronizza contatti».
+1. Sull'iPhone: Impostazioni › Bluetooth › ⓘ accanto a questo PC › Dissocia (se c'è). Poi resta su Bluetooth, con lo schermo acceso.
+2. Sul PC apri BlueFerry, premi «Scan», scegli l'iPhone e premi «Pair».
+3. Conferma quando i due schermi mostrano lo stesso codice (può metterci 15 secondi).
+4. Sull'iPhone tocca ⓘ accanto al PC e accendi «Mostra notifiche messaggi» e «Sincronizza contatti».
+Per togliere tutto: bash ~/.local/share/mochaglass-fixes/messaggi-iphone.sh --annulla
 F
