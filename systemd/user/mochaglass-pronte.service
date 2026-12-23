@@ -1,0 +1,13 @@
+[Unit]
+Description=Mocha OS: rilegge i file delle app della dock dopo l'accesso (prima apertura più rapida)
+After=plasma-workspace.target
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sleep 20
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-auto/pronte.py scalda
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=plasma-workspace.target

@@ -60,7 +60,10 @@ if [ "$1" != --dentro ]; then
   done
   SEGNO=$$-$(date +%s%N); PREF=$(mktemp -d)
   trap 'pulisci' EXIT; trap 'exit 130' INT TERM HUP
-  env MOCHA_FOTO="$SEGNO" XDG_CONFIG_HOME="$PREF" timeout -k 2 $((15 + 25 * ${#fogli[@]})) \
+  # Anche la cache è di prova: con preferenze finte e cache vera, questo KWin e il Plasma vero si riscrivevano
+  # a vicenda l'indice delle app (ksycoca) più volte al secondo, tenendo occupato il processore.
+  mkdir -p "$PREF/cache"
+  env MOCHA_FOTO="$SEGNO" XDG_CONFIG_HOME="$PREF" XDG_CACHE_HOME="$PREF/cache" timeout -k 2 $((15 + 25 * ${#fogli[@]})) \
     dbus-run-session -- bash "$Q/foto.sh" --dentro "$F" "${coppie[@]}" >"$U/registro.txt" 2>&1 </dev/null 9>&- &
   wait $!
   pulisci || esito=1        # subito, prima di comporre le immagini

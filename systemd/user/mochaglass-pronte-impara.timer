@@ -1,0 +1,10 @@
+[Unit]
+Description=Mocha OS: aggiorna l'elenco delle app pronte
+
+[Timer]
+OnStartupSec=10min
+OnUnitActiveSec=30min
+AccuracySec=5min
+
+[Install]
+WantedBy=timers.target

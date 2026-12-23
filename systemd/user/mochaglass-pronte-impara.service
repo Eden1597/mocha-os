@@ -1,0 +1,7 @@
+[Unit]
+Description=Mocha OS: segna quali file di programma usano le app della dock
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-auto/pronte.py impara
+CPUSchedulingPolicy=idle
