@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 # Imposta il colore d'accento di Plasma in base agli sfondi applicati (tutti i monitor).
+#   accent.sh [--force]        --force: anche se sfondi e scelte sono quelli dell'ultima volta
+# Con MOCHA_SCENA=FILE (temi.py, dietro la copertina di cambio.py) crea FILE appena il desktop ha i colori nuovi:
+# il resto (cursori delle app X11, Firefox, Telegram...) lo fa dopo, a passaggio finito.
 set -u
 D=$HOME/.local/share/mochaglass-accent
 STAMP=$D/.stamp
+SCENA=${MOCHA_SCENA:-}
+# uno alla volta: durante un tema chi arriva dopo aspetta qui, poi trova tutto gia' fatto (stesso .stamp) ed esce.
+# Con un tema il lucchetto lo tiene temi.py, che lo passa gia' chiuso
+if [ -z "$SCENA" ]; then exec 9>"$D/.lucchetto"; flock -w 90 9; fi
 # 1. sfondi attualmente applicati, letti direttamente da Plasma
 read_walls() {
   gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
@@ -49,13 +56,16 @@ print("#%02x%02x%02x"%(round(r*255),round(g*255),round(b*255)))
 ')
 fi
 [ -z "$HEX" ] && exit 0
-# 3. applica (lo schema resta Catppuccin Mocha OS, cambia solo l accento)
-# accento + cambio di nome dello schema (copie Alt/Alt2 gia' accentate): cosi' pannello,
-# calendario, menu e le cartelle delle app (colorate con il colore di selezione) lo vedono subito
-python3 "$D/apply-scheme.py" "$HEX" >/dev/null 2>&1
-# avviso completo dei colori cambiati (come Impostazioni di sistema): senza, plasmashell
-# e i widget del pannello restano col colore vecchio
-python3 "$D/notify-colors.py" >/dev/null 2>&1
+# il filo di luce del cambio di sfondo (mochavivo) prende subito il colore che sta arrivando
+echo "$HEX" > "$D/arrivo.tmp" && mv "$D/arrivo.tmp" "$D/arrivo"
+# cambiare colori ferma Plasma per un attimo: si aspetta che lo sfondo abbia finito di passare
+# (giorno e notte dello stesso tema passano piu' piano)
+PRIMA=$(cat "$D/.sfondi" 2>/dev/null)
+if [ -z "$SCENA" ] && [ -n "$PRIMA" ] && [ "$PRIMA" != "$WALLS" ]; then
+  uguali() { sed -E 's#/(giorno|notte)/span-[^|]*#/X#g' <<<"$1"; }
+  if [ "$(uguali "$PRIMA")" = "$(uguali "$WALLS")" ]; then sleep 2.6; else sleep 1.1; fi
+fi
+echo "$WALLS" > "$D/.sfondi"
 # schermata di blocco: lo stesso sfondo del primo monitor (come fa la rotazione degli sfondi).
 # Image puo' essere anche un pacchetto KDE; l'anteprima vuole un file vero.
 # Va scritta PRIMA di "current": la schermata di accesso (mochaglass-login-sync) parte quando
@@ -67,17 +77,22 @@ if [ -n "$LOCKPRE" ]; then
   fi
 # i widget Mocha (toggle, menu, Hover) leggono questo file: subito
 echo "$HEX" > "$D/current"
+# le icone richiedono un secondo o due: si preparano intanto che cambiano i colori
+ICONE=
+if [ "$MG_ICONS" = 1 ]; then python3 "$D/icons.py" "$HEX" >/dev/null 2>&1 & ICONE=$!
+elif [ -n "$SCENA" ]; then python3 "$D/shapes.py" >/dev/null 2>&1 & ICONE=$!      # cartelle col loro colore, ma la forma del tema serve lo stesso
+fi
+# 3. applica (lo schema resta Catppuccin Mocha OS, cambia solo l accento)
+# accento + cambio di nome dello schema (copie Alt/Alt2 gia' accentate): cosi' pannello,
+# calendario, menu e le cartelle delle app (colorate con il colore di selezione) lo vedono subito
+python3 "$D/apply-scheme.py" "$HEX" >/dev/null 2>&1
+# avviso completo dei colori cambiati (come Impostazioni di sistema): senza, plasmashell
+# e i widget del pannello restano col colore vecchio
+python3 "$D/notify-colors.py" >/dev/null 2>&1
 # schermata di caricamento del desktop (Mocha OS): legge l'accento da qui
 SPL="$HOME/.local/share/plasma/look-and-feel/org.cristiano.mochaglass/contents/splash"
 [ -d "$SPL" ] && printf '.pragma library\nvar accent = "%s";\n' "$HEX" > "$SPL/Accent.js"
-# 4. il resto in parallelo, cosi' niente aspetta niente
-if [ "$MG_ICONS" = 1 ]; then
-  ( python3 "$D/icons.py" "$HEX" >/dev/null 2>&1
-    dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0 2>/dev/null ) &
-fi
-# GTK: gtk-accent.sh aspetta che kde-gtk-config abbia riscritto gtk.css
-"$D/gtk-accent.sh" "$HEX" &
-# cursore: prima i vettoriali (Plasma/KWin, ~0,2 s) e si ricarica il tema; poi gli Xcursor
+# 4. cursore: prima i vettoriali (Plasma/KWin, ~0,2 s) e si ricarica il tema; poi gli Xcursor
 # per le app X11/GTK (~2 s). Stesso nome tema: per ricaricarlo si passa un attimo da quello di base
 if [ "$MG_CURSOR" = 1 ]; then
   ( if python3 "$D/cursors.py" "$HEX" scalable >/dev/null 2>&1; then
@@ -85,10 +100,20 @@ if [ "$MG_CURSOR" = 1 ]; then
         plasma-apply-cursortheme catppuccin-mocha-lavender-cursors >/dev/null 2>&1
       fi
       plasma-apply-cursortheme MochaAccent-cursors >/dev/null 2>&1
-      python3 "$D/cursors.py" "$HEX" xcursor >/dev/null 2>&1
     fi ) &
 fi
-# 5. sfondo sfocato (schermata Spegni/Riavvia/Esci), poi Konsole, Firefox e Telegram,
+# le icone, cominciate prima dello schema
+if [ -n "$ICONE" ]; then
+  wait "$ICONE"
+  dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0 2>/dev/null
+  kbuildsycoca6 >/dev/null 2>&1      # senza, la dock tiene le icone di prima
+fi
+if [ -n "$SCENA" ]; then wait; : > "$SCENA"; sleep 4; fi      # la copertina si apre adesso: niente lavoro pesante intanto
+# 5. quello che non si vede subito
+[ "$MG_CURSOR" = 1 ] && python3 "$D/cursors.py" "$HEX" xcursor >/dev/null 2>&1 &
+# GTK: gtk-accent.sh aspetta che kde-gtk-config abbia riscritto gtk.css
+"$D/gtk-accent.sh" "$HEX" &
+# sfondo sfocato (schermata Spegni/Riavvia/Esci), poi Konsole, Firefox e Telegram,
 # che lo usa per le chat
 ( FIRST=$(python3 "$D/resolve-wallpaper.py" "${LIST[0]}")
   [ -n "$FIRST" ] && magick "$FIRST[0]" -resize 1920x1080^ -gravity center -extent 1920x1080 -blur 0x22 -modulate 92,115 -quality 88 "$D/backdrop.jpg.tmp" 2>/dev/null && mv "$D/backdrop.jpg.tmp" "$D/backdrop.jpg"
@@ -97,5 +122,5 @@ wait
 echo "$KEY" > "$STAMP"
 echo "accento: $HEX"
 # se gli sfondi sono cambiati di nuovo mentre lavoravamo, si riparte con quelli nuovi
-[ "$(read_walls)" != "$WALLS" ] && exec "$0"
+[ "$(read_walls)" != "$WALLS" ] && flock -u 9 && exec env -u MOCHA_SCENA "$0"
 exit 0

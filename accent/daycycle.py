@@ -278,9 +278,14 @@ def luminosita_subito(pct):
                         "SetBrightness", "iu", str(round(mx * pct / 100)), "0"], check=False, timeout=10)
 
 
-def set_glass(level):
+def vetro_valori(level):
     vals = dict(GLASS[level])
     vals["top.bgAlpha"] = max(vals["top.bgAlpha"], tema("vetro_minimo") or 0)     # sfondi chiari dei temi: barra leggibile
+    return vals
+
+
+def set_glass(level):
+    vals = vetro_valori(level)
     cur = {}
     for k in vals:                                    # niente da fare se e' gia' cosi'
         r = subprocess.run([sys.executable, STUDIO, "get", k], capture_output=True, text=True, timeout=30)

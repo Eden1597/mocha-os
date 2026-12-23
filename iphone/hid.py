@@ -231,14 +231,23 @@ class Hid:
         dbus.Interface(ad, "org.bluez.GattManager1").RegisterApplication(
             self.app.path, {}, reply_handler=lambda: print("GATT registrato", flush=True),
             error_handler=self.fatal)
-        dbus.Interface(ad, "org.bluez.LEAdvertisingManager1").RegisterAdvertisement(
-            self.adv.path, {}, reply_handler=lambda: print("annuncio attivo:", NAME, flush=True),
-            error_handler=self.fatal)
+        self.adman = dbus.Interface(ad, "org.bluez.LEAdvertisingManager1")
+        self.annuncia()
 
         self.buttons, self.acc, self.sent = 0, [0, 0, 0, 0], 0
         GLib.timeout_add_seconds(5, self.report)
         GLib.timeout_add(12, self.flush)
         self.update_state()
+
+    def annuncia(self):
+        """L'annuncio può fallire per un attimo (BlueFerry usa la stessa radio): si riprova senza uscire.
+        Uscendo, il servizio spariva e ricompariva e l'iPhone non si riattaccava al mouse."""
+        def errore(err):
+            print("annuncio rimandato:", err, file=sys.stderr, flush=True)
+            GLib.timeout_add_seconds(2, self.annuncia)
+        self.adman.RegisterAdvertisement(self.adv.path, {}, error_handler=errore,
+                                         reply_handler=lambda: print("annuncio attivo:", NAME, flush=True))
+        return False
 
     def fatal(self, err):
         print("errore BlueZ:", err, file=sys.stderr, flush=True)

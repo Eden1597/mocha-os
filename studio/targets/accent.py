@@ -25,6 +25,8 @@ def apply(values, runner=run):
     except OSError:
         pass
     write_atomic(ENV, text)
+    if os.environ.get("MOCHA_SCENA"):
+        return "ok"                                       # tema in arrivo: accent.sh lo lancia temi.py, una volta sola
     if not os.path.exists(SCRIPT):
         return "saltato: script dell'accento non trovato"
     r = runner("bash", SCRIPT, "--force", timeout=120)

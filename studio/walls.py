@@ -95,10 +95,11 @@ def make_span(img, scr, out_dir=SPAN_DIR):
         s = next(t for t in scr if t["id"] == sid)
         dst = os.path.join(out_dir, "span-%s-%d.jpg" % (tag, sid))
         if not os.path.exists(dst):
+            tmp = "%s.%d.tmp.jpg" % (dst, os.getpid())    # due insieme (temi.py scorta e applica) non si pestano i piedi
             subprocess.run(["magick", img + "[0]", "-crop", "%dx%d+%d+%d" % (w, h, x, y), "+repage",
-                            "-resize", "%dx%d!" % (s["w"], s["h"]), "-quality", "92", dst + ".tmp.jpg"],
+                            "-resize", "%dx%d!" % (s["w"], s["h"]), "-quality", "92", tmp],
                            check=True, capture_output=True)
-            os.replace(dst + ".tmp.jpg", dst)
+            os.replace(tmp, dst)
         out[sid] = dst
     # i pezzi di sfondi estesi precedenti non servono piu'
     for f in os.listdir(out_dir):

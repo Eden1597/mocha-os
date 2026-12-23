@@ -73,7 +73,7 @@ SCARTA = ["__pycache__", "*.pyc", "*.pre-*", "*.bak", "*.bak-*", "*.orig", "*.lo
           # dati di navigazione (Mocha TV): mai fuori da questo PC
           "cookies*", "login data*", "web data*", "local storage", "session storage", "indexeddb", "service worker", "favicons*",
           "visited links", "network persistent state",
-          "span", "zelda*", "current", "calore", "live", ".stamp", "backdrop.*", ".git", "build"]
+          "span", "zelda*", "current", "calore", "live", ".stamp", ".lucchetto", ".sfondi", "arrivo", "backdrop.*", ".git", "build"]
 MAX_BYTE = 3 * 1024 * 1024
 
 

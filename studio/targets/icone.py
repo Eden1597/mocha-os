@@ -24,5 +24,7 @@ def apply(values, path=CONF, run=subprocess.run):
     with open(path + ".tmp", "w") as f:
         json.dump(new, f, indent=1)
     os.replace(path + ".tmp", path)
+    if os.environ.get("MOCHA_SCENA"):
+        return "ok"                                       # tema in arrivo: le ridisegna accent.sh, una volta sola
     r = run(["python3", SHAPES], capture_output=True, text=True, timeout=180)
     return "ok" if r.returncode == 0 else "errore: " + (r.stderr or "").strip()[-200:]

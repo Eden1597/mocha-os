@@ -15,12 +15,15 @@ Con «adatta: mancanti» (predefinito) si toccano solo le app senza un'icona fat
 quelle con un simbolo staccato o un logo largo (es. Flow). Steam, lo Store e le icone del tema restano come sono.
 
   shapes.py [#accento]     rigenera con le scelte di ~/.config/mochaglass/icone.json
+  shapes.py scalda FORMA RAGGIO   prepara le tessere di tutte le app, senza cambiare niente (temi.py, prima del cambio)
   shapes.py prova NOME     disegna una sola icona in /tmp (per controllare l'aspetto)
 """
 import configparser
 import contextlib
 import fcntl
+import functools
 import glob
+import hashlib
 import json
 import os
 import re
@@ -37,6 +40,9 @@ THEME = os.path.join(HOME, ".local/share/icons/MochaAccent")
 CACHE = os.path.join(HOME, ".cache/mochaglass-accent")
 FORMA = os.path.join(CACHE, "forma.json")
 PIENE = os.path.join(CACHE, "piene")
+TESSERE = os.path.join(CACHE, "tessere")       # tessere gia' disegnate: dipendono da icona e forma, non dall'accento
+SEGNO = os.path.join(CACHE, "icone.segno")    # con che cosa sono state fatte quelle in uso
+VERSIONE = 1                    # da alzare se cambia il disegno in forme.tessera
 ANTICIPO = 1.7                  # secondi: il dock legge FORMA ogni secondo, poi tutti partono insieme
 TILE_DIR = "apps/mocha"     # tessere 256 px dentro SVG: KDE sceglie gli SVG prima dei PNG di qualsiasi tema
 DEFAULTS = {"forma": "squircle", "raggio": 24, "adatta": "mancanti"}
@@ -92,14 +98,22 @@ def base_theme():
         return "Colloid-Dark"
 
 
-def themed(name, base):
-    """L'icona e' gia' disegnata dal tema base (stile coerente)?"""
+@functools.lru_cache(maxsize=4)
+def _nomi_tema(base):
+    """Nomi di tutte le icone del tema base, in una sola lettura (prima si rileggeva tutto per ogni app)."""
+    nomi = set()
     for root in (os.path.join(HOME, ".local/share/icons", base), os.path.join("/usr/share/icons", base)):
-        # in qualsiasi cartella del tema (anche azioni/stato: "audio-volume-high" non va mai ridisegnata)
-        if glob.glob(os.path.join(root, "*", "*", name + ".svg")) or glob.glob(os.path.join(root, "*", "*", name + ".png")) \
-                or glob.glob(os.path.join(root, "*", "*", "*", name + ".svg")):
-            return True
-    return False
+        for p, est in (("*/*", (".svg", ".png")), ("*/*/*", (".svg",))):
+            for d in glob.glob(os.path.join(root, p)):
+                if os.path.isdir(d):
+                    nomi.update(f[:-4] for f in os.listdir(d) if f.endswith(est))
+    return frozenset(nomi)
+
+
+def themed(name, base):
+    """L'icona e' gia' disegnata dal tema base (stile coerente)?
+    In qualsiasi cartella del tema (anche azioni/stato: "audio-volume-high" non va mai ridisegnata)."""
+    return name in _nomi_tema(base)
 
 
 # ------------------------------------------------------------------ disegno (Qt, senza finestre)
@@ -196,13 +210,21 @@ def opaque_count(img):
                if (img.pixel(x, y) >> 24) & 0xFF >= 220)
 
 
+@functools.lru_cache(maxsize=1)
+def _png_hicolor():
+    """nome -> PNG di hicolor e pixmaps, in una sola lettura."""
+    out = {}
+    roots = ["/usr/share/icons/hicolor", os.path.join(HOME, ".local/share/icons/hicolor"),
+             "/var/lib/flatpak/exports/share/icons/hicolor", os.path.join(HOME, ".local/share/flatpak/exports/share/icons/hicolor")]
+    for f in [f for r in roots for f in glob.glob(os.path.join(r, "*", "apps", "*.png"))] + glob.glob("/usr/share/pixmaps/*.png"):
+        out.setdefault(os.path.basename(f)[:-4], []).append(f)
+    return out
+
+
 def biggest_raster(name):
     """Il PNG piu' grande dell'icona (hicolor, pixmaps, flatpak): Qt a volte prende quello da 128 e lo sgrana."""
     best, bw = None, 0
-    roots = ["/usr/share/icons/hicolor", os.path.join(HOME, ".local/share/icons/hicolor"),
-             "/var/lib/flatpak/exports/share/icons/hicolor", os.path.join(HOME, ".local/share/flatpak/exports/share/icons/hicolor")]
-    files = [f for r in roots for f in glob.glob(os.path.join(r, "*", "apps", name + ".png"))]
-    files += glob.glob("/usr/share/pixmaps/" + name + ".png")
+    files = _png_hicolor().get(name, [])
     for f in files:
         try:
             from PySide6.QtGui import QImageReader
@@ -365,6 +387,53 @@ def immagine(name, base):
     return icon.pixmap(256, 256).toImage().convertToFormat(QImage.Format_ARGB32)
 
 
+def tessere(src, forma, raggio):
+    """(tessera ritagliata a 256, tessera piena a 160) di un'icona. Ognuna si disegna una volta sola e resta in cache."""
+    from PySide6.QtGui import QImage
+    img = src.convertToFormat(QImage.Format_ARGB32)
+    k = hashlib.sha1(bytes(img.constBits()) + repr((VERSIONE, img.width(), forma, raggio if forma == "quadrato" else 0)).encode()).hexdigest()
+    f = [os.path.join(TESSERE, k + "-%s.png" % n) for n in ("256", "160")]
+    pronte = [QImage(p) for p in f]
+    if not any(p.isNull() for p in pronte):
+        for p in f:
+            os.utime(p)                                   # in uso: non va buttata
+        return pronte
+    pronte = [forme.tessera(src, forma, 256, raggio), forme.tessera(src, forma, 160, raggio, False)]
+    if pronte[0] is None or pronte[1] is None:
+        return None, None
+    os.makedirs(TESSERE, exist_ok=True)
+    for p, im in zip(f, pronte):
+        t = p + ".%d.tmp" % os.getpid()
+        if im.save(t, "PNG", 80):
+            os.replace(t, p)
+    return pronte
+
+
+def scalda(forma, raggio):
+    """Riempie la cache per una forma: poi il cambio vero dura un attimo."""
+    if forma not in forme.FORME:
+        return
+    app = qt()  # noqa: F841
+    base = base_theme()
+    for name in app_icons():
+        src = immagine(name, base)
+        if src is not None:
+            tessere(src, forma, raggio)
+    vecchie = time.time() - 60 * 86400                    # quelle di app disinstallate o di forme non piu' usate
+    for f in glob.glob(os.path.join(TESSERE, "*")):
+        with contextlib.suppress(OSError):
+            if os.path.getmtime(f) < vecchie:
+                os.remove(f)
+
+
+def segno(acc):
+    """Tutto quello da cui dipendono le tessere: se non cambia, rifarle sarebbe solo uno scatto per il desktop."""
+    d = {}
+    app_icons(d)
+    cartelle = [os.path.getmtime(x) if os.path.isdir(x) else 0 for x in APP_DIRS]
+    return json.dumps([VERSIONE, conf(), acc, base_theme(), cartelle, sorted((k, sorted(v)) for k, v in d.items())])
+
+
 def salva_piena(img, ids):
     """Tessera non ritagliata, una copia per ogni nome di programma con cui il dock puo' cercarla."""
     if img is None or not ids:
@@ -393,8 +462,9 @@ def mocha_piena(svg):
 
 def generate(acc=None):
     """Rifa' le tessere. Restituisce l'ora in cui il dock fa partire il passaggio (0 = nessuno)."""
-    c = conf()
     acc = acc or accent()
+    fatte_con = segno(acc)                                # letto all'inizio: se intanto cambia qualcosa, il prossimo giro le rifa'
+    c = conf()
     base = base_theme()
     if not os.path.isdir(THEME):
         return 0
@@ -421,10 +491,10 @@ def generate(acc=None):
             made += 1
             continue
         if tutte:
-            img = forme.tessera(src, c["forma"], 256, raggio)
+            img, piena = tessere(src, c["forma"], raggio)
             if img is None:
                 continue
-            salva_piena(forme.tessera(src, c["forma"], 160, raggio, False), ids.get(name))
+            salva_piena(piena, ids.get(name))
         else:
             if name.startswith("mochaglass") or themed(name, base) or fits(src):
                 continue                # icone del tema, di Mocha e dedicate (Steam, Store…): restano come sono
@@ -442,6 +512,8 @@ def generate(acc=None):
         os.rename(nuove, os.path.join(THEME, TILE_DIR))
     write_index(made > 0)
     d = cambio(leggi_forma(), c)
+    if os.environ.get("MOCHA_SCENA"):                     # cambia tutto dietro la copertina di temi.py: niente passaggio nel dock
+        d = dict(forma=d["forma"], raggio=d["raggio"], tutte=d["tutte"], avvio=0)
     if d["avvio"]:
         shutil.rmtree(PIENE + ".prima", ignore_errors=True)
         if os.path.isdir(PIENE):
@@ -452,6 +524,8 @@ def generate(acc=None):
     if d["avvio"]:
         d["avvio"] = time.time() + ANTICIPO
     scrivi_forma(d)
+    with open(SEGNO, "w") as f:
+        f.write(fatte_con)
     print("icone ridisegnate:", made)
     return d["avvio"]
 
@@ -505,9 +579,21 @@ if __name__ == "__main__":
             sys.exit("icona non trovata: " + a[1])
         img.save("/tmp/mocha-icona-%s.png" % a[1])
         print("/tmp/mocha-icona-%s.png" % a[1])
+    elif a and a[0] == "scalda" and len(a) > 2:
+        scalda(a[1], float(a[2]))
     else:
         with un_solo_giro():
-            avvio = generate(a[0] if a and a[0].startswith("#") else None)
+            acc = a[0] if a and a[0].startswith("#") else accent()
+            try:                                # gia' fatte (temi.py e Studio scrivono icone.json, e l'avviso arriva dopo)
+                with open(SEGNO) as f:
+                    prima, ora = json.load(f), json.loads(segno(acc))
+                    if not a:                   # nessun accento chiesto: quello in uso va bene (puo' essere diverso da «live»)
+                        prima[2] = ora[2]
+                    if prima == ora and os.path.isdir(os.path.join(THEME, TILE_DIR)):
+                        sys.exit(0)
+            except (OSError, ValueError, IndexError):
+                pass
+            avvio = generate(acc)
             if avvio:                       # le icone si sostituiscono mentre il dock le copre con il passaggio
                 time.sleep(max(0, avvio + 0.25 - time.time()))
             refresh()

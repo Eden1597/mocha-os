@@ -14,7 +14,7 @@ python3 "$SH/mochaglass-docs/esporta-repo.py" "$T" >"$T.log" 2>&1 || { tail -5 "
 rm -f "$T.log"
 # quello che il pacchetto lascia fuori ma l'archivio deve avere
 mkdir -p "$T/avvio-sorgenti"
-for f in make-boot-theme.py mochaglass.script boot-setup.sh boot-sync.sh menu-avvio.sh 99-mochaos.install; do
+for f in make-boot-theme.py mochaglass.script boot-setup.sh boot-sync.sh menu-avvio.sh menu-mouse.sh refind.conf 99-mochaos.install; do
   cp "$SH/mochaglass-fixes/boot/$f" "$T/avvio-sorgenti/"
 done
 cp -r "$QUI/../Design Mocha" "$T/design"

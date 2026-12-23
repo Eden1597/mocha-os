@@ -87,7 +87,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 
 ## Nome utente (226)
 
-- `accent/accent.sh` (righe 71)
+- `accent/accent.sh` (righe 93)
 - `accent/vivi.py` (righe 2, 13)
 - `accent/wallpapers.py` (righe 52, 109)
 - `applications/mochaos-scorciatoie.desktop` (righe 6)
@@ -185,7 +185,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `studio/tests/test_plasmoids.py` (righe 19, 37)
 - `studio/tests/test_sysmgr.py` (righe 37)
 - `studio/tests/test_widgets_target.py` (righe 33, 33, 40, 45, 46, 61)
-- `studio/walls.py` (righe 145, 147)
+- `studio/walls.py` (righe 146, 148)
 - `tools/attiva.sh` (righe 2)
 - `tools/tools/benessere.py` (righe 33, 34)
 - `tools/tools/island.py` (righe 1035)

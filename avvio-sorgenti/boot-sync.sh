@@ -91,6 +91,15 @@ if [ -d "$GRUB_DIR" ]; then
     fi
 fi
 
+# 3b. menu a icone (rEFInd), se c'e': stesse immagini col nuovo accento
+MOUSE_DIR=${MOUSE_DIR:-/boot/efi/EFI/mochaos}
+if [ -f "$MOUSE_DIR/.mochaos-menu" ]; then
+    for f in $(asuser ls "$BUILD/refind" 2>/dev/null) $(asuser ls "$BUILD/refind/icone" 2>/dev/null | sed 's|^|icone/|'); do
+        [[ "$f" =~ ^(icone/)?[a-z_-]+\.png$ ]] || continue
+        copy_in "$BUILD/refind/$f" "$MOUSE_DIR/$f" || true
+    done
+fi
+
 # 4. immagine di avvio: per il kernel in uso e per quello che partira' al prossimo avvio
 if [ "$TEST" = 1 ]; then
     log "prova: salto dracut"

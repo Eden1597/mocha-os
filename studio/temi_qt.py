@@ -88,6 +88,9 @@ class TemiBackend(QObject):
 
     def _anteprime_finite(self, ok):
         self._pronte, self._foto_fallite = ok, not ok
+        if ok:                                            # con calma, gli sfondi veri: applicare un tema sara' svelto
+            subprocess.Popen(["nice", "-n", "19", sys.executable, MOTORE, "scorta"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
         self.cambiato.emit()
 
     @Property(str, notify=cambiato)

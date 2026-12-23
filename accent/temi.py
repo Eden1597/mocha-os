@@ -5,6 +5,7 @@
   temi.py applica ID        applica un tema; la prima volta si ricorda com'era il desktop
   temi.py togli             torna a com'era prima dei temi
   temi.py aggiorna          porta lo sfondo al momento giusto, giorno o notte (lo chiama daycycle.py)
+  temi.py scorta            prepara in anticipo gli sfondi di tutti i temi (Mocha Studio, in sottofondo)
   temi.py stato             stato in JSON
   temi.py sfondi per|same|span JSON   sfondi scelti a mano che di giorno e di notte cambiano colori (vedi coppia)
   temi.py scelto            dopo uno sfondo messo a mano: ferma giorno e notte, rimette il vetro della barra
@@ -18,9 +19,12 @@ import contextlib
 import fcntl
 import json
 import os
+import select
 import shutil
 import subprocess
 import sys
+import tempfile
+import time
 from concurrent.futures import ProcessPoolExecutor
 
 HOME = os.path.expanduser("~")
@@ -151,8 +155,8 @@ def prepara(t, schermi, cartella=IMMAGINI):
 
 
 # ------------------------------------------------------------------ desktop
-def _studio(*a):
-    return subprocess.run([sys.executable, os.path.join(STUDIO, "mgstudio.py"), *a], capture_output=True, text=True, timeout=240)
+def _studio(*a, env=None):
+    return subprocess.run([sys.executable, os.path.join(STUDIO, "mgstudio.py"), *a], capture_output=True, text=True, timeout=240, env=env)
 
 
 def _valori():
@@ -175,9 +179,9 @@ def _valori():
     return out
 
 
-def _imposta(v):
+def _imposta(v, env=None):
     if v:
-        _studio("set", *[x for k, y in v.items() for x in (k, y if isinstance(y, str) else json.dumps(y))])
+        _studio("set", *[x for k, y in v.items() for x in (k, y if isinstance(y, str) else json.dumps(y))], env=env)
 
 
 def _suono_attuale():
@@ -199,13 +203,20 @@ def _giornata():
     return daycycle, cfg, daycycle.now_info(cfg)["effective"]
 
 
-def _barra(prima):
+def _vetro(prima):
     """Vetro del momento, mai meno coprente di quanto serve a leggere la barra sullo sfondo del tema."""
     dc, cfg, fase = _giornata()
     if cfg.get("enabled"):
-        dc.set_glass(dc.glass_for(cfg, fase))             # tiene conto da solo di vetro_minimo()
-    elif "top.bgAlpha" in prima:
-        _imposta({"top.bgAlpha": max(prima["top.bgAlpha"], vetro_minimo())})
+        return dc.vetro_valori(dc.glass_for(cfg, fase))   # tiene conto da solo di vetro_minimo()
+    return {"top.bgAlpha": max(prima["top.bgAlpha"], vetro_minimo())} if "top.bgAlpha" in prima else {}
+
+
+def _barra(prima):
+    dc, cfg, fase = _giornata()
+    if cfg.get("enabled"):
+        dc.set_glass(dc.glass_for(cfg, fase))
+    else:
+        _imposta(_vetro(prima))
 
 
 def vetro_minimo():
@@ -238,17 +249,142 @@ def _ricorda(attuali):
     return {"sfondi": _copia_sfondi(attuali), "valori": _valori(), "suoni": _suono_attuale(), "rotazione": _walls().rotation()["enabled"]}
 
 
+# ------------------------------------------------------------------ il passaggio: prima si prepara, poi cambia tutto insieme
+class Scena:
+    """Copertina del cambio (mochaglass-tools, cambio.py). Se manca o si rompe il tema si applica lo stesso, a vista."""
+
+    def __init__(self, testo):
+        self.p, self.coperta = None, False
+        try:
+            self.p = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(SUONI), "mt.py"), "cambio", testo], text=True,
+                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=1)
+        except OSError:
+            pass
+
+    def _di(self, riga, attesa=0.0, voluta=""):
+        """Manda un comando; con `attesa` aspetta la risposta `voluta` per quei secondi al massimo."""
+        if not self.p:
+            return False
+        try:
+            self.p.stdin.write(riga + "\n")
+            self.p.stdin.flush()
+        except OSError:
+            return False
+        fine = time.time() + attesa
+        while time.time() < fine:
+            if select.select([self.p.stdout], [], [], max(0, fine - time.time()))[0]:
+                x = self.p.stdout.readline().strip()
+                if x == voluta:
+                    return True
+                if not x or x in ("scoperto", "finito"):  # uscita, o foto non riuscita
+                    return False
+        return False
+
+    def di(self, testo):
+        self._di("di " + testo)
+
+    def copri(self):
+        self.coperta = self._di("copri", 6, "coperto")
+        return self.coperta
+
+    def svela(self, colore=""):
+        self._di("svela " + colore, 6, "finito")
+
+    def close(self):
+        if self.p:
+            with contextlib.suppress(OSError):
+                self.p.stdin.close()                      # la copertina si apre da sola quando non ci siamo piu'
+            try:
+                self.p.wait(6)
+            except subprocess.TimeoutExpired:
+                self.p.kill()
+            self.p.stdout.close()
+
+
+def _scalda(valori):
+    """Tessere delle icone nella forma in arrivo, in un processo a parte. None se non servono."""
+    if valori.get("icone.adatta") != "tutte":
+        return None
+    return subprocess.Popen([sys.executable, os.path.join(HERE, "shapes.py"), "scalda", valori["icone.forma"], str(valori.get("icone.raggio", 24))],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _aspetta(p, secondi=60):
+    if p:
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            p.wait(secondi)
+
+
+def _colore_attuale():
+    try:
+        with open(os.path.join(HERE, "current")) as fh:
+            return fh.read().strip()
+    except OSError:
+        return ""
+
+
+@contextlib.contextmanager
+def _accento_libero(attesa=60):
+    """Il lucchetto di accent.sh: si aspetta che il cambio di prima abbia finito, e intanto non ne parte un altro."""
+    with open(os.path.join(HERE, ".lucchetto"), "w") as fh:
+        fine = time.time() + attesa
+        while True:
+            try:
+                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.time() > fine:                    # bloccato da qualcos'altro: si va avanti lo stesso
+                    break
+                time.sleep(.1)
+        yield fh
+
+
+def _cambia(scena, sfondi, schermi, salva, valori, suoni, lucchetto):
+    """Tutto quello che si vede, dietro la copertina. `sfondi` puo' essere vuoto. Alza un errore solo se Plasma rifiuta gli sfondi.
+    salva(): lo stato nuovo, scritto un attimo prima degli sfondi (se il PC si spegne durante l'attesa vale ancora il vecchio).
+    valori(): quelli per Studio, calcolati sullo stato nuovo."""
+    w = _walls()
+    scena.copri()
+    with tempfile.TemporaryDirectory(prefix="mocha-scena-") as d:
+        fatto, inizio = os.path.join(d, "fatto"), time.time()
+        salva()
+        if sfondi:
+            w.apply("per", sfondi, schermi)
+        amb = dict(os.environ, MOCHA_SCENA=fatto)
+        with contextlib.suppress(OSError, subprocess.SubprocessError):      # gli sfondi sono cambiati: il resto non annulla il tema
+            _suoni(suoni)
+            _imposta(valori(), amb)
+        # accento, schema dei colori, icone e cursore: accent.sh, che prende il lucchetto come numero 9
+        a = subprocess.Popen(["bash", "-c", 'exec 9<&"$1"; exec bash "$2" --force', "accento", str(lucchetto.fileno()), os.path.join(HERE, "accent.sh")],
+                             env=amb, pass_fds=(lucchetto.fileno(),), start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        while not os.path.exists(fatto) and a.poll() is None and time.time() - inizio < 15:
+            time.sleep(.05)
+        # i widget rileggono l'accento ogni 2 secondi, lo sfondo finisce il suo passaggio, Plasma ridisegna le icone
+        try:
+            scritto = os.path.getmtime(os.path.join(HERE, "current"))
+        except OSError:
+            scritto = inizio
+        time.sleep(min(2.5, max(0, scritto + 2.2 - time.time(), inizio + 1.7 - time.time())))
+        for _ in range(2):                                # risponde solo quando ha finito il resto
+            with contextlib.suppress(Exception):
+                w.plasma("print(1)")
+            time.sleep(.15)
+        scena.svela(_colore_attuale())
+
+
 def applica(ident, dillo=print):
     t = next((x for x in temi() if x["id"] == ident), None)
     if not t:
         raise ValueError("tema sconosciuto: " + ident)
     w = _walls()
-    with uno_alla_volta():
+    with uno_alla_volta(), contextlib.closing(Scena("Preparo il tema «%s»…" % t["nome"])) as scena, _accento_libero() as lucchetto:
         st = leggi()
         schermi = w.screens()
         if not schermi:
             raise RuntimeError("Plasma non dice quali schermi ci sono")
         dillo("Preparo lo sfondo di giorno e di notte…")
+        nuovi = {"icone.adatta": "tutte", "icone.forma": t["forma"], "accent.mode": "auto"}
+        icone = _scalda(nuovi)
         sfondi, barra = prepara(t, schermi)
         attuali = {str(s["id"]): s["image"] for s in schermi}
         prima = st.get("prima") or _ricorda(attuali)
@@ -259,23 +395,19 @@ def applica(ident, dillo=print):
             prima = dict(prima, coppia={} if cambiato_a_mano(c, attuali) else c)
         dc, cfg, fase = _giornata()
         m = momento(cfg, fase)
-        scrivi({"tema": ident, "momento": m, "sfondi": sfondi, "barra": barra, "schermi": misure(schermi), "prima": prima})
+        nuovo = {"tema": ident, "momento": m, "sfondi": sfondi, "barra": barra, "schermi": misure(schermi), "prima": prima}
         dillo("Applico il tema «%s»…" % t["nome"])
+        _aspetta(icone)
         try:
-            w.apply("per", sfondi[m], schermi)
+            _cambia(scena, sfondi[m], schermi, lambda: scrivi(nuovo), lambda: {**nuovi, **_vetro(prima.get("valori", {}))}, tema_suoni(t["suoni"]), lucchetto)
         except Exception:                                 # Plasma non risponde: resta valido quello che c'era
             if st:
                 scrivi(st)
             else:
-                os.remove(STATO)
+                with contextlib.suppress(FileNotFoundError):
+                    os.remove(STATO)
             raise
         _butta_coppia()
-        _suoni(tema_suoni(t["suoni"]))
-        _imposta({"icone.adatta": "tutte", "icone.forma": t["forma"], "accent.mode": "auto"})
-        _barra(prima.get("valori", {}))
-        for d in os.listdir(IMMAGINI):                    # restano solo le immagini del tema in uso
-            if d != ident:
-                shutil.rmtree(os.path.join(IMMAGINI, d), ignore_errors=True)
     dillo("Tema «%s» applicato" % t["nome"])
 
 
@@ -283,29 +415,37 @@ def togli(dillo=print):
     w = _walls()
     with uno_alla_volta():
         st = leggi()
-        if not st:
-            dillo("Nessun tema da togliere")
-            return False
-        p, schermi = st["prima"], w.screens()
+    if not st:
+        dillo("Nessun tema da togliere")
+        return False
+    with uno_alla_volta(), contextlib.closing(Scena("Rimetto tutto com'era…")) as scena, _accento_libero() as lucchetto:
+        p, schermi, assegna = st["prima"], w.screens(), {}
         attuali = {str(s["id"]): s["image"] for s in schermi}
         if not cambiato_a_mano(st, attuali):              # uno sfondo scelto dopo il tema resta
             c = p.get("coppia") or {}
             assegna = {k: f for k, f in (c["sfondi"][c["momento"]] if c else p.get("sfondi", {})).items() if f and os.path.exists(f)}
+        else:
+            c = {}
+        v = {"icone.forma": "squircle", **p.get("valori", {})}
+        _aspetta(_scalda(v))
+
+        def salva():
+            os.remove(STATO)
             if c:
                 scrivi(c, COPPIA)
-            if assegna:
-                w.apply("per", assegna, schermi)
+
+        def valori():
+            dc, cfg, fase = _giornata()
+            return {**v, **dc.vetro_valori(dc.glass_for(cfg, fase))} if cfg.get("enabled") else v
+        try:
+            _cambia(scena, assegna, schermi, salva, valori, p.get("suoni", ""), lucchetto)
+        except Exception:                                 # Plasma non risponde: il tema c'e' ancora, si puo' riprovare
+            scrivi(st)
+            if c:
+                _butta_coppia()
+            raise
         if p.get("rotazione"):
             w.set_rotation(True)
-        os.remove(STATO)
-        _suoni(p.get("suoni", ""))
-        v = dict(p.get("valori", {}))
-        dc, cfg, fase = _giornata()
-        if cfg.get("enabled"):
-            v.pop("top.bgAlpha", None)
-        _imposta(v)
-        if cfg.get("enabled"):
-            dc.set_glass(dc.glass_for(cfg, fase))
     dillo("Tutto come prima del tema")
     return True
 
@@ -488,6 +628,13 @@ def icone_di_prova():
     return d, scelte + ["mochaglass-store"]
 
 
+def scorta():
+    """Gli sfondi di tutti i temi, uno alla volta: poi applicarne uno e' questione di un attimo."""
+    w = _walls()
+    for t in temi():
+        prepara(t, w.screens())
+
+
 def anteprime():
     d, nomi = icone_di_prova()
     print(json.dumps({"icone": d, "app": nomi}), flush=True)
@@ -516,6 +663,8 @@ def main(a):
             pulisci_colori()
         elif cmd == "anteprime":
             anteprime()
+        elif cmd == "scorta":
+            scorta()
         elif cmd == "stato":
             print(json.dumps(leggi(), ensure_ascii=False, indent=1))
         else:

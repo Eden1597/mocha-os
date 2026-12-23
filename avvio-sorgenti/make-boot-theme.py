@@ -51,7 +51,7 @@ def magick(*args):
 # ------------------------------------------------------------------ GRUB
 # Menu di avvio v2: logo Mocha OS (lo stesso della schermata di caricamento), pannello di vetro centrato,
 # icone per ogni voce, conto alla rovescia con barra. Le voci Riavvia/Spegni/Firmware le aggiunge menu-avvio.sh.
-MENU = dict(left=0.30, top=0.36, width=0.40, height=0.31)
+MENU = dict(left=0.30, top=0.34, width=0.40, height=0.41)   # 7 voci intere: 3 kernel, ripristino, firmware, riavvia, spegni
 ICON = 44
 
 
@@ -110,6 +110,8 @@ def grub_selection(d, acc):
              "sw": (0, r + mid, r, r), "s": (r, r + mid, mid, r), "se": (r + mid, r + mid, r, r)}
     for name, (x, y, w, h) in parts.items():
         magick(big, "-crop", f"{w}x{h}+{x}+{y}", "+repage", os.path.join(d, f"select_{name}.png"))
+        # le voci non scelte hanno la stessa cornice, ma invisibile: senza, GRUB sposta in basso solo quella scelta
+        magick("-size", f"{w}x{h}", "xc:none", os.path.join(d, f"voce_{name}.png"))
     os.remove(big)
 
 
@@ -154,7 +156,7 @@ def grub_theme_txt(acc):
     bar_top = MENU["top"] + MENU["height"] + 0.055
     return f"""# Mocha OS — menu di avvio (generato da make-boot-theme.py)
 title-text: ""
-desktop-image: "background.png"
+desktop-image: "sfondo.png"
 desktop-image-scale-method: "stretch"
 desktop-color: "{BASE}"
 terminal-font: "Inter Regular 20"
@@ -175,12 +177,17 @@ terminal-height: "80%"
     selected_item_color = "{TEXT}"
     item_height = 44
     item_padding = 18
-    item_spacing = 42
+    item_spacing = 34
     icon_width = {ICON}
     icon_height = {ICON}
     item_icon_space = 22
+    item_pixmap_style = "voce_*.png"
     selected_item_pixmap_style = "select_*.png"
-    scrollbar = false
+    scrollbar = true
+    scrollbar_width = 8
+    scrollbar_slice = "center"
+    scrollbar_frame = "scorri_fondo_*.png"
+    scrollbar_thumb = "scorri_*.png"
 }}
 
 + progress_bar {{
@@ -208,6 +215,14 @@ terminal-height: "80%"
 """
 
 
+def grub_scrollbar(d, acc):
+    """Barra di scorrimento: compare da sola solo se le voci non ci stanno tutte."""
+    for nome, col in (("scorri_fondo", "rgba(255,255,255,0.10)"), ("scorri", acc)):
+        for parte in ("n", "c", "s"):
+            magick("-size", "8x4", "xc:none", "-fill", col, "-draw", "rectangle 0,0 7,3",
+                   os.path.join(d, f"{nome}_{parte}.png"))
+
+
 def grub_terminal_box(d):
     """Riquadro della console (tasto e/c): vetro scuro semplice, 9-slice."""
     for name, (w, h) in {"nw": (8, 8), "n": (4, 8), "ne": (8, 8), "w": (8, 4), "c": (4, 4),
@@ -215,13 +230,95 @@ def grub_terminal_box(d):
         magick("-size", f"{w}x{h}", "xc:" + CRUST, os.path.join(d, f"terminal_box_{name}.png"))
 
 
+# ------------------------------------------------------------------ rEFInd (menu a icone, si usa anche col mouse)
+# rEFInd scrive solo in inglese: le sue scritte sono spente e i nomi stanno dentro le icone.
+GRANDE, PICCOLA = 288, 192
+
+
+def _icona(out, lato, disegno, nome, corpo, testo):
+    """Icona quadrata con il disegno in alto e il nome sotto."""
+    svg = out + ".svg"
+    with open(svg, "w") as fh:
+        fh.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="0 0 96 96">{disegno}</svg>')
+    alto = round(lato * 0.17)
+    magick("-size", f"{lato}x{lato}", "xc:none",
+           "(", "-background", "none", svg, "-resize", f"{corpo}x{corpo}", ")", "-gravity", "north", "-geometry", f"+0+{alto}", "-composite",
+           "-font", FONT_BOLD if lato == GRANDE else FONT, "-pointsize", testo, "-fill", TEXT, "-gravity", "south",
+           "-annotate", f"+0+{round(lato * 0.11)}", nome, out)
+    os.remove(svg)
+
+
+def _cornice(out, lato, r, acc):
+    """Riquadro della scelta: vetro tinto con l'accento, come nel menu di GRUB."""
+    k = 3
+    n = lato * k
+    magick("-size", f"{n}x{n}", "xc:none",
+           "(", "-size", f"{n}x{n}", "xc:none", "-fill", acc, "-draw", f"roundrectangle {2*k},{2*k} {n-2*k},{n-2*k} {r*k},{r*k}",
+           "-channel", "A", "-evaluate", "multiply", "0.26", "+channel", ")", "-compose", "over", "-composite",
+           "(", "-size", f"{n}x{n}", "xc:none", "-fill", "none", "-stroke", acc, "-strokewidth", str(2 * k),
+           "-draw", f"roundrectangle {2*k},{2*k} {n-2*k},{n-2*k} {r*k},{r*k}", "-channel", "A", "-evaluate", "multiply", "0.75", "+channel", ")",
+           "-compose", "over", "-composite", "-resize", f"{lato}x{lato}", out)
+
+
+def refind_background(out, acc):
+    args = ["-size", f"{W}x{H}", f"gradient:{BASE}-{CRUST}",
+            "(", "-size", f"{W}x{H}", "xc:none", "-fill", acc,
+            "-draw", f"circle {W*0.20:.0f},{H*0.28:.0f} {W*0.20+560:.0f},{H*0.28:.0f}",
+            "-fill", MAUVE, "-draw", f"circle {W*0.82:.0f},{H*0.80:.0f} {W*0.82+480:.0f},{H*0.80:.0f}",
+            "-fill", BLUE, "-draw", f"circle {W*0.74:.0f},{H*0.10:.0f} {W*0.74+300:.0f},{H*0.10:.0f}",
+            "-channel", "A", "-evaluate", "multiply", "0.30", "+channel", "-blur", "0x170", ")",
+            "-compose", "over", "-composite"]
+    logo = grub_logo()
+    if logo:
+        args += ["(", logo, "-resize", "125%", ")", "-gravity", "north", "-geometry", "+0+150", "-compose", "over", "-composite"]
+    args += ["-font", FONT, "-pointsize", "30", "-fill", SUBTEXT, "-gravity", "north", "-annotate", "+0+398", "Scegli cosa avviare",
+             "-pointsize", "24", "-gravity", "south", "-annotate", "+0+120", "Se non tocchi nulla, tra pochi secondi parte Mocha OS",
+             "-fill", OVERLAY, "-annotate", "+0+64", "Clic, oppure ← →  scegli    ·    ↓  altre azioni    ·    Invio  avvia"]
+    magick(*args, "-depth", "8", out)
+
+
+def build_refind(acc):
+    d = os.path.join(BUILD, "refind")
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(os.path.join(d, "icone"))
+    refind_background(os.path.join(d, "sfondo.png"), acc)
+    _cornice(os.path.join(d, "scelta-grande.png"), GRANDE * 9 // 8, 40, acc)
+    _cornice(os.path.join(d, "scelta-piccola.png"), PICCOLA * 4 // 3, 32, acc)
+    st = f'fill="none" stroke="{TEXT}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"'
+    grandi = {
+        "mocha": ("Mocha OS", f'<rect x="6" y="6" width="84" height="84" rx="26" fill="{acc}" fill-opacity="0.18" stroke="{acc}" stroke-width="5"/>'
+                  f'<path d="M30 68 V30 L48 52 L66 30 V68" fill="none" stroke="{TEXT}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'),
+        "versioni": ("Altre versioni", f'<path d="M48 14 L84 32 L48 50 L12 32 Z" {st}/><path d="M12 48 L48 66 L84 48" {st}/><path d="M12 64 L48 82 L84 64" {st}/>'),
+        "windows": ("Windows", f'<rect x="14" y="14" width="31" height="31" rx="4" {st}/><rect x="51" y="14" width="31" height="31" rx="4" {st}/>'
+                    f'<rect x="14" y="51" width="31" height="31" rx="4" {st}/><rect x="51" y="51" width="31" height="31" rx="4" {st}/>'),
+    }
+    piccole = {   # nomi fissi: li cerca rEFInd
+        "func_firmware": ("Firmware", f'<rect x="24" y="24" width="48" height="48" rx="8" {st}/><rect x="38" y="38" width="20" height="20" rx="3" {st}/>'
+                          f'<path d="M36 12 V24 M48 12 V24 M60 12 V24 M36 72 V84 M48 72 V84 M60 72 V84 M12 36 H24 M12 48 H24 M12 60 H24 M72 36 H84 M72 48 H84 M72 60 H84" {st}/>'),
+        "func_reset": ("Riavvia", f'<path d="M74 48 A26 26 0 1 1 64 27" {st}/><path d="M66 14 L66 30 L50 30" {st}/>'),
+        "func_shutdown": ("Spegni", f'<path d="M62 26 A28 28 0 1 1 34 26" {st}/><path d="M48 14 V46" {st}/>'),
+    }
+    for f, (nome, dis) in grandi.items():
+        _icona(os.path.join(d, "icone", f + ".png"), GRANDE, dis, nome, 136, 30)
+    for f, (nome, dis) in piccole.items():
+        _icona(os.path.join(d, "icone", f + ".png"), PICCOLA, dis, nome, 72, 24)
+    # puntatore del mouse: nome fisso, lo cerca rEFInd
+    svg = os.path.join(d, "p.svg")
+    with open(svg, "w") as fh:
+        fh.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 48 48"><path d="M4 3 L4 37 L13 29 L19 43 L26 40 L20 27 L32 26 Z" fill="{TEXT}" stroke="{CRUST}" stroke-width="3" stroke-linejoin="round"/></svg>')
+    magick("-background", "none", svg, "-resize", "48x48", os.path.join(d, "icone", "mouse.png"))
+    os.remove(svg)
+    return d
+
+
 def build_grub(acc):
     d = os.path.join(BUILD, "grub", "mochaglass")
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d, exist_ok=True)
-    grub_background(os.path.join(d, "background.png"), acc)
+    grub_background(os.path.join(d, "sfondo.png"), acc)
     grub_selection(d, acc)
     grub_icons(d, acc)
+    grub_scrollbar(d, acc)
     grub_terminal_box(d)
     grub_fonts(d)
     with open(os.path.join(d, "theme.txt"), "w") as fh:
@@ -507,6 +604,7 @@ def main():
     print("accento:", acc)
     print("Plymouth:", build_plymouth(acc))   # prima Plymouth: il menu usa il suo logo
     print("GRUB:", build_grub(acc))
+    print("rEFInd:", build_refind(acc))
     print("anteprima:", preview(acc))
     with open(os.path.join(BUILD, "accent"), "w") as fh:
         fh.write(acc + "\n")

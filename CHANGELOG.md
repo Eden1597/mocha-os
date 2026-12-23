@@ -14,6 +14,13 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Video e foto in ogni formato:** i codec non saranno nella ISO, per via dei brevetti. Li aggiunge un clic nel Benvenuto, alla pagina Programmi, oppure Driver.
 - **Marchi di Fedora:** nella ricetta della ISO i pacchetti con nome e logo di Fedora sono sostituiti da quelli neutri. L'avviso che Mocha OS non è fornito né assistito dal Progetto Fedora sta nell'installatore, in Impostazioni › Sistema e nella pagina del progetto.
 
+### Cambiare tema senza scatti
+
+- **Prima si prepara, poi cambia tutto insieme.** Compare «Preparo il tema…» e, quando è tutto pronto, una lama di luce scopre sfondo, colori, icone e barra nello stesso momento, su ogni monitor. Vale anche per «Torna a com'era».
+- **Più veloce:** circa 8 secondi invece di oltre 15; la prima volta di ogni tema può volerci qualche secondo in più. Per circa 5 secondi lo schermo resta fermo e non prende clic.
+- **Se qualcosa si blocca** il caricamento sparisce da solo.
+- **Icone:** nel cambio di tema passano con la luce; se cambi solo la forma, nel dock si trasformano come prima.
+
 ### Lo sfondo cambia come nel video
 
 - Il nuovo sfondo entra dietro una **lama di luce obliqua** del colore d'accento. Vale quando scegli uno sfondo o un tema, con la rotazione e nel passaggio tra giorno e notte, che è più lento. Serve «Sfondi vivi» acceso.

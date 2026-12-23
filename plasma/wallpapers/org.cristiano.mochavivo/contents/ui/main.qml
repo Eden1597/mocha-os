@@ -90,7 +90,9 @@ WallpaperItem {
     property color orlo: Kirigami.Theme.highlightColor
     readonly property bool senzaShader: GraphicsInfo.api === GraphicsInfo.Software     // lì dissolvenza semplice
     function leggiAccento() {
-        const v = readFile(home + "/.local/share/mochaglass-accent/current").trim()
+        // «arrivo» è scritto da accent.sh prima di toccare il desktop: il colore c'è già mentre passa la luce
+        const cartella = home + "/.local/share/mochaglass-accent/"
+        const v = (readFile(cartella + "arrivo") || readFile(cartella + "current")).trim()
         orlo = /^#[0-9a-fA-F]{6}$/.test(v) ? v : Kirigami.Theme.highlightColor
     }
     // l'accento del nuovo sfondo arriva a passaggio iniziato: il filo di luce ci passa sfumando
