@@ -176,6 +176,10 @@ def main():
                     and sh("systemctl", "--user", "is-enabled", n).stdout.strip() == "enabled" and not ha(".config/systemd/user/" + n):
                 attivi.append("attivo qui ma non nella ISO: " + n)
         esito(attivi, "tutti i servizi attivi qui ci sono anche nella ISO")
+        fermi = set(re.findall(r'"(mocha[\w.-]+)"', re.search(r"NON_ATTIVARE = \{(.*?)\}", leggi(t + "/usr/bin/mochaos-aggiorna"), re.S).group(1)))
+        esito(["spento qui ma si accenderebbe da solo a chi installa: " + n for n in sorted(os.listdir(pay + "/.config/systemd/user"))
+               if n not in fermi and "[Install]" in leggi(pay + "/.config/systemd/user/" + n)
+               and sh("systemctl", "--user", "is-enabled", n).stdout.strip() == "disabled"], "nessun servizio facoltativo si accende da solo")
 
     print("Aggiornamenti")
     fonti = {os.path.basename(f): leggi(f) for f in glob.glob(QUI + "/fonti/*.repo")}

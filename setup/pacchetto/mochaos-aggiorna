@@ -45,7 +45,8 @@ CODICE = (".py", ".qml", ".js", ".mjs", ".sh", ".frag", ".vert", ".glsl", ".desk
 
 
 # si attivano solo da chi li vuole (Impostazioni): cambiare sfondo da soli non è un comportamento di partenza
-NON_ATTIVARE = {"mochaglass-wallpapers.timer", "mochaglass-ponte.service"}          # il ponte si accende solo dalla sua finestra
+NON_ATTIVARE = {"mochaglass-wallpapers.timer", "mochaglass-ponte.service",          # il ponte si accende solo dalla sua finestra
+                "mochaglass-benessere.service"}       # acqua e pause: spenti finché non li accendi tu
 # «Torna all'inizio»: impostazioni di aspetto che si azzerano. Documenti, app, account e chiavi non c'entrano.
 ASPETTO = ["plasma-org.kde.plasma.desktop-appletsrc", "plasmashellrc", "kdeglobals", "kwinrc", "plasmarc", "kcminputrc",
            "ksplashrc", "kscreenlockerrc", "darklyrc", "kdedefaults", "mochaglass/studio", "mochaglass/isola.json",
