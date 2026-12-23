@@ -39,7 +39,7 @@ class SettingsTest(unittest.TestCase):
                     self.assertIn(it["id"], S.TOOLS)
             for q in c["quick"]:
                 self.assertIn(q, ("wifi", "bt", "volume", "mic", "bright", "night", "screens", "accent", "modes",
-                                  "dnd", "profile", "keys", "browser", "user", "about", "grafica", "ai", "vivi", "profili", "isola"))
+                                  "dnd", "profile", "keys", "browser", "user", "about", "grafica", "ai", "vivi", "profili", "pronte", "isola"))
 
 
 if __name__ == "__main__":

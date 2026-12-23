@@ -4,7 +4,7 @@
   pronte.py impara     segna quali file usano le app della dock aperte adesso (solo programmi, mai i tuoi dati)
   pronte.py scalda     li rilegge, a priorità bassissima
   pronte.py stato      acceso o spento, app conosciute e MB
-  pronte.py on|off     accende o spegne
+  pronte.py on|off     accende, o spegne: ferma il timer e cancella l'elenco (anche da Impostazioni › App)
   pronte.py telegram on|off   Telegram parte con l'accesso, nascosto vicino all'orologio (spento finché non lo scegli tu:
                        va in rete e tiene occupati circa 400 MB)
 
@@ -16,11 +16,13 @@ import ctypes
 import json
 import os
 import re
+import subprocess
 import sys
 
 HOME = os.path.expanduser("~")
 CONF = os.path.join(HOME, ".config/mochaglass/pronte.json")
 ELENCO = os.path.join(HOME, ".local/state/mochaglass-pronte.json")
+UNITA = ("mochaglass-pronte-impara.timer", "mochaglass-pronte.service")
 DOCK = os.path.join(HOME, ".config/plasma-org.kde.plasma.desktop-appletsrc")
 TETTO_MB = 900              # mai più di così in tutto
 TETTO_APP_MB = 350          # e per ogni app
@@ -60,6 +62,16 @@ def salva(p, d):
 
 def acceso():
     return carica(CONF, {}).get("on", True)
+
+
+def interruttore(on):
+    salva(CONF, {"on": on})
+    subprocess.run(["systemctl", "--user", "enable" if on else "disable", "--now", UNITA[0]], stderr=subprocess.DEVNULL, check=False)
+    subprocess.run(["systemctl", "--user", "enable" if on else "disable", UNITA[1]], stderr=subprocess.DEVNULL, check=False)
+    if on:
+        impara()
+    elif os.path.exists(ELENCO):
+        os.remove(ELENCO)
 
 
 def app_della_dock(testo):
@@ -188,7 +200,7 @@ def main(argv):
     elif cosa == "scalda":
         scalda()
     elif cosa in ("on", "off"):
-        salva(CONF, {"on": cosa == "on"})
+        interruttore(cosa == "on")
     elif cosa == "telegram" and argv[1:] in (["on"], ["off"]):
         telegram(argv[1] == "on")
     elif cosa == "stato":

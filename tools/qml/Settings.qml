@@ -328,7 +328,7 @@ Window {
                         Layout.fillWidth: true
                         sourceComponent: ({ wifi: qWifi, bt: qBt, volume: qVolume, mic: qMic, bright: qBright, night: qNight,
                                             screens: qScreens, accent: qAccent, modes: qModes, dnd: qDnd, profile: qProfile,
-                                            keys: qKeys, browser: qBrowser, user: qUser, about: qAbout, grafica: qGrafica, ai: qAi, vivi: qVivi, profili: qProfili, isola: qIsola })[modelData] || null
+                                            keys: qKeys, browser: qBrowser, user: qUser, about: qAbout, grafica: qGrafica, ai: qAi, vivi: qVivi, profili: qProfili, pronte: qPronte, isola: qIsola })[modelData] || null
                     }
                 }
                 SectionTitle { text: "ALTRE IMPOSTAZIONI"; visible: win.cat && win.cat.items.length; Layout.topMargin: 6 }
@@ -472,6 +472,10 @@ Window {
                 }
             }
         } }
+    Component { id: qPronte
+        ToggleCard { icon: "system-run-symbolic"; title: "App pronte dopo l'accesso"; on: !!win.st.pronte
+                     status: win.st.pronte ? "Rileggo in anticipo le app della dock, senza avviarle" : "Spento, elenco cancellato"
+                     onToggled: v => api.toggle("pronte", v) } }
     Component { id: qVivi
         ToggleCard { icon: "preferences-desktop-wallpaper-symbolic"; title: "Sfondi vivi"; on: !!win.st.vivi
                      status: win.st.vivi ? "Lo sfondo respira e segue il meteo (pausa in Gioco)" : "Sfondo fermo"

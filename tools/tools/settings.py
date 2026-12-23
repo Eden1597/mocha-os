@@ -89,7 +89,7 @@ CATEGORIES = [
                P("kcm_kwinoptions", "Comportamento finestre", "Clic, focus e spostamento", "focus-windows-symbolic", "finestre clic"),
                P("kcm_kwin_virtualdesktops", "Desktop virtuali", "Più scrivanie", "view-grid-symbolic", "desktop virtuali")]},
     {"id": "app", "sym": "view-app-grid-symbolic", "title": "App", "icon": "preferences-desktop-default-applications", "desc": "App predefinite, avvio e permessi",
-     "quick": ["browser", "profili"],
+     "quick": ["browser", "pronte", "profili"],
      "items": [T("store", "Mocha Store", "Installa e aggiorna le app", "mochaglass-store", "installa aggiorna negozio"),
                T("windows", "Mocha Windows", "Programmi Windows (.exe, .msi): impostazioni di Wine", "mochaglass-windows", "windows exe msi wine programmi"),
                P("kcm_componentchooser", "App predefinite", "Browser, posta, lettore musicale...", "preferences-desktop-apps-symbolic", "predefinite browser"),
@@ -164,7 +164,7 @@ def installed_kcms():
 QUICK_NAMES = {"wifi": "Wi-Fi", "bt": "Bluetooth", "volume": "Volume", "mic": "Microfono", "bright": "Luminosità",
                "night": "Luce notturna", "screens": "Schermi collegati", "accent": "Colore d'accento", "modes": "Modalità",
                "dnd": "Non disturbare", "profile": "Prestazioni", "keys": "Scorciatoie", "browser": "Browser predefinito",
-               "user": "Utente", "about": "Informazioni sul PC", "ai": "Quale IA usare", "vivi": "Sfondi vivi", "profili": "Profili per app"}
+               "user": "Utente", "about": "Informazioni sul PC", "ai": "Quale IA usare", "vivi": "Sfondi vivi", "profili": "Profili per app", "pronte": "App pronte dopo l'accesso"}
 
 
 def search(query, cats):
@@ -396,6 +396,7 @@ class Api(QObject):
             s["profili"] = json.loads(sh(sys.executable, os.path.join(MODES_DIR, "profili.py"), "elenco") or "[]")
         except ValueError:
             s["profili"] = []
+        s["pronte"] = core.load_json(os.path.join(core.HOME, ".config/mochaglass/pronte.json"), {}).get("on", True)
         s["vivi"] = "acceso" in sh(sys.executable, os.path.join(core.HOME, ".local/share/mochaglass-accent/vivi.py"), "stato")
         try:
             import modes
@@ -511,6 +512,8 @@ class Api(QObject):
             self._state["profili"] = [dict(r, on=on if r["id"] == what[8:] else r["on"]) for r in self._state.get("profili", [])]
             self.stateChanged.emit()
             return
+        elif what == "pronte":
+            sh(sys.executable, os.path.join(core.HOME, ".local/share/mochaglass-auto/pronte.py"), "on" if on else "off")
         elif what == "vivi":
             sh(sys.executable, os.path.join(core.HOME, ".local/share/mochaglass-accent/vivi.py"), "on" if on else "off")
         elif what == "night":
