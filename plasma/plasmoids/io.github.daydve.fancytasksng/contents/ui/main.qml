@@ -432,7 +432,7 @@ PlasmoidItem {
         id: internalTasksModel
 
         virtualDesktop: virtualDesktopInfo.currentDesktop
-        screenGeometry: tasks.containment.screenGeometry
+        screenGeometry: tasks.containment?.screenGeometry ?? Qt.rect(0, 0, 0, 0)
         activity: activityInfo.currentActivity
 
         onLauncherListChanged: {

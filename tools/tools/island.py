@@ -743,7 +743,7 @@ def main(cmd, args):
                 self.in_fondo(lambda: [self._converted.emit(c) for c in (misura(text),) if c])
 
         def on_ponte(self, _conn, _mitt, _via, _ifc, _nome, par):
-            """È arrivato qualcosa dal telefono (Ponte rapido)."""
+            """È arrivato qualcosa dal telefono (finestra «Telefono»)."""
             from tools import ponte
             try:
                 ev = json.loads(par.unpack()[0])

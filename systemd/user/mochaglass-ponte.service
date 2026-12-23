@@ -1,5 +1,5 @@
 [Unit]
-Description=Ponte rapido: il telefono manda foto, link e file, e fa da telecomando per Mocha TV
+Description=Mocha OS, Telefono: il telefono manda foto, link e file, e fa da telecomando per Mocha TV
 PartOf=graphical-session.target
 After=plasma-workspace.target
 

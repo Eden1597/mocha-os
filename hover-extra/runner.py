@@ -254,7 +254,7 @@ TOOLS = [  # (parole, comando mt, testo, sottotesto, icona)
      "La pagina scorre da sola e diventa una sola immagine", "mochaglass-cattura-lunga"),
     (("trasmetti", "trasmetti alla tv", "miracast", "smart view"), "trasmetti", "Trasmetti alla TV",
      "Lo schermo del PC sulla TV, senza cavo", "mochaglass-trasmetti"),
-    (("ponte rapido", "ponte", "telefono", "iphone", "manda al telefono", "abbina telefono"), "ponte", "Ponte rapido",
+    (("ponte rapido", "ponte", "telefono", "iphone", "manda al telefono", "abbina telefono", "collega telefono"), "telefono", "Telefono",
      "Foto, link, testo e file fra il telefono e questo PC", "smartphone"),
     (("perche non si apre", "non si apre", "app che si chiude"), "perche", "Perché non si apre",
      "Il motivo dell'ultima app che si è chiusa da sola", "dialog-question"),

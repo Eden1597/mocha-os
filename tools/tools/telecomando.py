@@ -1,7 +1,7 @@
 """Il telefono comanda mouse, tastiera e volume di questo PC (lo usa il servizio del Ponte, tools/ponte.py).
 
 Come è protetto:
-  - parte solo se l'hai acceso tu in «Ponte rapido» e hai detto sì alla richiesta di KDE (portale RemoteDesktop):
+  - parte solo se l'hai acceso tu in «Telefono» e hai detto sì alla richiesta di KDE (portale RemoteDesktop):
     il permesso si toglie anche da Impostazioni di sistema, e i comandi passano solo da lì;
   - a schermo bloccato non passa niente; se non si riesce a sapere se è bloccato, si fa come se lo fosse;
   - il collegamento con KDE resta aperto solo mentre lo usi: dopo dieci minuti fermi si chiude;

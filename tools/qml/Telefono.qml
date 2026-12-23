@@ -95,7 +95,7 @@ Window {
             Testata {
                 icona: "mochaglass-ponte"; titolo: win.altro ? "Collega un altro" : "Telefono"
                 sotto: !win.pronto ? "Mi preparo…" : win.collega ? "Foto, file, link e telecomando, senza app"
-                     : win.s.usa ? win.s.usa + " sta comandando il PC" : win.acceso ? "Pronto nella rete «" + win.s.rete + "»" : "Il collegamento è fermo"
+                     : win.s.usa ? win.s.usa + " sta comandando il PC" : win.acceso ? "Pronto nella rete «" + win.s.rete + "»" : "Il collegamento è spento"
                 stato: !win.pronto || win.collega ? "transparent" : win.s.usa ? Theme.accent : win.acceso ? Theme.green : Theme.peach
                 onChiudi: Qt.quit()
                 Tasto { visible: win.altro; text: "Indietro"; onClicked: win.altro = false }

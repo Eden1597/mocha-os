@@ -9,7 +9,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Cattura lunga e testo rapido** funzionano subito: il pacchetto porta con sé il programma che gira la rotella e incolla.
 - **Aggiornamenti:** la prossima ISO tiene attive le fonti di Darkly (stile delle finestre) e Panel Colorizer (vetro della barra). Prima quei due pacchetti non si aggiornavano più.
 - **«App pronte dopo l'accesso» è già accesa.** Si spegne da Impostazioni › App.
-- **Acqua e pause e Telegram nascosto all'accesso** restano spenti finché non li accendi.
+- **Acqua e pause** resta spento finché non lo accendi. Anche Telegram nascosto all'accesso, che per ora si accende solo dal terminale.
 
 ### Ancora sperimentale
 
@@ -69,7 +69,7 @@ Queste novità sono state provate con dati e dispositivi finti, o solo per poco:
 ### Ritocchi prima della ISO
 
 - **Finestre su misura:** Pulizia, Note, «Perché è lento?» e Custodia sono alte quanto quello che mostrano. Sui portatili piccoli nessuna finestra esce più dallo schermo.
-- **Scritte più leggibili:** le più piccole passano da 11 a 12 pixel.
+- **Scritte più leggibili:** negli strumenti le più piccole passano da 11 a 12 pixel.
 - **Impostazioni:** icone a linea e di un colore solo; restano a colori quelle delle app di Mocha OS. Quelle sul fondo colorato ora si vedono bene.
 - **Finestre più rapide:** si aprono e si chiudono in circa un quinto di tempo in meno. L'isola resta com'era.
 - **Promemoria:** quando ne scade uno senti un suono, tranne con «Non disturbare».

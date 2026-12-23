@@ -131,7 +131,7 @@ REGOLE = [
      "parole": ["scanner", "scansione", "scansionare"], "spiega": "Driver degli scanner e Skanpage per acquisire documenti."},
     {"id": "impronte", "titolo": "Lettore di impronte", "tipo": "ufficiale", "pacchetti": ["fprintd", "fprintd-pam"],
      "quando": {"usb": ["06cb", "27c6", "138a", "1c7a", "04f3:0c", "10a5"]}, "parole": ["impronta", "impronte", "fingerprint", "lettore impronte"],
-     "spiega": "Accesso e sblocco con il dito, da Impostazioni › Utenti."},
+     "spiega": "Accesso e sblocco con il dito, da Impostazioni › Account e privacy › Utenti."},
     {"id": "v4l2loopback", "titolo": "Webcam virtuale (OBS, telefono come webcam)", "tipo": "rpmfusion", "fonte": "rpmfusion-free",
      "pacchetti": ["akmod-v4l2loopback"], "quando": {}, "parole": ["webcam virtuale", "obs", "virtual camera", "droidcam"],
      "spiega": "Permette a OBS e alle app del telefono di comparire come webcam."},

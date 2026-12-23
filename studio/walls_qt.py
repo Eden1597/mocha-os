@@ -1,5 +1,5 @@
 """Oggetto QML `walls` per la pagina Sfondi di Mocha Studio (logica in walls.py)."""
-import os, shutil, threading
+import os, shutil, subprocess, sys, threading
 
 from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot
 
@@ -401,6 +401,7 @@ class WallsBackend(QObject):
                     res = temi_qt.applica_coppia(mode, {**picks2, **coppie})
                 else:
                     res = walls.apply(mode, picks2, scr)
+                    subprocess.run([sys.executable, temi_qt.MOTORE, "scelto"], capture_output=True, timeout=120)
                 msg = ("ok|" + "; ".join(warn)) if res else "niente da applicare"
             except Exception as e:
                 msg = "errore: %s" % e

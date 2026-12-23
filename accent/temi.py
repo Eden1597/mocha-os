@@ -7,6 +7,7 @@
   temi.py aggiorna          porta lo sfondo al momento giusto, giorno o notte (lo chiama daycycle.py)
   temi.py stato             stato in JSON
   temi.py sfondi per|same|span JSON   sfondi scelti a mano che di giorno e di notte cambiano colori (vedi coppia)
+  temi.py scelto            dopo uno sfondo messo a mano: ferma giorno e notte, rimette il vetro della barra
   temi.py pulisci           toglie le colorazioni provate e non in uso
   temi.py anteprime         prepara miniature e icone di prova per Mocha Studio, e le elenca (JSON, una riga ciascuna)
 
@@ -357,7 +358,25 @@ def coppia(mode, scelta):
         c["momento"] = momento(cfg, fase)
         w.apply("per", c["sfondi"][c["momento"]], schermi)
         scrivi(c, COPPIA)
+        st = leggi()
+        if st and not st.get("libero"):
+            scrivi(dict(st, libero=True))                 # il tema tiene icone e suoni, lo sfondo no
+        _barra(st.get("prima", {}).get("valori", {}))
     return c
+
+
+def scelto_a_mano():
+    """Studio ha appena messo sfondi qualsiasi: niente piu' giorno e notte, e la barra torna al suo vetro."""
+    with uno_alla_volta():
+        st, c = leggi(), leggi_coppia()
+        if not st and not c:
+            return
+        attuali = {str(s["id"]): s["image"] for s in _walls().screens()}
+        if c and cambiato_a_mano(c, attuali):
+            _butta_coppia()
+        if st and not st.get("libero") and cambiato_a_mano(st, attuali):
+            scrivi(dict(st, libero=True))
+        _barra(st.get("prima", {}).get("valori", {}))
 
 
 def pulisci_colori():
@@ -491,6 +510,8 @@ def main(a):
             aggiorna()
         elif cmd == "sfondi" and len(a) > 2:
             coppia(a[1], json.loads(a[2]))
+        elif cmd == "scelto":
+            scelto_a_mano()
         elif cmd == "pulisci":
             pulisci_colori()
         elif cmd == "anteprime":

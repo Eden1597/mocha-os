@@ -1,8 +1,8 @@
-"""«Ponte rapido»: il telefono e questo PC si passano foto, file, link e testo, senza app sul telefono.
+"""«Telefono» (prima «Ponte rapido»): il telefono e questo PC si passano foto, file, link e testo, senza app sul telefono.
 Lo stesso servizio fa da telecomando per Mocha TV e, se lo accendi, per tutto il PC (tools/telecomando.py).
 
     mt.py telefono           la finestra «Telefono»: collega, manda file, chi può comandare il PC
-    mt.py ponte              la finestra di prima, «Ponte rapido»
+    mt.py ponte              la stessa finestra (nome di prima)
     mt.py ponte scollega     ferma subito il telefono che comanda il PC, finché sul PC non dici «Consenti» (lo usa l'isola)
     mt.py ponte consenti ID  quel telefono può riprendere
     mt.py ponte servizio     il servizio (mochaglass-ponte.service)
@@ -1228,7 +1228,7 @@ def scheda(ev):
     da = ev.get("da") or "telefono"
     base = {"kind": "ponte", "color": "", "sempre": True, "durata": 9000}
     if ev["tipo"] == "abbinato":
-        return dict(base, icon="smartphone", label=da + " abbinato", sub="Ora può mandarti foto, link e testo", detail="", actions=[], durata=5000)
+        return dict(base, icon="smartphone", label=da + " collegato", sub="Ora può mandarti foto, link e testo", detail="", actions=[], durata=5000)
     if ev["tipo"] == "telecomando":
         return dict(base, icon="smartphone", label=da + " comanda il PC", sub="Mouse, tastiera e volume", detail="",
                     actions=[{"id": "ponte-scollega", "label": "Scollega"}], durata=8000)
@@ -1254,7 +1254,7 @@ def scheda(ev):
 
 
 # ------------------------------------------------------------------ la finestra
-def finestra(quale="Ponte"):
+def finestra():
     from PySide6.QtCore import QObject, Signal, Slot
 
     class Api(QObject):
@@ -1340,7 +1340,7 @@ def finestra(quale="Ponte"):
             os.makedirs(cartella(), exist_ok=True)
             subprocess.Popen(["xdg-open", cartella()], start_new_session=True)
 
-    return core.run(quale, Api())
+    return core.run("Telefono", Api())
 
 
 def ordina(m):
@@ -1361,4 +1361,4 @@ def main(cmd, args):
         return ordina({"op": "scollega"})
     if len(args) > 1 and args[0] == "consenti":
         return ordina({"op": "consenti", "id": args[1]})
-    return servizio() if args and args[0] == "servizio" else finestra("Telefono" if cmd == "telefono" else "Ponte")
+    return servizio() if args and args[0] == "servizio" else finestra()

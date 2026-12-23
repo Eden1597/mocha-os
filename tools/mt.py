@@ -25,7 +25,7 @@
   mt.py perche                 perché l'ultima app non si è aperta
   mt.py custodia [copia]       Custodia: copie cifrate dei file su un disco esterno
   mt.py telefono               Telefono: collega iPhone o Android, manda file, chi può comandare il PC
-  mt.py ponte [servizio]       Ponte rapido: foto, link, testo e file col telefono (e telecomando per la TV)
+  mt.py telefono               Telefono: foto, link, testo e file col telefono (e telecomando per la TV)
   mt.py sottotitoli            Sottotitoli dal vivo di quello che si sente dal PC (di nuovo per spegnere)
   mt.py cattura-lunga          Cattura lunga: la pagina scorre da sola e diventa una sola immagine o un PDF
   mt.py trasmetti              Trasmetti alla TV: lo schermo del PC su una TV vicina, senza cavo
