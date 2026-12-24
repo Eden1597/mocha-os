@@ -26,6 +26,7 @@ echo "Cerco segreti e dati personali…"
 if ! python3 "$QUI/cerca_segreti.py" "$T"; then
   echo "Non ho caricato niente: prima vanno tolte le voci qui sopra."; exit 1
 fi
+python3 "$QUI/archivi_uguali.py" "$T" "$REPO"
 rsync -a --delete --exclude=/.git --exclude=/build "$T/" "$REPO/"
 cd "$REPO"
 git add -A

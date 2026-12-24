@@ -89,7 +89,7 @@ Campi di testo: dentro ogni `TextInput` o `TextEdit` metti `Destro {}` (tasto de
 
 Finestre con i controlli di Qt (Studio, Store): stile `MochaStile`, scelto con `QQuickStyle.setStyle`, mai con la variabile d'ambiente, che passerebbe ai programmi aperti da lì.
 
-Tastiera: `Btn` risponde a Invio e Spazio ma non riceve il fuoco con Tab e non ha un nome per chi usa la lettura dello schermo. Finché il componente è così, aggiungi `activeFocusOnTab: true` e `Accessible.role`/`Accessible.name` dove lo usi.
+Tastiera: `Btn` e `Chiudi` prendono il fuoco con Tab, rispondono a Invio e Spazio e mostrano un bordo di 2 px. Esc deve chiudere anche col fuoco su un pulsante: usa `Shortcut { sequence: "Escape" }`, oppure i tasti su un elemento che contiene i pulsanti, mai su un elemento a parte.
 
 ## Animazioni
 
