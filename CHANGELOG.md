@@ -26,6 +26,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Una foto basta:** la notte (o il giorno) si ricava dalla stessa immagine. Se vuoi puoi scegliere una seconda foto.
 - **I tuoi temi compaiono prima di quelli pronti** e si possono modificare o eliminare. Quelli pronti restano come sono.
 - **«Torna a com'era»** ritrova lo sfondo di prima anche se la sua copia non c'è più, quando l'originale è rimasto.
+- **«Salva e applica» mette subito il tuo sfondo:** prima, con un tema appena creato, poteva restare quello vecchio. Mentre un tema si applica, Mocha Studio rimanda la preparazione degli altri.
 
 ### Come nella presentazione
 

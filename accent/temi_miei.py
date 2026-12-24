@@ -209,7 +209,7 @@ def crea_foto(src, colore, verso, uscita, misura=None):
             cmd = None
         if cmd:
             subprocess.run(cmd + ["-sampling-factor", "4:4:4", "-quality", "94", tmp], check=True, capture_output=True)
-        os.replace(tmp, dst)
+        colorazioni.pubblica(tmp, dst)
     finally:
         for f in (tab, tmp):
             with contextlib.suppress(FileNotFoundError):

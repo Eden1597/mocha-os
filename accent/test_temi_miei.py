@@ -163,6 +163,42 @@ class Applicare(Base):
         self.assertFalse(os.path.exists(os.path.join(temi.IMMAGINI, i)))
         self.assertEqual(temi.leggi()["tema"], "mocha")
 
+    def test_due_preparazioni_insieme(self):
+        """Applica e scorta sullo stesso tema nuovo: chi finisce dopo non deve togliere le immagini a chi ha finito prima."""
+        foto = m.importa(immagine(self.d + "/larga.png", "#e8d8c0", "3000x900"))["file"]
+        for mod, k in ((c, {}), (m, dict(sfondo="", foto=foto, momento="giorno"))):
+            i = temi.salva(self.bozza(nome="Prova %d" % len(k), **k))
+            t = next(x for x in temi.temi() if x["id"] == i)
+            vera, prime = mod._tabella if mod is m else mod.tabella, []
+
+            def insieme(*a):
+                if not prime:
+                    prime.append(None)
+                    prime[0] = temi._prepara((t, "notte", self.schermi, temi.IMMAGINI))[1]
+                return vera(*a)
+            nome = "_tabella" if mod is m else "tabella"
+            setattr(mod, nome, insieme)
+            try:
+                dopo = temi._prepara((t, "notte", self.schermi, temi.IMMAGINI))[1]
+            finally:
+                setattr(mod, nome, vera)
+            self.assertEqual(prime[0], dopo)
+            self.assertTrue(all(map(os.path.isfile, dopo.values())))
+
+    def test_immagini_sparite_si_rifanno(self):
+        for nome, v in (("_giornata", lambda: (None, {"enabled": True}, "notte")), ("_barra", lambda p: None)):
+            self.addCleanup(setattr, temi, nome, getattr(temi, nome))
+            setattr(temi, nome, v)
+        messi = []
+        temi._walls().apply = lambda modo, sfondi, schermi: messi.append(sfondi)
+        temi.applica(temi.salva(self.bozza()), lambda x: None)
+        self.assertFalse(temi.aggiorna())                 # tutto a posto: non si tocca niente
+        for f in temi.leggi()["sfondi"]["notte"].values():
+            os.remove(f)
+        self.assertTrue(temi.aggiorna())
+        self.assertTrue(all(map(os.path.isfile, messi[-1].values())))
+        self.assertFalse(temi.aggiorna())
+
     def test_torna_a_com_era_anche_senza_le_copie(self):
         self.addCleanup(setattr, temi, "PRIMA", temi.PRIMA)
         temi.PRIMA = self.d + "/span/prima"

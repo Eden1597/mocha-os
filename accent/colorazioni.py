@@ -227,6 +227,17 @@ def stelle(file, src):
         raise OSError("non riesco a scrivere " + file)
 
 
+def pubblica(tmp, dst):
+    """Mette `tmp` al suo posto, ma se intanto l'ha fatto un altro resta il suo: due preparazioni insieme (temi.py applica
+    e scorta) devono vedere lo stesso file, perche' dalla sua data dipende il nome dei pezzi per i monitor (walls.py)."""
+    try:
+        os.link(tmp, dst)
+    except FileExistsError:
+        pass
+    except OSError:                                       # un disco senza collegamenti
+        os.replace(tmp, dst)
+
+
 def crea(nome, colore="originale", momento="", formato="normale", cartella=ORIGINALI, uscita=USCITA, misura=None):
     """File dello sfondo nella colorazione e nel momento chiesti ("" = quello dell'originale).
     Quando coincide con l'originale non si copia niente: si usa il file com'e'."""
@@ -259,7 +270,7 @@ def crea(nome, colore="originale", momento="", formato="normale", cartella=ORIGI
         subprocess.run(cmd + ["-sampling-factor", "4:4:4", "-quality", "94", tmp], check=True, capture_output=True)
         if cambia and extra.get("cielo") and momento == "notte":
             stelle(tmp, src)
-        os.replace(tmp, dst)
+        pubblica(tmp, dst)
     finally:
         for f in (tab, tmp):
             if os.path.exists(f):

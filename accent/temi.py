@@ -618,12 +618,13 @@ def aggiorna(fase=None):
         _, cfg, ora = _giornata()
         m, w = momento(cfg, fase or ora), _walls()
         schermi = w.screens()
-        if not schermi or (m == st["momento"] and misure(schermi) == st["schermi"]):
+        intere = all(os.path.isfile(f) for x in st["sfondi"].values() for f in x.values())
+        if not schermi or (m == st["momento"] and misure(schermi) == st["schermi"] and intere):
             return False
         if cambiato_a_mano(st, {str(s["id"]): s["image"] for s in schermi}):
             scrivi(dict(st, libero=True))
             return _aggiorna_coppia(fase)
-        if misure(schermi) != st["schermi"]:              # monitor aggiunto, tolto o spostato
+        if misure(schermi) != st["schermi"] or not intere:      # monitor aggiunto, tolto o spostato, o immagini sparite
             t = next((x for x in temi() if x["id"] == st["tema"]), None)
             if not t:
                 return False
@@ -690,12 +691,20 @@ def scorta():
     """Gli sfondi di tutti i temi, uno alla volta: poi applicarne uno e' questione di un attimo."""
     w = _walls()
     for t in temi():
+        _dopo_il_cambio()
         with contextlib.suppress(OSError, ValueError, subprocess.SubprocessError):      # una foto rovinata non ferma gli altri
             if not t.get("mio") or temi_miei.esiste(t["id"]):
                 prepara(t, w.screens())
     _orfane()
     for f in sorted({t["forma"] for t in temi()}):        # e le icone nella loro forma: la prima volta sono 3 secondi
+        _dopo_il_cambio()
         subprocess.run([sys.executable, os.path.join(HERE, "shapes.py"), "scalda", f, "24"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _dopo_il_cambio():
+    """La scorta puo' aspettare: finche' un tema si sta applicando non gli toglie processore e disco."""
+    with uno_alla_volta():
+        pass
 
 
 def _in_uso(cartella):
