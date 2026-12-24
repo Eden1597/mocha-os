@@ -89,7 +89,7 @@ class Backend(QObject):
         self._sections.append("Check-up")
         # ordine del menu: per argomento (i titoli dei gruppi li mette Main.qml)
         ordine = ["Temi", "Generale", "Sfondi", "Tema e finestre", "Icone",
-                  "Pannelli e dock", "Menu e Hover", "Impostazioni rapide", "Isola", "Widget del desktop", "Orologio della scrivania", "Lockscreen",
+                  "Pannelli e dock", "Menu e Hover", "Impostazioni rapide", "Isola", "Widget del desktop", "Orologio della scrivania", "Schermata di blocco",
                   "Modalità", "Store e avvio", "Sicurezza e rete", "Check-up"]
         self._sections.sort(key=lambda x: ordine.index(x) if x in ordine else len(ordine))
 

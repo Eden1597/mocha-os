@@ -117,6 +117,6 @@ Item {
     Text {
         visible: !win.lockWall
         anchors.centerIn: parent
-        text: "Sfondo della lockscreen non trovato"; color: "#a6adc8"
+        text: "Sfondo della schermata di blocco non trovato"; color: "#a6adc8"
     }
 }

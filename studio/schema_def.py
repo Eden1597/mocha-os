@@ -103,7 +103,7 @@ N("wall.minutes", "Cambia ogni", 60, 1, 1440, 1, "min")
 T("wall.folder", "Cartella degli sfondi", "~/Immagini/Sfondi")
 
 # =====================================================================================
-section("Lockscreen", "lock")
+section("Schermata di blocco", "lock")
 group("Orologio")
 B("lock.clock.visible", "Mostra l'orologio", True)
 F("lock.clock.font", "Carattere", "Inter Display")
@@ -257,7 +257,7 @@ N("lock.particles.speed", "Velocità particelle", 1.0, 0.2, 4.0, 0.1, "×")
 N("lock.bg.dim", "Oscura lo sfondo", 0.0, 0.0, 0.9, 0.01)
 
 group("Schermata Spegni / Riavvia")
-B("logout.useLockClock", "Orologio uguale alla lockscreen", False)
+B("logout.useLockClock", "Orologio uguale alla schermata di blocco", False)
 N("logout.clockSize", "Dimensione orologio", 112, 40, 260, 1, "px")
 CH("logout.clockWeight", "Spessore orologio", 100, WEIGHTS)
 N("logout.aurora", "Intensità aurora", 0.6, 0.0, 1.0, 0.05)

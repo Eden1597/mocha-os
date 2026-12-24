@@ -15,9 +15,10 @@ ColumnLayout {
     readonly property bool changed: JSON.stringify(val) !== JSON.stringify(p["default"])
     readonly property color accent: win.accentNow
     function fmt(x) {
-        if (p.type === "int") return Math.round(x) + (p.unit || "")
+        const u = p.unit || "", unita = /^[a-z]/i.test(u) ? " " + u : u      // «60 min», ma «50%» e «1,2×»
+        if (p.type === "int") return Math.round(x) + unita
         const dec = p.step < 0.01 ? 3 : p.step < 0.1 ? 2 : 1
-        return Number(x).toFixed(dec).replace(".", ",") + (p.unit || "")
+        return Number(x).toFixed(dec).replace(".", ",") + unita
     }
 
   RowLayout {
@@ -52,6 +53,7 @@ ColumnLayout {
         RowLayout {
             spacing: 12
             QQC2.Slider {
+                Accessible.name: row.p.label
                 id: slider
                 Layout.fillWidth: true
                 from: row.p.min ?? 0; to: row.p.max ?? 1
@@ -61,6 +63,7 @@ ColumnLayout {
                 onPressedChanged: if (!pressed) studio.release()
             }
             QQC2.TextField {
+                Accessible.name: row.p.label
                 Layout.preferredWidth: 84
                 horizontalAlignment: Text.AlignRight
                 color: Theme.text
@@ -76,12 +79,13 @@ ColumnLayout {
         id: boolC
         RowLayout {
             Item { Layout.fillWidth: true }
-            QQC2.Switch { checked: !!row.val; onToggled: { studio.set(row.p.id, checked); studio.release() } }
+            QQC2.Switch { Accessible.name: row.p.label; checked: !!row.val; onToggled: { studio.set(row.p.id, checked); studio.release() } }
         }
     }
     Component {
         id: choiceC
         QQC2.ComboBox {
+            Accessible.name: row.p.label
             model: row.p.choices.map(c => c[1])
             currentIndex: row.p.choices.findIndex(c => c[0] === row.val)
             onActivated: i => { studio.set(row.p.id, row.p.choices[i][0]); studio.release() }
@@ -90,6 +94,7 @@ ColumnLayout {
     Component {
         id: fontC
         QQC2.ComboBox {
+            Accessible.name: row.p.label
             id: fontBox
             model: studio.fonts
             currentIndex: studio.fonts.indexOf(row.val)
@@ -111,6 +116,7 @@ ColumnLayout {
     Component {
         id: placeC
         QQC2.TextField {
+            Accessible.name: row.p.label
             id: placeField
             placeholderText: "Scrivi una città…"
             text: String(row.val ?? "").split("|")[0]
@@ -142,6 +148,7 @@ ColumnLayout {
     Component {
         id: textC
         QQC2.TextField {
+            Accessible.name: row.p.label
             text: row.val ?? ""
             onEditingFinished: if (text !== row.val) { studio.set(row.p.id, text); studio.release() }
         }
@@ -151,7 +158,7 @@ ColumnLayout {
         RowLayout {
             Item { Layout.fillWidth: true }
             QQC2.Button {
-                text: "Scegli…"; flat: true
+                text: "Scegli…"; flat: true; Accessible.name: "Scegli un colore: " + row.p.label
                 onClicked: row.pickColor(row.p)
                 QQC2.ToolTip.text: "Scegli un colore qualsiasi, anche con la trasparenza (attuale: " + String(row.val).toUpperCase() + ")"
                 QQC2.ToolTip.visible: hovered
@@ -166,7 +173,7 @@ ColumnLayout {
     }
     // ---- ripristino del singolo valore
     QQC2.ToolButton {
-        icon.name: "edit-undo"
+        icon.name: "edit-undo"; Accessible.name: "Torna a Mocha OS: " + row.p.label
         opacity: row.changed ? 1 : 0
         enabled: row.changed
         onClicked: studio.reset([p.id])

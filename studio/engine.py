@@ -8,7 +8,7 @@ APPLY = {
     "wall": wall.apply, "modes": modes.apply, "widgets": widgets.apply,
     "isola": isola.apply, "clock": clock.apply, "icone": icone.apply,
 }
-LABELS = {"lock": "Lockscreen", "qt": "Impostazioni rapide", "menu": "Menu", "spot": "Hover",
+LABELS = {"lock": "Schermata di blocco", "qt": "Impostazioni rapide", "menu": "Menu", "spot": "Hover",
           "panels": "Pannelli", "dock": "Dock", "accent": "Accento", "palette": "Palette",
           "theme": "Tema Plasma", "kwin": "Finestre ed effetti", "wall": "Sfondi",
           "modes": "Modalità", "widgets": "Widget del desktop",

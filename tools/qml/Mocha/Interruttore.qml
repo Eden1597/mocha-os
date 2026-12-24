@@ -11,6 +11,8 @@ Rectangle {
     border.width: activeFocus ? 2 : 0; border.color: Theme.text
     activeFocusOnTab: true
     Accessible.role: Accessible.CheckBox; Accessible.name: nome; Accessible.checked: on
+    Keys.onShortcutOverride: e => e.accepted = e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space
+    Keys.onEnterPressed: sw.toggled(!sw.on)
     Keys.onSpacePressed: sw.toggled(!sw.on)
     Keys.onReturnPressed: sw.toggled(!sw.on)
     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }

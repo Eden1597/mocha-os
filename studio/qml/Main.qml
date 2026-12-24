@@ -189,7 +189,7 @@ QQC2.ApplicationWindow {
                             Kirigami.Icon {
                                 implicitWidth: 18; implicitHeight: 18; isMask: true
                                 color: parent.parent.cur ? win.accent : Theme.text
-                                source: ({ "Temi": "preferences-desktop-appearance-symbolic", "Generale": "color-picker", "Lockscreen": "system-lock-screen",
+                                source: ({ "Temi": "preferences-desktop-appearance-symbolic", "Generale": "color-picker", "Schermata di blocco": "system-lock-screen",
                                            "Pannelli e dock": "user-desktop", "Impostazioni rapide": "configure-toolbars",
                                            "Menu e Hover": "view-app-grid-symbolic", "Modalità": "speedometer", "Widget del desktop": "widget-alternatives", "Tema e finestre": "window", "Sfondi": "viewimage", "Store e avvio": "package-symbolic", "Check-up": "kt-check-data", "Sicurezza e rete": "security-high-symbolic",
                                            "Isola": "notifications", "Orologio della scrivania": "clock", "Icone": "view-list-icons" })[modelData] || "configure"
@@ -362,9 +362,9 @@ QQC2.ApplicationWindow {
                 spacing: 10
                 RowLayout {
                     QQC2.Label { Layout.fillWidth: true; Layout.minimumWidth: 0; elide: Text.ElideRight; text: "Anteprima"; color: Theme.text; font.weight: Font.DemiBold }
-                    QQC2.Switch { id: awake; visible: pvCol.sec === "Lockscreen"; text: "Al risveglio" }
-                    QQC2.Button { visible: pvCol.sec === "Lockscreen"; icon.name: "system-lock-screen"; text: "Prova blocco"; display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; onClicked: studio.testLock()
-                                  QQC2.ToolTip.text: "Mostra la lockscreen vera con la bozza (si esce con la password)"; QQC2.ToolTip.visible: hovered }
+                    QQC2.Switch { id: awake; visible: pvCol.sec === "Schermata di blocco"; text: "Al risveglio" }
+                    QQC2.Button { visible: pvCol.sec === "Schermata di blocco"; icon.name: "system-lock-screen"; text: "Prova blocco"; display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; onClicked: studio.testLock()
+                                  QQC2.ToolTip.text: "Mostra la schermata di blocco vera con la bozza (si esce con la password)"; QQC2.ToolTip.visible: hovered }
                     QQC2.TabBar {
                         id: menuTabs
                         visible: pvCol.sec === "Menu e Hover"
@@ -379,7 +379,7 @@ QQC2.ApplicationWindow {
                     }
                 }
                 LockPreview {
-                    visible: pvCol.sec === "Lockscreen"
+                    visible: pvCol.sec === "Schermata di blocco"
                     Layout.fillWidth: true
                     Layout.preferredHeight: width * 1440 / 2560
                     awake: awake.checked
@@ -450,7 +450,7 @@ QQC2.ApplicationWindow {
                 QQC2.Label {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.6; color: Theme.text; font.pointSize: 9
                     text: ({
-                        "Lockscreen": "Orologio, data, secondi e aurora sono disegnati con gli stessi file della lockscreen vera. Campo password e avatar sono un'imitazione: per vederli dal vero usa «Prova blocco».",
+                        "Schermata di blocco": "Orologio, data, secondi e aurora sono disegnati con gli stessi file della schermata di blocco vera. Campo password e avatar sono un'imitazione: per vederli dal vero usa «Prova blocco».",
                         "Generale": "L'accento mostrato è quello che otterrai: con l'origine automatica dipende dallo sfondo del momento.",
                         "Impostazioni rapide": "Puoi passare col mouse e cliccare sui riquadri per provare gli effetti.",
                         "Menu e Hover": "Passa col mouse sulle icone per provare gli effetti; «Riproduci» mostra l'apertura.",

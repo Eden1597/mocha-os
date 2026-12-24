@@ -41,6 +41,6 @@ else
   # la nuova versione di Plasma non è compatibile con la patch: si torna alla lockscreen standard
   rm -rf "$LOC"
   echo "patch non applicabile: ripristinata la lockscreen standard" >&2
-  notify-send -a "Mocha OS" "Lockscreen" "Plasma è stato aggiornato: ripristinata la lockscreen standard." 2>/dev/null || true
+  notify-send -a "Mocha OS" "Schermata di blocco" "Plasma è stato aggiornato: per ora c'è la schermata di blocco di KDE." 2>/dev/null || true
 fi
 rm -rf "$TMP"
