@@ -4,6 +4,12 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ## 1.0 — 24 dicembre 2026
 
+### Mocha AI anche senza un'IA
+
+- **Azioni pronte:** musica, file, Wi-Fi, app, stato del PC, meteo e molte altre funzionano senza collegare un'IA. Le stesse valgono in Hover. Con F1 Mocha AI mostra l'elenco.
+- **Capisce anche le frasi imprecise:** «copia la fattura in Scaricati» cerca il file da solo e, se ne trova più d'uno, chiede quale. I file si possono trascinare nella finestra.
+- **Niente sorprese:** quello che non si può recuperare chiede conferma, un file con lo stesso nome non viene sostituito senza chiedere e «annulla» rimette a posto l'ultima copia.
+
 ### Meno KDE in vista
 
 - **Finestre dei permessi in stile Mocha:** condivisione dello schermo, permessi delle app, password del Wi-Fi e abbinamento Bluetooth. Se la nostra finestra non parte, risponde quella di KDE.

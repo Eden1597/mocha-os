@@ -5,10 +5,14 @@ Hover e Mocha AI provano prima qui; solo se la frase non e' tutta capita si pass
 Capisce anche piu' azioni insieme («ricordami di andare dal dentista domani alle 9 e abbassa la luminosità al 40%»)
 e le richieste vaghe in modo approssimato («abbassa la luminosità» = -15, «abbassa molto» = -40, «un po'» = -8).
 
+Le azioni in più (musica, file, rete, conti, strumenti…) stanno in azioni.py e file_pronti.py, con l'elenco che si vede in Mocha AI.
+Se una frase non si capisce si riprova correggendo gli errori di battitura («abassa il volumme»).
+
   comandi.py capisci "frase"     cosa farebbe (JSON), senza fare nulla
   comandi.py esegui "frase"      lo fa; esce con 3 se la frase non e' un comando conosciuto
 """
 import datetime
+import difflib
 import glob
 import json
 import os
@@ -30,7 +34,9 @@ SU = r"\b(alza\w*|aument\w*|alz\w*|sali|schiarisci|piu)\b"
 VERBI = (r"^(abbass|alz|aument|diminui|ridu|cala|scurisci|schiarisci|porta|metti|imposta|regola|luminosit|volume|audio|"
          r"muto|silenzia|togli|riattiva|riavvi|spegni|sospendi|standby|iberna|blocca|esci|disconnetti|logout|cerca|trova|"
          r"dov|dove|apri|mostra|nota|annota|crea|aggiungi|scrivi|segna|timer|avvia|fai partire|fa partire|ricord|promemoria|"
-         r"mi ricordi|accendi|attiva|disattiva|non disturbare|modalita|concentrazione|luce notturna|sveglia)")
+         r"mi ricordi|accendi|attiva|disattiva|non disturbare|modalita|concentrazione|luce notturna|sveglia|"
+         r"copia|sposta|elimina|cancella|cestina|svuota|chiudi|installa|disinstalla|aggiorna|fai|fammi|scatta|registra|cambia|salta|"
+         r"prossim|pausa|ferma|riprendi|annulla|dimmi|che |quant|collega|trasmetti|libera|inizia|prepara|vai|calcola|converti)")
 
 
 def norm(s):
@@ -133,6 +139,8 @@ def _step(t):
 
 # ------------------------------------------------------------------ riconoscere un comando
 def parse_one(seg):
+    import azioni
+    seg = azioni.semplifica(seg)
     t = norm(seg)
     # promemoria (prima di tutto: il testo puo' contenere qualsiasi parola)
     if re.match(r"^(ricordami|ricorda(mi)? di|ricordarmi|mi ricordi|promemoria|metti un promemoria|crea un promemoria|"
@@ -173,6 +181,10 @@ def parse_one(seg):
         label = re.sub(r"^(per|di)\s+", "", label)
         return {"kind": "timer", "secondi": secs, "etichetta": label,
                 "label": "Timer di %s%s" % (runner.human(secs), (" · " + label) if label else "")}
+    # azioni pronte: musica, file, rete, conti, strumenti…
+    a = azioni.riconosci(t, seg)
+    if a:
+        return a
     # accensione
     if re.match(r"^(riavvia|riavviare|riavvio)\b", t) and re.fullmatch(r"riavvi\w*( (il|lo|la) )?(pc|computer|sistema|mini ?pc|macchina)?( adesso| ora| subito)?", t):
         return {"kind": "power", "azione": "riavvia", "label": "Riavvia il PC (con 30 secondi per annullare)"}
@@ -205,7 +217,7 @@ def parse_one(seg):
     if m:
         return {"kind": "concentrazione", "minuti": int(m.group(1)), "label": "Concentrazione per %s minuti" % m.group(1)}
     # luminosita'
-    if re.search(r"\bluminosita\b|\bschermo piu (chiaro|scuro)\b|\bluce dello schermo\b", t):
+    if re.search(r"\bluminosita\b|^(?:abbassa|alza|aumenta|diminuisci|riduci) (?:di molto |molto |un po'? |poco |leggermente )?(?:la )?luce\b(?! notturna)|\bschermo piu (chiaro|scuro)\b|\bluce dello schermo\b", t):
         a = _amount(t) or ("add", -STEP["normale"]) if re.search(r"\bscuro\b", t) else _amount(t)
         if re.search(r"\bpiu chiaro\b", t) and not a:
             a = ("add", _step(t))
@@ -264,13 +276,15 @@ def _find_app(q):
     for d in [os.path.join(HOME, ".local/share/applications"), "/usr/share/applications",
               os.path.join(HOME, ".local/share/flatpak/exports/share/applications"), "/var/lib/flatpak/exports/share/applications"]:
         for f in glob.glob(os.path.join(d, "*.desktop")):
-            name, hidden = "", False
+            name, loc, hidden = "", "", False
             try:
                 for line in open(f, errors="ignore"):
                     if line.startswith("[") and line.strip() != "[Desktop Entry]" and name:
                         break
                     if line.startswith("Name=") and not name:
                         name = line[5:].strip()
+                    if line.startswith("Name[it]=") and not loc:
+                        loc = line[9:].strip()
                     if line.strip() in ("NoDisplay=true", "Hidden=true"):
                         hidden = True
             except OSError:
@@ -278,7 +292,9 @@ def _find_app(q):
             if not name or hidden:
                 continue
             n = norm(name)
-            score = 3 if n == q else 2 if n.startswith(q) or q == norm(os.path.basename(f)[:-8]).split(".")[-1] else 0
+            score = 3 if q in (n, norm(loc)) else 2 if n.startswith(q) or q == norm(os.path.basename(f)[:-8]).split(".")[-1] else 0
+            if not score and len(q) >= 5 and difflib.SequenceMatcher(None, q, n).ratio() >= 0.84:      # «firefoz»
+                score = 1
             if score and (not best or score > best[0]):
                 best = (score, os.path.basename(f)[:-8], name)
     return (best[1], best[2]) if best else None
@@ -289,13 +305,60 @@ def parse(text):
     text = (text or "").strip()
     if not text or len(text) > 300:
         return None
-    acts = []
+    acts = _parse(text)
+    if acts is None:
+        giusto = correggi(text)
+        acts = _parse(giusto) if giusto != text else None
+    return acts
+
+
+def _parse(text):
+    import azioni
+    acts, frasi = [], []
+    text = azioni.semplifica(text)
     for seg in split(text):
         a = parse_one(seg)
-        if not a:
+        if a:
+            acts.append(dict(a, frase=seg))
+            frasi.append(seg)
+        elif acts and acts[-1]["kind"] in ("promemoria", "nota"):      # «ricordami di comprare il pane e chiudi la porta»: è tutto promemoria
+            insieme = text[text.index(frasi[-1]):text.index(seg) + len(seg)]
+            a = parse_one(insieme)
+            if not a:
+                return None
+            acts[-1], frasi[-1] = dict(a, frase=insieme), insieme
+        else:
             return None
-        acts.append(a)
     return acts or None
+
+
+# dopo queste parole viene un testo libero (nomi, note…): si corregge solo il comando
+LIBERI = {"apri", "avvia", "lancia", "chiudi", "installa", "disinstalla", "nota", "annota", "appunta", "ricordami", "cerca", "trova", "copia", "sposta", "elimina",
+          "cancella", "cestina", "crea", "metti", "salva", "scrivi"}
+_vocabolario = None
+
+
+def correggi(text):
+    """Corregge gli errori di battitura nelle parole dei comandi; quello che non somiglia a niente resta com'è."""
+    global _vocabolario
+    if _vocabolario is None:
+        import azioni
+        _vocabolario = {w for g in azioni.GRUPPI for v in g["voci"] for w in re.findall(r"[a-z]{4,}", norm(v[1]))} | set(azioni.INFINITI.values()) | LIBERI | {
+            "volume", "luminosita", "microfono", "notturna", "disturbare", "promemoria", "timer", "minuti", "sospendi", "screenshot", "schermo", "musica",
+            "canzone", "successiva", "precedente", "scaricati", "documenti", "impostazioni", "aumenta", "diminuisci", "riavvia", "computer", "bluetooth",
+            "appunti", "note", "emoji", "dentro", "contiene", "testo", "sveglia", "copiare", "spostare"}          # parole vere, da non «correggere»
+    pezzi = re.split(r"([^\W\d_]+)", text)
+    prima = True
+    for i in range(1, len(pezzi), 2):
+        w = norm(pezzi[i])
+        if len(w) >= 4 and w not in _vocabolario:
+            v = difflib.get_close_matches(w, _vocabolario, 1, 0.82)
+            if v and abs(len(v[0]) - len(w)) <= 2:
+                w = pezzi[i] = v[0]
+        if prima and w in LIBERI:
+            break
+        prima = prima and w in ("per", "favore", "puoi", "potresti", "vorrei", "mocha", "mi")
+    return "".join(pezzi)
 
 
 # ------------------------------------------------------------------ eseguire
@@ -324,6 +387,9 @@ def _clamp(v, lo, hi):
 def execute_one(a):
     k = a["kind"]
     mt = [sys.executable, os.path.join(TOOLS, "mt.py")]
+    if k == "azione":
+        import azioni
+        return azioni.fai(a)
     if k == "luminosita":
         m = _modes()
         cur = m.bright_get() or 50
@@ -337,7 +403,8 @@ def execute_one(a):
         cur = float(mm.group(1)) * 100 if mm else 50
         v = a["valore"] if a["modo"] == "set" else cur + a["valore"]
         v = _clamp(v, 0, 100)
-        _run("wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "%d%%" % v)
+        if _run("wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "%d%%" % v)[0]:
+            raise _errore("Non trovo casse o cuffie da regolare.")
         _run("wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "0")
         return "Volume al %d%%." % v
     if k == "muto":
@@ -415,14 +482,74 @@ def search_files(text, dirs_only=False, limit=15):
     return found[:limit]
 
 
-def execute(acts):
+def _errore(testo):
+    import azioni
+    return azioni.NonRiuscito(testo)
+
+
+def esegui(acts, chiedi=None, allegati=()):
+    """-> [(azione, riuscita, testo)]. Le azioni che chiedono qualcosa passano da chiedi({domanda, opzioni});
+    senza chiedi (Hover, isola) la domanda si fa in Mocha AI, che si apre con quella frase."""
+    import azioni
     out = []
     for a in acts:
         try:
-            out.append(execute_one(a))
+            pronta, scelta = azioni.prepara(a, allegati)
+            if scelta and chiedi:
+                chiedi(scelta)
+                continue
+            if scelta:
+                _bg(sys.executable, os.path.join(TOOLS, "mt.py"), "chiedi", a.get("frase") or a["label"])
+                out.append((a, True, "Te lo chiedo in Mocha AI."))
+                continue
+            out.append((pronta, True, execute_one(pronta)))
+        except azioni.NonRiuscito as e:
+            out.append((a, False, str(e)))
         except Exception as e:  # un'azione che fallisce non blocca le altre
-            out.append("%s: non riuscito (%s)" % (a.get("label", a["kind"]), e))
+            print("comandi:", repr(e), file=sys.stderr)
+            out.append((a, False, "«%s» non è riuscito. Riprova tra poco." % a.get("label", a["kind"])))
     return out
+
+
+def execute(acts):
+    return [r for _, _, r in esegui(acts)]
+
+
+# ------------------------------------------------------------------ raccontare com'è andata
+NOMI = {"dnd": "Non disturbare", "luminosita": "Luminosità", "volume": "Volume", "muto": "Audio", "notturna": "Luce notturna", "promemoria": "Promemoria",
+        "nota": "Nota", "timer": "Timer", "modalita": "Modalità", "concentrazione": "Concentrazione", "cerca": "Cerca nei file", "app": "Apri l'app",
+        "apri_percorso": "Apri la cartella"}
+
+
+def nome(a):
+    """Il nome corto che si vede nella pillola dell'azione: «Non disturbare», «Luminosità»."""
+    return NOMI.get(a["kind"]) or a["label"]
+
+
+def _per(m):
+    if m % 60 == 0 or m % 60 == 30 and m > 60:
+        h = m // 60
+        return ("un'ora" if h == 1 else "%d ore" % h) + (" e mezza" if m % 60 else "")
+    return "%d minuti" % m if m != 1 else "un minuto"
+
+
+def racconta(esiti):
+    """«Fatto: **Non disturbare** è acceso per un'ora e la luminosità è al 40%.» per ciò che si regola; il resto parla da sé."""
+    stato, altro = [], []
+    for a, ok, testo in esiti:
+        k, n = a["kind"], re.search(r"al (\d+)%", testo)
+        if ok and k == "dnd":
+            stato.append("**Non disturbare** è " + ("spento" if not a["acceso"] else "acceso" + (" per " + _per(a["minuti"]) if a.get("minuti") else "")))
+        elif ok and k in ("luminosita", "volume") and n:
+            stato.append(("la luminosità è al " if k == "luminosita" else "il volume è al ") + n.group(1) + "%")
+        elif ok and k == "notturna":
+            stato.append("la luce notturna è " + ("accesa" if a["acceso"] else "spenta"))
+        elif ok and k == "muto":
+            stato.append("l'audio è " + ("in muto" if a["acceso"] else "di nuovo acceso"))
+        else:
+            altro.append(testo)
+    prima = "Fatto: " + (", ".join(stato[:-1]) + " e " + stato[-1] if len(stato) > 1 else stato[0]) + "." if stato else ""
+    return "\n\n".join(x for x in [prima] + altro if x)
 
 
 def main(argv):
@@ -436,8 +563,9 @@ def main(argv):
         return 0 if acts else 3
     if not acts:
         return 3
-    print("\n".join(execute(acts)))
-    return 0
+    esiti = esegui(acts)
+    print("\n".join(r for _, _, r in esiti))
+    return 0 if all(ok for _, ok, _ in esiti) else 1
 
 
 if __name__ == "__main__":

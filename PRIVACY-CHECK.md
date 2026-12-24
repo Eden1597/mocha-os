@@ -97,7 +97,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `dbus-services/org.cristiano.mochaglass.modes.service` (righe 2)
 - `docs/sorgente/esporta-repo.py` (righe 32, 32, 33, 33, 53, 66, 182)
 - `hover-extra/install-runner.sh` (righe 19, 23, 25)
-- `hover-extra/runner.py` (righe 22)
+- `hover-extra/runner.py` (righe 28)
 - `krunner/dbusplugins/mochaglass-extra.desktop` (righe 13)
 - `krunner/dbusplugins/mochaglass-modes.desktop` (righe 13)
 - `kwin/scripts/mochaglass-screentime/contents/code/main.js` (righe 8, 8, 8)

@@ -163,6 +163,16 @@ def status():
     return {"sdk": sdk, "key": key, "backend": "api"}
 
 
+def collegata(s=None):
+    """C'è un'IA pronta? Senza, Mocha AI esegue comunque le azioni di azioni.py."""
+    s = s or status()
+    return bool(s["sdk"] and s["key"])
+
+
+class SenzaIA(Exception):
+    """La frase non è un'azione pronta e non c'è un'IA collegata."""
+
+
 def client():
     import anthropic
     key = load_conf().get("key")
@@ -310,6 +320,22 @@ def t_stato_sistema():
         " ".join(load), ("%.1f" % used).replace(".", ","), ("%.1f" % (mem["MemTotal"] / 1048576)).replace(".", ","), "; ".join(procs), t or "non disponibili")
 
 
+def t_azione_pronta(frase):
+    """Le azioni che il PC sa già fare da solo; quelle che non si annullano le chiede la finestra, non l'IA."""
+    import comandi
+    acts = comandi.parse(frase)
+    if not acts:
+        return "Frase non riconosciuta: usa le parole di uno degli esempi."
+    chieste = []
+    esiti = comandi.esegui(acts, chiedi=chieste.append)
+    return "\n".join([t for _, _, t in esiti] + ["Non eseguita: serve la scelta dell'utente (%s). Digli di scrivere «%s» in Mocha AI." % (c["domanda"], frase) for c in chieste])
+
+
+def _esempi():
+    import azioni
+    return "; ".join("«%s%s»" % (v[1].strip(), " …" if v[1].endswith(" ") else "") for g in azioni.GRUPPI for v in g["voci"])
+
+
 def t_leggi_appunti():
     code, out, err = run("wl-paste", "--no-newline", "--type", "text")
     return out[:20000] if out else "Gli appunti sono vuoti (o contengono un'immagine)."
@@ -336,6 +362,8 @@ TOOLS = [
     ("apri_impostazioni", "Apre le Impostazioni di Mocha OS su una pagina.", S({"pagina": {"type": "string", "enum": PAGINE}}), t_impostazioni),
     ("cerca_file", "Cerca file e cartelle nella home per nome o contenuto; restituisce i percorsi.", S({"testo": {"type": "string"}}), t_cerca_file),
     ("stato_sistema", "Carico del processore, memoria, processi più attivi e temperature del PC.", S({}), lambda: t_stato_sistema()),
+    ("azione_pronta", "Esegue un'altra azione che Mocha OS sa fare, scritta come uno di questi esempi (i puntini si completano): " + _esempi()
+     + ". Per i file: «copia il file NOME in Scaricati», «sposta il file NOME in Documenti».", S({"frase": {"type": "string"}}), t_azione_pronta),
     ("leggi_appunti", "Legge il testo negli appunti. Usalo solo se l'utente parla del testo copiato.", S({}), lambda: t_leggi_appunti()),
 ]
 TYPES = {"string": str, "integer": int, "boolean": bool}
@@ -368,7 +396,7 @@ def call_tool(name, args):
 TOOL_LABEL = {"imposta_modalita": "Modalità", "non_disturbare": "Non disturbare", "luminosita": "Luminosità",
               "volume": "Volume", "luce_notturna": "Luce notturna", "promemoria": "Promemoria",
               "concentrazione": "Concentrazione", "apri_app": "Apre un'app", "apri_impostazioni": "Impostazioni",
-              "cerca_file": "Cerca file", "stato_sistema": "Stato del PC", "leggi_appunti": "Ha letto gli appunti"}
+              "cerca_file": "Cerca file", "azione_pronta": "Azione", "stato_sistema": "Stato del PC", "leggi_appunti": "Ha letto gli appunti"}
 
 
 def tool_label(name, args=None):
@@ -384,6 +412,8 @@ def tool_label(name, args=None):
         val = "spenta" if a["mode"] == "spenta" else str(a["mode"]).capitalize()
     elif "minuti" in a:
         val = "%s min" % a["minuti"]
+    elif name == "azione_pronta" and a.get("frase"):
+        return str(a["frase"])[:60]
     elif name == "apri_app" and a.get("nome"):
         return "Apre " + str(a["nome"])
     elif name == "apri_impostazioni" and a.get("pagina"):
@@ -653,29 +683,52 @@ class LocalFirst:
     def __getattr__(self, name):
         return getattr(self._real(), name)
 
-    def send(self, text, image=None, on_text=None, on_tool=None, effort="medium"):
+    def esegui(self, acts, on_text=None, on_tool=None, on_ask=None, allegati=(), on_detto=None):
+        """on_detto riceve quello che non è Markdown (testi copiati, elenchi); senza, arriva tutto a on_text."""
+        import comandi
+        esiti = comandi.esegui(acts, chiedi=on_ask, allegati=allegati)
+        for a, ok, r in esiti:
+            if on_tool and not a.get("info"):
+                on_tool(comandi.nome(a), ok, r)
+        reply = comandi.racconta(esiti)
+        if on_detto and reply:
+            fatto, _, resto = reply.partition("\n\n") if reply.startswith("Fatto: ") else ("", "", reply)
+            if fatto and on_text:
+                on_text(fatto)
+            if resto:
+                on_detto(resto)
+        elif on_text and reply:
+            on_text(reply)
+        return reply
+
+    def send(self, text, image=None, on_text=None, on_tool=None, effort="medium", on_ask=None, allegati=(), on_detto=None):
         if image is None:
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import comandi
             # il testo puo' arrivare con «[data e ora]» davanti
             plain = re.sub(r"^\s*\[[^\]]*\]\s*", "", text or "")
             acts = comandi.parse(plain)
+            if not acts and not collegata():       # senza IA si va per approssimazione, ma solo se c'è una risposta sola
+                import azioni
+                v = azioni.vicina(plain)
+                acts = comandi.parse(v) if v else None
             if acts:
-                results = comandi.execute(acts)
-                for a, r in zip(acts, results):
-                    if on_tool:
-                        on_tool(a["label"], "non riuscito" not in r, r)
-                reply = " ".join(r.split("\n")[0] for r in results)
-                if any(a["kind"] == "cerca" for a in acts):
-                    reply = "\n".join(results)
-                if on_text:
-                    on_text(reply)
-                return reply
+                return self.esegui(acts, on_text, on_tool, on_ask, allegati, on_detto)
+        if not collegata():
+            raise SenzaIA(plain if image is None else "")
         controlla_internet()                  # dopo i comandi che il PC esegue da solo
         return self._real().send(text, image=image, on_text=on_text, on_tool=on_tool, effort=effort)
 
 
+def comandi_pronti(testo):
+    """La frase è un'azione che il PC fa da solo?"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import comandi
+    return bool(comandi.parse(testo))
+
+
 def make_chat():
+    """La chat della finestra e di Hover: prima le azioni pronte, poi l'IA (se è collegata)."""
     def real():
         b = backend()
         if b in PROVIDERS:
@@ -710,6 +763,10 @@ def controlla_internet():
 
 def friendly_error(e):
     """Messaggio in italiano per gli errori dell'API (mai la chiave)."""
+    if isinstance(e, SenzaIA):
+        import azioni
+        return "Questa da solo non la so fare. " + ("Prova con: %s." % ", ".join("«%s»" % v[0] for v in azioni.simili(e.args[0] if e.args else "", 3)) if e.args and azioni.simili(e.args[0]) else
+                                                  "Scrivi «cosa sai fare» per l'elenco, oppure collega un'IA in Impostazioni › Mocha AI.")
     if isinstance(e, SenzaInternet):
         return "Sei senza Internet: collegati e riprova."
     msg = str(e)
@@ -774,6 +831,11 @@ def main(argv):
         print(out)
         return 0 if ok else 1
     chat = make_chat()
+    if re.fullmatch(r"(?i)\s*(?:cosa|che cosa) (?:sai|puoi) fare\s*\??|(?:aiuto|elenco)\s*\??", " ".join(argv)):
+        import azioni
+        for g in azioni.elenco():
+            print("%s: %s" % (g["nome"], ", ".join(v[0] for v in g["voci"])))
+        return 0
     try:
         chat.send(" ".join(argv), on_text=lambda t: print(t, end="", flush=True),
                   on_tool=lambda n, ok, o: print("\n[%s%s]" % (n, "" if ok else ": errore"), flush=True))

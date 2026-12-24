@@ -167,7 +167,7 @@
   {
    "a": "barra",
    "n": "Hover",
-   "d": "Cerca app, file e anche dentro i documenti. Capisce comandi: calcoli, :emoji, timer, «nota …», «ricordami domani alle 9 di …», «spegni tra 30 min», «? domanda» per Mocha AI, «;codice» per i testi rapidi. Clic destro su un file o una cartella: «Mostra nella cartella» (anche Ctrl+Invio) e «Copia percorso».",
+   "d": "Cerca app, file e anche dentro i documenti. Capisce i comandi detti a parole tue («copia la fattura in Scaricati», «chiudi Firefox», «che tempo fa domani»), anche senza un'IA. Poi calcoli, :emoji, timer, «nota …», «ricordami domani alle 9 di …», «spegni tra 30 min», «? domanda» per Mocha AI, «;codice» per i testi rapidi. Clic destro su un file o una cartella: «Mostra nella cartella» (anche Ctrl+Invio) e «Copia percorso».",
    "c": "Alt+Spazio",
    "q": "2026-12-13",
    "nuovo": true
@@ -386,7 +386,7 @@
   {
    "a": "ai",
    "n": "Chiedi a Mocha AI",
-   "d": "Un assistente che risponde e agisce sul PC (apri, cerca, imposta). Usa il tuo abbonamento Claude, oppure altri fornitori.",
+   "d": "Un assistente che risponde e agisce sul PC (apri, cerca, imposta). Usa il tuo abbonamento Claude, oppure altri fornitori. Funziona anche senza un'IA collegata, con le azioni pronte: F1 mostra l'elenco.",
    "c": "Meta+X, oppure «? domanda» in Hover",
    "q": "2026-12-14"
   },

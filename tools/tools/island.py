@@ -1674,8 +1674,9 @@ def main(cmd, args):
                                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                             self.said.emit("Lo chiedo a Mocha AI…", True)
                             return
-                        res = comandi.execute(acts)
-                        self.said.emit("  ·  ".join(r.split("\n")[0] for r in res), True)
+                        esiti = comandi.esegui(acts)
+                        self.said.emit("  ·  ".join(r.replace("\n", "  ·  ") if a.get("info") else r.split("\n")[0].rstrip(":") for a, _, r in esiti),
+                                       all(ok for _, ok, _ in esiti))
                     except Exception as e:
                         self.said.emit("Non riuscito: %s" % e, False)
                 threading.Thread(target=work, daemon=True).start()

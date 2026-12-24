@@ -88,7 +88,7 @@ def test_emoji_popular_wins_and_no_skin_tone_variants():
 def test_screen_capture_entries():
     assert r.matches("testo", history=[], timers=[])[0]["id"] == "shot:text"
     assert r.matches("Registra", history=[], timers=[])[0]["id"] == "shot:record"
-    assert r.matches("testo lungo qualsiasi", history=[], timers=[]) == []
+    assert r.matches("testo lungo qualsiasi", history=[], timers=[], search=lambda *_: []) == []
 
 
 def test_tool_note_and_shutdown_phrases():
@@ -114,3 +114,26 @@ def test_content_search_prefix():
     got = r.content_matches("fattura", search=lambda t: ["/home/x/Documenti/fattura luce.pdf"])
     assert got[0]["id"] == "file:/home/x/Documenti/fattura luce.pdf" and "fattura" in got[0]["subtext"]
     assert r.content_matches("zzz", search=lambda t: [])[0]["id"] == "noop:"
+
+
+def test_phrase_around_the_word():
+    t = "Premessa. Il contratto si rinnova ogni anno. " + "Seguono altre clausole. " * 5
+    assert r.frase(t, "rinnova") == "Il contratto si rinnova ogni anno."
+    assert r.frase("La società è già chiusa", "societa") == "La società è già chiusa"      # accenti
+    assert r.frase(t, "bicicletta") == ""
+
+
+def test_files_show_the_phrase_and_open_by_path(tmp_path):
+    a, b = tmp_path / "Casa.txt", tmp_path / "Vuoto.txt"
+    a.write_text("Il contratto si rinnova ogni anno.")
+    b.write_text("niente")
+    res = r.file_matches("rinnova", search=lambda *_: [str(a), str(b)])
+    assert [m["id"] for m in res] == [str(a)]                 # quello senza la parola non compare
+    assert "contratto si rinnova" in res[0]["subtext"]
+    assert r.file_matches("ri", search=lambda *_: [str(a)]) == []
+
+
+def test_exact_tools_do_not_search_files():
+    def mai(*_):
+        raise AssertionError("ricerca di file non richiesta")
+    assert r.matches("timer 5", history=[], timers=[], search=mai)

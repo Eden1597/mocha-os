@@ -543,9 +543,9 @@ Window {
                             GradientStop { position: 0; color: Theme.accent } GradientStop { position: 1; color: Qt.lighter(Theme.accent, 1.35) } }
                         Txt { anchors.centerIn: parent; text: "✦"; size: 22; color: Theme.crust; font.weight: Font.Bold } }
                     ColumnLayout { Layout.fillWidth: true; spacing: 2
-                        Txt { text: (win.st.ai || {}).sdk && (win.st.ai || {}).key ? "Mocha AI è pronta" : "Prepariamo Mocha AI"; size: 16; font.weight: Font.DemiBold }
+                        Txt { text: (win.st.ai || {}).sdk && (win.st.ai || {}).key ? "Mocha AI è pronta" : "Collega un'IA a Mocha AI"; size: 16; font.weight: Font.DemiBold }
                         Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6
-                              text: "Scegli l'IA che preferisci. Le domande partono solo quando le fai tu; appunti e schermo solo se li chiedi." } }
+                              text: "Le azioni pronte (volume, file, promemoria…) funzionano già così. Un'IA serve per le domande libere: scegli quella che preferisci. Le domande partono solo quando le fai tu; appunti e schermo solo se li chiedi." } }
                 }
                 // quale IA: Claude (abbonamento o chiave) oppure un'altra
                 Txt { text: "Quale IA usi?"; size: 13; font.weight: Font.DemiBold; alpha: 0.75 }

@@ -6,18 +6,24 @@
   timer 10 min [nome] / promemoria 1h30 [nome] / timer 90s
                       avvia un timer che a fine tempo manda una notifica con suono
   timer               mostra i timer attivi; Invio su uno lo annulla
+  contratto           file e cartelle trovati per nome o per contenuto, con la frase del documento che contiene la parola
   testo / screenshot / registra   cattura una zona con Spectacle (testo riconosciuto, annotazioni, video)
 
 La cronologia degli appunti compare solo con la parola "appunti" (o "cb"), mai nelle ricerche normali.
 Il servizio parte alla prima ricerca (attivazione D-Bus) ed esce dopo qualche minuto senza ricerche.
 """
 import os
+import functools
 import json
 import re
 import subprocess
 import sys
+import threading
 import time
 import unicodedata
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import quote
 
 BUS = "org.cristiano.mochaglass.extra"
 PATH = "/runner"
@@ -376,9 +382,12 @@ def tool_matches(q, nq):
     return out
 
 
+_superata = lambda: False      # serve() la sostituisce: True se intanto e' stato premuto un altro tasto
+
+
 def content_search(text, limit=8):
     try:
-        r = subprocess.run(["baloosearch6", "-l", str(limit), text], capture_output=True, text=True, timeout=4)
+        r = subprocess.run(["baloosearch6", "-l", str(limit), "--", text], capture_output=True, text=True, timeout=2)
     except (OSError, subprocess.SubprocessError):
         return []
     return [l.strip() for l in r.stdout.splitlines() if l.strip().startswith("/") and os.path.exists(l.strip())][:limit]
@@ -390,8 +399,152 @@ def content_matches(text, search=content_search):
         return [{"id": "noop:", "text": "Nessun file contiene «%s»" % text, "subtext": "Cerco in Documenti, Scaricati, Scrivania, Immagini, Musica, Video",
                  "icon": "edit-find", "relevance": 0.5, "exact": False}]
     home = os.path.expanduser("~")
-    return [{"id": "file:" + p, "text": os.path.basename(p), "subtext": "contiene «%s»  ·  %s" % (text, " › ".join(os.path.relpath(os.path.dirname(p), home).split(os.sep)) if os.path.dirname(p).startswith(home) else os.path.dirname(p)),
-             "icon": "document-open", "relevance": 1.0 - i * 0.01, "exact": True} for i, p in enumerate(found)]
+    fino = time.monotonic() + ATTESA
+    dove = lambda p: frase(testo_di(p, fino) or "", text) or text
+    return [{"id": "file:" + p, "text": os.path.basename(p), "subtext": "Dentro il documento: «%s»  ·  %s" % (dove(p), " › ".join(os.path.relpath(os.path.dirname(p), home).split(os.sep)) if os.path.dirname(p).startswith(home) else os.path.dirname(p)),
+             "icon": icona_di(p), "relevance": 1.0 - i * 0.01, "exact": True, "urls": ["file://" + quote(p)]} for i, p in enumerate(found)]
+
+
+# ---------------------------------------------------------------- la frase trovata dentro il documento
+PACCHETTI = {".docx": r"word/document\.xml", ".odt": r"content\.xml", ".ods": r"content\.xml", ".odp": r"content\.xml",
+             ".pptx": r"ppt/slides/slide\d+\.xml", ".epub": r".*\.x?html?"}
+TESTI = {".txt", ".md", ".csv", ".log", ".tex", ".org", ".rst", ".ini", ".json", ".html", ".htm", ".srt", ".py", ".sh", ".qml", ".js", ".css"}
+MAX_TESTO = 600_000
+ATTESA = 0.6                 # quanto puo' tardare una ricerca per leggere i documenti: il resto si legge intanto, per il tasto dopo
+_letti = {}                  # percorso -> (data di modifica, testo)
+_in_corso = set()
+_lucchetto = threading.Lock()
+
+
+def leggi_documento(path):
+    """Il testo di un documento ("" se non si puo' leggere)."""
+    ext = os.path.splitext(path)[1].lower()
+    try:
+        if ext == ".pdf":
+            return subprocess.run(["pdftotext", "-q", "-l", "80", path, "-"], capture_output=True, timeout=8).stdout.decode("utf-8", "replace")[:MAX_TESTO]
+        if ext in PACCHETTI:
+            import html
+            out = []
+            with zipfile.ZipFile(path) as z:
+                for i in z.infolist():
+                    if re.fullmatch(PACCHETTI[ext], i.filename) and i.file_size < 20_000_000:
+                        x = z.read(i).decode("utf-8", "replace")
+                        out.append(html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"</(?:w:p|text:p|text:h|a:p|p|h\d|li|div)>", "\n", x))))
+                        if sum(map(len, out)) > MAX_TESTO:
+                            break
+            return "\n".join(out)[:MAX_TESTO]
+        if ext in TESTI:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                return fh.read(MAX_TESTO)
+    except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError, zipfile.BadZipFile):
+        pass
+    return ""
+
+
+_due_alla_volta = threading.BoundedSemaphore(2)
+
+
+def _leggi_in_fondo(path, data):
+    with _due_alla_volta:
+        t = " ".join(leggi_documento(path).split())
+        _piano(t)                                        # pronto per i prossimi tasti
+    with _lucchetto:
+        while len(_letti) >= 40:
+            _letti.pop(next(iter(_letti)))
+        _letti[path] = (data, t)
+        _in_corso.discard(path)
+
+
+def testo_di(path, fino):
+    """Testo gia' letto, oppure letto entro `fino` (time.monotonic); None se non fa in tempo."""
+    try:
+        data = os.path.getmtime(path)
+    except OSError:
+        return ""
+    with _lucchetto:
+        x = _letti.get(path)
+        if x and x[0] == data:
+            return x[1]
+        nuovo = path not in _in_corso
+        _in_corso.add(path)
+    if nuovo:
+        threading.Thread(target=_leggi_in_fondo, args=(path, data), daemon=True).start()
+    while time.monotonic() < fino and not _superata():
+        with _lucchetto:
+            x = _letti.get(path)
+        if x and x[0] == data:
+            return x[1]
+        time.sleep(0.01)
+    return None
+
+
+@functools.lru_cache(maxsize=48)
+def _piano(s):
+    """Minuscole e senza accenti, ma lungo quanto l'originale: le posizioni valgono in tutti e due."""
+    return s.translate({ord(c): unicodedata.normalize("NFKD", c)[:1].lower()[:1] or c for c in set(s)})
+
+
+def frase(testo, cerca, prima=24, dopo=52):
+    """«…il contratto si rinnova ogni anno…»: il pezzo di testo intorno alla parola cercata ("" se non c'e')."""
+    t = " ".join(testo.split())
+    piano, c = _piano(t), _piano(" ".join(cerca.split()))
+    i = -1
+    for p in [c] + sorted((x for x in c.split() if len(x) >= 3), key=len, reverse=True):
+        m = re.search(r"(?<!\w)" + re.escape(p), piano) or re.search(re.escape(p), piano)
+        if m:
+            i, n = m.start(), len(p)
+            break
+    if i < 0:
+        return ""
+    a, b = max(0, i - prima), min(len(t), i + n + dopo)
+    if a:                                                # si comincia da una parola intera, meglio se da inizio frase
+        k = max(t.rfind(x, a, i) for x in (". ", "? ", "! ", "; "))
+        s = t.find(" ", a, i)
+        a = k + 2 if k >= 0 else s + 1 if s >= 0 else i
+    if b < len(t):
+        k = min((x for x in (t.find(y, i + n, b) for y in (". ", "? ", "! ", "; ")) if x >= 0), default=-1)
+        s = t.rfind(" ", i + n, b)
+        b = k + 1 if k >= 0 else s if s >= 0 else b
+    return ("" if a == 0 or t[a - 2:a - 1] in ".?!" else "…") + t[a:b].strip() + ("" if b >= len(t) or t[b - 1:b] in ".?!" else "…")
+
+
+_icone = {}
+
+
+def icona_di(path):
+    """L'icona dell'app che lo apre, come nella dock; per le cartelle quella di Dolphin."""
+    dove = "inode/directory" if os.path.isdir(path) else os.path.splitext(path)[1].lower()
+    if dove not in _icone:
+        nome = "system-file-manager" if dove == "inode/directory" else "document-open"
+        try:
+            from gi.repository import Gio
+            tipo = dove if "/" in dove else Gio.content_type_guess(path, None)[0]
+            app = Gio.AppInfo.get_default_for_type(tipo, False)
+            nome = app.get_icon().to_string() if app and app.get_icon() else Gio.content_type_get_icon(tipo).get_names()[0]
+        except Exception:
+            pass
+        _icone[dove] = nome
+    return _icone[dove]
+
+
+def file_matches(q, search=content_search, limit=6):
+    """File e cartelle per nome o contenuto. L'id e' il percorso, come nella ricerca di KDE: cosi' i doppioni li toglie KRunner."""
+    if len(q) < 3:
+        return []
+    parole, fino = norm(q).split(), time.monotonic() + ATTESA
+    trovati = []
+    for p in search(q, 12):
+        if _superata():
+            return []
+        nome, cartella = os.path.basename(p), os.path.isdir(p)
+        nel_nome = all(w in norm(nome) for w in parole)
+        f = "" if cartella else frase(testo_di(p, fino) or "", q)
+        if not f and not nel_nome:                       # parola in un campo nascosto (o documento ancora da leggere)
+            continue
+        sotto = "Cartella" if cartella else "Dentro il documento: «%s»" % f if f else os.path.basename(os.path.dirname(p)) or "/"
+        trovati.append((-(2 * bool(f) + 2 * nel_nome - cartella), len(trovati), p, nome, sotto))
+    return [{"id": p, "text": nome, "subtext": sotto, "icon": icona_di(p), "relevance": 0.9 - i * 0.02, "exact": False,
+             "livello": 70, "urls": ["file://" + quote(p)]} for i, (_, _, p, nome, sotto) in enumerate(sorted(trovati)[:limit])]
 
 
 AI_DIR = os.path.expanduser("~/.local/share/mochaglass-ai")
@@ -399,6 +552,24 @@ CMD_ICON = {"luminosita": "brightness-high", "volume": "audio-volume-high", "mut
             "power": "system-shutdown", "promemoria": "appointment-new", "nota": "knotes", "timer": "chronometer-start",
             "notturna": "redshift-status-on", "dnd": "notifications-disabled", "modalita": "games-config-options",
             "concentrazione": "view-calendar-day", "cerca": "system-search", "apri_percorso": "folder-open", "app": "system-run"}
+
+
+SUBITO = ("detto", "ora", "giorno", "mancano")
+
+
+def near_matches(q):
+    """Quando la frase non si capisce: le azioni più vicine, sotto agli altri risultati."""
+    if len(q.split()) < 2:
+        return []
+    try:
+        if AI_DIR not in sys.path:
+            sys.path.insert(0, AI_DIR)
+        import azioni
+        voci = [v for v in azioni.simili(q, 6, 0.5) if not v[1].endswith(" ") and not re.match(r"Riavvia|Spegni il PC|Svuota|Blocca", v[1])][:2]      # mai proporre per sbaglio ciò che interrompe o cancella
+    except Exception:
+        return []
+    return [{"id": "cmd:" + v[1], "text": v[0], "subtext": "Forse cercavi questa azione. Invio: la faccio", "icon": "system-run", "relevance": 0.4 - i * 0.05, "exact": False}
+            for i, v in enumerate(voci)]
 
 
 def command_match(q):
@@ -416,11 +587,33 @@ def command_match(q):
         return None
     text = "  ·  ".join(a["label"] for a in acts)
     sub = "Invio: lo faccio subito" + ("" if len(acts) == 1 else " (%d azioni)" % len(acts))
+    ids = [a.get("id") for a in acts if a["kind"] == "azione"]
+    if any("conferma" in a or a.get("id") == "file-cestina" for a in acts):
+        sub = "Invio: prima ti chiedo conferma"
+    elif len(acts) == 1 and acts[0].get("info"):
+        sub = "Invio: ti rispondo"
+        if ids[0] in SUBITO:                 # conti, ora e date: la risposta si legge già qui
+            try:
+                import azioni
+                text, sub = azioni.fai(acts[0]), acts[0]["label"]
+            except Exception:
+                pass
+    elif any(i in ("file", "file-apri") for i in ids):
+        sub = "Invio: lo faccio. Se non sono sicuro del file, te lo chiedo"
     return {"id": "cmd:" + q, "text": text, "subtext": sub, "icon": CMD_ICON.get(acts[0]["kind"], "system-run"),
             "relevance": 1.0, "exact": True}
 
 
-def matches(query, history=None, timers=None):
+def matches(query, history=None, timers=None, search=content_search):
+    """Gli strumenti di Mocha, poi i file: questi solo se non hai chiesto qualcosa di preciso."""
+    out = strumenti(query, history, timers)
+    q = query.strip()
+    if any(m["exact"] for m in out) or re.match(r"^(?:[?:;=]|(?:emoji|timer|appunti|cb)\b)", norm(q)):
+        return out
+    return out + file_matches(q, search) or near_matches(q)          # i suggerimenti solo se non c'è nient'altro
+
+
+def strumenti(query, history=None, timers=None):
     """Lista di dict {id, text, subtext, icon, relevance, exact} per la query."""
     q = query.strip()
     nq = norm(q)
@@ -498,6 +691,9 @@ SHOTS = [
 
 
 def run(match_id):
+    if match_id.startswith("/"):
+        subprocess.Popen(["xdg-open", match_id], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return
     kind, _, rest = match_id.partition(":")
     if kind == "mt":
         subprocess.Popen([sys.executable, MT] + rest.split("\t"), stdout=subprocess.DEVNULL,
@@ -515,11 +711,16 @@ def run(match_id):
         import comandi
         acts = comandi.parse(rest)
         if acts:
-            res = comandi.execute(acts)
-            if not any(a["kind"] in ("luminosita", "volume", "muto", "power", "nota", "timer", "promemoria") for a in acts) \
-                    or len(acts) > 1:
-                subprocess.Popen(["notify-send", "-a", "Mocha Hover", "-i", "dialog-ok", "-t", "3000", "Fatto",
-                                  "\n".join(r.split("\n")[0] for r in res)],
+            esiti = comandi.esegui(acts)
+            zitti = ("luminosita", "volume", "muto", "power", "nota", "timer", "promemoria")       # si vedono o si sentono da soli
+            dire = [x for x in esiti if not x[1] or len(acts) > 1 or x[0]["kind"] not in zitti]
+            dire = [x for x in dire if x[2] != "Te lo chiedo in Mocha AI."]
+            if dire:
+                info = all(x[0].get("info") for x in dire)
+                male = any(not x[1] for x in dire)
+                subprocess.Popen(["notify-send", "-a", "Mocha Hover", "-i", "dialog-warning" if male else "dialog-information" if info else "dialog-ok",
+                                  "-h", "string:x-mocha-segno:" + ("attenzione" if male else "info" if info else "successo"), "-t", "8000" if info or male else "3000", "Non riuscito" if male else dire[0][0]["label"] if info else "Fatto",
+                                  "\n".join(x[2] if info else x[2].split("\n")[0] for x in dire)],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return
     if kind == "file":
@@ -550,6 +751,9 @@ def serve():
     DBusGMainLoop(set_as_default=True)
     loop = GLib.MainLoop()
     idle = {"id": None}
+    ultima, una = {"n": 0, "ora": 0}, ThreadPoolExecutor(1)
+    global _superata
+    _superata = lambda: ultima["ora"] != ultima["n"]
 
     def touch():
         if idle["id"]:
@@ -557,13 +761,32 @@ def serve():
         idle["id"] = GLib.timeout_add(IDLE_EXIT_MS, loop.quit)
 
     class Runner(dbus.service.Object):
-        @dbus.service.method("org.kde.krunner1", in_signature="s", out_signature="a(sssida{sv})")
-        def Match(self, query):
+        # le ricerche girano a parte, una alla volta: leggere i documenti non ferma timer e comandi, e se intanto
+        # si preme un altro tasto quella vecchia si lascia perdere
+        @dbus.service.method("org.kde.krunner1", in_signature="s", out_signature="a(sssida{sv})", async_callbacks=("rispondi", "errore"))
+        def Match(self, query, rispondi, errore):
             touch()
+            ultima["n"] += 1
+            mia = ultima["n"]
+
+            def lavora():
+                ultima["ora"] = mia
+                try:
+                    res = [] if mia != ultima["n"] else self.risultati(query)
+                except Exception as e:
+                    GLib.idle_add(lambda e=e: errore(e) and False)
+                    return
+                GLib.idle_add(lambda: rispondi(res) and False)
+            una.submit(lavora)
+
+        def risultati(self, query):
             res = []
             for m in matches(query):
-                res.append((m["id"], m["text"], m["icon"], 100 if m["exact"] else 30, m["relevance"],
-                            dbus.Dictionary({"subtext": m["subtext"]}, signature="sv")))
+                altro = {"subtext": m["subtext"]}
+                if m.get("urls"):                        # serve a «Mostra nella cartella» e a trascinare il file
+                    altro["urls"] = dbus.Array(m["urls"], signature="s")
+                res.append((m["id"], m["text"], m["icon"], m.get("livello") or (100 if m["exact"] else 30), m["relevance"],
+                            dbus.Dictionary(altro, signature="sv")))
             return res
 
         @dbus.service.method("org.kde.krunner1", in_signature="", out_signature="a(sss)")

@@ -7,38 +7,49 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import threading
 
-from PySide6.QtCore import QObject, Property, Signal, Slot
+from PySide6.QtCore import QObject, Property, QUrl, Signal, Slot
 
 import core
 
 AI_DIR = os.path.join(core.HOME, ".local/share/mochaglass-ai")
 sys.path.insert(0, AI_DIR)
 import ai  # noqa: E402
+import azioni  # noqa: E402
 
 CLIP_PROMPTS = {
     "riassumi": "Riassumi in poche frasi il testo che ho copiato negli appunti.",
     "traduci": "Traduci in italiano il testo che ho copiato negli appunti (se è già in italiano, traducilo in inglese). Dammi solo la traduzione.",
     "correggi": "Correggi errori di ortografia e grammatica nel testo che ho copiato negli appunti. Dammi solo il testo corretto.",
 }
+ESTRAI = "Trascrivi esattamente il testo di questa immagine, senza commenti."
+SERVE_IA = "Per questo serve un'IA collegata: le azioni pronte non leggono e non scrivono testi."
+SERVE_IA_FOTO = "Per questo serve un'IA collegata. Da solo posso copiare il testo dell'immagine."
 LENS_CHIPS = [["Spiegami cosa c'è", "Spiegami in breve cosa c'è in questa immagine."],
               ["Traduci", "Traduci in italiano il testo di questa immagine."],
-              ["Estrai il testo", "Trascrivi esattamente il testo di questa immagine, senza commenti."],
+              ["Estrai il testo", ESTRAI],
               ["Cos'è questo?", "Cos'è l'oggetto o il posto principale in questa immagine? Rispondi in breve."]]
-HINTS = [["Non disturbare per un'ora", "Metti non disturbare"],
+HINTS = [["Non disturbare per un'ora", "Metti non disturbare per un'ora"],
          ["Perché il PC è lento?", "Perché il PC è lento adesso?"],
          ["Ricordami domani alle 9…", "Ricordami domani alle 9 di "],
          ["Riassumi gli appunti", CLIP_PROMPTS["riassumi"]],
          ["Concentrazione 50 min", "Avvia una sessione di concentrazione di 50 minuti"],
          ["Abbassa la luminosità", "Abbassa la luminosità al 40%"]]
+CHIEDE_ELENCO = r"(?i)\s*(?:(?:che )?cosa (?:sai|puoi|so|posso) fare|(?:che|quali) azioni (?:ci sono|sai fare|conosci)|aiuto|(?:l')?elenco(?: delle azioni)?)\s*\??\s*"
 
 
 class Api(QObject):
+    scelta = Signal(str, str)          # domanda, opzioni in JSON [{testo, sotto, danger}]
+    nonSo = Signal(str, str)           # che cosa dire, voci dell'elenco vicine in JSON [[etichetta, frase]]
+    apriElenco = Signal()
+    allegatiCambiati = Signal()
     delta = Signal(str)
+    risposta = Signal(str)             # quello che dice il PC da solo: testo semplice, non Markdown
     tool = Signal(str, bool, str)
     done = Signal(str)                 # "" = tutto bene, altrimenti l'errore in italiano
     voice = Signal(str, str)           # dettatura: ascolto | livello | trascrivo | testo | errore
@@ -48,6 +59,9 @@ class Api(QObject):
         self.chat = ai.make_chat()
         self._first, self._image = first, image
         self._shown = image                     # l'anteprima resta anche dopo l'invio
+        self._allegati, self._opzioni = [], {}
+        self._numero = 0
+        self._fallito = False
 
     @Property("QVariant", constant=True)
     def status(self):
@@ -67,22 +81,128 @@ class Api(QObject):
     def image(self):
         return self._shown
 
+    @Property(bool, constant=True)
+    def ia(self):
+        """C'è un'IA collegata? Senza, la finestra mostra subito le azioni pronte."""
+        return ai.collegata(self.status)
+
     @Property("QVariantList", constant=True)
     def chips(self):
-        return LENS_CHIPS if self._image else HINTS
+        if self._image:
+            return LENS_CHIPS if self.ia else [c for c in LENS_CHIPS if c[1] == ESTRAI]
+        return HINTS if self.ia else [h for h in HINTS if h[1] not in CLIP_PROMPTS.values()]
+
+    # ---- azioni pronte
+    @Slot(str, result=str)
+    def azioni(self, filtro):
+        return json.dumps(azioni.elenco(filtro), ensure_ascii=False)
+
+    @Slot(str, result=bool)
+    def capisce(self, testo):
+        """Il PC sa fare da solo questa frase?"""
+        return bool(testo.strip()) and ai.comandi_pronti(testo)
+
+    # ---- allegati: file trascinati nella finestra, o incollati
+    @Property("QStringList", notify=allegatiCambiati)
+    def allegati(self):
+        return [os.path.basename(p.rstrip("/")) for p in self._allegati]
+
+    @Slot("QVariantList")
+    def allega(self, urls):
+        for u in urls:
+            p = u.toLocalFile() if isinstance(u, QUrl) else QUrl(str(u)).toLocalFile()
+            if p and os.path.exists(p) and p not in self._allegati:
+                self._allegati.append(p)
+        self.allegatiCambiati.emit()
+
+    @Slot(result=bool)
+    def incollaFile(self):
+        """Ctrl+V con dei file copiati in Dolphin: diventano allegati. False = si incolla il testo come sempre."""
+        from PySide6.QtGui import QGuiApplication
+        m = QGuiApplication.clipboard().mimeData()
+        ff = [u for u in m.urls() if u.isLocalFile() and os.path.exists(u.toLocalFile())] if m and m.hasUrls() else []
+        self.allega(ff)
+        return bool(ff)
+
+    @Slot(int)
+    def togliAllegato(self, i):
+        if 0 <= i < len(self._allegati):
+            del self._allegati[i]
+            self.allegatiCambiati.emit()
+
+    def _chiedi(self, d):
+        self._numero += 1
+        self._opzioni[str(self._numero)] = [o["azione"] for o in d["opzioni"]]
+        self.scelta.emit(d["domanda"], json.dumps({"id": str(self._numero), "righe": bool(d.get("righe")), "voci": [{k: o[k] for k in ("testo", "sotto", "danger")} for o in d["opzioni"]]}, ensure_ascii=False))
+
+    @Slot(str, int)
+    def scegli(self, ident, i):
+        """La risposta a una domanda: si esegue quella voce, che può anche fare un'altra domanda."""
+        voci = self._opzioni.pop(ident, [])
+        if 0 <= i < len(voci):
+            self._lavora(lambda: self.chat.esegui([voci[i]], on_text=self.delta.emit, on_detto=self.risposta.emit, on_tool=self._tool, on_ask=self._chiedi))
+
+    def _tool(self, n, ok, o):
+        self._fallito = self._fallito or not ok
+        self.tool.emit(n, ok, str(o)[:200])
+
+    def _rimetti(self, image, allegati):
+        """La richiesta non è riuscita: immagine e file restano, così non vanno trascinati di nuovo."""
+        self._image = self._image or image
+        if allegati:
+            self._allegati = allegati + [p for p in self._allegati if p not in allegati]
+            self.allegatiCambiati.emit()
+
+    def _lavora(self, cosa, testo="", image="", allegati=()):
+        def work():
+            self._fallito = False
+            try:
+                cosa()
+                if self._fallito:
+                    self._rimetti("", list(allegati))
+                self.done.emit("")
+            except ai.SenzaIA:
+                self._rimetti(image, list(allegati))
+                corto = testo if len(testo) <= 200 and testo not in CLIP_PROMPTS.values() else ""
+                voci = [["Estrai il testo", ESTRAI]] if image else azioni.simili(corto) if corto else []
+                self.nonSo.emit(SERVE_IA_FOTO if image else SERVE_IA if not corto else "Questa da solo non la so fare. Forse cercavi una di queste:" if voci
+                                else "Questa da solo non la so fare. Prova con altre parole o guarda tutte le azioni.", json.dumps(voci, ensure_ascii=False))
+                self.done.emit("")
+            except Exception as e:
+                self._rimetti(image, list(allegati))
+                self.done.emit(str(e) if isinstance(e, azioni.NonRiuscito) else ai.friendly_error(e))
+        threading.Thread(target=work, daemon=True).start()
 
     @Slot(str)
     def send(self, text):
+        if re.fullmatch(CHIEDE_ELENCO, text):
+            self.apriElenco.emit()
+            self.done.emit("")
+            return
         image, self._image = self._image, ""      # l'immagine va solo con la prima domanda
+        allegati, self._allegati = self._allegati, []
+        self.allegatiCambiati.emit()
 
-        def work():
-            try:
-                self.chat.send(text, image=image or None, on_text=self.delta.emit,
-                               on_tool=lambda n, ok, o: self.tool.emit(n, ok, str(o)[:200]))
-                self.done.emit("")
-            except Exception as e:
-                self.done.emit(ai.friendly_error(e))
-        threading.Thread(target=work, daemon=True).start()
+        def cosa():
+            if image and not self.ia:
+                if text != ESTRAI:
+                    raise ai.SenzaIA()
+                import tools.island as island
+                if not shutil.which("tesseract"):
+                    raise azioni.NonRiuscito("Per leggere il testo serve Tesseract. Lo trovi in Mocha Store.")
+                t = island.leggi_testo(image)
+                if not t:
+                    raise azioni.NonRiuscito("Qui non trovo testo da copiare.")
+                self.copy(t)
+                self.risposta.emit("Testo copiato:\n\n" + t)
+                return
+            foto, domanda = image, text
+            if allegati and self.ia and not ai.comandi_pronti(text):
+                domanda, foto, saltati = con_allegati(text, allegati)      # all'IA serve il contenuto, non il percorso
+                if saltati:
+                    self.risposta.emit("Non posso leggere %s: rispondo senza." % ", ".join("«%s»" % os.path.basename(p.rstrip("/")) for p in saltati))
+            self.chat.send(domanda, image=foto or None, on_text=self.delta.emit, on_detto=self.risposta.emit, on_tool=self._tool, on_ask=self._chiedi, allegati=allegati)
+        self._lavora(cosa, "" if image else text, image, allegati)
 
     @Slot()
     def dictate(self):
@@ -123,6 +243,21 @@ class Api(QObject):
     def settings(self):
         subprocess.Popen(["setsid", "-f", sys.executable, os.path.join(core.HOME, ".local/share/mochaglass-tools/mt.py"),
                           "impostazioni", "ai"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def con_allegati(testo, percorsi):
+    """-> (domanda col contenuto dei file, prima immagine, file che non si leggono: cartelle, altre immagini, archivi)."""
+    foto, pezzi, saltati = "", [], []
+    for p in percorsi:
+        if p.lower().endswith(IMAGE_EXT) and not foto:
+            foto = p
+            continue
+        t = file_text(p) if os.path.isfile(p) and not p.lower().endswith(IMAGE_EXT) else ""
+        if not t.strip() or "\0" in t[:4000]:
+            saltati.append(p)
+            continue
+        pezzi.append("<file nome=\"%s\">\n%s\n</file>" % (os.path.basename(p), t[:MAX_CHARS // max(1, len(percorsi))]))
+    return "\n\n".join([testo] + pezzi), foto, saltati
 
 
 def lens_capture():
