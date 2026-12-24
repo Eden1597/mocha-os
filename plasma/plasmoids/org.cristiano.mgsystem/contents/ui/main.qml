@@ -264,6 +264,8 @@ PlasmoidItem {
             }
             Panel {
                 id: procPanel
+                visible: card.wide || y0 >= 70 * card.s        // senza posto per almeno un programma non si mostra
+                readonly property real y0: parent.height - 2 * (120 + 10) * card.s
                 Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1; s: card.s
                 title: "Più attivi adesso"
                 Column {

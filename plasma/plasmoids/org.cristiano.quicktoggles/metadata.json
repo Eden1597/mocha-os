@@ -2,10 +2,10 @@
   "KPlugin": {
     "Authors": [{ "Name": "Cristiano" }],
     "Category": "System Information",
-    "Description": "Pannello di toggle rapidi personalizzabile",
+    "Description": "Interruttori rapidi in vetro, da personalizzare",
     "Icon": "preferences-system",
     "Id": "org.cristiano.quicktoggles",
-    "Name": "Quick Toggles",
+    "Name": "Impostazioni rapide (Mocha OS)",
     "Version": "1.0",
     "License": "GPL-3.0-or-later"
   },
