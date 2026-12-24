@@ -703,12 +703,12 @@ def fetch_image(url, dest, stem, opener=urlopen):
         raise ValueError("indirizzo non sicuro: %s" % url)
     data, final = _get(url, opener, 120)
     if not str(final or url).startswith("https://"):
-        raise ValueError("il download e' finito su un indirizzo non sicuro")
+        raise ValueError("il download è finito su un indirizzo non sicuro")
     if len(data) > MAX_BYTES:
         raise ValueError("immagine troppo grande")
     ext = next((e for m, e in _MAGIC if data.startswith(m)), None)
     if not ext:
-        raise ValueError("il file scaricato non e' un'immagine")
+        raise ValueError("il file scaricato non è un'immagine")
     stem = re.sub(r"[^A-Za-z0-9._-]+", "-", stem).strip("-")[:80] or "sfondo"
     os.makedirs(dest, exist_ok=True)
     out = os.path.join(dest, stem + ext)

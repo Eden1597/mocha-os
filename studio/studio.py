@@ -366,7 +366,8 @@ class Backend(QObject):
             self._changed(self.st.profile_load(name), now=True)
             self._say("Profilo caricato: " + name)
         except ValueError as e:
-            self._say("Impossibile caricare %s: %s" % (name, e))
+            self._say("Non riesco ad aprire il profilo «%s»: il file sembra rovinato." % name)
+            print(name, e, file=sys.stderr)
 
     @Slot(str)
     def deleteProfile(self, name):

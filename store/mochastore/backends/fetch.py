@@ -187,7 +187,7 @@ def install_github(repo):
             safe_extract(f, ex)
             exe = G.executables(ex)
             if not exe:
-                raise SystemExit("Nell'archivio di %s non c'e' un programma da avviare." % repo)
+                raise SystemExit("Nell'archivio di %s non c'è un programma da avviare." % repo)
             os.makedirs(G.BIN_DIR, exist_ok=True)
             done = []
             for p in exe[:6]:

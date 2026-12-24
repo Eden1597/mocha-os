@@ -100,7 +100,7 @@ def download(item, dest=DEST, opener=urlopen, refresh=refresh):
         return out
     data, final = _get(item["fullUrl"], opener, 120)
     if not (ok_host(final) or CDN.fullmatch(urlparse(final).netloc) and final.startswith("https://")):
-        raise ValueError("il download e' finito fuori dal KDE Store: %s" % final)
+        raise ValueError("il download è finito fuori dal KDE Store: %s" % final)
     if item.get("md5") and hashlib.md5(data).hexdigest() != item["md5"]:
         raise ValueError("file scaricato danneggiato (checksum diverso)")
     os.makedirs(dest, exist_ok=True)

@@ -180,7 +180,7 @@ class JobQueue(QObject):
 
     def _error(self, job, err):
         if err == QProcess.FailedToStart and job.state == "running":
-            job._set(state="failed", message="Impossibile avviare %s." % job.argv[0])
+            job._set(state="failed", message="Non riesco ad avviare «%s»: forse non è installato." % job.argv[0])
             self._finish(job)
 
     def _done(self, job, code):

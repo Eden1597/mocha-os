@@ -100,7 +100,7 @@ CATEGORIES = [
      "quick": ["browser", "pronte", "profili"],
      "items": [T("store", "Mocha Store", "Installa e aggiorna le app", "mochaglass-store", "installa aggiorna negozio"),
                T("windows", "Mocha Windows", "Programmi Windows (.exe, .msi): impostazioni di Wine", "mochaglass-windows", "windows exe msi wine programmi"),
-               P("kcm_componentchooser", "App predefinite", "Browser, posta, lettore musicale...", "preferences-desktop-apps-symbolic", "predefinite browser"),
+               P("kcm_componentchooser", "App predefinite", "Browser, posta, lettore musicale…", "preferences-desktop-apps-symbolic", "predefinite browser"),
                P("kcm_filetypes", "Tipi di file", "Con cosa aprire ogni tipo di file", "text-x-generic-symbolic", "apri con estensione"),
                P("kcm_autostart", "Avvio automatico", "App che partono all'accesso", "system-run-symbolic", "avvio esecuzione automatica"),
                P("kcm_app-permissions", "Permessi delle app", "Cosa può fare ogni app Flatpak", "security-high-symbolic", "flatpak permessi"),
