@@ -128,8 +128,11 @@ Rectangle {
             // ------------- screenshot
             ListView {
                 Layout.fillWidth: true
-                Layout.preferredHeight: count > 0 ? 344 : 0
-                visible: count > 0
+                id: galleria
+                property int rotte: 0                       // immagini che non si riescono a scaricare: niente riquadri vuoti
+                onModelChanged: rotte = 0
+                Layout.preferredHeight: visible ? 344 : 0
+                visible: count > rotte
                 leftMargin: 28; rightMargin: 28
                 orientation: ListView.Horizontal
                 spacing: 14
@@ -138,7 +141,8 @@ Rectangle {
                 delegate: Rectangle {
                     required property string modelData
                     height: 330
-                    width: shot.status === Image.Ready ? Math.min(600, shot.implicitWidth * (height - 16) / Math.max(1, shot.implicitHeight)) + 16 : 480
+                    visible: shot.status !== Image.Error
+                    width: !visible ? 0 : shot.status === Image.Ready ? Math.min(600, shot.implicitWidth * (height - 16) / Math.max(1, shot.implicitHeight)) + 16 : 480
                     radius: 16; color: Theme.glass; border.width: 1; border.color: Theme.line
                     Image {
                         id: shot
@@ -147,6 +151,7 @@ Rectangle {
                         fillMode: Image.PreserveAspectFit
                         asynchronous: true; cache: true
                         sourceSize.height: 640
+                        onStatusChanged: if (status === Image.Error) galleria.rotte++
                     }
                     QQC2.BusyIndicator { anchors.centerIn: parent; running: shot.status === Image.Loading; visible: running }
                 }

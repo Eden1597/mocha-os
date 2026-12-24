@@ -88,7 +88,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 
 ## Nome utente (230)
 
-- `accent/accent.sh` (righe 93)
+- `accent/accent.sh` (righe 95)
 - `accent/vivi.py` (righe 2, 13)
 - `accent/wallpapers.py` (righe 52, 109)
 - `applications/mochaos-scorciatoie.desktop` (righe 6)

@@ -56,6 +56,8 @@ print("#%02x%02x%02x"%(round(r*255),round(g*255),round(b*255)))
 ')
 fi
 [ -z "$HEX" ] && exit 0
+# un colore fisso scuro renderebbe illeggibili pulsanti e scritte: si schiarisce quanto basta, stessa tinta
+CHIARO=$(python3 "$D/leggibile.py" "$HEX" 2>/dev/null); [ -n "$CHIARO" ] && HEX=$CHIARO
 # il filo di luce del cambio di sfondo (mochavivo) prende subito il colore che sta arrivando
 echo "$HEX" > "$D/arrivo.tmp" && mv "$D/arrivo.tmp" "$D/arrivo"
 # cambiare colori ferma Plasma per un attimo: si aspetta che lo sfondo abbia finito di passare

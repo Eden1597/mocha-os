@@ -679,8 +679,23 @@ def make_chat():
     return LocalFirst(real)
 
 
+class SenzaInternet(OSError):
+    pass
+
+
+def controlla_internet():
+    """Senza Internet Claude riprova per minuti in silenzio: meglio dirlo subito. Le IA che girano sul PC non ne hanno bisogno."""
+    b = backend()
+    if b in PROVIDERS and not PROVIDERS[b]["key"]:
+        return
+    if run("nmcli", "-t", "-f", "CONNECTIVITY", "general", timeout=3)[1].strip() in ("none", "limited"):
+        raise SenzaInternet()
+
+
 def friendly_error(e):
     """Messaggio in italiano per gli errori dell'API (mai la chiave)."""
+    if isinstance(e, SenzaInternet):
+        return "Sei senza Internet: collegati e riprova."
     msg = str(e)
     b = backend()
     if b in PROVIDERS:

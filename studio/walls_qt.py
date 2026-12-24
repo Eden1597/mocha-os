@@ -326,7 +326,8 @@ class WallsBackend(QObject):
             self._screens = walls.screens()
         except Exception as e:  # plasmashell non raggiungibile
             self._screens = []
-            self._say("Non riesco a leggere i monitor da Plasma: %s" % e)
+            self._say("Non riesco a leggere i monitor: premi «Aggiorna» tra poco.")
+            print("monitor:", e, file=sys.stderr)
         self.screensChanged.emit()
         items = walls.gallery()
         for it in items:

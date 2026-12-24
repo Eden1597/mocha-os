@@ -47,13 +47,14 @@ ColumnLayout {
         Column {
             anchors.centerIn: parent
             spacing: 12
-            Kirigami.Icon { anchors.horizontalCenter: parent.horizontalCenter; width: 64; height: 64; source: "preferences-desktop-theme" }
+            Kirigami.Icon { anchors.horizontalCenter: parent.horizontalCenter; width: 64; height: 64; source: "applications-graphics-symbolic"; color: win.accent; isMask: true }
             QQC2.Label { anchors.horizontalCenter: parent.horizontalCenter; text: "Il catalogo del KDE Store viene scaricato quando lo apri."; color: Theme.subtext }
             GlassButton { anchors.horizontalCenter: parent.horizontalCenter; primary: true; text: "Mostra i più apprezzati"; onClicked: page.browse() }
         }
     }
     QQC2.BusyIndicator { visible: page.started && store.kdeLoading; running: visible; Layout.alignment: Qt.AlignHCenter }
     QQC2.Label { visible: store.kdeError !== ""; text: store.kdeError; color: Theme.red; Layout.leftMargin: 28 }
+    GlassButton { visible: store.kdeError !== "" && !store.kdeLoading; Layout.leftMargin: 28; text: "Riprova"; onClicked: page.browse() }
     GridView {
         id: grid
         visible: page.started

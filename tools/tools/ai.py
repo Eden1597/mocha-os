@@ -77,6 +77,7 @@ class Api(QObject):
 
         def work():
             try:
+                ai.controlla_internet()
                 self.chat.send(text, image=image or None, on_text=self.delta.emit,
                                on_tool=lambda n, ok, o: self.tool.emit(n, ok, str(o)[:200]))
                 self.done.emit("")

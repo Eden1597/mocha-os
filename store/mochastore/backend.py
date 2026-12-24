@@ -4,7 +4,7 @@ import os
 import subprocess
 import threading
 
-from PySide6.QtCore import Property, QObject, QProcess, QUrl, Signal, Slot
+from PySide6.QtCore import Property, QObject, QProcess, QTimer, QUrl, Signal, Slot
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
 from mochastore import catalog as C
@@ -28,6 +28,7 @@ CATEGORIES = [
     dict(key="education", label="Istruzione e scienza", icon="applications-education-symbolic", cats=["Education", "Science"]),
     dict(key="system", label="Sistema e utilità", icon="applications-utilities-symbolic", cats=["System", "Utility", "Settings"]),
 ]
+SENZA_RETE = "Sei senza Internet."
 FEATURED = ["org.mozilla.firefox", "org.videolan.vlc", "com.obsproject.studio", "org.kde.krita",
             "org.gimp.gimp", "com.valvesoftware.steam", "org.libreoffice.libreoffice",
             "com.discordapp.discord"]
@@ -82,7 +83,7 @@ class Backend(QObject):
         self._updates, self._upd_loading, self._upd_checked = [], False, False
         self._upd_error = ""
         self._kde, self._kde_loading, self._kde_error = [], False, ""
-        self._appimages, self._ai_loading = [], False
+        self._appimages, self._ai_loading, self._ai_senza_rete = [], False, False
         self._copr = []
         self._gh, self._gh_query, self._gh_loading, self._gh_error = [], "", False, ""
         self._nam = QNetworkAccessManager(self)
@@ -96,6 +97,7 @@ class Backend(QObject):
         if autoload:
             self._watch = Watcher(self)
             self._watch.connectionChanged.connect(self._queue.on_connection_changed)
+            self._watch.connectionChanged.connect(self._torna_rete)
             self._catalog.load()
             self.refreshSources()
             if self._settings.get("appimage"):
@@ -540,7 +542,6 @@ class Backend(QObject):
             self._gh, self._gh_loading, self._gh_error = [], False, ""
             self.githubChanged.emit()
             return
-        from PySide6.QtCore import QTimer
         if not hasattr(self, "_gh_timer"):
             self._gh_timer = QTimer(self, singleShot=True, interval=700)
             self._gh_timer.timeout.connect(self._github_now)
@@ -711,10 +712,17 @@ class Backend(QObject):
         def finished():
             ok = reply.error() == QNetworkReply.NoError
             data = bytes(reply.readAll()) if ok else b""
-            err = "" if ok else reply.errorString()
+            err = "" if ok else SENZA_RETE if reply.error() in (
+                QNetworkReply.HostNotFoundError, QNetworkReply.TemporaryNetworkFailureError,
+                QNetworkReply.NetworkSessionFailedError, QNetworkReply.UnknownNetworkError) else reply.errorString()
             reply.deleteLater()
             done(data, err)
         reply.finished.connect(finished)
+
+    def _torna_rete(self):
+        """La connessione è cambiata: se l'elenco era rimasto indietro si riprova, e l'avviso sparisce da solo."""
+        if self._ai_senza_rete:
+            QTimer.singleShot(2500, self._load_appimages)
 
     def _load_appimages(self):
         if self._ai_loading:
@@ -723,12 +731,16 @@ class Backend(QObject):
 
         def done(data, err):
             self._ai_loading = False
+            if not err and self._banner.startswith(SENZA_RETE):
+                self._set_banner("")
+            self._ai_senza_rete = err == SENZA_RETE
             try:
-                self._appimages = AI.parse_feed(json.loads(data)) if data else []
+                self._appimages = AI.parse_feed(json.loads(data)) if data else self._appimages
             except ValueError:
                 self._appimages = []
             if err:
-                self._set_banner("Catalogo AppImage non raggiungibile: " + err)
+                self._set_banner(SENZA_RETE + " Le app già in elenco si vedono, ma per installarle serve la connessione." if err == SENZA_RETE
+                                 else "Non riesco a leggere l'elenco delle AppImage: riprova più tardi. (%s)" % err)
             self.catalogChanged.emit()
         self._get(AI.FEED_URL, done)
 
@@ -742,7 +754,7 @@ class Backend(QObject):
         def done(data, err):
             self._kde = [dict(it, kind=kind) for it in KS.parse_ocs(data.decode("utf-8", "replace"))] if data else []
             self._kde_loading = False
-            self._kde_error = ("KDE Store non raggiungibile: " + err) if err else ""
+            self._kde_error = "" if not err else err if err == SENZA_RETE else "KDE Store non risponde: riprova più tardi. (%s)" % err
             self.kdeChanged.emit()
         self._get(KS.browse_url(kind, query), done)
 
