@@ -31,6 +31,7 @@ IFACE = """<node><interface name="org.cristiano.MochaAuto">
   <method name="Active"><arg type="s" name="app" direction="in"/></method>
   <method name="Windows"><arg type="s" name="json" direction="in"/></method>
   <method name="Places"><arg type="s" name="json" direction="in"/></method>
+  <method name="Covered"><arg type="s" name="json" direction="in"/></method>
 </interface></node>"""
 
 
@@ -420,6 +421,11 @@ def main():
             os.replace(p + ".tmp", p)
         elif method == "Places":
             auto.posti(params.unpack()[0])
+        elif method == "Covered":       # schermi con una finestra sotto l'isola: la legge island.py
+            p = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mochaglass-isola-coperta")
+            with open(p + ".tmp", "w") as fh:
+                fh.write(params.unpack()[0])
+            os.replace(p + ".tmp", p)
         inv.return_value(None)
 
     bus.register_object("/org/cristiano/MochaAuto", node.interfaces[0], call, None, None)

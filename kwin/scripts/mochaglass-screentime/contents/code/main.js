@@ -25,14 +25,39 @@ calma.timeout.connect(function () {
     });
     callDBus("org.cristiano.MochaAuto", "/org/cristiano/MochaAuto", "org.cristiano.MochaAuto", "Places", JSON.stringify(posti));
 });
-function mosse() { calma.start(); }
+
+// Su quali schermi una finestra sta sotto l'isola (in alto al centro): lì musica e timer si fanno piccoli.
+let coperti = "";
+const presto = new QTimer();
+presto.singleShot = true;
+presto.interval = 250;
+presto.timeout.connect(function () {
+    const nomi = workspace.screens.filter(function (s) {
+        const o = s.geometry, m = o.x + o.width / 2;
+        return workspace.windowList().some(function (w) {
+            const g = w.frameGeometry;
+            return w.normalWindow && !w.deleted && !w.minimized && w.desktopFileName
+                && (w.onAllDesktops || w.desktops.indexOf(workspace.currentDesktop) >= 0)
+                && g.x < m + 290 && g.x + g.width > m - 290 && g.y < o.y + 110 && g.y + g.height > o.y;
+        });
+    }).map(function (s) { return s.name; });
+    const t = JSON.stringify(nomi);
+    if (t === coperti) return;
+    coperti = t;
+    callDBus("org.cristiano.MochaAuto", "/org/cristiano/MochaAuto", "org.cristiano.MochaAuto", "Covered", t);
+});
+function mosse() { calma.start(); presto.start(); }
 function segui(w) {
     if (!w || !w.normalWindow) return;
     w.interactiveMoveResizeFinished.connect(mosse);
     w.minimizedChanged.connect(mosse);
+    w.fullScreenChanged.connect(mosse);
+    w.maximizedChanged.connect(mosse);
 }
 workspace.windowList().forEach(segui);
 workspace.windowAdded.connect(function (w) { segui(w); mosse(); });
 workspace.windowRemoved.connect(mosse);
 workspace.windowActivated.connect(mosse);
+workspace.currentDesktopChanged.connect(mosse);
+workspace.screensChanged.connect(mosse);
 mosse();

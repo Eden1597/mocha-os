@@ -1,6 +1,6 @@
 {
- "weather": true,
- "music": true,
+ "weather": false,
+ "music": false,
  "system": false,
  "calendar": false,
  "clock": true,

@@ -1,7 +1,7 @@
 {
  "tipo": "digitale",
- "digitale": "capsule",
- "analogico": "petalo",
+ "digitale": "classico",
+ "analogico": "vetro",
  "anima": true,
  "font": "Inter Display",
  "weight": 700,
@@ -10,9 +10,9 @@
  "format": "24",
  "seconds": false,
  "stacked": false,
- "colorMode": "accent",
+ "colorMode": "white",
  "color": "#ffffff",
- "minutesMode": "custom",
+ "minutesMode": "accent",
  "minutesColor": "#cdd6f4",
  "opacity": 1.0,
  "date.visible": true,
@@ -21,11 +21,11 @@
  "date.case": "capital",
  "date.font": "Inter",
  "date.size": 0.19,
- "date.colorMode": "accent",
+ "date.colorMode": "white",
  "date.color": "#cdd6f4",
- "align": "center",
+ "align": "left",
  "shadow": true,
  "shadowStrength": 0.45,
  "glow": false,
- "pill": true
+ "pill": false
 }

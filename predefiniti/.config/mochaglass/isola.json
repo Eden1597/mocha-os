@@ -12,7 +12,7 @@
  },
  "aspetto": {
   "opacita": 0.97,
-  "bordo": "nessuno",
+  "bordo": "accento",
   "apriPassando": true
  },
  "riposo": {

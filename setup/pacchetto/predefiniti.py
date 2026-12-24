@@ -194,15 +194,20 @@ theme=Darkly
     j = lambda d: json.dumps(d, indent=1, ensure_ascii=False) + "\n"
     isola = con("isola.json")
     iniziale = {k: isola[k] for k in ("notifiche", "mostra", "aspetto") if k in isola}
+    iniziale["aspetto"] = dict(iniziale.get("aspetto", {}), bordo="accento")
     iniziale["riposo"] = {"stile": "ora", "secondi": False, "meteo": False, "impegno": False, "modalita": False}   # solo l'ora, come nella presentazione
     c["mochaglass/isola.json"] = j(iniziale)
-    c["mochaglass/orologio.json"] = j(con("orologio.json"))
+    # l'orologio della presentazione: ore bianche, minuti nel colore d'accento, a sinistra
+    c["mochaglass/orologio.json"] = j(dict(con("orologio.json"), **{
+        "tipo": "digitale", "digitale": "classico", "analogico": "vetro", "font": "Inter Display", "weight": 700, "size": 1.0,
+        "spacing": -2.7, "colorMode": "white", "minutesMode": "accent", "opacity": 1.0, "seconds": False, "stacked": False,
+        "date.visible": True, "date.position": "below", "date.colorMode": "white", "align": "left", "pill": False, "glow": False}))
     # la forma è quella del tema Mocha, non quella del tema acceso oggi su questo PC
     temi = json.loads(leggi(os.path.join(HOME, ".local/share/mochaglass-accent/temi.json")))["temi"]
     c["mochaglass/icone.json"] = j({"adatta": "tutte", "forma": next(t["forma"] for t in temi if t["id"] == "mocha"), "raggio": 24})
     ws = con("widget-stile.json")
     c["mochaglass/widget-stile.json"] = j({"*": ws.get("*", {})})
-    c["mochaglass/widget-scelte.json"] = j({k: k in ("clock", "weather", "music") for k in con("widget-scelte.json")})
+    c["mochaglass/widget-scelte.json"] = j({k: k == "clock" for k in con("widget-scelte.json")})
     c["mochaglass/widgets.json"] = j({"units": "celsius", "mode": "auto"})
     c["mochaglass/orari.json"] = j({"attivo": False, "regole": []})
     return c

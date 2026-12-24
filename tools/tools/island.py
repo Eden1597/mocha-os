@@ -1340,6 +1340,16 @@ def main(cmd, args):
                 left = (datetime.datetime.fromisoformat(sd["at"]) - datetime.datetime.now()).total_seconds()
                 if 0 < left <= 30 * 60:
                     st["shutdown"] = {"verb": shutdown.VERBS[sd["verb"]][1], "end": int(time.time() + left)}
+            # sotto l'isola non ci sono finestre: musica e timer possono restare grandi (non sapendolo, si fanno piccoli)
+            try:
+                p = os.path.join(RUNTIME, "mochaglass-isola-coperta")
+                segno = (os.stat(p).st_mtime_ns, self.conf.get("monitor"))
+                if segno != getattr(self, "_sotto", None):       # islandScreen può costare un programma: solo quando cambia
+                    sotto = core.load_json(p, None)
+                    self._libera, self._sotto = isinstance(sotto, list) and self.islandScreen() not in sotto, segno
+                st["libera"] = self._libera
+            except OSError:
+                st["libera"] = False
             try:                                          # un telefono sta comandando il PC: si vede finché dura
                 st["telecomando"] = open(os.path.join(RUNTIME, "mochaglass-telecomando")).read(60)
             except OSError:

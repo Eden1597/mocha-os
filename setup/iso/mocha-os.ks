@@ -98,6 +98,7 @@ dolphin
 gwenview
 haruna
 okular
+elisa-player
 kate
 kcalc
 ark

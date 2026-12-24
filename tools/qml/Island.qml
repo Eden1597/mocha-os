@@ -133,7 +133,7 @@ QtObject {
     readonly property bool idle: cur.kind === "clock"
 
     // come nella presentazione: musica, timer e download arrivano grandi; dopo qualche secondo musica e timer
-    // si fanno piccoli, per non coprire le finestre
+    // si fanno piccoli, ma solo se sotto c'è una finestra
     function lp(a, b) { return a + (b - a) * gr }
     property bool grande: false
     property real gr: grande ? 1 : 0
@@ -142,10 +142,13 @@ QtObject {
     property var arrivati: ({})       // l'ultimo già mostrato grande, per tipo: dopo un volume o un avviso non si rifà
     onArrivoChanged: {
         const nuovo = arrivo && (view.kind === "fatto" || arrivati[view.kind] !== arrivo)
-        if (nuovo) { arrivati[view.kind] = arrivo; grande = true; rimpicciolisci.restart() } else grande = false
+        if (nuovo) { arrivati[view.kind] = arrivo; grande = true; rimpicciolisci.restart() } else grande = resta()
     }
+    readonly property bool libera: !!st.libera
+    function resta() { return !!view && (view.kind === "fatto" || (arrivo !== "" && libera)) }
+    onLiberaChanged: if (!rimpicciolisci.running) grande = resta()
     onAccChanged: Theme.accent = acc  // segni e componenti seguono il tema anche a isola già aperta
-    property Timer _piccola: Timer { id: rimpicciolisci; interval: 5000; onTriggered: root.grande = !!root.view && root.view.kind === "fatto" }
+    property Timer _piccola: Timer { id: rimpicciolisci; interval: 5000; onTriggered: root.grande = root.resta() }
 
     // quello che si vede: cambia a meta' della dissolvenza, cosi' forma e contenuto si muovono insieme
     property var view: clockItem

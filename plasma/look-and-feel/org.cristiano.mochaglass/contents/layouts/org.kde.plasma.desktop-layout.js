@@ -1,6 +1,6 @@
 // Mocha OS: scrivania del primo avvio (e di «Ripristina › Torna all'inizio»).
 // Barra a isola in alto (menu e Hover a sinistra, controlli a destra), dock in basso, sfondo «Notte di luna»
-// e tre widget: orologio, meteo, musica. Generato da predefiniti.py: @SEGNAPOSTI@ sostituiti lì.
+// e l'orologio in alto a sinistra, come nella presentazione. Generato da predefiniti.py: @SEGNAPOSTI@ sostituiti lì.
 var CASA = userDataPath();
 var SFONDO = "file://" + CASA + "/.local/share/mochaglass-sfondi/Mocha OS - Notte di luna.jpg";
 // una riga sola: la rilegge anche mochaos-aggiorna, che al primo accesso rimette ciò che Plasma ha perso per strada
@@ -63,9 +63,7 @@ for (var i = 0; i < tutte.length; i++) {
         if (a) posti.push("Applet-" + a.id + ":" + x + "," + y + "," + w + "," + h + ",0;");
     };
     var largo = g.width >= 1600;
-    metti("org.cristiano.mgclock", cella((g.width - 640) / 2), cella(g.height * (largo ? 0.30 : 0.42)), 640, 384);
-    metti("org.cristiano.mgweather", C, C, 384, largo ? 256 : 192);
-    metti("org.cristiano.mgmusic", Math.max(C, cella(g.width - 384 - C - C / 2)), C, 384, 192);
+    metti("org.cristiano.mgclock", largo ? 2 * C : C, 2 * C, largo ? 768 : 512, largo ? 320 : 256);
     sc.currentConfigGroup = [];
     sc.writeConfig("ItemGeometries-" + g.width + "x" + g.height, posti.join(""));
     sc.writeConfig("ItemGeometriesHorizontal", posti.join(""));
