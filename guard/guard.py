@@ -118,7 +118,7 @@ def refresh(dry, fixed):
     """Passaggi idempotenti: rifanno le copie locali solo se i file di sistema sono cambiati."""
     steps = [
         ("schermata di blocco", [os.path.join(SH, "mochaglass-lockscreen/rebuild.sh")]),
-        ("italiano dei widget di altri autori", [sys.executable, os.path.join(SH, "mochaglass-fixes/traduzioni/traduci.py")]),
+        ("italiano dei widget e delle app di altri autori", [sys.executable, os.path.join(SH, "mochaglass-fixes/traduzioni/traduci.py")]),
         ("griglia del desktop", [sys.executable, os.path.join(SH, "mochaglass-widgets/desktopgrid/grid.py"), "apply"]),
     ]
     for name, cmd in steps:

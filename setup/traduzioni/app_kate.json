@@ -1,0 +1,999 @@
+[
+ {
+  "inglese": "Kate - Advanced Text Editor",
+  "italiano": "Kate, editor di testo avanzato"
+ },
+ {
+  "inglese": "Tool &Views",
+  "italiano": "&Riquadri degli strumenti"
+ },
+ {
+  "inglese": "Toolview Manager",
+  "italiano": "Gestione dei riquadri"
+ },
+ {
+  "inglese": "Sidebar Buttons",
+  "italiano": "Pulsanti delle barre laterali"
+ },
+ {
+  "inglese": "Focus Toolview",
+  "italiano": "Vai al riquadro"
+ },
+ {
+  "inglese": "Show Side&bars",
+  "italiano": "Mostra le &barre laterali"
+ },
+ {
+  "inglese": "Hide All Tool Views",
+  "italiano": "Nascondi tutti i riquadri"
+ },
+ {
+  "inglese": "Show &Tabs",
+  "italiano": "Mostra le &schede"
+ },
+ {
+  "inglese": "Sho&w Path in Titlebar",
+  "italiano": "Mostra il &percorso nel titolo"
+ },
+ {
+  "inglese": "Show the complete document path in the window caption",
+  "italiano": "Mostra il percorso completo del documento nel titolo della finestra"
+ },
+ {
+  "inglese": "Show Navigation Bar",
+  "italiano": "Mostra la barra di navigazione"
+ },
+ {
+  "inglese": "&Window Color Scheme",
+  "italiano": "&Colori della finestra"
+ },
+ {
+  "inglese": "&Previous Tab",
+  "italiano": "Scheda &precedente"
+ },
+ {
+  "inglese": "Focus the previous tab.",
+  "italiano": "Passa alla scheda precedente."
+ },
+ {
+  "inglese": "&Next Tab",
+  "italiano": "Scheda &successiva"
+ },
+ {
+  "inglese": "Focus the next tab.",
+  "italiano": "Passa alla scheda successiva."
+ },
+ {
+  "contesto": "@action Shortcut entry",
+  "inglese": "Switch to Tab %1",
+  "italiano": "Passa alla scheda %1"
+ },
+ {
+  "inglese": "&Quick Open",
+  "italiano": "Apertura &rapida"
+ },
+ {
+  "inglese": "Open a form to quick open documents.",
+  "italiano": "Cerca e apri un documento al volo."
+ },
+ {
+  "inglese": "Split Ve&rtical",
+  "italiano": "Dividi in &verticale"
+ },
+ {
+  "inglese": "Split the currently active view vertically into two views.",
+  "italiano": "Divide la vista attuale in due, una accanto all'altra."
+ },
+ {
+  "inglese": "Split &Horizontal",
+  "italiano": "Dividi in &orizzontale"
+ },
+ {
+  "inglese": "Split the currently active view horizontally into two views.",
+  "italiano": "Divide la vista attuale in due, una sopra l'altra."
+ },
+ {
+  "inglese": "Move Document to New Vertical Split",
+  "italiano": "Sposta il documento in una nuova vista a destra"
+ },
+ {
+  "inglese": "Move Document to New Horizontal Split",
+  "italiano": "Sposta il documento in una nuova vista in basso"
+ },
+ {
+  "inglese": "Cl&ose Current View",
+  "italiano": "&Chiudi la vista attuale"
+ },
+ {
+  "inglese": "Close the currently active split view",
+  "italiano": "Chiude la vista attuale"
+ },
+ {
+  "inglese": "Close Inactive Views",
+  "italiano": "Chiudi le altre viste"
+ },
+ {
+  "inglese": "Close every view but the active one",
+  "italiano": "Chiude tutte le viste tranne quella attuale"
+ },
+ {
+  "inglese": "Hide Inactive Views",
+  "italiano": "Nascondi le altre viste"
+ },
+ {
+  "inglese": "Hide every view but the active one",
+  "italiano": "Nasconde tutte le viste tranne quella attuale"
+ },
+ {
+  "inglese": "Toggle Orientation",
+  "italiano": "Cambia orientamento"
+ },
+ {
+  "inglese": "Toggles the orientation of the current split view",
+  "italiano": "Cambia l'orientamento della divisione attuale"
+ },
+ {
+  "inglese": "Next Split View",
+  "italiano": "Vista successiva"
+ },
+ {
+  "inglese": "Make the next split view the active one.",
+  "italiano": "Passa alla vista successiva."
+ },
+ {
+  "inglese": "Previous Split View",
+  "italiano": "Vista precedente"
+ },
+ {
+  "inglese": "Make the previous split view the active one.",
+  "italiano": "Passa alla vista precedente."
+ },
+ {
+  "inglese": "Left Split View",
+  "italiano": "Vista a sinistra"
+ },
+ {
+  "inglese": "Right Split View",
+  "italiano": "Vista a destra"
+ },
+ {
+  "inglese": "Upward Split View",
+  "italiano": "Vista in alto"
+ },
+ {
+  "inglese": "Downward Split View",
+  "italiano": "Vista in basso"
+ },
+ {
+  "inglese": "Move Splitter Right",
+  "italiano": "Sposta il divisore a destra"
+ },
+ {
+  "inglese": "Move Splitter Left",
+  "italiano": "Sposta il divisore a sinistra"
+ },
+ {
+  "inglese": "Move Splitter Up",
+  "italiano": "Sposta il divisore in alto"
+ },
+ {
+  "inglese": "Move Splitter Down",
+  "italiano": "Sposta il divisore in basso"
+ },
+ {
+  "inglese": "Focus Navigation Bar",
+  "italiano": "Vai alla barra di navigazione"
+ },
+ {
+  "inglese": "Focus the navigation bar",
+  "italiano": "Passa alla barra di navigazione"
+ },
+ {
+  "inglese": "Welcome Page",
+  "italiano": "Pagina di benvenuto"
+ },
+ {
+  "inglese": "Show the welcome page",
+  "italiano": "Mostra la pagina di benvenuto"
+ },
+ {
+  "inglese": "Toggle Scroll Synchronization",
+  "italiano": "Attiva o disattiva lo scorrimento insieme"
+ },
+ {
+  "inglese": "Detach Active Document",
+  "italiano": "Stacca il documento attuale"
+ },
+ {
+  "inglese": "Opens the active document in a new window and closes it in the current window",
+  "italiano": "Apre il documento attuale in una nuova finestra e lo chiude in questa"
+ },
+ {
+  "inglese": "Go to Previous Location",
+  "italiano": "Vai alla posizione precedente"
+ },
+ {
+  "inglese": "Go to Next Location",
+  "italiano": "Vai alla posizione successiva"
+ },
+ {
+  "inglese": "Synchronize Scrolling",
+  "italiano": "Scorri insieme"
+ },
+ {
+  "inglese": "Synchronize scrolling of this split-view with other synchronized split-views",
+  "italiano": "Fa scorrere questa vista insieme alle altre collegate"
+ },
+ {
+  "inglese": "Click here to switch to the Quick Open view.",
+  "italiano": "Clic per l'apertura rapida."
+ },
+ {
+  "inglese": "Split View",
+  "italiano": "Dividi la vista"
+ },
+ {
+  "inglese": "Control view space splitting",
+  "italiano": "Dividi o unisci le viste"
+ },
+ {
+  "inglese": "Output",
+  "italiano": "Messaggi"
+ },
+ {
+  "inglese": "Show %1",
+  "italiano": "Mostra %1"
+ },
+ {
+  "inglese": "Show %1 Button",
+  "italiano": "Mostra il pulsante %1"
+ },
+ {
+  "inglese": "Focus %1",
+  "italiano": "Vai a %1"
+ },
+ {
+  "inglese": "Search...",
+  "italiano": "Cerca…"
+ },
+ {
+  "inglese": "Copy all text to clipboard",
+  "italiano": "Copia tutto il testo negli appunti"
+ },
+ {
+  "inglese": "Clear all messages",
+  "italiano": "Cancella tutti i messaggi"
+ },
+ {
+  "inglese": "Create a new document",
+  "italiano": "Crea un nuovo documento"
+ },
+ {
+  "inglese": "Open an existing document for editing",
+  "italiano": "Apri un documento esistente"
+ },
+ {
+  "inglese": "This lists files which you have opened recently, and allows you to easily open them again.",
+  "italiano": "I file aperti di recente, da riaprire con un clic."
+ },
+ {
+  "inglese": "Sa&ve All",
+  "italiano": "Sa&lva tutto"
+ },
+ {
+  "inglese": "Save all open, modified documents to disk.",
+  "italiano": "Salva tutti i documenti modificati."
+ },
+ {
+  "inglese": "Reload A&ll",
+  "italiano": "Ricarica &tutto"
+ },
+ {
+  "inglese": "Reload all open documents.",
+  "italiano": "Ricarica tutti i documenti aperti."
+ },
+ {
+  "inglese": "Copy Location",
+  "italiano": "Copia il percorso"
+ },
+ {
+  "inglese": "Copies the file path of the current file to clipboard.",
+  "italiano": "Copia negli appunti il percorso del file attuale."
+ },
+ {
+  "inglese": "Copy Filename",
+  "italiano": "Copia il nome del file"
+ },
+ {
+  "inglese": "Copies the file name of the current file to clipboard.",
+  "italiano": "Copia negli appunti il nome del file attuale."
+ },
+ {
+  "inglese": "&Open Containing Folder",
+  "italiano": "&Apri la cartella che lo contiene"
+ },
+ {
+  "inglese": "Opens containing folder of the current file.",
+  "italiano": "Apre la cartella che contiene il file attuale."
+ },
+ {
+  "contesto": "@action:inmenu",
+  "inglese": "Rename...",
+  "italiano": "Rinomina…"
+ },
+ {
+  "inglese": "Renames the file belonging to the current document.",
+  "italiano": "Rinomina il file del documento attuale."
+ },
+ {
+  "contesto": "@action:inmenu",
+  "inglese": "Delete",
+  "italiano": "Elimina"
+ },
+ {
+  "inglese": "Deletes the file belonging to the current document.",
+  "italiano": "Elimina il file del documento attuale."
+ },
+ {
+  "inglese": "Properties",
+  "italiano": "Proprietà"
+ },
+ {
+  "inglese": "Compare",
+  "italiano": "Confronta"
+ },
+ {
+  "inglese": "Shows a hint how to compare documents.",
+  "italiano": "Spiega come confrontare due documenti."
+ },
+ {
+  "inglese": "Close Orp&haned",
+  "italiano": "Chiudi quelli &non più accessibili"
+ },
+ {
+  "inglese": "Close the current document.",
+  "italiano": "Chiude il documento attuale."
+ },
+ {
+  "inglese": "Close O&ther",
+  "italiano": "Chiudi gli a&ltri"
+ },
+ {
+  "inglese": "Close other open documents.",
+  "italiano": "Chiude gli altri documenti aperti."
+ },
+ {
+  "inglese": "Clos&e All",
+  "italiano": "Chiudi &tutto"
+ },
+ {
+  "inglese": "Close all open documents.",
+  "italiano": "Chiude tutti i documenti aperti."
+ },
+ {
+  "inglese": "&Reopen Latest Closed Document(s)",
+  "italiano": "&Riapri gli ultimi documenti chiusi"
+ },
+ {
+  "inglese": "Reopen the document or documents that were most recently closed",
+  "italiano": "Riapre i documenti chiusi per ultimi"
+ },
+ {
+  "inglese": "Close &Window",
+  "italiano": "Chiudi la &finestra"
+ },
+ {
+  "inglese": "Close this window",
+  "italiano": "Chiude questa finestra"
+ },
+ {
+  "inglese": "Quit the application",
+  "italiano": "Esce dall'applicazione"
+ },
+ {
+  "inglese": "New &Window",
+  "italiano": "Nuova &finestra"
+ },
+ {
+  "inglese": "Create a new window.",
+  "italiano": "Apre una nuova finestra."
+ },
+ {
+  "inglese": "Open W&ith",
+  "italiano": "Apri &con"
+ },
+ {
+  "inglese": "Configure the application's keyboard shortcut assignments.",
+  "italiano": "Configura le scorciatoie da tastiera."
+ },
+ {
+  "inglese": "Configure which items should appear in the toolbar(s).",
+  "italiano": "Scegli cosa mostrare nelle barre degli strumenti."
+ },
+ {
+  "inglese": "Configure various aspects of this application and the editing component.",
+  "italiano": "Configura l'applicazione e l'editor."
+ },
+ {
+  "inglese": "&Plugins Handbook",
+  "italiano": "Manuale delle &estensioni"
+ },
+ {
+  "inglese": "Sess&ions",
+  "italiano": "Sess&ioni"
+ },
+ {
+  "contesto": "Menu entry Session->New Session",
+  "inglese": "&New Session",
+  "italiano": "&Nuova sessione"
+ },
+ {
+  "inglese": "&Recent Sessions",
+  "italiano": "Sessioni &recenti"
+ },
+ {
+  "inglese": "&All Sessions",
+  "italiano": "&Tutte le sessioni"
+ },
+ {
+  "inglese": "&Manage Sessions...",
+  "italiano": "&Gestisci le sessioni…"
+ },
+ {
+  "inglese": "&Save Session",
+  "italiano": "&Salva la sessione"
+ },
+ {
+  "inglese": "Save Session &As...",
+  "italiano": "Salva la sessione &come…"
+ },
+ {
+  "inglese": "Pin/Unpin Active Document",
+  "italiano": "Fissa o sblocca il documento attuale"
+ },
+ {
+  "inglese": "Open Next Pinned Document",
+  "italiano": "Apri il prossimo documento fissato"
+ },
+ {
+  "inglese": "Show File Git History",
+  "italiano": "Mostra la cronologia Git del file"
+ },
+ {
+  "inglese": "&Windows",
+  "italiano": "&Finestre"
+ },
+ {
+  "inglese": "&File",
+  "italiano": "&File"
+ },
+ {
+  "inglese": "File Act&ions",
+  "italiano": "Azioni sul f&ile"
+ },
+ {
+  "inglese": "Sele&ction",
+  "italiano": "Sele&zione"
+ },
+ {
+  "inglese": "Main Toolbar",
+  "italiano": "Barra degli strumenti principale"
+ },
+ {
+  "inglese": "Hamburger Menu Toolbar",
+  "italiano": "Barra del menu compatto"
+ },
+ {
+  "inglese": "&Status Bar Items",
+  "italiano": "Elementi della barra di &stato"
+ },
+ {
+  "inglese": "Diagnostics",
+  "italiano": "Diagnostica"
+ },
+ {
+  "inglese": "Diagnostics View",
+  "italiano": "Riquadro della diagnostica"
+ },
+ {
+  "inglese": "Errors",
+  "italiano": "Errori"
+ },
+ {
+  "inglese": "Warnings",
+  "italiano": "Avvisi"
+ },
+ {
+  "inglese": "Filter…",
+  "italiano": "Filtra…"
+ },
+ {
+  "contesto": "@info:tooltip",
+  "inglese": "Clear diagnostics",
+  "italiano": "Cancella la diagnostica"
+ },
+ {
+  "contesto": "@action:inmenu Diagnostics View actions menu",
+  "inglese": "Diagnostics View",
+  "italiano": "Riquadro della diagnostica"
+ },
+ {
+  "inglese": "Quick Fix",
+  "italiano": "Correzione rapida"
+ },
+ {
+  "inglese": "Next Item",
+  "italiano": "Elemento successivo"
+ },
+ {
+  "inglese": "Previous Item",
+  "italiano": "Elemento precedente"
+ },
+ {
+  "inglese": "Clear Diagnostics Filter",
+  "italiano": "Togli il filtro della diagnostica"
+ },
+ {
+  "inglese": "Show Hover Info",
+  "italiano": "Mostra le informazioni sul punto"
+ },
+ {
+  "inglese": "All",
+  "italiano": "Tutti"
+ },
+ {
+  "contesto": "@info",
+  "inglese": "Info",
+  "italiano": "Informazioni"
+ },
+ {
+  "inglese": "Welcome",
+  "italiano": "Benvenuto"
+ },
+ {
+  "inglese": "New File",
+  "italiano": "Nuovo file"
+ },
+ {
+  "inglese": "Open Folder...",
+  "italiano": "Apri cartella…"
+ },
+ {
+  "inglese": "Recent Files",
+  "italiano": "File recenti"
+ },
+ {
+  "inglese": "Open File...",
+  "italiano": "Apri file…"
+ },
+ {
+  "inglese": "Clear Recent Files",
+  "italiano": "Svuota i file recenti"
+ },
+ {
+  "inglese": "Help",
+  "italiano": "Aiuto"
+ },
+ {
+  "inglese": "Visit homepage",
+  "italiano": "Visita il sito"
+ },
+ {
+  "inglese": "Get involved",
+  "italiano": "Partecipa"
+ },
+ {
+  "inglese": "Read handbook",
+  "italiano": "Leggi il manuale"
+ },
+ {
+  "inglese": "Saved Sessions",
+  "italiano": "Sessioni salvate"
+ },
+ {
+  "inglese": "New Session",
+  "italiano": "Nuova sessione"
+ },
+ {
+  "inglese": "Manage Sessions...",
+  "italiano": "Gestisci sessioni…"
+ },
+ {
+  "inglese": "Show welcome page for new window",
+  "italiano": "Mostra il benvenuto nelle nuove finestre"
+ },
+ {
+  "inglese": "Welcome to %1",
+  "italiano": "Benvenuto in %1"
+ },
+ {
+  "inglese": "Recent Documents and Projects",
+  "italiano": "Documenti e progetti recenti"
+ },
+ {
+  "inglese": "No recent documents or projects",
+  "italiano": "Nessun documento o progetto recente"
+ },
+ {
+  "inglese": "No saved sessions",
+  "italiano": "Nessuna sessione salvata"
+ },
+ {
+  "inglese": "Configure",
+  "italiano": "Configura"
+ },
+ {
+  "inglese": "Behavior",
+  "italiano": "Comportamento"
+ },
+ {
+  "inglese": "Behavior Options",
+  "italiano": "Opzioni di comportamento"
+ },
+ {
+  "inglese": "&Behavior",
+  "italiano": "&Comportamento"
+ },
+ {
+  "inglese": "Open each document in its own window",
+  "italiano": "Apri ogni documento in una finestra sua"
+ },
+ {
+  "inglese": "If enabled, each document will be opened in its own window. If not enabled, each document will be opened in a new tab in the current window.",
+  "italiano": "Se è attivo, ogni documento si apre in una finestra sua. Altrimenti si apre in una nuova scheda della finestra attuale."
+ },
+ {
+  "inglese": "&Switch to output view upon message type:",
+  "italiano": "&Passa ai messaggi quando arriva:"
+ },
+ {
+  "inglese": "Never",
+  "italiano": "Mai"
+ },
+ {
+  "inglese": "Error",
+  "italiano": "Un errore"
+ },
+ {
+  "inglese": "Warning",
+  "italiano": "Un avviso"
+ },
+ {
+  "inglese": "Info",
+  "italiano": "Un'informazione"
+ },
+ {
+  "inglese": "Log",
+  "italiano": "Una nota di registro"
+ },
+ {
+  "inglese": "&Limit output view history:",
+  "italiano": "&Limita la cronologia dei messaggi:"
+ },
+ {
+  "inglese": "Unlimited",
+  "italiano": "Senza limite"
+ },
+ {
+  "inglese": "Use a separate &dialog for handling externally modified files",
+  "italiano": "Usa una &finestra a parte per i file modificati da altri programmi"
+ },
+ {
+  "inglese": "Output timestamps with date",
+  "italiano": "Mostra anche la data nei messaggi"
+ },
+ {
+  "inglese": "&Sidebars",
+  "italiano": "&Barre laterali"
+ },
+ {
+  "inglese": "Sync section size with tab positions",
+  "italiano": "Adatta le sezioni alla posizione delle schede"
+ },
+ {
+  "inglese": "Show text for left and right sidebar buttons",
+  "italiano": "Mostra il testo nei pulsanti laterali"
+ },
+ {
+  "inglese": "Icon size for left and right sidebar buttons:",
+  "italiano": "Dimensione delle icone nei pulsanti laterali:"
+ },
+ {
+  "inglese": "&Tabs",
+  "italiano": "&Schede"
+ },
+ {
+  "inglese": "&Limit number of tabs:",
+  "italiano": "&Limita il numero di schede:"
+ },
+ {
+  "inglese": "&Auto hide tabs",
+  "italiano": "&Nascondi le schede da sole"
+ },
+ {
+  "inglese": "When checked tabs will be hidden if only one document is open.",
+  "italiano": "Le schede si nascondono quando è aperto un solo documento."
+ },
+ {
+  "inglese": "&Show close button",
+  "italiano": "&Mostra il pulsante di chiusura"
+ },
+ {
+  "inglese": "When checked each tab will display a close button.",
+  "italiano": "Ogni scheda mostra un pulsante per chiuderla."
+ },
+ {
+  "inglese": "&Expand tabs",
+  "italiano": "&Allarga le schede"
+ },
+ {
+  "inglese": "When checked tabs take as much size as possible.",
+  "italiano": "Le schede occupano tutto lo spazio disponibile."
+ },
+ {
+  "inglese": "&Double click opens a new document",
+  "italiano": "Il &doppio clic apre un nuovo documento"
+ },
+ {
+  "inglese": "When checked double click opens a new document.",
+  "italiano": "Il doppio clic sulla barra apre un nuovo documento."
+ },
+ {
+  "inglese": "&Middle click closes a document",
+  "italiano": "Il clic &centrale chiude un documento"
+ },
+ {
+  "inglese": "When checked middle click closes a document.",
+  "italiano": "Il clic centrale su una scheda la chiude."
+ },
+ {
+  "inglese": "Allow tab scrolling",
+  "italiano": "Fai scorrere le schede"
+ },
+ {
+  "inglese": "When checked this will allow scrolling in tab bar when number of tabs is large.",
+  "italiano": "Quando le schede sono tante, la barra può scorrere."
+ },
+ {
+  "inglese": "Elide tab text",
+  "italiano": "Accorcia i nomi nelle schede"
+ },
+ {
+  "inglese": "When checked tab text might be elided if it is too long.",
+  "italiano": "I nomi troppo lunghi vengono accorciati."
+ },
+ {
+  "inglese": "Open new tabs to the right of the current tab",
+  "italiano": "Apri le nuove schede a destra di quella attuale"
+ },
+ {
+  "inglese": "If unchecked the new tab will open at the end.",
+  "italiano": "Altrimenti la nuova scheda si apre in fondo."
+ },
+ {
+  "inglese": "Allow cycling through tabs",
+  "italiano": "Dall'ultima scheda torna alla prima"
+ },
+ {
+  "inglese": "&Mouse",
+  "italiano": "&Mouse"
+ },
+ {
+  "inglese": "&Backward button pressed:",
+  "italiano": "Pulsante &indietro:"
+ },
+ {
+  "inglese": "Previous tab",
+  "italiano": "Scheda precedente"
+ },
+ {
+  "inglese": "History back",
+  "italiano": "Indietro nella cronologia"
+ },
+ {
+  "inglese": "&Forward button pressed:",
+  "italiano": "Pulsante &avanti:"
+ },
+ {
+  "inglese": "Next tab",
+  "italiano": "Scheda successiva"
+ },
+ {
+  "inglese": "History forward",
+  "italiano": "Avanti nella cronologia"
+ },
+ {
+  "inglese": "Diff",
+  "italiano": "Differenze"
+ },
+ {
+  "inglese": "Side By Side",
+  "italiano": "Affiancate"
+ },
+ {
+  "inglese": "Unified",
+  "italiano": "Unite"
+ },
+ {
+  "inglese": "Raw",
+  "italiano": "Testo grezzo"
+ },
+ {
+  "inglese": "Diff Style:",
+  "italiano": "Stile delle differenze:"
+ },
+ {
+  "inglese": "Navigation Bar",
+  "italiano": "Barra di navigazione"
+ },
+ {
+  "inglese": "Show current symbol in navigation bar",
+  "italiano": "Mostra il simbolo attuale nella barra di navigazione"
+ },
+ {
+  "inglese": "Diagnostics limit:",
+  "italiano": "Limite della diagnostica:"
+ },
+ {
+  "inglese": "Max number of diagnostics allowed in the Diagnostics toolview.",
+  "italiano": "Numero massimo di voci nel riquadro della diagnostica."
+ },
+ {
+  "inglese": "Context",
+  "italiano": "Contesto"
+ },
+ {
+  "inglese": "Enable tool view",
+  "italiano": "Attiva il riquadro"
+ },
+ {
+  "inglese": "Session",
+  "italiano": "Sessione"
+ },
+ {
+  "inglese": "Session Management",
+  "italiano": "Gestione delle sessioni"
+ },
+ {
+  "inglese": "Application Startup Behavior",
+  "italiano": "All'avvio"
+ },
+ {
+  "inglese": "&Start new session",
+  "italiano": "&Inizia una nuova sessione"
+ },
+ {
+  "inglese": "&Load last used session",
+  "italiano": "&Riapri l'ultima sessione"
+ },
+ {
+  "inglese": "&Manually choose a session",
+  "italiano": "&Fammi scegliere la sessione"
+ },
+ {
+  "inglese": "Application Startup/Shutdown Behavior",
+  "italiano": "All'avvio e alla chiusura"
+ },
+ {
+  "inglese": "Automatically save and restore:",
+  "italiano": "Salva e ripristina da solo:"
+ },
+ {
+  "inglese": "Newly-created unsaved files",
+  "italiano": "File nuovi non ancora salvati"
+ },
+ {
+  "inglese": "Files with unsaved changes",
+  "italiano": "File con modifiche non salvate"
+ },
+ {
+  "inglese": "If disabled, an untitled document will be shown for new windows.",
+  "italiano": "Se è spento, le nuove finestre mostrano un documento vuoto."
+ },
+ {
+  "inglese": "Show welcome view for new windows",
+  "italiano": "Mostra il benvenuto nelle nuove finestre"
+ },
+ {
+  "inglese": "Close the application entirely when the last file is closed",
+  "italiano": "Esci quando chiudi l'ultimo file"
+ },
+ {
+  "inglese": "Close documents with the window they belong to",
+  "italiano": "Chiudi i documenti insieme alla loro finestra"
+ },
+ {
+  "inglese": "Session Elements",
+  "italiano": "Elementi della sessione"
+ },
+ {
+  "inglese": "Maximum number of entries in recent file list:",
+  "italiano": "Numero massimo di file recenti:"
+ },
+ {
+  "inglese": "Include &window configuration",
+  "italiano": "Includi la configurazione delle &finestre"
+ },
+ {
+  "inglese": "Keep &meta-information past sessions",
+  "italiano": "Conserva le informazioni sui &documenti tra le sessioni"
+ },
+ {
+  "inglese": "Delete unused meta-information after:",
+  "italiano": "Elimina le informazioni non usate dopo:"
+ },
+ {
+  "contesto": "The special case of 'Delete unused meta-information after'",
+  "inglese": "(never)",
+  "italiano": "(mai)"
+ },
+ {
+  "inglese": "User Feedback",
+  "italiano": "Commenti degli utenti"
+ },
+ {
+  "inglese": "Here you can see all available Kate plugins. Those with a check mark are loaded, and will be loaded again the next time Kate is started.",
+  "italiano": "Le estensioni disponibili. Quelle con la spunta sono attive e lo saranno anche al prossimo avvio."
+ },
+ {
+  "inglese": "Name",
+  "italiano": "Nome"
+ },
+ {
+  "inglese": "Description",
+  "italiano": "Descrizione"
+ },
+ {
+  "inglese": "Plugins",
+  "italiano": "Estensioni"
+ },
+ {
+  "inglese": "Plugin Manager",
+  "italiano": "Gestione delle estensioni"
+ },
+ {
+  "inglese": "User Settings",
+  "italiano": "Impostazioni utente"
+ },
+ {
+  "inglese": "Settings file:",
+  "italiano": "File delle impostazioni:"
+ },
+ {
+  "inglese": "Default Settings",
+  "italiano": "Impostazioni predefinite"
+ },
+ {
+  "inglese": "No JSON data to validate.",
+  "italiano": "Nessun dato JSON da controllare."
+ },
+ {
+  "inglese": "Close Document",
+  "italiano": "Chiudi il documento"
+ },
+ {
+  "inglese": "The document \"%1\" has been modified. Do you want to save your changes or discard them?",
+  "italiano": "Il documento «%1» è stato modificato. Vuoi salvare le modifiche o scartarle?"
+ },
+ {
+  "inglese": "Documents",
+  "italiano": "Documenti"
+ },
+ {
+  "inglese": "Location",
+  "italiano": "Posizione"
+ },
+ {
+  "inglese": "Se&lect All",
+  "italiano": "Sele&ziona tutto"
+ },
+ {
+  "contesto": "The suffix of 'Delete unused meta-information after'",
+  "inglese": "%v day",
+  "plurale": "%v days",
+  "italiano": [
+   "%v giorno",
+   "%v giorni"
+  ]
+ }
+]

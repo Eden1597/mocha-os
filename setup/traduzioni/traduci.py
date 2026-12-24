@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Mocha OS: mette l'italiano nei widget di altri autori che non ce l'hanno.
+"""Mocha OS: mette l'italiano nei widget e nelle app di altri autori che non ce l'hanno.
 
 Per ogni NOME.json qui accanto (NOME = plasma_applet_<id>) crea il catalogo dentro il widget installato:
 contents/locale/it/LC_MESSAGES/NOME.mo. Un aggiornamento del widget lo toglie: lo rimette il guardiano.
+app_NOME.json: catalogo NOME di un'app, in ~/.local/share/locale. Serve finché il sistema non ha il suo:
+appena arriva /usr/share/locale/it/LC_MESSAGES/NOME.mo il nostro, che è parziale, si toglie da solo.
     traduci.py            installa dove manca o è cambiato
     traduci.py --togli    toglie i cataloghi
 """
@@ -13,12 +15,15 @@ import struct
 import sys
 
 QUI = os.path.dirname(os.path.realpath(__file__))
-WIDGET = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "plasma/plasmoids")
+DATI = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+WIDGET = os.path.join(DATI, "plasma/plasmoids")
+SISTEMA = "/usr/share/locale/it/LC_MESSAGES"
+FIRMA = b"X-Mocha-OS: 1"
 
 
 def catalogo(voci):
     """Il file .mo (formato GNU gettext) come byte."""
-    m = {"": "Content-Type: text/plain; charset=UTF-8\nLanguage: it\nPlural-Forms: nplurals=2; plural=(n != 1);\n"}
+    m = {"": "Content-Type: text/plain; charset=UTF-8\nLanguage: it\nX-Mocha-OS: 1\nPlural-Forms: nplurals=2; plural=(n != 1);\n"}
     for v in voci:
         chiave = (v["contesto"] + "\x04" if v.get("contesto") else "") + v["inglese"]
         if "plurale" in v:
@@ -35,14 +40,27 @@ def catalogo(voci):
     return struct.pack("<7I", 0x950412DE, 0, n, 28, 28 + 8 * n, 0, 0) + struct.pack(f"<{4 * n}I", *tab[0], *tab[1]) + testi
 
 
+def nostro(mo):
+    with open(mo, "rb") as fh:
+        return FIRMA in fh.read()
+
+
 def main(togli=False):
+    lavori = []                                   # (json, catalogo da scrivere, serve ancora)
     for f in sorted(glob.glob(os.path.join(QUI, "plasma_applet_*.json"))):
         nome = os.path.basename(f)[:-5]
         contenuti = os.path.join(WIDGET, nome[len("plasma_applet_"):], "contents")
-        if not os.path.isdir(contenuti):
-            continue
-        mo = os.path.join(contenuti, "locale/it/LC_MESSAGES", nome + ".mo")
-        if togli:
+        if os.path.isdir(contenuti):
+            lavori.append((f, os.path.join(contenuti, "locale/it/LC_MESSAGES", nome + ".mo"), True))
+    for f in sorted(glob.glob(os.path.join(QUI, "app_*.json"))):
+        nome = os.path.basename(f)[4:-5] + ".mo"
+        mo = os.path.join(DATI, "locale/it/LC_MESSAGES", nome)
+        if os.path.exists(mo) and not nostro(mo):
+            continue                              # messo da altri: non si tocca
+        lavori.append((f, mo, not os.path.exists(os.path.join(SISTEMA, nome))))
+    for f, mo, serve in lavori:
+        nome = os.path.basename(mo)[:-3]
+        if togli or not serve:
             if os.path.exists(mo):
                 os.remove(mo)
                 print("tolto:", nome)
