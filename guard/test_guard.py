@@ -47,5 +47,26 @@ class Guard(unittest.TestCase):
             self.assertEqual(fixed, [])
 
 
+class Portale(unittest.TestCase):
+    def test_solo_se_manca(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as t:
+            env = {"XDG_DATA_HOME": t + "/dati", "XDG_CONFIG_HOME": t + "/conf"}
+            with mock.patch.dict(os.environ, env), mock.patch.object(G, "run") as run:
+                f = []
+                G.portale(False, f)
+                self.assertEqual((len(f), run.call_count), (1, 1))
+                for p in ("dati/xdg-desktop-portal/portals/mocha.portal", "conf/xdg-desktop-portal/kde-portals.conf"):
+                    os.makedirs(os.path.dirname(os.path.join(t, p)))
+                    open(os.path.join(t, p), "w").close()
+                G.portale(False, f)
+                self.assertEqual(len(f), 1)
+                os.remove(os.path.join(t, "dati/xdg-desktop-portal/portals/mocha.portal"))
+                os.makedirs(t + "/conf/mochaglass")
+                open(t + "/conf/mochaglass/portale-kde", "w").close()        # ha scelto quelle di KDE
+                G.portale(False, f)
+                self.assertEqual(len(f), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

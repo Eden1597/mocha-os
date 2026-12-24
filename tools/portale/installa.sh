@@ -6,6 +6,7 @@ mkdir -p "$D/xdg-desktop-portal/portals" "$D/dbus-1/services" "$C/xdg-desktop-po
 cp "$Q/mocha.portal" "$D/xdg-desktop-portal/portals/"
 cp "$Q/kde-portals.conf" "$C/xdg-desktop-portal/"
 mkdir -p "$C/systemd/user"
+rm -f "$C/mochaglass/portale-kde"
 sed "s|%h/.local/share/mochaglass-tools|$(dirname "$Q")|" "$Q/mochaos-portale.service" > "$C/systemd/user/mochaos-portale.service"
 printf '[D-BUS Service]\nName=org.freedesktop.impl.portal.desktop.mocha\nExec=/usr/bin/python3 %s portale\nSystemdService=mochaos-portale.service\n' "$(dirname "$Q")/mt.py" \
     > "$D/dbus-1/services/org.freedesktop.impl.portal.desktop.mocha.service"

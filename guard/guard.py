@@ -122,9 +122,9 @@ def refresh(dry, fixed):
         ("griglia del desktop", [sys.executable, os.path.join(SH, "mochaglass-widgets/desktopgrid/grid.py"), "apply"]),
     ]
     for name, cmd in steps:
-        if os.path.exists(cmd[-1] if cmd[0] == sys.executable else cmd[0]) and not dry:
+        if os.path.exists(cmd[1] if cmd[0] == sys.executable else cmd[0]) and not dry:
             code, out = run(*cmd, timeout=300)
-            if re.search(r"ricostruit|aggiornat|creat|applicat", out, re.I):
+            if re.search(r"ricostruit|(?<!gia' )(?<!già )aggiornat|creat|applicat", out, re.I):
                 fixed.append(name)
     try:
         cur = open(os.path.join(SH, "mochaglass-accent/current")).read().strip()
@@ -133,6 +133,21 @@ def refresh(dry, fixed):
     if not dry:   # GTK e app: riscrivono solo cio' che e' cambiato (kde-gtk-config a volte rifa' gtk.css)
         run("bash", os.path.join(SH, "mochaglass-accent/gtk-accent.sh"), cur)
         run(sys.executable, os.path.join(SH, "mochaglass-accent/apps-accent.py"), cur)
+
+
+def portale(dry, fixed):
+    """Finestre dei permessi di Mocha: su un PC nuovo le mette al loro posto (valgono dal prossimo accesso).
+    Chi ha rimesso quelle di KDE con togli.sh ha il segno «portale-kde», e non si tocca niente."""
+    q = os.path.join(SH, "mochaglass-tools/portale/installa.sh")
+    dati = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    conf = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    if not os.path.exists(q) or os.path.exists(os.path.join(conf, "mochaglass/portale-kde")) or (
+            os.path.exists(os.path.join(dati, "xdg-desktop-portal/portals/mocha.portal"))
+            and os.path.exists(os.path.join(conf, "xdg-desktop-portal/kde-portals.conf"))):
+        return
+    if not dry:
+        run("sh", q)
+    fixed.append("finestre dei permessi di Mocha")
 
 
 def versions():
@@ -148,7 +163,8 @@ def main(argv):
     dry = "--dry" in argv
     fixed, problems = [], []
     for fn in (lambda: osd_check(dry, fixed, problems), lambda: steam_hook(dry, fixed, problems),
-               lambda: kwin_check(dry, fixed, problems), lambda: style_check(problems), lambda: refresh(dry, fixed)):
+               lambda: kwin_check(dry, fixed, problems), lambda: style_check(problems), lambda: refresh(dry, fixed),
+               lambda: portale(dry, fixed)):
         try:
             fn()
         except Exception as e:
