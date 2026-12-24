@@ -14,7 +14,7 @@ QQC2.ApplicationWindow {
     readonly property string lockWall: studio.lockWallpaper
     visible: true
     width: 1500; height: 940
-    minimumWidth: 1000; minimumHeight: 640
+    minimumWidth: 1080; minimumHeight: 640
     title: "Mocha Studio" + (studio.activeProfile ? " — " + studio.activeProfile + (studio.dirty ? " •" : "") : "")
     readonly property bool sfocata: vetri.attivo
     readonly property bool stretta: width < 1320        // barra in alto: restano le icone
@@ -90,7 +90,8 @@ QQC2.ApplicationWindow {
                 }
             }
             QQC2.Button { icon.name: "document-save"; text: "Salva"; display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; enabled: studio.dirty || !studio.activeProfile
-                          onClicked: studio.activeProfile ? studio.saveProfile(studio.activeProfile) : saveAs.open() }
+                          onClicked: studio.activeProfile ? studio.saveProfile(studio.activeProfile) : saveAs.open()
+                          QQC2.ToolTip.text: "Salva"; QQC2.ToolTip.visible: hovered && win.stretta }
             QQC2.Button { icon.name: "document-save-as"; text: "Salva come…"; display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; onClicked: saveAs.open()
                           QQC2.ToolTip.text: "Salva come…"; QQC2.ToolTip.visible: hovered && win.stretta }
             QQC2.ToolButton {
@@ -350,7 +351,7 @@ QQC2.ApplicationWindow {
             id: pvCol
             visible: !win.temiMode && !win.wallsMode && !win.sysMode && !win.chkMode && !win.sicMode && sec !== "Isola"
             Layout.fillHeight: true
-            Layout.preferredWidth: win.stretta ? Math.max(sec === "Orologio della scrivania" ? 390 : 290, win.width * 0.29) : Math.min(700, win.width * 0.38)
+            Layout.preferredWidth: win.stretta ? Math.max(sec === "Orologio della scrivania" ? 340 : 290, win.width * 0.29) : Math.min(700, win.width * 0.38)
             color: win.barra
             // con la ricerca si mostra l'anteprima della sezione del primo risultato
             readonly property string sec: win.query !== "" ? (win.visibleParams.length ? win.visibleParams[0].section : "") : win.section

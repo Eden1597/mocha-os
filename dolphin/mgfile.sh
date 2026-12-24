@@ -8,22 +8,27 @@
 set -u
 act="$1"; shift
 say() { notify-send -a "Mocha OS" -i "$1" "$2" "$3"; }
-chiedi() { python3 "$HOME/.local/share/mochaglass-tools/mt.py" domanda "$@" 2>/dev/null; }
+chiedi() {       # 1 = annullato; oltre = la scheda non si è aperta, e lo dico
+    python3 "$HOME/.local/share/mochaglass-tools/mt.py" domanda "$@" 2>/dev/null; local r=$?
+    [ $r -gt 1 ] && say dialog-warning "Non riesco ad aprire la domanda" "Prova «Ripristina Mocha OS» dal menu delle app." >/dev/null
+    return $r
+}
 
 case "$act" in
 sfondo)
     python3 "$HOME/.local/share/mochaglass-studio/walls.py" metti "$1" >/dev/null 2>&1 \
         && say preferences-desktop-wallpaper "Nuovo sfondo" "L'accento si adatta tra un istante." \
-        || say dialog-error "Sfondo non impostato" "$(basename "$1") non è un'immagine valida."
+        || say dialog-error "Sfondo non impostato" "$(basename -- "$1") non è un'immagine valida."
     ;;
 converti)
     fmt=$(chiedi --titolo "Converti immagini" --testo "In quale formato? Gli originali restano." --icona image-x-generic --adesso webp webp=WebP jpg=JPG png=PNG avif=AVIF) || exit 0
     n=0
     for f in "$@"; do
         out="${f%.*}.$fmt"; [ "$out" = "$f" ] && continue
-        [ -e "$out" ] && out="${f%.*}-convertita.$fmt"
+        i=1; while [ -e "$out" ]; do out="${f%.*}-convertita$([ $i -gt 1 ] && echo "-$i").$fmt"; i=$((i + 1)); done
         magick "$f" -quality 90 "$out" && n=$((n + 1))
     done
+    [ "$n" = 0 ] && { say dialog-information "Niente da convertire" "I file scelti sono già in ${fmt^^}, o non sono immagini."; exit 0; }
     say image-x-generic "Conversione finita" "$([ "$n" = 1 ] && echo "1 immagine" || echo "$n immagini") in ${fmt^^}"
     ;;
 riduci)
@@ -45,7 +50,7 @@ testo)
         printf '%s' "$txt" | wl-copy
         say edit-paste "Testo copiato" "$(echo "$txt" | head -c 140)…"
     else
-        say dialog-information "Nessun testo trovato" "$(basename "$1")"
+        say dialog-information "Nessun testo trovato" "$(basename -- "$1")"
     fi
     ;;
 condividi)
@@ -55,7 +60,7 @@ condividi)
     done < <(kdeconnect-cli -a --id-name-only 2>/dev/null)
     flatpak info org.localsend.localsend_app >/dev/null 2>&1 && items+=("ls=PC o telefono vicino (LocalSend)")
     [ ${#items[@]} -eq 0 ] && { say dialog-warning "Nessun dispositivo" "Collega il telefono dall'app «Telefono», oppure installa LocalSend da Mocha Store."; exit 1; }
-    pick=$(chiedi --titolo "Condividi" --testo "$([ $# = 1 ] && echo "A chi mando «$(basename "$1")»?" || echo "A chi mando $# file?")" --icona mochaglass-ponte "${items[@]}") || exit 0
+    pick=$(chiedi --titolo "Condividi" --testo "$([ $# = 1 ] && echo "A chi mando «$(basename -- "$1")»?" || echo "A chi mando $# file?")" --icona mochaglass-ponte "${items[@]}") || exit 0
     if [ "$pick" = ls ]; then
         flatpak run org.localsend.localsend_app "$@" >/dev/null 2>&1 &
     else

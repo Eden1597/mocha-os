@@ -39,7 +39,7 @@ Window {
                 Layout.fillWidth: true; spacing: 10
                 visible: win.mode !== "pulisci"
                 component Field: TextField {
-                    id: cam; ContextMenu.menu: MenuTesto { campo: cam }
+                    id: cam; selectionColor: Theme.alpha(Theme.accent, 0.5); ContextMenu.menu: MenuTesto { campo: cam }
                     Layout.fillWidth: true; implicitHeight: 40; color: Theme.text; font.family: "Inter"; font.pixelSize: 14
                     placeholderTextColor: Theme.alpha(Theme.text, 0.6); leftPadding: 14
                     background: Rectangle { radius: 16; color: Qt.rgba(0, 0, 0, 0.25); border.width: parent.activeFocus ? 2 : 0; border.color: Theme.accent }

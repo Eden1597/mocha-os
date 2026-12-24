@@ -25,7 +25,9 @@ T.Menu {
     Voce { text: "Copia"; segno: "edit-copy"; enabled: m.scritto; onTriggered: m.campo.copy() }
     Voce { text: "Incolla"; segno: "edit-paste-symbolic"; visible: !m.fisso; enabled: !!m.campo && m.campo.canPaste; onTriggered: m.campo.paste() }
     Voce { text: "Seleziona tutto"; segno: "edit-select-all"; enabled: !!m.campo && m.campo.length > 0; onTriggered: m.campo.selectAll() }
-    contentItem: ListView { id: lista; implicitHeight: m.fisso ? 72 : 144; model: m.contentModel; currentIndex: m.currentIndex; interactive: false }
+    contentItem: ListView {
+        focus: true; Keys.onShortcutOverride: e => e.accepted = e.key === Qt.Key_Escape      // Esc chiude il menu, non la finestra
+        id: lista; implicitHeight: m.fisso ? 72 : 144; model: m.contentModel; currentIndex: m.currentIndex; interactive: false }
     enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.ms(120) } }
     exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.ms(120) } }
     background: Rectangle { radius: 16; color: Theme.mantle; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.12) }

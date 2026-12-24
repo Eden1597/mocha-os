@@ -8,7 +8,7 @@ from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from PySide6.QtCore import QTimer, QUrl  # noqa: E402
+from PySide6.QtCore import QTimer, QUrl  # noqa: E402, QSize
 from PySide6.QtGui import QGuiApplication, QIcon  # noqa: E402
 from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
 from PySide6.QtQuickControls2 import QQuickStyle  # noqa: E402
@@ -39,7 +39,16 @@ def main():
         lento = 1.0
     engine.rootContext().setContextProperty("animFactor", lento)
     sys.path.append(os.path.join(os.path.dirname(HERE), "mochaglass-tools"))
-    from PySide6.QtQuick import QQuickWindow
+    from PySide6.QtQuick import QQuickImageProvider, QQuickWindow
+
+    class Icone(QQuickImageProvider):                     # le icone dei componenti Mocha (menu del tasto destro)
+        def __init__(self):
+            super().__init__(QQuickImageProvider.Pixmap)
+
+        def requestPixmap(self, nome, _size, chiesta):
+            return QIcon.fromTheme(nome).pixmap(chiesta if chiesta.width() > 0 else QSize(48, 48))
+
+    engine.addImageProvider("icon", Icone())
     from sfocato import Vetri
     vetri = Vetri(app)                              # sfondo sfocato da KWin, come kitty
     engine.rootContext().setContextProperty("vetri", vetri)

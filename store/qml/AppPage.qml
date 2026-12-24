@@ -128,7 +128,7 @@ Rectangle {
             // ------------- screenshot
             ListView {
                 Layout.fillWidth: true
-                Layout.preferredHeight: count > 0 ? 340 : 0
+                Layout.preferredHeight: count > 0 ? 344 : 0
                 visible: count > 0
                 leftMargin: 28; rightMargin: 28
                 orientation: ListView.Horizontal
@@ -150,7 +150,7 @@ Rectangle {
                     }
                     QQC2.BusyIndicator { anchors.centerIn: parent; running: shot.status === Image.Loading; visible: running }
                 }
-                QQC2.ScrollBar.horizontal: QQC2.ScrollBar {}
+                QQC2.ScrollBar.horizontal: QQC2.ScrollBar { leftPadding: 28; rightPadding: 28 }
             }
 
             // ------------- descrizione e dettagli

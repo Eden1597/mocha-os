@@ -12,7 +12,7 @@ Window {
     title: d.titolo
     Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
     function rispondi(v) { if (v === "") return; api.risposta(v); Qt.quit() }
-    Component.onCompleted: { if (d.campo) campo.prendiFuoco(); else { const i = Math.max(0, d.voci.findIndex(v => v.v === d.adesso)); if (elenco.itemAt(i)) elenco.itemAt(i).forceActiveFocus() } }
+    Component.onCompleted: { api.aperta(); if (d.campo) campo.prendiFuoco(); else { const i = Math.max(0, d.voci.findIndex(v => v.v === d.adesso)); if (elenco.itemAt(i)) elenco.itemAt(i).forceActiveFocus() } }
 
     Glass {
         anchors.fill: parent; anchors.margins: 12
@@ -23,7 +23,7 @@ Window {
             anchors { left: parent.left; right: parent.right; top: parent.top }
             spacing: 16
             Testata { icona: d.icona; titolo: d.titolo; onChiudi: Qt.quit() }
-            Txt { visible: text !== ""; Layout.fillWidth: true; text: d.testo; size: 14; alpha: 0.75; wrapMode: Text.WordWrap; elide: Text.ElideNone; lineHeight: 1.2 }
+            Txt { visible: text !== ""; Layout.fillWidth: true; text: d.testo; textFormat: Text.PlainText; size: 14; alpha: 0.75; wrapMode: Text.WordWrap; elide: Text.ElideNone; lineHeight: 1.2 }
             Flow {
                 visible: !d.campo; Layout.fillWidth: true; spacing: 8
                 Repeater {

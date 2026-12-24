@@ -154,6 +154,8 @@ Window {
                 win.query += e.text; currentIndex = 0; e.accepted = true }
         }
     }
+    Shortcut { sequence: "Escape"; enabled: !list.activeFocus; onActivated: list.forceActiveFocus() }      // da «Gioca» si torna ai giochi
+    Shortcut { sequence: "Down"; enabled: !list.activeFocus; onActivated: list.forceActiveFocus() }
     Shortcut { sequence: "Tab"; onActivated: win.filter = win.filter === "recenti" ? "installati" : win.filter === "installati" ? "az" : "recenti" }
 
     Txt {

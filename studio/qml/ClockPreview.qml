@@ -66,12 +66,12 @@ ColumnLayout {
         }
         Item { Layout.fillWidth: true }
         Btn {                           // manda avanti l'anteprima di un minuto; dopo cinque secondi torna l'ora giusta
-            icon: "media-playback-start"; text: "Prova il cambio"
+            icon: "media-playback-start"; text: pv.width < 420 ? "Prova" : "Prova il cambio"
             enabled: pv.scelte.anima !== false
             opacity: enabled ? 1 : 0.45
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: text
+            Accessible.name: "Prova il cambio"
             onClicked: { pv.avanti += 1; torna.restart() }
         }
     }

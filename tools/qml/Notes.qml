@@ -37,7 +37,7 @@ ApplicationWindow {
                     placeholderText: "Scrivi una nota e premi Invio"
                     placeholderTextColor: Theme.alpha(Theme.text, 0.6)
                     color: Theme.text; font.family: "Inter"; font.pixelSize: 14
-                    background: null; focus: true; ContextMenu.menu: MenuTesto { campo: input }
+                    background: null; focus: true; selectionColor: Theme.alpha(Theme.accent, 0.5); ContextMenu.menu: MenuTesto { campo: input }
                     onAccepted: { if (text.trim() !== "") { api.add(text); text = ""; win.reload() } }
                 }
             }

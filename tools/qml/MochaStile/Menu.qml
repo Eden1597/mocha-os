@@ -11,6 +11,7 @@ T.Menu {
     enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.ms(120) } }
     exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.ms(120) } }
     contentItem: ListView {
+        focus: true; Keys.onShortcutOverride: e => e.accepted = e.key === Qt.Key_Escape      // Esc chiude il menu, non la finestra
         property real largo: 0
         implicitHeight: contentHeight; model: m.contentModel; currentIndex: m.currentIndex
         interactive: contentHeight > height + 1; clip: true

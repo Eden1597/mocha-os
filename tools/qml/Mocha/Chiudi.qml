@@ -13,6 +13,8 @@ Rectangle {
     Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
     activeFocusOnTab: true
     Accessible.role: Accessible.Button; Accessible.name: "Chiudi"
+    // Invio e Spazio premono questo pulsante, anche dove la finestra li usa come scorciatoia
+    Keys.onShortcutOverride: e => e.accepted = e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space
     Keys.onReturnPressed: c.clicked()
     Keys.onEnterPressed: c.clicked()
     Keys.onSpacePressed: c.clicked()

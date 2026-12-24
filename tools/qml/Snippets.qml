@@ -51,6 +51,7 @@ Window {
                 Ico { name: "mochaglass-testo"; px: 48 }
                 TextInput {
                     Destro {}
+                    selectionColor: Theme.alpha(Theme.accent, 0.5)
                     id: q
                     Layout.fillWidth: true
                     font.pixelSize: 20; font.family: "Inter"; color: Theme.text
@@ -108,13 +109,14 @@ Window {
                 color: Qt.rgba(0, 0, 0, 0.25); border.width: inp.activeFocus ? 2 : 0; border.color: Theme.accent
                 TextEdit {
                     Destro {}
+                    selectionColor: Theme.alpha(Theme.accent, 0.5)
                     id: inp
-                    anchors.fill: parent; anchors.margins: 12
+                    anchors.fill: parent; leftPadding: 12; rightPadding: 12; topPadding: 12; bottomPadding: 12
                     font.pixelSize: 14; font.family: "Inter"; color: Theme.text; wrapMode: TextEdit.Wrap
                     selectByMouse: true
                     Keys.onTabPressed: nextItemInFocusChain().forceActiveFocus()
-                    Keys.onEscapePressed: win.editing = null
-                    Txt { visible: !inp.text; text: hint; size: 14; alpha: 0.6 }
+                    Keys.onEscapePressed: { win.editing = null; q.forceActiveFocus() }
+                    Txt { x: 12; y: 12; visible: !inp.text; text: hint; size: 14; alpha: 0.6 }
                 }
             }
             Field { id: codeF; hint: "Codice, es. ;mail" }

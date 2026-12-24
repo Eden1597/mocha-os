@@ -276,6 +276,7 @@ Window {
                     border.width: nameIn.activeFocus ? 2 : 0; border.color: Theme.accent
                     TextInput {
                         Destro {}
+                        selectionColor: Theme.alpha(Theme.accent, 0.5)
                         id: nameIn
                         anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16
                         verticalAlignment: Text.AlignVCenter; color: Theme.text; font.pixelSize: 13; font.family: "Inter"

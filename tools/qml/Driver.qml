@@ -112,7 +112,7 @@ Window {
                     QQC2.TextField {
                         id: campo
                         Layout.fillWidth: true
-                        background: null; color: Theme.text; font.pixelSize: 14
+                        background: null; color: Theme.text; selectionColor: Theme.alpha(Theme.accent, 0.5); font.pixelSize: 14
                         placeholderText: "Descrivi un dispositivo: «8BitDo Ultimate», «stampante Epson», «volante Logitech G29»…"
                         placeholderTextColor: Theme.alpha(Theme.text, 0.6)
                         onAccepted: win.cerca(); QQC2.ContextMenu.menu: MenuTesto { campo: win.cercato }

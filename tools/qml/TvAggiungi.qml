@@ -74,7 +74,7 @@ Item {
             TextInput {
                 Destro {}
                 id: link
-                x: 32 * u; width: parent.width - 64 * u; anchors.verticalCenter: parent.verticalCenter
+                x: 32 * u; width: parent.width - 64 * u; height: parent.height; verticalAlignment: TextInput.AlignVCenter
                 font.family: "Inter"; font.pixelSize: 26 * u; color: "white"; clip: true; selectionColor: ag.acc
                 inputMethodHints: Qt.ImhUrlCharactersOnly
                 Keys.onReturnPressed: ag.analizza()
@@ -110,7 +110,7 @@ Item {
                     TextInput {
                         Destro {}
                         id: nome
-                        x: 28 * u; width: parent.width - 56 * u; anchors.verticalCenter: parent.verticalCenter
+                        x: 28 * u; width: parent.width - 56 * u; height: parent.height; verticalAlignment: TextInput.AlignVCenter
                         font.family: "Inter"; font.pixelSize: 26 * u; color: "white"; clip: true; selectionColor: ag.acc; maximumLength: 40
                         Keys.onReturnPressed: ag.salva()
                         Keys.onEnterPressed: ag.salva()

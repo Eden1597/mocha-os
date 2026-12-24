@@ -16,20 +16,23 @@ Rectangle {
     signal clicked()
     activeFocusOnTab: true
     Accessible.role: Accessible.Button; Accessible.name: text; Accessible.onPressAction: b.clicked()
-    implicitHeight: 40; implicitWidth: row.implicitWidth + 32
+    implicitHeight: 40; implicitWidth: scritta.implicitWidth + (icon !== "" ? 26 : 0) + 32
     radius: height / 2
     color: primary || selected ? tinta : (ma.containsMouse || activeFocus ? (danger ? Theme.alpha(Theme.red, 0.2) : Qt.rgba(1, 1, 1, 0.12)) : Qt.rgba(1, 1, 1, 0.06))
     border.width: activeFocus ? 2 : 0; border.color: primary || selected ? Theme.text : tinta
     scale: ma.pressed ? 0.96 : 1
     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
     Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
+    // Invio e Spazio premono questo pulsante, anche dove la finestra li usa come scorciatoia
+    Keys.onShortcutOverride: e => e.accepted = e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space
     Keys.onReturnPressed: b.clicked()
     Keys.onEnterPressed: b.clicked()
     Keys.onSpacePressed: b.clicked()
     Row {
         id: row; anchors.centerIn: parent; spacing: 8
         Ico { visible: b.icon !== ""; name: b.icon; px: 18; tinta: aLinea ? scritta.color : "transparent"; anchors.verticalCenter: parent.verticalCenter }
-        Txt { id: scritta; text: b.text; size: b.size; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter
+        Txt { id: scritta; text: b.text; textFormat: Text.PlainText; size: b.size; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter
+              width: Math.min(implicitWidth, Math.max(0, b.width - 24 - (b.icon !== "" ? 26 : 0))); elide: Text.ElideRight      // un nome lungo non esce dal pulsante
               color: b.primary || b.selected ? Theme.crust : b.danger ? Theme.red : Theme.text }
     }
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }

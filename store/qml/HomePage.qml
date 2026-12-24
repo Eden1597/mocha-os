@@ -111,7 +111,7 @@ QQC2.ScrollView {
                 }
                 ListView {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 110
+                    Layout.preferredHeight: 118
                     leftMargin: 28; rightMargin: 28
                     orientation: ListView.Horizontal
                     spacing: 12
@@ -119,7 +119,7 @@ QQC2.ScrollView {
                     boundsBehavior: Flickable.StopAtBounds
                     model: parent.items
                     delegate: AppCard { required property var modelData; app: modelData; width: 300; height: 104 }
-                    QQC2.ScrollBar.horizontal: QQC2.ScrollBar { policy: QQC2.ScrollBar.AsNeeded }
+                    QQC2.ScrollBar.horizontal: QQC2.ScrollBar { policy: QQC2.ScrollBar.AsNeeded; leftPadding: 28; rightPadding: 28 }
                 }
             }
         }

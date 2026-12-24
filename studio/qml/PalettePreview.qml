@@ -64,8 +64,8 @@ Item {
                             }
                         }
                     }
-                    Row {
-                        spacing: 8
+                    Flow {
+                        width: parent.width; spacing: 8
                         Rectangle { width: 90; height: 30; radius: 8; color: pp.v("palette.button", "#313244")
                                     Text { anchors.centerIn: parent; text: "Pulsante"; color: pp.v("palette.text", "#cdd6f4"); font.pixelSize: 12 } }
                         Rectangle { width: 90; height: 30; radius: 8; color: pp.accent

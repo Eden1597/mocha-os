@@ -9,7 +9,7 @@ QQC2.Dialog {
     property string testo
     property string azione: "Rimuovi"
     parent: QQC2.Overlay.overlay; anchors.centerIn: parent
-    modal: true; padding: 20
+    modal: true; padding: 20; implicitWidth: 420
     background: Rectangle { radius: 20; color: Theme.mantle; border.width: 1; border.color: Theme.line }
     header: QQC2.Label { text: d.title; padding: 20; bottomPadding: 0; font.pixelSize: 20; font.weight: Font.Bold; color: Theme.text; elide: Text.ElideRight }
     onOpened: annulla.forceActiveFocus()

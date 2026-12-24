@@ -100,7 +100,7 @@ Item {
         TextInput {
             Destro {}
             id: field
-            x: 36 * u; width: parent.width - 72 * u; anchors.verticalCenter: parent.verticalCenter
+            x: 36 * u; width: parent.width - 72 * u; height: parent.height; verticalAlignment: TextInput.AlignVCenter
             font.family: "Inter"; font.pixelSize: 32 * u; color: "white"; clip: true
             selectionColor: cf.acc
             Keys.onReturnPressed: cf.vai()
@@ -230,7 +230,7 @@ Item {
             TextInput {
                 Destro {}
                 id: keyField
-                x: 32 * u; width: parent.width - 64 * u; anchors.verticalCenter: parent.verticalCenter
+                x: 32 * u; width: parent.width - 64 * u; height: parent.height; verticalAlignment: TextInput.AlignVCenter
                 font.family: "Inter"; font.pixelSize: 26 * u; color: "white"; clip: true
                 echoMode: TextInput.Password; passwordCharacter: "•"
                 Keys.onReturnPressed: { keyMsg.text = "Provo la chiave…"; keyMsg.color = Theme.subtext; api.salvaChiave(text) }

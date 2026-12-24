@@ -3,7 +3,7 @@
     mt.py domanda --titolo «Converti immagini» --testo «In quale formato?» --icona image-x-generic png=PNG jpg=JPG
     mt.py domanda --titolo «Firma» --testo «Su quale pagina?» --azione Continua --scrivi 3
 
-La risposta esce su stdout. Esc o «Annulla»: niente risposta e uscita 1, come kdialog.
+La risposta esce su stdout. Esc o «Annulla»: niente risposta e uscita 1. Se la scheda non si apre: 3.
 """
 import sys
 
@@ -34,16 +34,23 @@ def main(cmd, args):
     d = leggi(args)
     if not d:
         return 2
-    esito = []
+    esito, vista = [], []
 
     class Api(QObject):
         @Slot(str)
         def risposta(self, v):
             esito.append(v)
 
-    core.run("Domanda", Api(), props={"d": d})
+        @Slot()
+        def aperta(self):
+            vista.append(1)
+
+    try:
+        core.run("Domanda", Api(), props={"d": d})
+    except Exception as e:
+        print(e, file=sys.stderr)
     if not esito:
-        return 1
+        return 1 if vista else 3
     print(esito[0])
     sys.stdout.flush()
     return 0
