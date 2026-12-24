@@ -256,14 +256,15 @@ def notify(text):
                     "-t", "2500", "Modalità", text], check=False)
 
 
-def start(mode):
+def start(mode, zitto=False):
     st = load(STATE, {})
     cur = current()
     ch = changes(mode, cur)
     # se un'altra modalita' aveva cambiato qualcosa che questa non tocca, lo si rimette a posto
     old = st.get("saved", {})
     back = {k: v for k, v in old.items() if k not in ch and k not in MODES[mode]}
-    notify(MODES[mode]["title"] + ": " + MODES[mode]["what"])   # prima: dopo le notifiche tacciono
+    if not zitto:
+        notify(MODES[mode]["title"] + ": " + MODES[mode]["what"])   # prima: dopo le notifiche tacciono
     sound("mocha-mode-" + mode)
     stop_unit()
     subprocess.run(hold_cmd(mode), check=False)
@@ -288,7 +289,7 @@ def main(argv):
     if cmd == "hold":
         hold(argv[1])
     elif cmd in MODES:
-        start(cmd)
+        start(cmd, "zitto" in argv[1:])          # zitto: lo racconta gia' qualcun altro (mt.py preparo)
     elif cmd == "off":
         stop()
     elif cmd == "toggle" and len(argv) > 1:

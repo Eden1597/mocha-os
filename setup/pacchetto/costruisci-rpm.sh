@@ -36,9 +36,9 @@ echo "Mocha OS $VER: sorgenti pronti ($(du -h "$B/SOURCES/mocha-os-$VER.tar.gz" 
 if [ "$CONTAINER" = 1 ]; then
     REL=$(rpm -E %fedora)
     podman run --rm -v "$B:/build:Z" "registry.fedoraproject.org/fedora:$REL" bash -c \
-        "dnf -y -q install rpm-build systemd-rpm-macros python3 >/dev/null && rpmbuild -ba --define '_topdir /build' /build/SPECS/mocha-os.spec"
+        "dnf -y -q install rpm-build systemd-rpm-macros python3 >/dev/null && rpmbuild -ba --define '_topdir /build' --define '_buildhost mocha-os' /build/SPECS/mocha-os.spec"
 elif command -v rpmbuild >/dev/null; then
-    rpmbuild -ba --define "_topdir $B" "$B/SPECS/mocha-os.spec"
+    rpmbuild -ba --define "_topdir $B" --define '_buildhost mocha-os' "$B/SPECS/mocha-os.spec"
 else
     echo "rpmbuild non c'è. Installa:  sudo dnf install rpm-build systemd-rpm-macros"
     echo "oppure costruisci in un container:  bash $0 $REPO --container"

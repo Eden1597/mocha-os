@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Mocha OS — automatismi (servizio utente mochaglass-auto).
 
-1. Modalita' Gioco automatica: quando parte un gioco da Steam (processo "reaper SteamLaunch
-   AppId=...") accende la modalita' Gioco di mochaglass-modes; quando il gioco si chiude la spegne,
-   ma solo se l'aveva accesa lui e nessuno l'ha cambiata nel frattempo.
+1. Modalita' Gioco automatica: quando parte un gioco (Steam, Heroic, Lutris, umu, o un gioco del menu)
+   accende la modalita' Gioco di mochaglass-modes e mostra sopra il gioco che cosa e' cambiato
+   (mt.py preparo); quando il gioco si chiude la spegne, ma solo se l'aveva accesa lui e nessuno
+   l'ha cambiata nel frattempo.
 2. Risparmio a schermo bloccato: con lo schermo bloccato/salvaschermo passa al profilo
    "power-saver" e allo sblocco rimette il profilo di prima (se nessuna modalita' e' accesa).
 3. Tempo d'uso: lo script KWin "mochaglass-screentime" chiama Active(app) quando cambia la
    finestra attiva; qui si sommano i secondi per app (solo a schermo sbloccato) in
    ~/.local/state/mochaglass-screentime/AAAA-MM-GG.json, letto dal widget "Tempo d'uso".
+4. Posti delle finestre: lo stesso script dice dove stanno (app e posizione, mai i titoli). Restano in
+   ~/.local/state/mochaglass-auto/posti/AAAA-MM-GG.json, per "Dove eravamo > Riapri questo momento".
 """
 import json
 import os
@@ -27,6 +30,7 @@ SAVE_EVERY = 60     # secondi tra due salvataggi del tempo d'uso
 IFACE = """<node><interface name="org.cristiano.MochaAuto">
   <method name="Active"><arg type="s" name="app" direction="in"/></method>
   <method name="Windows"><arg type="s" name="json" direction="in"/></method>
+  <method name="Places"><arg type="s" name="json" direction="in"/></method>
 </interface></node>"""
 
 
@@ -39,10 +43,46 @@ def steam_game_running(cmdlines):
     return False
 
 
-def game_decision(playing, mode, owned):
+def altro_gioco(cmdlines):
+    """Un gioco avviato da Heroic, Lutris o umu (Proton senza Steam)."""
+    for c in cmdlines:
+        prog = [os.path.basename(x) for x in c.split()[:3]]
+        if "umu-run" in prog or "lutris-wrapper" in prog or any(x.startswith("lutris-wrapper:") for x in c.split()[:1]):
+            return True
+    return False
+
+
+LANCIATORI = ("steam", "lutris", "heroic", "bottles", "umu", "protonplus", "protonup", "gamemode", "gamescope", "mangohud", "goverlay")
+AIUTI = {"env", "gamemoderun", "mangohud", "gamescope"}
+TRANQUILLI = {"CardGame", "BoardGame", "LogicGame", "KidsGame", "PackageFormat", "Settings", "PackageManager", "Emulator"}
+
+
+def e_un_gioco(testo):
+    """Il .desktop e' di un gioco vero? No per i negozi (Steam, Lutris...) e per carte, scacchi e rompicapi."""
+    voce = testo.split("[Desktop Entry]", 1)[-1].split("\n[", 1)[0]
+    campi = dict(r.split("=", 1) for r in voce.splitlines() if "=" in r and not r.startswith("#"))
+    cat = set(campi.get("Categories", "").split(";"))
+    if "Game" not in cat or cat & TRANQUILLI:
+        return False
+    # «gamemoderun gioco» o «mangohud gioco» sono giochi: conta il programma che viene dopo
+    prog = [x for x in campi.get("Exec", "").lower().split() if os.path.basename(x) not in AIUTI and not x.startswith("%")]
+    return not any(x in " ".join(prog + [campi.get("Name", "").lower()]) for x in LANCIATORI)
+
+
+def app_del_cgroup(nome):
+    """app-org.kde.foo@123.service, app-flatpak-org.x.Y-123.scope, app-gnome-foo-123.scope -> id dell'app."""
+    import re
+    n = re.sub(r"\\x([0-9a-f]{2})", lambda m: chr(int(m.group(1), 16)), nome)
+    if "@autostart" in n:
+        return ""
+    m = re.match(r"^app-(?:flatpak-|gnome-)?(.+?)(?:@[^@]*\.service|-\d+\.scope)$", n)
+    return m.group(1) if m else ""
+
+
+def game_decision(playing, mode, owned, spenta=False):
     """Cosa fare con la modalita' Gioco: 'on', 'off' o None.
     playing: c'e' un gioco; mode: modalita' accesa ora ('' se nessuna); owned: l'abbiamo accesa noi."""
-    if playing and mode == "":
+    if playing and mode == "" and not owned and not spenta:      # spenta a mano durante il gioco: non si riaccende
         return "on"
     if not playing and owned and mode == "gioco":
         return "off"
@@ -127,8 +167,51 @@ def mode_status():
     return ""
 
 
-def notify(title, body, icon):
-    subprocess.Popen(["notify-send", "-a", "Mocha OS", "-i", icon, title, body])
+APPS = [os.path.join(HOME, ".local/share/applications"), os.path.join(HOME, ".local/share/flatpak/exports/share/applications"),
+        "/var/lib/flatpak/exports/share/applications", "/usr/local/share/applications", "/usr/share/applications"]
+_giochi = {}         # id dell'app -> e' un gioco
+
+
+def gioco_del_menu(cartella="/sys/fs/cgroup/user.slice/user-%d.slice/user@%d.service/app.slice" % (os.getuid(), os.getuid())):
+    """C'e' aperto un gioco lanciato dal menu, dalla dock o dalla ricerca? KDE da' a ogni app il suo gruppo."""
+    try:
+        nomi = os.listdir(cartella)
+    except OSError:
+        return False
+    for n in nomi:
+        a = app_del_cgroup(n) if n.startswith("app-") else ""
+        if not a:
+            continue
+        if a not in _giochi:
+            _giochi[a] = False
+            for d in APPS:
+                try:
+                    with open(os.path.join(d, a + ".desktop"), encoding="utf-8", errors="ignore") as fh:
+                        _giochi[a] = e_un_gioco(fh.read())
+                    break
+                except OSError:
+                    continue
+        if _giochi[a]:
+            return True
+    return False
+
+
+def c_e_un_gioco():
+    c = cmdlines()
+    return steam_game_running(c) or altro_gioco(c) or gioco_del_menu()
+
+
+def segna_posti(giorno, adesso, finestre, ogni=60, massimo=600):
+    """Aggiunge alla giornata dove stanno le finestre: una riga quando cambia qualcosa, non piu' di una al minuto."""
+    if giorno and giorno[-1]["w"] == finestre:
+        return giorno
+    if giorno and adesso - giorno[-1]["t"] < ogni:
+        giorno[-1]["w"] = finestre
+        if len(giorno) > 1 and giorno[-2]["w"] == finestre:
+            giorno.pop()
+    else:
+        giorno.append({"t": int(adesso), "w": finestre})
+    return giorno[-massimo:]
 
 
 class Auto:
@@ -148,6 +231,8 @@ class Auto:
         self.day_key, self.day = None, {}
         self.timeline = []
         self.dirty_at = time.monotonic()
+        self.posti_di, self.posti_oggi = "", []
+        self.spenta = False                 # modalita' Gioco spenta a mano mentre si gioca
         self.infos = {}
         self.load_day()
         # avvio a schermo sbloccato con un profilo rimasto da un blocco precedente: lo rimette
@@ -221,6 +306,33 @@ class Auto:
         self.account()
         self.app = app
 
+    # --- posti delle finestre
+    def posti(self, testo):
+        try:
+            w = json.loads(testo)
+        except ValueError:
+            return
+        if not w or self.locked:                     # tutto chiuso: non c'e' niente da rimettere a posto
+            return
+        d = os.path.join(HOME, ".local/state/mochaglass-auto/posti")
+        p = os.path.join(d, self.today() + ".json")
+        if self.posti_di != p:
+            try:
+                with open(p) as fh:
+                    self.posti_oggi = json.load(fh)
+            except (OSError, ValueError):
+                self.posti_oggi = []
+            self.posti_di = p
+        if self.posti_oggi and self.posti_oggi[-1]["w"] == w:
+            return
+        self.posti_oggi = segna_posti(self.posti_oggi, time.time(), w)
+        os.makedirs(d, exist_ok=True)
+        with open(p + ".tmp", "w") as fh:
+            json.dump(self.posti_oggi, fh, separators=(",", ":"))
+        os.replace(p + ".tmp", p)
+        for f in sorted(x for x in os.listdir(d) if x.endswith(".json"))[:-28]:
+            os.remove(os.path.join(d, f))
+
     # --- schermo bloccato: risparmio energetico
     def profile(self, value=None):
         args = ["busctl", "get-property", "net.hadess.PowerProfiles", "/net/hadess/PowerProfiles",
@@ -266,15 +378,21 @@ class Auto:
             self.save_day()
             self.dirty_at = time.monotonic()
         try:
-            playing = not os.path.exists(GIOCO_SPENTO) and steam_game_running(cmdlines())
-            if not playing and not self.owned:
-                return True
+            playing = not os.path.exists(GIOCO_SPENTO) and c_e_un_gioco()
+            if not playing:
+                self.spenta = False
+                if not self.owned:
+                    return True
             mode = mode_status()
-            d = game_decision(playing, mode, self.owned)
+            if playing and self.owned and mode != "gioco":
+                self.owned, self.spenta = False, True
+            d = game_decision(playing, mode, self.owned, self.spenta)
             if d == "on":
-                subprocess.run([sys.executable, MODES, "gioco"], timeout=30)
+                # sopra il gioco, per qualche secondo: «Modalità Gioco» e che cosa e' cambiato
+                subprocess.Popen([sys.executable, os.path.join(HOME, ".local/share/mochaglass-tools/mt.py"), "preparo"],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                subprocess.run([sys.executable, MODES, "gioco", "zitto"], timeout=30)
                 self.owned = True
-                notify("Modalità Gioco", "Accesa da sola: niente notifiche, prestazioni al massimo.", "input-gaming")
             elif d == "off":
                 subprocess.run([sys.executable, MODES, "off"], timeout=30)
                 self.owned = False
@@ -300,6 +418,8 @@ def main():
             with open(p + ".tmp", "w") as fh:
                 fh.write(params.unpack()[0])
             os.replace(p + ".tmp", p)
+        elif method == "Places":
+            auto.posti(params.unpack()[0])
         inv.return_value(None)
 
     bus.register_object("/org/cristiano/MochaAuto", node.interfaces[0], call, None, None)

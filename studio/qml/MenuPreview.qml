@@ -131,12 +131,10 @@ Item {
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 12
             spacing: 8
             Item {
-                width: parent.width; height: mp.v("fieldHeight", 64)
+                width: parent.width; height: mp.v("fieldHeight", 80)
                 Row { anchors.verticalCenter: parent.verticalCenter; x: 12; spacing: 14
-                      Kirigami.Icon { width: 26; height: 26; source: "search"; isMask: true; color: mp.text; opacity: 0.8 }
-                      Text { text: "fire"; color: mp.text; font.pointSize: mp.v("fontSize", 20) } }
+                      Text { text: "fire"; color: mp.text; font.family: "Inter Display"; font.weight: Font.DemiBold; font.pointSize: mp.v("fontSize", 25) } }
             }
-            Rectangle { width: parent.width; height: 1; color: Qt.rgba(1, 1, 1, 0.08) }
             Repeater {
                 model: [["firefox", "Firefox", "Browser web"], ["org.kde.dolphin", "Firefox (cartella)", "~/Scaricati"], ["systemsettings", "Firewall", "Impostazioni"]]
                 Item {
@@ -144,14 +142,14 @@ Item {
                     required property var modelData
                     required property int index
                     width: spotCol.width
-                    height: mp.v("rowHeight", 0) > 0 ? mp.v("rowHeight", 0) : mp.v("iconSize", 36) + 18
-                    Sel { on: row.index === 0 || rma.containsMouse; rad: mp.v("radius", 16); alphaFill: row.index === 0 ? mp.v("selAlpha", 0.24) : 0.08 }
+                    height: mp.v("rowHeight", 0) > 0 ? mp.v("rowHeight", 0) : mp.v("iconSize", 49) + 30
+                    Sel { on: row.index === 0 || rma.containsMouse; rad: mp.v("radius", 16); alphaFill: row.index === 0 ? mp.v("selAlpha", 0.2) : 0.08 }
                     Row {
                         anchors.verticalCenter: parent.verticalCenter; x: 14; spacing: 14
-                        Kirigami.Icon { width: mp.v("iconSize", 36); height: width; source: row.modelData[0] }
+                        Kirigami.Icon { width: mp.v("iconSize", 49); height: width; source: row.modelData[0] }
                         Column { anchors.verticalCenter: parent.verticalCenter
-                                 Text { text: row.modelData[1]; color: mp.text; font.pixelSize: 15; font.weight: Font.DemiBold }
-                                 Text { text: row.modelData[2]; color: mp.text; opacity: 0.6; font.pixelSize: 12 } }
+                                 Text { text: row.modelData[1]; color: mp.text; font.family: "Inter Display"; font.pixelSize: 21; font.weight: Font.DemiBold }
+                                 Text { text: row.modelData[2]; color: mp.text; opacity: 0.72; font.pixelSize: 15 } }
                     }
                     MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true }
                 }

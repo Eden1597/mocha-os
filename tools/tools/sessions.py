@@ -289,19 +289,26 @@ def open_session(name):
         subprocess.Popen([sys.executable, MODES, s["mode"]], start_new_session=True)
     running = {w["app"] for w in windows()}
     specs = s.get("windows", [])
-    kwin_script(PLACE_JS % {"specs": json.dumps(specs), "secs": 90}, "mochaglass-sessione")
+    rimetti(specs)
     for f in s.get("files", []):
         if os.path.exists(f):
             subprocess.Popen(["xdg-open", f], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     for app in to_launch(specs, running):
         launch_app(app)
-    # lo script di posizionamento si toglie da solo dopo 2 minuti
+    core.osd("Sessione: " + s["name"], "window-duplicate")
+    return True
+
+
+def rimetti(specs, secs=90):
+    """Rimette le finestre al loro posto, anche quelle che si apriranno nei prossimi secondi."""
+    if not specs:
+        return
+    kwin_script(PLACE_JS % {"specs": json.dumps(specs), "secs": secs}, "mochaglass-sessione")
+    # lo script si toglie da solo dopo 2 minuti
     subprocess.Popen(["systemd-run", "--user", "--quiet", "--on-active=120", "--unit",
                       "mochaglass-sessione-pulizia-%d" % int(time.time()), "qdbus-qt6", "org.kde.KWin", "/Scripting",
                       "org.kde.kwin.Scripting.unloadScript", "mochaglass-sessione"],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    core.osd("Sessione: " + s["name"], "window-duplicate")
-    return True
 
 
 def delete(name):

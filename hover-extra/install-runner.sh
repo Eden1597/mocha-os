@@ -19,10 +19,13 @@ X-Plasma-Runner-Min-Letter-Count=2
 X-Plasma-DBusRunner-Service=org.cristiano.mochaglass.extra
 X-Plasma-DBusRunner-Path=/runner
 X-Plasma-Request-Actions-Once=true
+X-Plasma-Runner-Unique-Results=true
 EOT
 cat > ~/.local/share/dbus-1/services/org.cristiano.mochaglass.extra.service <<EOT
 [D-BUS Service]
 Name=org.cristiano.mochaglass.extra
 Exec=/usr/bin/python3 $HERE/runner.py
 EOT
+# i file li trova già questo servizio, con la frase del documento: quello di KDE farebbe da doppione senza frase
+kwriteconfig6 --file krunnerrc --group Plugins --key baloosearchEnabled false
 echo "installato: runner mochaglass-extra"

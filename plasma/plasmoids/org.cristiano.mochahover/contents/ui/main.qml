@@ -37,11 +37,20 @@ PlasmoidItem {
     }
     readonly property color accent: mgAccent !== "" ? mgAccent : Kirigami.Theme.highlightColor
     readonly property color fg: Kirigami.Theme.textColor
-    readonly property int rowH: sv("rowHeight", 0) > 0 ? sv("rowHeight", 58) : 58
+    readonly property int rowH: sv("rowHeight", 0) > 0 ? sv("rowHeight", 79) : sv("iconSize", 49) + 30
+    readonly property string caratteri: Qt.fontFamilies().indexOf("Inter Display") >= 0 ? "Inter Display" : Kirigami.Theme.defaultFont.family
     // ---- stile da Mocha Studio (chiave studioStyle, JSON); ripieghi = aspetto originale
     readonly property var ms: { try { return JSON.parse(Plasmoid.configuration.studioStyle || "{}") || {} } catch (e) { return {} } }
     function sv(k, d) { const x = ms[k]; return (x === undefined || x === null) ? d : x }
-    readonly property int maxRows: 7
+    // quante righe stanno sullo schermo scelto (la finestra parte a 0.24 dell'altezza)
+    readonly property int maxRows: Math.max(3, Math.min(6, Math.floor(((scr ? scr.height : 1080) * 0.7 - sv("fieldHeight", 80)) / rowH)))
+    // la finestra è alta quanto i risultati. Non segue ogni tasto (il numero si azzera e risale: tremerebbe):
+    // si allarga appena servono righe, si accorcia solo quando la ricerca si è fermata
+    property int righe: 0
+    readonly property int servono: field.text === "" ? 0 : aiQ !== "" ? maxRows : Math.max(1, Math.min(maxRows, list.count))
+    onServonoChanged: servono === 0 ? (cala.stop(), righe = 0) : servono > righe && (list.count > 0 || aiQ !== "") ? (cala.stop(), cresci.running || cresci.start()) : cala.restart()
+    Timer { id: cresci; interval: 60; onTriggered: if (root.servono > root.righe) root.righe = root.servono }
+    Timer { id: cala; interval: 260; onTriggered: runnerModel.querying ? restart() : root.righe = root.servono }
     property bool closing: false
 
     preferredRepresentation: compactRepresentation
@@ -244,25 +253,18 @@ PlasmoidItem {
                 // ---- campo di ricerca grande
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: root.sv("fieldHeight", 64)
-                    Layout.leftMargin: 18
-                    Layout.rightMargin: 14
+                    Layout.preferredHeight: root.sv("fieldHeight", 80)
+                    Layout.leftMargin: 22
+                    Layout.rightMargin: 18
                     spacing: 14
-                    Kirigami.Icon {
-                        implicitWidth: 26; implicitHeight: 26
-                        Layout.preferredWidth: 26; Layout.preferredHeight: 26
-                        source: "search-symbolic"; isMask: true
-                        color: field.text !== "" ? root.accent : root.fg
-                        opacity: 0.9
-                        Behavior on color { ColorAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
-                    }
                     QQC2.TextField {
                         id: field
                         Layout.fillWidth: true
                         background: null
                         color: root.fg
-                        font.pointSize: root.sv("fontSize", 20)
-                        font.weight: Font.Light
+                        font.family: root.caratteri
+                        font.pointSize: root.sv("fontSize", 25)
+                        font.weight: text === "" ? Font.Normal : Font.DemiBold
                         placeholderText: root.voiceState ? "Ti ascolto… parla pure" : root.voiceHint || "Cerca app, file, risposte…"
                         placeholderTextColor: Qt.alpha(root.fg, 0.45)
                         selectByMouse: true
@@ -281,7 +283,7 @@ PlasmoidItem {
                     PC3.BusyIndicator {
                         Layout.preferredWidth: 22; Layout.preferredHeight: 22
                         running: runnerModel.querying
-                        opacity: running ? 0.8 : 0
+                        opacity: running ? 0.6 : 0
                         Behavior on opacity { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
                     }
                     Item {             // microfono: dettatura
@@ -303,7 +305,7 @@ PlasmoidItem {
                         Kirigami.Icon {
                             anchors.centerIn: parent; width: 20; height: 20
                             source: "audio-input-microphone-symbolic"; isMask: true
-                            color: root.voiceState ? root.accent : root.fg; opacity: root.voiceState ? 1 : 0.7
+                            color: root.voiceState ? root.accent : root.fg; opacity: root.voiceState ? 1 : micMa.containsMouse ? 0.8 : 0.45
                         }
                         MouseArea { id: micMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: root.toggleVoice() }
@@ -317,22 +319,13 @@ PlasmoidItem {
                 Item {
                     id: resultsBox
                     Layout.fillWidth: true
-                    // altezza fissa durante la ricerca: se seguisse il numero di risultati
-                    // (che si azzera e risale a ogni tasto) la finestra verrebbe ridimensionata
-                    // di continuo e tremerebbe
-                    Layout.preferredHeight: field.text === "" ? 0 : root.maxRows * root.rowH + 22
+                    Layout.preferredHeight: root.righe ? root.righe * root.rowH + 10 : 0
                     clip: true
 
-                    Rectangle {
-                        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 18; rightMargin: 18 }
-                        height: 1
-                        color: Qt.rgba(1, 1, 1, 0.08)
-                    }
                     ListView {
                         id: list
                         anchors.fill: parent
-                        anchors.margins: 10
-                        anchors.topMargin: 12
+                        anchors.leftMargin: 10; anchors.rightMargin: 10; anchors.bottomMargin: 10
                         model: root.results
                         clip: true
                         currentIndex: 0
@@ -352,10 +345,10 @@ PlasmoidItem {
                         highlight: Rectangle {
                             readonly property string st: root.sv("selStyle", "fill")
                             radius: root.sv("radius", 16)
-                            color: st === "fill" ? Qt.alpha(root.accent, root.sv("selAlpha", 0.24))
+                            color: st === "fill" ? Qt.alpha(root.accent, root.sv("selAlpha", 0.20))
                                  : st === "glow" ? Qt.alpha(root.accent, 0.16) : st === "bar" ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
-                            border.width: st === "bar" ? 0 : st === "fill" ? 1 : 2
-                            border.color: st === "fill" ? Qt.alpha(root.accent, 0.5) : root.accent
+                            border.width: st === "bar" || st === "fill" ? 0 : 2
+                            border.color: root.accent
                             RectangularGlow {
                                 z: -1; anchors.fill: parent; visible: parent.st === "glow"
                                 glowRadius: 9; spread: 0.15; cornerRadius: parent.radius + glowRadius; color: Qt.alpha(root.accent, 0.5)
@@ -377,23 +370,24 @@ PlasmoidItem {
                                 anchors.fill: parent
                                 anchors.leftMargin: 12
                                 anchors.rightMargin: 14
-                                spacing: 14
+                                spacing: 18
                                 Kirigami.Icon {
-                                    Layout.preferredWidth: root.sv("iconSize", 36); Layout.preferredHeight: root.sv("iconSize", 36)
+                                    Layout.preferredWidth: root.sv("iconSize", 49); Layout.preferredHeight: root.sv("iconSize", 49)
                                     source: model.decoration
                                     scale: row.current ? 1.06 : 1
                                     Behavior on scale { NumberAnimation { duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
                                 }
                                 ColumnLayout {
                                     Layout.fillWidth: true
-                                    spacing: 1
+                                    spacing: 3
                                     PC3.Label {
                                         Layout.fillWidth: true
                                         text: model.display
                                         elide: Text.ElideRight
                                         color: root.fg
-                                        font.pointSize: Kirigami.Theme.defaultFont.pointSize + 2
-                                        font.weight: row.current ? Font.DemiBold : Font.Normal
+                                        font.family: root.caratteri
+                                        font.pointSize: Kirigami.Theme.defaultFont.pointSize + 6
+                                        font.weight: Font.DemiBold
                                     }
                                     PC3.Label {
                                         Layout.fillWidth: true
@@ -401,14 +395,9 @@ PlasmoidItem {
                                         visible: text !== ""
                                         elide: Text.ElideRight
                                         color: root.fg
-                                        opacity: 0.6
+                                        font.pointSize: Kirigami.Theme.defaultFont.pointSize + 1
+                                        opacity: 0.72
                                     }
-                                }
-                                PC3.Label {
-                                    visible: row.current
-                                    text: "↵"
-                                    color: root.accent
-                                    font.pointSize: Kirigami.Theme.defaultFont.pointSize + 3
                                 }
                             }
                             MouseArea {

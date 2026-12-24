@@ -785,18 +785,22 @@ def serve():
                 altro = {"subtext": m["subtext"]}
                 if m.get("urls"):                        # serve a «Mostra nella cartella» e a trascinare il file
                     altro["urls"] = dbus.Array(m["urls"], signature="s")
+                altro["actions"] = dbus.Array(["cartella"] if m["id"].startswith("/") else [], signature="s")
                 res.append((m["id"], m["text"], m["icon"], m.get("livello") or (100 if m["exact"] else 30), m["relevance"],
                             dbus.Dictionary(altro, signature="sv")))
             return res
 
         @dbus.service.method("org.kde.krunner1", in_signature="", out_signature="a(sss)")
         def Actions(self):
-            return []
+            return [("cartella", "Mostra nella cartella", "document-open-folder")]
 
         @dbus.service.method("org.kde.krunner1", in_signature="ss", out_signature="")
         def Run(self, match_id, action_id):
             touch()
-            run(match_id)
+            if action_id == "cartella" and match_id.startswith("/"):
+                subprocess.Popen(["dolphin", "--select", match_id], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            else:
+                run(match_id)
 
         @dbus.service.method("org.kde.krunner1", in_signature="", out_signature="")
         def Teardown(self):

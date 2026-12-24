@@ -105,7 +105,7 @@ Item {
         } else {
             if (task.isIcon) {
                 let rws = (tasksRoot.taskList && tasksRoot.taskList.rows > 0) ? tasksRoot.taskList.rows : (task.config.maxStripes || 1);
-                return (tasksRoot.height / rws) + LayoutMetrics.horizontalMargins();
+                return (rws === 1 ? LayoutMetrics.iconCellWidth() : tasksRoot.height / rws) + LayoutMetrics.horizontalMargins();
             }
             return task.classicButtonWidth;
         }

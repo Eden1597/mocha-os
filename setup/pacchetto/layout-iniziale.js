@@ -23,7 +23,7 @@ function pannello(dove, lato, alto, nascondi) {
 }
 
 // ---- barra, a sinistra
-var s = pannello("top", "left", 34, "none");
+var s = pannello("top", "left", 46, "none");
 metti_in(s, "luisbocanegra.panel.colorizer", "@top");
 var hover = metti_in(s, "org.cristiano.mochahover");
 hover.globalShortcut = "Alt+Space";
@@ -33,14 +33,17 @@ var tasti = s.addWidget("org.cristiano.mgkeys");
 tasti.globalShortcut = "Meta+/";
 
 // ---- barra, a destra
-var d = pannello("top", "right", 34, "none");
+var d = pannello("top", "right", 46, "none");
 metti_in(d, "org.kde.plasma.systemtray");
 metti_in(d, "luisbocanegra.panel.colorizer", "@top");
 metti_in(d, "org.cristiano.quicktoggles");
 d.addWidget("org.cristiano.mochaupdates");
 
 // ---- dock
-var k = pannello("bottom", "center", 60, "dodgewindows");
+// misure della presentazione (schermo largo 1920 o più): sui più piccoli dock e icone si riducono insieme
+var scala = Math.min(1, screenGeometry(0).width / 1920), stileDock = IMPOSTAZIONI["io.github.daydve.fancytasksng"];
+stileDock.iconSizePx = Math.round(84 * scala);
+var k = pannello("bottom", "center", Math.round(112 * scala), "dodgewindows");
 metti_in(k, "luisbocanegra.panel.colorizer", "@bottom");
 metti_in(k, "io.github.daydve.fancytasksng");
 

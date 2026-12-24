@@ -20,12 +20,12 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 SFONDO = "Mocha OS - Notte di luna.jpg"
 SFONDO_SISTEMA = "/usr/share/mochaos/payload/.local/share/mochaglass-sfondi/" + SFONDO
 ACCENTO = "#a490df"
-# per chi comincia: Terminale e Mocha Studio restano nel menu
-DOCK_APP = ["org.kde.dolphin", "org.mozilla.firefox", "libreoffice-writer", "mochaglass-store",
-            "mochaglass-tv", "mochaglass-ai", "systemsettings"]
+# le app della presentazione, nello stesso ordine
+DOCK_APP = ["org.kde.dolphin", "org.mozilla.firefox", "mochaglass-store", "mochaglass-ai", "org.kde.elisa",
+            "mochaglass-studio", "mochaglass-tv", "mochaglass-ponte", "systemsettings"]
 DOCK_STILE = ["badgeColorMode", "badgeCustomColor", "clipIconBackgroundEnabled", "clipIconToShape", "cursorGlow",
               "disableButtonInactiveSvg", "disableButtonSvg", "groupingStrategy", "iconClipRadius", "iconOnly",
-              "iconSizeOverride", "iconSizePx", "iconSpacing", "iconZoomDuration", "iconZoomFactor", "indicateAudioStreams",
+              "iconScaleFromEdge", "iconSizeOverride", "iconSizePx", "iconSpacing", "iconZoomDuration", "iconZoomFactor", "indicateAudioStreams",
               "indicatorAccentColor", "indicatorActiveLength", "indicatorActiveSize", "indicatorDesaturate",
               "indicatorDimInactive", "indicatorDominantColor", "indicatorEdgeOffset", "indicatorHoverLength",
               "indicatorHoverSize", "indicatorInactiveOpacity", "indicatorLength", "indicatorLocation", "indicatorMaxLimit",
@@ -174,7 +174,8 @@ theme=Darkly
     c["kscreenlockerrc"] = ("[Daemon]\nLockGrace=10\nTimeout=10\n\n[Greeter][Wallpaper][org.kde.image][General]\n"
                             "Image=file://%s\nPreviewImage=file://%s\n" % (SFONDO_SISTEMA, SFONDO_SISTEMA))
     c["plasmanotifyrc"] = "[Notifications]\nPopupPosition=TopRight\nPopupTimeout=6000\n"
-    c["krunnerrc"] = "[General]\nFreeFloating=true\n"
+    # i file li trova la ricerca di Mocha, con la frase del documento: quella di KDE farebbe da doppione
+    c["krunnerrc"] = "[General]\nFreeFloating=true\n\n[Plugins]\nbaloosearchEnabled=false\n"
     c["dolphinrc"] = "[General]\nVersion=202\n\n[MainWindow]\nMenuBar=Disabled\n"
     c["kwalletrc"] = ("[Wallet]\nClose When Idle=false\nClose on Screensaver=false\nEnabled=true\nFirst Use=false\n"
                       "Leave Open=true\nPrompt on Open=false\nUse One Wallet=true\n")
@@ -192,7 +193,9 @@ theme=Darkly
     con = lambda n: json.loads(leggi(os.path.join(HOME, ".config/mochaglass", n)))
     j = lambda d: json.dumps(d, indent=1, ensure_ascii=False) + "\n"
     isola = con("isola.json")
-    c["mochaglass/isola.json"] = j({k: isola[k] for k in ("notifiche", "mostra", "riposo", "aspetto") if k in isola})
+    iniziale = {k: isola[k] for k in ("notifiche", "mostra", "aspetto") if k in isola}
+    iniziale["riposo"] = {"stile": "ora", "secondi": False, "meteo": False, "impegno": False, "modalita": False}   # solo l'ora, come nella presentazione
+    c["mochaglass/isola.json"] = j(iniziale)
     c["mochaglass/orologio.json"] = j(con("orologio.json"))
     # la forma è quella del tema Mocha, non quella del tema acceso oggi su questo PC
     temi = json.loads(leggi(os.path.join(HOME, ".local/share/mochaglass-accent/temi.json")))["temi"]

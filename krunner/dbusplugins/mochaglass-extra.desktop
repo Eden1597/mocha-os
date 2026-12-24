@@ -13,3 +13,4 @@ X-Plasma-Runner-Min-Letter-Count=2
 X-Plasma-DBusRunner-Service=org.cristiano.mochaglass.extra
 X-Plasma-DBusRunner-Path=/runner
 X-Plasma-Request-Actions-Once=true
+X-Plasma-Runner-Unique-Results=true

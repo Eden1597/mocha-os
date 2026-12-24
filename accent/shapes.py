@@ -18,7 +18,6 @@ quelle con un simbolo staccato o un logo largo (es. Flow). Steam, lo Store e le 
   shapes.py scalda FORMA RAGGIO   prepara le tessere di tutte le app, senza cambiare niente (temi.py, prima del cambio)
   shapes.py prova NOME     disegna una sola icona in /tmp (per controllare l'aspetto)
 """
-import configparser
 import contextlib
 import fcntl
 import functools
@@ -70,18 +69,34 @@ def accent():
     return "#b4befe"
 
 
+@functools.lru_cache(maxsize=None)
+def _voce(p):
+    """Il gruppo [Desktop Entry] di un file .desktop (configparser ci metteva dieci volte tanto). None se manca."""
+    e = None
+    try:
+        with open(p, encoding="utf-8") as f:
+            for riga in f:
+                riga = riga.strip()
+                if riga.startswith("["):
+                    if e is not None:
+                        break
+                    if riga == "[Desktop Entry]":
+                        e = {}
+                elif e is not None and "=" in riga and riga[0] not in "#;":
+                    k, v = riga.split("=", 1)
+                    e[k.rstrip()] = v.lstrip()
+    except (OSError, UnicodeDecodeError):
+        return None
+    return e
+
+
 def app_icons(ids=None):
     """Nomi delle icone delle app visibili nel menu. In `ids` (se dato) mette icona -> nomi dei file .desktop."""
     names = {}
     for d in APP_DIRS:
         for p in glob.glob(os.path.join(d, "**/*.desktop"), recursive=True):
-            cp = configparser.ConfigParser(interpolation=None, strict=False)
-            try:
-                cp.read(p, encoding="utf-8")
-                e = cp["Desktop Entry"]
-            except (configparser.Error, KeyError, UnicodeDecodeError):
-                continue
-            if e.get("NoDisplay", "false").lower() == "true" or e.get("Hidden", "false").lower() == "true":
+            e = _voce(p)
+            if e is None or e.get("NoDisplay", "false").lower() == "true" or e.get("Hidden", "false").lower() == "true":
                 continue
             icon = e.get("Icon", "").strip()
             if icon and "/" not in icon and re.match(r"^[\w.+-]+$", icon):
@@ -102,11 +117,20 @@ def base_theme():
 def _nomi_tema(base):
     """Nomi di tutte le icone del tema base, in una sola lettura (prima si rileggeva tutto per ogni app)."""
     nomi = set()
+
+    def guarda(d, livello):                               # icone nelle cartelle di secondo e terzo livello
+        try:
+            voci = list(os.scandir(d))
+        except OSError:
+            return
+        for v in voci:
+            if v.name.endswith((".svg", ".png")):
+                if livello == 2 or livello == 3 and v.name.endswith(".svg"):
+                    nomi.add(v.name[:-4])
+            elif livello < 3 and not v.name.startswith(".") and v.is_dir():
+                guarda(v.path, livello + 1)
     for root in (os.path.join(HOME, ".local/share/icons", base), os.path.join("/usr/share/icons", base)):
-        for p, est in (("*/*", (".svg", ".png")), ("*/*/*", (".svg",))):
-            for d in glob.glob(os.path.join(root, p)):
-                if os.path.isdir(d):
-                    nomi.update(f[:-4] for f in os.listdir(d) if f.endswith(est))
+        guarda(root, 0)
     return frozenset(nomi)
 
 

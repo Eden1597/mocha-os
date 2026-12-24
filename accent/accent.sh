@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Imposta il colore d'accento di Plasma in base agli sfondi applicati (tutti i monitor).
 #   accent.sh [--force]        --force: anche se sfondi e scelte sono quelli dell'ultima volta
+#   accent.sh colore SFONDO…   dice solo che colore verrebbe da quegli sfondi, senza cambiare niente (temi.py)
 # Con MOCHA_SCENA=FILE (temi.py, dietro la copertina di cambio.py) crea FILE appena il desktop ha i colori nuovi:
 # il resto (cursori delle app X11, Firefox, Telegram...) lo fa dopo, a passaggio finito.
 set -u
@@ -9,7 +10,8 @@ STAMP=$D/.stamp
 SCENA=${MOCHA_SCENA:-}
 # uno alla volta: durante un tema chi arriva dopo aspetta qui, poi trova tutto gia' fatto (stesso .stamp) ed esce.
 # Con un tema il lucchetto lo tiene temi.py, che lo passa gia' chiuso
-if [ -z "$SCENA" ]; then exec 9>"$D/.lucchetto"; flock -w 90 9; fi
+SOLO=; if [ "${1:-}" = colore ]; then SOLO=1; shift; fi
+if [ -z "$SCENA$SOLO" ]; then exec 9>"$D/.lucchetto"; flock -w 90 9; fi
 # 1. sfondi attualmente applicati, letti direttamente da Plasma
 read_walls() {
   gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
@@ -17,15 +19,16 @@ read_walls() {
     'var ds=desktops(),o=[];for(var i=0;i<ds.length;i++){var d=ds[i];if(d.screen<0)continue;d.currentConfigGroup=["Wallpaper","org.kde.image","General"];o.push(d.readConfig("Image",""))}print(o.join("|"))' 2>/dev/null \
     | sed -E "s/^\('//; s/',?\)$//; s#file://##g"
 }
-WALLS=$(read_walls)
+if [ -n "$SOLO" ]; then WALLS=$(IFS="|"; echo "$*"); set --; else WALLS=$(read_walls); fi
 [ -z "$WALLS" ] && exit 0
 # preferenze di Mocha Studio (modo, colore fisso, correzioni, cosa colorare)
 MG_MODE=auto; MG_COLOR=#80d7f0; MG_HUE=0; MG_SAT=1; MG_LIGHT=0.72; MG_ICONS=1; MG_CURSOR=1; MG_APPS=1
 CONF=$HOME/.config/mochaglass/studio/accent.env
 [ -f "$CONF" ] && . "$CONF"
+[ -n "$SOLO" ] && MG_MODE=auto
 export MG_MODE MG_HUE MG_SAT MG_LIGHT
 KEY=$( { echo "$WALLS"; cat "$CONF" 2>/dev/null; } | sha256sum | cut -d' ' -f1)
-[ "${1:-}" != "--force" ] && [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$KEY" ] && exit 0
+[ -z "$SOLO" ] && [ "${1:-}" != "--force" ] && [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$KEY" ] && exit 0
 # 2. palette comune degli sfondi (k-means)
 IFS='|' read -ra LIST <<<"$WALLS"
 # miniature 220x220 in cache (file normali e pacchetti KDE): l'analisi richiede ~0,1 s
@@ -56,6 +59,7 @@ print("#%02x%02x%02x"%(round(r*255),round(g*255),round(b*255)))
 ')
 fi
 [ -z "$HEX" ] && exit 0
+[ -n "$SOLO" ] && echo "$HEX" && exit 0
 # un colore fisso scuro renderebbe illeggibili pulsanti e scritte: si schiarisce quanto basta, stessa tinta
 if [ "$MG_MODE" = fixed ]; then CHIARO=$(python3 "$D/leggibile.py" "$HEX" 2>/dev/null); [ -n "$CHIARO" ] && HEX=$CHIARO; fi
 # il filo di luce del cambio di sfondo (mochavivo) prende subito il colore che sta arrivando

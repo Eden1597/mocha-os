@@ -235,7 +235,7 @@ Window {
                     Btn {
                         visible: win.sel && (win.sel.m.apps.length || win.sel.m.files.length)
                         primary: true; icon: "view-history"; text: "Riapri questo momento"
-                        onClicked: { api.reopen(win.sel.m.apps.map(a => a.app), win.sel.m.files.map(f => f.path)); Qt.quit() }
+                        onClicked: { api.reopen(win.offset, win.sel.a, win.sel.b, win.sel.m.apps.map(a => a.app), win.sel.m.files.map(f => f.path)); Qt.quit() }
                     }
                 }
                 Txt { anchors.centerIn: parent; visible: win.sel === null; size: 13; alpha: 0.6

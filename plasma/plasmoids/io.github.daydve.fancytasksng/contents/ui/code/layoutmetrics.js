@@ -78,12 +78,18 @@ function preferredMinWidth() {
     return width;
 }
 
+// MochaGlass: con icone di misura scelta il posto è largo quanto l'icona più un po' d'aria, non quanto è alto il pannello
+function iconCellWidth() {
+    const c = tasks.plasmoid.configuration;
+    return c.iconSizeOverride ? Math.min(tasks.height, c.iconSizePx + 10) : tasks.height;
+}
+
 function preferredMaxWidth() {
     if (tasks.iconsOnly) {
         if (tasks.vertical) {
             return tasks.width + verticalMargins();
         } else {
-            return tasks.height + horizontalMargins();
+            return iconCellWidth() + horizontalMargins();
         }
     }
 

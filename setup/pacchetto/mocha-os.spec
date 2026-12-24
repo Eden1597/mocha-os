@@ -71,6 +71,8 @@ Requires:       rsms-inter-fonts
 Requires:       jetbrains-mono-fonts
 Requires:       aajohan-comfortaa-fonts
 Recommends:     kitty
+Recommends:     elisa-player
+Recommends:     okular
 Recommends:     qt6-qtwebengine
 # il solo pacchetto della lingua non porta il programma
 Recommends:     tesseract

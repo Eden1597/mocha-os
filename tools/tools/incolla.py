@@ -62,15 +62,84 @@ def tabella(t):
     return "\n".join([fai(r[0]), "|" + " --- |" * n] + [fai(x) for x in r[1:]])
 
 
+NUMERI = "mezzo|mezza|un|uno|una|un'|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|qualche|poco|poca|q\\.? ?b\\.?|quanto basta"
+QUANTITA = re.compile(r"(?:[€$£~]\s?)?[+-]?\d|(?:%s)(?![^\W\d_])" % NUMERI, re.I)
+PRIMA_QUANTO = re.compile(r"((?:[€$£]\s?)?\d+(?:[.,/]\d+)?(?:\s?(?:kg|hg|g|gr|mg|l|dl|cl|ml|cm|mm|km|m|€|%%|ore|ora|min|minuti|pezzi|fette|fogli|cucchiai|cucchiaini|cucchiaio|cucchiaino|bicchieri|bicchiere|tazze|tazza|litri|litro|grammi|chili|chilo)(?![^\W\d_]))?|(?:%s)(?![^\W\d_])(?:\s(?:litro|litri|chilo|chili|bicchiere|tazza|cucchiaio|cucchiaino|bustina|pizzico|spicchio))?)\s+(?:di\s+|d['’]\s?)?([^\W\d_].*)" % NUMERI, re.I)
+
+
+def coppia(pezzo):
+    """«uova 2», «200 g di farina», «Totale: 12 €» -> (nome, valore); None se non è una voce con il suo valore."""
+    p = pezzo.strip()
+    p = p[:-1] if p.endswith(".") and not re.search(r"\bq\. ?b\.$", p, re.I) else p
+    p = re.sub(r"^(?:[-*•·]\s+|\d+[.)]\s+)", "", p)
+    m = re.fullmatch(r"([^:=]{1,40}?)\s*(?::\s|=)\s*(\S.*)", p)
+    if m:
+        n, v = m.groups()
+    else:
+        m = PRIMA_QUANTO.fullmatch(p)
+        if m:
+            v, n = m.groups()
+        else:
+            m = next((x for x in QUANTITA.finditer(p) if x.start() and p[x.start() - 1] == " "), None)
+            if not m:
+                return None
+            n, v = p[:m.start()].strip(" -–,"), p[m.start():]
+    if not n or not re.search(r"[^\W\d_]", n) or len(n) > 40 or len(v) > 40 or len(v.split()) > 5:
+        return None
+    return n[:1].upper() + n[1:], v.strip()
+
+
+def pezzi(t):
+    """Le voci di una frase o di un elenco: una per riga, oppure separate da «;» o da virgole (non quelle dei decimali)."""
+    r = righe_piene(t)
+    if len(r) == 1:
+        r = [x.strip() for x in re.split(r";\s*" if ";" in t else r",\s+(?=\S)|,(?=[^\d\s])", r[0]) if x.strip()]
+        if len(r) > 1:
+            r[-1] = re.sub(r"^e\s+", "", r[-1])
+            due = re.split(r"\s+e\s+", r[-1])            # «…, uova 2 e latte mezzo litro»
+            if len(due) == 2 and all(coppia(x) for x in due):
+                r[-1:] = due
+    return r
+
+
+def voci(t):
+    """Testo -> (titolo, [(nome, valore)]) se ogni voce ha il suo valore; altrimenti ("", [])."""
+    r = pezzi(t)
+    tit = ""
+    m = re.match(r"([^:]{1,60}):\s*(.*)", r[0], re.S) if len(r) > 1 else None
+    if m and not any(re.search(r":\s", x) for x in r[1:]):     # «Ingredienti: farina 200 g, uova 2»
+        resto = m.group(2).strip()
+        if not resto or coppia(resto):
+            tit, r = m.group(1).strip(), ([resto] if resto else []) + r[1:]
+    c = [coppia(x) for x in r]
+    return (tit, c) if len(c) > 1 and all(c) else ("", [])
+
+
+def _html(x):
+    return x.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def html_tabella(righe, titolo=""):
+    """Una tabella vera per Writer, Calc, la posta e i siti; dove si può solo scrivere arriva il testo."""
+    cella = '<td style="border:1px solid #999999;padding:4px 10px">%s</td>'
+    return ('<meta charset="utf-8">' + ("<p>%s</p>" % _html(titolo) if titolo else "")
+            + '<table border="1" width="100%" cellspacing="0" cellpadding="4" style="border-collapse:collapse">'
+            + "".join("<tr>" + "".join(cella % _html(c) for c in r) + "</tr>" for r in righe) + "</table>")
+
+
+def html_elenco(righe, titolo=""):
+    return '<meta charset="utf-8">' + ("<p>%s</p>" % _html(titolo) if titolo else "") + '<ul>' + "".join("<li>%s</li>" % _html(x) for x in righe) + "</ul>"
+
+
 def forme(testo, formattato=False, file=(), misura=None):
     """-> [{nome, testo, icona}] al massimo 8, senza doppioni né forme uguali all'originale."""
     out = []
     visti = set() if formattato else {testo}
 
-    def agg(nome, t, icona):
-        if t and t not in visti and len(out) < 8:
+    def agg(nome, t, icona, **altro):                   # con «html» la forma è diversa anche se il testo è lo stesso
+        if t and (t not in visti or altro.get("html")) and len(out) < 8:
             visti.add(t)
-            out.append({"nome": nome, "testo": t, "icona": icona})
+            out.append(dict({"nome": nome, "testo": t, "icona": icona}, **altro))
     if file:
         agg("Percorso", "\n".join(file), "folder")
         agg("Solo il nome", "\n".join(os.path.basename(f.rstrip("/")) for f in file), "tag")
@@ -96,14 +165,25 @@ def forme(testo, formattato=False, file=(), misura=None):
             return out
         except ValueError:
             pass
-    agg("Tabella Markdown", tabella(testo), "table")
     r = righe_piene(testo)
+    tit, v = voci(testo)
+    if v:                                                # «farina 200 g, uova 2»: ogni voce col suo valore
+        agg("Elenco", "\n".join(([tit] if tit else []) + ["• %s %s" % x for x in v]), "format-list-unordered", html=html_elenco(("%s %s" % x for x in v), tit))
+        agg("Tabella", "\n".join(([tit] if tit else []) + ["%s\t%s" % x for x in v]), "table", html=html_tabella(v, tit),
+            anteprima=" ⏎ ".join("%s | %s" % x for x in v))
+    md = tabella(testo)
+    if md:
+        celle = [[c.strip() for c in x.split("\t")] for x in testo.strip("\n").splitlines() if x.strip()]
+        if not formattato:                               # da Calc e dai siti arriva già come tabella
+            agg("Tabella", testo.strip("\n"), "table", html=html_tabella(celle), anteprima=" ⏎ ".join(" | ".join(x) for x in celle))
+        agg("Tabella Markdown", md, "table")
     agg("Tutto su una riga" if len(r) > 1 else "Senza spazi in più", una_riga(testo), "format-justify-left")
-    if len(r) > 1:
-        agg("Elenco puntato", "\n".join("- " + re.sub(r"^([-*•·]|\d+[.)])\s+", "", x) for x in r), "format-list-unordered")
+    if len(r) > 1 and not v:
+        x = [re.sub(r"^([-*•·]|\d+[.)])\s+", "", y) for y in r]
+        agg("Elenco", "\n".join("• " + y for y in x), "format-list-unordered", html=html_elenco(x))
     if re.search(r"[^\W\d_]", t):
-        agg("MAIUSCOLO", testo.upper(), "format-text-uppercase")
-        agg("minuscolo", testo.lower(), "format-text-lowercase")
+        agg("MAIUSCOLE", testo.upper(), "format-text-uppercase")
+        agg("minuscole", testo.lower(), "format-text-lowercase")
         agg("Prima lettera maiuscola", frase(testo), "format-text-capitalize")
         if len(t) <= 120 and len(r) == 1:
             agg("Come Un Titolo", titolo(testo), "draw-text")
@@ -144,6 +224,29 @@ def testo_immagine():
         return island.leggi_testo(fh.name)
 
 
+def incolla_ricco(forma):
+    """Tabelle ed elenchi veri: negli appunti vanno insieme la versione per i documenti (HTML) e quella solo testo.
+    wl-copy offre un tipo solo, quindi li tiene Qt: va chiamata mentre la finestra ha la tastiera, e con Qt che gira."""
+    from PySide6.QtCore import QMimeData, QTimer
+    from PySide6.QtGui import QGuiApplication
+    from tools import snippets
+    QGuiApplication.setQuitOnLastWindowClosed(False)     # la finestra si nasconde, ma gli appunti li teniamo noi: si esce da soli
+    rimetti = snippets._appunti_di_prima()
+    m = QMimeData()
+    m.setText(forma["testo"])
+    m.setHtml(forma["html"])
+    QGuiApplication.clipboard().setMimeData(m)
+
+    def premi():
+        if snippets.ctrl_v():
+            QTimer.singleShot(900, lambda: (rimetti(), QGuiApplication.quit()))
+        else:
+            core.osd("È negli appunti: incollalo con Ctrl+V", "edit-paste")
+            QTimer.singleShot(60000, QGuiApplication.quit)     # finché siamo qui gli appunti hanno anche la tabella vera
+            QGuiApplication.clipboard().dataChanged.connect(lambda: QGuiApplication.clipboard().ownsClipboard() or QGuiApplication.quit())
+    QTimer.singleShot(250, premi)                        # il tempo che la finestra di prima torni attiva
+
+
 def main(cmd, args):
     from PySide6.QtCore import QObject, Slot
     d = leggi()
@@ -152,14 +255,19 @@ def main(cmd, args):
     class Api(QObject):
         @Slot(result="QVariantMap")
         def dati(self):
-            v = [dict(f, anteprima=" ⏎ ".join(f["testo"].split("\n"))[:140]) for f in d["forme"]]
+            v = [{"nome": f["nome"], "icona": f["icona"], "anteprima": (f.get("anteprima") or " ⏎ ".join(f["testo"].split("\n")))[:140]} for f in d["forme"]]
             if d.get("traduci"):
                 v.append({"nome": "Traduci", "testo": "", "icona": "translate", "anteprima": "Apre Mocha AI", "ai": True})
             return {"titolo": d["titolo"], "tipo": d["tipo"], "forme": v}
 
-        @Slot(int)
+        @Slot(int, result=bool)
         def scegli(self, i):
+            """True = la finestra può chiudersi del tutto; False = si nasconde, e finisce incolla_ricco()."""
+            if i < len(d["forme"]) and d["forme"][i].get("html"):
+                incolla_ricco(d["forme"][i])
+                return False
             scelta.append(i)
+            return True
 
     rc = core.run("Incolla", Api(), layer=True)
     if scelta:                                   # la finestra di prima è di nuovo attiva

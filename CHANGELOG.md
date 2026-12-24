@@ -4,6 +4,19 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ## 1.0 — 24 dicembre 2026
 
+### Come nella presentazione
+
+- **Barra e dock:** barra trasparente con icone tutte uguali, dock più alto con icone grandi. Le misure si cambiano in Studio.
+- **Isola più grande:** musica, timer e download si leggono da lontano, poi si riduce da sola.
+- **«Incolla come…»** riconosce le tabelle e le incolla vere, per esempio in Writer.
+- **Ricerca nei documenti:** sotto al file si legge la frase trovata. Con il pulsante accanto si apre la sua cartella.
+- **Modalità Gioco da sola:** quando parte un gioco si accende e dice cosa ha cambiato, poi torna tutto come prima.
+- **Attività** mostra le app che sta aprendo e **«Dove eravamo»** ricorda anche dov'erano le finestre.
+- **Finestre di Mocha OS:** quando le chiudi si allontanano verso il fondo.
+- **Cambio tema più rapido:** circa 6 secondi e mezzo invece di 9 e mezzo.
+- **Aggiornamenti:** l'icona nella barra compare solo quando ce ne sono.
+- **PC appena installati:** dock con le app della presentazione, isola con la sola ora. Sugli schermi piccoli il dock si riduce in proporzione.
+
 ### Mocha AI anche senza un'IA
 
 - **Azioni pronte:** musica, file, Wi-Fi, app, stato del PC, meteo e molte altre funzionano senza collegare un'IA. Le stesse valgono in Hover. Con F1 Mocha AI mostra l'elenco.

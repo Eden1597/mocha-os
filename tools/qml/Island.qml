@@ -57,7 +57,7 @@ QtObject {
         // un telefono sta usando mouse e tastiera: viene prima di tutto
         if (s.telecomando) out.push({ key: "tele", kind: "generic", icon: "smartphone", color: Theme.red, dot: true,
             text: s.telecomando, sub: "Comanda il PC", short: "", actions: [{ label: "Scollega", kind: "ponte-scollega", arg: "" }] })
-        if (s.shutdown) out.push({ key: "sd", kind: "timer", icon: "system-shutdown", color: Theme.red, label: s.shutdown.verb,
+        if (s.shutdown) out.push({ key: "sd", kind: "timer", segno: "spegnimento", icon: "system-shutdown", color: Theme.red, label: s.shutdown.verb,
             text: s.shutdown.verb + " tra " + fmt(s.shutdown.end - root.now), short: fmt(s.shutdown.end - root.now),
             actions: [{ label: "Annulla", kind: "shutdown-cancel", arg: "" }] })
         // la tua registrazione (Spectacle): cronometro e «Ferma»; le altre app che vedono lo schermo restano un avviso
@@ -75,7 +75,7 @@ QtObject {
                 text: who.slice(0, 2).join(", ") || "Un'app", sub: what + (s.muted && s.mic.length ? " · muto" : " in uso"), short: "",
                 actions: s.mic.length ? [{ label: s.muted ? "Riattiva" : "Silenzia", kind: "mute", arg: "" }] : [] })
         }
-        for (let t of (s.timers || [])) out.push({ key: "t" + t.unit, kind: "timer", icon: "alarm-symbolic", color: root.acc, label: t.label,
+        for (let t of (s.timers || [])) out.push({ key: "t" + t.unit, kind: "timer", segno: "timer", icon: "alarm-symbolic", color: root.acc, label: t.label,
             text: t.label + " · " + fmt(t.end - root.now), short: fmt(t.end - root.now), actions: [{ label: "Ferma", kind: "timer-cancel", arg: t.unit }] })
         if (s.conv) out.push({ key: "conv", kind: "generic", icon: "view-refresh", color: root.acc, text: s.conv.text + (s.conv.p > 0 ? " → " + s.conv.sub : ""),
             sub: s.conv.p > 0 ? "" : s.conv.sub + "…", short: s.conv.p > 0 ? Math.round(s.conv.p * 100) + "%" : "", progress: s.conv.p > 0 ? s.conv.p : undefined,
@@ -85,7 +85,7 @@ QtObject {
             actions: [{ label: "Apri", kind: "custodia-apri", arg: "" }] })
         if (s.download) out.push({ key: "dl", kind: "generic", icon: "folder-download", color: root.acc, busy: true,
             text: s.download.name, short: "", sub: "Download · " + s.download.size + (s.download.count > 1 ? " · altri " + (s.download.count - 1) : ""), actions: [] })
-        if (s.done) out.push({ key: "done", kind: "generic", icon: "emblem-ok-symbolic", segno: "download", anima: true, color: Theme.green, text: s.done.name, sub: "Download completato", short: "",
+        if (s.done) out.push({ key: "done", kind: "fatto", icon: "emblem-ok-symbolic", segno: "download", anima: true, color: Theme.green, text: "Download finito", sub: s.done.name, short: "",
             actions: [{ label: "Apri", kind: "open", arg: s.done.path }, { label: "Mostra", kind: "show", arg: s.done.path }] })
         if (s.music) out.push({ key: "music", kind: "music", icon: "media-playback-start", art: s.music.art, color: root.acc, eq: s.music.playing,
             text: s.music.title, sub: s.music.artist, short: "", music: s.music,
@@ -131,6 +131,21 @@ QtObject {
     readonly property var clockItem: ({ key: "clock", kind: "clock", icon: "", color: root.acc, text: hhmm, short: "", actions: [] })
     readonly property var cur: flash && flash.sopra ? flash : note ? note : flash ? flash : (items.length ? items[0] : clockItem)
     readonly property bool idle: cur.kind === "clock"
+
+    // come nella presentazione: musica, timer e download arrivano grandi; dopo qualche secondo musica e timer
+    // si fanno piccoli, per non coprire le finestre
+    function lp(a, b) { return a + (b - a) * gr }
+    property bool grande: false
+    property real gr: grande ? 1 : 0
+    Behavior on gr { enabled: !swapAnim.running; NumberAnimation { id: grAnim; duration: Theme.ms(460); easing.type: Easing.OutCubic } }
+    readonly property string arrivo: view && ["music", "timer", "fatto"].indexOf(view.kind) >= 0 ? view.key + (view.kind === "timer" ? "" : view.text + view.sub) : ""
+    property var arrivati: ({})       // l'ultimo già mostrato grande, per tipo: dopo un volume o un avviso non si rifà
+    onArrivoChanged: {
+        const nuovo = arrivo && (view.kind === "fatto" || arrivati[view.kind] !== arrivo)
+        if (nuovo) { arrivati[view.kind] = arrivo; grande = true; rimpicciolisci.restart() } else grande = false
+    }
+    onAccChanged: Theme.accent = acc  // segni e componenti seguono il tema anche a isola già aperta
+    property Timer _piccola: Timer { id: rimpicciolisci; interval: 5000; onTriggered: root.grande = !!root.view && root.view.kind === "fatto" }
 
     // quello che si vede: cambia a meta' della dissolvenza, cosi' forma e contenuto si muovono insieme
     property var view: clockItem
@@ -308,22 +323,24 @@ QtObject {
             id: pill
             readonly property string kind: root.view ? root.view.kind : "clock"
             readonly property real wantW: root.open ? 600
-                : kind === "clock" ? face.implicitWidth + 56
+                : kind === "clock" ? Math.max(200, face.implicitWidth + 56)
                 : kind === "note" ? 520
+                : kind === "music" || kind === "timer" || kind === "fatto" ? face.implicitWidth
                 : Math.max(240, face.implicitWidth + 40)
             readonly property real wantH: root.open ? Math.max(44, list.implicitHeight + 24)
-                : kind === "clock" ? 34 : kind === "note" ? face.implicitHeight + 36 : 50
+                : kind === "clock" ? 46 : kind === "note" ? face.implicitHeight + 36
+                : kind === "music" ? root.lp(50, 92) : kind === "timer" ? root.lp(50, 70) : kind === "fatto" ? 96 : 50
             x: Math.round((win.width - width) / 2); y: 0
             width: wantW; height: wantH
-            radius: Math.min(26, height / 2)
+            radius: Math.min(34, height / 2)
             color: Qt.rgba(0.024, 0.024, 0.039, root.look.opacita !== undefined ? root.look.opacita : 0.97)
-            border.width: root.look.bordo === "nessuno" ? 0 : 1
+            border.width: root.look.bordo === "nessuno" ? 0 : 1.2
             border.color: root.look.bordo === "chiaro" ? Qt.rgba(1, 1, 1, 0.22)
-                        : Theme.alpha(!root.open && root.view && root.view.color === Theme.red ? Theme.red : root.acc, 0.35)
+                        : Theme.alpha(!root.open && root.view && root.view.color === Theme.red ? Theme.red : root.acc, 0.4)
             clip: true
             onXChanged: win.updateMask(); onWidthChanged: win.updateMask(); onHeightChanged: win.updateMask()
-            Behavior on width { NumberAnimation { duration: Theme.ms(460); easing.type: root.growing ? Easing.OutBack : Easing.OutCubic; easing.overshoot: 1.2 } }
-            Behavior on height { NumberAnimation { duration: Theme.ms(420); easing.type: root.growing ? Easing.OutBack : Easing.OutCubic; easing.overshoot: 1.2 } }
+            Behavior on width { enabled: !grAnim.running; NumberAnimation { duration: Theme.ms(460); easing.type: root.growing ? Easing.OutBack : Easing.OutCubic; easing.overshoot: 1.2 } }
+            Behavior on height { enabled: !grAnim.running; NumberAnimation { duration: Theme.ms(420); easing.type: root.growing ? Easing.OutBack : Easing.OutCubic; easing.overshoot: 1.2 } }
             Behavior on border.color { ColorAnimation { duration: Theme.ms(300) } }
 
             // ---- compatta: una vista per tipo di attivita'
@@ -335,7 +352,7 @@ QtObject {
                 Loader {
                     id: face
                     anchors.centerIn: parent
-                    sourceComponent: ({ clock: clockView, music: musicView, timer: timerView, note: noteView })[pill.kind] || genericView
+                    sourceComponent: ({ clock: clockView, music: musicView, timer: timerView, fatto: fattoView, note: noteView })[pill.kind] || genericView
                 }
             }
 
@@ -434,37 +451,51 @@ QtObject {
                 Rectangle { visible: (root.rest.stile || "") === "punto"; width: 8; height: 8; radius: 4; color: root.acc
                             anchors.verticalCenter: parent.verticalCenter }
                 Ico { visible: !!(root.rest.meteo && root.st.isola && root.st.isola.meteo); name: (root.st.isola && root.st.isola.meteo) ? root.st.isola.meteo.icon : ""
-                      px: 16; anchors.verticalCenter: parent.verticalCenter }
-                Txt { visible: text !== ""; text: root.restText; size: 16; font.weight: Font.DemiBold
+                      px: 22; anchors.verticalCenter: parent.verticalCenter }
+                Txt { visible: text !== ""; text: root.restText; display: true; size: 24; font.weight: Font.DemiBold
                       color: root.ink; font.features: { "tnum": 1 }; anchors.verticalCenter: parent.verticalCenter } } }
 
         Component { id: musicView
-            Row {
-                spacing: 14
-                Item { width: 32; height: 32; anchors.verticalCenter: parent.verticalCenter
-                    Rectangle { anchors.fill: parent; radius: 8; visible: cover.status !== Image.Ready
+            Item {
+                implicitWidth: root.lp(20 + 32 + 14 + testi.piccolo + 14 + 40 + (md.visible ? md.width + 14 : 0) + 20, 520)
+                implicitHeight: root.lp(34, 64)
+                Item { id: cop; x: root.lp(20, 14); width: root.lp(32, 64); height: width; anchors.verticalCenter: parent.verticalCenter
+                    Rectangle { anchors.fill: parent; radius: width / 4; visible: cover.status !== Image.Ready
                         gradient: Gradient { GradientStop { position: 0; color: root.acc } GradientStop { position: 1; color: Theme.pink } } }
-                    Image { id: cover; anchors.fill: parent; asynchronous: true; sourceSize.width: 96; sourceSize.height: 96
+                    Image { id: cover; anchors.fill: parent; asynchronous: true; sourceSize.width: 192; sourceSize.height: 192; mipmap: true
                         source: root.view.art ? "image://round/" + root.view.art.replace("file://", "") + "?r=0.25" : "" } }
-                Column { anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(250, Math.max(mt.implicitWidth, ma.implicitWidth))
-                    Txt { id: mt; width: parent.width; text: root.view.text || ""; size: 14; font.weight: Font.Bold; color: root.ink }
-                    Txt { id: ma; width: parent.width; visible: text !== ""; text: root.view.sub || ""; size: 12; color: root.sub } }
-                Bars { playing: !!root.view.eq; anchors.verticalCenter: parent.verticalCenter }
-                Dots { anchors.verticalCenter: parent.verticalCenter }
+                Column { id: testi; x: cop.x + cop.width + root.lp(14, 18); anchors.verticalCenter: parent.verticalCenter; spacing: root.lp(0, 4)
+                    readonly property real piccolo: Math.min(250, Math.max(mt0.advanceWidth, ma0.advanceWidth) + 2)
+                    width: parent.width - x - bars.width - root.lp(34 + (md.visible ? md.width + 14 : 0), 46)
+                    TextMetrics { id: mt0; text: root.view.text || ""; font.family: mt.font.family; font.pixelSize: 14; font.weight: Font.DemiBold }
+                    TextMetrics { id: ma0; text: root.view.sub || ""; font.family: ma.font.family; font.pixelSize: 12 }
+                    Txt { id: mt; width: parent.width; text: root.view.text || ""; display: true; size: root.lp(14, 23); font.weight: Font.DemiBold; color: root.ink }
+                    Txt { id: ma; width: parent.width; visible: text !== ""; text: root.view.sub || ""; size: root.lp(12, 17); color: root.sub } }
+                Bars { id: bars; playing: !!root.view.eq; anchors.verticalCenter: parent.verticalCenter
+                    x: parent.width - width - root.lp(20 + (md.visible ? md.width + 14 : 0), 28) }
+                Dots { id: md; anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: root.lp(20, 10); opacity: 1 - root.gr }
             } }
 
         Component { id: timerView
-            Row {
-                spacing: 14
-                Item { width: 26; height: 26; anchors.verticalCenter: parent.verticalCenter
-                    Rectangle { anchors.fill: parent; radius: 13; color: "transparent"; border.width: 3; border.color: Theme.alpha(root.view.color, 0.3) }
-                    Rectangle { width: 26; height: 3; radius: 2; color: root.view.color; anchors.centerIn: parent
-                        RotationAnimation on rotation { from: 0; to: 360; duration: 6000; loops: Animation.Infinite; running: win.visible } } }
-                Txt { text: root.view.label || ""; size: 16; font.weight: Font.Bold; color: root.ink; anchors.verticalCenter: parent.verticalCenter }
-                Txt { text: root.view.short || ""; display: true; size: 20; font.weight: Font.Bold; color: root.view.color
+            Item {
+                implicitWidth: root.lp(20 + 26 + 14 + tl.width + 16 + tt.implicitWidth + (td.visible ? td.width + 14 : 0) + 20, Math.max(400, 74 + tl.width + 24 + tt.implicitWidth + 26))
+                implicitHeight: root.lp(26, 46)
+                Avviso { x: root.lp(20, 14); px: Math.round(root.lp(26, 46)); anchors.verticalCenter: parent.verticalCenter }
+                Txt { id: tl; x: root.lp(60, 74); width: Math.min(implicitWidth, 260); text: root.view.label || ""; display: true; size: root.lp(16, 23); font.weight: Font.DemiBold; color: root.ink; anchors.verticalCenter: parent.verticalCenter }
+                Txt { id: tt; anchors.right: parent.right; anchors.rightMargin: root.lp(20 + (td.visible ? td.width + 14 : 0), 26)
+                      text: root.view.short || ""; display: true; size: root.lp(20, 30); font.weight: Font.DemiBold; color: root.view.color
                       font.features: { "tnum": 1 }; anchors.verticalCenter: parent.verticalCenter }
-                Dots { anchors.verticalCenter: parent.verticalCenter }
+                Dots { id: td; anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: root.lp(20, 10); opacity: 1 - root.gr }
+            } }
+
+        // qualcosa di finito: grande, con il segno animato
+        Component { id: fattoView
+            Item {
+                implicitWidth: 560; implicitHeight: 64
+                Avviso { x: 16; px: 64 }
+                Column { x: 98; width: parent.width - 98 - 26; anchors.verticalCenter: parent.verticalCenter; spacing: 3
+                    Txt { width: parent.width; text: root.view.text || ""; display: true; size: 24; font.weight: Font.DemiBold; color: root.ink }
+                    Txt { width: parent.width; text: root.view.sub || ""; size: 17; color: root.sub } }
             } }
 
         Component { id: genericView
@@ -573,27 +604,27 @@ QtObject {
             onClicked: pb.clicked() }
     }
 
-    // equalizzatore della musica: cinque barre nell'accento
+    // equalizzatore della musica: sette barre nell'accento
     component Bars: Item {
         id: bars
         property bool playing: true
         property real ph: 0
-        implicitWidth: 40; implicitHeight: 30
+        implicitWidth: root.lp(40, 65); implicitHeight: 40
         width: implicitWidth; height: implicitHeight
         FrameAnimation { running: bars.playing && bars.visible && win.visible; onTriggered: bars.ph += frameTime }
-        Row { anchors.centerIn: parent; spacing: 4
-            Repeater { model: 5
+        Row { anchors.centerIn: parent; spacing: root.lp(3, 5)
+            Repeater { model: 7
                 Rectangle { required property int index
-                    width: 4; radius: 2; color: root.acc; anchors.verticalCenter: parent.verticalCenter
+                    width: root.lp(3, 5); radius: width / 2; color: root.acc; anchors.verticalCenter: parent.verticalCenter
                     opacity: bars.playing ? 1 : 0.5
-                    height: bars.playing ? 6 + 18 * Math.abs(Math.sin(bars.ph * 6 + index * 1.4)) : 6 } } }
+                    height: bars.playing ? root.lp(6, 8) + root.lp(18, 30) * Math.abs(Math.sin(bars.ph * (3 + index * 0.7) + index * 2)) : root.lp(6, 8) } } }
     }
 
     // icona di quello che è appena arrivato (notifica, avviso, conferma): si anima una volta sola
     component Avviso: Segno {
         id: av
         readonly property var v: root.view || ({})
-        readonly property string chiave: v.kind === "note" || v.anima ? v.key + (v.kind === "note" ? "" : v.text) : ""
+        readonly property string chiave: v.kind === "note" || v.kind === "timer" || v.anima ? v.key + (v.kind === "note" || v.kind === "timer" ? "" : v.text + (v.kind === "fatto" ? v.sub : "")) : ""
         segno: Segni.scegli(v.segno, v.icon, v.image) || Segni.scegli("", v.iconaEvento, v.image)
         icona: v.icon || ""; immagine: v.image || ""; iniziale: v.title || "?"; tinta: v.color || root.acc
         livello: Segni.livello((v.title || "") + " " + (v.body || ""), v.iconaEvento || v.icon)

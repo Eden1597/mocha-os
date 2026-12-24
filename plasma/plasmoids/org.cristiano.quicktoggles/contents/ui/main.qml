@@ -239,13 +239,13 @@ PlasmoidItem {
         Layout.preferredWidth: pill.implicitWidth
         hoverEnabled: true
         onClicked: if (root.aperto || Date.now() - isl.closedAt > 300) root.aperto = !root.aperto
-        readonly property int isz: Math.min(18, Math.round(height * 0.5))
+        readonly property int isz: Math.min(24, Math.round(height * 0.64))      // 24 nella barra da 46, come nella presentazione
 
         Rectangle {
             id: pill
             anchors.centerIn: parent
             implicitWidth: row.implicitWidth + 26
-            height: Math.min(28, compact.height)
+            height: Math.min(38, compact.height)
             radius: height / 2
             // la capsula e' il pannello intero (vetro dell'isola): qui solo un velo al passaggio
             color: compact.containsMouse && !root.aperto ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
@@ -253,7 +253,7 @@ PlasmoidItem {
             RowLayout {
                 id: row
                 anchors.centerIn: parent
-                spacing: root.sv("compactSpacing", 8)
+                spacing: root.sv("compactSpacing", 20)
                 Kirigami.Icon { visible: root.vpnOn; source: "network-vpn"; implicitWidth: compact.isz; implicitHeight: compact.isz; isMask: true; color: Kirigami.Theme.textColor }
                 Kirigami.Icon { source: root.wifiOn ? "network-wireless" : "network-wireless-disconnected"; implicitWidth: compact.isz; implicitHeight: compact.isz; isMask: true; color: Kirigami.Theme.textColor }
                 Kirigami.Icon { visible: root.btOn; source: "network-bluetooth"; implicitWidth: compact.isz; implicitHeight: compact.isz; isMask: true; color: Kirigami.Theme.textColor }

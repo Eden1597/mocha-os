@@ -19,7 +19,7 @@ Window {
     readonly property var d: api.dati()
     property int sel: 0
     property bool messa: false
-    function scegli(i) { if (i < 0 || i >= d.forme.length) return; api.scegli(i); Qt.quit() }
+    function scegli(i) { if (i < 0 || i >= d.forme.length) return; if (api.scegli(i)) Qt.quit(); else visible = false }
     // la finestra copre lo schermo: il primo posto in cui vede il puntatore è dove nasce la scheda
     function metti(x, y) {
         if (messa) return

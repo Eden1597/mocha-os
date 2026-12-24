@@ -37,6 +37,7 @@ def config(values):
             out[k] = v
     if values.get("dock.iconSizePx"):
         out["iconSizeOverride"] = True
+        out["iconScaleFromEdge"] = False                 # al centro dell'altezza: contava solo dal bordo in basso
     out.update(LOOKS.get(values.get("dock.indicatorLook", "custom"), {}))
     return out
 

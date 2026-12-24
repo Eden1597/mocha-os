@@ -10,16 +10,16 @@
   "appunti": true,
   "spegnimento": true
  },
- "riposo": {
-  "stile": "oragiorno",
-  "secondi": false,
-  "meteo": true,
-  "impegno": true,
-  "modalita": true
- },
  "aspetto": {
   "opacita": 0.97,
   "bordo": "nessuno",
   "apriPassando": true
+ },
+ "riposo": {
+  "stile": "ora",
+  "secondi": false,
+  "meteo": false,
+  "impegno": false,
+  "modalita": false
  }
 }

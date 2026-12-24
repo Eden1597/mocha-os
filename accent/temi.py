@@ -19,11 +19,13 @@ import contextlib
 import fcntl
 import json
 import os
+import re
 import select
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from concurrent.futures import ProcessPoolExecutor
 
@@ -184,6 +186,11 @@ def _imposta(v, env=None):
         _studio("set", *[x for k, y in v.items() for x in (k, y if isinstance(y, str) else json.dumps(y))], env=env)
 
 
+def _zitto(f, *a):
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
+        f(*a)
+
+
 def _suono_attuale():
     r = subprocess.run(["kreadconfig6", "--file", "kdeglobals", "--group", "Sounds", "--key", "Theme"], capture_output=True, text=True)
     return r.stdout.strip()
@@ -339,7 +346,16 @@ def _accento_libero(attesa=60):
         yield fh
 
 
-def _cambia(scena, sfondi, schermi, salva, valori, suoni, lucchetto):
+def _colore_in_arrivo(sfondi):
+    """Il colore d'accento che verra' da questi sfondi, prima di metterli ("" se non si sa)."""
+    try:
+        r = subprocess.run(["bash", os.path.join(HERE, "accent.sh"), "colore", *sfondi.values()], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return r.stdout.strip() if re.fullmatch(r"#[0-9a-fA-F]{6}", r.stdout.strip()) else ""
+
+
+def _cambia(scena, sfondi, schermi, salva, valori, suoni, lucchetto, colore=""):
     """Tutto quello che si vede, dietro la copertina. `sfondi` puo' essere vuoto. Alza un errore solo se Plasma rifiuta gli sfondi.
     salva(): lo stato nuovo, scritto un attimo prima degli sfondi (se il PC si spegne durante l'attesa vale ancora il vecchio).
     valori(): quelli per Studio, calcolati sullo stato nuovo."""
@@ -347,12 +363,17 @@ def _cambia(scena, sfondi, schermi, salva, valori, suoni, lucchetto):
     scena.copri()
     with tempfile.TemporaryDirectory(prefix="mocha-scena-") as d:
         fatto, inizio = os.path.join(d, "fatto"), time.time()
+        if colore:                                        # i widget lo rileggono ogni 2 secondi: prima lo trovano, prima si finisce
+            with open(os.path.join(HERE, "current.tema"), "w") as fh:
+                fh.write(colore + "\n")
+            os.replace(os.path.join(HERE, "current.tema"), os.path.join(HERE, "current"))
         salva()
         if sfondi:
             w.apply("per", sfondi, schermi)
         amb = dict(os.environ, MOCHA_SCENA=fatto)
+        voci = threading.Thread(target=_zitto, args=(_suoni, suoni))        # i suoni non fanno aspettare il resto
+        voci.start()
         with contextlib.suppress(OSError, subprocess.SubprocessError):      # gli sfondi sono cambiati: il resto non annulla il tema
-            _suoni(suoni)
             _imposta(valori(), amb)
         # accento, schema dei colori, icone e cursore: accent.sh, che prende il lucchetto come numero 9
         a = subprocess.Popen(["bash", "-c", 'exec 9<&"$1"; exec bash "$2" --force', "accento", str(lucchetto.fileno()), os.path.join(HERE, "accent.sh")],
@@ -361,7 +382,7 @@ def _cambia(scena, sfondi, schermi, salva, valori, suoni, lucchetto):
             time.sleep(.05)
         # i widget rileggono l'accento ogni 2 secondi, lo sfondo finisce il suo passaggio, Plasma ridisegna le icone
         try:
-            scritto = os.path.getmtime(os.path.join(HERE, "current"))
+            scritto = inizio if colore and _colore_attuale() == colore else os.path.getmtime(os.path.join(HERE, "current"))
         except OSError:
             scritto = inizio
         time.sleep(min(2.5, max(0, scritto + 2.2 - time.time(), inizio + 1.7 - time.time())))
@@ -386,6 +407,7 @@ def applica(ident, dillo=print):
         nuovi = {"icone.adatta": "tutte", "icone.forma": t["forma"], "accent.mode": "auto"}
         icone = _scalda(nuovi)
         sfondi, barra = prepara(t, schermi)
+        colore = _colore_in_arrivo(sfondi[momento(*_giornata()[1:])])
         attuali = {str(s["id"]): s["image"] for s in schermi}
         prima = st.get("prima") or _ricorda(attuali)
         if st and cambiato_a_mano(st, attuali):           # sfondo scelto a mano dopo il tema: e' a quello che si deve poter tornare
@@ -399,7 +421,7 @@ def applica(ident, dillo=print):
         dillo("Applico il tema «%s»…" % t["nome"])
         _aspetta(icone)
         try:
-            _cambia(scena, sfondi[m], schermi, lambda: scrivi(nuovo), lambda: {**nuovi, **_vetro(prima.get("valori", {}))}, tema_suoni(t["suoni"]), lucchetto)
+            _cambia(scena, sfondi[m], schermi, lambda: scrivi(nuovo), lambda: {**nuovi, **_vetro(prima.get("valori", {}))}, tema_suoni(t["suoni"]), lucchetto, colore)
         except Exception:                                 # Plasma non risponde: resta valido quello che c'era
             if st:
                 scrivi(st)
@@ -633,6 +655,8 @@ def scorta():
     w = _walls()
     for t in temi():
         prepara(t, w.screens())
+    for f in sorted({t["forma"] for t in temi()}):        # e le icone nella loro forma: la prima volta sono 3 secondi
+        subprocess.run([sys.executable, os.path.join(HERE, "shapes.py"), "scalda", f, "24"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def anteprime():

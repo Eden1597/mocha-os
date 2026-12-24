@@ -10,6 +10,7 @@ import core
 from tools import sessions
 
 SCREEN_DIR = os.path.join(core.HOME, ".local/state/mochaglass-screentime")
+POSTI = os.path.join(core.HOME, ".local/state/mochaglass-auto/posti")        # li scrive mochaglass-auto
 NOTES = os.path.join(core.HOME, ".local/share/mochaglass-notes/note.json")
 PALETTE = ["#89b4fa", "#a6e3a1", "#f9e2af", "#cba6f7", "#94e2d5", "#fab387", "#f5c2e7", "#74c7ec", "#b4befe", "#eba0ac"]
 GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"]
@@ -62,6 +63,20 @@ def moment(data, a, b):
     files = [f for f in data["files"] if a <= f["t"] < b]
     apps = [x for x in apps if not sessions.is_system(x["app"])]      # niente richieste di password & co.
     return {"apps": [{"app": x["app"], "name": x["name"], "icon": x["icon"]} for x in apps], "files": files}
+
+
+def posti_di(giorno, a, b, apps):
+    """Dove stavano le finestre di queste app tra a e b: l'ultima volta che si sono mosse li' dentro, o appena prima."""
+    dentro = [x for x in giorno if a <= x["t"] < b]
+    prima = [x for x in giorno if x["t"] < a]
+    out = []
+    for app in apps:                         # ogni app per conto suo: a fine periodo qualcuna può essere già chiusa
+        for x in dentro[::-1] + prima[-1:]:
+            w = [f for f in x["w"] if f["app"] == app]
+            if w:
+                out += w
+                break
+    return out
 
 
 # ------------------------------------------------------------------ dati
@@ -146,8 +161,11 @@ def main(cmd, args):
         def moment(self, offset, a, b):
             return moment(self.cache.get(offset) or day_data(offset), a, b)
 
-        @Slot("QVariantList", "QVariantList")
-        def reopen(self, apps, files):
+        @Slot(int, float, float, "QVariantList", "QVariantList")
+        def reopen(self, offset, a, b, apps, files):
+            # le finestre tornano dove stavano, sia quelle aperte sia quelle che si aprono adesso
+            giorno = (datetime.date.today() - datetime.timedelta(days=offset)).isoformat()
+            sessions.rimetti(posti_di(core.load_json(os.path.join(POSTI, giorno + ".json"), []), a, b, apps))
             for f in files:
                 if os.path.exists(f):
                     subprocess.Popen(["xdg-open", f], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)

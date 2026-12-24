@@ -11,6 +11,18 @@ from tools import timeline as T  # noqa: E402
 
 
 class Timeline(unittest.TestCase):
+    def test_posti_di(self):
+        f = lambda app, x: {"app": app, "x": x}
+        g = [{"t": 0, "w": [f("a", 1), f("b", 1)]}, {"t": 50, "w": [f("a", 2)]}, {"t": 200, "w": [f("a", 9)]}]
+        self.assertEqual(T.posti_di(g, 40, 100, ["a", "b", "c"]), [f("a", 2), f("b", 1)])
+        self.assertEqual(T.posti_di([], 0, 100, ["a"]), [])
+
+    def test_righe_e_tipo(self):
+        from tools import activities, preparo
+        self.assertEqual(len(preparo.righe({})), 0)
+        self.assertEqual(activities.tipo("Qt;Niente;", "Pippo"), "Pippo")
+        self.assertEqual(activities.tipo("Network;WebBrowser;", "Firefox"), "Browser")
+
     def test_clean_segments(self):
         t = [["a", 0, 30], ["b", 30, 400], ["b", 500, 900], ["a", 900, 2000], ["c", 2000, 2010]]
         self.assertEqual(T.clean_segments(t), [["b", 30, 900], ["a", 900, 2000]])

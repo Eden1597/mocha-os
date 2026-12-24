@@ -77,11 +77,29 @@ function opened(w) {
     w.mochaIn = animate({ window: w, duration: d, curve: QEasingCurve.OutCubic, animations: anims });
 }
 
+// Le finestre degli strumenti di Mocha si ritirano: si allontanano verso il fondo e svaniscono solo quando sono
+// ormai piccole, come nella presentazione. Tutto finisce insieme (vedi sopra: la sfocatura).
+function diMocha(w) {
+    return /mochaglass|mocha-os|mochastore/i.test(w.windowClass || "");
+}
+
+function ritira(w) {
+    const g = w.frameGeometry, d = animationTime(320);
+    w.setData(Effect.WindowForceBlurRole, true);
+    w.setData(Effect.WindowForceBackgroundContrastRole, true);
+    w.mochaOut = animate({ window: w, duration: d, animations: [
+        { type: Effect.Scale, to: 0.42, curve: QEasingCurve.InOutCubic },
+        { type: Effect.Translation, to: { value1: 0, value2: -Math.round((g ? g.height : 0) * 0.06) }, curve: QEasingCurve.InOutCubic },
+        { type: Effect.Opacity, to: 0, curve: QEasingCurve.InQuart },
+    ] });
+}
+
 function closed(w) {
     forget(w);
     if (effects.hasActiveFullScreenEffect || !animWindow(w) || !w.visible || w.skipsCloseAnimation) return;
     if (effect.isGrabbed(w, Effect.WindowClosedGrabRole)) return;
     if (w.mochaIn) { cancel(w.mochaIn); delete w.mochaIn; }
+    if (diMocha(w)) { ritira(w); return; }
     const c = centre(w);
     const o = w.mochaOrigin || c;
     const toClick = (o.x !== c.x || o.y !== c.y);
