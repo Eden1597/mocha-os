@@ -7,3 +7,9 @@ Icon=mochaglass-ponte
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py telefono
 Categories=Utility;Qt;KDE;
 X-MochaGlass=true
+Actions=foto;
+
+[Desktop Action foto]
+Name=Foto dell'iPhone
+Icon=mochaglass-foto-iphone
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py foto-iphone

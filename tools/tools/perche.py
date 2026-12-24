@@ -30,8 +30,8 @@ def diagnosi(nome, esito, stato, righe):
     """-> {motivo, aiuto, ripara, dato}. ripara: libreria | flatpak | spazio | driver | "" (nessuna riparazione sicura)."""
     testo = "\n".join(righe)
 
-    def r(motivo, aiuto="", ripara="", dato=""):
-        return {"motivo": motivo, "aiuto": aiuto, "ripara": ripara, "dato": dato}
+    def r(motivo, aiuto="", ripara="", dato="", tecnico=""):
+        return {"motivo": motivo, "aiuto": aiuto, "ripara": ripara, "dato": dato, "tecnico": tecnico}
     if esito == "oom-kill":
         return r("La memoria era piena", "Il sistema ha chiuso %s per non bloccarsi. Chiudi qualcosa e riprova." % nome)
     if re.search(r"No space left on device|Disk quota exceeded", testo, re.I):
@@ -39,19 +39,20 @@ def diagnosi(nome, esito, stato, righe):
     m = re.search(r"([\w.+-]+\.so[\w.]*): cannot open shared object file", testo)
     if m:
         if m.group(1).startswith("libfuse.so.2"):
-            return r("Manca FUSE, che serve alle AppImage", "Lo installo da Fedora.", "libreria", m.group(1))
-        return r("Manca un pezzo: " + m.group(1), "È una libreria che %s usa per partire." % nome, "libreria", m.group(1))
+            return r("Manca un pezzo", "Serve alle app in un file solo, le AppImage. Posso installarlo da Fedora e riaprire %s. Ti chiederò la password." % nome,
+                     "libreria", m.group(1), "Manca FUSE (%s)" % m.group(1))
+        return r("Manca un pezzo", "Posso installarlo e riaprire %s. Ti chiederò la password." % nome, "libreria", m.group(1), "Manca la libreria " + m.group(1))
     m = re.search(r"(?:runtime/|runtime )([\w.-]+)[^\n]*not installed", testo)
     if m:
-        return r("Manca la base Flatpak " + m.group(1), "Si scarica di nuovo da sola.", "flatpak")
+        return r("Manca un pezzo", "È la base su cui gira %s. Posso scaricarla di nuovo e riaprire tutto." % nome, "flatpak", tecnico="Manca la base Flatpak " + m.group(1))
     m = re.search(r"(?:undefined symbol|version [`'][^']+' not found)", testo)
     if m:
-        return r("Un aggiornamento è rimasto a metà", "Le parti di %s non vanno d'accordo. Aggiorna tutto e riavvia." % nome)
+        return r("Un aggiornamento è rimasto a metà", "Le parti di %s non vanno d'accordo. Aggiorna tutto e riavvia." % nome, tecnico="Versioni diverse fra programma e librerie")
     m = re.search(r"(?:ModuleNotFoundError|ImportError): No module named '([^']+)'", testo)
     if m:
-        return r("Manca il modulo Python " + m.group(1), "%s ne ha bisogno per partire." % nome)
+        return r("Manca un pezzo", "Questo non so ancora aggiungerlo da solo: puoi chiedere a Mocha AI come fare.", tecnico="Manca il modulo Python " + m.group(1))
     if re.search(r"VK_ERROR_|Failed to create (?:GL|OpenGL|EGL|Vulkan)|eglInitialize.*fail|no (?:suitable )?vulkan|failed to load driver", testo, re.I):
-        return r("Non riesce a usare la scheda video", "Di solito è il driver.", "driver")
+        return r("Non riesce a usare la scheda video", "Di solito è il driver: lo controllo in Driver.", "driver")
     if str(stato) == "203":
         return r("Il programma non c'è più", "L'icona è rimasta, ma il file che apre è stato tolto o spostato.")
     if re.search(r"could not connect to display|Could not load the Qt platform plugin|cannot open display", testo, re.I):
@@ -147,7 +148,7 @@ def segui(quando_succede):
         time.sleep(5)
 
 
-ETICHETTE = {"libreria": "Ripara", "flatpak": "Ripara", "spazio": "Fai spazio", "driver": "Driver"}
+ETICHETTE = {"libreria": "Ripara e riapri", "flatpak": "Ripara e riapri", "spazio": "Fai spazio", "driver": "Apri Driver"}
 
 
 def scheda(s):
@@ -167,7 +168,7 @@ def comando_ripara(s):
 
 
 def ripara(s):
-    """-> (riuscito, frase). Da chiamare fuori dal thread dell'interfaccia."""
+    """Ripara e riapre l'app. -> (riuscito, frase). Da chiamare fuori dal thread dell'interfaccia."""
     mt = ["python3", os.path.join(core.HERE, "mt.py")]
     if s["ripara"] in ("spazio", "driver"):
         subprocess.Popen(mt + ["pulizia" if s["ripara"] == "spazio" else "driver"], start_new_session=True)
@@ -180,7 +181,8 @@ def ripara(s):
         return False, "Riparazione annullata"
     if r.returncode:
         return False, "Non trovo il pezzo che manca" if s["ripara"] == "libreria" else "Riparazione non riuscita"
-    return True, "Riparata: ora riprova ad aprire " + s["nome"]
+    riprova(s)
+    return True, "Ho riparato: riapro " + s["nome"]
 
 
 def riprova(s):
@@ -217,12 +219,12 @@ def main(cmd, args):
 
         @Slot()
         def copia(self):
-            subprocess.run(["wl-copy"], input="%s: %s\n\n%s\n" % (s["nome"], s["motivo"], "\n".join(s["registro"])), text=True)
+            subprocess.run(["wl-copy"], input="%s: %s\n\n%s\n" % (s["nome"], s.get("tecnico") or s["motivo"], "\n".join(s["registro"])), text=True)
 
         @Slot()
         def chiedi(self):
             subprocess.Popen(["python3", os.path.join(core.HERE, "mt.py"), "chiedi", "%s non si apre su Fedora con KDE. %s. Il suo registro dice:\n%s\n\n"
                               "Spiegami in parole semplici cosa succede e come risolvo. Non eseguire comandi."
-                              % (s["nome"], s["motivo"], "\n".join(s["registro"][-20:])[-2500:])], start_new_session=True)
+                              % (s["nome"], s.get("tecnico") or s["motivo"], "\n".join(s["registro"][-20:])[-2500:])], start_new_session=True)
 
     return core.run("Perche", Api())

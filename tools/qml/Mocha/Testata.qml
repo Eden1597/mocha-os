@@ -16,6 +16,24 @@ RowLayout {
     signal chiudi()
     Layout.fillWidth: true
     spacing: 16
+    // aperta da «Salute»: una freccia riporta lì
+    Rectangle {
+        id: torna
+        visible: typeof tornaA !== "undefined" && tornaA !== null && tornaA.nome !== ""
+        function vai() { tornaA.vai() }
+        implicitWidth: 36; implicitHeight: 36; radius: 18
+        color: tm.containsMouse || activeFocus ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.06)
+        border.width: activeFocus ? 2 : 0; border.color: Theme.accent
+        Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
+        activeFocusOnTab: visible
+        Accessible.role: Accessible.Button; Accessible.name: "Torna a Salute"; Accessible.onPressAction: vai()
+        Keys.onReturnPressed: vai(); Keys.onSpacePressed: vai()
+        Repeater { model: [-45, 45]
+            Rectangle { required property real modelData
+                width: 11; height: 2.4; radius: 1.2; antialiasing: true; color: Theme.text; rotation: modelData
+                x: 12; y: 17 + (modelData < 0 ? -3.5 : 3.5) - 0.2 } }
+        MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: torna.vai() }
+    }
     Ico { visible: t.icona !== ""; name: t.icona; px: 48
         Rectangle { visible: t.stato.a > 0; width: 14; height: 14; radius: 7; color: t.stato; border.width: 2; border.color: Theme.crust
             anchors { right: parent.right; bottom: parent.bottom; margins: -3 }

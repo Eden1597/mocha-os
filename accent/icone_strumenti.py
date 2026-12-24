@@ -63,6 +63,10 @@ GLIFI = {
     "mochaglass-lens":
         f'<circle cx="28" cy="28" r="12" {L}/><path d="M37 37 L48 48" stroke="A" stroke-width="6" stroke-linecap="round"/>'
         f'<path d="M28 20.5 c0.6 4.4 2.1 5.9 6.5 6.5 c-4.4 0.6 -5.9 2.1 -6.5 6.5 c-0.6 -4.4 -2.1 -5.9 -6.5 -6.5 c4.4 -0.6 5.9 -2.1 6.5 -6.5z" {F}/>',
+    # Salute: cuore attraversato dal battito
+    "mochaglass-salute":
+        f'<path d="M32 48 C20 40 13.5 33.5 13.5 26 a9 9 0 0 1 18.5 -3 a9 9 0 0 1 18.5 3 C50.5 33.5 44 40 32 48z" {L}/>'
+        f'<path d="M22 31 h5 l3.5 -6 l4 11 l2.5 -5 h5" {T}/>',
     # Perche' e' lento?: tachimetro
     "mochaglass-lento":
         f'<path d="M15 41 A17 17 0 1 1 49 41" {L}/><path d="M32 41 L24 30" {L}/><circle cx="32" cy="41" r="3.5" {F}/>'

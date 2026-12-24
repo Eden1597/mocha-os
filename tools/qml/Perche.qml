@@ -2,10 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import Mocha
 
-// «Perché non si apre»: il motivo in una frase, cosa fare, e quello che l'app ha scritto prima di chiudersi.
+// «Perché non si apre»: cosa è successo in parole semplici e il rimedio. Quello che ha scritto l'app sta chiuso sotto «Dettagli tecnici».
 Window {
     id: win
-    width: 680; height: 560
+    width: 680; height: misura.alta
     visible: true
     color: "transparent"
     title: "Perché non si apre"
@@ -13,42 +13,77 @@ Window {
     readonly property var d: api.dati()
     property string stato: ""
     property bool lavoro: false
-    property bool andata: false
+    property bool andata: false            // riparata: la finestra si chiude da sola
+    property bool guasta: false            // la riparazione non è riuscita
+    property bool dettagli: false
+    property bool copiato: false
     Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
-    Connections { target: api; function onEsito(ok, frase) { win.lavoro = false; win.stato = frase; win.andata = ok } }
+    Connections { target: api
+        function onEsito(ok, frase) { win.lavoro = false; win.stato = frase; win.andata = ok; win.guasta = !ok; if (ok) saluta.start() } }
+    Timer { id: saluta; interval: 2600; onTriggered: if (!win.dettagli) Qt.quit() }
+    Timer { id: scordati; interval: 2500; onTriggered: win.copiato = false }
 
     Glass {
         anchors.fill: parent; anchors.margins: 12
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+        Altezza { id: misura; massima: 700; minima: 260; serve: colonna.implicitHeight; vistaScelta: "" + win.dettagli + win.lavoro + win.andata }
         ColumnLayout {
-            anchors.fill: parent; spacing: 16
+            id: colonna
+            anchors { left: parent.left; right: parent.right; top: parent.top }
+            spacing: 16
             Testata {
-                icona: win.d.icona; titolo: win.d.motivo; aCapo: true
-                sotto: win.d.nome + " non si apre · " + win.d.quandoTesto
+                icona: win.d.icona; titolo: win.d.nome
+                sotto: "Non si è aperto, " + win.d.quandoTesto
                 onChiudi: Qt.quit()
             }
-            Txt { Layout.fillWidth: true; visible: !!text; text: win.stato || win.d.aiuto; size: 14; wrapMode: Text.WordWrap
-                  color: win.stato ? (win.andata ? Theme.green : Theme.peach) : Theme.text }
-            Rectangle {
-                Layout.fillWidth: true; Layout.fillHeight: true; radius: 16; color: Qt.rgba(0, 0, 0, 0.28); clip: true
-                Flickable {
-                    anchors.fill: parent; anchors.margins: 14; contentHeight: reg.implicitHeight; contentY: Math.max(0, contentHeight - height)
-                    boundsBehavior: Flickable.StopAtBounds
-                    TextEdit { Destro {} id: reg; selectionColor: Theme.alpha(Theme.accent, 0.5); width: parent.width; readOnly: true; selectByMouse: true; wrapMode: TextEdit.WrapAnywhere; textFormat: TextEdit.PlainText
-                        font.family: "monospace"; font.pixelSize: 12; color: Theme.text; opacity: 0.8
-                        text: win.d.registro.length ? win.d.registro.join("\n") : "Non ha scritto niente prima di chiudersi." }
-                }
+            Protagonista {
+                titolo: win.lavoro ? "Riparo…" : win.andata ? "Fatto" : win.guasta ? "Non ci sono riuscito" : win.d.motivo
+                sotto: win.lavoro ? "Può volerci qualche minuto. Se compare la finestra della password, rispondi lì." : win.stato || win.d.aiuto
+                Btn { visible: !!win.d.pulsante && !win.lavoro && !win.andata; inverso: true; primary: true; text: win.guasta ? "Riprova a riparare" : win.d.pulsante
+                      onClicked: { win.lavoro = true; win.stato = ""; win.guasta = false; api.ripara() } }
+                Btn { visible: !win.lavoro && !win.andata && (!win.d.pulsante || win.guasta); inverso: true; primary: !win.d.pulsante; text: "Riprova ad aprire"; onClicked: { api.riprova(); Qt.quit() } }
+                Btn { visible: !win.lavoro && !win.andata && (!win.d.pulsante || win.guasta); inverso: true; text: "Chiedi a Mocha AI"; onClicked: api.chiedi() }
+                Btn { visible: !win.lavoro && !win.andata && !!win.d.pulsante && !win.guasta; inverso: true; text: "Non adesso"; onClicked: Qt.quit() }
             }
-            Txt { Layout.fillWidth: true; visible: !!win.d.comando; text: "Ripara esegue: " + win.d.comando; size: 12; alpha: 0.6; elide: Text.ElideRight }
-            RowLayout {
-                Layout.fillWidth: true; spacing: 10
-                Btn { text: "Copia"; icon: "edit-copy"; onClicked: { api.copia(); win.andata = true; win.stato = "Copiato" } }
-                Btn { text: "Chiedi a Mocha AI"; icon: "mochaglass-ai"; onClicked: api.chiedi() }
-                Item { Layout.fillWidth: true }
-                Btn { text: "Riprova"; primary: !win.d.pulsante || win.andata; onClicked: { api.riprova(); Qt.quit() } }
-                Btn { visible: !!win.d.pulsante; enabled: !win.lavoro; opacity: enabled ? 1 : 0.5; primary: !win.andata; text: win.lavoro ? "Riparo…" : win.d.pulsante
-                      onClicked: { win.lavoro = true; win.stato = ""; api.ripara() } }
+            Rectangle {
+                Layout.fillWidth: true; implicitHeight: dett.implicitHeight; radius: 16; color: Qt.rgba(1, 1, 1, 0.05)
+                ColumnLayout {
+                    id: dett
+                    anchors { left: parent.left; right: parent.right; top: parent.top }
+                    spacing: 0
+                    Rectangle {
+                        id: apri
+                        function vai() { win.dettagli = !win.dettagli; saluta.stop() }
+                        Layout.fillWidth: true; implicitHeight: 56; radius: 16
+                        color: dm.containsMouse || activeFocus ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
+                        border.width: activeFocus ? 2 : 0; border.color: Theme.accent
+                        activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: "Dettagli tecnici"; Accessible.onPressAction: vai()
+                        Keys.onReturnPressed: vai(); Keys.onSpacePressed: vai()
+                        RowLayout { anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16
+                            Txt { Layout.fillWidth: true; text: "Dettagli tecnici"; size: 14; font.weight: Font.DemiBold }
+                            Ico { name: "go-down-symbolic"; px: 16; tinta: Theme.text; rotation: win.dettagli ? 180 : 0
+                                  Behavior on rotation { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } } } }
+                        MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: apri.vai() }
+                    }
+                    ColumnLayout {
+                        visible: win.dettagli
+                        Layout.fillWidth: true; Layout.leftMargin: 16; Layout.rightMargin: 16; Layout.topMargin: 6; Layout.bottomMargin: 16; spacing: 12
+                        Txt { Layout.fillWidth: true; visible: text !== ""; text: win.d.tecnico || ""; size: 13; alpha: 0.75; wrapMode: Text.WordWrap }
+                        Rectangle {
+                            Layout.fillWidth: true; implicitHeight: 180; radius: 16; color: Qt.rgba(0, 0, 0, 0.28); clip: true
+                            Flickable {
+                                anchors.fill: parent; anchors.margins: 14; contentHeight: reg.implicitHeight; contentY: Math.max(0, contentHeight - height)
+                                boundsBehavior: Flickable.StopAtBounds
+                                TextEdit { Destro {} id: reg; selectionColor: Theme.alpha(Theme.accent, 0.5); width: parent.width; readOnly: true; selectByMouse: true; wrapMode: TextEdit.WrapAnywhere; textFormat: TextEdit.PlainText
+                                    font.family: "JetBrains Mono"; font.pixelSize: 12; color: Theme.text; opacity: 0.8
+                                    text: win.d.registro.length ? win.d.registro.join("\n") : "Non ha scritto niente prima di chiudersi." }
+                            }
+                        }
+                        Txt { Layout.fillWidth: true; visible: !!win.d.comando; text: "Per riparare eseguo: " + win.d.comando; size: 12; alpha: 0.7; wrapMode: Text.WrapAnywhere; maximumLineCount: 2 }
+                        Btn { text: win.copiato ? "Copiato" : "Copia"; icon: "edit-copy"; onClicked: { api.copia(); win.copiato = true; scordati.restart() } }
+                    }
+                }
             }
         }
     }

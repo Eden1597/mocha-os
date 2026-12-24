@@ -7,3 +7,4 @@ Icon=mochaglass-pulizia
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pulizia
 Categories=System;Qt;KDE;
 X-MochaGlass=true
+NoDisplay=true

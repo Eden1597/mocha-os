@@ -335,7 +335,7 @@ class Ponte:
         self.chiedendo = False           # KDE sta chiedendo il permesso
         self.visti = {}                  # id del telefono -> quando si è fatto vivo
         self.domande = {}                # id del telefono -> quando ha chiesto di riprendere
-        self.mandati = []                # file scelti sul PC, in attesa che il telefono li prenda
+        self.mandati = []                # file scelti sul PC, in attesa: (percorso, telefono), con «» li prende il primo che arriva
 
     # ---- configurazione
     def salva(self):
@@ -441,6 +441,7 @@ class Ponte:
         with self.lock:
             self.conf["dispositivi"] = [d for d in self.conf["dispositivi"] if d["id"] != ident]
             self.sessioni.pop(ident, None)
+            self.mandati = [x for x in self.mandati if x[1] != ident]        # quello che aspettava lui non va a un altro
             self.salva()
         if self.mani:                                        # chi non è stato tolto si ricollega da solo al prossimo tocco
             self.mani.chiudi()
@@ -514,7 +515,7 @@ class Ponte:
                 while self.tv_n == t.get("visto") and time.time() < fine:
                     self.tv_novita.wait(fine - time.time())
                 return {"n": self.tv_n, "aperta": bool(self.tv), "stato": self.tv_stato, "modo": self.modo(d),
-                        "mandati": 0 if d.get("ospite") else len(self.mandati)}
+                        "mandati": 0 if d.get("ospite") else len(self.per(d))}
         if op == "comando":
             c = {k: t[k] for k in ("tasto", "testo", "invio", "dx", "dy", "clic", "scorri", "volume", "pulisci", "cancella") if k in t}
             # la pagina dice a chi crede di parlare: se intanto è cambiato (Mocha TV chiusa o coperta) il testo non finisce altrove
@@ -535,7 +536,7 @@ class Ponte:
         if op == "file":
             return self.pezzo(d, t, dati)
         if op == "guarda":                                   # cosa c'è da prendere sul PC
-            return self.offerta(t.get("solo") is True)
+            return self.offerta(t.get("solo") is True, d)
         if op == "prendi":
             p = self.scarichi.get(t.get("file"))
             if not p or not os.path.isfile(p):
@@ -544,9 +545,9 @@ class Ponte:
             with open(p, "rb") as fh:
                 fh.seek(da)
                 b = fh.read(PEZZO)
-            if da + len(b) >= os.path.getsize(p) and p in self.mandati:       # preso tutto: non è più in attesa
+            if da + len(b) >= os.path.getsize(p) and p in self.per(d):       # preso tutto: non è più in attesa
                 with self.lock:
-                    self.mandati = [x for x in self.mandati if x != p]
+                    self.mandati = [x for x in self.mandati if x[0] != p or x[1] not in ("", d["id"])]
                 self.novita()
             return {"ok": True}, b
         if op == "icona":
@@ -686,23 +687,31 @@ class Ponte:
             self.salva()
         self.novita()
 
-    def offri(self, file):
-        """File scelti sul PC: il telefono li trova aprendo la pagina."""
+    def per(self, d):
+        """I file che aspettano questo telefono: i suoi e quelli mandati senza scegliere a chi."""
+        return list(dict.fromkeys(p for p, a in self.mandati if a in ("", d["id"])))
+
+    def offri(self, file, a=""):
+        """File scelti sul PC: il telefono li trova aprendo la pagina. `a`: solo quel telefono."""
+        if a and not self.dispositivo(a):                    # tolto nel frattempo: meglio niente che a un altro
+            return False
         with self.lock:
             for f in file:
-                if isinstance(f, str) and os.path.isabs(f) and os.path.isfile(f) and f not in self.mandati:
-                    self.mandati.append(f)
+                if isinstance(f, str) and os.path.isabs(f) and os.path.isfile(f) and (f, a) not in self.mandati:
+                    self.mandati.append((f, a))
             self.mandati = self.mandati[-30:]
         self.novita()
+        return True
 
-    def ritira(self):
-        """Hai cambiato idea: i file scelti non si possono più prendere."""
+    def ritira(self, a=""):
+        """Hai cambiato idea: i file scelti non si possono più prendere. `a`: solo quelli che aspettano quel telefono."""
         with self.lock:
-            self.scarichi = {k: v for k, v in self.scarichi.items() if v not in self.mandati}
-            self.mandati = []
+            via = [x for x in self.mandati if not a or x[1] in ("", a)]
+            self.scarichi = {k: v for k, v in self.scarichi.items() if v not in {p for p, _a in via}}
+            self.mandati = [x for x in self.mandati if x not in via]
         self.novita()
 
-    def offerta(self, solo=False):
+    def offerta(self, solo=False, d=None):
         """solo: soltanto i file scelti sul PC, senza guardare gli appunti."""
         a = {"tipo": "solo"} if solo else appunti()
         with self.lock:
@@ -712,8 +721,8 @@ class Ponte:
                 k = next((k for k, v in self.scarichi.items() if v == p), None) or secrets.token_hex(8)
                 self.scarichi[k] = p
                 return {"id": k, "nome": os.path.basename(p), "peso": os.path.getsize(p)}
-            self.mandati = [p for p in self.mandati if os.path.isfile(p)]
-            r = {"tipo": a["tipo"], "file": [], "scaffale": [], "mandati": [file(p) for p in self.mandati]}
+            self.mandati = [x for x in self.mandati if os.path.isfile(x[0])]
+            r = {"tipo": a["tipo"], "file": [], "scaffale": [], "mandati": [file(p) for p in (self.per(d) if d else [x[0] for x in self.mandati])]}
             if a["tipo"] == "testo":
                 r["testo"] = a["testo"]
             elif a["tipo"] == "immagine":
@@ -933,7 +942,7 @@ class Ponte:
                 "porta": porta_aperta(r) if r else True, "indirizzo": self.nome or (r["ip"] if r else ""),
                 "dispositivi": [{"id": d["id"], "nome": d["nome"], "quando": time.strftime("%d/%m", time.localtime(d["quando"])),
                                  "condividi": bool(d.get("segreto")), "comanda": bool(d.get("comanda", True) and self.conf.get("telecomando")),
-                                 "fermo": bool(d.get("fermo")), "qui": time.time() - self.visti.get(d["id"], 0) < 30} for d in self.conf["dispositivi"]]}
+                                 "fermo": bool(d.get("fermo")), "mandati": len(self.per(d)), "qui": time.time() - self.visti.get(d["id"], 0) < 30} for d in self.conf["dispositivi"]]}
 
 
 def open_range(p, a, b):
@@ -1006,9 +1015,10 @@ class Cliente:
                     p.consenti(str(m.get("id")))
                     self.manda(p.stato())
                 elif op == "offri":
-                    p.offri(m.get("file") if isinstance(m.get("file"), list) else [])
+                    p.offri(m.get("file") if isinstance(m.get("file"), list) else [], str(m.get("a") or ""))
                 elif op == "ritira":
-                    p.ritira()
+                    p.ritira(str(m.get("a") or ""))
+                    self.manda(p.stato())
                 elif op == "togli":
                     p.togli(str(m.get("id")))
                     self.manda(p.stato())
@@ -1371,15 +1381,28 @@ def finestra(vista="", segno=""):
         def consenti(self, ident):
             self.filo.manda({"op": "consenti", "id": ident})
 
-        @Slot()
-        def scegli(self):
-            """I file da mandare al telefono."""
+        @Slot("QVariantList", str)
+        def manda(self, indirizzi, a):
+            """File trascinati nella finestra, per quel telefono. Le cartelle no."""
+            from PySide6.QtCore import QUrl
+            f = [p for p in (QUrl(str(x)).toLocalFile() for x in indirizzi) if p and os.path.isfile(p)]
+            if f:
+                self.filo.manda({"op": "offri", "file": f, "a": a})
+            self.arrivo.emit({"op": "scelti", "quanti": len(f)})
+
+        @Slot(str)
+        def ritira(self, a):
+            self.filo.manda({"op": "ritira", "a": a})
+
+        @Slot(str)
+        def scegli(self, a):
+            """I file da mandare a quel telefono («»: il primo che apre Mocha)."""
             def giro():
                 r = subprocess.run(["kdialog", "--title", "Manda al telefono", "--multiple", "--separate-output", "--getopenfilename", core.HOME],
                                    capture_output=True, text=True)
                 f = [x for x in r.stdout.splitlines() if x]
                 if f:
-                    self.filo.manda({"op": "offri", "file": f})
+                    self.filo.manda({"op": "offri", "file": f, "a": a})
                     self.arrivo.emit({"op": "scelti", "quanti": len(f)})
             threading.Thread(target=giro, daemon=True).start()
 

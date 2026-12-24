@@ -32,14 +32,15 @@ LAUNCHERS = [
     ("mochaglass-dove", "Dove eravamo", "mochaglass-dove", "dove", (META, ord("Z")), True),
     ("mochaglass-testo", "Testo rapido", "mochaglass-testo", "testo", (META | ALT, ord("T")), True),
     ("mochaglass-incolla", "Incolla come…", "mochaglass-incolla", "incolla", (META | SHIFT, ord("V")), True),
-    ("mochaglass-custodia", "Custodia", "mochaglass-custodia", "custodia", None, True),
-    ("mochaglass-foto-iphone", "Foto dell'iPhone", "mochaglass-foto-iphone", "foto-iphone", None, True),
+    ("mochaglass-custodia", "Custodia", "mochaglass-custodia", "custodia", None, False),
+    ("mochaglass-foto-iphone", "Foto dell'iPhone", "mochaglass-foto-iphone", "foto-iphone", None, False),
     ("mochaglass-sottotitoli", "Sottotitoli dal vivo", "mochaglass-sottotitoli", "sottotitoli", None, True),
     ("mochaglass-cattura-lunga", "Cattura lunga", "mochaglass-cattura-lunga", "cattura-lunga", None, True),
     ("mochaglass-trasmetti", "Trasmetti alla TV", "mochaglass-trasmetti", "trasmetti", None, True),
     ("mochaglass-ponte", "Telefono", "mochaglass-ponte", "telefono", None, True),
-    ("mochaglass-lento", "Perché è lento?", "mochaglass-lento", "lento", (META, 0x01000000), True),
-    ("mochaglass-pulizia", "Pulizia", "mochaglass-pulizia", "pulizia", None, True),
+    ("mochaglass-salute", "Salute", "mochaglass-salute", "salute", None, True),
+    ("mochaglass-lento", "Perché è lento?", "mochaglass-lento", "lento", (META, 0x01000000), False),
+    ("mochaglass-pulizia", "Pulizia", "mochaglass-pulizia", "pulizia", None, False),
 ]
 
 

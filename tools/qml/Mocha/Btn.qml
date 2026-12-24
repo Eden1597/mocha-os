@@ -4,6 +4,7 @@ import QtQuick
 // Le icone a linea prendono il colore della scritta; quelle a tessera o a colori no, perché diventerebbero una sagoma piena.
 // `conferma` per ciò che non si annulla e non ha una sua domanda: il primo clic chiede «Sicuro?», il secondo agisce, dopo 3 secondi torna com'era.
 // Doppio clic e tasto tenuto premuto non valgono come secondo clic.
+// `inverso` dentro Protagonista, cioè su un fondo pieno d'accento: scuro se è `primary`, altrimenti appena più scuro del fondo.
 // `danger` per ciò che cancella o non si annulla: scritta rossa, e rosso pieno se è anche `primary`.
 Rectangle {
     id: b
@@ -12,6 +13,7 @@ Rectangle {
     property bool primary: false
     property bool selected: false
     property bool danger: false
+    property bool inverso: false
     property bool conferma: false
     property bool sicuro: false                // sta chiedendo «Sicuro?»
     readonly property bool pieno: primary || sicuro
@@ -34,8 +36,9 @@ Rectangle {
     Accessible.role: Accessible.Button; Accessible.name: scritta.text; Accessible.onPressAction: b.premi()
     implicitHeight: 40; implicitWidth: (conferma ? Math.ceil(Math.max(chiede.advanceWidth, detto.advanceWidth)) + 2 : scritta.implicitWidth) + (icon !== "" ? 26 : 0) + 32
     radius: height / 2
-    color: pieno || selected ? tinta : (ma.containsMouse || activeFocus ? (danger ? Theme.alpha(Theme.red, 0.2) : Qt.rgba(1, 1, 1, 0.12)) : Qt.rgba(1, 1, 1, 0.06))
-    border.width: activeFocus ? 2 : 0; border.color: pieno || selected ? Theme.text : tinta
+    color: inverso ? (pieno || selected ? Theme.crust : Theme.alpha(Theme.crust, ma.containsMouse || activeFocus ? 0.24 : 0.14))
+         : pieno || selected ? tinta : (ma.containsMouse || activeFocus ? (danger ? Theme.alpha(Theme.red, 0.2) : Qt.rgba(1, 1, 1, 0.12)) : Qt.rgba(1, 1, 1, 0.06))
+    border.width: activeFocus ? 2 : 0; border.color: inverso ? (pieno || selected ? Theme.text : Theme.crust) : pieno || selected ? Theme.text : tinta
     scale: ma.pressed ? 0.96 : 1
     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
     Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
@@ -49,7 +52,7 @@ Rectangle {
         Ico { visible: b.icon !== ""; name: b.icon; px: 18; tinta: aLinea ? scritta.color : "transparent"; anchors.verticalCenter: parent.verticalCenter }
         Txt { id: scritta; text: b.sicuro ? "Sicuro?" : b.text; textFormat: Text.PlainText; size: b.size; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter
               width: Math.min(implicitWidth, Math.max(0, b.width - 24 - (b.icon !== "" ? 26 : 0))); elide: Text.ElideRight      // un nome lungo non esce dal pulsante
-              color: b.pieno || b.selected ? Theme.crust : b.danger ? Theme.red : Theme.text }
+              color: b.inverso ? (b.pieno || b.selected ? Theme.accent : Theme.crust) : b.pieno || b.selected ? Theme.crust : b.danger ? Theme.red : Theme.text }
     }
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.premi() }
 }

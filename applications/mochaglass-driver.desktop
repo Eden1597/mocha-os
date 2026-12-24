@@ -9,3 +9,4 @@ Categories=System;Settings;HardwareSettings;
 Keywords=driver;hardware;dispositivi;nvidia;controller;gamepad;stampante;printer;scanner;wifi;firmware;periferiche;
 StartupWMClass=python3
 X-MochaGlass=true
+NoDisplay=true

@@ -7,3 +7,4 @@ Icon=mochaglass-custodia
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py custodia
 Categories=Utility;Qt;KDE;
 X-MochaGlass=true
+NoDisplay=true

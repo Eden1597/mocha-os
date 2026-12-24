@@ -18,6 +18,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 _ORIG_ENV = {k: os.environ.get(k) for k in ("QT_WAYLAND_SHELL_INTEGRATION", "QT_QUICK_CONTROLS_STYLE")}
 
 
+# «Salute» apre gli altri strumenti e loro sanno tornarci; quello che aprono loro, invece, non eredita il ritorno
+DA = os.environ.pop("MOCHA_DA", "")
+
+
 def child_env(env=None):
     e = dict(os.environ if env is None else env)
     for k, v in _ORIG_ENV.items():
@@ -122,6 +126,23 @@ def osd(text, icon="preferences-desktop-theme"):
                    capture_output=True)
 
 
+def _ritorno(app):
+    """`tornaA` nel QML: da dove è stata aperta la finestra, e come tornarci."""
+    from PySide6.QtCore import Property, QObject, Slot
+
+    class Ritorno(QObject):
+        @Property(str, constant=True)
+        def nome(self):
+            return DA if DA == "salute" else ""
+
+        @Slot()
+        def vai(self):
+            subprocess.Popen([sys.executable, os.path.join(HERE, "mt.py"), "salute"], start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            app.quit()
+    return Ritorno(app)
+
+
 def run(qml, api=None, layer=False, props=None, web=False):
     """Mostra qml/<qml>.qml. `api` diventa la proprieta' di contesto `api`.
     layer=True: finestra layer-shell (sovrapposta, posizionata dal QML)."""
@@ -224,6 +245,8 @@ def run(qml, api=None, layer=False, props=None, web=False):
     run.vetri = Vetri(app)
     ctx.setContextProperty("vetri", run.vetri)                  # sfocatura di KWin dietro le finestre
     ctx.setContextProperty("mtShot", bool(os.environ.get("MT_SHOT")))   # catture fuori schermo: niente ombre MultiEffect
+    ritorno = _ritorno(app)
+    ctx.setContextProperty("tornaA", ritorno)
     if api is not None:
         api.setParent(app)
         ctx.setContextProperty("api", api)

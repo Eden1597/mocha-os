@@ -19,7 +19,7 @@ HOME = os.path.expanduser("~")
 STATE = os.path.join(HOME, ".local/state/mochaglass-checkup.json")
 CONFIG = os.path.join(HOME, ".config/mochaglass/checkup.json")
 STORE = os.path.join(HOME, ".local/share/mochaglass-store")
-STUDIO = os.path.join(HOME, ".local/share/mochaglass-studio/studio.py")
+SALUTE = os.path.join(HOME, ".local/share/mochaglass-tools/mt.py")
 DAY = 86400
 MOCHA_UNITS = {
     "mochaglass-accent.path": "accento dagli sfondi",
@@ -212,7 +212,8 @@ def read_last_snapshot():
 
 def failed(user=False):
     out = sh("systemctl", *(["--user"] if user else []), "--failed", "--no-legend", "--plain")
-    return [l.split()[0] for l in out.splitlines() if l.strip()]
+    # le app aperte da te sono unità «app-…»: una chiusa male non è un servizio che non parte
+    return [u for u in (l.split()[0] for l in out.splitlines() if l.strip()) if not u.startswith("app-")]
 
 
 def unit_states():
@@ -302,11 +303,11 @@ def set_notify(on):
 
 
 def notify(title, body, action_label):
-    """Notifica con un pulsante che apre il check-up in Studio."""
+    """Notifica con un pulsante che apre «Salute»."""
     r = subprocess.run(["notify-send", "-a", "Mocha OS", "-i", "preferences-system", "-t", "15000",
                         "--action=open=" + action_label, title, body], capture_output=True, text=True)
     if r.stdout.strip() == "open":
-        subprocess.Popen(["setsid", "-f", sys.executable, STUDIO, "Check-up"],
+        subprocess.Popen(["setsid", "-f", sys.executable, SALUTE, "salute"],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
@@ -323,8 +324,8 @@ def login():
     if not notify_enabled():
         return
     if is_big(ch):
-        notify("Benvenuto nel sistema aggiornato", "\n".join(ch) + "\nApri il check-up per vedere che tutto vada bene.",
-               "Apri il check-up")
+        notify("Benvenuto nel sistema aggiornato", "\n".join(ch) + "\nApri Salute per vedere che tutto vada bene.",
+               "Apri Salute")
     elif bad:
         notify("Il check-up ha trovato un problema", "\n".join("%s: %s" % (i["title"], i["detail"]) for i in bad),
                "Vedi")

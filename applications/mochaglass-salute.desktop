@@ -1,0 +1,35 @@
+[Desktop Entry]
+Type=Application
+Name=Salute
+Keywords=salute;check-up;controllo;problemi;lento;pulizia;spazio;driver;custodia;backup;copia;ripristina;ripara;aggiornamenti;
+Comment=Come sta il PC e cosa sistemare: spazio, velocità, driver, copie e ripristino
+Icon=mochaglass-salute
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py salute
+Categories=System;Qt;KDE;
+X-MochaGlass=true
+Actions=pulizia;lento;driver;custodia;ripristina;
+
+[Desktop Action pulizia]
+Name=Pulizia
+Icon=mochaglass-pulizia
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pulizia
+
+[Desktop Action lento]
+Name=Perché è lento?
+Icon=mochaglass-lento
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py lento
+
+[Desktop Action driver]
+Name=Driver
+Icon=mochaglass-driver
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py driver
+
+[Desktop Action custodia]
+Name=Custodia
+Icon=mochaglass-custodia
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py custodia
+
+[Desktop Action ripristina]
+Name=Ripristina Mocha OS
+Icon=mochaglass-ripristina
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py ripristina

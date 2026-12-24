@@ -7,3 +7,4 @@ Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py ripristina
 Categories=Qt;KDE;System;
 Keywords=ripristina;ripara;reset;mocha;snapshot;
 X-MochaGlass=true
+NoDisplay=true

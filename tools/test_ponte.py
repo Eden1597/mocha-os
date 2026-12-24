@@ -397,6 +397,24 @@ class Servizio(unittest.TestCase):
         self.assertEqual(self.op(tel, op="prendi", file=k, da=0)[1], b"")
         self.assertEqual(self.p.mandati, [])
 
+    def test_mandati_a_uno(self):
+        """Un file per un telefono lo vede solo lui; se il telefono viene tolto, il file non passa a un altro."""
+        a, _ = self.telefono()
+        b, _ = self.telefono()
+        f = os.path.join(self.d, "solo-tuo.pdf")
+        open(f, "wb").write(b"x" * 10)
+        self.assertTrue(self.p.offri([f], a[0]))
+        self.assertEqual(self.op(b, op="tv", visto=0)[0]["mandati"], 0)
+        self.assertEqual(self.op(b, op="guarda", solo=True)[0]["mandati"], [])
+        m = self.op(a, op="guarda", solo=True)[0]["mandati"]
+        self.assertEqual(self.op(a, op="prendi", file=m[0]["id"], da=0)[1], b"x" * 10)
+        self.assertEqual(self.p.mandati, [])
+        self.p.offri([f], a[0])
+        self.p.togli(a[0])
+        self.assertEqual(self.p.mandati, [])
+        self.assertFalse(self.p.offri([f], a[0]))
+        self.assertEqual(self.op(b, op="tv", visto=0)[0]["mandati"], 0)
+
     def test_passi(self):
         from tools import telecomando as T
         self.assertEqual(T.passi({"testo": "è€\n"}), [("tasto", 0xe8), ("tasto", 0x010020ac), ("tasto", 0x20)])      # l'a capo non preme Invio
