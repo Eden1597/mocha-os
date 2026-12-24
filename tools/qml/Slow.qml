@@ -91,10 +91,10 @@ Window {
                         Txt { visible: !win.inRete; text: modelData.cpuText || ""; size: 13; alpha: 0.8; font.features: { "tnum": 1 }; Layout.preferredWidth: 46; horizontalAlignment: Text.AlignRight }
                         Txt { visible: !win.inRete; text: modelData.memText || ""; size: 13; alpha: 0.8; font.features: { "tnum": 1 }; Layout.preferredWidth: 70; horizontalAlignment: Text.AlignRight }
                         Txt { visible: !win.inRete; text: modelData.ioText || ""; size: 13; alpha: 0.8; font.features: { "tnum": 1 }; Layout.preferredWidth: 64; horizontalAlignment: Text.AlignRight }
-                        Item { visible: !!modelData.system && !win.inRete; Layout.preferredWidth: 168; Layout.minimumWidth: 168 }   // tiene in colonna i numeri di chi non ha pulsanti
-                        Btn { visible: !modelData.system; Layout.preferredWidth: 78; text: modelData.stopped ? "Riprendi" : "Pausa"
+                        Item { visible: !!modelData.system && !win.inRete; Layout.preferredWidth: 196; Layout.minimumWidth: 196 }   // tiene in colonna i numeri di chi non ha pulsanti
+                        Btn { visible: !modelData.system; Layout.preferredWidth: 92; text: modelData.stopped ? "Riprendi" : "Pausa"
                               onClicked: modelData.stopped ? api.resume(modelData.pids) : api.pause(modelData.pids) }
-                        Btn { visible: !modelData.system; Layout.preferredWidth: 78; text: win.asked[modelData.name] ? "Sicuro?" : "Chiudi"; primary: !!win.asked[modelData.name]; danger: primary
+                        Btn { visible: !modelData.system; Layout.preferredWidth: 92; text: win.asked[modelData.name] ? "Sicuro?" : "Chiudi"; primary: !!win.asked[modelData.name]; danger: primary
                               onClicked: {
                                   if (win.asked[modelData.name]) { if (Date.now() - win.asked[modelData.name] < 450) return      // un doppio clic non vale come conferma
                                                                    api.close(modelData.pids); const a = Object.assign({}, win.asked); delete a[modelData.name]; win.asked = a }

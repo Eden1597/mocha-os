@@ -40,6 +40,16 @@ def test_notes_timer_files():
     assert c.parse("cerca fattura")[0]["kind"] == "cerca"
 
 
+def test_non_disturbare_a_tempo():
+    a = c.parse("non disturbare per un'ora")[0]
+    assert a["acceso"] and a["minuti"] == 60
+    assert c.parse("attiva non disturbare per due ore e mezza")[0]["minuti"] == 150
+    assert c.parse("attiva non disturbare")[0]["minuti"] is None
+    assert c.parse("togli non disturbare")[0]["acceso"] is False
+    assert 1 <= c.durata("fino alle 18:30") <= 1440
+    assert c.fine_silenzio().startswith("2099") and not c.fine_silenzio(60).startswith("2099")
+
+
 def test_unknown_goes_to_ai():
     assert c.parse("che tempo fa domani?") is None
     assert c.parse("scrivi una mail a Marco") is None

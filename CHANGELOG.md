@@ -26,6 +26,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **«Giochi», «Oggi» e gli altri strumenti** hanno una schermata utile anche su un PC appena installato.
 - **PC appena installati:** la luce notturna segue di nuovo alba e tramonto, il riavvio dallo Store e i widget messi da Studio funzionano. Mancava un comando che non tutti i PC hanno.
 - **Testo dalle immagini e PDF da cercare:** i programmi che servono arrivano insieme a Mocha OS.
+- **«Non disturbare per un'ora»**, chiesto a Mocha AI o a Hover, si spegne da solo. Vale anche con i minuti o «fino alle 18:30».
 
 ## 0.8 — 23 dicembre 2026
 

@@ -192,10 +192,12 @@ def t_modalita(mode):
     return "Modalità %s accesa." % mode
 
 
-def t_non_disturbare(acceso):
+def t_non_disturbare(acceso, minuti=0):
+    import comandi
+    minuti = min(max(int(minuti or 0), 0), 1440)
     args = ["kwriteconfig6", "--notify", "--file", "plasmanotifyrc", "--group", "DoNotDisturb", "--key", "Until"]
-    run(*(args + (["2099,12,31,23,59,0"] if acceso else ["--delete"])))
-    return "Non disturbare " + ("acceso." if acceso else "spento.")
+    run(*(args + ([comandi.fine_silenzio(minuti)] if acceso else ["--delete"])))
+    return "Non disturbare " + (("acceso fino %s, poi si spegne da solo." % comandi.fino_a(minuti) if minuti else "acceso.") if acceso else "spento.")
 
 
 def t_luminosita(percento):
@@ -321,7 +323,8 @@ def S(props, required=None):
 TOOLS = [
     ("imposta_modalita", "Accende una modalità di Mocha OS (cambia insieme notifiche, prestazioni e luci) oppure le spegne.",
      S({"mode": {"type": "string", "enum": ["concentrazione", "gioco", "presentazione", "relax", "spenta"]}}), t_modalita),
-    ("non_disturbare", "Accende o spegne Non disturbare (notifiche in silenzio).", S({"acceso": {"type": "boolean"}}), t_non_disturbare),
+    ("non_disturbare", "Accende o spegne Non disturbare (notifiche in silenzio). Con minuti si spegne da solo allo scadere; 0 = finché non lo si spegne.",
+     S({"acceso": {"type": "boolean"}, "minuti": {"type": "integer"}}), t_non_disturbare),
     ("luminosita", "Imposta la luminosità di tutti gli schermi, in percento.", S({"percento": {"type": "integer"}}), t_luminosita),
     ("volume", "Imposta il volume dell'uscita audio, in percento (0-100).", S({"percento": {"type": "integer"}}), t_volume),
     ("luce_notturna", "Accende o spegne la luce notturna (colori caldi).", S({"acceso": {"type": "boolean"}}), t_luce_notturna),

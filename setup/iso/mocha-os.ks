@@ -293,6 +293,8 @@ WantedBy=multi-user.target
 U
 systemctl enable mocha-nome.service
 echo "mocha-os" > /etc/hostname
+# SSH spento: la regola che lo tiene spento può essere installata dopo openssh, che allora si è già acceso
+systemctl disable sshd.service sshd.socket
 %end
 
 %post --nochroot --erroronfail

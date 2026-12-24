@@ -8,6 +8,7 @@ e le richieste vaghe in modo approssimato («abbassa la luminosità» = -15, «a
   comandi.py capisci "frase"     cosa farebbe (JSON), senza fare nulla
   comandi.py esegui "frase"      lo fa; esce con 3 se la frase non e' un comando conosciuto
 """
+import datetime
 import glob
 import json
 import os
@@ -54,6 +55,51 @@ def split(text):
             segs[-1] += sep + nxt
         i += 2
     return [s.strip(" ,;.") for s in segs if s.strip(" ,;.")]
+
+
+# ------------------------------------------------------------------ per quanto tempo
+NUMERI = {"un": 1, "uno": 1, "una": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "otto": 8, "dieci": 10,
+          "quindici": 15, "venti": 20, "trenta": 30, "quaranta": 40, "quarantacinque": 45, "cinquanta": 50, "sessanta": 60}
+_N = r"(\d{1,3}|" + "|".join(sorted(NUMERI, key=len, reverse=True)) + r")"
+
+
+def durata(t):
+    """«per un'ora», «per 1 ora e mezza», «per 20 minuti», «fino alle 18:30» -> minuti (da 1 a 24 ore), altrimenti None."""
+    n = lambda x: int(x) if x.isdigit() else NUMERI[x]
+    t = norm(t)
+    tot = None
+    m = re.search(r"\bfino all[e']\s*(\d{1,2}|una)(?:[:.](\d{2})| e (mezza|un quarto))?\b", t)
+    if m:
+        h, minuti = n(m.group(1)), int(m.group(2) or {"mezza": 30, "un quarto": 15}.get(m.group(3), 0))
+        if h < 24 and minuti < 60:
+            ora = datetime.datetime.now()
+            fine = ora.replace(hour=h, minute=minuti, second=0, microsecond=0)
+            if fine <= ora and h < 12 and fine + datetime.timedelta(hours=12) > ora:
+                fine += datetime.timedelta(hours=12)        # «fino alle 6» detto di pomeriggio
+            if fine <= ora:
+                fine += datetime.timedelta(days=1)
+            tot = max(1, round((fine - ora).total_seconds() / 60))
+    elif re.search(r"\bmezz'?\s?ora\b", t):
+        tot = 30
+    else:
+        h = re.search(r"\b(?:" + _N + r"\s*|un')(?:ore|ora|h)\b(?: e (mezza|un quarto))?", t)
+        k = re.search(r"\b" + _N + r"\s*(?:minut[oi]|min)\b", t)
+        if h or k:
+            tot = (n(h.group(1) or "1") * 60 + {"mezza": 30, "un quarto": 15}.get(h.group(2), 0) if h else 0) + (n(k.group(1)) if k else 0)
+    return tot if tot and 1 <= tot <= 1440 else None
+
+
+def fine_silenzio(minuti=None):
+    """Il valore «Until» di KDE: allo scadere le notifiche tornano da sole. Senza durata resta finché non si spegne."""
+    if not minuti:
+        return "2099,12,31,23,59,0"
+    f = datetime.datetime.now() + datetime.timedelta(minutes=minuti)
+    return "%d,%d,%d,%d,%d,%d" % (f.year, f.month, f.day, f.hour, f.minute, f.second)
+
+
+def fino_a(minuti):
+    f = datetime.datetime.now() + datetime.timedelta(minutes=minuti)
+    return ("all'" if f.hour == 1 else "alle ") + f.strftime("%-H:%M")
 
 
 # ------------------------------------------------------------------ quanto (per luminosita' e volume)
@@ -148,7 +194,9 @@ def parse_one(seg):
     if "luce notturna" in t or "filtro luce blu" in t:
         return {"kind": "notturna", "acceso": on is not False, "label": "Luce notturna " + ("spenta" if on is False else "accesa")}
     if "non disturbare" in t or re.search(r"\bsilenzia le notifiche\b", t):
-        return {"kind": "dnd", "acceso": on is not False, "label": "Non disturbare " + ("spento" if on is False else "acceso")}
+        minuti = durata(t) if on is not False else None
+        return {"kind": "dnd", "acceso": on is not False, "minuti": minuti,
+                "label": "Non disturbare " + ("spento" if on is False else "fino " + fino_a(minuti) if minuti else "acceso")}
     m = re.search(r"\bmodalita (concentrazione|gioco|presentazione|relax)\b", t)
     if m:
         return {"kind": "modalita", "mode": "spenta" if on is False else m.group(1),
@@ -324,8 +372,9 @@ def execute_one(a):
         return "Luce notturna " + ("accesa." if a["acceso"] else "spenta.")
     if k == "dnd":
         args = ["kwriteconfig6", "--notify", "--file", "plasmanotifyrc", "--group", "DoNotDisturb", "--key", "Until"]
-        _run(*(args + (["2099,12,31,23,59,0"] if a["acceso"] else ["--delete"])))
-        return "Non disturbare " + ("acceso." if a["acceso"] else "spento.")
+        m = a.get("minuti")
+        _run(*(args + ([fine_silenzio(m)] if a["acceso"] else ["--delete"])))
+        return "Non disturbare " + (("acceso fino %s." % fino_a(m) if m else "acceso.") if a["acceso"] else "spento.")
     if k == "modalita":
         _run(sys.executable, os.path.join(MODES_DIR, "modes.py"), "off" if a["mode"] == "spenta" else a["mode"])
         return "Modalità spenta." if a["mode"] == "spenta" else "Modalità %s accesa." % a["mode"]
