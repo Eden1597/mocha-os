@@ -2,7 +2,7 @@
 
 Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una versione.
 
-## 1.1 — 24 dicembre 2026
+## 1.2 — 24 dicembre 2026
 
 ### Programmi Windows
 
@@ -64,7 +64,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ### Aggiornarsi senza reinstallare
 
-- **Un file e un comando:** chi ha già Mocha OS 1.0 passa alla 1.1 e ritrova documenti, tema, sfondo, dock e widget. Le misure nuove di barra, dock e Hover arrivano da sole, tranne dove le hai cambiate tu.
+- **Un file e un comando:** chi ha già Mocha OS 1.0 o 1.1 passa alla 1.2 e ritrova documenti, tema, sfondo, dock e widget. Le misure nuove di barra, dock e Hover arrivano da sole, tranne dove le hai cambiate tu.
 
 ### Correzioni
 

@@ -6,7 +6,7 @@ QUI="$(cd "$(dirname "$0")" && pwd)"
 UTENTE="${SUDO_USER:?lancia con sudo dal tuo utente}"
 CASA="$(getent passwd "$UTENTE" | cut -d: -f6)"
 OUT="${MOCHA_OUT:-$CASA/Documenti/Mocha Glass}"
-NOME="${MOCHA_NOME:-Mocha-OS-1.1}"
+NOME="${MOCHA_NOME:-Mocha-OS-1.2}"
 REPO="$CASA/Progetti/mocha-os"
 WORK=/var/tmp/mocha-iso
 
@@ -65,9 +65,9 @@ echo "== 3/4 Immagine (20-60 minuti)"
 done ) &
 GUARDIA=$!
 [ "$SELINUX" != Enforcing ] || setenforce 0
-livemedia-creator --make-iso --no-virt --ks "$QUI/mocha-os.ks" --lorax-templates "$WORK/lorax" --project "Mocha OS" --releasever 1.1 \
-    --volid "Mocha-OS-1.1" --iso-only --iso-name Mocha-OS-1.1.iso --resultdir "$WORK/out" --logfile "$WORK/lmc.log"
+livemedia-creator --make-iso --no-virt --ks "$QUI/mocha-os.ks" --lorax-templates "$WORK/lorax" --project "Mocha OS" --releasever 1.2 \
+    --volid "Mocha-OS-1.2" --iso-only --iso-name Mocha-OS-1.2.iso --resultdir "$WORK/out" --logfile "$WORK/lmc.log"
 echo "== 4/4 Consegna"
-cp "$WORK/out/Mocha-OS-1.1.iso" "$OUT/$NOME.iso" && chown "$UTENTE": "$OUT/$NOME.iso"
+cp "$WORK/out/Mocha-OS-1.2.iso" "$OUT/$NOME.iso" && chown "$UTENTE": "$OUT/$NOME.iso"
 ( cd "$OUT" && sha256sum "$NOME.iso" > "$NOME.iso.sha256" && chown "$UTENTE": "$NOME.iso.sha256" )
 echo "Fatto: $OUT/$NOME.iso"

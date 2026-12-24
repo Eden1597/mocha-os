@@ -83,6 +83,9 @@ def layout(a):
             dock = g
         else:
             barra = barra or g
+    # il vetro cambia con l'ora e con lo sfondo di questo PC: nel pacchetto è sempre quello di giorno
+    barra["panel"]["normal"]["backgroundColor"]["alpha"] = 0.44
+    dock["panel"]["normal"]["backgroundColor"]["alpha"] = 0.32
     d = {k: v for k, v in a["io.github.daydve.fancytasksng"][0][1].items() if k in DOCK_STILE}
     d["launchers"] = ",".join("applications:%s.desktop" % x for x in DOCK_APP)
     def pannello(colori):

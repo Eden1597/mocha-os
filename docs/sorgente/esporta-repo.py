@@ -125,6 +125,21 @@ def sfondi(repo):
         shutil.copy(j, dst)
 
 
+# vetro di giorno (daycycle.py, «medio»): sul PC da cui si esporta cambia con l'ora e con lo sfondo, nel pacchetto è sempre questo
+VETRO = {"dialogs/background.svg": "0.7", "widgets/background.svg": "0.62", "widgets/tooltip.svg": "0.8"}
+
+
+def vetro(repo):
+    for f, v in VETRO.items():
+        p = os.path.join(repo, "plasma/desktoptheme/MochaGlass", f)
+        with open(p, encoding="utf-8") as h:
+            t, n = re.subn(r'(fill="currentColor" fill-opacity=")[0-9.]+"', r'\g<1>%s"' % v, h.read())
+        if n != 9:                                        # quattro angoli, quattro lati e il centro
+            sys.exit("Vetro di %s: trovati %d pezzi invece di 9" % (f, n))
+        with open(p, "w", encoding="utf-8") as h:
+            h.write(t)
+
+
 def icone(repo):
     import tarfile
     dst = os.path.join(repo, "icone")
@@ -284,6 +299,7 @@ def main():
                 os.makedirs(os.path.join(repo, verso), exist_ok=True)
                 shutil.copy2(p, os.path.join(repo, verso))
     sfondi(repo)
+    vetro(repo)
     icone(repo)
     subprocess.run([sys.executable, os.path.join(SH, "mochaglass-fixes/pacchetto/predefiniti.py"), repo], check=True)
     # mappa cartella del repository -> percorso nella home, per il pacchetto RPM (setup/pacchetto)
