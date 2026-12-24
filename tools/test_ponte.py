@@ -84,8 +84,8 @@ console.log(ok, Math.round(performance.now() - t0));"""
         self.assertEqual(P.solo_link("javascript:alert(1)"), "")
 
     def test_host(self):
-        ok = lambda h: P.host_ammesso(h, ["192.168.1.7"], "mn56.local")
-        self.assertTrue(ok("192.168.1.7:47811") and ok("mn56.local:47811") and ok("MN56.local.:47811"))
+        ok = lambda h: P.host_ammesso(h, ["192.168.1.7"], "mocha-os.local")
+        self.assertTrue(ok("192.168.1.7:47811") and ok("mocha-os.local:47811") and ok("MOCHA-OS.local.:47811"))
         self.assertFalse(ok("cattivo.it:47811") or ok("") or ok(None) or ok("192.168.1.7.cattivo.it"))
 
     def test_firewall(self):
