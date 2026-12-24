@@ -2,7 +2,30 @@
 
 Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una versione.
 
-## 1.0 — 23 dicembre 2026
+## 1.0 — 24 dicembre 2026
+
+### Meno KDE in vista
+
+- **Finestre dei permessi in stile Mocha:** condivisione dello schermo, permessi delle app, password del Wi-Fi e abbinamento Bluetooth. Se la nostra finestra non parte, risponde quella di KDE.
+- **Studio e Store** usano interruttori, menu e cursori di Mocha. Le domande di «Converti immagini», «Condividi» e degli strumenti PDF sono in una scheda Mocha.
+- **Tasto destro nei campi di testo:** Taglia, Copia, Incolla e Seleziona tutto.
+- **Dock, menu di Dolphin e Kate in italiano.** Kate era a metà in inglese perché il pacchetto non porta la traduzione: la nostra si toglie da sola quando arriva quella vera.
+
+### Più difficile sbagliare
+
+- **«Sicuro?» prima di cancellare** note da fare, testi pronti, sessioni, chiavi e telefoni collegati. Un doppio clic non basta a confermare.
+- **Tastiera:** Tab, Invio ed Esc funzionano in tutte le finestre degli strumenti.
+- **Avvisi che dicono cosa fare:** senza Internet, con un PDF protetto o con una cartella in cui non si può scrivere. Se manca un programma c'è il pulsante «Installa».
+- **Colore d'accento sempre leggibile:** un colore fisso troppo scuro viene schiarito.
+
+### Correzioni
+
+- **L'isola** non si blocca più quando gli schermi si spengono.
+- **La schermata di blocco** consuma meno: lo sfondo animato si ferma a schermo spento.
+- **Widget:** niente più icone che diventano macchie piene, scritte più leggibili.
+- **«Giochi», «Oggi» e gli altri strumenti** hanno una schermata utile anche su un PC appena installato.
+
+## 0.8 — 23 dicembre 2026
 
 ### Per chi installa Mocha OS
 
