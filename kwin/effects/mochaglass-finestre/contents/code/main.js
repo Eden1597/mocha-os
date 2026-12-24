@@ -47,9 +47,20 @@ function inside(p, g) {
 }
 
 // ------------------------------------------------------------------ apertura e chiusura
+// Una finestra, un solo animatore. "Scala" e "Dissolvenza" di KDE, se accese insieme a questo effetto, finiscono in
+// un altro momento: all'apertura la sfocatura si spegne per un paio di fotogrammi, in chiusura la finestra gia'
+// svanita ricompare debole a grandezza piena. Chi prenota la finestra le ferma. Va fatto PRIMA di
+// WindowForceBlurRole, perche' "Scala", fermandosi, lo toglie. "Planata" e "A pezzi" sono scelte di Studio: restano.
+function prenota(w, role) {
+    if (effects.isEffectLoaded("glide")) return;
+    if (role === Effect.WindowClosedGrabRole && effects.isEffectLoaded("fallapart")) return;
+    effect.grab(w, role);
+}
+
 function opened(w) {
     if (effects.hasActiveFullScreenEffect || !animWindow(w) || !w.visible) return;
     if (effect.isGrabbed(w, Effect.WindowAddedGrabRole)) return;
+    prenota(w, Effect.WindowAddedGrabRole);
     const c = centre(w);
     let origin = c;
     const p = state.press;
@@ -98,6 +109,7 @@ function closed(w) {
     forget(w);
     if (effects.hasActiveFullScreenEffect || !animWindow(w) || !w.visible || w.skipsCloseAnimation) return;
     if (effect.isGrabbed(w, Effect.WindowClosedGrabRole)) return;
+    prenota(w, Effect.WindowClosedGrabRole);
     if (w.mochaIn) { cancel(w.mochaIn); delete w.mochaIn; }
     if (diMocha(w)) { ritira(w); return; }
     const c = centre(w);

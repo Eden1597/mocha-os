@@ -80,6 +80,12 @@ class SystemTargetsTest(unittest.TestCase):
         self.assertEqual(kwin.apply(self.v, writer=lambda *a: got.append(a), reconf=lambda: None), "ok")
         self.assertTrue(got)
 
+    def test_zoom_never_doubles_mochaglass_finestre(self):
+        # "Scala" di KDE insieme a mochaglass-finestre: la sfocatura si spegne a fine apertura
+        self.v["kwin.openEffect"] = "scale"
+        w = {k: val for f, g, k, val in kwin.writes(self.v)}
+        self.assertIs(w["scaleEnabled"], False)
+
     def test_theme_svg_scales_with_radius(self):
         a = theme.frame_svg(4, 0.8, 0.1, 0.3)
         b = theme.frame_svg(30, 0.8, 0.1, 0.3)

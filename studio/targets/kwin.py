@@ -1,7 +1,7 @@
 """Finestre ed effetti: sfocatura, animazioni, effetti di KWin, bordi Darkly, trasparenze, Alt+Tab."""
 from .common import H, kwrite, run
 
-OPEN = {"scale": "scaleEnabled", "glide": "glideEnabled"}
+OPEN = {"glide": "glideEnabled"}  # lo "Zoom" lo fa già mochaglass-finestre: vedi scaleEnabled in writes()
 MINI = {"magiclamp": "magiclampEnabled", "squash": "squashEnabled"}
 ANGOLI = {"tl": ("TopLeft", 7), "tr": ("TopRight", 1), "bl": ("BottomLeft", 5), "br": ("BottomRight", 3)}
 DESK = {"slide": "slideEnabled", "fadedesktop": "fadedesktopEnabled", "cube": "cubeEnabled"}
@@ -19,6 +19,8 @@ def writes(v):
     for table, pid in ((OPEN, "kwin.openEffect"), (MINI, "kwin.minimizeEffect"), (DESK, "kwin.desktopEffect")):
         for name, key in table.items():
             w.append(P + (key, v[pid] == name))
+    # mai insieme a mochaglass-finestre: due animazioni sulla stessa finestra spengono la sfocatura per un attimo
+    w.append(P + ("scaleEnabled", False))
     w.append(P + ("wobblywindowsEnabled", v["kwin.wobbly"]))
     w.append(P + ("fallapartEnabled", v["kwin.closeFx"] == "fallapart"))
     w.append(P + ("translucencyEnabled", v["kwin.moveTranslucency"]))
