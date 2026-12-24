@@ -197,7 +197,7 @@ def main(argv):
     if problems:
         subprocess.run(["notify-send", "-a", "Mocha OS", "-u", "critical", "-i", "dialog-warning",
                         "Mocha OS dopo l'aggiornamento", "\n".join("• " + p for p in problems)])
-    elif fixed:
+    elif fixed and st.get("versioni"):                # al primo avvio di un PC nuovo non c'è stato nessun aggiornamento
         subprocess.run(["notify-send", "-a", "Mocha OS", "-i", "security-high", "Mocha OS è rimasto com'era",
                         "Dopo l'aggiornamento ho rimesso a posto: " + ", ".join(fixed) + "."])
     elif changed and "--dnf" in argv:

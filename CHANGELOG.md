@@ -15,7 +15,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Finestre di Mocha OS:** quando le chiudi si allontanano verso il fondo.
 - **Cambio tema più rapido:** circa 6 secondi e mezzo invece di 9 e mezzo.
 - **Aggiornamenti:** l'icona nella barra compare solo quando ce ne sono.
-- **PC appena installati:** dock con le app della presentazione, isola con la sola ora e un solo widget, l'orologio in alto a sinistra. Meteo, musica e gli altri si aggiungono da Studio. Sugli schermi piccoli il dock si riduce in proporzione.
+- **PC appena installati:** dock con le app della presentazione, isola con la sola ora e un solo widget, l'orologio in alto a sinistra. Meteo, musica e gli altri si aggiungono da Studio. Sugli schermi piccoli il dock si riduce in proporzione. Al primo avvio la schermata di accesso non si blocca più, il «Buongiorno» non copre più il Benvenuto, Alt+Spazio apre sempre Hover e la finestra della password è sempre quella di Mocha OS.
 
 ### Mocha AI anche senza un'IA
 

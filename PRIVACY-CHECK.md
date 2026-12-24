@@ -172,7 +172,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `setup/pacchetto/mappa.json` (righe 27, 27, 29, 29)
 - `setup/pacchetto/mocha-os.spec` (righe 156)
 - `setup/pacchetto/mochaos-aggiorna` (righe 399)
-- `setup/pacchetto/predefiniti.py` (righe 94, 94, 95, 95, 96, 96, 99, 118, 118, 118, 173, 236 …)
+- `setup/pacchetto/predefiniti.py` (righe 94, 94, 95, 95, 96, 96, 99, 118, 118, 118, 173, 238 …)
 - `setup/pacchetto/prepara.py` (righe 72, 73)
 - `setup/terminale-kitty.sh` (righe 6)
 - `studio/backup.py` (righe 14, 15, 16)

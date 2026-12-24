@@ -296,6 +296,12 @@ systemctl enable mocha-nome.service
 echo "mocha-os" > /etc/hostname
 # SSH spento: la regola che lo tiene spento può essere installata dopo openssh, che allora si è già acceso
 systemctl disable sshd.service sshd.socket
+# firewall: le regole da PC di casa, che le portava fedora-release. Con quelle da server anche solo guardarne lo stato chiede la password
+ln -sfn org.fedoraproject.FirewallD1.desktop.policy.choice /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy
+ln -sfn org.fedoraproject.FirewallD1.desktop.rules.choice /usr/share/polkit-1/rules.d/org.fedoraproject.FirewallD1.rules
+# ogni PC deve nascere con la sua identità, non con quella della macchina che costruisce
+: > /etc/machine-id
+rm -f /var/lib/systemd/random-seed /root/anaconda-ks.cfg /root/original-ks.cfg
 %end
 
 %post --nochroot --erroronfail
@@ -322,5 +328,6 @@ done
 FUSIONE="$(rpm --root "$R" -qa --qf '%{NAME}|%{VENDOR}\n' | grep '|RPM Fusion' | grep -vE '^rpmfusion-(non)?free-(release|appstream-data)' || true)"
 [ -z "$FUSIONE" ] || { echo "DI TROPPO $FUSIONE"; exit 1; }
 grep -q '^ID=mochaos$' "$R/usr/lib/os-release" || { echo "NOME DEL SISTEMA SBAGLIATO"; exit 1; }
+readlink "$R/usr/share/polkit-1/rules.d/org.fedoraproject.FirewallD1.rules" | grep -q desktop || { echo "FIREWALL DA SERVER"; exit 1; }
 [ ! -L "$R/etc/systemd/system/multi-user.target.wants/sshd.service" ] || { echo "SSH ACCESO"; exit 1; }
 %end

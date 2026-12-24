@@ -172,6 +172,7 @@ fi
 %{_userunitdir}/mochaos-primo-avvio.service
 %{_userunitdir}/plasma-plasmashell.service.d/moch*.conf
 %{_userunitdir}/plasma-kwin_wayland.service.d/moch*.conf
+%{_userunitdir}/plasma-polkit-agent.service.d/mochaos.conf
 %{_userpresetdir}/80-mochaos.preset
 %{_udevrulesdir}/70-mochaos-uinput.rules
 %{_libexecdir}/mochaos-iphone-rete

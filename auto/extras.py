@@ -614,6 +614,9 @@ class Extras:
     def maybe_today(self):
         now = datetime.datetime.now()
         today = now.strftime("%Y-%m-%d")
+        # nella sessione di prova coprirebbe «Prova o Installa», al primo accesso il Benvenuto
+        if os.path.exists("/run/initramfs/live") or not os.path.exists(os.path.join(HOME, ".config/mochaglass/benvenuto-visto")):
+            return False
         if 5 <= now.hour < 13 and self.st.get("oggi") != today and not self.auto.locked:
             self.st["oggi"] = today
             self.save()

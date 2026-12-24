@@ -216,7 +216,7 @@ def reti():
 
 
 def nome_rete():
-    """Il nome con cui il telefono trova questo PC anche se cambia indirizzo («mn56.local»), o ""."""
+    """Il nome con cui il telefono trova questo PC anche se cambia indirizzo («mocha-os.local»), o ""."""
     try:
         r = subprocess.run(["busctl", "call", "--json=short", "org.freedesktop.Avahi", "/", "org.freedesktop.Avahi.Server", "GetHostNameFqdn"],
                            capture_output=True, text=True, timeout=3)

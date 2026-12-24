@@ -180,7 +180,9 @@ theme=Darkly
     c["kwalletrc"] = ("[Wallet]\nClose When Idle=false\nClose on Screensaver=false\nEnabled=true\nFirst Use=false\n"
                       "Leave Open=true\nPrompt on Open=false\nUse One Wallet=true\n")
     c["kglobalshortcutsrc"] = ("[kwin]\nMochaGlassFrost=Meta+Alt+F,none,Mocha OS: vetro appannato sulle finestre dietro\n"
-                               "Window Above Other Windows=Meta+Shift+T,none,Tieni la finestra sopra le altre\n")
+                               "Window Above Other Windows=Meta+Shift+T,none,Tieni la finestra sopra le altre\n"
+                               # Alt+Spazio apre Hover: senza questa riga, dal secondo accesso se lo riprende KRunner
+                               "\n[services][org.kde.krunner.desktop]\n_launch=Alt+F2\\tSearch\n")
     c["darklyrc"] = leggi(os.path.join(HOME, ".config/darklyrc"))
     # Kitty: il file generato da Mocha, con l'accento di partenza al posto di quello di oggi
     k = leggi(os.path.join(HOME, ".config/kitty/kitty.conf"))

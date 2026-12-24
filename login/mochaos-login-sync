@@ -99,11 +99,14 @@ def colori():
     src = os.path.join(UH, ".config/kdeglobals")
     if not os.path.isfile(src):
         return
-    os.makedirs(os.path.join(GH, ".config"), exist_ok=True)
-    dst = os.path.join(GH, ".config/kdeglobals")
+    # la cartella deve essere sua: se resta di root, al primo avvio la schermata di accesso non può scriverci e si blocca
+    g, cfg = pwd.getpwnam(GU), os.path.join(GH, ".config")
+    os.makedirs(cfg, exist_ok=True)
+    if os.stat(cfg).st_uid != g.pw_uid:
+        os.chown(cfg, g.pw_uid, g.pw_gid)
+    dst = os.path.join(cfg, "kdeglobals")
     with open(src, "rb") as fh:
         if scrivi(dst, fh.read()):
-            g = pwd.getpwnam(GU)
             os.chown(dst, g.pw_uid, g.pw_gid)
             print("colori aggiornati")
 
