@@ -331,6 +331,13 @@ PlasmoidItem {
                 icon.name: "system-run"
                 onClicked: root.launch(tile.srcModel, tile.idx)
             }
+            PC3.MenuItem {       // un programma Windows (le sue voci le scrive mochaglass-windows/win.py)
+                readonly property string voce: { const m = /(mochawin-[A-Za-z0-9._-]+)\.desktop/.exec(tile.favId); return m ? m[1] : "" }
+                visible: voce !== ""; height: visible ? implicitHeight : 0
+                text: "Disinstalla"
+                icon.name: "edit-delete"
+                onClicked: mochaApri.connectSource("python3 \"$HOME/.local/share/mochaglass-windows/win.py\" disinstalla " + voce)
+            }
         }
     }
 

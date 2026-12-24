@@ -82,7 +82,7 @@ def scarta(nome):
 # cartelle da lasciare fuori solo in quel punto (altrove lo stesso nome è codice: accent/steam)
 # l'ambiente Wine di «Programmi Windows»: file di Microsoft e dati di chi usa il PC
 # iphone/servizi: copie dei servizi che stanno già in systemd/user
-SCARTA_PERCORSI = ["mochaglass-fixes/steam", "mochaglass-windows/prefix", "mochaglass-iphone/servizi"]
+SCARTA_PERCORSI = ["mochaglass-fixes/steam", "mochaglass-windows/prefix", "mochaglass-windows/dati", "mochaglass-iphone/servizi"]
 # file NUOVI ancora in lavorazione altrove, da non salvare per ora: MOCHA_SALTA="mochaglass-accent/a.py:…" salva.sh
 # (non usarlo con un file già salvato: sparirebbe dall'archivio)
 SALTA = set(filter(None, os.environ.get("MOCHA_SALTA", "").split(":")))

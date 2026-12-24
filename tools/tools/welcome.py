@@ -100,7 +100,7 @@ FUNZIONI = [
 ]
 # queste non si accendono: si aprono per scegliere come usarle
 DA_APRIRE = {"ai": MT + ["impostazioni", "ai"],
-             "windows": ["python3", os.path.join(core.HOME, ".local/share/mochaglass-windows/win.py"), "configura"]}
+             "windows": MT + ["windows"]}
 SERVIZI = {"tv": "mochaglass-tv-controller.service", "isola": "mochaglass-island.service"}
 GIOCO_SPENTO = os.path.join(core.CONF, "gioco-auto-spento")          # lo legge mochaglass-auto
 WIDGET = {"orologio": "org.cristiano.mgclock", "meteo": "org.cristiano.mgweather", "musica": "org.cristiano.mgmusic"}

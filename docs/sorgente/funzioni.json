@@ -512,10 +512,11 @@
   },
   {
    "a": "giochi",
-   "n": "Mocha Windows",
-   "d": "Programmi Windows (.exe, .msi) con Wine, senza configurazioni complicate.",
-   "c": "Doppio clic su un .exe",
-   "q": "2026-12-16"
+   "n": "Programmi Windows",
+   "d": "Trascina un .exe o un .msi e lo installi. Una finestra mostra i programmi Windows, con Apri, Apri cartella e Disinstalla. Vedono solo le cartelle che permetti tu.",
+   "c": "Doppio clic su un .exe, oppure «Programmi Windows» nel menu",
+   "q": "2026-12-24",
+   "nuovo": true
   },
   {
    "a": "file",

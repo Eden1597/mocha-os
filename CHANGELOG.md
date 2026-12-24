@@ -4,6 +4,16 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ## 1.0 — 24 dicembre 2026
 
+### Programmi Windows
+
+- **Una finestra sola:** mostra i programmi Windows installati, con Apri, Apri cartella e Disinstalla. Ci trascini un .exe, un .msi o uno .zip per installarlo o usarlo subito. È nel menu, in Hover e in Impostazioni › App.
+- **Niente terminale:** su un PC nuovo il pulsante «Attiva» scarica Wine e chiede la password.
+- **Disinstalla funziona davvero:** controlla che il programma sia sparito e, se resta la sua cartella, propone di spostarla nel Cestino. C'è anche col tasto destro nel menu e nel dock.
+- **Cartella dei programmi a portata di mano:** «Programmi Windows» nella barra laterale di Dolphin e disco P: nelle finestre Apri e Salva di Windows, accanto a «Le tue cartelle» (D:) con Scaricati, Scrivania e le altre.
+- **Cartelle permesse:** di serie vedono Scrivania, Scaricati, Documenti, Immagini, Musica e Video. Il resto della cartella personale e gli altri dischi per loro non esistono. Possono ancora usare Internet e vedere le finestre di alcune app meno recenti.
+- **I file .iso, .zip e gli altri** restano alle app di Mocha OS: un programma Windows non può più prenderseli.
+- **La prima volta chiede:** da dove viene il file, chi dice di averlo fatto e, quando c'è, il programma equivalente per Linux.
+
 ### Temi fatti da te
 
 - **«Crea un tema» in Mocha Studio > Temi:** scegli nome, sfondo (uno dei nostri o una tua foto), colori dello sfondo, accento, forma delle icone e suoni, e vedi subito giorno e notte.
@@ -626,11 +636,7 @@ In Spotlight compare come primo risultato («Promemoria domani alle 09:00… · 
 
 **Mocha Store › GitHub.** Accanto a ogni progetto compaiono i sistemi per cui pubblica file (Linux, Windows, macOS, Android). «Installa» c'è solo se esiste davvero un file installabile su questo PC; altrimenti c'è il motivo («Solo Windows», «Nessuna versione da scaricare»…). La casella **Solo installabili** nasconde gli altri.
 
-**Mocha Windows** (programmi Windows). Si attiva una volta con `sudo bash ~/.local/share/mochaglass-fixes/mocha-windows.sh` (installa Wine da Fedora, circa 600-900 MB). Dopo:
-- doppio clic su un `.exe` o `.msi` lo installa o lo avvia; in Dolphin, tasto destro › **Mocha Windows**;
-- i programmi installati compaiono nel menu delle app;
-- in Mocha Store i progetti GitHub solo per Windows mostrano **Installa (Windows)**;
-- Impostazioni › App › **Mocha Windows** apre le impostazioni di Wine.
+**Mocha Windows** (programmi Windows): doppio clic su un `.exe` o `.msi`. Dal 24 dicembre 2026 c'è la finestra «Programmi Windows», vedi in alto.
 
 ---
 

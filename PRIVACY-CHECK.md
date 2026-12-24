@@ -88,7 +88,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `tools/test_portale.py` (righe 33, 33)
 - `tools/tools/perche.py` (righe 24)
 
-## Nome utente (235)
+## Nome utente (234)
 
 - `accent/accent.sh` (righe 102)
 - `accent/vivi.py` (righe 2, 13)
@@ -167,10 +167,9 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `setup/iso/controlla-iso.py` (righe 109, 111)
 - `setup/iso/mocha-live.sh` (righe 20, 21)
 - `setup/mattina.sh` (righe 11)
-- `setup/mocha-windows.sh` (righe 11)
 - `setup/pacchetto/layout-iniziale.js` (righe 28, 30, 32, 39, 40, 54, 56, 66)
 - `setup/pacchetto/mappa.json` (righe 27, 27, 29, 29)
-- `setup/pacchetto/mocha-os.spec` (righe 156)
+- `setup/pacchetto/mocha-os.spec` (righe 158)
 - `setup/pacchetto/mochaos-aggiorna` (righe 399)
 - `setup/pacchetto/predefiniti.py` (righe 94, 94, 95, 95, 96, 96, 99, 118, 118, 118, 173, 238 …)
 - `setup/pacchetto/prepara.py` (righe 72, 73)

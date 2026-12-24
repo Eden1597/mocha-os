@@ -215,7 +215,8 @@ def remove_github(repo):
     elif m["kind"] == "flatpak" and m.get("ref"):
         subprocess.run(["flatpak", "uninstall", "--user", "-y", "--noninteractive", m["ref"]], check=True)
     elif m["kind"] == "windows" and m.get("windows"):
-        subprocess.run([sys.executable, G.WIN_RUNNER, "remove", m["windows"]])
+        if subprocess.run([sys.executable, G.WIN_RUNNER, "remove", m["windows"]]).returncode:
+            raise SystemExit("«%s» c'è ancora: forse la disinstallazione è stata annullata." % m["windows"])
     for p in m.get("files") or []:
         if os.path.exists(p):
             os.remove(p)

@@ -1,16 +1,10 @@
 [Desktop Entry]
 Type=Service
 MimeType=application/x-ms-dos-executable;application/x-msdownload;application/x-msi;application/vnd.microsoft.portable-executable;application/zip;
-Actions=installa;avvia
-X-KDE-Submenu=Mocha Windows
+Actions=apri
 X-KDE-Priority=TopLevel
 
-[Desktop Action installa]
-Name=Installa su Mocha (Windows)
-Icon=wine
-Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-windows/win.py install %f
-
-[Desktop Action avvia]
-Name=Avvia con Mocha Windows
-Icon=media-playback-start
-Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-windows/win.py run %f
+[Desktop Action apri]
+Name=Apri con Programmi Windows
+Icon=mochaglass-windows
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py windows %f

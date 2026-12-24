@@ -99,7 +99,7 @@ CATEGORIES = [
     {"id": "app", "sym": "view-app-grid-symbolic", "title": "App", "icon": "preferences-desktop-default-applications", "desc": "App predefinite, avvio e permessi",
      "quick": ["browser", "pronte", "profili"],
      "items": [T("store", "Mocha Store", "Installa e aggiorna le app", "mochaglass-store", "installa aggiorna negozio"),
-               T("windows", "Mocha Windows", "Programmi Windows (.exe, .msi): impostazioni di Wine", "mochaglass-windows", "windows exe msi wine programmi"),
+               T("windows", "Programmi Windows", "Apri, disinstalla e scegli cosa possono vedere", "mochaglass-windows", "windows exe msi wine programmi disinstalla cartelle permesse"),
                P("kcm_componentchooser", "App predefinite", "Browser, posta, lettore musicale…", "preferences-desktop-apps-symbolic", "predefinite browser"),
                P("kcm_filetypes", "Tipi di file", "Con cosa aprire ogni tipo di file", "text-x-generic-symbolic", "apri con estensione"),
                P("kcm_autostart", "Avvio automatico", "App che partono all'accesso", "system-run-symbolic", "avvio esecuzione automatica"),
@@ -146,7 +146,7 @@ TOOLS = {
     "checkup": [os.path.join(core.HOME, ".local/share/mochaglass-checkup/checkup.py")],
     "sottotitoli": [MT, "sottotitoli"], "cattura-lunga": [MT, "cattura-lunga"], "trasmetti": [MT, "trasmetti"], "ponte": [MT, "telefono"], "benessere": [MT, "benessere"], "custodia": [MT, "custodia"],
     "chiedi": [MT, "chiedi"], "lens": [MT, "lens"],
-    "windows": ["python3", os.path.join(core.HOME, ".local/share/mochaglass-windows/win.py"), "configura"],
+    "windows": [MT, "windows"],
 }
 AI_DIR = os.path.join(core.HOME, ".local/share/mochaglass-ai")
 

@@ -244,6 +244,8 @@ TOOLS = [  # (parole, comando mt, testo, sottotesto, icona)
      "Chi usa processore, memoria e disco · Meta+Esc", "speedometer"),
     (("pulizia", "pulisci", "spazio disco", "libera spazio", "disco pieno"), "pulizia", "Pulizia",
      "Cosa occupa spazio e quanto si recupera", "edit-clear-all"),
+    (("programmi windows", "exe", "disinstalla programma windows", "wine"), "windows", "Programmi Windows",
+     "Apri, disinstalla e installa i file .exe e .msi", "mochaglass-windows"),
     (("incolla come", "incolla senza formattazione", "incolla speciale"), "incolla", "Incolla come…",
      "Le forme utili di quello che hai copiato · Meta+Shift+V", "edit-paste"),
     (("custodia", "backup", "copia di sicurezza", "salva i file", "file cancellato"), "custodia", "Custodia",

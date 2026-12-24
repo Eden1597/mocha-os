@@ -48,6 +48,8 @@ Requires:       wl-clipboard
 Requires:       python3-cryptography
 Requires:       kf6-prison
 Requires:       restic
+# il recinto dei programmi Windows; Wine lo scarica chi lo vuole, da «Programmi Windows»
+Requires:       bubblewrap
 Requires:       libsecret
 Requires:       libgudev
 Requires:       gnome-network-displays
