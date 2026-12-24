@@ -21,6 +21,7 @@ Window {
     property string err: ""
     property bool dettagli: false
 
+    Shortcut { sequence: "Escape"; enabled: win.aperta && !campo.activeFocus; onActivated: api.annulla() }      // fuoco su un pulsante (Tab)
     Component.onCompleted: api.avvia()
 
     Connections {

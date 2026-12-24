@@ -14,15 +14,17 @@ Rectangle {
     readonly property bool aLinea: /^(document|edit|folder|go|list|media|view)-|^(download|update-none|unlock|system-reboot)$|-symbolic$/.test(icon)
     property real size: 14
     signal clicked()
+    activeFocusOnTab: true
     Accessible.role: Accessible.Button; Accessible.name: text; Accessible.onPressAction: b.clicked()
     implicitHeight: 40; implicitWidth: row.implicitWidth + 32
     radius: height / 2
     color: primary || selected ? tinta : (ma.containsMouse || activeFocus ? (danger ? Theme.alpha(Theme.red, 0.2) : Qt.rgba(1, 1, 1, 0.12)) : Qt.rgba(1, 1, 1, 0.06))
-    border.width: activeFocus && !primary ? 2 : 0; border.color: selected ? Theme.text : tinta
+    border.width: activeFocus ? 2 : 0; border.color: primary || selected ? Theme.text : tinta
     scale: ma.pressed ? 0.96 : 1
     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
     Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
     Keys.onReturnPressed: b.clicked()
+    Keys.onEnterPressed: b.clicked()
     Keys.onSpacePressed: b.clicked()
     Row {
         id: row; anchors.centerIn: parent; spacing: 8

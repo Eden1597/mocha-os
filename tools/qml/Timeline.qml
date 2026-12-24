@@ -34,6 +34,8 @@ Window {
         sel = { a: a, b: a + 3600, m: api.moment(offset, a, a + 3600) }
     }
 
+    // col fuoco su un pulsante (Tab) i tasti non passano da `keys`
+    Shortcut { sequence: "Escape"; enabled: !keys.activeFocus && !nameIn.activeFocus; onActivated: { if (win.sel) { win.sel = null; keys.forceActiveFocus() } else Qt.quit() } }
     Item {
         id: keys
         focus: true

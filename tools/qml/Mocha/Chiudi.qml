@@ -11,8 +11,10 @@ Rectangle {
     scale: ma.pressed ? 0.94 : 1
     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
     Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
+    activeFocusOnTab: true
     Accessible.role: Accessible.Button; Accessible.name: "Chiudi"
     Keys.onReturnPressed: c.clicked()
+    Keys.onEnterPressed: c.clicked()
     Keys.onSpacePressed: c.clicked()
     Repeater {
         model: [45, -45]

@@ -40,6 +40,8 @@ Window {
         Behavior on scale { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutBack } }
         Behavior on opacity { NumberAnimation { duration: Theme.ms(120) } }
 
+        Shortcut { sequence: "Escape"; enabled: !!win.activeFocusItem && !("selectedText" in win.activeFocusItem)      // fuoco su un pulsante (Tab)
+                   onActivated: { if (win.editing) { win.editing = null; q.forceActiveFocus() } else Qt.quit() } }
         // ---- scelta
         ColumnLayout {
             anchors.fill: parent; spacing: 12
