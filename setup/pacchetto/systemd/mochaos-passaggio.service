@@ -1,0 +1,7 @@
+[Unit]
+Description=Mocha OS: misure nuove di barra e dock dopo l'aggiornamento (una volta sola)
+After=plasma-workspace.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/mochaos-aggiorna --passaggio

@@ -20,6 +20,7 @@ Nella home resta l'elenco di quello che è stato installato: ~/.local/state/moch
   mochaos-aggiorna --prova    dice cosa farebbe, senza toccare nulla
   mochaos-aggiorna --stato    versione installata nel sistema e nella home
   mochaos-aggiorna --ripara   rimette a posto TUTTO il codice di Mocha (anche se la versione è la stessa) e i servizi
+  mochaos-aggiorna --passaggio  porta alle misure nuove barra, dock e Hover di chi arriva dalla 1.0 (lo fa da solo, una volta)
   mochaos-aggiorna --inizio   riporta aspetto e scrivania al primo avvio (prima ne salva una copia)
 
 Chi sviluppa Mocha direttamente nella home crea ~/.config/mochaos/sviluppo: allora non tocca nulla.
@@ -244,6 +245,9 @@ def _aggiorna(prova=False):
     with open(tmp, "w") as f:
         json.dump({"versione": ver, "aggiornato": time.strftime("%Y-%m-%d %H:%M:%S"), "file": nuovi}, f, indent=0)
     os.replace(tmp, STATO)
+    if stato["versione"] == "1.0" and ver != "1.0":
+        with open(da_passare(), "w") as f:
+            f.write(ver + "\n")
 
     dopo(prima_volta, ver, stato["versione"], cambiati + predefiniti, fatti["copiati"])
     if cambiati or predefiniti:
@@ -344,6 +348,135 @@ def inizio():
     return 0
 
 
+# ------------------------------------------------------------------ dalla 1.0 alla 1.1: le misure nuove
+# Un gruppo cambia solo se è ancora tutto com'era nella 1.0: chi ha ritoccato la barra o il dock li ritrova uguali.
+# (posto, widget, chiave, percorso nel JSON, prima, dopo); la chiave «altezza» è quella del pannello. In «prima» un elenco
+# sono i valori possibili (un tema applicato da Studio ne scriveva altri), None vuol dire che non conta.
+_N = "panel.normal."
+_ANGOLI = [_N + "radius.corner." + a for a in ("topLeft", "topRight", "bottomRight", "bottomLeft")]
+_COL = "luisbocanegra.panel.colorizer"
+PASSAGGIO = {
+    "barra": [("top", "", "altezza", "", 46, 36), ("top", _COL, "globalSettings", _N + "backgroundColor.enabled", False, True),
+              ("top", _COL, "globalSettings", _N + "border.enabled", False, True), ("top", _COL, "globalSettings", _N + "border.width", 0, 1)]
+             + [("top", _COL, "globalSettings", a, [17, 14], 18) for a in _ANGOLI]
+             + [("top", _COL, "globalSettings", _N + k, None, v) for k, v in (
+                 ("backgroundColor.sourceType", 0), ("backgroundColor.custom", "#06060a"), ("border.color.enabled", True),
+                 ("border.color.sourceType", 1), ("border.color.systemColor", "highlightColor"),
+                 ("border.color.systemColorSet", "View"), ("border.color.alpha", 0.35))],
+    "dock": [("bottom", "", "altezza", "", ["112*", 112], "76*"), ("bottom", "io.github.daydve.fancytasksng", "iconSizePx", "", ["84*", 84], "56*"),
+             ("bottom", _COL, "globalSettings", _N + "backgroundColor.alpha", [0.32, 0.42], {"0.32": 0.22})]
+            + [("bottom", _COL, "globalSettings", a, 34, 23) for a in _ANGOLI],
+    "hover": [("top", "org.cristiano.mochahover", "studioStyle", "fieldHeight", 80, 64),
+              ("top", "org.cristiano.mochahover", "studioStyle", "fontSize", 25, 20),
+              ("top", "org.cristiano.mochahover", "studioStyle", "iconSize", 49, 38)],
+    "controlli": [("top", "org.cristiano.quicktoggles", "studioStyle", "compactSpacing", 20, 8)],
+}
+# le stesse voci in Mocha Studio, che scrive solo quelle diverse dalla partenza: con le partenze nuove, a chi tiene
+# le sue misure vanno scritte quelle vecchie, altrimenti Studio mostrerebbe valori che non sono quelli sullo schermo
+STUDIO_10 = {
+    "barra": {"top.height": 46, "top.bgMode": "none", "top.bgColor": "#1e1e2e", "top.radius": 14, "top.border": 0,
+              "top.borderMode": "custom", "top.borderAlpha": 0.1},
+    "dock": {"dock.height": 112, "dock.radius": 34, "dock.iconSizePx": 84},
+    "hover": {"spot.fieldHeight": 80, "spot.fontSize": 25, "spot.iconSize": 49},
+    "controlli": {"qt.compactSpacing": 20},
+}
+PASSAGGIO_JS = """
+var G = DATI, esito = {}, pp = panels();
+function misura(v, p, base) {                        // «84*»: misura ridotta in proporzione sugli schermi piccoli
+    if (typeof v != "string") return v;
+    return Math.round(parseInt(v) * Math.min(1, screenGeometry(p.screen).width / base));
+}
+function prendi(o, via) { var k = via.split("."); for (var i = 0; i < k.length && o !== undefined && o !== null; i++) o = o[k[i]]; return o; }
+function metti(o, via, v) {
+    if (v !== null && typeof v == "object") { v = v[String(prendi(o, via))]; if (v === undefined) return; }      // «da questo a quello»
+    var k = via.split("."); for (var i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = v; }
+function uguale(a, b) {
+    if (typeof b == "boolean") return a === b || String(a) == String(b);
+    return a !== undefined && a !== null && a !== "" && Math.abs(Number(a) - b) <= (b > 40 ? 1 : 0.001);
+}
+function ogni(g, fai) {
+    var trovati = 0;
+    for (var r = 0; r < G[g].length; r++) {
+        var x = G[g][r];
+        for (var i = 0; i < pp.length; i++) {
+            if (pp[i].location != x[0]) continue;
+            if (!x[1]) { if (!fai(pp[i], null, x)) return -1; trovati++; continue; }
+            var ww = pp[i].widgets(x[1]);
+            for (var j = 0; j < ww.length; j++) { ww[j].currentConfigGroup = ["General"]; if (!fai(pp[i], ww[j], x)) return -1; trovati++; }
+        }
+    }
+    return trovati;
+}
+for (var g in G) {
+    var adesso = function (p, w, x) { return !w ? p.height : x[3] ? prendi(JSON.parse(w.readConfig(x[2], "{}") || "{}"), x[3]) : w.readConfig(x[2], ""); };
+    var n = ogni(g, function (p, w, x) {
+        return x[4] === null || [].concat(x[4]).some(function (v) { return uguale(adesso(p, w, x), misura(v, p, 1920)); });
+    });
+    if (n < 0) {                                     // già alle misure nuove (tornato alla 1.0 e poi ancora qui): niente da fare
+        var m = ogni(g, function (p, w, x) { return x[4] === null || typeof x[5] == "object" || uguale(adesso(p, w, x), misura(x[5], p, 1600)); });
+        if (m > 0) n = m;
+    }
+    else if (n > 0) ogni(g, function (p, w, x) {
+        var v = misura(x[5], p, 1600);
+        if (!w) p.height = v;
+        else if (x[3]) { var o = JSON.parse(w.readConfig(x[2], "{}")); metti(o, x[3], v); w.writeConfig(x[2], JSON.stringify(o)); }
+        else w.writeConfig(x[2], v);
+        return true;
+    });
+    esito[g] = n;
+}
+print(JSON.stringify(esito));
+"""
+
+
+def da_passare():
+    return os.path.join(STATO_DIR, "passaggio-1.1")
+
+
+def passaggio(attesa=90):
+    """Una volta sola, al primo accesso dopo l'aggiornamento dalla 1.0, a scrivania pronta."""
+    if not os.path.exists(da_passare()) or os.path.exists(SVILUPPO):
+        return 0
+    copia = os.path.join(STATO_DIR, "aspetto-precedente", "prima-della-1.1")
+    if not os.path.isdir(copia):
+        for rel in ASPETTO:
+            copia_di_sicurezza(rel, copia)
+    fine, esito = time.monotonic() + attesa, None
+    while esito is None and time.monotonic() < fine:
+        r = subprocess.run(["busctl", "--user", "--json=short", "call", "org.kde.plasmashell", "/PlasmaShell",
+                            "org.kde.PlasmaShell", "evaluateScript", "s",
+                            PASSAGGIO_JS.replace("DATI", json.dumps(PASSAGGIO), 1)], capture_output=True, text=True, check=False)
+        try:
+            esito = json.loads(json.loads(r.stdout)["data"][0])
+            if not any(esito.values()):                 # i pannelli non ci sono ancora
+                esito = None
+        except (ValueError, KeyError, IndexError, AttributeError):
+            esito = None
+        if esito is None:
+            time.sleep(3)
+    if esito is None:
+        print("La scrivania non risponde: riprovo al prossimo accesso.")
+        return 0
+    studio = os.path.join(HOME, ".config/mochaglass/studio/current.json")
+    try:
+        with open(studio) as f:
+            st = json.load(f)
+        for g, voci in STUDIO_10.items():
+            if esito.get(g, 0) < 0:                      # tenuto com'era
+                for parte in ("values", "saved", "applied"):
+                    if isinstance(st.get(parte), dict):
+                        for k, v in voci.items():
+                            st[parte].setdefault(k, v)
+        with open(studio + ".nuovo", "w") as f:
+            json.dump(st, f, ensure_ascii=False, indent=1)
+        os.replace(studio + ".nuovo", studio)
+    except (OSError, ValueError, AttributeError):
+        pass
+    os.remove(da_passare())
+    print("Misure della 1.1: " + ", ".join("%s: %s" % (g, "a posto" if n > 0 else "lasciato com'era") for g, n in esito.items()))
+    return 0
+
+
 PANNELLI_JS = """
 var p = panels(), rimessi = [];
 for (var i = 0; i < p.length; i++) {
@@ -437,8 +570,15 @@ def dopo(prima_volta, ver, vecchia, cambiati, arrivati=()):
     if prima_volta:                                         # griglia dei widget, prima che Plasma parta
         subprocess.run([sys.executable, os.path.join(HOME, ".local/share/mochaglass-widgets/desktopgrid/grid.py"), "apply"],
                        env=dict(os.environ, MOCHAOS_DA_ACCESSO="1"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    if not prima_volta and cambiati:                        # icone e disegni nuovi arrivano nel colore di partenza:
+        try:                                                # si rimette quello di chi usa il PC
+            os.remove(os.path.join(HOME, ".local/share/mochaglass-accent/.stamp"))
+        except OSError:
+            pass
     if os.environ.get("MOCHAOS_NIENTE_SERVIZI") == "1":     # prove: non toccare la sessione vera
         return
+    if os.environ.get("MOCHAOS_DA_ACCESSO") == "1" and os.path.exists(da_passare()):
+        sh("systemctl", "--user", "start", "--no-block", "mochaos-passaggio.service")
     unita = [r for r in cambiati if r.startswith(".config/systemd/user/")]
     if unita:
         sh("systemctl", "--user", "daemon-reload")
@@ -474,6 +614,8 @@ def main():
         sh("systemctl", "--user", "start", "--no-block", *da_attivare())
         pannelli()
         return 0
+    if "--passaggio" in a:
+        return passaggio()
     if "--pannelli" in a:
         pannelli()
         return 0

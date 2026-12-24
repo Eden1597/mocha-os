@@ -1,0 +1,20 @@
+#!/bin/bash
+# Mocha OS: dopo un aggiornamento del pacchetto, le due cose del sistema che l'installatore ha scritto fuori dal pacchetto.
+# Tocca solo i PC installati dalla ISO e solo i file ancora com'erano.
+V=$(cat /usr/share/mochaos/VERSION) || exit 0
+
+# nome e versione del sistema (Impostazioni › Informazioni)
+if [ -f /usr/libexec/mocha-nome ] && grep -q '^ID=mochaos$' /usr/lib/os-release; then
+    sed -i -E "s/^VERSION=\"[0-9.]+\"/VERSION=\"$V\"/; s/^PRETTY_NAME=\"Mocha OS [0-9.]+\"/PRETTY_NAME=\"Mocha OS $V\"/" \
+        /usr/lib/os-release /usr/libexec/mocha-nome
+fi
+
+# menu di avvio della 1.0: mostrava tre voci e non diceva che ce n'erano altre
+T=/boot/grub2/themes/mochaglass
+if [ "$(sha256sum "$T/theme.txt" 2>/dev/null | cut -d' ' -f1)" = 3c70abc8f9bbfe89983b6b3a96e71c4cfdb56448668786a8bdcd39afcffe5607 ]; then
+    N=/usr/share/mochaos/avvio-1.0
+    # le immagini prima, theme.txt per ultimo: se si ferma a metà il menu resta quello di prima
+    cp "$N"/*.png "$T/" && cp "$N/theme.txt" "$T/theme.txt.nuovo" && mv -f "$T/theme.txt.nuovo" "$T/theme.txt"
+    restorecon -R "$T" 2>/dev/null
+fi
+exit 0

@@ -23,7 +23,7 @@ KS = os.path.join(QUI, "mocha-os.ks")
 # cose di questo PC che non vanno nella ISO, di proposito
 FUORI = {"mochaglass-archivio": "copie vecchie", "mochaglass-docs": "documentazione", "mochaglass-fixes": "strumenti di chi sviluppa",
          "mochaglass-promo": "presentazione", "mochaglass-tv": "dati di Mocha TV",
-         "mochaglass-notes": "note personali"}
+         "mochaglass-notes": "note personali", "mochaglass-temi": "temi fatti da te, con le tue foto"}
 # file che un motore web lascia nel profilo: dentro ci sono accessi e cronologia
 BROWSER = re.compile(r"(?i)(cookies(-journal)?|login data.*|web data.*|history(-journal)?|local storage|session storage|indexeddb|"
                      r"service worker|favicons(-journal)?|visited links|network persistent state|.*\.leveldb)$")
@@ -222,6 +222,8 @@ def main():
             ("intel-media-driver", "gstreamer1-plugins-ugly", "libva-intel-driver", "fdk-aac")]),
         ("manca l'avviso «non fornito da Fedora» nell'installatore", "Progetto Fedora" in leggi(os.path.join(QUI, "calamares/branding/mocha/show.qml"))
          and "Progetto Fedora" in leggi(os.path.join(QUI, "calamares/branding/mocha/lang/calamares-mocha_it_IT.py"))),
+        ("la versione non è la stessa dappertutto (VERSIONE, mocha-os.ks, costruisci.sh, branding.desc)", _versioni()),
+        ("il menu GRUB non mostra che ci sono altre voci", "scrollbar = true" in leggi(os.path.join(QUI, "avvio/grub/mochaglass/theme.txt"))),
         ("mancano i menu di avvio", all(os.path.exists(os.path.join(QUI, "grub/grub2-%s.cfg" % g)) for g in ("efi", "bios"))),
     ) if not buono], "installatore e menu di avvio")
     if "--veloce" not in a:
@@ -237,6 +239,13 @@ def main():
 
     print("\n%s" % ("Pronto." if not errori else "%d cose da sistemare." % len(errori)))
     return 1 if errori else 0
+
+
+def _versioni():
+    v = leggi(os.path.join(SH, "mochaglass-tools/VERSIONE")).strip()
+    b, c = leggi(os.path.join(QUI, "calamares/branding/mocha/branding.desc")), leggi(os.path.join(QUI, "costruisci.sh"))
+    return bool(v) and 'VERSION="%s"' % v in leggi(KS) and 'PRETTY_NAME="Mocha OS %s"' % v in leggi(KS) and 'version:             "%s"' % v in b \
+        and set(re.findall(r"Mocha-OS-([\d.]+\d)", c)) == {v} and "--releasever %s " % v in c
 
 
 def _piu_nuovo(fatto, *fonti):

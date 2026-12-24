@@ -666,7 +666,7 @@ def argomenti(exec_):
 
 def prendi_icona(nome, ident):
     """La più grande fra le icone estratte da Wine, copiata fuori. Mai un collegamento: potrebbe puntare altrove."""
-    if not re.fullmatch(r"[\w. -]+", nome or ""):
+    if not re.fullmatch(r"[^/\\\x00-\x1f]+", nome or ""):       # «+», «&» e parentesi ci stanno: Notepad++
         return ""
     meglio = (0, "")
     for p in glob.glob(os.path.join(CASA, ".local/share/icons/hicolor/*/apps", glob.escape(nome) + ".png")):
@@ -755,7 +755,7 @@ def programmi(reg=None):
         if c:
             cartelle_note.append(c)
         vers = str(v.get("displayversion") or "")
-        corto = re.sub(r"\s*[\(\[]?(x64|x86|64-bit|32-bit)[\)\]]?\s*$", "", nome, flags=re.I)
+        corto = re.sub(r"\s*[\(\[]?((x64|x86|64[- ]?bit|32[- ]?bit)[\s,]*)+[\)\]]?\s*$", "", nome, flags=re.I)
         corto = re.sub(r"\s+(version |versione |v)?\d+(\.\d+)+.*$", "", corto, flags=re.I) or nome
         out.append({"id": ident, "nome": corto, "completo": nome, "versione": vers, "editore": str(v.get("publisher") or ""), "cartella": c,
                     "peso": int(v["estimatedsize"]) * 1024 if isinstance(v.get("estimatedsize"), int) else 0,

@@ -1,4 +1,4 @@
-# Mocha OS 1.0 — immagine live installabile (Fedora 45 KDE + Mocha OS + Calamares)
+# Mocha OS 1.1 — immagine live installabile (Fedora 45 KDE + Mocha OS + Calamares)
 lang it_IT.UTF-8
 keyboard --vckeymap=it --xlayouts=it
 timezone Europe/Rome
@@ -270,12 +270,12 @@ V="$(sed -n 's/^VERSION_ID="\{0,1\}\([0-9]*\).*/\1/p' /usr/lib/os-release)"
 [ -n "$V" ] || exit 1
 cat > /usr/lib/os-release.nuovo <<R
 NAME="Mocha OS"
-VERSION="1.0"
+VERSION="1.1"
 ID=mochaos
 ID_LIKE=fedora
 VERSION_ID=$V
 PLATFORM_ID="platform:f$V"
-PRETTY_NAME="Mocha OS 1.0"
+PRETTY_NAME="Mocha OS 1.1"
 LOGO=mochaglass-benvenuto
 DEFAULT_HOSTNAME="mocha-os"
 R

@@ -5,7 +5,7 @@
 I pacchetti non sono ancora pubblicati: prima si [costruiscono](#costruire-i-pacchetti), poi si installano dalla cartella del repository.
 
 ```bash
-sudo dnf install ./build/RPMS/noarch/mocha-os-1.0-1.fc45.noarch.rpm ./build/RPMS/noarch/mocha-os-login-1.0-1.fc45.noarch.rpm
+sudo dnf install ./build/RPMS/noarch/mocha-os-1.1-1.fc45.noarch.rpm ./build/RPMS/noarch/mocha-os-login-1.1-1.fc45.noarch.rpm
 ```
 
 Poi esci e rientra: al primo accesso `mochaos-aggiorna` copia Mocha OS nella tua home

@@ -2,7 +2,7 @@
 
 Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una versione.
 
-## 1.0 — 24 dicembre 2026
+## 1.1 — 24 dicembre 2026
 
 ### Programmi Windows
 
@@ -31,6 +31,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Modalità Gioco da sola:** quando parte un gioco si accende e dice cosa ha cambiato, poi torna tutto come prima.
 - **Attività** mostra le app che sta aprendo e **«Dove eravamo»** ricorda anche dov'erano le finestre.
 - **Finestre di Mocha OS:** quando le chiudi si allontanano verso il fondo.
+- **Menu di avvio:** si vedono più voci e, quando non ci stanno tutte, compare la barra di scorrimento.
 - **Cambio tema più rapido:** circa 5 secondi invece di 9 e mezzo.
 - **PC appena installati:** sfondo «Curva di luce» e colore pesca, anche nell'avvio e nell'installatore. Con un altro sfondo il colore lo decide lui. Dock con le app della presentazione, isola con la sola ora e un solo widget, l'orologio in alto a sinistra. Meteo, musica e gli altri si aggiungono da Studio. Sugli schermi piccoli il dock si riduce in proporzione. Al primo avvio la schermata di accesso non si blocca più, il «Buongiorno» non copre più il Benvenuto, Alt+Spazio apre sempre Hover e la finestra della password è sempre quella di Mocha OS.
 
@@ -54,8 +55,13 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Avvisi che dicono cosa fare:** senza Internet, con un PDF protetto o con una cartella in cui non si può scrivere. Se manca un programma c'è il pulsante «Installa».
 - **Colore d'accento sempre leggibile:** un colore fisso troppo scuro viene schiarito.
 
+### Aggiornarsi senza reinstallare
+
+- **Un file e un comando:** chi ha già Mocha OS 1.0 passa alla 1.1 e ritrova documenti, tema, sfondo, dock e widget. Le misure nuove di barra, dock e Hover arrivano da sole, tranne dove le hai cambiate tu.
+
 ### Correzioni
 
+- **Programmi Windows:** nome intero e icona giusta anche per Notepad++ e per gli altri con segni particolari nel nome.
 - **L'isola** non si blocca più quando gli schermi si spengono.
 - **La schermata di blocco** consuma meno: lo sfondo animato si ferma a schermo spento.
 - **Widget:** niente più icone che diventano macchie piene, scritte più leggibili.

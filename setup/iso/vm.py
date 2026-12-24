@@ -33,7 +33,7 @@ if os.environ.get("MOCHA_TASTIERA") == "us":
 
 def comando(dalla_iso, finestra=False, sicuro=False, bios=False):
     s = ".secboot" if sicuro else ""
-    c = ["qemu-system-x86_64", "-name", "guest=mocha-prova", "-enable-kvm", "-cpu", "host", "-smp", "6", "-m", "4096",
+    c = ["qemu-system-x86_64", "-name", "guest=mocha-prova", "-enable-kvm", "-cpu", "host", "-smp", "6", "-m", os.environ.get("MOCHA_VM_RAM", "3072"),
          "-machine", "q35,smm=on" if sicuro else "q35",
          "-drive", f"if=pflash,format=raw,unit=0,readonly=on,file={FW}/OVMF_CODE{s}.fd",
          "-drive", f"if=pflash,format=raw,unit=1,file={VARS}",
@@ -83,12 +83,12 @@ def tasti(combinazioni):
         time.sleep(0.08)
 
 
-def clic(x, y):
+def clic(x, y, tasto="left"):
     pos = [{"type": "abs", "data": {"axis": a, "value": int(v * 32767)}} for a, v in (("x", x), ("y", y))]
     qmp({"execute": "input-send-event", "arguments": {"events": pos}})
     time.sleep(0.15)
     for giu in (True, False):
-        qmp({"execute": "input-send-event", "arguments": {"events": [{"type": "btn", "data": {"button": "left", "down": giu}}]}})
+        qmp({"execute": "input-send-event", "arguments": {"events": [{"type": "btn", "data": {"button": tasto, "down": giu}}]}})
         time.sleep(0.08)
 
 
@@ -149,6 +149,7 @@ def main(a):
         case ["shell", c]: print(shell(c))
         case ["copia", f, dove]: print(copia(f, dove))
         case ["clic", x, y]: clic(float(x), float(y))
+        case ["destro", x, y]: clic(float(x), float(y), "right")
         case ["stato"]: print(qmp({"execute": "query-status"})["status"] if accesa() else "spenta")
         case ["spegni"]: qmp({"execute": "system_powerdown"})
         case ["stacca"]: qmp({"execute": "quit"})

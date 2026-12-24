@@ -64,7 +64,7 @@ FILE_VERSO = {"applications": ".local/share/applications", "servicemenus": ".loc
 # temi di icone e cursori: un archivio ciascuno (migliaia di file e collegamenti), il pacchetto li apre in /usr/share/icons
 ICONE = ["Colloid-Dark", "Colloid-Light", "catppuccin-mocha-lavender-cursors"]
 PLASMOIDI = "plasma/plasmoids/org.cristiano.*"          # solo i nostri
-SCARTA = ["__pycache__", "*.pyc", "*.pre-*", "*.bak", "*.bak-*", "*.orig", "*.log", "*.tmp", "*~",
+SCARTA = ["__pycache__", ".superpowers", "superpowers", "*.pyc", "*.pre-*", "*.bak", "*.bak-*", "*.orig", "*.log", "*.tmp", "*~",
           "*.key", "*apikey*", "*api_key*", "*token*", "*secret*", "*.pem", "*.kwl", "*cache*", "storia*", "cronologia*", "history*",
           "voce", "widevine", "firefox", "boot", "dock-loading-bak", "*.mp4", "*.wav", "*.crx*",
           "*.so", "*.rpm", "*.iso", "*.tar*", "*.zip", "ai.json", "*.sqlite*", "*.db",

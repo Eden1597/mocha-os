@@ -127,6 +127,9 @@ udevadm control --reload >/dev/null 2>&1 || :
 udevadm trigger --sysname-match=uinput >/dev/null 2>&1 || :
 %systemd_user_post mochaos-aggiorna.service mochaos-aggiorna.path
 
+%posttrans
+/usr/libexec/mochaos-sistema >/dev/null 2>&1 || :
+
 %preun
 %systemd_preun mochaos-iphone-rete.service
 %systemd_user_preun mochaos-aggiorna.service mochaos-aggiorna.path
@@ -168,6 +171,9 @@ fi
 %{_datadir}/mochaos/VERSION
 %{_datadir}/mochaos/payload
 %{_datadir}/mochaos/config-predefinita
+%{_datadir}/mochaos/avvio-1.0
+%{_libexecdir}/mochaos-sistema
+%{_userunitdir}/mochaos-passaggio.service
 %{_userunitdir}/mochaos-aggiorna.service
 %{_userunitdir}/mochaos-aggiorna-sessione.service
 %{_userunitdir}/mochaos-aggiorna.path

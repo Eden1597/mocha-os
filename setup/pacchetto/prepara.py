@@ -95,7 +95,7 @@ def main():
     # 2. aggiornamento per utente: programma, servizio e attivazione per tutti
     installa(os.path.join(radice, "usr/bin/mochaos-aggiorna"), os.path.join(QUI, "mochaos-aggiorna"), 0o755)
     for f in ("mochaos-aggiorna.service", "mochaos-aggiorna.path", "mochaos-aggiorna-sessione.service",
-              "mochaos-primo-avvio.service"):
+              "mochaos-primo-avvio.service", "mochaos-passaggio.service"):
         installa(os.path.join(radice, "usr/lib/systemd/user", f), os.path.join(QUI, "systemd", f))
     installa(os.path.join(radice, "usr/lib/systemd/user-preset/80-mochaos.preset"), os.path.join(QUI, "systemd/80-mochaos.preset"))
 
@@ -105,6 +105,10 @@ def main():
     installa(os.path.join(radice, "usr/libexec/mochaos-iphone-rete"), os.path.join(QUI, "mochaos-iphone-rete"), 0o755)
     installa(os.path.join(radice, "usr/lib/systemd/system/mochaos-iphone-rete.service"), os.path.join(QUI, "systemd/mochaos-iphone-rete.service"))
     installa(os.path.join(radice, "usr/share/polkit-1/rules.d/60-mochaos-iphone.rules"), os.path.join(QUI, "systemd/60-mochaos-iphone.rules"))
+
+    # nome del sistema e menu di avvio, che stanno fuori dal pacchetto
+    installa(os.path.join(radice, "usr/libexec/mochaos-sistema"), os.path.join(QUI, "mochaos-sistema"), 0o755)
+    copia_albero(os.path.join(QUI, "avvio-1.0"), os.path.join(base, "avvio-1.0"))
 
     # 3. schermata di accesso (sottopacchetto mocha-os-login)
     g = os.path.join(repo, "login/greeter")

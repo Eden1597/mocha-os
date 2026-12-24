@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from unittest import mock
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -204,6 +205,17 @@ class Windows(unittest.TestCase):
         w._collega(dove, w._nomi_cartelle())
         self.assertFalse(os.path.lexists(os.path.join(dove, "Scaricati")))
         self.assertTrue(os.path.exists(os.path.join(dove, "mio.txt")) and os.path.lexists(os.path.join(dove, "Scrivania")))
+
+    def test_icona_con_segni_nel_nome(self):
+        """Notepad++: il «+» nel nome dell'icona non deve farla sparire."""
+        w = self.w
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(w, "CASA", d), mock.patch.object(w, "ICONE", os.path.join(d, "icone")):
+            a = os.path.join(d, ".local/share/icons/hicolor/48x48/apps")
+            os.makedirs(a)
+            with open(os.path.join(a, "7ABC_notepad++.0.png"), "wb") as f:
+                f.write(b"x")
+            self.assertTrue(os.path.exists(w.prendi_icona("7ABC_notepad++.0", "mochawin-Notepad")))
+            self.assertEqual(w.prendi_icona("../../apps/7ABC_notepad++.0", "x"), "")
 
 
 if __name__ == "__main__":

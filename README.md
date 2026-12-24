@@ -8,7 +8,7 @@
 
 Il sistema operativo di tutti i giorni, come il caffè.
 
-<sub>Versione 1.0 · Basato su Fedora 45 e KDE Plasma 6.8 · GPL-3.0-or-later</sub>
+<sub>Versione 1.1 · Basato su Fedora 45 e KDE Plasma 6.8 · GPL-3.0-or-later</sub>
 
 <br>
 
@@ -156,7 +156,7 @@ Servono **Fedora 45** e **KDE Plasma 6.8**. I pacchetti non sono ancora pubblica
 ```bash
 sudo dnf install rpm-build systemd-rpm-macros
 bash setup/pacchetto/costruisci-rpm.sh "$PWD"
-sudo dnf install ./build/RPMS/noarch/mocha-os-1.0-1.fc45.noarch.rpm
+sudo dnf install ./build/RPMS/noarch/mocha-os-1.1-1.fc45.noarch.rpm
 ```
 
 Poi si esce e si rientra: al primo accesso Mocha OS si copia nella home. Aggiornamenti, disinstallazione e schermata di accesso sono spiegati in [INSTALL.md](INSTALL.md).
