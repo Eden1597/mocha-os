@@ -692,9 +692,20 @@ SHOTS = [
 ]
 
 
+WIN = os.path.expanduser("~/.local/share/mochaglass-windows/win.py")
+
+
+def apri(path):
+    """I file di Windows passano da «Programmi Windows», come da Dolphin: xdg-open li rifiuta («avvio di eseguibili
+    non permesso»). È win.py a chiedere conferma la prima volta. Gli altri programmi restano rifiutati apposta."""
+    windows = path.lower().endswith((".exe", ".msi", ".lnk")) and os.path.isfile(path) and os.path.exists(WIN)
+    subprocess.Popen([sys.executable, WIN, "run", path] if windows else ["xdg-open", path],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
 def run(match_id):
     if match_id.startswith("/"):
-        subprocess.Popen(["xdg-open", match_id], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        apri(match_id)
         return
     kind, _, rest = match_id.partition(":")
     if kind == "mt":
@@ -726,7 +737,7 @@ def run(match_id):
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return
     if kind == "file":
-        subprocess.Popen(["xdg-open", rest], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        apri(rest)
         return
     if kind == "emoji":
         klipper("setClipboardContents", rest)

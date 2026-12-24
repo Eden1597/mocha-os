@@ -14,6 +14,12 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **I file .iso, .zip e gli altri** restano alle app di Mocha OS: un programma Windows non può più prenderseli.
 - **La prima volta chiede:** da dove viene il file, chi dice di averlo fatto e, quando c'è, il programma equivalente per Linux.
 
+### Hover
+
+- **Programmi Windows anche da Hover:** un file .exe o .msi si apre con la finestra «Programmi Windows» e il suo avviso, come da Dolphin. Prima dava un errore.
+- **Menu del tasto destro:** si chiude insieme a Hover e si vede intero anche con un solo risultato. Il clic che lo chiude non apre più il file che c'è sotto.
+- **Niente testo deformato** quando la finestra cambia misura.
+
 ### Temi fatti da te
 
 - **«Crea un tema» in Mocha Studio > Temi:** scegli nome, sfondo (uno dei nostri o una tua foto), colori dello sfondo, accento, forma delle icone e suoni, e vedi subito giorno e notte.

@@ -47,10 +47,35 @@ PlasmoidItem {
     // la finestra è alta quanto i risultati. Non segue ogni tasto (il numero si azzera e risale: tremerebbe):
     // si allarga appena servono righe, si accorcia solo quando la ricerca si è fermata
     property int righe: 0
-    readonly property int servono: field.text === "" ? 0 : aiQ !== "" ? maxRows : Math.max(1, Math.min(maxRows, list.count))
-    onServonoChanged: servono === 0 ? (cala.stop(), righe = 0) : servono > righe && (list.count > 0 || aiQ !== "") ? (cala.stop(), cresci.running || cresci.start()) : cala.restart()
-    Timer { id: cresci; interval: 60; onTriggered: if (root.servono > root.righe) root.righe = root.servono }
-    Timer { id: cala; interval: 260; onTriggered: runnerModel.querying ? restart() : root.righe = root.servono }
+    readonly property int servono: field.text === "" ? 0 : aiQ !== "" ? maxRows : Math.max(1, Math.min(maxRows, trovati))
+    readonly property int trovati: results ? results.count : 0
+    onServonoChanged: servono === 0 ? (cala.stop(), cresci.stop(), attesa = false, righe = 0)
+                    : servono > righe && (trovati > 0 || aiQ !== "") ? (cala.stop(), cresci.running || attesa || cresci.start()) : cala.restart()
+    Timer { id: cresci; interval: 20; onTriggered: root.misura() }
+    Timer { id: cala; interval: 260; onTriggered: runnerModel.querying ? restart() : root.misura() }
+    // La finestra cambia misura solo quando non sta disegnando. Se un fotogramma è già in viaggio, KWin lo riceve
+    // con la misura nuova e lo stira: per un attimo il testo era deformato. Intanto rotellina ed elenco stanno fermi.
+    property bool attesa: false
+    property double disegnato: 0        // quando è arrivato l'ultimo fotogramma
+    property double daQuando: 0
+    // la rotellina solo se la ricerca dura: comparendo a ogni tasto teneva la finestra in movimento
+    property bool lenta: false
+    Timer { interval: 200; running: runnerModel.querying; onRunningChanged: if (running) root.lenta = false; onTriggered: root.lenta = true }
+    property double menuChiuso: 0
+    function misura() {
+        if (servono === righe) { attesa = false; return }
+        attesa = true; daQuando = Date.now(); fermo.restart()
+    }
+    Timer {
+        id: fermo; interval: 10; repeat: true
+        onTriggered: {
+            const ora = Date.now()
+            if (ora - root.daQuando < 40 || (ora - root.disegnato < 40 && ora - root.daQuando < 600)) return
+            stop()
+            root.righe = root.servono
+            root.attesa = false
+        }
+    }
     property bool closing: false
 
     preferredRepresentation: compactRepresentation
@@ -222,10 +247,14 @@ PlasmoidItem {
         root.close()
     }
     function launch(i) {
-        if (!root.results || i < 0 || i >= root.results.count) return
-        root.results.trigger(i, "", null)
-        win.visible = false
-        closing = false
+        i = Math.max(0, i)                // Invio prima che l'elenco si veda: vale il primo risultato
+        if (!root.results || i >= root.results.count) return
+        const p = percorso(i)
+        // i file di Windows vanno a «Programmi Windows», come da Dolphin: KDE da qui li rifiuta. La conferma la chiede lui
+        if (/\.(exe|msi|lnk)$/i.test(p))
+            cmd.connectSource("sh -c " + q("setsid -f python3 \"$HOME/.local/share/mochaglass-windows/win.py\" run " + q(p) + " >/dev/null 2>&1") + " #" + Date.now())
+        else root.results.trigger(i, "", null)
+        close()
     }
 
     PlasmaCore.Dialog {
@@ -239,11 +268,14 @@ PlasmoidItem {
         visible: false
         onActiveChanged: if (!active && visible) root.close()
         onWidthChanged: if (visible) root.center()
+        onFrameSwapped: root.disegnato = Date.now()
+        // comunque si chiuda (Esc, Invio, un clic fuori), il menu del tasto destro non resta aperto per la volta dopo
+        onVisibleChanged: if (!visible) menuRisultato.close()
 
         mainItem: Item {
             id: content
             width: root.sv("width", 680)
-            height: col.implicitHeight
+            height: root.sv("fieldHeight", 64) + (root.righe ? root.righe * root.rowH + 10 : 0)    // subito, senza aspettare la disposizione
 
             ColumnLayout {
                 id: col
@@ -282,9 +314,9 @@ PlasmoidItem {
                     }
                     PC3.BusyIndicator {
                         Layout.preferredWidth: 22; Layout.preferredHeight: 22
-                        running: runnerModel.querying
+                        running: root.lenta && runnerModel.querying && !root.attesa
                         opacity: running ? 0.6 : 0
-                        Behavior on opacity { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
+                        Behavior on opacity { enabled: !root.attesa; NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
                     }
                     Item {             // microfono: dettatura
                         Layout.preferredWidth: 34; Layout.preferredHeight: 34
@@ -326,7 +358,7 @@ PlasmoidItem {
                         id: list
                         anchors.fill: parent
                         anchors.leftMargin: 10; anchors.rightMargin: 10; anchors.bottomMargin: 10
-                        model: root.results
+                        model: root.righe > 0 ? root.results : null      // l'elenco entra a finestra già aperta
                         clip: true
                         currentIndex: 0
                         boundsBehavior: Flickable.StopAtBounds
@@ -401,23 +433,29 @@ PlasmoidItem {
                                 }
                             }
                             MouseArea {
+                                id: tocco
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                property bool ignora: false       // il clic che chiude il menu non apre anche il risultato sotto
+                                onPressed: ignora = menuRisultato.visible || Date.now() - root.menuChiuso < 50
                                 onEntered: list.currentIndex = index
                                 onClicked: mouse => {
+                                    if (ignora && mouse.button !== Qt.RightButton) return
                                     if (mouse.button !== Qt.RightButton) { root.launch(index); return }
                                     list.currentIndex = index
                                     menuRisultato.riga = index
                                     menuRisultato.haPercorso = root.percorso(index) !== ""
-                                    menuRisultato.popup()
+                                    menuRisultato.popup(tocco, mouse.x, mouse.y)
                                 }
                             }
                         }
                         // menu col tasto destro su un risultato
                         QQC2.Menu {
                             id: menuRisultato
+                            popupType: QQC2.Popup.Window        // finestra sua: con pochi risultati Hover è basso e il menu restava tagliato
                             property int riga: -1
+                            onAboutToHide: root.menuChiuso = Date.now()
                             property bool haPercorso: false
                             padding: 6
                             background: Rectangle {
@@ -492,7 +530,7 @@ PlasmoidItem {
                         }
                         PC3.Label {
                             anchors.centerIn: parent
-                            visible: field.text !== "" && list.count === 0 && !runnerModel.querying
+                            visible: field.text !== "" && root.trovati === 0 && !runnerModel.querying
                             text: "Nessun risultato per «" + field.text + "»"
                             opacity: 0.6
                             color: root.fg

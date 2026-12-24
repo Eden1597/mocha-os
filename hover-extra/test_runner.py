@@ -137,3 +137,26 @@ def test_exact_tools_do_not_search_files():
     def mai(*_):
         raise AssertionError("ricerca di file non richiesta")
     assert r.matches("timer 5", history=[], timers=[], search=mai)
+
+
+def test_file_di_windows_passano_da_programmi_windows():
+    import tempfile
+    d = tempfile.mkdtemp()
+    visti, vero, win = [], r.subprocess.Popen, r.WIN
+    r.subprocess.Popen = lambda cmd, **_: visti.append(cmd)
+    r.WIN = os.path.join(d, "win.py")
+    try:
+        for n in ("win.py", "Gioco d'oro.EXE", "a.msi", "foto.png", "script.sh"):
+            open(os.path.join(d, n), "w").close()
+        os.mkdir(os.path.join(d, "cartella.exe"))
+        for n in ("Gioco d'oro.EXE", "a.msi", "foto.png", "script.sh", "cartella.exe"):
+            r.run(os.path.join(d, n))
+            r.run("file:" + os.path.join(d, n))
+        attesi = [[sys.executable, r.WIN, "run"]] * 4 + [["xdg-open"]] * 6
+        assert [c[:-1] for c in visti] == attesi, visti
+        os.remove(r.WIN)                                # senza il motore resta la via normale
+        r.run(os.path.join(d, "a.msi"))
+        assert visti[-1][0] == "xdg-open"
+    finally:
+        r.subprocess.Popen, r.WIN = vero, win
+        __import__("shutil").rmtree(d)
