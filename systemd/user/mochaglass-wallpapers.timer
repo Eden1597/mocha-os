@@ -1,5 +1,5 @@
 [Unit]
-Description=Sfondi a rotazione (Mocha Glass)
+Description=Sfondi a rotazione (Mocha OS)
 
 [Timer]
 OnActiveSec=60min

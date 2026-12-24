@@ -12,6 +12,7 @@
    ~/.local/state/mochaglass-screentime/AAAA-MM-GG.json, letto dal widget "Tempo d'uso".
 4. Posti delle finestre: lo stesso script dice dove stanno (app e posizione, mai i titoli). Restano in
    ~/.local/state/mochaglass-auto/posti/AAAA-MM-GG.json, per "Dove eravamo > Riapri questo momento".
+5. Barra in alto: icone e scritte scure quando dietro e' chiaro (barra.py).
 """
 import json
 import os
@@ -32,6 +33,7 @@ IFACE = """<node><interface name="org.cristiano.MochaAuto">
   <method name="Windows"><arg type="s" name="json" direction="in"/></method>
   <method name="Places"><arg type="s" name="json" direction="in"/></method>
   <method name="Covered"><arg type="s" name="json" direction="in"/></method>
+  <method name="Bars"><arg type="s" name="json" direction="in"/></method>
 </interface></node>"""
 
 
@@ -409,6 +411,12 @@ def main():
     bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     auto = Auto(bus)
     node = Gio.DBusNodeInfo.new_for_xml(IFACE)
+    import barra
+    colori = barra.Barra()
+    # sfondo nuovo, giorno e notte, tema: accent.sh lo scrive a passaggio finito. Vetro della barra: lo scrive Studio
+    spie = [Gio.File.new_for_path(p).monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, None) for p in (os.path.join(barra.ACC, ".sfondi"), barra.CONF)]
+    for s in spie:
+        s.connect("changed", lambda *a: colori.guarda())
 
     def call(conn, sender, path, iface, method, params, inv):
         if method == "Active":
@@ -426,6 +434,8 @@ def main():
             with open(p + ".tmp", "w") as fh:
                 fh.write(params.unpack()[0])
             os.replace(p + ".tmp", p)
+        elif method == "Bars":          # dove stanno le barre in alto e che cosa hanno sotto
+            colori.barre_nuove(params.unpack()[0])
         inv.return_value(None)
 
     bus.register_object("/org/cristiano/MochaAuto", node.interfaces[0], call, None, None)

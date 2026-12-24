@@ -37,13 +37,13 @@ PlasmoidItem {
     }
     readonly property color accent: mgAccent !== "" ? mgAccent : Kirigami.Theme.highlightColor
     readonly property color fg: Kirigami.Theme.textColor
-    readonly property int rowH: sv("rowHeight", 0) > 0 ? sv("rowHeight", 79) : sv("iconSize", 49) + 30
+    readonly property int rowH: sv("rowHeight", 0) > 0 ? sv("rowHeight", 62) : sv("iconSize", 38) + 24
     readonly property string caratteri: Qt.fontFamilies().indexOf("Inter Display") >= 0 ? "Inter Display" : Kirigami.Theme.defaultFont.family
     // ---- stile da Mocha Studio (chiave studioStyle, JSON); ripieghi = aspetto originale
     readonly property var ms: { try { return JSON.parse(Plasmoid.configuration.studioStyle || "{}") || {} } catch (e) { return {} } }
     function sv(k, d) { const x = ms[k]; return (x === undefined || x === null) ? d : x }
     // quante righe stanno sullo schermo scelto (la finestra parte a 0.24 dell'altezza)
-    readonly property int maxRows: Math.max(3, Math.min(6, Math.floor(((scr ? scr.height : 1080) * 0.7 - sv("fieldHeight", 80)) / rowH)))
+    readonly property int maxRows: Math.max(3, Math.min(6, Math.floor(((scr ? scr.height : 1080) * 0.7 - sv("fieldHeight", 64)) / rowH)))
     // la finestra è alta quanto i risultati. Non segue ogni tasto (il numero si azzera e risale: tremerebbe):
     // si allarga appena servono righe, si accorcia solo quando la ricerca si è fermata
     property int righe: 0
@@ -253,8 +253,8 @@ PlasmoidItem {
                 // ---- campo di ricerca grande
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: root.sv("fieldHeight", 80)
-                    Layout.leftMargin: 22
+                    Layout.preferredHeight: root.sv("fieldHeight", 64)
+                    Layout.leftMargin: 20
                     Layout.rightMargin: 18
                     spacing: 14
                     QQC2.TextField {
@@ -263,7 +263,7 @@ PlasmoidItem {
                         background: null
                         color: root.fg
                         font.family: root.caratteri
-                        font.pointSize: root.sv("fontSize", 25)
+                        font.pointSize: root.sv("fontSize", 20)
                         font.weight: text === "" ? Font.Normal : Font.DemiBold
                         placeholderText: root.voiceState ? "Ti ascolto… parla pure" : root.voiceHint || "Cerca app, file, risposte…"
                         placeholderTextColor: Qt.alpha(root.fg, 0.45)
@@ -370,23 +370,23 @@ PlasmoidItem {
                                 anchors.fill: parent
                                 anchors.leftMargin: 12
                                 anchors.rightMargin: 14
-                                spacing: 18
+                                spacing: 14
                                 Kirigami.Icon {
-                                    Layout.preferredWidth: root.sv("iconSize", 49); Layout.preferredHeight: root.sv("iconSize", 49)
+                                    Layout.preferredWidth: root.sv("iconSize", 38); Layout.preferredHeight: root.sv("iconSize", 38)
                                     source: model.decoration
                                     scale: row.current ? 1.06 : 1
                                     Behavior on scale { NumberAnimation { duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
                                 }
                                 ColumnLayout {
                                     Layout.fillWidth: true
-                                    spacing: 3
+                                    spacing: 1
                                     PC3.Label {
                                         Layout.fillWidth: true
                                         text: model.display
                                         elide: Text.ElideRight
                                         color: root.fg
                                         font.family: root.caratteri
-                                        font.pointSize: Kirigami.Theme.defaultFont.pointSize + 6
+                                        font.pointSize: Kirigami.Theme.defaultFont.pointSize + 3
                                         font.weight: Font.DemiBold
                                     }
                                     PC3.Label {
@@ -395,7 +395,7 @@ PlasmoidItem {
                                         visible: text !== ""
                                         elide: Text.ElideRight
                                         color: root.fg
-                                        font.pointSize: Kirigami.Theme.defaultFont.pointSize + 1
+                                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
                                         opacity: 0.72
                                     }
                                 }

@@ -6,16 +6,16 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ### Come nella presentazione
 
-- **Barra e dock:** barra trasparente con icone tutte uguali, dock più alto con icone grandi. Le misure si cambiano in Studio.
-- **Isola più grande:** musica, timer e download si leggono da lontano. Si riduce da sola solo quando sotto c'è una finestra.
+- **Barra e dock:** in alto restano le tre pillole (menu, isola, notifiche e icone). Il dock ha le proporzioni della presentazione in una misura più contenuta. Le misure si cambiano in Studio.
+- **Icone della barra sempre leggibili:** se dietro è chiaro diventano scure, se è scuro tornano chiare. Seguono lo sfondo, il giorno e la notte e la finestra che ci passa sotto. Se in Studio scegli tu il colore, resta quello.
+- **Isola più grande con musica, timer e download**, piccola quando mostra solo l'ora. Si riduce da sola solo quando sotto c'è una finestra.
 - **«Incolla come…»** riconosce le tabelle e le incolla vere, per esempio in Writer.
 - **Ricerca nei documenti:** sotto al file si legge la frase trovata. Con il pulsante accanto si apre la sua cartella.
 - **Modalità Gioco da sola:** quando parte un gioco si accende e dice cosa ha cambiato, poi torna tutto come prima.
 - **Attività** mostra le app che sta aprendo e **«Dove eravamo»** ricorda anche dov'erano le finestre.
 - **Finestre di Mocha OS:** quando le chiudi si allontanano verso il fondo.
-- **Cambio tema più rapido:** circa 6 secondi e mezzo invece di 9 e mezzo.
-- **Aggiornamenti:** l'icona nella barra compare solo quando ce ne sono.
-- **PC appena installati:** dock con le app della presentazione, isola con la sola ora e un solo widget, l'orologio in alto a sinistra. Meteo, musica e gli altri si aggiungono da Studio. Sugli schermi piccoli il dock si riduce in proporzione. Al primo avvio la schermata di accesso non si blocca più, il «Buongiorno» non copre più il Benvenuto, Alt+Spazio apre sempre Hover e la finestra della password è sempre quella di Mocha OS.
+- **Cambio tema più rapido:** circa 5 secondi invece di 9 e mezzo.
+- **PC appena installati:** sfondo «Curva di luce» e colore pesca, anche nell'avvio e nell'installatore. Con un altro sfondo il colore lo decide lui. Dock con le app della presentazione, isola con la sola ora e un solo widget, l'orologio in alto a sinistra. Meteo, musica e gli altri si aggiungono da Studio. Sugli schermi piccoli il dock si riduce in proporzione. Al primo avvio la schermata di accesso non si blocca più, il «Buongiorno» non copre più il Benvenuto, Alt+Spazio apre sempre Hover e la finestra della password è sempre quella di Mocha OS.
 
 ### Mocha AI anche senza un'IA
 

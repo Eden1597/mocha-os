@@ -1,2 +1,2 @@
 .pragma library
-var accent = "#a490df";
+var accent = "#f2b48c";

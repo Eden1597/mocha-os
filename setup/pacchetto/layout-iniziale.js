@@ -1,5 +1,5 @@
 // Mocha OS: scrivania del primo avvio (e di «Ripristina › Torna all'inizio»).
-// Barra a isola in alto (menu e Hover a sinistra, controlli a destra), dock in basso, sfondo «Notte di luna»
+// Barra a isola in alto (menu e Hover a sinistra, controlli a destra), dock in basso, sfondo «Curva di luce»
 // e l'orologio in alto a sinistra, come nella presentazione. Generato da predefiniti.py: @SEGNAPOSTI@ sostituiti lì.
 var CASA = userDataPath();
 var SFONDO = "file://" + CASA + "/.local/share/mochaglass-sfondi/@SFONDO@";
@@ -23,7 +23,7 @@ function pannello(dove, lato, alto, nascondi) {
 }
 
 // ---- barra, a sinistra
-var s = pannello("top", "left", 46, "none");
+var s = pannello("top", "left", 36, "none");
 metti_in(s, "luisbocanegra.panel.colorizer", "@top");
 var hover = metti_in(s, "org.cristiano.mochahover");
 hover.globalShortcut = "Alt+Space";
@@ -33,17 +33,17 @@ var tasti = s.addWidget("org.cristiano.mgkeys");
 tasti.globalShortcut = "Meta+/";
 
 // ---- barra, a destra
-var d = pannello("top", "right", 46, "none");
+var d = pannello("top", "right", 36, "none");
 metti_in(d, "org.kde.plasma.systemtray");
 metti_in(d, "luisbocanegra.panel.colorizer", "@top");
 metti_in(d, "org.cristiano.quicktoggles");
 d.addWidget("org.cristiano.mochaupdates");
 
 // ---- dock
-// misure della presentazione (schermo largo 1920 o più): sui più piccoli dock e icone si riducono insieme
-var scala = Math.min(1, screenGeometry(0).width / 1920), stileDock = IMPOSTAZIONI["io.github.daydve.fancytasksng"];
-stileDock.iconSizePx = Math.round(84 * scala);
-var k = pannello("bottom", "center", Math.round(112 * scala), "dodgewindows");
+// proporzioni della presentazione, misure da uso quotidiano: sotto i 1600 px di larghezza dock e icone si riducono insieme
+var scala = Math.min(1, screenGeometry(0).width / 1600), stileDock = IMPOSTAZIONI["io.github.daydve.fancytasksng"];
+stileDock.iconSizePx = Math.round(56 * scala);
+var k = pannello("bottom", "center", Math.round(76 * scala), "dodgewindows");
 metti_in(k, "luisbocanegra.panel.colorizer", "@bottom");
 metti_in(k, "io.github.daydve.fancytasksng");
 

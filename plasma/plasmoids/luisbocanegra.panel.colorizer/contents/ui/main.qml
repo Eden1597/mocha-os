@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtCore // MochaGlass patch barra
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
@@ -231,6 +232,25 @@ PlasmoidItem {
 
     property var switchPresets: JSON.parse(Plasmoid.configuration.switchPresets)
     property var panelView: null
+    // MochaGlass patch barra: dietro la barra in alto e' chiaro, icone e scritte scure (lo decide mochaglass-auto, barra.py)
+    readonly property color mochaInchiostro: "#1e1e2e"
+    property bool mochaScuro: false
+    Timer {
+        interval: 1000; repeat: true; triggeredOnStart: true
+        running: Plasmoid.location === PlasmaCore.Types.TopEdge
+        onTriggered: {
+            let v = {};
+            try {
+                const x = new XMLHttpRequest();
+                x.open("GET", StandardPaths.writableLocation(StandardPaths.HomeLocation) + "/.local/share/mochaglass-accent/barra", false);
+                x.send();
+                v = JSON.parse(x.responseText)[main.Screen.name] || {};
+            } catch (e) {}
+            const a = main.panelView?.alignment ?? 0;
+            const lato = a & Qt.AlignLeft ? "left" : a & Qt.AlignRight ? "right" : "center";
+            main.mochaScuro = v[lato] ?? Object.values(v)[0] ?? false;
+        }
+    }
 
     property var cfg_hiddenWidgets: Plasmoid.configuration.hiddenWidgets
     property var hiddenWidgets: {

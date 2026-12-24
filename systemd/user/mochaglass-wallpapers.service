@@ -1,5 +1,5 @@
 [Unit]
-Description=Sfondo successivo (Mocha Glass)
+Description=Sfondo successivo (Mocha OS)
 
 [Service]
 Type=oneshot

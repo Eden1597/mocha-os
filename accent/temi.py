@@ -355,10 +355,10 @@ def _colore_in_arrivo(sfondi):
     return r.stdout.strip() if re.fullmatch(r"#[0-9a-fA-F]{6}", r.stdout.strip()) else ""
 
 
-def _cambia(scena, sfondi, schermi, salva, valori, suoni, lucchetto, colore=""):
+def _cambia(scena, sfondi, schermi, salva, valori, suoni, lucchetto, colore="", icone=None):
     """Tutto quello che si vede, dietro la copertina. `sfondi` puo' essere vuoto. Alza un errore solo se Plasma rifiuta gli sfondi.
     salva(): lo stato nuovo, scritto un attimo prima degli sfondi (se il PC si spegne durante l'attesa vale ancora il vecchio).
-    valori(): quelli per Studio, calcolati sullo stato nuovo."""
+    valori(): quelli per Studio, calcolati sullo stato nuovo. icone: _scalda() ancora al lavoro, si aspetta dietro la copertina."""
     w = _walls()
     scena.copri()
     with tempfile.TemporaryDirectory(prefix="mocha-scena-") as d:
@@ -373,13 +373,21 @@ def _cambia(scena, sfondi, schermi, salva, valori, suoni, lucchetto, colore=""):
         amb = dict(os.environ, MOCHA_SCENA=fatto)
         voci = threading.Thread(target=_zitto, args=(_suoni, suoni))        # i suoni non fanno aspettare il resto
         voci.start()
+        # prima forma e modo dell'accento, che servono ad accent.sh; il vetro (Plasma ricarica il suo tema) va insieme al resto
+        tutti = {}
         with contextlib.suppress(OSError, subprocess.SubprocessError):      # gli sfondi sono cambiati: il resto non annulla il tema
-            _imposta(valori(), amb)
+            tutti = valori()
+            _imposta({k: v for k, v in tutti.items() if k.startswith(("icone.", "accent."))}, amb)
+        vetro = threading.Thread(target=_zitto, args=(_imposta, {k: v for k, v in tutti.items() if not k.startswith(("icone.", "accent."))}, amb))
+        vetro.start()
+        _aspetta(icone, 15)
         # accento, schema dei colori, icone e cursore: accent.sh, che prende il lucchetto come numero 9
         a = subprocess.Popen(["bash", "-c", 'exec 9<&"$1"; exec bash "$2" --force', "accento", str(lucchetto.fileno()), os.path.join(HERE, "accent.sh")],
                              env=amb, pass_fds=(lucchetto.fileno(),), start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        while not os.path.exists(fatto) and a.poll() is None and time.time() - inizio < 15:
+        via = time.time()
+        while not os.path.exists(fatto) and a.poll() is None and time.time() - via < 15:
             time.sleep(.05)
+        vetro.join(15)
         # i widget rileggono l'accento ogni 2 secondi, lo sfondo finisce il suo passaggio, Plasma ridisegna le icone
         try:
             scritto = inizio if colore and _colore_attuale() == colore else os.path.getmtime(os.path.join(HERE, "current"))
@@ -419,9 +427,8 @@ def applica(ident, dillo=print):
         m = momento(cfg, fase)
         nuovo = {"tema": ident, "momento": m, "sfondi": sfondi, "barra": barra, "schermi": misure(schermi), "prima": prima}
         dillo("Applico il tema «%s»…" % t["nome"])
-        _aspetta(icone)
         try:
-            _cambia(scena, sfondi[m], schermi, lambda: scrivi(nuovo), lambda: {**nuovi, **_vetro(prima.get("valori", {}))}, tema_suoni(t["suoni"]), lucchetto, colore)
+            _cambia(scena, sfondi[m], schermi, lambda: scrivi(nuovo), lambda: {**nuovi, **_vetro(prima.get("valori", {}))}, tema_suoni(t["suoni"]), lucchetto, colore, icone)
         except Exception:                                 # Plasma non risponde: resta valido quello che c'era
             if st:
                 scrivi(st)
@@ -449,7 +456,7 @@ def togli(dillo=print):
         else:
             c = {}
         v = {"icone.forma": "squircle", **p.get("valori", {})}
-        _aspetta(_scalda(v))
+        icone = _scalda(v)
 
         def salva():
             os.remove(STATO)
@@ -460,7 +467,7 @@ def togli(dillo=print):
             dc, cfg, fase = _giornata()
             return {**v, **dc.vetro_valori(dc.glass_for(cfg, fase))} if cfg.get("enabled") else v
         try:
-            _cambia(scena, assegna, schermi, salva, valori, p.get("suoni", ""), lucchetto)
+            _cambia(scena, assegna, schermi, salva, valori, p.get("suoni", ""), lucchetto, icone=icone)
         except Exception:                                 # Plasma non risponde: il tema c'e' ancora, si puo' riprovare
             scrivi(st)
             if c:

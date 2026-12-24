@@ -42,12 +42,39 @@ presto.timeout.connect(function () {
         });
     }).map(function (s) { return s.name; });
     const t = JSON.stringify(nomi);
-    if (t === coperti) return;
-    coperti = t;
-    callDBus("org.cristiano.MochaAuto", "/org/cristiano/MochaAuto", "org.cristiano.MochaAuto", "Covered", t);
+    if (t !== coperti) {
+        coperti = t;
+        callDBus("org.cristiano.MochaAuto", "/org/cristiano/MochaAuto", "org.cristiano.MochaAuto", "Covered", t);
+    }
+    barre();
 });
+
+// Le barre in alto e la finestra che ci arriva sotto, se c'è: icone e scritte si scuriscono sul chiaro (mochaglass-auto, barra.py).
+let ultime = "";
+function barre() {
+    const tutte = workspace.stackingOrder, area = workspace.virtualScreenGeometry;
+    const t = JSON.stringify(tutte.filter(function (w) {
+        return w.dock && !w.deleted && w.output && w.frameGeometry.height < 100 && w.frameGeometry.y < w.output.geometry.y + 12;
+    }).map(function (b) {
+        const g = b.frameGeometry, o = b.output.geometry, m = (g.x + g.width / 2 - o.x) / o.width;
+        const sotto = tutte.filter(function (w) {
+            const f = w.frameGeometry;
+            return w.normalWindow && w.desktopFileName && !w.fullScreen && !w.deleted && !w.minimized && (w.onAllDesktops || w.desktops.indexOf(workspace.currentDesktop) >= 0)
+                && f.x < g.x + g.width && f.x + f.width > g.x && f.y < g.y + g.height / 2 && f.y + f.height > g.y;
+        });
+        const f = sotto.length ? sotto[sotto.length - 1] : null, r = f ? f.frameGeometry : null;
+        return { schermo: b.output.name, lato: g.width > o.width * 0.6 ? "center" : m < 0.4 ? "left" : m > 0.6 ? "right" : "center",
+                 x: Math.round(g.x), y: Math.round(g.y), w: Math.round(g.width), h: Math.round(g.height),
+                 sx: Math.round(o.x), sy: Math.round(o.y), area: [area.x, area.y, area.width, area.height],
+                 finestra: f ? f.internalId + [r.x, r.y, r.width].map(Math.round).join() : "" };
+    }));
+    if (t === ultime) return;
+    ultime = t;
+    callDBus("org.cristiano.MochaAuto", "/org/cristiano/MochaAuto", "org.cristiano.MochaAuto", "Bars", t);
+}
 function mosse() { calma.start(); presto.start(); }
 function segui(w) {
+    if (w && w.dock) w.frameGeometryChanged.connect(function () { presto.start(); });
     if (!w || !w.normalWindow) return;
     w.interactiveMoveResizeFinished.connect(mosse);
     w.minimizedChanged.connect(mosse);

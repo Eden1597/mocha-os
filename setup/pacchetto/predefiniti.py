@@ -17,9 +17,9 @@ import sys
 
 HOME = os.path.expanduser("~")
 QUI = os.path.dirname(os.path.abspath(__file__))
-SFONDO = "Mocha OS - Notte di luna.jpg"
+SFONDO = "Mocha OS - Curva di luce.jpg"
 SFONDO_SISTEMA = "/usr/share/mochaos/payload/.local/share/mochaglass-sfondi/" + SFONDO
-ACCENTO = "#a490df"
+ACCENTO = "#f2b48c"      # uguale in mochaglass-accent/accento_serie.py
 # le app della presentazione, nello stesso ordine
 DOCK_APP = ["org.kde.dolphin", "org.mozilla.firefox", "mochaglass-store", "mochaglass-ai", "org.kde.elisa",
             "mochaglass-studio", "mochaglass-tv", "mochaglass-ponte", "systemsettings"]

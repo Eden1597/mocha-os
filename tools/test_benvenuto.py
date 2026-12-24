@@ -11,10 +11,10 @@ from tools import ripristino, welcome
 class Prove(unittest.TestCase):
     def test_sfondi(self):
         with tempfile.TemporaryDirectory() as d:
-            for f in ("Mocha OS - Crema.png", "Mocha OS - Notte di luna.jpg", "Mocha OS - Notte di luna (esteso).jpg",
+            for f in ("Mocha OS - Crema.png", "Mocha OS - Curva di luce.jpg", "Mocha OS - Curva di luce (esteso).jpg",
                       "Mocha OS - Lago all alba.png", "altro.png"):
                 open(os.path.join(d, f), "w").close()
-            self.assertEqual([x["nome"] for x in welcome.sfondi(d)], ["Notte di luna", "Crema", "Lago all'alba"])
+            self.assertEqual([x["nome"] for x in welcome.sfondi(d)], ["Curva di luce", "Crema", "Lago all'alba"])
 
     def test_programmi_solo_dalla_lista(self):
         self.assertEqual([c[0] for c in welcome.comandi(["org.gimp.GIMP", "--from=http://x", "com.altro.App"])], ["org.gimp.GIMP"])

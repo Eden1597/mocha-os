@@ -4,7 +4,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 
 ## Indirizzo email (201)
 
-- `auto/auto.py` (righe 74)
+- `auto/auto.py` (righe 76)
 - `auto/pronte.py` (righe 89)
 - `auto/test_auto.py` (righe 77, 80)
 - `auto/test_pronte.py` (righe 15, 17)
@@ -88,13 +88,13 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `tools/test_portale.py` (righe 33, 33)
 - `tools/tools/perche.py` (righe 24)
 
-## Nome utente (232)
+## Nome utente (235)
 
-- `accent/accent.sh` (righe 99)
+- `accent/accent.sh` (righe 102)
 - `accent/vivi.py` (righe 2, 13)
 - `accent/wallpapers.py` (righe 52, 109)
 - `applications/mochaos-scorciatoie.desktop` (righe 6)
-- `auto/auto.py` (righe 30, 431, 432)
+- `auto/auto.py` (righe 31, 441, 442)
 - `dbus-services/org.cristiano.mochaglass.extra.service` (righe 2)
 - `dbus-services/org.cristiano.mochaglass.modes.service` (righe 2)
 - `docs/sorgente/esporta-repo.py` (righe 32, 32, 33, 33, 53, 66, 182)
@@ -102,7 +102,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `hover-extra/runner.py` (righe 28)
 - `krunner/dbusplugins/mochaglass-extra.desktop` (righe 13)
 - `krunner/dbusplugins/mochaglass-modes.desktop` (righe 13)
-- `kwin/scripts/mochaglass-screentime/contents/code/main.js` (righe 8, 8, 8, 26, 26, 26, 47, 47, 47)
+- `kwin/scripts/mochaglass-screentime/contents/code/main.js` (righe 8, 8, 8, 26, 26, 26, 47, 47, 47, 73, 73, 73)
 - `login/install.sh` (righe 8)
 - `login/sync.sh` (righe 8)
 - `modes/install-runner.sh` (righe 19, 23, 25)

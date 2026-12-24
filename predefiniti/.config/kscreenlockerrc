@@ -3,5 +3,5 @@ LockGrace=10
 Timeout=10
 
 [Greeter][Wallpaper][org.kde.image][General]
-Image=file:///usr/share/mochaos/payload/.local/share/mochaglass-sfondi/Mocha OS - Notte di luna.jpg
-PreviewImage=file:///usr/share/mochaos/payload/.local/share/mochaglass-sfondi/Mocha OS - Notte di luna.jpg
+Image=file:///usr/share/mochaos/payload/.local/share/mochaglass-sfondi/Mocha OS - Curva di luce.jpg
+PreviewImage=file:///usr/share/mochaos/payload/.local/share/mochaglass-sfondi/Mocha OS - Curva di luce.jpg

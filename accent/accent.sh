@@ -34,8 +34,11 @@ IFS='|' read -ra LIST <<<"$WALLS"
 # miniature 220x220 in cache (file normali e pacchetti KDE): l'analisi richiede ~0,1 s
 mapfile -t THUMBS < <(python3 "$D/thumb.py" "${LIST[@]}")
 [ ${#THUMBS[@]} -eq 0 ] && exit 0
-if [ "$MG_MODE" = fixed ]; then HEX=$MG_COLOR; else
-HEX=$(magick "${THUMBS[@]}" +append -kmeans 10 -format %c histogram:info:- 2>/dev/null | python3 -c '
+SERIE=; [ "$MG_MODE" = fixed ] || SERIE=$(python3 "$D/accento_serie.py" "${LIST[@]}")      # lo sfondo di serie resta pesca
+if [ "$MG_MODE" = fixed ]; then HEX=$MG_COLOR
+elif [ -n "$SERIE" ] && [ "$MG_MODE" != tuned ]; then HEX=$SERIE
+else
+HEX=$(if [ -n "$SERIE" ]; then echo " 1: $SERIE"; else magick "${THUMBS[@]}" +append -kmeans 10 -format %c histogram:info:- 2>/dev/null; fi | python3 -c '
 import sys, re, colorsys, os
 best=None
 for line in sys.stdin:

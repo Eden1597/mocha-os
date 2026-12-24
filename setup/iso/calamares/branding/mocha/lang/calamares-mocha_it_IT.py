@@ -15,7 +15,7 @@ FRASI = {
                ("Set timezone to %1.", "Fuso orario: %1.", "@action"),
                # avviso chiesto da Fedora a chi distribuisce un sistema derivato: deve stare in vista
                ("<h1>Welcome to the %1 installer</h1>", "<h1>Installa %1</h1><p>Basato su Fedora Linux, ma non fornito né assistito dal Progetto Fedora.<br/>"
-                "Fedora originale: <a href=\"https://fedoraproject.org/\" style=\"color:#b4befe\">fedoraproject.org</a></p>", "")],
+                "Fedora originale: <a href=\"https://fedoraproject.org/\" style=\"color:#f2b48c\">fedoraproject.org</a></p>", "")],
     "PartitionViewStep": [
         ("<strong>Erase</strong> disk <strong>%2</strong> (%3) and install %1", "<strong>Cancella</strong> il disco <strong>%2</strong> (%3) e installa %1", "@info"),
         ("<strong>Replace</strong> a partition on disk <strong>%2</strong> (%3) with %1", "<strong>Sostituisce</strong> una partizione del disco <strong>%2</strong> (%3) con %1", "@info"),

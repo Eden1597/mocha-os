@@ -231,9 +231,20 @@ Rectangle {
 
     ForegroundTheme {
         target: (rect.inTray || rect.isTrayArrow ? rect.target : rect.target.applet) as Item
-        active: rect.themeForegroundActive
-        foreground: rect.fgColor
+        active: rect.themeForegroundActive || rect.mochaScuro
+        foreground: rect.mochaScuro ? rect.main.mochaInchiostro : rect.fgColor
     }
+    // MochaGlass patch barra: scure sul chiaro, tranne dove il colore e' scelto a mano
+    readonly property bool mochaScuro: !!main?.mochaScuro && !!target && !isPanel && !isTray && !themeForegroundActive && !(wRecolorCfg?.keepOriginal ?? false)
+    // le icone bianche delle app (non simboliche) non seguono il tema: si tingono, quelle colorate restano come sono
+    readonly property Item mochaIcona: mochaScuro && inTray && !isTrayArrow ? (target?.item?.iconContainer?.children[0] ?? null) : null
+    Kirigami.ImageColors {
+        id: mochaColori
+        source: rect.mochaIcona?.source ?? null
+    }
+    readonly property bool mochaBianca: !!mochaIcona && mochaColori.average.hslSaturation < 0.15 && mochaColori.average.hslLightness > 0.6
+    Binding { target: rect.mochaIcona; property: "isMask"; value: true; when: rect.mochaBianca }
+    Binding { target: rect.mochaIcona; property: "color"; value: rect.main.mochaInchiostro; when: rect.mochaBianca }
 
     property bool throttleMaskUpdate: false
     // `visible: false` breaks in Plasma 6.3.4, so we use `opacity: 0` instead

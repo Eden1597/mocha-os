@@ -196,7 +196,7 @@ PlasmoidItem {
                 anchors.centerIn: parent
                 width: Math.round(parent.height * 0.62); height: width
                 source: Plasmoid.configuration.icon
-                color: root.aperto ? root.accent : root.fg
+                color: root.aperto ? ring.arc : compact.Kirigami.Theme.textColor
                 isMask: true
                 Behavior on color { ColorAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
             }
@@ -209,7 +209,10 @@ PlasmoidItem {
                 width: Math.round(parent.height * 0.62); height: width
                 property real rot: -90
                 property real sweep: root.aperto ? 360 : 100
-                property color arc: root.accent
+                readonly property color segno: compact.Kirigami.Theme.textColor
+                readonly property bool suChiaro: segno.hslLightness < 0.4          // barra su sfondo chiaro: accento più scuro
+                property color arc: suChiaro ? Qt.hsla(root.accent.hslHue, root.accent.hslSaturation, 0.26, 1) : root.accent
+                onSegnoChanged: requestPaint()
                 Behavior on sweep { NumberAnimation { duration: 300 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
                 onRotChanged: requestPaint(); onSweepChanged: requestPaint(); onArcChanged: requestPaint()
                 NumberAnimation on rot { id: spin; running: false; from: -90; to: 270; duration: 900 * Kirigami.Units.longDuration / 250; easing.type: Easing.InOutCubic }
@@ -217,7 +220,7 @@ PlasmoidItem {
                 onPaint: {
                     const c = getContext("2d"), w = width, lw = Math.max(2, w * 0.13), r = (w - lw) / 2 - 0.5
                     c.reset(); c.lineCap = "round"; c.lineWidth = lw
-                    c.strokeStyle = Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.32)
+                    c.strokeStyle = Qt.alpha(segno, 0.32)
                     c.beginPath(); c.arc(w / 2, w / 2, r, 0, Math.PI * 2); c.stroke()
                     c.strokeStyle = arc
                     const a0 = rot * Math.PI / 180, a1 = (rot + Math.min(sweep, 359.9)) * Math.PI / 180

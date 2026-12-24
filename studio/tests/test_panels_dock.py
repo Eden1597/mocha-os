@@ -15,12 +15,12 @@ class PanelsTest(unittest.TestCase):
 
     def test_defaults_match_current_glass(self):
         d = dict(panels.colorizer_patch(self.v, "top."))
-        self.assertFalse(d["backgroundColor.enabled"])       # barra in alto senza vetro né bordo, come nella presentazione
-        self.assertFalse(d["border.enabled"])
+        self.assertTrue(d["backgroundColor.enabled"])        # barra in alto a pillole scure, bordo del colore d'accento
+        self.assertTrue(d["border.enabled"])
         d = dict(panels.colorizer_patch(self.v, "dock."))
         self.assertEqual(d["backgroundColor.sourceType"], 1)
         self.assertEqual(d["backgroundColor.alpha"], 0.42)
-        self.assertEqual(d["radius.corner.topLeft"], 34)
+        self.assertEqual(d["radius.corner.topLeft"], 23)
         self.assertTrue(d["blurBehind"])
         self.assertEqual(d["border.color.custom"], "#ffffff")
 
@@ -48,12 +48,12 @@ class DockTest(unittest.TestCase):
         v = Schema.load().defaults()
         v["dock.indicatorColor"] = "dominant"
         c = dock.config(v)
-        self.assertEqual(c["iconSizePx"], 84)
+        self.assertEqual(c["iconSizePx"], 56)
         self.assertFalse(c["indicatorAccentColor"])
         self.assertTrue(c["indicatorDominantColor"])
         self.assertEqual(c["indicatorsEnabled"], 1)
         self.assertNotIn("height", c)
-        self.assertEqual(payload(dock.script(v))["iconSizePx"], 84)
+        self.assertEqual(payload(dock.script(v))["iconSizePx"], 56)
 
 
 if __name__ == "__main__":

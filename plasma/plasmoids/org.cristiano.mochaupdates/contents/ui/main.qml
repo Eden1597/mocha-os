@@ -76,12 +76,8 @@ PlasmoidItem {
 
     compactRepresentation: MouseArea {
         id: area
-        // compare solo quando c'è qualcosa da aggiornare: nella barra restano le icone di stato, come nella presentazione
-        readonly property bool serve: root.total > 0 || root.offline > 0 || root.expanded
-        visible: serve
-        Layout.minimumWidth: serve ? 36 : 1
-        Layout.preferredWidth: serve ? 36 : 1
-        Layout.maximumWidth: serve ? 36 : 1
+        Layout.minimumWidth: Kirigami.Units.iconSizes.medium
+        Layout.preferredWidth: Kirigami.Units.iconSizes.medium
         Layout.minimumHeight: Kirigami.Units.iconSizes.small
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
@@ -90,16 +86,15 @@ PlasmoidItem {
             root.expanded = !root.expanded
         }
         Kirigami.Icon {
-            id: segno
-            anchors.centerIn: parent
-            width: Math.min(24, Math.round(parent.height * 0.64)); height: width
-            source: "update-none-symbolic"; isMask: true; color: Kirigami.Theme.textColor
+            anchors.fill: parent
+            source: "mochaglass-store"
             active: area.containsMouse
+            opacity: root.total > 0 || root.offline > 0 ? 1 : 0.75
         }
         Rectangle {
             visible: root.total > 0 || root.offline > 0
-            anchors.horizontalCenter: segno.right; anchors.bottom: segno.bottom; anchors.bottomMargin: -3
-            width: Math.max(height, badge.implicitWidth + 6); height: 14
+            anchors.right: parent.right; anchors.bottom: parent.bottom
+            width: Math.max(height, badge.implicitWidth + 8); height: Math.round(parent.height * 0.48)
             radius: height / 2
             color: root.offline > 0 ? Kirigami.Theme.positiveTextColor : root.accent
             border.color: Qt.rgba(0.07, 0.07, 0.11, 0.9); border.width: 1
@@ -113,8 +108,8 @@ PlasmoidItem {
         }
         PC3.BusyIndicator {
             visible: root.checking; running: visible
-            anchors.horizontalCenter: segno.right; anchors.verticalCenter: segno.top
-            width: 12; height: width
+            anchors.right: parent.right; anchors.top: parent.top
+            width: parent.width * 0.42; height: width
         }
     }
 

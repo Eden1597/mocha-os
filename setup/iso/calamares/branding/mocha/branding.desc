@@ -25,4 +25,4 @@ style:
    SidebarBackground:        "#181825"
    SidebarText:              "#cdd6f4"
    SidebarTextCurrent:       "#11111b"
-   SidebarBackgroundCurrent: "#b4befe"
+   SidebarBackgroundCurrent: "#f2b48c"

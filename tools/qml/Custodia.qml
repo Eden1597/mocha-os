@@ -180,7 +180,7 @@ Window {
                 Txt { Layout.fillWidth: true; elide: Text.ElideRight; size: 13; color: win.avviso ? (win.bene ? Theme.green : Theme.peach) : Theme.text; opacity: win.avviso ? 1 : 0.6
                       text: win.avviso || (win.s.accesa && win.s.collegato && !win.chiave ? "Quello che riprendi arriva accanto all'originale. Non sovrascrive niente." : "") }
                 Btn { visible: win.s.accesa && !win.file && !win.chiave; text: "Rivedi la chiave"; size: 13; onClicked: api.rivediChiave() }
-                Btn { visible: win.s.accesa && !win.file && !win.chiave; text: "Spegni"; size: 13; danger: true; conferma: true; onClicked: api.spegni() } }
+                Btn { visible: win.s.accesa && !win.file && !win.chiave; text: "Spegni"; size: 13; conferma: true; onClicked: api.spegni() } }
         }
     }
 }

@@ -117,14 +117,14 @@ def _walls():
 
 
 def sfondi(cartella=SFONDI):
-    """Gli sfondi di Mocha OS: [{nome, file, esteso, verticale}] («» se quel formato manca). «Notte di luna» per primo."""
+    """Gli sfondi di Mocha OS: [{nome, file, esteso, verticale}] («» se quel formato manca). «Curva di luce», quello di partenza, per primo."""
     trovati = {}
     for f in sorted(os.listdir(cartella)) if os.path.isdir(cartella) else []:
         m = re.fullmatch(r"Mocha OS - ([^()]+?)(?: \((esteso|verticale)\))?\.(?:png|jpg)", f)
         if m:
             trovati.setdefault(m.group(1), {"file": "", "esteso": "", "verticale": ""})[m.group(2) or "file"] = os.path.join(cartella, f)
     out = [dict(v, nome=NOMI.get(n, n)) for n, v in trovati.items() if v["file"]]
-    return sorted(out, key=lambda s: (s["nome"] != "Notte di luna", not s["esteso"], s["nome"]))[:12]   # tanti ne entrano nella pagina
+    return sorted(out, key=lambda s: (s["nome"] != "Curva di luce", not s["esteso"], s["nome"]))[:12]   # tanti ne entrano nella pagina
 
 
 def mini_larga(f):

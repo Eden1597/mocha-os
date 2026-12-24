@@ -17,7 +17,7 @@ import sys
 
 HOME = os.path.expanduser("~")
 SH = os.path.join(HOME, ".local/share")
-ACCENTO = "#a490df"      # quello dello sfondo di partenza («Notte di luna»): uguale in pacchetto/predefiniti.py
+ACCENTO = "#f2b48c"      # quello dello sfondo di partenza («Curva di luce»): uguale in pacchetto/predefiniti.py
 
 # sorgente (relativa a ~/.local/share) -> destinazione nel repository
 PEZZI = {
@@ -71,7 +71,7 @@ SCARTA = ["__pycache__", "*.pyc", "*.pre-*", "*.bak", "*.bak-*", "*.orig", "*.lo
           # dati di navigazione (Mocha TV): mai fuori da questo PC
           "cookies*", "login data*", "web data*", "local storage", "session storage", "indexeddb", "service worker", "favicons*",
           "visited links", "network persistent state",
-          "span", "zelda*", "current", "calore", "live", ".stamp", ".lucchetto", ".sfondi", "arrivo", "backdrop.*", ".git", "build"]
+          "span", "zelda*", "current", "calore", "live", ".stamp", ".lucchetto", ".sfondi", "arrivo", "barra", "barra.tmp", "backdrop.*", ".git", "build"]
 MAX_BYTE = 3 * 1024 * 1024
 
 

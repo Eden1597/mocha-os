@@ -37,7 +37,7 @@ terminal-height: "80%"
     height = 6
     show_text = false
     bg_color = "#313244"
-    fg_color = "#a490df"
+    fg_color = "#f2b48c"
     border_color = "#313244"
 }
 
