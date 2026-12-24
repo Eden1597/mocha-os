@@ -88,9 +88,11 @@ def accent(heat=False):
 def load_json(path, default):
     try:
         with open(path) as fh:
-            return json.load(fh)
+            d = json.load(fh)
     except (OSError, ValueError):
         return default
+    # un file rovinato può essere JSON valido ma di un altro tipo: conta come illeggibile
+    return default if isinstance(default, (dict, list)) and not isinstance(d, type(default)) else d
 
 
 def save_json(path, data):

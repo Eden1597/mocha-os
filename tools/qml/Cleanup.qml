@@ -54,7 +54,7 @@ Window {
                 icona: "mochaglass-pulizia"; titolo: "Pulizia"
                 sotto: win.info ? "Liberi " + win.info.free + " su " + win.info.total + (win.result ? " · " + win.result : "") : "Guardo cosa occupa spazio…"
                 onChiudi: Qt.quit()
-                Btn { text: "Pulisci"; size: 13; selected: win.scheda === "pulizia"; onClicked: win.scheda = "pulizia" }
+                Btn { text: "Elenco"; size: 13; selected: win.scheda === "pulizia"; onClicked: win.scheda = "pulizia" }
                 Btn { text: "Mappa"; size: 13; selected: win.scheda === "mappa"; onClicked: win.scheda = "mappa" }
             }
             Rectangle {   // barra del disco

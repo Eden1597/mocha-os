@@ -44,9 +44,10 @@ Windows+Esc Perché è lento, Windows+/ tutte le scorciatoie."""
 def load_conf():
     try:
         with open(CONF) as fh:
-            return json.load(fh)
+            d = json.load(fh)
     except (OSError, ValueError):
         return {}
+    return d if isinstance(d, dict) else {}
 
 
 def save_conf(data):
