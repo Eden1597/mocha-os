@@ -4,6 +4,13 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ## 1.0 — 24 dicembre 2026
 
+### Temi fatti da te
+
+- **«Crea un tema» in Mocha Studio > Temi:** scegli nome, sfondo (uno dei nostri o una tua foto), colori dello sfondo, accento, forma delle icone e suoni, e vedi subito giorno e notte.
+- **Una foto basta:** la notte (o il giorno) si ricava dalla stessa immagine. Se vuoi puoi scegliere una seconda foto.
+- **I tuoi temi compaiono prima di quelli pronti** e si possono modificare o eliminare. Quelli pronti restano come sono.
+- **«Torna a com'era»** ritrova lo sfondo di prima anche se la sua copia non c'è più, quando l'originale è rimasto.
+
 ### Come nella presentazione
 
 - **Barra e dock:** in alto restano le tre pillole (menu, isola, notifiche e icone). Il dock ha le proporzioni della presentazione in una misura più contenuta. Le misure si cambiano in Studio.

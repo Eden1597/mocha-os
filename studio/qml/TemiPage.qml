@@ -17,8 +17,12 @@ Item {
     onVisibleChanged: if (visible) temi.prepara()
     Component.onCompleted: if (visible) temi.prepara()
 
+    readonly property bool scrivo: temi.bozza.nome !== undefined      // si sta facendo un tema: al posto dell'elenco c'è l'editor
+    TemaEditor { anchors.fill: parent; visible: page.scrivo }
+
     QQC2.ScrollView {
         id: scorri
+        visible: !page.scrivo
         anchors.fill: parent
         contentWidth: availableWidth
         QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
@@ -37,6 +41,12 @@ Item {
                     Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.75
                           text: "Sfondo, colore, forma delle icone e suoni, tutti insieme. Di notte lo sfondo è lo stesso, con altri colori." }
                 }
+                Btn {
+                    text: "Crea un tema"; icon: "list-add-symbolic"
+                    enabled: !temi.busy; opacity: enabled ? 1 : 0.45
+                    onClicked: temi.nuovo()
+                }
+                Item { implicitWidth: 8 }
                 Repeater {
                     model: [[false, "Giorno"], [true, "Notte"]]
                     Btn {
@@ -58,7 +68,7 @@ Item {
                     Rectangle {
                         id: carta
                         required property int index
-                        readonly property var t: temi.elenco[index]
+                        readonly property var t: temi.elenco[index] ?? ({ id: "", nome: "", accenti: [Theme.accent, Theme.accent], giorno: "", notte: "", forma: "squircle", mio: false, rotto: false })
                         readonly property bool inUso: temi.attivo === t.id
                         readonly property color acc: t.accenti[page.notte ? 1 : 0]
                         Layout.fillWidth: true
@@ -81,7 +91,7 @@ Item {
                                     anchors { fill: parent; margins: 16 }
                                     visible: (page.notte ? carta.t.notte : carta.t.giorno) === ""
                                     horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; wrapMode: Text.WordWrap
-                                    text: temi.attesa; size: 13; color: temi.fallite ? Theme.peach : Theme.text
+                                    text: carta.t.rotto ? "La foto non si apre più. Premi «Modifica» e scegline un'altra." : temi.attesa; size: 13; color: temi.fallite || carta.t.rotto ? Theme.peach : Theme.text
                                 }
                                 Foto { anchors.fill: parent; source: carta.t.giorno }
                                 Foto { anchors.fill: parent; source: carta.t.notte; mostra: page.notte }
@@ -123,10 +133,19 @@ Item {
                                     onActiveFocusChanged: if (activeFocus) page.mostra(this)
                                 }
                                 Btn {
+                                    visible: !carta.t.mio
                                     text: "Ascolta"; icon: "audio-volume-high-symbolic"
                                     activeFocusOnTab: true
                                     Accessible.role: Accessible.Button; Accessible.name: "Ascolta i suoni del tema " + carta.t.nome
                                     onClicked: temi.suona(carta.t.suoni)
+                                    onActiveFocusChanged: if (activeFocus) page.mostra(this)
+                                }
+                                Btn {
+                                    visible: carta.t.mio
+                                    text: "Modifica"; icon: "document-edit-symbolic"
+                                    enabled: !temi.busy; opacity: enabled ? 1 : 0.45
+                                    Accessible.name: "Modifica il tema " + carta.t.nome
+                                    onClicked: temi.modifica(carta.t.id)
                                     onActiveFocusChanged: if (activeFocus) page.mostra(this)
                                 }
                             }
@@ -141,7 +160,7 @@ Item {
     // in basso: com'è andata, e il ritorno a com'era
     Rectangle {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 12 }
-        visible: esito.text !== "" || temi.tornabile || temi.fallite
+        visible: !page.scrivo && (esito.text !== "" || temi.tornabile || temi.fallite)
         height: 56; radius: 20
         color: Theme.mantle
         border.width: 1; border.color: win.line

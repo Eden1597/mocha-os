@@ -9,6 +9,10 @@
   temi.py stato             stato in JSON
   temi.py sfondi per|same|span JSON   sfondi scelti a mano che di giorno e di notte cambiano colori (vedi coppia)
   temi.py scelto            dopo uno sfondo messo a mano: ferma giorno e notte, rimette il vetro della barra
+  temi.py foto FILE         prepara una foto per un tema tuo (JSON)
+  temi.py bozza JSON        com'e' un tema tuo non ancora salvato: miniature e accento (JSON, una riga ciascuno)
+  temi.py salva JSON        salva un tema tuo (temi_miei.py) e ne scrive l'ID
+  temi.py elimina ID        elimina un tema tuo, se non e' in uso
   temi.py pulisci           toglie le colorazioni provate e non in uso
   temi.py anteprime         prepara miniature e icone di prova per Mocha Studio, e le elenca (JSON, una riga ciascuna)
 
@@ -27,12 +31,13 @@ import sys
 import tempfile
 import threading
 import time
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import colorazioni  # noqa: E402
+import temi_miei  # noqa: E402
 
 STATO = os.path.join(HOME, ".local/state/mochaglass-tema.json")
 COPPIA = os.path.join(HOME, ".local/state/mochaglass-coppia.json")             # sfondi scelti a mano che seguono giorno e notte
@@ -42,12 +47,17 @@ PRIMA = os.path.join(HOME, ".local/share/mochaglass-accent/span/prima")
 STUDIO = os.path.join(HOME, ".local/share/mochaglass-studio")
 SUONI = os.path.join(HOME, ".local/share/mochaglass-tools/suoni.py")
 MOMENTI = ("giorno", "notte")
-VALORI = ("accent.mode", "icone.adatta", "icone.forma", "icone.raggio", "top.bgAlpha")      # quelli di Studio toccati dai temi
+VALORI = ("accent.mode", "accent.color", "icone.adatta", "icone.forma", "icone.raggio", "top.bgAlpha")      # quelli di Studio toccati dai temi
+
+
+def pronti():
+    with open(os.path.join(HERE, "temi.json")) as fh:
+        return json.load(fh)["temi"]
 
 
 def temi():
-    with open(os.path.join(HERE, "temi.json")) as fh:
-        return json.load(fh)["temi"]
+    """Quelli fatti da te (temi_miei.py), poi quelli pronti."""
+    return temi_miei.tutti() + pronti()
 
 
 def leggi(path=None):
@@ -138,15 +148,15 @@ def _walls():
 def _prepara(a):
     """Immagini di un momento: {schermo: file} e opacita' della barra."""
     t, m, schermi, cartella = a
-    d = os.path.join(cartella, t["id"])
-    fs, out = formati(schermi), {}
+    d = os.path.join(cartella, t["id"], *([temi_miei.revisione(t)] if t.get("mio") else []))
+    fs, out = temi_miei.formati(t, formati(schermi)), {}
     if "esteso" in fs.values():
-        img = colorazioni.crea(t["sfondo"], t["colore"], m, "esteso", uscita=d)
+        img = temi_miei.crea(t, m, "esteso", uscita=d)
         pezzi = os.path.join(d, m)
         out = _walls().make_span(img, schermi, pezzi)
         # il nome cambia col momento: Plasma non confonde i due pezzi
     else:
-        out = {s: colorazioni.crea(t["sfondo"], t["colore"], m, f, uscita=d) for s, f in fs.items()}
+        out = {s: temi_miei.crea(t, m, f, uscita=d) for s, f in fs.items()}
     return m, {str(k): v for k, v in out.items()}, max(opacita_barra(f) for f in set(out.values()))
 
 
@@ -161,7 +171,7 @@ def _studio(*a, env=None):
     return subprocess.run([sys.executable, os.path.join(STUDIO, "mgstudio.py"), *a], capture_output=True, text=True, timeout=240, env=env)
 
 
-def _valori():
+def _valori(quali=VALORI):
     """I valori applicati davvero: una bozza di Studio mai applicata non e' «com'era»."""
     out = {}
     try:
@@ -170,7 +180,7 @@ def _valori():
         applicati, bozza = d["applied"], d.get("values", {})
     except (OSError, ValueError, KeyError):
         applicati = bozza = None
-    for k in VALORI:
+    for k in quali:
         try:
             if applicati is None or applicati.get(k) == bozza.get(k):
                 out[k] = json.loads(_studio("get", k).stdout)
@@ -249,6 +259,12 @@ def _copia_sfondi(attuali):
         if os.path.join(PRIMA, n) not in out.values():
             os.remove(os.path.join(PRIMA, n))
     return out
+
+
+def _ritrova(f):
+    """La copia di uno sfondo di prima; se manca, il pezzo da cui era stata fatta."""
+    altra = os.path.join(_walls().SPAN_DIR, os.path.basename(f))
+    return f if os.path.exists(f) or not f.startswith(PRIMA + os.sep) or not os.path.exists(altra) else altra
 
 
 def _ricorda(attuali):
@@ -413,11 +429,15 @@ def applica(ident, dillo=print):
             raise RuntimeError("Plasma non dice quali schermi ci sono")
         dillo("Preparo lo sfondo di giorno e di notte…")
         nuovi = {"icone.adatta": "tutte", "icone.forma": t["forma"], "accent.mode": "auto"}
+        if t.get("fisso"):                                # un tema tuo con un accento scelto, non preso dallo sfondo
+            nuovi.update({"accent.mode": "fixed", "accent.color": t["fisso"]})
         icone = _scalda(nuovi)
         sfondi, barra = prepara(t, schermi)
-        colore = _colore_in_arrivo(sfondi[momento(*_giornata()[1:])])
+        colore = temi_miei.leggibile(t["fisso"]) if t.get("fisso") else _colore_in_arrivo(sfondi[momento(*_giornata()[1:])])
         attuali = {str(s["id"]): s["image"] for s in schermi}
         prima = st.get("prima") or _ricorda(attuali)
+        if "accent.color" not in prima.get("valori", {}):  # ricordato prima che i temi potessero cambiarlo
+            prima = dict(prima, valori={**prima.get("valori", {}), **_valori(["accent.color"])})
         if st and cambiato_a_mano(st, attuali):           # sfondo scelto a mano dopo il tema: e' a quello che si deve poter tornare
             prima = dict(prima, sfondi=_copia_sfondi(attuali), coppia={})
         c = leggi_coppia()
@@ -437,6 +457,8 @@ def applica(ident, dillo=print):
                     os.remove(STATO)
             raise
         _butta_coppia()
+        if t.get("mio"):
+            _vecchie(ident)
     dillo("Tema «%s» applicato" % t["nome"])
 
 
@@ -452,9 +474,12 @@ def togli(dillo=print):
         attuali = {str(s["id"]): s["image"] for s in schermi}
         if not cambiato_a_mano(st, attuali):              # uno sfondo scelto dopo il tema resta
             c = p.get("coppia") or {}
-            assegna = {k: f for k, f in (c["sfondi"][c["momento"]] if c else p.get("sfondi", {})).items() if f and os.path.exists(f)}
+            assegna = {k: f for k, f in (c["sfondi"][c["momento"]] if c else p.get("sfondi", {})).items() if f}
+            assegna = {k: _ritrova(f) for k, f in assegna.items()}
+            persi = [k for k, f in assegna.items() if not os.path.exists(f)]
+            assegna = {k: f for k, f in assegna.items() if k not in persi}
         else:
-            c = {}
+            c, persi = {}, []
         v = {"icone.forma": "squircle", **p.get("valori", {})}
         icone = _scalda(v)
 
@@ -475,7 +500,7 @@ def togli(dillo=print):
             raise
         if p.get("rotazione"):
             w.set_rotation(True)
-    dillo("Tutto come prima del tema")
+    dillo("Tutto come prima, tranne lo sfondo: l'immagine di prima non c'è più" if persi else "Tutto come prima del tema")
     return True
 
 
@@ -620,7 +645,11 @@ ESEMPI = ("org.mozilla.firefox", "org.kde.dolphin", "org.telegram.desktop", "ste
 
 def _miniatura(a):
     t, m = a
-    return {"tema": t["id"], "momento": m, "file": colorazioni.crea(t["sfondo"], t["colore"], m, uscita=ANTEPRIME, misura="640x360")}
+    try:
+        f = temi_miei.crea(t, m, uscita=ANTEPRIME, misura=temi_miei.MISURA)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        f = ""                                            # una foto rovinata: le altre miniature si fanno lo stesso
+    return {"tema": t["id"], "momento": m, "file": f}
 
 
 def icone_di_prova():
@@ -661,9 +690,59 @@ def scorta():
     """Gli sfondi di tutti i temi, uno alla volta: poi applicarne uno e' questione di un attimo."""
     w = _walls()
     for t in temi():
-        prepara(t, w.screens())
+        with contextlib.suppress(OSError, ValueError, subprocess.SubprocessError):      # una foto rovinata non ferma gli altri
+            if not t.get("mio") or temi_miei.esiste(t["id"]):
+                prepara(t, w.screens())
+    _orfane()
     for f in sorted({t["forma"] for t in temi()}):        # e le icone nella loro forma: la prima volta sono 3 secondi
         subprocess.run([sys.executable, os.path.join(HERE, "shapes.py"), "scalda", f, "24"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _in_uso(cartella):
+    """Qualche schermo mostra un'immagine che sta li' dentro."""
+    return any(s["image"].startswith(cartella + os.sep) for s in _walls().screens())
+
+
+def _orfane():
+    """Le immagini dei temi eliminati mentre si preparavano."""
+    for n in os.listdir(IMMAGINI) if os.path.isdir(IMMAGINI) else []:
+        d = os.path.join(IMMAGINI, n)
+        if temi_miei.ID.fullmatch(n) and not temi_miei.esiste(n) and not _in_uso(d):
+            shutil.rmtree(d, ignore_errors=True)
+
+
+def bozza(d):
+    """Quello che l'editor di Mocha Studio mostra mentre si sceglie."""
+    t = temi_miei.controlla(d)
+    uscita = temi_miei.BOZZE if t["foto"] else ANTEPRIME
+    with ThreadPoolExecutor(2) as p:                      # il lavoro lungo e' la tabella dei colori: un processo ciascuno
+        fatti = list(p.map(lambda m: subprocess.run([sys.executable, os.path.abspath(__file__), "_una", json.dumps(t), m, uscita],
+                                                    capture_output=True, text=True, timeout=120), MOMENTI))
+    file = [r.stdout.strip() for r in fatti]
+    if not all(map(os.path.isfile, file)):
+        raise RuntimeError("una delle immagini non si apre")
+    print(json.dumps(dict(zip(MOMENTI, file), accento=temi_miei.accento(t, *file)), ensure_ascii=False), flush=True)
+
+
+def salva(d):
+    return temi_miei.salva(d, {t["id"]: t["nome"] for t in temi()}, ANTEPRIME)
+
+
+def elimina(ident):
+    with uno_alla_volta():
+        if _in_uso(os.path.join(IMMAGINI, ident or "-")):  # anche su un monitor solo
+            raise ValueError("il suo sfondo è ancora su uno schermo: applica prima un altro tema")
+        temi_miei.elimina(ident, ANTEPRIME)
+        shutil.rmtree(os.path.join(IMMAGINI, ident), ignore_errors=True)
+
+
+def _vecchie(ident):
+    """Le immagini di un tema tuo com'era prima di una modifica, se il desktop non le usa piu'."""
+    t = next((x for x in temi_miei.tutti() if x["id"] == ident), None)
+    d, usati = os.path.join(IMMAGINI, ident), json.dumps(leggi(), ensure_ascii=False)
+    for n in os.listdir(d) if t and os.path.isdir(d) else []:
+        if n != temi_miei.revisione(t) and json.dumps(os.path.join(d, n), ensure_ascii=False)[1:-1] not in usati:
+            shutil.rmtree(os.path.join(d, n), ignore_errors=True)
 
 
 def anteprime():
@@ -696,12 +775,25 @@ def main(a):
             anteprime()
         elif cmd == "scorta":
             scorta()
+        elif cmd == "foto" and len(a) > 1:
+            print(json.dumps(temi_miei.importa(a[1]), ensure_ascii=False))
+        elif cmd == "bozza" and len(a) > 1:
+            bozza(json.loads(a[1]))
+        elif cmd == "_una" and len(a) > 3:
+            print(temi_miei.crea(json.loads(a[1]), a[2], uscita=a[3], misura=temi_miei.MISURA))
+        elif cmd == "salva" and len(a) > 1:
+            print(salva(json.loads(a[1])))
+        elif cmd == "elimina" and len(a) > 1:
+            elimina(a[1])
         elif cmd == "stato":
             print(json.dumps(leggi(), ensure_ascii=False, indent=1))
         else:
             print(__doc__)
             return 2
-    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as e:
+    except (OSError, subprocess.SubprocessError) as e:    # il perche' tecnico resta per chi legge i registri
+        print("%s\nNon riesco: i file non si leggono o non si scrivono, controlla lo spazio libero" % e, file=sys.stderr)
+        return 1
+    except (ValueError, RuntimeError) as e:
         print("Non riesco: %s" % e, file=sys.stderr)
         return 1
     return 0

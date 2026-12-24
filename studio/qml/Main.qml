@@ -26,6 +26,8 @@ QQC2.ApplicationWindow {
     Binding { target: Theme; property: "accent"; value: win.accentNow }       // i pulsanti seguono l'accento anche mentre cambia
     property bool closeOk: false
     onClosing: close => {
+        if (temi.salvo) { close.accepted = false; return }             // un tema tuo a metà del salvataggio: un attimo
+        if (!closeOk && temi.modificata) { close.accepted = false; confirmTema.open(); return }
         if (!closeOk && studio.pendingCount > 0 && !studio.liveMode) { close.accepted = false; confirmClose.open() }
     }
     readonly property color glass: Qt.rgba(1, 1, 1, 0.05)
@@ -49,7 +51,7 @@ QQC2.ApplicationWindow {
 
     Shortcut { sequences: [StandardKey.Undo]; onActivated: studio.undo() }
     Shortcut { sequences: [StandardKey.Redo]; onActivated: studio.redo() }
-    Shortcut { sequences: [StandardKey.Save]; onActivated: studio.activeProfile ? studio.saveProfile(studio.activeProfile) : saveAs.open() }
+    Shortcut { sequences: [StandardKey.Save]; enabled: temi.bozza.nome === undefined; onActivated: studio.activeProfile ? studio.saveProfile(studio.activeProfile) : saveAs.open() }
     Shortcut { sequences: ["Ctrl+Return", "Ctrl+Enter"]; onActivated: if (studio.pendingCount > 0) studio.applyDraft() }
     Shortcut { sequences: [StandardKey.Find]; onActivated: search.forceActiveFocus() }
 
@@ -521,6 +523,19 @@ QQC2.ApplicationWindow {
         id: waitApply
         interval: 200; repeat: true
         onTriggered: if (!studio.busy) { stop(); win.closeOk = true; win.close() }
+    }
+    QQC2.Dialog {
+        id: confirmTema
+        title: "Il tema «" + (temi.bozza.nome || "senza nome") + "» non è salvato"
+        anchors.centerIn: parent; modal: true
+        standardButtons: QQC2.Dialog.Discard | QQC2.Dialog.Cancel
+        onOpened: standardButton(QQC2.Dialog.Cancel).forceActiveFocus(Qt.TabFocusReason)
+        QQC2.Label { text: "Se esci adesso, le scelte fatte vanno perse." }
+        onDiscarded: { close(); temi.chiudi(); win.close() }
+        Component.onCompleted: {
+            standardButton(QQC2.Dialog.Discard).text = "Esci senza salvare"
+            standardButton(QQC2.Dialog.Cancel).text = "Torna al tema"
+        }
     }
     QQC2.Dialog {
         id: confirmDelete
