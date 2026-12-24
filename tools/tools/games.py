@@ -1,4 +1,5 @@
 """Mocha Giochi: la libreria Steam a tutto schermo, in vetro."""
+import os
 import subprocess
 import time
 

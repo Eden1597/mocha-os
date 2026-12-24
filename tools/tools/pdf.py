@@ -76,8 +76,8 @@ def page_size(path, page):
 def need(tool):
     if shutil.which(tool):
         return True
-    core.notify("Strumenti PDF: manca «%s»" % tool,
-                "Cerca «%s» in Mocha Store e installalo." % {"gs": "ghostscript"}.get(tool, tool), icon="dialog-warning")
+    from tools import installa
+    installa.chiedi("Strumenti PDF", {"gs": "ghostscript"}.get(tool, tool))
     return False
 
 
@@ -88,7 +88,21 @@ def done(title, path, extra=""):
 def ask(title, text, default="", azione="Continua"):
     r = subprocess.run([sys.executable, os.path.join(core.HERE, "mt.py"), "domanda", "--titolo", title, "--testo", text,
                         "--icona", "application-pdf", "--azione", azione, "--scrivi", default], capture_output=True, text=True)
+    if r.returncode > 1:                      # 1 = annullato
+        core.notify("Non riesco ad aprire la domanda", "Prova «Ripristina Mocha OS» dal menu delle app.", icon="dialog-warning")
     return r.stdout.strip() if r.returncode == 0 else None
+
+
+def motivo(testo):
+    """Dal messaggio del programma (in inglese) a una frase che dice cosa fare."""
+    t = testo.lower()
+    for parole, frase in ((("password", "encrypted"), "Il documento è protetto da una password."),
+                          (("permission denied", "permesso negato", "read-only"), "In quella cartella non si può scrivere: copia il documento altrove e riprova."),
+                          (("no space left", "spazio esaurito"), "Sul disco non c'è più spazio."),
+                          (("pdf header", "not a pdf", "may not be a pdf", "damaged", "xref"), "Il documento sembra rovinato, o non è un PDF.")):
+        if any(p in t for p in parole):
+            return frase
+    return "Non sono riuscito a creare il nuovo PDF. Riprova, o prova con un altro documento."
 
 
 def run(cmd):
@@ -96,8 +110,7 @@ def run(cmd):
     if r.returncode != 0:
         testo = (r.stderr or r.stdout).strip()
         print(testo, file=sys.stderr)
-        core.notify("Non ci sono riuscito", "Il documento è protetto da una password." if "password" in testo.lower() else
-                    "Il documento sembra rovinato, o non è un PDF.", icon="dialog-error")
+        core.notify("Non ci sono riuscito", motivo(testo), icon="dialog-error")
         return False
     return True
 
@@ -126,6 +139,8 @@ def rotate(files):
 
 
 def compress(files):
+    if not need("gs"):
+        return
     for f in files:
         out = out_name(f, "compresso")
         if run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=pdfwrite", "-dPDFSETTINGS=/ebook",

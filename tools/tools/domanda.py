@@ -47,7 +47,7 @@ def main(cmd, args):
 
     try:
         core.run("Domanda", Api(), props={"d": d})
-    except Exception as e:
+    except (Exception, SystemExit) as e:          # core.run esce così se il disegno non si carica
         print(e, file=sys.stderr)
     if not esito:
         return 1 if vista else 3

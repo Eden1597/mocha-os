@@ -25,4 +25,4 @@ def apply(values, dirs=(SRC, LOC)):
         if os.path.isdir(d):
             write_atomic(os.path.join(d, NAME), text)
             done += 1
-    return "ok" if done else "saltato: lockscreen Mocha OS non installata"
+    return "ok" if done else "saltato: schermata di blocco di Mocha OS non installata"

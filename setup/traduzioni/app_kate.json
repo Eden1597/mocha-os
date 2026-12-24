@@ -198,7 +198,7 @@
  },
  {
   "inglese": "Toggle Scroll Synchronization",
-  "italiano": "Attiva o disattiva lo scorrimento insieme"
+  "italiano": "Attiva o disattiva lo scorrimento sincronizzato"
  },
  {
   "inglese": "Detach Active Document",
@@ -535,7 +535,7 @@
  },
  {
   "inglese": "Show Hover Info",
-  "italiano": "Mostra le informazioni sul punto"
+  "italiano": "Mostra le informazioni sotto il puntatore"
  },
  {
   "inglese": "All",
@@ -929,7 +929,7 @@
  },
  {
   "inglese": "User Feedback",
-  "italiano": "Commenti degli utenti"
+  "italiano": "Dati d'uso per KDE"
  },
  {
   "inglese": "Here you can see all available Kate plugins. Those with a check mark are loaded, and will be loaded again the next time Kate is started.",

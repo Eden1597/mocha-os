@@ -63,8 +63,12 @@ ApplicationWindow {
                         }
                         Txt { id: t; Layout.fillWidth: true; text: modelData.text; size: 14; wrapMode: Text.WordWrap
                               alpha: modelData.done ? 0.6 : 1; font.strikeout: modelData.done }
-                        Txt { visible: ma.containsMouse; text: "✕"; size: 13; alpha: 0.6
-                              MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: { api.remove(modelData.id); win.reload() } } }
+                        Txt { id: via; visible: ma.containsMouse || sicura; text: sicura ? "Sicuro?" : "✕"; size: 13; alpha: sicura ? 1 : 0.6; color: sicura ? Theme.red : Theme.text
+                              property bool sicura: false; property double chiesto: 0      // una nota non ancora fatta non si perde con un clic solo
+                              Timer { id: ripensa; interval: 3000; onTriggered: via.sicura = false }
+                              MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
+                                          onClicked: { if (!modelData.done && !via.sicura) { via.sicura = true; via.chiesto = Date.now(); ripensa.restart() }
+                                                       else if (Date.now() - via.chiesto > 450) { api.remove(modelData.id); win.reload() } } } }
                     }
                 }
                 Txt { anchors.centerIn: parent; visible: win.notes.length === 0; size: 13; alpha: 0.6

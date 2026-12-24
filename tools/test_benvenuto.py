@@ -59,7 +59,7 @@ class Prove(unittest.TestCase):
     def test_snapshot(self):
         t = '{"root":[{"number":0,"date":"","description":"current"},{"number":3,"date":"2026-12-01 10:00:00","description":"a"},' \
             '{"number":7,"date":"2026-12-18 20:32:11","description":""}]}'
-        self.assertEqual([(r["n"], r["quando"]) for r in ripristino.parse_snapshot(t)], [(7, "2026-12-18 20:32"), (3, "2026-12-01 10:00")])
+        self.assertEqual([(r["n"], r["quando"]) for r in ripristino.parse_snapshot(t)], [(7, "18/12/2026, 20:32"), (3, "01/12/2026, 10:00")])
         self.assertEqual(ripristino.parse_snapshot("rotto"), [])
 
 

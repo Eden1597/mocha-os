@@ -83,7 +83,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `setup/protezione-rete.sh` (righe 82)
 - `tools/test_island.py` (righe 16)
 - `tools/test_perche.py` (righe 12, 13, 14)
-- `tools/test_portale.py` (righe 32, 32)
+- `tools/test_portale.py` (righe 33, 33)
 - `tools/tools/perche.py` (righe 24)
 
 ## Nome utente (230)

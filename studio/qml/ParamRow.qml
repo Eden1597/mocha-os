@@ -64,7 +64,7 @@ ColumnLayout {
             }
             QQC2.TextField {
                 Accessible.name: row.p.label
-                Layout.preferredWidth: 84
+                Layout.preferredWidth: 96
                 horizontalAlignment: Text.AlignRight
                 color: Theme.text
                 text: row.fmt(slider.pressed ? slider.value : (row.val ?? 0))

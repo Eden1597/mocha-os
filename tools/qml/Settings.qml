@@ -584,7 +584,7 @@ Window {
                 RowLayout { visible: (win.st.ai || {}).backend === "custom"; Layout.fillWidth: true; spacing: 8
                     Rectangle { Layout.fillWidth: true; implicitHeight: 40; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
                         border.width: baseIn.activeFocus ? 2 : 0; border.color: Theme.accent
-                        TextInput { Destro {} id: baseIn; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
+                        TextInput { Destro {} id: baseIn; selectionColor: Theme.alpha(Theme.accent, 0.5); anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
                             color: Theme.text; font.family: "Inter"; font.pixelSize: 13; clip: true; text: (win.st.ai || {}).base || ""
                             onAccepted: api.setAiBase(text)
                             Txt { visible: baseIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "https://…/v1"; size: 13; alpha: 0.6 } } }
@@ -601,7 +601,7 @@ Window {
                         RowLayout { Layout.fillWidth: true; spacing: 8
                             Rectangle { Layout.fillWidth: true; implicitHeight: 40; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
                                 border.width: keyIn.activeFocus ? 2 : 0; border.color: Theme.accent
-                                TextInput { Destro {} id: keyIn; anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
+                                TextInput { Destro {} id: keyIn; selectionColor: Theme.alpha(Theme.accent, 0.5); anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
                                     echoMode: TextInput.Password; color: Theme.text; font.family: "Inter"; font.pixelSize: 13; clip: true
                                     onAccepted: { api.saveAiKey(text); text = "" }
                                     Txt { visible: keyIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: (win.st.ai || {}).backend === "api" ? "sk-ant-…" : "Chiave API…"; size: 13; alpha: 0.6 } } }

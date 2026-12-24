@@ -22,13 +22,14 @@ sfondo)
     ;;
 converti)
     fmt=$(chiedi --titolo "Converti immagini" --testo "In quale formato? Gli originali restano." --icona image-x-generic --adesso webp webp=WebP jpg=JPG png=PNG avif=AVIF) || exit 0
-    n=0
+    n=0; ko=0
     for f in "$@"; do
         out="${f%.*}.$fmt"; [ "$out" = "$f" ] && continue
         i=1; while [ -e "$out" ]; do out="${f%.*}-convertita$([ $i -gt 1 ] && echo "-$i").$fmt"; i=$((i + 1)); done
-        magick "$f" -quality 90 "$out" && n=$((n + 1))
+        magick "$f" -quality 90 "$out" && n=$((n + 1)) || ko=$((ko + 1))
     done
-    [ "$n" = 0 ] && { say dialog-information "Niente da convertire" "I file scelti sono già in ${fmt^^}, o non sono immagini."; exit 0; }
+    [ "$ko" -gt 0 ] && say dialog-warning "$([ "$ko" = 1 ] && echo "1 file non convertito" || echo "$ko file non convertiti")" "Non sono immagini, oppure nella cartella non si può scrivere."
+    [ "$n" = 0 ] && { [ "$ko" = 0 ] && say dialog-information "Niente da convertire" "I file scelti sono già in ${fmt^^}."; exit 0; }
     say image-x-generic "Conversione finita" "$([ "$n" = 1 ] && echo "1 immagine" || echo "$n immagini") in ${fmt^^}"
     ;;
 riduci)
@@ -39,11 +40,12 @@ riduci)
         magick "$f" -auto-orient -resize '1920x1920>' -strip -quality 82 "$out" || continue
         before=$((before + $(stat -c %s "$f"))); after=$((after + $(stat -c %s "$out"))); n=$((n + 1))
     done
-    [ "$n" -gt 0 ] && say image-x-generic "Immagini ridotte" "$n file: da $((before / 1024)) KB a $((after / 1024)) KB"
+    [ "$n" = 0 ] && { say dialog-warning "Nessuna immagine ridotta" "I file scelti non sono immagini, oppure nella cartella non si può scrivere."; exit 1; }
+    say image-x-generic "Immagini ridotte" "$n file: da $((before / 1024)) KB a $((after / 1024)) KB"
     ;;
 testo)
     if ! command -v tesseract >/dev/null; then
-        say dialog-warning "Manca il lettore di testo" "Cerca «tesseract» in Mocha Store e installalo."; exit 1
+        python3 "$HOME/.local/share/mochaglass-tools/mt.py" installa "Copiare il testo da un'immagine" tesseract tesseract-langpack-ita; exit 1
     fi
     txt=$(tesseract "$1" - -l ita+eng 2>/dev/null | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
     if [ -n "$(echo "$txt" | tr -d '[:space:]')" ]; then
@@ -64,8 +66,8 @@ condividi)
     if [ "$pick" = ls ]; then
         flatpak run org.localsend.localsend_app "$@" >/dev/null 2>&1 &
     else
-        for f in "$@"; do kdeconnect-cli -d "${pick#kc:}" --share "$f" >/dev/null 2>&1; done
-        say kdeconnect "Inviato" "$# file al telefono"
+        n=0; for f in "$@"; do kdeconnect-cli -d "${pick#kc:}" --share "$f" >/dev/null 2>&1 && n=$((n + 1)); done
+        [ "$n" = $# ] && say kdeconnect "Inviato" "$n file al telefono" || say dialog-warning "Non tutto è partito" "Inviati $n file su $#. Controlla che il telefono sia vicino e acceso."
     fi
     ;;
 esac

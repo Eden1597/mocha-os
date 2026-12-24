@@ -96,10 +96,11 @@ Item {
                                     enabled: Object.keys(srcBlock.vals).some(k => (srcBlock.vals[k] || "").trim() !== "")
                                     onClicked: walls.saveKey(srcBlock.modelData.id, srcBlock.vals)
                                 }
-                                QQC2.Button { id: via; property bool sicuro: false; text: sicuro ? "Sicuro?" : "Rimuovi"; icon.name: "edit-delete"; visible: srcBlock.on;
+                                QQC2.Button { id: via; property bool sicuro: false; property double chiesto: 0; highlighted: sicuro; text: sicuro ? "Sicuro?" : "Rimuovi"; icon.name: "edit-delete"; visible: srcBlock.on;
                                               Timer { id: ripensa; interval: 3000; onTriggered: via.sicuro = false }
                                               Component.onCompleted: if ("pericolo" in this) pericolo = true; 
-                                              onClicked: { if (sicuro) { sicuro = false; walls.saveKey(srcBlock.modelData.id, {}) } else { sicuro = true; ripensa.restart() } } }
+                                              onClicked: { if (sicuro && Date.now() - chiesto < 450) return
+                                                           if (sicuro) { sicuro = false; walls.saveKey(srcBlock.modelData.id, {}) } else { sicuro = true; chiesto = Date.now(); ripensa.restart() } } }
                             }
                             Rectangle { Layout.fillWidth: true; height: 1; color: Qt.rgba(1, 1, 1, 0.08) }
                         }

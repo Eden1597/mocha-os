@@ -58,6 +58,8 @@ Window {
     function go(i) { page = Math.max(0, Math.min(pages - 1, i)) }
     function done() { api.seen(); Qt.quit() }
     Shortcut { sequences: ["Right", "PgDown"]; onActivated: win.page === win.pages - 1 ? win.done() : win.go(win.page + 1) }
+    Shortcut { sequences: ["Return", "Enter"]; enabled: !(win.activeFocusItem instanceof TextInput)      // come il pulsante pieno
+               onActivated: win.page === win.pages - 1 ? win.done() : win.go(win.page + 1) }
     Shortcut { sequences: ["Left", "PgUp"]; onActivated: win.go(win.page - 1) }
     Shortcut { sequence: "Escape"; onActivated: win.done() }
     Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }

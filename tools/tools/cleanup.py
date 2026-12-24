@@ -138,7 +138,7 @@ def analyse():
     for s, same in groups:
         extra = same[1:]
         items.append({"id": "dup:" + "\n".join(extra), "kind": "dup", "title": "Doppione: " + os.path.basename(same[0]),
-                      "detail": "%d copie in più · tengo %s" % (len(extra), same[0].replace(H, "~")),
+                      "detail": "%s in più · tengo %s" % ("1 copia" if len(extra) == 1 else "%d copie" % len(extra), same[0].replace(H, "~")),
                       "size": s * len(extra), "sizeText": human(s * len(extra)), "icon": "edit-copy", "danger": False,
                       "path": same[0]})
     for p, s in big:

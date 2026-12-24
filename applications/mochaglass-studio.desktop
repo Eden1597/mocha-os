@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Mocha Studio
-GenericName=Personalizza lockscreen e desktop
+GenericName=Personalizza schermata di blocco e scrivania
 Comment=Regola colori, sfumature, proporzioni ed effetti di Mocha OS e salva i tuoi profili
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-studio/studio.py
 Icon=mochaglass-studio

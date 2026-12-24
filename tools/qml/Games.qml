@@ -16,6 +16,7 @@ Window {
     property var all: api.games()
     property string filter: "recenti"
     property string query: ""
+    function store() { api.apriStore(); Qt.quit() }
     property var shown: {
         let l = all.filter(g => query === "" || g.name.toLowerCase().indexOf(query.toLowerCase()) >= 0)
         if (filter === "installati") l = l.filter(g => g.installed)
@@ -144,10 +145,10 @@ Window {
             MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true
                         onClicked: { if (d.sel) win.launch(); else list.currentIndex = d.index } }
         }
-        Keys.onReturnPressed: win.launch()
-        Keys.onEnterPressed: win.launch()
+        Keys.onReturnPressed: win.all.length ? win.launch() : win.store()
+        Keys.onEnterPressed: win.all.length ? win.launch() : win.store()
         Keys.onEscapePressed: { if (win.query !== "") win.query = ""; else Qt.quit() }
-        Keys.onUpPressed: playBtn.forceActiveFocus()
+        Keys.onUpPressed: if (win.shown.length) playBtn.forceActiveFocus()
         Keys.onPressed: e => {
             if (e.key === Qt.Key_Backspace) { win.query = win.query.slice(0, -1); currentIndex = 0; e.accepted = true }
             else if (e.text.length === 1 && e.text.match(/[\w\s'.:-]/) && e.modifiers === Qt.NoModifier) {
@@ -160,16 +161,16 @@ Window {
 
     Txt {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 }
-        text: "←  →  scegli      Invio  gioca      Tab  filtro      scrivi per cercare      Esc  esci"
+        text: win.all.length === 0 ? "Invio  apri Mocha Store      Esc  esci" : "←  →  scegli      Invio  gioca      Tab  filtro      scrivi per cercare      Esc  esci"
         size: 13; alpha: 0.6
     }
     Column {
         anchors.centerIn: parent; spacing: 12; visible: win.shown.length === 0
         Txt { anchors.horizontalCenter: parent.horizontalCenter; size: 22; font.weight: Font.Bold
-              text: win.all.length === 0 ? "Ancora nessun gioco" : win.query !== "" ? "Nessun gioco si chiama così" : "Qui non c'è niente" }
+              text: win.all.length === 0 ? "Ancora nessun gioco" : win.query !== "" ? "Nessun gioco trovato" : "Qui non c'è niente" }
         Txt { anchors.horizontalCenter: parent.horizontalCenter; size: 15; alpha: 0.72
-              text: win.all.length === 0 ? "Installa Steam ed entra: i tuoi giochi compaiono qui." : win.query !== "" ? "Premi Esc per tornare a tutti i giochi." : "Premi Tab per cambiare elenco." }
+              text: win.all.length === 0 ? "Installa Steam e accedi: i tuoi giochi compaiono qui." : win.query !== "" ? "Premi Esc per togliere la ricerca, o Tab per cambiare elenco." : "Premi Tab per cambiare elenco." }
         Btn { anchors.horizontalCenter: parent.horizontalCenter; visible: win.all.length === 0; primary: true; text: "Apri Mocha Store"
-              onClicked: { api.apriStore(); Qt.quit() } }
+              onClicked: win.store() }
     }
 }

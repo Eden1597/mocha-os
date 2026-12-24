@@ -4,6 +4,7 @@ import os
 import struct
 import subprocess
 import sys
+import shutil
 import tempfile
 import threading
 import unittest
@@ -100,7 +101,7 @@ class Coda(unittest.TestCase):
 class Bluetooth(unittest.TestCase):
     def prova(self, metodo, arg, risposta):
         """BlueZ finto su un bus privato; la finestra finta risponde subito. Restituisce (esito, domande mostrate)."""
-        d = tempfile.mkdtemp()
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True)
         prog = ("import sys,json,os\nsys.path.insert(0,%r)\nfrom tools import abbina\nfrom gi.repository import Gio\nvero=abbina.subprocess.Popen\n"
                 "abbina.subprocess.Popen=lambda c,**k: vero(['sh','-c','read -r x; echo \"$x\" >>%s/viste; echo %s'],**k)\n"
                 "print('ESITO',abbina.Abbina('/d',Gio.bus_get_sync(Gio.BusType.SESSION,None)).esegui())") % (os.path.dirname(os.path.abspath(__file__)), d, json.dumps(risposta).replace('"', '\\\\"') and "'\\''" + json.dumps(risposta) + "'\\''")

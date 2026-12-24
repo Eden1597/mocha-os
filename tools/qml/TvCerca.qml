@@ -231,7 +231,7 @@ Item {
                 Destro {}
                 id: keyField
                 x: 32 * u; width: parent.width - 64 * u; height: parent.height; verticalAlignment: TextInput.AlignVCenter
-                font.family: "Inter"; font.pixelSize: 26 * u; color: "white"; clip: true
+                font.family: "Inter"; font.pixelSize: 26 * u; color: "white"; selectionColor: cf.acc; clip: true
                 echoMode: TextInput.Password; passwordCharacter: "•"
                 Keys.onReturnPressed: { keyMsg.text = "Provo la chiave…"; keyMsg.color = Theme.subtext; api.salvaChiave(text) }
                 Keys.onEnterPressed: { keyMsg.text = "Provo la chiave…"; keyMsg.color = Theme.subtext; api.salvaChiave(text) }

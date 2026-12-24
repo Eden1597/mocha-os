@@ -30,13 +30,19 @@ def pronto():
     return ""
 
 
+def data(t):
+    """«2026-12-23 20:31:05» -> «23/12/2026, 20:31»."""
+    g, _, o = t.partition(" ")
+    return "%s, %s" % ("/".join(reversed(g.split("-"))), o[:5]) if g.count("-") == 2 and o else t[:16]
+
+
 def parse_snapshot(testo):
     """Uscita JSON di «snapper list» -> [{n, quando, cosa}], dalla più recente."""
     try:
         righe = json.loads(testo).get("root", [])
     except (ValueError, AttributeError):
         return []
-    out = [{"n": r["number"], "quando": (r.get("date") or "")[:16], "cosa": r.get("description") or "Punto di ripristino"}
+    out = [{"n": r["number"], "quando": data(r.get("date") or ""), "cosa": r.get("description") or "Punto di ripristino"}
            for r in righe if r.get("number") and r.get("date")]
     return sorted(out, key=lambda r: -r["n"])
 

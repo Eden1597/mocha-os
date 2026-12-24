@@ -351,7 +351,6 @@ Window {
                             required property int index
                             readonly property var d: win.s.dispositivi[index] || ({ id: "", nome: "", quando: "" })
                             readonly property bool fermo: !!d.fermo && !!d.comanda
-                            property bool sicuro: false
                             width: ListView.view.width; height: 56; radius: 16; color: Qt.rgba(1, 1, 1, 0.05)
                             RowLayout { anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 10; spacing: 12
                                 Ico { name: "smartphone"; px: 26
@@ -364,9 +363,7 @@ Window {
                                 Txt { visible: !riga.fermo && win.s.attivo; text: "Telecomando"; size: 13; alpha: 0.75 }
                                 TelInterruttore { visible: !riga.fermo && win.s.attivo; acceso: !!riga.d.comanda; Accessible.name: "Telecomando per " + riga.d.nome; opacity: win.s.chiede ? 0.45 : 1
                                     onPremuto: if (!win.s.chiede) api.comanda(riga.d.id, !riga.d.comanda) }
-                                TelTasto { text: riga.sicuro ? "Sicuro?" : "Togli"; size: 13; danger: true; primary: riga.sicuro
-                                      onClicked: { if (riga.sicuro) { riga.sicuro = false; api.togli(riga.d.id) } else { riga.sicuro = true; ripensa.start() } }
-                                      Timer { id: ripensa; interval: 3000; onTriggered: riga.sicuro = false } } }
+                                TelTasto { text: "Togli"; size: 13; danger: true; conferma: true; onClicked: api.togli(riga.d.id) } }
                         }
                     }
                 }

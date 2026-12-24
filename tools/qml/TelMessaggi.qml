@@ -75,7 +75,7 @@ RowLayout {
                 border.width: chi.activeFocus ? 2 : 0; border.color: Theme.accent
                 RowLayout { anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 6; spacing: 8
                     Txt { text: "A:"; size: 14; alpha: 0.6 }
-                    TextInput { Destro {} id: chi; Layout.fillWidth: true; visible: !m.scelto; color: Theme.text; font.family: "Inter"; font.pixelSize: 14; clip: true; activeFocusOnTab: true
+                    TextInput { Destro {} id: chi; selectionColor: Theme.alpha(Theme.accent, 0.5); Layout.fillWidth: true; visible: !m.scelto; color: Theme.text; font.family: "Inter"; font.pixelSize: 14; clip: true; activeFocusOnTab: true
                         Accessible.name: "Cerca un contatto o scrivi un numero"
                         onTextChanged: cerca.restart()
                         Timer { id: cerca; interval: 250; onTriggered: { if (chi.text.trim().length > 1) tel.cerca(chi.text.trim()); else m.trovati = [] } }

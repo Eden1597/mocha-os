@@ -5,6 +5,4 @@ import Mocha
 Btn {
     property bool spento: false
     opacity: spento ? 0.45 : 1; enabled: !spento
-    activeFocusOnTab: true
-    Accessible.role: Accessible.Button; Accessible.name: text; Accessible.onPressAction: clicked()
 }
