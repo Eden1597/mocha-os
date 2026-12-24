@@ -91,16 +91,13 @@ Window {
                         delegate: Rectangle {
                             id: riga
                             required property var modelData
-                            property bool sicuro: false
                             width: ListView.view.width; height: 60; radius: 16; color: Qt.rgba(1, 1, 1, 0.05)
                             RowLayout { anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 10; spacing: 12
                                 Ico { name: "smartphone"; px: 26 }
                                 ColumnLayout { Layout.fillWidth: true; spacing: 1
                                     Txt { Layout.fillWidth: true; text: riga.modelData.nome; size: 14; font.weight: Font.DemiBold }
                                     Txt { Layout.fillWidth: true; size: 12; alpha: 0.6; text: "Dal " + riga.modelData.quando + (riga.modelData.condividi ? " · anche da Condividi" : "") } }
-                                Btn { text: riga.sicuro ? "Sicuro?" : "Togli"; size: 13; primary: riga.sicuro; danger: riga.sicuro
-                                      onClicked: { if (riga.sicuro) api.togli(riga.modelData.id); else { riga.sicuro = true; ripensa.start() } }
-                                      Timer { id: ripensa; interval: 3000; onTriggered: riga.sicuro = false } } }
+                                Btn { text: "Togli"; size: 13; danger: true; conferma: true; onClicked: api.togli(riga.modelData.id) } }
                         }
                     }
                 }

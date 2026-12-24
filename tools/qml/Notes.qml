@@ -26,7 +26,7 @@ ApplicationWindow {
             anchors.fill: parent; spacing: 16
             Testata {
                 icona: "mochaglass-note"; titolo: "Note"; onChiudi: Qt.quit()
-                Btn { visible: win.notes.some(n => n.done); text: "Togli le fatte"; danger: true; size: 13; onClicked: { api.clean(); win.reload() } }
+                Btn { visible: win.notes.some(n => n.done); text: "Togli le fatte"; danger: true; conferma: true; size: 13; onClicked: { api.clean(); win.reload() } }
             }
             Rectangle {
                 Layout.fillWidth: true; implicitHeight: 46; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)

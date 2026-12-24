@@ -82,9 +82,9 @@ Window {
             }
             Tile {
                 label: "Aggiornamenti"; Layout.fillWidth: true; Layout.preferredHeight: 210
-                Txt { text: win.updates < 0 ? "Controllo…" : win.updates === 0 ? "Tutto aggiornato" : win.updates + (win.updates === 1 ? " aggiornamento" : " aggiornamenti")
+                Txt { text: win.updates === -2 ? "Controllo non riuscito" : win.updates < 0 ? "Controllo…" : win.updates === 0 ? "Tutto aggiornato" : win.updates + (win.updates === 1 ? " aggiornamento" : " aggiornamenti")
                       size: 20; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; Layout.fillWidth: true }
-                Txt { text: win.updates < 0 ? "Guardo se ci sono novità…" : win.updates > 0 ? "Installali quando vuoi da Mocha Store." : "Il sistema è a posto."; size: 13; alpha: 0.65; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                Txt { text: win.updates === -2 ? "Sei collegato a Internet? Riprovo la prossima volta." : win.updates < 0 ? "Guardo se ci sono novità…" : win.updates > 0 ? "Installali quando vuoi da Mocha Store." : "Il sistema è a posto."; size: 13; alpha: 0.65; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                 Item { Layout.fillHeight: true }
                 Btn { visible: win.updates > 0; text: "Apri lo Store"; onClicked: { api.launch("store"); Qt.quit() } }
             }

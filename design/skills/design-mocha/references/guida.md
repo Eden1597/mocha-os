@@ -35,7 +35,7 @@ Gli piacciono (22/12/2026): Material Design, macOS, Dux Shell (duxlabs-dev), e i
 - Barra oltre il 90%: `Theme.red`, più le parole «quasi pieno». Valore sconosciuto: niente barra.
 - Pulsante spento: opacità 0.45.
 - Il colore non è mai l'unico segnale: sempre anche una parola o un'icona.
-- Azione che cancella dati: testo `Theme.red` a riposo; pieno rosso solo nella conferma. `Btn { danger: true }` dà la scritta rossa; con `primary: true` il rosso pieno.
+- Azione che cancella dati: testo `Theme.red` a riposo; pieno rosso solo nella conferma. `Btn { danger: true }` dà la scritta rossa; con `primary: true` il rosso pieno. Se non si annulla e non ha una domanda sua: `conferma: true`, e il primo clic chiede «Sicuro?» per 3 secondi.
 - Non esiste un tema chiaro. «Vetro chiaro» cambia solo l'opacità di barra, dock e popup (0,42 notte, 0,32 alba e tramonto, 0,22 giorno).
 
 ## Superfici

@@ -192,7 +192,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `tools/tools/island.py` (righe 1079)
 - `tools/tools/sessions.py` (righe 82, 82, 82)
 - `tools/tools/telefono.py` (righe 24, 304, 589)
-- `tools/tools/today.py` (righe 107)
+- `tools/tools/today.py` (righe 111)
 - `tools/tools/welcome.py` (righe 29, 106, 106, 106)
 - `widgets/common/Card.qml` (righe 27)
 - `widgets/install.sh` (righe 7)

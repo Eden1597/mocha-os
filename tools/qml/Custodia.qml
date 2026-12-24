@@ -180,9 +180,7 @@ Window {
                 Txt { Layout.fillWidth: true; elide: Text.ElideRight; size: 13; color: win.avviso ? (win.bene ? Theme.green : Theme.peach) : Theme.text; opacity: win.avviso ? 1 : 0.6
                       text: win.avviso || (win.s.accesa && win.s.collegato && !win.chiave ? "Quello che riprendi arriva accanto all'originale. Non sovrascrive niente." : "") }
                 Btn { visible: win.s.accesa && !win.file && !win.chiave; text: "Rivedi la chiave"; size: 13; onClicked: api.rivediChiave() }
-                Btn { id: spe; property bool sicuro: false; visible: win.s.accesa && !win.file && !win.chiave; text: sicuro ? "Sicuro?" : "Spegni"; size: 13; primary: sicuro
-                      onClicked: { if (sicuro) { sicuro = false; api.spegni() } else { sicuro = true; rip.start() } }
-                      Timer { id: rip; interval: 3000; onTriggered: spe.sicuro = false } } }
+                Btn { visible: win.s.accesa && !win.file && !win.chiave; text: "Spegni"; size: 13; danger: true; conferma: true; onClicked: api.spegni() } }
         }
     }
 }

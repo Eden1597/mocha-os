@@ -50,13 +50,17 @@ def main(cmd, args):
                     pass
 
             def updates():
-                r = subprocess.run(["python3", "-m", "mochastore.count"], capture_output=True, text=True, timeout=120,
-                                   cwd=os.path.join(core.HOME, ".local/share/mochaglass-store"))
+                n = -2                                  # non sono riuscito a guardare: non dire «tutto aggiornato»
                 try:
+                    r = subprocess.run(["python3", "-m", "mochastore.count"], capture_output=True, text=True, timeout=120,
+                                       cwd=os.path.join(core.HOME, ".local/share/mochaglass-store"))
                     j = json.loads(r.stdout)
-                    self.updatesReady.emit(int(j.get("rpm", 0)) + int(j.get("flatpak", 0)))
-                except (ValueError, TypeError):
+                    trovati = int(j.get("rpm", 0)) + int(j.get("flatpak", 0))
+                    if trovati or not j.get("error"):
+                        n = trovati
+                except (ValueError, TypeError, OSError, subprocess.SubprocessError):
                     pass
+                self.updatesReady.emit(n)
             threading.Thread(target=weather, daemon=True).start()
             threading.Thread(target=updates, daemon=True).start()
 

@@ -248,24 +248,28 @@ Window {
                 Txt { text: "Sessioni"; size: 12; alpha: 0.6; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
                 Flickable {
                     Layout.fillWidth: true; Layout.preferredHeight: 40
-                    contentWidth: sessRow.implicitWidth; clip: true; interactive: contentWidth > width
+                    contentWidth: sessRow.implicitWidth; interactive: contentWidth > width; clip: interactive      // senza taglio si vede il suggerimento sopra
                     Row {
                         id: sessRow; spacing: 8
                         Repeater {
                             model: win.sess
                             Rectangle {
+                                id: ses
                                 required property var modelData
+                                property bool sicuro: false
+                                Timer { id: ripensa; interval: 3000; onTriggered: ses.sicuro = false }
                                 implicitHeight: 40; implicitWidth: sr.implicitWidth + 24; radius: 20
-                                color: sh.containsMouse ? Theme.alpha(Theme.accent, 0.25) : Qt.rgba(1, 1, 1, 0.07)
+                                color: sicuro ? Theme.alpha(Theme.red, 0.3) : sh.containsMouse ? Theme.alpha(Theme.accent, 0.25) : Qt.rgba(1, 1, 1, 0.07)
                                 Row { id: sr; anchors.centerIn: parent; spacing: 8
                                     Ico { name: "window-duplicate"; px: 16; anchors.verticalCenter: parent.verticalCenter }
                                     Txt { text: modelData.name; size: 13; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
-                                    Txt { text: modelData.n + " finestre · " + modelData.when; size: 12; alpha: 0.6; anchors.verticalCenter: parent.verticalCenter } }
+                                    Txt { text: ses.sicuro ? "Tasto destro di nuovo per eliminarla" : modelData.n + (modelData.n === 1 ? " finestra · " : " finestre · ") + modelData.when; size: 12; alpha: ses.sicuro ? 1 : 0.72; anchors.verticalCenter: parent.verticalCenter } }
                                 MouseArea { id: sh; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: m => { if (m.button === Qt.RightButton) { api.deleteSession(modelData.key); win.sess = api.sessions() }
+                                    onClicked: m => { if (m.button === Qt.RightButton) { if (ses.sicuro) { api.deleteSession(modelData.key); win.sess = api.sessions() } else { ses.sicuro = true; ripensa.restart() } }
+                                                      else if (ses.sicuro) ses.sicuro = false      // ci hai ripensato
                                                       else { api.openSession(modelData.key); Qt.quit() } } }
-                                ToolTipGlass { show: sh.containsMouse; text: "Clic: riapri · tasto destro: elimina" }
+                                ToolTipGlass { show: sh.containsMouse && !ses.sicuro; text: "Clic: riapri · tasto destro: elimina" }
                             }
                         }
                         Txt { visible: win.sess.length === 0; text: "Nessuna sessione salvata"; size: 13; alpha: 0.6; height: 40; verticalAlignment: Text.AlignVCenter }

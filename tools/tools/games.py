@@ -42,4 +42,8 @@ def main(cmd, args):
         def store(self, appid):
             subprocess.Popen(["steam", "steam://nav/games/details/%d" % appid])
 
+        @Slot()
+        def apriStore(self):
+            subprocess.Popen(["python3", os.path.join(core.HOME, ".local/share/mochaglass-store/store.py")], start_new_session=True)
+
     return core.run("Games", Api())

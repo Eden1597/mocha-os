@@ -163,5 +163,13 @@ Window {
         text: "←  →  scegli      Invio  gioca      Tab  filtro      scrivi per cercare      Esc  esci"
         size: 13; alpha: 0.6
     }
-    Txt { anchors.centerIn: parent; visible: win.shown.length === 0; text: "Nessun gioco trovato"; size: 22; alpha: 0.6 }
+    Column {
+        anchors.centerIn: parent; spacing: 12; visible: win.shown.length === 0
+        Txt { anchors.horizontalCenter: parent.horizontalCenter; size: 22; font.weight: Font.Bold
+              text: win.all.length === 0 ? "Ancora nessun gioco" : win.query !== "" ? "Nessun gioco si chiama così" : "Qui non c'è niente" }
+        Txt { anchors.horizontalCenter: parent.horizontalCenter; size: 15; alpha: 0.72
+              text: win.all.length === 0 ? "Installa Steam ed entra: i tuoi giochi compaiono qui." : win.query !== "" ? "Premi Esc per tornare a tutti i giochi." : "Premi Tab per cambiare elenco." }
+        Btn { anchors.horizontalCenter: parent.horizontalCenter; visible: win.all.length === 0; primary: true; text: "Apri Mocha Store"
+              onClicked: { api.apriStore(); Qt.quit() } }
+    }
 }
