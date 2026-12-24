@@ -53,6 +53,7 @@ function segui(w) {
     w.minimizedChanged.connect(mosse);
     w.fullScreenChanged.connect(mosse);
     w.maximizedChanged.connect(mosse);
+    w.frameGeometryChanged.connect(function () { presto.start(); });      // anche affiancate con la tastiera
 }
 workspace.windowList().forEach(segui);
 workspace.windowAdded.connect(function (w) { segui(w); mosse(); });

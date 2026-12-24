@@ -7,7 +7,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 ### Come nella presentazione
 
 - **Barra e dock:** barra trasparente con icone tutte uguali, dock più alto con icone grandi. Le misure si cambiano in Studio.
-- **Isola più grande:** musica, timer e download si leggono da lontano, poi si riduce da sola.
+- **Isola più grande:** musica, timer e download si leggono da lontano. Si riduce da sola solo quando sotto c'è una finestra.
 - **«Incolla come…»** riconosce le tabelle e le incolla vere, per esempio in Writer.
 - **Ricerca nei documenti:** sotto al file si legge la frase trovata. Con il pulsante accanto si apre la sua cartella.
 - **Modalità Gioco da sola:** quando parte un gioco si accende e dice cosa ha cambiato, poi torna tutto come prima.
@@ -15,7 +15,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Finestre di Mocha OS:** quando le chiudi si allontanano verso il fondo.
 - **Cambio tema più rapido:** circa 6 secondi e mezzo invece di 9 e mezzo.
 - **Aggiornamenti:** l'icona nella barra compare solo quando ce ne sono.
-- **PC appena installati:** dock con le app della presentazione, isola con la sola ora. Sugli schermi piccoli il dock si riduce in proporzione.
+- **PC appena installati:** dock con le app della presentazione, isola con la sola ora e un solo widget, l'orologio in alto a sinistra. Meteo, musica e gli altri si aggiungono da Studio. Sugli schermi piccoli il dock si riduce in proporzione.
 
 ### Mocha AI anche senza un'IA
 
