@@ -165,6 +165,17 @@ def icone(repo):
         if f.startswith("mochaglass"):
             with open(os.path.join(src, f)) as h, open(os.path.join(app, f), "w") as g:
                 g.write(h.read().replace(accento, ACCENTO))
+    # …e nella forma del tema Mocha, non in quella del tema acceso oggi
+    import tempfile
+    sys.path.insert(0, os.path.join(SH, "mochaglass-accent"))
+    import icons
+    with tempfile.TemporaryDirectory() as finta:
+        icons.HOME = finta
+        icons.app_icons(ACCENTO, "squircle", 24)
+        d = os.path.join(finta, ".local/share/icons/hicolor/scalable/apps")
+        for f in os.listdir(d):
+            if f.startswith("mochaglass"):
+                shutil.copy(os.path.join(d, f), app)
 
 
     # logo del caricamento: stesso colore dell'avvio, non quello di oggi su questo PC

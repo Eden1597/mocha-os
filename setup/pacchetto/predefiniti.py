@@ -194,7 +194,9 @@ theme=Darkly
     isola = con("isola.json")
     c["mochaglass/isola.json"] = j({k: isola[k] for k in ("notifiche", "mostra", "riposo", "aspetto") if k in isola})
     c["mochaglass/orologio.json"] = j(con("orologio.json"))
-    c["mochaglass/icone.json"] = j({k: v for k, v in con("icone.json").items() if k in ("adatta", "forma", "raggio")})
+    # la forma è quella del tema Mocha, non quella del tema acceso oggi su questo PC
+    temi = json.loads(leggi(os.path.join(HOME, ".local/share/mochaglass-accent/temi.json")))["temi"]
+    c["mochaglass/icone.json"] = j({"adatta": "tutte", "forma": next(t["forma"] for t in temi if t["id"] == "mocha"), "raggio": 24})
     ws = con("widget-stile.json")
     c["mochaglass/widget-stile.json"] = j({"*": ws.get("*", {})})
     c["mochaglass/widget-scelte.json"] = j({k: k in ("clock", "weather", "music") for k in con("widget-scelte.json")})
