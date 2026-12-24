@@ -2,6 +2,7 @@
 import json
 import os
 import subprocess
+import sys
 import threading
 
 from PySide6.QtCore import Property, QObject, QProcess, QTimer, QUrl, Signal, Slot
@@ -721,7 +722,7 @@ class Backend(QObject):
 
     def _torna_rete(self):
         """La connessione è cambiata: se l'elenco era rimasto indietro si riprova, e l'avviso sparisce da solo."""
-        if self._ai_senza_rete:
+        if self._ai_senza_rete and self._settings.get("appimage"):
             QTimer.singleShot(2500, self._load_appimages)
 
     def _load_appimages(self):
@@ -733,14 +734,16 @@ class Backend(QObject):
             self._ai_loading = False
             if not err and self._banner.startswith(SENZA_RETE):
                 self._set_banner("")
-            self._ai_senza_rete = err == SENZA_RETE
+            gia, self._ai_senza_rete = self._ai_senza_rete, err == SENZA_RETE
             try:
                 self._appimages = AI.parse_feed(json.loads(data)) if data else self._appimages
             except ValueError:
                 self._appimages = []
-            if err:
+            if err != SENZA_RETE and err:
+                print("AppImage:", err, file=sys.stderr)
+            if err and not (gia and err == SENZA_RETE):      # avviso già dato (e magari chiuso): non si ripete
                 self._set_banner(SENZA_RETE + " Le app già in elenco si vedono, ma per installarle serve la connessione." if err == SENZA_RETE
-                                 else "Non riesco a leggere l'elenco delle AppImage: riprova più tardi. (%s)" % err)
+                                 else "Non riesco a leggere l'elenco delle AppImage: riprova più tardi.")
             self.catalogChanged.emit()
         self._get(AI.FEED_URL, done)
 
@@ -754,7 +757,7 @@ class Backend(QObject):
         def done(data, err):
             self._kde = [dict(it, kind=kind) for it in KS.parse_ocs(data.decode("utf-8", "replace"))] if data else []
             self._kde_loading = False
-            self._kde_error = "" if not err else err if err == SENZA_RETE else "KDE Store non risponde: riprova più tardi. (%s)" % err
+            self._kde_error = "" if not err else SENZA_RETE + " Collegati e premi «Riprova»." if err == SENZA_RETE else "KDE Store non risponde: riprova più tardi."
             self.kdeChanged.emit()
         self._get(KS.browse_url(kind, query), done)
 

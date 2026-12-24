@@ -119,12 +119,12 @@ def refresh(dry, fixed):
     steps = [
         ("schermata di blocco", [os.path.join(SH, "mochaglass-lockscreen/rebuild.sh")]),
         ("italiano dei widget e delle app di altri autori", [sys.executable, os.path.join(SH, "mochaglass-fixes/traduzioni/traduci.py")]),
-        ("griglia del desktop", [sys.executable, os.path.join(SH, "mochaglass-widgets/desktopgrid/grid.py"), "apply"]),
+        ("griglia del desktop", [sys.executable, os.path.join(SH, "mochaglass-widgets/desktopgrid/grid.py"), "aggiorna"]),
     ]
     for name, cmd in steps:
         if os.path.exists(cmd[1] if cmd[0] == sys.executable else cmd[0]) and not dry:
             code, out = run(*cmd, timeout=300)
-            if re.search(r"ricostruit|(?<!gia' )(?<!già )aggiornat|creat|applicat", out, re.I):
+            if re.search(r"ricostruit|(?<!gia' )(?<!già )aggiornat|creat|(?<!non )applicat", out, re.I):
                 fixed.append(name)
     try:
         cur = open(os.path.join(SH, "mochaglass-accent/current")).read().strip()
@@ -145,9 +145,13 @@ def portale(dry, fixed):
             os.path.exists(os.path.join(dati, "xdg-desktop-portal/portals/mocha.portal"))
             and os.path.exists(os.path.join(conf, "xdg-desktop-portal/kde-portals.conf"))):
         return
-    if not dry:
-        run("sh", q)
-    fixed.append("finestre dei permessi di Mocha")
+    if dry or run("sh", q)[0] == 0:
+        try:
+            nuovo = not json.load(open(STATE)).get("versioni")
+        except (OSError, ValueError):
+            nuovo = True
+        if not nuovo:                 # al primo accesso su un PC nuovo non c'è niente da raccontare
+            fixed.append("finestre dei permessi di Mocha")
 
 
 def versions():

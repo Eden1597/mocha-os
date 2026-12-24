@@ -129,10 +129,10 @@ Rectangle {
             ListView {
                 Layout.fillWidth: true
                 id: galleria
-                property int rotte: 0                       // immagini che non si riescono a scaricare: niente riquadri vuoti
-                onModelChanged: rotte = 0
+                property var rotte: ({})                    // immagini che non si riescono a scaricare: niente riquadri vuoti
+                onModelChanged: rotte = ({})
                 Layout.preferredHeight: visible ? 344 : 0
-                visible: count > rotte
+                visible: count > Object.keys(rotte).length
                 leftMargin: 28; rightMargin: 28
                 orientation: ListView.Horizontal
                 spacing: 14
@@ -151,7 +151,7 @@ Rectangle {
                         fillMode: Image.PreserveAspectFit
                         asynchronous: true; cache: true
                         sourceSize.height: 640
-                        onStatusChanged: if (status === Image.Error) galleria.rotte++
+                        onStatusChanged: if (status === Image.Error && !galleria.rotte[modelData]) galleria.rotte = Object.assign({ [modelData]: true }, galleria.rotte)
                     }
                     QQC2.BusyIndicator { anchors.centerIn: parent; running: shot.status === Image.Loading; visible: running }
                 }

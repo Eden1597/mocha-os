@@ -5,4 +5,4 @@ ConditionPathExists=%h/.local/share/plasma/plasmoids/org.kde.desktopcontainment/
 [Service]
 Type=oneshot
 ExecStartPre=/usr/bin/sleep 20
-ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-widgets/desktopgrid/grid.py apply
+ExecStart=/usr/bin/python3 %h/.local/share/mochaglass-widgets/desktopgrid/grid.py aggiorna

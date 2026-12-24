@@ -668,6 +668,7 @@ class LocalFirst:
                 if on_text:
                     on_text(reply)
                 return reply
+        controlla_internet()                  # dopo i comandi che il PC esegue da solo
         return self._real().send(text, image=image, on_text=on_text, on_tool=on_tool, effort=effort)
 
 
@@ -684,12 +685,23 @@ class SenzaInternet(OSError):
     pass
 
 
+def in_casa(indirizzo):
+    """Il server sta su questo PC o nella rete di casa?"""
+    import ipaddress
+    from urllib.parse import urlsplit
+    h = urlsplit(indirizzo).hostname or ""
+    try:
+        return ipaddress.ip_address(h).is_private
+    except ValueError:
+        return h == "localhost" or h.endswith((".local", ".lan", ".home")) or bool(h) and "." not in h
+
+
 def controlla_internet():
     """Senza Internet Claude riprova per minuti in silenzio: meglio dirlo subito. Le IA che girano sul PC non ne hanno bisogno."""
     b = backend()
-    if b in PROVIDERS and not PROVIDERS[b]["key"]:
+    if b in PROVIDERS and (not PROVIDERS[b]["key"] or in_casa(provider_base(b))):
         return
-    if run("nmcli", "-t", "-f", "CONNECTIVITY", "general", timeout=3)[1].strip() in ("none", "limited"):
+    if run("nmcli", "-t", "-f", "CONNECTIVITY", "general", timeout=3)[1].strip() == "none":
         raise SenzaInternet()
 
 

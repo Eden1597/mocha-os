@@ -451,7 +451,7 @@ QQC2.ApplicationWindow {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.6; color: Theme.text; font.pointSize: 9
                     text: ({
                         "Schermata di blocco": "Orologio, data, secondi e aurora sono disegnati con gli stessi file della schermata di blocco vera. Campo password e avatar sono un'imitazione: per vederli dal vero usa «Prova blocco».",
-                        "Generale": "L'accento mostrato è quello che otterrai: con l'origine automatica dipende dallo sfondo del momento.",
+                        "Generale": "L'accento mostrato è quello che otterrai: con l'origine automatica dipende dallo sfondo del momento. Un colore fisso troppo scuro viene schiarito, così le scritte si leggono.",
                         "Impostazioni rapide": "Puoi passare col mouse e cliccare sui riquadri per provare gli effetti.",
                         "Menu e Hover": "Passa col mouse sulle icone per provare gli effetti; «Riproduci» mostra l'apertura.",
                         "Tema e finestre": "I pulsanti della finestra provano gli effetti: − riduce a icona, ✕ chiude, □ riapre. Trascina la barra del titolo per provare la trasparenza durante lo spostamento.",

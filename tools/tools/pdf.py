@@ -110,6 +110,8 @@ def run(cmd):
     if r.returncode != 0:
         testo = (r.stderr or r.stdout).strip()
         print(testo, file=sys.stderr)
+        for c in cmd:                              # un file che si chiama «password.pdf» non è per forza protetto
+            testo = testo.replace(c, "") if os.path.isabs(c) else testo
         core.notify("Non ci sono riuscito", motivo(testo), icon="dialog-error")
         return False
     return True

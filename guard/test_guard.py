@@ -52,10 +52,15 @@ class Portale(unittest.TestCase):
         from unittest import mock
         with tempfile.TemporaryDirectory() as t:
             env = {"XDG_DATA_HOME": t + "/dati", "XDG_CONFIG_HOME": t + "/conf"}
-            with mock.patch.dict(os.environ, env), mock.patch.object(G, "run") as run:
+            with mock.patch.dict(os.environ, env), mock.patch.object(G, "run", return_value=(0, "")) as run, \
+                    mock.patch.object(G, "STATE", t + "/stato.json"):
                 f = []
                 G.portale(False, f)
-                self.assertEqual((len(f), run.call_count), (1, 1))
+                self.assertEqual((f, run.call_count), ([], 1))             # PC nuovo: si mette e non si racconta
+                with open(t + "/stato.json", "w") as fh:
+                    fh.write('{"versioni": {"kwin": "1"}}')
+                G.portale(False, f)
+                self.assertEqual((len(f), run.call_count), (1, 2))
                 for p in ("dati/xdg-desktop-portal/portals/mocha.portal", "conf/xdg-desktop-portal/kde-portals.conf"):
                     os.makedirs(os.path.dirname(os.path.join(t, p)))
                     open(os.path.join(t, p), "w").close()

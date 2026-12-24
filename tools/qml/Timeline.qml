@@ -256,7 +256,7 @@ Window {
                             Rectangle {
                                 id: ses
                                 required property var modelData
-                                property bool sicuro: false
+                                property bool sicuro: false; property double chiesto: 0
                                 Timer { id: ripensa; interval: 3000; onTriggered: ses.sicuro = false }
                                 implicitHeight: 40; implicitWidth: sr.implicitWidth + 24; radius: 20
                                 color: sicuro ? Theme.alpha(Theme.red, 0.3) : sh.containsMouse ? Theme.alpha(Theme.accent, 0.25) : Qt.rgba(1, 1, 1, 0.07)
@@ -266,7 +266,7 @@ Window {
                                     Txt { text: ses.sicuro ? "Tasto destro di nuovo per eliminarla" : modelData.n + (modelData.n === 1 ? " finestra · " : " finestre · ") + modelData.when; size: 12; alpha: ses.sicuro ? 1 : 0.72; anchors.verticalCenter: parent.verticalCenter } }
                                 MouseArea { id: sh; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: m => { if (m.button === Qt.RightButton) { if (ses.sicuro) { api.deleteSession(modelData.key); win.sess = api.sessions() } else { ses.sicuro = true; ripensa.restart() } }
+                                    onClicked: m => { if (m.button === Qt.RightButton) { if (ses.sicuro) { if (Date.now() - ses.chiesto < 450) return; api.deleteSession(modelData.key); win.sess = api.sessions() } else { ses.sicuro = true; ses.chiesto = Date.now(); ripensa.restart() } }
                                                       else if (ses.sicuro) ses.sicuro = false      // ci hai ripensato
                                                       else { api.openSession(modelData.key); Qt.quit() } } }
                                 ToolTipGlass { show: sh.containsMouse && !ses.sicuro; text: "Clic: riapri · tasto destro: elimina" }

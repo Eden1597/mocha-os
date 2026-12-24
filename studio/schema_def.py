@@ -72,7 +72,7 @@ section("Generale", "accent")
 group("Accento")
 CH("accent.mode", "Origine dell'accento", "auto", [("auto", "Automatico dagli sfondi"),
    ("tuned", "Automatico, corretto a mano"), ("fixed", "Colore fisso")])
-C("accent.color", "Colore fisso (se è scuro, viene schiarito)", "#80d7f0")
+C("accent.color", "Colore fisso", "#80d7f0")
 N("accent.hue", "Spostamento tonalità (corretto)", 0, -180, 180, 1, "°")
 N("accent.saturation", "Saturazione (corretto)", 1.0, 0.3, 1.6, 0.05, "×")
 N("accent.lightness", "Luminosità", 0.72, 0.45, 0.88, 0.01)

@@ -96,8 +96,9 @@ Window {
                               onClicked: modelData.stopped ? api.resume(modelData.pids) : api.pause(modelData.pids) }
                         Btn { visible: !modelData.system; Layout.preferredWidth: 78; text: win.asked[modelData.name] ? "Sicuro?" : "Chiudi"; primary: !!win.asked[modelData.name]; danger: primary
                               onClicked: {
-                                  if (win.asked[modelData.name]) { api.close(modelData.pids); const a = Object.assign({}, win.asked); delete a[modelData.name]; win.asked = a }
-                                  else { const a = Object.assign({}, win.asked); a[modelData.name] = true; win.asked = a; ripensaci.restart() }
+                                  if (win.asked[modelData.name]) { if (Date.now() - win.asked[modelData.name] < 450) return      // un doppio clic non vale come conferma
+                                                                   api.close(modelData.pids); const a = Object.assign({}, win.asked); delete a[modelData.name]; win.asked = a }
+                                  else { const a = Object.assign({}, win.asked); a[modelData.name] = Date.now(); win.asked = a; ripensaci.restart() }
                               } }
                     }
                 }

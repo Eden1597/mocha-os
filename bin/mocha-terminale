@@ -15,7 +15,7 @@ for t in konsole ptyxis xterm; do
     [ $# -eq 0 ] && exec $t
     case $t in
         konsole) [ $hold = 1 ] && exec konsole --hold -e "$@"; exec konsole -e "$@";;
-        ptyxis) exec ptyxis -x "$*";;
+        ptyxis) exec ptyxis -x "$(printf '%q ' "$@")";;
         *) exec $t -e "$@";;
     esac
 done

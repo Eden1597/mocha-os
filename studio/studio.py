@@ -243,7 +243,12 @@ class Backend(QObject):
         """Accento come risulterà dalla bozza (per le anteprime)."""
         v, a = self.st.values(), self.st.applied()
         if v["accent.mode"] == "fixed":
-            return v["accent.color"]
+            sys.path.append(os.path.join(H, ".local/share/mochaglass-accent"))
+            try:
+                from leggibile import leggibile
+                return leggibile(v["accent.color"])
+            except ImportError:
+                return v["accent.color"]
         r, g, b = (int(self._accent[i:i + 2], 16) / 255 for i in (1, 3, 5))
         h, l, s = colorsys.rgb_to_hls(r, g, b)
         if v["accent.mode"] == "tuned" or a["accent.mode"] == "tuned":

@@ -19,7 +19,7 @@ def comando(pacchetti):
 
 def chiedi(perche, *pacchetti):
     c = comando(pacchetti)
-    if core.notify("Manca un programma", "%s: serve «%s», da Fedora. Ti chiede la password." % (perche, pacchetti[0]),
+    if core.notify("Manca un programma", "%s: serve «%s», da Fedora. Per installarlo serve la tua password." % (perche, pacchetti[0]),
                    "system-software-install", {"installa": "Installa"}, wait=True) == "installa":
         subprocess.Popen(["mocha-terminale", "bash", "-c", c], start_new_session=True)
         return True

@@ -13,6 +13,7 @@ QtObject {
     readonly property color overlay: Comune.Theme.overlay
     readonly property color lilac: Comune.Theme.mauve
     readonly property color red: Comune.Theme.red
+    readonly property color peach: Comune.Theme.peach
     readonly property color green: Comune.Theme.green
     readonly property color yellow: Comune.Theme.yellow
     readonly property color glass: Qt.rgba(1, 1, 1, 0.05)

@@ -9,8 +9,10 @@ a quella di sistema, con due modifiche:
 Quando Plasma si aggiorna la copia si rifa' da sola (unita' mochaglass-desktopgrid.path).
 
   grid.py apply [--force]   crea o aggiorna la copia (riavvia Plasma solo se serve)
+  grid.py aggiorna          come apply, ma rispetta chi ha spento la griglia (guardiano e aggiornamenti)
   grid.py remove            torna al desktop originale di Plasma
 """
+import fcntl
 import hashlib
 import json
 import os
@@ -26,6 +28,7 @@ SRC = "/usr/share/plasma/plasmoids/org.kde.desktopcontainment"
 DST = os.path.join(HOME, ".local/share/plasma/plasmoids/org.kde.desktopcontainment")
 STAMP = os.path.join(DST, ".mochaglass-grid.json")
 MARK = "// Mocha OS"
+SPENTA = os.path.join(HOME, ".config/mochaglass/griglia-spenta")      # segno lasciato da «remove»
 
 
 class PatchError(Exception):
@@ -165,7 +168,16 @@ def remove(restart=True):
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "apply"
+    # uno alla volta: dopo un aggiornamento di Fedora arrivano insieme il guardiano e l'unità della griglia
+    serratura = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mochaglass-griglia.lock"), "w")
+    fcntl.flock(serratura, fcntl.LOCK_EX)
     if cmd == "remove":
+        os.makedirs(os.path.dirname(SPENTA), exist_ok=True)
+        open(SPENTA, "w").close()
         remove()
+    elif cmd == "aggiorna" and os.path.exists(SPENTA):
+        print("griglia: spenta")
     else:
+        if cmd == "apply" and os.path.exists(SPENTA):
+            os.remove(SPENTA)
         apply(force="--force" in sys.argv)

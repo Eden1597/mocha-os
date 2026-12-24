@@ -31,6 +31,7 @@ Window {
     property bool videoManca: false
     property int categoria: 0
     property var scelti: []
+    function mettiScelti() { api.installa(scelti); scelti = [] }
     property var lavori: ({})
     readonly property bool installando: Object.values(lavori).some(x => x === "attesa" || x === "installo")
     // ricerca
@@ -58,8 +59,8 @@ Window {
     function go(i) { page = Math.max(0, Math.min(pages - 1, i)) }
     function done() { api.seen(); Qt.quit() }
     Shortcut { sequences: ["Right", "PgDown"]; onActivated: win.page === win.pages - 1 ? win.done() : win.go(win.page + 1) }
-    Shortcut { sequences: ["Return", "Enter"]; enabled: !(win.activeFocusItem instanceof TextInput)      // come il pulsante pieno
-               onActivated: win.page === win.pages - 1 ? win.done() : win.go(win.page + 1) }
+    Shortcut { sequences: ["Return", "Enter"]; autoRepeat: false; enabled: !(win.activeFocusItem instanceof TextInput)      // come il pulsante pieno
+               onActivated: win.page === win.pages - 1 ? win.done() : win.scelti.length > 0 && !win.installando ? win.mettiScelti() : win.go(win.page + 1) }
     Shortcut { sequences: ["Left", "PgUp"]; onActivated: win.go(win.page - 1) }
     Shortcut { sequence: "Escape"; onActivated: win.done() }
     Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
@@ -400,7 +401,7 @@ Window {
                         RowLayout { spacing: 14; Layout.preferredHeight: 40
                             Btn { primary: true; visible: opacity > 0; opacity: win.scelti.length > 0 ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
                                   text: win.scelti.length === 1 ? "Installa" : "Installa " + win.scelti.length + " programmi"
-                                  onClicked: { api.installa(win.scelti); win.scelti = [] } }
+                                  onClicked: win.mettiScelti() }
                             Txt { visible: win.installando; text: "Installazione in corso. Puoi andare avanti."; size: 13.5; alpha: 0.75 }
                         }
                     }
