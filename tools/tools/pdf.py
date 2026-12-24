@@ -77,7 +77,7 @@ def need(tool):
     if shutil.which(tool):
         return True
     core.notify("Strumenti PDF: manca «%s»" % tool,
-                "Lo installa lo script giro-prestazioni-utility.sh (in ~/.local/share/mochaglass-fixes).", icon="dialog-warning")
+                "Cerca «%s» in Mocha Store e installalo." % {"gs": "ghostscript"}.get(tool, tool), icon="dialog-warning")
     return False
 
 
@@ -94,7 +94,10 @@ def ask(title, text, default="", azione="Continua"):
 def run(cmd):
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
-        core.notify("Strumenti PDF: qualcosa non è andato", (r.stderr or r.stdout).strip()[-300:], icon="dialog-error")
+        testo = (r.stderr or r.stdout).strip()
+        print(testo, file=sys.stderr)
+        core.notify("Non ci sono riuscito", "Il documento è protetto da una password." if "password" in testo.lower() else
+                    "Il documento sembra rovinato, o non è un PDF.", icon="dialog-error")
         return False
     return True
 

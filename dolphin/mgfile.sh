@@ -43,12 +43,12 @@ riduci)
     ;;
 testo)
     if ! command -v tesseract >/dev/null; then
-        say dialog-warning "Manca il lettore di testo" "Installa tesseract: sudo dnf install tesseract"; exit 1
+        say dialog-warning "Manca il lettore di testo" "Cerca «tesseract» in Mocha Store e installalo."; exit 1
     fi
     txt=$(tesseract "$1" - -l ita+eng 2>/dev/null | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
     if [ -n "$(echo "$txt" | tr -d '[:space:]')" ]; then
         printf '%s' "$txt" | wl-copy
-        say edit-paste "Testo copiato" "$(echo "$txt" | head -c 140)…"
+        say edit-paste "Testo copiato" "${txt:0:140}$([ ${#txt} -gt 140 ] && echo …)"
     else
         say dialog-information "Nessun testo trovato" "$(basename -- "$1")"
     fi
