@@ -88,7 +88,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `tools/test_portale.py` (righe 33, 33)
 - `tools/tools/perche.py` (righe 24)
 
-## Nome utente (238)
+## Nome utente (239)
 
 - `accent/accent.sh` (righe 102)
 - `accent/vivi.py` (righe 2, 13)
@@ -173,6 +173,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `setup/pacchetto/mochaos-aggiorna` (righe 369, 370, 371, 372, 532)
 - `setup/pacchetto/predefiniti.py` (righe 94, 94, 95, 95, 96, 96, 99, 118, 118, 118, 173, 238 …)
 - `setup/pacchetto/prepara.py` (righe 72, 73)
+- `setup/pacchetto/test_passaggio.py` (righe 25)
 - `setup/terminale-kitty.sh` (righe 6)
 - `studio/backup.py` (righe 14, 15, 16)
 - `studio/qml/ClockPreview.qml` (righe 5, 6)

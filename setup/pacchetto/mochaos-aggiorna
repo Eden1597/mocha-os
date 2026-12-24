@@ -383,7 +383,7 @@ STUDIO_10 = {
 PASSAGGIO_JS = """
 var G = DATI, esito = {}, pp = panels();
 function misura(v, p, base) {                        // «84*»: misura ridotta in proporzione sugli schermi piccoli
-    if (typeof v != "string") return v;
+    if (!/^\\d+\\*$/.test(v)) return v;                 // i colori sono scritte anche loro: passano così come sono
     return Math.round(parseInt(v) * Math.min(1, screenGeometry(p.screen).width / base));
 }
 function prendi(o, via) { var k = via.split("."); for (var i = 0; i < k.length && o !== undefined && o !== null; i++) o = o[k[i]]; return o; }

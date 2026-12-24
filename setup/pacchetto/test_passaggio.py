@@ -1,0 +1,60 @@
+"""Il passaggio dalla 1.0 alla 1.1 su una scrivania finta: node fa girare lo stesso codice che riceve Plasma."""
+import importlib.machinery
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+import unittest
+
+sys.dont_write_bytecode = True
+_l = importlib.machinery.SourceFileLoader("agg", os.path.join(os.path.dirname(os.path.abspath(__file__)), "mochaos-aggiorna"))
+_s = importlib.util.spec_from_loader("agg", _l)
+agg = importlib.util.module_from_spec(_s)
+_l.exec_module(agg)
+
+FINTA = """
+function W(t, c) { this.type = t; this.c = c; }
+W.prototype.readConfig = function (k, d) { return k in this.c ? this.c[k] : d; };
+W.prototype.writeConfig = function (k, v) { this.c[k] = v; };
+function P(l, h, w) { this.location = l; this.height = h; this.screen = 0; this.w = w; this.widgets = function (t) { return this.w.filter(function (x) { return x.type == t; }); }; }
+function vetro(acceso, a, bordo, r) { return JSON.stringify({panel: {normal: {backgroundColor: {enabled: acceso, alpha: a, sourceType: 1, custom: "#013eff"},
+    border: {enabled: bordo > 0, width: bordo, color: {enabled: true, sourceType: 0, alpha: 0.1}},
+    radius: {corner: {topLeft: r, topRight: r, bottomRight: r, bottomLeft: r}}}}}); }
+var C = "luisbocanegra.panel.colorizer", O = "org.cristiano.";
+var PP = [new P("top", 46, [new W(C, {globalSettings: vetro(false, 0.44, 0, 17)}), new W(O + "mochahover", {studioStyle: '{"fieldHeight":80,"fontSize":25,"iconSize":49}'}),
+                            new W(O + "quicktoggles", {studioStyle: '{"compactSpacing":20}'})]),
+          new P("bottom", ALTO, [new W(C, {globalSettings: vetro(true, 0.32, 1, 34)}), new W("io.github.daydve.fancytasksng", {iconSizePx: "84"})])];
+function panels() { return PP; } function screenGeometry() { return {width: 1920}; }
+var uscita = []; function print(x) { uscita.push(x); }
+"""
+
+
+@unittest.skipUnless(shutil.which("node"), "manca node")
+class Passaggio(unittest.TestCase):
+    def gira(self, alto, volte=1):
+        js = FINTA.replace("ALTO", str(alto)) + ("(function(){" + agg.PASSAGGIO_JS.replace("DATI", json.dumps(agg.PASSAGGIO), 1) + "})();") * volte
+        js += "console.log(JSON.stringify([JSON.parse(uscita[uscita.length-1]), PP.map(function(p){return [p.height, p.w.map(function(w){return w.c})]})]))"
+        r = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True)
+        return json.loads(r.stdout)
+
+    def test_mai_toccata(self):
+        for volte in (1, 2):                                   # la seconda volta non deve cambiare niente
+            esito, (sopra, sotto) = self.gira(112, volte)
+            self.assertTrue(all(v > 0 for v in esito.values()), esito)
+            n = json.loads(sopra[1][0]["globalSettings"])["panel"]["normal"]
+            self.assertEqual((sopra[0], n["backgroundColor"]["enabled"], n["backgroundColor"]["custom"], n["backgroundColor"]["sourceType"]), (36, True, "#06060a", 0))
+            self.assertEqual((n["border"]["color"]["systemColor"], n["border"]["color"]["systemColorSet"], n["border"]["width"]), ("highlightColor", "View", 1))
+            self.assertEqual(json.loads(sopra[1][1]["studioStyle"])["fieldHeight"], 64)
+            d = json.loads(sotto[1][0]["globalSettings"])["panel"]["normal"]
+            self.assertEqual((sotto[0], sotto[1][1]["iconSizePx"], d["backgroundColor"]["alpha"], d["radius"]["corner"]["topLeft"]), (76, 56, 0.22, 23))
+
+    def test_dock_personalizzato(self):
+        esito, (sopra, sotto) = self.gira(96)
+        self.assertLess(esito["dock"], 0)
+        self.assertEqual((sopra[0], sotto[0], sotto[1][1]["iconSizePx"]), (36, 96, "84"))
+
+
+if __name__ == "__main__":
+    unittest.main()
