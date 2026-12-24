@@ -301,7 +301,7 @@ def set_city(name):
     except Exception:
         return "errore: meteo non raggiungibile, riprova"
     if not w:
-        return "errore: citta' non trovata"
+        return "errore: città non trovata"
     cfg["where"] = dict(w, query=name.strip())
     save_config(cfg)
     return "ok: " + w["name"]

@@ -72,7 +72,10 @@ Requires:       jetbrains-mono-fonts
 Requires:       aajohan-comfortaa-fonts
 Recommends:     kitty
 Recommends:     qt6-qtwebengine
+# il solo pacchetto della lingua non porta il programma
+Recommends:     tesseract
 Recommends:     tesseract-langpack-ita
+Recommends:     ocrmypdf
 Recommends:     poppler-utils
 Recommends:     ghostscript
 Recommends:     qpdf

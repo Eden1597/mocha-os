@@ -114,7 +114,7 @@ def parse_present(out):
 
 
 def plasma_js(js, run=_run):
-    return run(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", js])
+    return run(["qdbus-qt6", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", js])
 
 
 def widget_present(run=_run):

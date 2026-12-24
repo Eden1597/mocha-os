@@ -353,7 +353,7 @@ def nightlight(lat, lon):
     """La luce notturna di KWin usa le stesse coordinate (altrimenti va a orari fissi 6:30/20:00)."""
     for key, val in (("Mode", "Location"), ("LatitudeFixed", "%.4f" % lat), ("LongitudeFixed", "%.4f" % lon)):
         subprocess.run(["kwriteconfig6", "--file", "kwinrc", "--group", "NightColor", "--key", key, val], check=False)
-    subprocess.run(["qdbus", "org.kde.KWin", "/KWin", "reconfigure"], check=False,
+    subprocess.run(["qdbus-qt6", "org.kde.KWin", "/KWin", "reconfigure"], check=False,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 

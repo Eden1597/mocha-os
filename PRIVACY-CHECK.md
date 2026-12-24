@@ -168,7 +168,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `setup/mocha-windows.sh` (righe 11)
 - `setup/pacchetto/layout-iniziale.js` (righe 28, 30, 32, 39, 40, 51, 53, 63, 64, 65)
 - `setup/pacchetto/mappa.json` (righe 27, 27, 29, 29)
-- `setup/pacchetto/mocha-os.spec` (righe 151)
+- `setup/pacchetto/mocha-os.spec` (righe 154)
 - `setup/pacchetto/mochaos-aggiorna` (righe 399)
 - `setup/pacchetto/predefiniti.py` (righe 94, 94, 95, 95, 96, 96, 99, 118, 118, 118, 173, 226 …)
 - `setup/pacchetto/prepara.py` (righe 72, 73)

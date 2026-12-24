@@ -22,5 +22,5 @@ if ! grep -q '^\[mochaglass-video\]' ~/.config/kwinrulesrc 2>/dev/null; then
     kwriteconfig6 --file kwinrulesrc --group $G --key above true
     kwriteconfig6 --file kwinrulesrc --group $G --key aboverule 3
     kwriteconfig6 --file kwinrulesrc --group General --key Order "${rules:+$rules,}$G"
-    qdbus org.kde.KWin /KWin reconfigure 2>/dev/null || true
+    qdbus-qt6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
 fi

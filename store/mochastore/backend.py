@@ -686,7 +686,7 @@ class Backend(QObject):
     @Slot()
     def rebootNow(self):
         """La finestra di riavvio di Plasma (con il conto alla rovescia e Annulla)."""
-        QProcess.startDetached("qdbus", ["org.kde.LogoutPrompt", "/LogoutPrompt", "org.kde.LogoutPrompt.promptReboot"])
+        QProcess.startDetached("qdbus-qt6", ["org.kde.LogoutPrompt", "/LogoutPrompt", "org.kde.LogoutPrompt.promptReboot"])
 
     def _check_offline(self):
         def work():
