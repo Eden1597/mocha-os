@@ -2,7 +2,8 @@
 """Mocha OS — l'app musicale predefinita del widget Musica.
 
 
-  musica_app.py elenco            -> [{id, name}] app per musica/video installate
+  musica_app.py elenco            -> [{id, name, icon}] app per musica/video installate
+  musica_app.py scegli <id>       -> la rende l'app predefinita ("auto" = decide Mocha, "" = nessuna)
   musica_app.py attuale           -> {id, name, dove}: l'app in uso (scelta o automatica) e dove si aprono i brani
   musica_app.py avvia             -> se l'app suona gia' fa Play; se no la apre in sottofondo (ridotta) e prova Play
   musica_app.py risultati <testo> -> brani/album/playlist/artisti dal catalogo (musica_ricerca.py)
@@ -11,7 +12,7 @@
                                      stesso brano nel suo catalogo e lo apre lì. Spotify: apre la sua ricerca già scritta
                                      (non dà gli identificativi dei brani senza account). Haruna e mpv: il video di YouTube.
                                      Le altre: YouTube Music nel browser
-L'app scelta sta in ~/.config/mochaglass/widget-musica.json ({"app": "<desktop id>"}), scritto da Mocha Studio.
+L'app scelta sta in ~/.config/mochaglass/widget-musica.json ({"app": "<desktop id>"}), scritto da Mocha Studio o dal widget.
 "auto" o file mancante = la prima installata tra le app note; "" = nessuna, il widget comanda solo quello che già suona."""
 import configparser, glob, json, os, shutil, subprocess, sys, time, urllib.parse, urllib.request
 
@@ -39,19 +40,46 @@ def _entries():
                 continue
             if e.get("NoDisplay", "false") == "true" or e.get("Hidden", "false") == "true" or e.get("Type") != "Application":
                 continue
-            cats = e.get("Categories", "")
+            cats = set(e.get("Categories", "").split(";"))        # parole intere: «AudioVideo» da sola la dice anche chi trasmette lo schermo
             name = e.get("Name", did)
             low = (did + " " + name + " " + e.get("Exec", "")).lower()
-            media = ("Audio" in cats or ("Video" in cats and "Player" in cats)) and "Settings" not in cats and "Mixer" not in cats
+            media = ("Audio" in cats or ("Player" in cats and cats & {"Video", "AudioVideo"})) and "Settings" not in cats and "Mixer" not in cats
             if did.startswith("mochaglass"):
                 continue
             if media or any(k in low.split("/")[-1] or k in name.lower().split() for k in KNOWN):
-                seen[did] = {"id": did, "name": name, "exec": e.get("Exec", ""), "wm": e.get("StartupWMClass", ""), "mime": e.get("MimeType", "")}
+                seen[did] = {"id": did, "name": name, "exec": e.get("Exec", ""), "wm": e.get("StartupWMClass", ""), "mime": e.get("MimeType", ""), "icon": e.get("Icon", "")}
     return sorted(seen.values(), key=lambda x: x["name"].lower())
 
 
 def elenco():
-    return [{"id": a["id"], "name": a["name"]} for a in _entries()]
+    return [{"id": a["id"], "name": a["name"], "icon": a["icon"]} for a in _entries()]
+
+
+def _scrivi(p, d):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p + ".tmp", "w") as fh:
+        json.dump(d, fh, ensure_ascii=False, indent=1)
+    os.replace(p + ".tmp", p)
+
+
+def scegli(did):
+    """Vale subito per il widget, e Studio la ritrova: altrimenti al prossimo «Applica» rimetterebbe la sua."""
+    if did not in ("auto", "") and did not in [a["id"] for a in _entries()]:
+        return {"ok": False}
+    studio = os.path.join(os.path.dirname(CONF), "studio/current.json")
+    try:
+        with open(studio) as fh:
+            d = json.load(fh)
+        for k in ("values", "saved", "applied"):
+            if isinstance(d.get(k), dict):
+                d[k].pop("wid.music.app", None)
+                if did != "auto":                        # «auto» è il valore di serie: Studio non lo scrive
+                    d[k]["wid.music.app"] = did
+        _scrivi(studio, d)
+    except (OSError, ValueError, AttributeError):
+        pass                                             # Studio mai aperto: basta il file del widget
+    _scrivi(CONF, {"app": did})
+    return {"ok": True}
 
 
 def scelta():
@@ -328,6 +356,8 @@ if __name__ == "__main__":
     a = sys.argv[1:] or ["elenco"]
     if a[0] == "elenco":
         print(json.dumps(elenco(), ensure_ascii=False))
+    elif a[0] == "scegli":
+        print(json.dumps(scegli(a[1] if len(a) > 1 else "auto")))
     elif a[0] == "attuale":
         print(json.dumps(attuale(), ensure_ascii=False))
     elif a[0] == "avvia":

@@ -25,6 +25,9 @@ PlasmoidItem {
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mgmusic #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
+    Plasmoid.contextualActions: [
+        PlasmaCore.Action { text: "App per la musica…"; icon.name: "applications-multimedia"; onTriggered: root.scegliApp() }
+    ]
     MgRun.DataSource { id: mgCustomize; engine: "executable"; onNewData: (src) => disconnectSource(src) }
     Accent { id: acc }
     Mpris.Mpris2Model { id: mpris }
@@ -52,6 +55,7 @@ PlasmoidItem {
         }
     }
     Timer {
+        id: leggiScelta
         interval: 5000; running: true; repeat: true; triggeredOnStart: true
         onTriggered: {
             const x = new XMLHttpRequest()
@@ -65,6 +69,26 @@ PlasmoidItem {
                 appRun.connectSource("python3 " + root.sh(root.codeDir + "musica_app.py") + " attuale #" + Date.now())
             }
         }
+    }
+    // scelta dell'app predefinita, dal widget: elenco delle app installate, un clic e vale subito
+    property var appMusicali: []
+    readonly property string appScelta: { try { return String(JSON.parse(confMusica).app ?? "auto") } catch (e) { return "auto" } }
+    P5Support.DataSource {
+        id: appElenco; engine: "executable"
+        onNewData: (s, d) => {
+            if (s.indexOf(" elenco ") >= 0) { try { root.appMusicali = JSON.parse(d["stdout"] || "[]") } catch (e) {} }
+            else leggiScelta.triggered()
+            disconnectSource(s)
+        }
+    }
+    function scegliApp() {
+        searchWin.visible = false
+        appElenco.connectSource("python3 " + sh(codeDir + "musica_app.py") + " elenco #" + Date.now())
+        appsWin.visible = true
+    }
+    function usaApp(id) {
+        appElenco.connectSource("python3 " + sh(codeDir + "musica_app.py") + " scegli " + sh(id) + " #" + Date.now())
+        appsWin.visible = false
     }
     function startApp() { starting = true; appRun.connectSource("python3 " + sh(codeDir + "musica_app.py") + " avvia #" + Date.now()) }
     // ricerca: il widget interroga il catalogo e mostra i risultati; un clic li fa suonare nell'app, in sottofondo
@@ -203,7 +227,21 @@ PlasmoidItem {
         }
         Txt { width: parent.width; size: inf.titleSize * inf.s; font.weight: Font.DemiBold; horizontalAlignment: inf.align
               text: root.has ? root.player.track : "Niente in riproduzione" }
-        Txt { width: parent.width; size: 13 * inf.s; alpha: 0.65; horizontalAlignment: inf.align
+        // niente in riproduzione: quale app parte con ▶; un clic per cambiarla
+        Item {
+            visible: !root.has && !root.starting && root.confMusica !== "?"
+            width: parent.width; height: appRiga.height
+            Row {
+                id: appRiga; spacing: 4 * inf.s
+                x: inf.align === Text.AlignHCenter ? (parent.width - width) / 2 : 0
+                Txt { id: appTesto; size: 13 * inf.s; alpha: 0.72; width: Math.min(implicitWidth, inf.width - 20 * inf.s)
+                      text: root.musicAppName ? "App: " + root.musicAppName : "Scegli l'app" }
+                Glyph { anchors.verticalCenter: parent.verticalCenter; name: "arrow-down"; width: 12 * inf.s; height: width; opacity: 0.72 }
+            }
+            Press { anchors.fill: appRiga; radius: 5 * inf.s; pad: 3 * inf.s; onClicked: root.scegliApp()
+                    Accessible.role: Accessible.Button; Accessible.name: "Cambia l'app per la musica" }
+        }
+        Txt { visible: root.has || root.starting; width: parent.width; size: 13 * inf.s; alpha: 0.65; horizontalAlignment: inf.align
               text: root.has ? (root.player.artist || "") + (root.player.album && inf.titleSize > 16 ? " — " + root.player.album : "") : root.starting ? "Un attimo…" : "" }
     }
 
@@ -552,7 +590,8 @@ PlasmoidItem {
             }
             Txt { id: sPiede; anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; size: 12
                   alpha: root.errore ? 1 : 0.5; color: root.errore ? "#f38ba8" : "white"
-                  text: root.errore || (root.dove ? "Si apre in " + root.dove : "") }
+                  text: root.errore || (root.dove ? "Si apre in " + root.dove + " · Cambia" : "")
+                  Press { anchors.fill: parent; radius: 8; pad: 3; enabled: !root.errore && !!root.dove; onClicked: root.scegliApp() } }
             // stato: sta cercando / niente trovato
             Column {
                 anchors.centerIn: sList; spacing: 10
@@ -562,6 +601,60 @@ PlasmoidItem {
                         RotationAnimation on rotation { running: root.cercando; from: 0; to: 360; duration: 900; loops: Animation.Infinite } }
                 Txt { anchors.horizontalCenter: parent.horizontalCenter; size: 13; alpha: 0.6
                       text: root.cercando ? "Cerco «" + root.query + "»…" : "Nessun risultato qui" }
+            }
+        }
+    }
+
+    // quale app per la musica
+    PlasmaCore.Dialog {
+        id: appsWin
+        visible: false
+        visualParent: root.fullRepresentationItem
+        location: PlasmaCore.Types.Floating
+        hideOnWindowDeactivate: true
+        flags: Qt.WindowStaysOnTopHint
+        onVisibleChanged: if (visible) { aPanel.opacity = 0; aOpen.restart(); aList.forceActiveFocus(); aList.currentIndex = -1 }
+        mainItem: Item {
+            id: aPanel
+            width: 340; height: aTitolo.height + 12 + aList.height
+            NumberAnimation { id: aOpen; target: aPanel; property: "opacity"; to: 1; duration: 240 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic }
+            Column {
+                id: aTitolo
+                width: parent.width; spacing: 2; leftPadding: 10; rightPadding: 10; topPadding: 4
+                Txt { width: parent.width - 20; text: "App per la musica"; size: 16; font.weight: Font.DemiBold }
+                Txt { width: parent.width - 20; text: "Parte con ▶ quando non suona niente"; size: 13; alpha: 0.72 }
+            }
+            ListView {
+                id: aList
+                anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                height: Math.min(contentHeight, 420); clip: true; spacing: 2; boundsBehavior: Flickable.StopAtBounds
+                keyNavigationEnabled: true; onModelChanged: currentIndex = -1
+                model: [{ id: "auto", name: "Automatica", icon: "", sotto: "Sceglie Mocha tra quelle installate" }]
+                       .concat(root.appMusicali, [{ id: "", name: "Nessuna", icon: "", sotto: "Comanda solo quello che già suona" }])
+                Keys.onEscapePressed: appsWin.visible = false
+                Keys.onReturnPressed: if (currentIndex >= 0) root.usaApp(model[currentIndex].id)
+                delegate: Item {
+                    id: ar
+                    required property var modelData
+                    required property int index
+                    readonly property bool scelta: root.appScelta === modelData.id
+                    width: aList.width; height: 52
+                    Rectangle { anchors.fill: parent; radius: 12
+                                color: Qt.rgba(1, 1, 1, ap.pressed ? 0.16 : ap.containsMouse || ar.ListView.isCurrentItem ? 0.1 : 0)
+                                Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } } }
+                    Kirigami.Icon { id: ai; visible: !!ar.modelData.icon; source: ar.modelData.icon || ""; anchors.left: parent.left; anchors.leftMargin: 10
+                                    anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32 }
+                    Glyph { visible: !ar.modelData.icon; anchors.centerIn: ai; width: 20; height: 20; name: ar.modelData.id === "auto" ? "view-refresh" : "dialog-cancel"; opacity: 0.8 }
+                    Column {
+                        anchors.left: ai.right; anchors.leftMargin: 12; anchors.right: aSi.left; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
+                        Txt { width: parent.width; text: ar.modelData.name; size: 14; font.weight: Font.DemiBold }
+                        Txt { width: parent.width; visible: !!ar.modelData.sotto; text: ar.modelData.sotto || ""; size: 12; alpha: 0.72 }
+                    }
+                    Glyph { id: aSi; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
+                            width: 18; height: 18; name: "checkmark"; tint: Qt.lighter(root.tint, 1.35); opacity: ar.scelta ? 1 : 0 }
+                    Press { id: ap; anchors.fill: parent; radius: 12; pad: 0; onClicked: root.usaApp(ar.modelData.id)
+                            Accessible.role: Accessible.RadioButton; Accessible.name: ar.modelData.name; Accessible.checked: ar.scelta }
+                }
             }
         }
     }
