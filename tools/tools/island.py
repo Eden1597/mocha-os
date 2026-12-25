@@ -1399,6 +1399,10 @@ def main(cmd, args):
             except OSError:
                 st["libera"] = False
             try:                                          # un telefono sta comandando il PC: si vede finché dura
+                st["webcam"] = open(os.path.join(RUNTIME, "mochaglass-webcam")).read(60)
+            except OSError:
+                st["webcam"] = ""
+            try:
                 st["telecomando"] = open(os.path.join(RUNTIME, "mochaglass-telecomando")).read(60)
             except OSError:
                 st["telecomando"] = ""
@@ -1520,6 +1524,8 @@ def main(cmd, args):
                 subprocess.Popen([sys.executable, os.path.join(core.HERE, "mt.py"), "spegni", "annulla"])
             elif kind == "ponte-scollega":
                 subprocess.Popen([sys.executable, os.path.join(core.HERE, "mt.py"), "ponte", "scollega"])
+            elif kind == "ponte-webcam":
+                subprocess.Popen([sys.executable, os.path.join(core.HERE, "mt.py"), "ponte", "webcam-ferma"])
             elif kind.startswith("ponte-consenti:"):
                 subprocess.Popen([sys.executable, os.path.join(core.HERE, "mt.py"), "ponte", "consenti", kind.split(":", 1)[1]])
             elif kind == "mute":

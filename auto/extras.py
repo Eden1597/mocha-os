@@ -177,7 +177,7 @@ def camera_users(proc="/proc"):
             if os.stat(base).st_uid != uid:
                 continue
             comm = open(os.path.join(base, "comm")).read().strip()
-            if comm in ("pipewire", "wireplumber", "kded6", "plasmashell"):
+            if comm in ("pipewire", "wireplumber", "kded6", "plasmashell", "mocha-webcam"):
                 continue
             for fd in os.listdir(os.path.join(base, "fd")):
                 if os.readlink(os.path.join(base, "fd", fd)).startswith("/dev/video"):

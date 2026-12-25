@@ -11,12 +11,12 @@ Window {
     color: "transparent"
     title: "Telefono"
     flags: Qt.Window | Qt.FramelessWindowHint
-    property var s: ({ attivo: false, dispositivi: [], reti: [], porta: true, rete: "", scelta: false, qui: false, usa: "", mandati: 0 })
+    property var s: ({ attivo: false, dispositivi: [], reti: [], porta: true, rete: "", scelta: false, qui: false, usa: "", mandati: 0, webcam: { driver: false, puoSfocare: false, attiva: false, da: "", id: "", camera: "posteriore", sfoca: false, errore: "" } })
     property bool pronto: false
     property var t: ({ motore: false, abbinato: false, qui: false, batteria: -1, nome: "iPhone", messaggi: false, contatti: false, permesso: false, audio: "", schermo: false, aperto: false, scrcpy: false, kc: { id: "", nome: "", qui: false, batteria: -1, android: false } })
     property bool visto: false                 // so com'è messo il Bluetooth
     property var lettere: []                   // le conversazioni
-    property string vista: "casa"              // casa, messaggi
+    property string vista: "casa"              // casa, messaggi, webcam
     property string passo: "scegli"            // collegando: scegli, bt, codice, android
     property var andro: ({ fase: "" })
     readonly property int nuovi: lettere.filter(x => x.nuovi).length
@@ -47,7 +47,20 @@ Window {
     readonly property bool suoSchermo: primo.tipo === "android" || (primo.tipo === "iphone" && !!t.schermo && (t.abbinato || altroTelefono || offreSchermo))
     function apriSchermo() { if (primo.tipo === "android") schermoAndroid(); else tel.schermo() }
     readonly property bool primaVolta: s.dispositivi.length === 0 && !unTelefono
-    readonly property string pagina: t.abbinato ? vista : "casa"
+    readonly property string pagina: vista === "webcam" ? (primo.dev && acceso ? vista : "casa") : t.abbinato ? vista : "casa"
+    // ---- il telefono come webcam
+    readonly property var cam: s.webcam || ({})
+    readonly property bool webcam: pronto && visto && !collega && pagina === "webcam"
+    readonly property bool camCodice: webcam && !!cam.driver && !cam.attiva && !installa
+    property string camUrl: ""
+    property bool camNumerico: false
+    readonly property string camDa: primo.dev && primo.dev.id === cam.id ? primo.nome : cam.da || ""
+    function camRifai() { if (camCodice) api.webcamCodice(primo.dev.id, camNumerico) }
+    function camInstalla() { avviso = ""; installa = true; api.installaWebcam() }
+    onCamNumericoChanged: camRifai()
+    property bool installa: false              // sto installando la fotocamera virtuale
+    onCamCodiceChanged: { camUrl = ""; camRifai() }
+    Timer { interval: 100000; running: win.camCodice; repeat: true; onTriggered: win.camRifai() }
     property bool altro: false                 // «Collega un altro»
     property bool premuto: false               // hai premuto «Collega»: i passi che mancano vanno avanti da soli
     property bool comanda: false               // il telefono che stai collegando potrà comandare il PC
@@ -80,7 +93,7 @@ Window {
     }
     // con un lavoro a metà il primo «Chiudi» avvisa, il secondo chiude
     property bool avvisato: false
-    readonly property string aMeta: lettura.parte ? "Il messaggio sta ancora partendo" : collega && passo === "bt" && bt.aMeta ? "L'abbinamento non è finito" : collega && passo === "android" && andro.fase === "installo" ? "Sto installando scrcpy" : ""
+    readonly property string aMeta: lettura.parte ? "Il messaggio sta ancora partendo" : collega && passo === "bt" && bt.aMeta ? "L'abbinamento non è finito" : collega && passo === "android" && andro.fase === "installo" ? "Sto installando scrcpy" : installa ? "Sto installando la fotocamera" : ""
     onAMetaChanged: { if (avvisato) avviso = ""; avvisato = false }
     function esci() { if (aMeta && !avvisato) { avvisato = true; di(aMeta + ": premi di nuovo per chiudere.", false) } else Qt.quit() }
     onClosing: e => { if (aMeta && !avvisato) { e.accepted = false; esci() } }
@@ -131,6 +144,8 @@ Window {
             }
             else if (m.op === "caduto") { if (win.pronto) { win.caduto = true; win.di("Il servizio si è fermato: lo riavvio", false) } }
             else if (m.op === "codice") win.url = m.url
+            else if (m.op === "webcam-codice") win.camUrl = m.url
+            else if (m.op === "webcam-installata") { win.installa = false; win.di(m.ok ? "Fotocamera pronta" : m.frase, m.ok); api.chiedi("stato") }
             else if (m.op === "abbinato" && !m.ospite) { win.altro = false; win.di(m.nome + " collegato", true); api.chiedi("stato") }
             else if (m.op === "negato") { win.comanda = false; win.di("Il Telecomando è rimasto spento: per usarlo rispondi OK alla domanda di KDE", false) }
             else if (m.op === "porta" && m.frase) win.di(m.frase, m.ok)
@@ -142,7 +157,7 @@ Window {
         anchors.fill: parent; anchors.margins: 12
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
-        Altezza { id: misura; massima: 780; serve: colonna.implicitHeight; pronta: win.pronto || win.muto; vistaScelta: win.collega + win.passo + win.pagina }
+        Altezza { id: misura; massima: 780; serve: colonna.implicitHeight; pronta: win.pronto || win.muto; vistaScelta: win.collega + win.passo + win.pagina + (win.webcam && !!win.cam.attiva) }
         ColumnLayout {
             id: colonna
             anchors { left: parent.left; right: parent.right; top: parent.top }
@@ -157,6 +172,7 @@ Window {
                 onChiudi: win.esci()
                 TelTasto { visible: win.collega && win.passo === "codice" && win.unTelefono; text: "Lo faccio dopo"; onClicked: win.altro = false }
                 TelTasto { visible: win.collega && (win.altro || win.passo !== "scegli"); text: "Indietro"; onClicked: win.indietro() }
+                TelTasto { visible: win.webcam; text: "Indietro"; onClicked: win.indietro() }
                 TelTasto { visible: !win.collega && !!win.s.usa; text: "Scollega"; danger: true; onClicked: api.scollega() }
             }
             RowLayout {
@@ -318,6 +334,46 @@ Window {
                                 Txt { Layout.fillWidth: true; size: 13; alpha: 0.75; textFormat: Text.PlainText; text: lascia.attesa ? "Apri Mocha su " + win.primo.nome : "O fai clic per sceglierlo. Lo riceve solo " + win.primo.nome } }
                             TelTasto { visible: lascia.attesa > 0; text: "Annulla"; size: 13; onClicked: { win.avviso = ""; api.ritira(win.primo.dev.id) } } }
                     }
+                    Riga { visible: win.casa && win.acceso && !!win.primo.dev; titolo: "Telefono come webcam"
+                        sotto: win.cam.attiva ? "In onda da " + win.camDa : "Le videochiamate vedono «Fotocamera di Mocha»"
+                        TelTasto { size: 13; visible: !!win.cam.attiva; text: "Ferma"; onClicked: api.webcam({ ferma: true }) }
+                        TelTasto { size: 13; text: "Apri"; Accessible.name: "Apri Telefono come webcam"; onClicked: win.vista = "webcam" } }
+
+                    // ---- il telefono come webcam
+                    Protagonista {
+                        visible: win.webcam
+                        titolo: !win.cam.driver ? "Manca la fotocamera virtuale" : win.cam.attiva ? "Webcam in onda" : win.cam.errore ? "Webcam ferma" : "Telefono come webcam"
+                        sotto: win.installa ? "La installo: può volerci qualche minuto."
+                             : !win.cam.driver ? "Si installa una volta, chiede la password e occupa circa 420 MB."
+                             : win.cam.attiva ? "Da " + win.camDa + ". Nelle videochiamate scegli «Fotocamera di Mocha»."
+                             : ({ accordo: "Il PC non ha accettato il video: riprova dal telefono.", video: "Il video si è interrotto: riprova dal telefono.",
+                                  pezzi: "Mancano dei pezzi per ricevere il video: installali da qui.", sfoca: "La sfocatura non funziona: spegnila qui sotto, poi riavvia dal telefono.",
+                                  ferma: "Non arrivavano più immagini: riavvia dal telefono e tienilo sbloccato." })[win.cam.errore]
+                               || "Le videochiamate vedono «Fotocamera di Mocha»."
+                        TelTasto { inverso: true; primary: true; visible: !!win.cam.attiva; text: "Ferma"; onClicked: api.webcam({ ferma: true }) }
+                        TelTasto { inverso: true; primary: true; visible: !win.cam.driver || win.cam.errore === "pezzi"; spento: win.installa; text: win.installa ? "Installo…" : "Installa"
+                                   onClicked: win.camInstalla() }
+                    }
+                    RowLayout {
+                        visible: win.camCodice; Layout.fillWidth: true; Layout.topMargin: 4; spacing: 26
+                        Rectangle { Layout.preferredWidth: 260; Layout.preferredHeight: 260; Layout.alignment: Qt.AlignTop; radius: 24; color: "white"; opacity: win.camUrl ? 1 : 0.2
+                            Accessible.role: Accessible.Graphic; Accessible.name: "Codice da inquadrare col telefono"
+                            Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
+                            Prison.Barcode { visible: win.camUrl !== ""; anchors.fill: parent; anchors.margins: 14; barcodeType: Prison.Barcode.QRCode; content: win.camUrl
+                                             foregroundColor: "#11111b"; backgroundColor: "white" } }
+                        ColumnLayout { Layout.fillWidth: true; Layout.alignment: Qt.AlignTop; spacing: 12
+                            TelPasso { n: "1"; testo: "Inquadra il codice con la fotocamera e apri il link." }
+                            TelPasso { n: "2"; testo: win.primo.tipo === "android" ? "Il browser dice che il sito non è sicuro: tocca «Avanzate», poi «Procedi»." : "Safari dice che la connessione non è privata: tocca «Mostra dettagli», poi «visita il sito web»." }
+                            TelPasso { n: "3"; testo: "Tocca «Avvia la webcam» e consenti la fotocamera." }
+                            Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.75; text: "L'avviso è normale: il certificato lo ha fatto questo PC, non un ente esterno." }
+                            TelTasto { size: 13; text: win.camNumerico ? "Torna al codice normale" : "Il link non si apre?"; onClicked: win.camNumerico = !win.camNumerico } }
+                    }
+                    Riga { visible: win.webcam && !!win.cam.driver; titolo: "Fotocamera"
+                        Repeater { model: ["posteriore", "anteriore"]
+                            TelTasto { required property string modelData; size: 13; text: modelData === "posteriore" ? "Posteriore" : "Anteriore"; selected: win.cam.camera === modelData; onClicked: api.webcam({ camera: modelData }) } } }
+                    Riga { visible: win.webcam && !!win.cam.driver; titolo: "Sfoca lo sfondo"; sotto: win.cam.puoSfocare ? "Lo fa il PC, senza mandare niente fuori" : "Manca il pezzo che riconosce la persona"
+                        TelInterruttore { visible: !!win.cam.puoSfocare; acceso: !!win.cam.sfoca; Accessible.name: "Sfoca lo sfondo"; onPremuto: api.webcam({ sfoca: !win.cam.sfoca }) }
+                        TelTasto { size: 13; visible: !win.cam.puoSfocare; spento: win.installa; text: win.installa ? "Installo…" : "Installa"; onClicked: win.camInstalla() } }
                     // ---- righe del telefono in primo piano
                     Rectangle {
                         id: ultimo

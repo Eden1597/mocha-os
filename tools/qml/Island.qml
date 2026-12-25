@@ -57,6 +57,8 @@ QtObject {
         // un telefono sta usando mouse e tastiera: viene prima di tutto
         if (s.telecomando) out.push({ key: "tele", kind: "generic", icon: "smartphone", color: Theme.red, dot: true,
             text: s.telecomando, sub: "Comanda il PC", short: "", actions: [{ label: "Scollega", kind: "ponte-scollega", arg: "" }] })
+        if (s.webcam) out.push({ key: "webcam", kind: "generic", icon: "camera-web", color: Theme.red, dot: true,
+            text: s.webcam, sub: "Fa da webcam", short: "", actions: [{ label: "Ferma", kind: "ponte-webcam", arg: "" }] })
         if (s.shutdown) out.push({ key: "sd", kind: "timer", segno: "spegnimento", icon: "system-shutdown", color: Theme.red, label: s.shutdown.verb,
             text: s.shutdown.verb + " tra " + fmt(s.shutdown.end - root.now), short: fmt(s.shutdown.end - root.now),
             actions: [{ label: "Annulla", kind: "shutdown-cancel", arg: "" }] })

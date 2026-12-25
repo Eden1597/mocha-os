@@ -5,6 +5,7 @@ Lo stesso servizio fa da telecomando per Mocha TV e, se lo accendi, per tutto il
     mt.py ponte              la stessa finestra (nome di prima)
     mt.py ponte scollega     ferma subito il telefono che comanda il PC, finché sul PC non dici «Consenti» (lo usa l'isola)
     mt.py ponte consenti ID  quel telefono può riprendere
+    mt.py ponte webcam-ferma il telefono smette di fare da webcam (lo usa l'isola)
     mt.py ponte servizio     il servizio (mochaglass-ponte.service)
 
 Come è protetto:
@@ -14,6 +15,8 @@ Come è protetto:
   - ogni messaggio fra la pagina e il PC è cifrato e firmato (ChaCha20-Poly1305) e non si può ripetere;
   - fa eccezione il comando «Condividi» dell'iPhone, che non sa cifrare: usa un indirizzo segreto, che esiste
     solo se lo crei, e si annulla togliendo il telefono;
+  - la pagina della webcam è in https sulla stessa porta (Safari dà la fotocamera solo così), con un certificato
+    fatto da questo PC; il video va dal telefono al PC cifrato, e parte solo se lo avvii dal telefono;
   - una password copiata non viene mai mandata al telefono; quello che scrivi dal telefono non finisce nei registri.
 """
 import base64
@@ -24,6 +27,7 @@ import re
 import secrets
 import shutil
 import socket
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -40,6 +44,7 @@ CONF = os.path.join(core.CONF, "ponte.json")
 PAGINE = os.path.join(core.HERE, "telefono")
 UNITA = "mochaglass-ponte.service"
 SCHERMO = "mochaglass-iphonepad.service"
+CERTO = os.path.join(core.CONF, "ponte-https.pem")
 CODICE_VALE = 120                       # secondi
 ICONA_VALE = 900                        # il codice dentro l'icona sulla schermata Home entra da solo una volta, entro questo tempo; dopo serve «Consenti» sul PC
 PEZZO = 1024 * 1024                     # i file viaggiano a pezzi da 1 MB
@@ -189,6 +194,56 @@ def host_ammesso(host, indirizzi, nome):
     return h.rstrip(".") in {str(i) for i in indirizzi} | {nome.lower()}
 
 
+def fa_certificato(nome, indirizzi):
+    """Chiave e certificato per la pagina della webcam, firmati da soli. -> PEM"""
+    import datetime
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    k = ec.generate_private_key(ec.SECP256R1())
+    n = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "Mocha OS")])
+    ora = datetime.datetime.now(datetime.timezone.utc)
+    san = ([x509.DNSName(nome)] if nome else []) + [x509.IPAddress(ipaddress.ip_address(i)) for i in indirizzi]
+    c = (x509.CertificateBuilder().subject_name(n).issuer_name(n).public_key(k.public_key()).serial_number(x509.random_serial_number())
+         .not_valid_before(ora - datetime.timedelta(days=1)).not_valid_after(ora + datetime.timedelta(days=800))
+         .add_extension(x509.SubjectAlternativeName(san), False).add_extension(x509.BasicConstraints(ca=False, path_length=None), True)
+         .add_extension(x509.ExtendedKeyUsage([x509.ExtendedKeyUsageOID.SERVER_AUTH]), False).sign(k, hashes.SHA256()))
+    return (k.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+            + c.public_bytes(serialization.Encoding.PEM))
+
+
+def certificato_vale(pem, nome):
+    """Si rifà solo se scade o se il PC cambia nome: ogni certificato nuovo rimette l'avviso di Safari."""
+    import datetime
+    from cryptography import x509
+    try:
+        c = x509.load_pem_x509_certificate(pem)
+        nomi = c.extensions.get_extension_for_class(x509.SubjectAlternativeName).value.get_values_for_type(x509.DNSName)
+        return c.not_valid_after_utc - datetime.datetime.now(datetime.timezone.utc) > datetime.timedelta(days=30) and (not nome or nome in nomi)
+    except (ValueError, x509.ExtensionNotFound):
+        return False
+
+
+def sicuro(nome, indirizzi):
+    """Il contesto https, col certificato di questo PC."""
+    try:
+        with open(CERTO, "rb") as fh:
+            ok = certificato_vale(fh.read(), nome)
+    except OSError:
+        ok = False
+    if not ok:
+        os.makedirs(core.CONF, exist_ok=True)
+        fd = os.open(CERTO + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(fa_certificato(nome, indirizzi))
+        os.replace(CERTO + ".tmp", CERTO)
+    c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    c.minimum_version = ssl.TLSVersion.TLSv1_2
+    c.load_cert_chain(CERTO)
+    return c
+
+
 # ------------------------------------------------------------------ rete e firewall
 def reti():
     """Reti di casa collegate adesso: [{uuid, nome, dev, ip, rete}]."""
@@ -335,6 +390,9 @@ class Ponte:
         self.chiedendo = False           # KDE sta chiedendo il permesso
         self.visti = {}                  # id del telefono -> quando si è fatto vivo
         self.domande = {}                # id del telefono -> quando ha chiesto di riprendere
+        self.cam = None                  # il telefono che fa da webcam: {id, nome, p, sdp, vivo}
+        self.cam_lock = threading.Lock()                         # una partenza alla volta
+        self.tls = {}                    # indirizzo -> contesto https
         self.mandati = []                # file scelti sul PC, in attesa: (percorso, telefono), con «» li prende il primo che arriva
 
     # ---- configurazione
@@ -347,7 +405,19 @@ class Ponte:
         os.replace(CONF + ".tmp", CONF)
 
     def dispositivo(self, ident):
-        return self.ospiti.get(ident) or next((d for d in self.conf["dispositivi"] if d["id"] == ident), None)
+        d = self.ospiti.get(ident) or next((d for d in self.conf["dispositivi"] if d["id"] == ident), None)
+        if d:
+            return d
+        d = next((d for d in self.conf["dispositivi"] if isinstance(d.get("cam"), dict) and d["cam"]["id"] == ident), None)
+        return dict(d["cam"], nome=d["nome"], di=d["id"]) if d else None
+
+    def accesso_webcam(self, d):
+        """La pagina della webcam ha una chiave sua, che apre solo la webcam: niente file, appunti o telecomando. Cade col telefono."""
+        with self.lock:
+            if not isinstance(d.get("cam"), dict):
+                d["cam"] = {"id": secrets.token_hex(8), "chiave": b64(secrets.token_bytes(32))}
+                self.salva()
+            return d["cam"]
 
     def rete_di_casa(self, ip):
         """La rete collegata a cui appartiene questo indirizzo del PC è fra quelle scelte?"""
@@ -366,6 +436,20 @@ class Ponte:
                 return ""
             host = ip if numerico or not self.nome else self.nome
             return "http://%s:%d/#a=%s.%s" % (host, PORTA, ident, b64(chiave))
+
+    def codice_webcam(self, ident, numerico=False):
+        """Il codice che apre la pagina della webcam su un telefono già abbinato: resta lui, non ne nasce un altro."""
+        with self.lock:
+            d = self.dispositivo(ident)
+            ip = next(iter(self.server), "")
+            host = ip if numerico else self.nome or ip
+            if not d or d.get("ospite") or d.get("di") or not host or not self.conf["attivo"]:
+                return ""
+            adesso = time.time()
+            self.codici = {k: v for k, v in self.codici.items() if v["scade"] > adesso and ("per" not in v or "dato" in v)}
+            k, chiave = secrets.token_hex(8), secrets.token_bytes(32)
+            self.codici[k] = {"chiave": chiave, "scade": adesso + CODICE_VALE, "ospite": False, "per": ident}
+            return "https://%s:%d/webcam#a=%s.%s" % (host, PORTA, k, b64(chiave))
 
     def codice_icona(self, d):
         """L'icona sulla Home dell'iPhone ha una memoria sua, separata da Safari: questo codice le passa lo stesso abbinamento.
@@ -405,6 +489,13 @@ class Ponte:
             if not d:
                 raise Rifiuto("codice")
             return d, c["chiave"]
+        if "per" in c:                                    # la pagina della webcam di un telefono già abbinato
+            d = self.dispositivo(c["per"])
+            if not d:
+                raise Rifiuto("codice")
+            a = self.accesso_webcam(d)
+            c["dato"], c["chi"] = a["id"], chi
+            return a, c["chiave"]
         gia = testa.get("gia") if isinstance(testa.get("gia"), dict) else {}
         d = next((d for d in self.conf["dispositivi"] if d["id"] == gia.get("id") and secrets.compare_digest(d["chiave"].encode(), str(gia.get("k")).encode())), None)
         if d and not c["ospite"]:                         # è lo stesso telefono che inquadra di nuovo, non uno nuovo
@@ -439,10 +530,14 @@ class Ponte:
 
     def togli(self, ident):
         with self.lock:
+            via = next((d for d in self.conf["dispositivi"] if d["id"] == ident), {})
             self.conf["dispositivi"] = [d for d in self.conf["dispositivi"] if d["id"] != ident]
-            self.sessioni.pop(ident, None)
+            for i in (ident, (via.get("cam") or {}).get("id")):
+                self.sessioni.pop(i, None)
             self.mandati = [x for x in self.mandati if x[1] != ident]        # quello che aspettava lui non va a un altro
             self.salva()
+        if self.cam and self.cam["id"] == ident:
+            self.webcam_ferma()
         if self.mani:                                        # chi non è stato tolto si ricollega da solo al prossimo tocco
             self.mani.chiudi()
         self.telefoni_alla_tv()
@@ -481,7 +576,7 @@ class Ponte:
         testa, dati = decifra(chiave, b"tel" + ident.encode(), corpo)
         if not d.get("ospite") and not self.rete_di_casa(ip):
             raise Rifiuto("rete")
-        self.visti[ident] = time.time()
+        self.visti[d.get("di") or ident] = time.time()
         fuori = b""
         if testa.get("op") == "ciao":
             s = secrets.token_hex(8)
@@ -490,7 +585,7 @@ class Ponte:
                 ss[s] = Finestra()
                 while len(ss) > 8:                         # le più vecchie se ne vanno
                     ss.pop(next(iter(ss)))
-            r = {"s": s, "ospite": bool(d.get("ospite")), "pc": socket.gethostname(), "nome": d["nome"], "accento": core.accent(), "tv": bool(self.tv)}
+            r = {"s": s, "ospite": bool(d.get("ospite")), "pc": socket.gethostname(), "nome": d["nome"], "accento": core.accent(), "tv": bool(self.tv), "webcam": self.webcam_stato()["driver"]}
         else:
             with self.lock:
                 f = self.sessioni.get(ident, {}).get(testa.get("s"))
@@ -508,6 +603,8 @@ class Ponte:
 
     def esegui(self, d, t, dati):
         op = t.get("op")
+        if d.get("di") and op != "webcam":                   # la chiave della webcam non apre altro
+            raise Rifiuto("webcam")
         # ---- telecomando
         if op == "tv":                                      # aspetta una novità (al massimo 20 secondi)
             fine = time.time() + 20
@@ -557,6 +654,11 @@ class Ponte:
                 self.domande[d["id"]] = time.time()
                 self.isola({"tipo": "consenti", "da": d["nome"], "id": d["id"]})
             return {"ok": True}
+        if op == "webcam-accesso":                           # la pagina normale passa a quella in https solo questa chiave
+            a = self.accesso_webcam(d)
+            return {"id": a["id"], "k": a["chiave"]}
+        if op == "webcam":
+            return self.webcam(d, t)
         if op == "condividi":                                # l'indirizzo segreto per i Comandi rapidi
             comando = comando_pronto()
             if t.get("guarda") and not comando:               # aprire la sezione da solo non crea l'indirizzo
@@ -567,6 +669,154 @@ class Ponte:
                     self.salva()
             return {"segreto": d["segreto"], "comando": comando}
         raise Rifiuto("op")
+
+    # ---- il telefono come webcam
+    def webcam_scelte(self):
+        c = self.conf.get("webcam")
+        c = c if isinstance(c, dict) else {}
+        return {"camera": "anteriore" if c.get("camera") == "anteriore" else "posteriore", "sfoca": c.get("sfoca") is True}
+
+    def webcam_scegli(self, camera=None, sfoca=None):
+        """Dalla finestra o dal telefono: quale fotocamera, e se sfocare lo sfondo. Vale subito e resta per la prossima volta."""
+        with self.lock:
+            c = self.webcam_scelte()
+            if camera in ("anteriore", "posteriore"):
+                c["camera"] = camera
+            if isinstance(sfoca, bool):
+                c["sfoca"] = sfoca
+            self.conf["webcam"] = c
+            self.salva()
+            self.webcam_errore = ""
+            if self.cam and isinstance(sfoca, bool):
+                self.webcam_di(self.cam, {"sfoca": sfoca})       # dentro il lucchetto: l'ultima scelta è anche l'ultima che arriva
+        self.novita()
+
+    def webcam_di(self, cam, m):
+        try:
+            with cam["lock"]:
+                cam["p"].stdin.write(json.dumps(m) + "\n")
+                cam["p"].stdin.flush()
+        except (OSError, ValueError):
+            pass
+
+    def webcam_ferma(self, cam=None):
+        with self.lock:
+            cam = cam or self.cam
+            if not cam:
+                return
+            if self.cam is cam:
+                self.cam = None
+                self.webcam_segno("")
+        self.webcam_di(cam, {"fine": True})
+        try:
+            cam["p"].wait(4)
+        except subprocess.TimeoutExpired:
+            cam["p"].kill()
+        self.novita()
+
+    def webcam_segui(self, cam):
+        """Ascolta il programma che riceve il video, finché vive."""
+        for riga in cam["p"].stdout:
+            try:
+                m = json.loads(riga)
+            except ValueError:
+                continue
+            if m.get("sdp") or m.get("errore"):
+                cam["risposta"] = cam["risposta"] or m
+                cam["pronta"].set()
+            if m.get("errore"):
+                cam["errore"] = m["errore"]
+                self.webcam_errore = m["errore"]
+            if m.get("stato") in ("ferma", "failed") and self.cam is cam:
+                self.webcam_errore = "ferma"
+            if m.get("stato") == "immagini":
+                with self.lock:
+                    if self.cam is not cam:
+                        continue
+                    cam["vivo"] = True
+                    self.webcam_segno(cam["nome"])
+                self.isola({"tipo": "webcam", "da": cam["nome"]})
+                self.novita()
+        cam["p"].wait()
+        cam["pronta"].set()
+        with self.lock:
+            if self.cam is cam:
+                self.cam = None
+                self.webcam_segno("")
+        self.novita()
+
+    webcam_errore = ""
+
+    def webcam_segno(self, nome):
+        """Finché c'è questo file, l'isola mostra che il telefono fa da webcam, con «Ferma»."""
+        f = segno_webcam()
+        try:
+            if nome:
+                with open(f, "w") as fh:
+                    fh.write(nome)
+            elif os.path.exists(f):
+                os.remove(f)
+        except OSError:
+            pass
+
+    def webcam(self, d, t):
+        fa = t.get("fa")
+        chi = d.get("di") or d["id"]
+        mia = lambda: bool(self.cam and self.cam["id"] == chi and self.cam["pagina"] == t.get("pagina"))
+        if fa == "inizia":
+            from tools import webcam
+            if not webcam.dispositivo():
+                return {"errore": "driver"}
+            with self.cam_lock:
+                self.webcam_ferma()                          # una sola alla volta: l'ultima che lo chiede vince
+                with self.lock:                              # intanto il telefono può essere stato tolto, o tutto spento
+                    if not self.conf["attivo"] or not self.dispositivo(d["id"]):
+                        raise Rifiuto("tolto")
+                    cam = self.webcam_parti(chi, d["nome"], t.get("pagina"))
+                    self.webcam_di(cam, {"sfoca": self.webcam_scelte()["sfoca"]})
+                    self.webcam_di(cam, {"sdp": str(t.get("sdp", ""))[:100000]})
+                threading.Thread(target=self.webcam_segui, args=(cam,), daemon=True).start()
+                cam["pronta"].wait(12)
+                r = cam["risposta"] or {"errore": "accordo"}
+                if r.get("errore"):
+                    self.webcam_ferma(cam)
+                return r
+        if fa == "ferma":
+            if mia():
+                self.webcam_ferma()
+            return {"ok": True}
+        if fa == "scegli":
+            self.webcam_scegli(t.get("camera"), t.get("sfoca"))
+        elif fa == "ascolta":                                # aspetta una novità (al massimo 20 secondi)
+            fine = time.time() + 20
+            with self.lock:
+                while self.tv_n == t.get("visto") and time.time() < fine:
+                    self.tv_novita.wait(fine - time.time())
+        from tools import webcam
+        return dict(self.webcam_scelte(), n=self.tv_n, mia=mia(), vivo=mia() and self.cam["vivo"], errore=self.webcam_errore,
+                    driver=bool(webcam.dispositivo()), puoSfocare=webcam.puo_sfocare(), codec=self.webcam_codec())
+
+    def webcam_codec(self):
+        if not getattr(self, "_codec", ""):
+            r = subprocess.run([sys.executable, os.path.join(core.HERE, "mt.py"), "webcam-motore", "codec"], capture_output=True, text=True)
+            self._codec = r.stdout.strip() if r.stdout.strip() in ("H264", "VP8") else "VP8"
+        return self._codec
+
+    def webcam_parti(self, chi, nome, pagina):
+        self.webcam_errore = ""
+        # fuori dal servizio, così la memoria del video non conta nel suo limite; se il servizio cade, si ferma da sola
+        p = subprocess.Popen(["systemd-run", "--user", "--scope", "--quiet", "--collect", "-p", "MemoryMax=1G",
+                              sys.executable, os.path.join(core.HERE, "mt.py"), "webcam-motore"],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, start_new_session=True)
+        self.cam = {"id": chi, "nome": nome, "pagina": pagina, "p": p, "lock": threading.Lock(), "vivo": False,
+                    "risposta": None, "pronta": threading.Event(), "errore": ""}
+        return self.cam
+
+    def webcam_stato(self):
+        from tools import webcam
+        cam = self.cam
+        return dict(self.webcam_scelte(), driver=bool(webcam.dispositivo()), puoSfocare=webcam.puo_sfocare(), errore=self.webcam_errore,
+                    attiva=bool(cam and cam["vivo"]), da=cam["nome"] if cam else "", id=cam["id"] if cam else "")
 
     # ---- telecomando del PC
     def modo(self, d):
@@ -939,6 +1189,7 @@ class Ponte:
         return {"op": "stato", "attivo": self.conf["attivo"], "rete": r["nome"] if r else "", "qui": bool(r and r["ip"] in self.server),
                 "scelta": bool(r and any(x["uuid"] == r["uuid"] for x in self.conf["reti"])), "reti": [x["nome"] for x in self.conf["reti"]],
                 "telecomando": bool(self.conf.get("telecomando")), "chiede": self.chiedendo, "usa": self.mani.chi if self.mani else "", "mandati": len(self.mandati),
+                "webcam": self.webcam_stato(),
                 "porta": porta_aperta(r) if r else True, "indirizzo": self.nome or (r["ip"] if r else ""),
                 "dispositivi": [{"id": d["id"], "nome": d["nome"], "quando": time.strftime("%d/%m", time.localtime(d["quando"])),
                                  "condividi": bool(d.get("segreto")), "comanda": bool(d.get("comanda", True) and self.conf.get("telecomando")),
@@ -996,12 +1247,21 @@ class Cliente:
                         p.salva()
                     p.aggiorna_rete()
                     self.manda(p.stato())
+                elif op == "webcam":                             # {camera, sfoca, ferma}
+                    if m.get("ferma"):
+                        p.webcam_ferma()
+                    else:
+                        p.webcam_scegli(m.get("camera"), m.get("sfoca"))
+                    self.manda(p.stato())
+                elif op == "webcam-codice":
+                    self.manda({"op": "webcam-codice", "url": p.codice_webcam(str(m.get("id")), m.get("numerico") is True), "vale": CODICE_VALE})
                 elif op == "spegni":
                     with p.lock:
                         p.conf["attivo"] = p.conf["telecomando"] = False
                         p.ritira()
                         p.salva()
                     p.telecomando(False)
+                    p.webcam_ferma()
                     p.aggiorna_rete()
                     self.manda(p.stato())
                 elif op == "telecomando":
@@ -1050,14 +1310,32 @@ class Server(ThreadingHTTPServer):
             return
         super().process_request(request, client_address)
 
+    def contesto(self):
+        p, ip = self.ponte, self.server_address[0]
+        with p.lock:
+            if (ip, p.nome) not in p.tls:
+                p.tls[ip, p.nome] = sicuro(p.nome, [ip])
+            return p.tls[ip, p.nome]
+
     def process_request_thread(self, request, client_address):
         try:
+            # Una porta sola per http e https, così il firewall non cambia: chi apre un collegamento sicuro comincia sempre con questo byte.
+            try:
+                request.settimeout(15)
+                if request.recv(1, socket.MSG_PEEK) == b"\x16":
+                    request = self.contesto().wrap_socket(request, server_side=True)
+            except OSError:                                        # anche gli errori di ssl; la pagina che rifiuta il certificato passa di qui
+                return self.shutdown_request(request)
             super().process_request_thread(request, client_address)
         finally:
             self.posti.release()
 
     def handle_error(self, request, client_address):
         pass
+
+
+def segno_webcam():
+    return os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid()), "mochaglass-webcam")
 
 
 def comando_pronto():
@@ -1071,7 +1349,8 @@ def comando_pronto():
 
 
 PAGINA = {"/": ("pagina.html", "text/html; charset=utf-8"), "/ponte.js": ("ponte.js", "text/javascript; charset=utf-8"),
-          "/ponte.css": ("ponte.css", "text/css; charset=utf-8"), "/icona.png": ("icona.png", "image/png")}
+          "/webcam": ("webcam.html", "text/html; charset=utf-8"), "/webcam.js": ("webcam.js", "text/javascript; charset=utf-8"),
+          "/cifra.js": ("cifra.js", "text/javascript; charset=utf-8"), "/ponte.css": ("ponte.css", "text/css; charset=utf-8"), "/icona.png": ("icona.png", "image/png")}
 
 
 class Richiesta(BaseHTTPRequestHandler):
@@ -1225,6 +1504,7 @@ def servizio():
     os.chmod(via, 0o600)
     s.listen(8)
     from tools import telecomando
+    p.webcam_segno("")
     telecomando.via_segno()                                  # se il servizio era caduto mentre un telefono comandava
     p.aggiorna_rete()
     for vecchio in (os.listdir(cartella()) if os.path.isdir(cartella()) else []):      # resti di un trasferimento interrotto
@@ -1304,6 +1584,9 @@ def scheda(ev):
     if ev["tipo"] == "telecomando":
         return dict(base, icon="smartphone", label=da + " comanda il PC", sub="Mouse, tastiera e volume", detail="",
                     actions=[{"id": "ponte-scollega", "label": "Scollega"}], durata=8000)
+    if ev["tipo"] == "webcam":
+        return dict(base, icon="camera-web", label=da + " fa da webcam", sub="Le videochiamate vedono «Fotocamera di Mocha»", detail="",
+                    actions=[{"id": "ponte-webcam", "label": "Ferma"}], durata=8000)
     if ev["tipo"] == "consenti" and ev.get("icona"):
         return dict(base, icon="smartphone", label=da + " vuole ricollegarsi", sub="Dall'icona sulla schermata Home", detail="",
                     actions=[{"id": "ponte-consenti:" + ev["id"], "label": "Consenti"}], durata=15000)
@@ -1423,6 +1706,27 @@ def finestra(vista="", segno=""):
         def telecomando(self, si):
             self.filo.manda({"op": "telecomando", "acceso": si})
 
+        @Slot("QVariantMap")
+        def webcam(self, m):
+            self.filo.manda(dict(m, op="webcam"))
+
+        @Slot()
+        def installaWebcam(self):
+            """Driver e pezzi per il video: chiede la password una volta."""
+            def giro():
+                r = subprocess.run(["pkexec", "bash", os.path.join(core.HOME, ".local/share/mochaglass-fixes/fotocamera.sh")], capture_output=True, text=True)
+                print("webcam: installazione:", r.returncode, (r.stdout + r.stderr)[-1500:], flush=True)
+                fine = (r.stdout.strip().splitlines() or [""])[-1][:160]
+                if r.returncode == 0:
+                    self.filo.manda({"op": "webcam"})            # toglie «mancano dei pezzi»
+                self.arrivo.emit({"op": "webcam-installata", "ok": r.returncode == 0 and fine.startswith("Pronto"), "frase":
+                                  "Installazione annullata" if r.returncode in (126, 127) else fine if fine.endswith(".") else "Non è stata installata: riprova"})
+            threading.Thread(target=giro, daemon=True).start()
+
+        @Slot(str, bool)
+        def webcamCodice(self, ident, numerico):
+            self.filo.manda({"op": "webcam-codice", "id": ident, "numerico": numerico})
+
         @Slot(str)
         def togli(self, ident):
             self.filo.manda({"op": "togli", "id": ident})
@@ -1511,6 +1815,8 @@ def main(cmd, args):
         return ordina({"op": "consenti", "id": args[1]})
     if len(args) > 1 and args[0] == "manda":
         return manda_file([os.path.abspath(x) for x in args[1:]])
+    if args and args[0] == "webcam-ferma":
+        return ordina({"op": "webcam", "ferma": True})
     if args and args[0] == "servizio":
         return servizio()
     if args and args[0] == "scegli":

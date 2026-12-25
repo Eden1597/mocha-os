@@ -31,7 +31,7 @@ class Logica(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "serve node")
     def test_cifratura_pagina(self):
         """La cifratura scritta a mano nella pagina dà gli stessi byte della libreria di sistema."""
-        js = open(os.path.join(QUI, "telefono/ponte.js")).read()
+        js = open(os.path.join(QUI, "telefono/cifra.js")).read()
         js = js[js.index("const Cifra"):js.index("const enc")]
         casi = []
         for i, n in enumerate([0, 1, 15, 16, 17, 63, 64, 65, 255, 1000, 70001] + list(range(100, 160))):
@@ -240,6 +240,83 @@ class Servizio(unittest.TestCase):
         self.p.telecomando(False)
         self.assertFalse(os.path.exists(T.GETTONE) or self.p.conf["telecomando"] or self.p.mani.chi)
         T.GETTONE = vecchio
+
+    def test_webcam(self):
+        """La pagina della webcam sta in https sulla stessa porta; il suo codice non crea un secondo telefono; niente webcam per gli ospiti."""
+        import ssl
+        from tools import webcam as W
+        vecchio, P.CERTO = P.CERTO, os.path.join(self.d, "c.pem")
+        disp, W.dispositivo = W.dispositivo, lambda: "/dev/finto"
+        popen, segno = P.subprocess.Popen, P.segno_webcam
+        P.segno_webcam = lambda: os.path.join(self.d, "segno")
+        try:
+            tel, _ = self.telefono()
+            url = self.p.codice_webcam(tel[0])
+            self.assertTrue(url.startswith("https://prova.local:%d/webcam#a=" % P.PORTA))
+            c = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            c.check_hostname, c.verify_mode = False, ssl.CERT_NONE
+            h = http.client.HTTPSConnection(IP, P.PORTA, timeout=10, context=c)
+            for via in ("/webcam", "/webcam.js", "/cifra.js"):                      # più richieste sulla stessa connessione
+                h.request("GET", via)
+                r = h.getresponse()
+                self.assertEqual((r.status, bool(r.read())), (200, True))
+            self.assertEqual(self.http("GET", "/")[0], 200)
+            self.assertEqual(os.stat(P.CERTO).st_mode & 0o777, 0o600)
+            self.assertTrue(P.certificato_vale(open(P.CERTO, "rb").read(), "prova.local"))
+            self.assertFalse(P.certificato_vale(open(P.CERTO, "rb").read(), "altro.local"))
+            i, k = url.split("#a=")[1].split(".")
+            r, _ = self.chiedi((i, P.unb64(k)), {"op": "abbina", "chi": "x"})
+            self.assertEqual(len(self.p.conf["dispositivi"]), 1)
+            self.assertNotEqual((r["id"], P.unb64(r["k"])), (tel[0], tel[1]))        # una chiave sua, che apre solo la webcam
+            pag = [r["id"], P.unb64(r["k"])]
+            pag.append(self.chiedi(pag, {"op": "ciao"})[0]["s"])
+            for op in ("testo", "guarda", "file", "prendi", "condividi", "icona", "comando", "tv", "webcam-accesso"):
+                self.assertEqual(self.op(pag, op=op), 403)
+            self.assertEqual(self.op(tel, op="webcam-accesso")[0], {"id": r["id"], "k": r["k"]})
+            self.assertEqual(self.p.codice_webcam(pag[0]), "")
+            intero, tel = tel, pag
+            self.assertEqual(self.chiedi((i, P.unb64(k)), {"op": "abbina", "chi": "y"}), 410)
+            self.assertEqual(self.p.codice_webcam("inventato"), "")
+            finto = ("import sys, json\nfor r in sys.stdin:\n m = json.loads(r)\n if 'sdp' in m: print(json.dumps({'sdp': 'R' + m['sdp']}), flush=True); "
+                     "print(json.dumps({'stato': 'immagini'}), flush=True)\n if m.get('fine'): break\n")
+            P.subprocess.Popen = lambda a, **k: popen([sys.executable, "-c", finto], **k) if "webcam-motore" in a else popen(a, **k)
+            self.p._codec = "VP8"
+            self.assertEqual(self.op(tel, op="webcam", fa="inizia", pagina="p", sdp="O")[0], {"sdp": "RO"})
+            for _ in range(50):
+                s = self.op(tel, op="webcam", fa="stato", pagina="p")[0]
+                if s["vivo"]:
+                    break
+                time.sleep(0.05)
+            self.assertTrue(s["mia"] and s["vivo"])
+            self.assertEqual(self.eventi[-1]["tipo"], "webcam")
+            self.assertFalse(self.op(tel, op="webcam", fa="stato", pagina="altra")[0]["mia"])
+            s = self.op(tel, op="webcam", fa="scegli", pagina="p", camera="anteriore", sfoca=True)[0]
+            self.assertEqual((s["camera"], s["sfoca"]), ("anteriore", True))
+            self.op(tel, op="webcam", fa="scegli", pagina="p", camera="../x", sfoca="si")
+            self.assertEqual(self.p.webcam_scelte(), {"camera": "anteriore", "sfoca": True})
+            p = self.p.cam["p"]
+            self.assertTrue(os.path.exists(P.segno_webcam()))
+            self.p.togli(intero[0])                                               # telefono tolto: smette subito di fare da webcam
+            self.assertIsNotNone(p.poll())
+            self.assertIsNone(self.p.cam)
+            self.assertFalse(os.path.exists(P.segno_webcam()))
+            self.assertEqual(self.op(tel, op="webcam", fa="stato"), 410)
+
+            class Tv:
+                def manda(self, m):
+                    return True
+            self.p.tv_cambia(Tv(), {})
+            osp, _ = self.telefono(True)
+            self.assertEqual(self.op(osp, op="webcam", fa="inizia", sdp="O"), 403)
+        finally:
+            P.CERTO, W.dispositivo, P.subprocess.Popen = vecchio, disp, popen
+            self.p.webcam_ferma()
+            P.segno_webcam = segno
+
+    def test_webcam_solo_in_casa(self):
+        from tools import webcam as W
+        s = "v=0\r\na=candidate:1 1 UDP 1 192.168.1.5 5000 typ host\r\na=candidate:2 1 UDP 1 8.8.8.8 5000 typ srflx raddr 0.0.0.0 rport 0\r\na=candidate:3 1 udp 1 8.8.8.8 5 typ host\r\na=candidate:4 1 udp 1 x.local 5 typ host\r\n"
+        self.assertEqual([r.split()[0][-1] for r in W.candidati_utili(s).split("\r\n") if "candidate" in r], ["1", "4"])
 
     def icona(self, tel):
         i, k = self.op(tel, op="icona")[0]["codice"].split(".")
