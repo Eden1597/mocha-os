@@ -95,7 +95,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `accent/vivi.py` (righe 2, 13)
 - `accent/wallpapers.py` (righe 63, 122)
 - `applications/mochaos-scorciatoie.desktop` (righe 6)
-- `auto/auto.py` (righe 31, 445, 446)
+- `auto/auto.py` (righe 31, 460, 461)
 - `dbus-services/org.cristiano.mochaglass.extra.service` (righe 2)
 - `dbus-services/org.cristiano.mochaglass.modes.service` (righe 2)
 - `docs/sorgente/esporta-repo.py` (righe 32, 32, 33, 33, 53, 66, 197)

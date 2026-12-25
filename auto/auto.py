@@ -5,7 +5,7 @@
    accende la modalita' Gioco di mochaglass-modes e mostra sopra il gioco che cosa e' cambiato
    (mt.py preparo); quando il gioco si chiude la spegne, ma solo se l'aveva accesa lui e nessuno
    l'ha cambiata nel frattempo.
-2. Risparmio a schermo bloccato: con lo schermo bloccato/salvaschermo passa al profilo
+2. Risparmio a schermo bloccato, solo a batteria (a corrente decide chi usa il PC): passa al profilo
    "power-saver" e allo sblocco rimette il profilo di prima (se nessuna modalita' e' accesa).
 3. Tempo d'uso: lo script KWin "mochaglass-screentime" chiama Active(app) quando cambia la
    finestra attiva; qui si sommano i secondi per app (solo a schermo sbloccato) in
@@ -218,6 +218,21 @@ def segna_posti(giorno, adesso, finestre, ogni=60, massimo=600):
     return giorno[-massimo:]
 
 
+def a_batteria(base="/sys/class/power_supply"):
+    """Il PC sta andando a batteria? Un fisso, o un portatile attaccato alla presa: no. Le batterie di mouse e cuffie non contano."""
+    def leggi(d, f):
+        try:
+            with open(os.path.join(base, d, f)) as fh:
+                return fh.read().strip()
+        except OSError:
+            return ""
+    try:
+        voci = os.listdir(base)
+    except OSError:
+        return False
+    return any(leggi(d, "type") == "Battery" and leggi(d, "scope") != "Device" and leggi(d, "status") == "Discharging" for d in voci)
+
+
 class Auto:
     def __init__(self, bus):
         from gi.repository import GLib
@@ -351,7 +366,7 @@ class Auto:
         self.account()
         self.locked = locked
         try:
-            if locked and mode_status() == "":
+            if locked and a_batteria() and mode_status() == "":
                 cur = self.profile()
                 if cur and cur != "power-saver":
                     self.saved_profile = cur
