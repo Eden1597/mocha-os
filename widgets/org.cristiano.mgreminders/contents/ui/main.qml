@@ -81,7 +81,7 @@ PlasmoidItem {
                     anchors.fill: parent; anchors.leftMargin: 14 * card.s; anchors.rightMargin: 14 * card.s
                     placeholderText: "Ricordami… domani alle 9 chiama il medico"
                     color: "#cdd6f4"; placeholderTextColor: "#7f849c"
-                    font.family: "Inter"; font.pixelSize: 13 * card.s; background: null
+                    font.family: "Inter"; font.pixelSize: 13 * card.s * card.testo; background: null
                     onAccepted: { if (text.trim() !== "") { root.run("ricordami " + root.q(text)); text = "" } }
                 }
             }

@@ -99,14 +99,15 @@ PlasmoidItem {
             property bool center: false
             readonly property int al: center ? Qt.AlignHCenter : Qt.AlignLeft
             spacing: 10 * card.s
-            Txt { Layout.alignment: ctl.al; text: root.going ? "Sei concentrato" : "Pronto a concentrarti?"; size: 16 * card.s; font.weight: Font.DemiBold }
+            Txt { Layout.alignment: ctl.al; text: root.going ? "Sei concentrato" : card.tall ? "Pronto a concentrarti?" : "Per quanto tempo?"; size: 16 * card.s; font.weight: Font.DemiBold }
             Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12 * card.s; alpha: 0.6
+                  visible: card.tall || root.going && card.testo < 1.2          // basso: solo se ci sta
                   horizontalAlignment: ctl.center ? Text.AlignHCenter : Text.AlignLeft
                   text: root.going ? "Notifiche in silenzio fino alla fine." : "Le notifiche si zittiscono per tutta la sessione." }
             RowLayout {
                 Layout.alignment: ctl.al; visible: !root.going; spacing: 6 * card.s
                 Repeater { model: [25, 50, 90]
-                    Pill { required property int modelData; label: modelData + " min"; on: root.choice === modelData; onHit: root.choice = modelData } }
+                    Pill { required property int modelData; label: card.tall ? modelData + " min" : modelData; on: root.choice === modelData; onHit: root.choice = modelData } }
             }
             Rectangle {
                 Layout.alignment: ctl.al; implicitWidth: bt.implicitWidth + 36 * card.s; implicitHeight: 36 * card.s; radius: height / 2

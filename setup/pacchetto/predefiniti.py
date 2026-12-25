@@ -183,6 +183,7 @@ theme=Darkly
     c["krunnerrc"] = "[General]\nFreeFloating=true\n\n[Plugins]\nbaloosearchEnabled=false\n"
     # senza «Version»: così Dolphin fa il suo primo avvio e tiene chiusi terminale, albero e informazioni
     c["dolphinrc"] = "[MainWindow]\nMenuBar=Disabled\n"
+    c["merkuro.calendarrc"] = "[General]\nshowMenubar=false\n"      # il menu resta nel pulsante in alto
     # doppioni nel tasto destro: lo sfondo lo mette Mocha (tutti i monitor, accento), al telefono manda «Manda al telefono»
     c["kservicemenurc"] = "[Show]\nkdeconnectfileitemaction=false\nwallpaperfileitemaction=false\n"
     c["kwalletrc"] = ("[Wallet]\nClose When Idle=false\nClose on Screensaver=false\nEnabled=true\nFirst Use=false\n"

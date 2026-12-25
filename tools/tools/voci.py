@@ -28,7 +28,6 @@ CATEGORIES = [
                P("kcm_bluetooth", "Bluetooth", "Cuffie, mouse e altri dispositivi", "network-bluetooth-symbolic", "cuffie auricolari associa"),
                P("kcm_mobile_hotspot", "Hotspot", "Condividi Internet di questo PC", "network-wireless-hotspot-symbolic", "hotspot tethering condividi wifi internet"),
                T("sottotitoli", "Sottotitoli dal vivo", "Scrive in basso quello che si sente dal PC", "mochaglass-sottotitoli", "sottotitoli trascrivi audio video chiamata sordo lingua"),
-               T("detta", "Detta ovunque", "Parli e il testo compare dove stai scrivendo (Windows + Alt + D)", "mochaglass-detta", "detta dettatura voce parla scrivi microfono testo"),
                T("cattura", "Cattura", "Foto, video, testo o colore dallo schermo (Windows + Alt + C)", "mochaglass-cattura", "cattura schermata screenshot foto video registra testo ocr colore contagocce"),
                T("cattura-lunga", "Cattura lunga", "Una pagina intera in una sola immagine o in PDF", "mochaglass-cattura-lunga", "cattura lunga schermata pagina intera scorri screenshot pdf"),
                T("trasmetti", "Trasmetti alla TV", "Lo schermo del PC sulla TV, senza cavo", "mochaglass-trasmetti", "trasmetti tv miracast smart view schermo proietta senza fili duplica"),

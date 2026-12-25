@@ -5,20 +5,23 @@ import Mocha
 // Ripristina Mocha OS: tre schede, dalla più leggera alla più profonda. Prima di agire chiede conferma.
 Window {
     id: win
-    width: 820; height: 520; visible: true; color: "transparent"
+    width: 820; height: 684; visible: true; color: "transparent"
     title: "Ripristina Mocha OS"
     flags: Qt.Window | Qt.FramelessWindowHint
-    property string conferma: ""            // "ripara" | "inizio"
+    property string conferma: ""            // "ripara" | "inizio" | "riprendi" | "torna"
     onConfermaChanged: if (conferma !== "") annulla.forceActiveFocus()
     property string incorso: ""
     property string esito: ""
     property bool esitoOk: true
+    property string file: ""                // il Mocha salvato scelto, e di quando è
+    property string fileData: ""
     property var punti: []
     property bool letti: false
     Component.onCompleted: api.leggi()
     Shortcut { sequence: "Escape"; onActivated: win.conferma !== "" ? win.conferma = "" : Qt.quit() }
     Connections { target: api
         function onFatto(cosa, ok, testo) { win.incorso = ""; win.esitoOk = ok; win.esito = testo }
+        function onScelto(p, quando) { win.file = p; win.fileData = quando; win.esito = ""; win.conferma = "riprendi" }
         function onSnapshotPronte(l) { win.punti = l; win.letti = true } }
 
     component Scheda: Rectangle {
@@ -26,7 +29,7 @@ Window {
         property string icona; property string titolo; property string testo; property string nota: ""
         property string tasto; property bool attivo: true; property bool occupato: false
         signal premuto()
-        Layout.fillWidth: true; implicitHeight: 112; radius: 20
+        Layout.fillWidth: true; implicitHeight: 96; radius: 20
         color: Qt.rgba(1, 1, 1, 0.05); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.07)
         RowLayout { anchors.fill: parent; anchors.margins: 20; spacing: 18
             Rectangle { width: 52; height: 52; radius: 16; color: Theme.alpha(Theme.accent, 0.18)
@@ -45,6 +48,14 @@ Window {
             Testata {
                 icona: "mochaglass-ripristina"; titolo: "Ripristina Mocha OS"; sotto: "I tuoi file e le tue app non vengono toccati."
                 onChiudi: Qt.quit()
+            }
+            Protagonista {
+                titolo: "Il tuo Mocha in un file"
+                sotto: "Aspetto, widget, scorciatoie e preferenze, da ritrovare su un altro PC. Password e chiavi non entrano mai."
+                Btn { inverso: true; primary: true; text: win.incorso === "salva" ? "Salvo…" : "Salva"; enabled: win.incorso === ""
+                      onClicked: { win.incorso = "salva"; win.esito = ""; api.salvaFile() } }
+                Btn { inverso: true; text: win.incorso === "riprendi" ? "Riprendo…" : "Riprendi da un file"; enabled: win.incorso === ""; onClicked: api.scegliFile() }
+                Btn { inverso: true; visible: api.tornabile; text: "Torna a prima della ripresa"; enabled: win.incorso === ""; onClicked: win.conferma = "torna" }
             }
             Scheda { icona: "configure"; titolo: "Ripara"; tasto: "Ripara"
                 testo: "Se qualcosa non funziona. Le tue impostazioni restano."
@@ -66,12 +77,17 @@ Window {
             MouseArea { anchors.fill: parent }
             ColumnLayout { anchors.centerIn: parent; width: 480; spacing: 18
                 Txt { Layout.alignment: Qt.AlignHCenter; size: 20; display: true; font.weight: Font.Bold
-                      text: win.conferma === "inizio" ? "Tornare all'inizio?" : "Riparare Mocha OS?" }
+                      text: ({ inizio: "Tornare all'inizio?", riprendi: "Riprendere questo Mocha?", torna: "Tornare a prima?" })[win.conferma] || "Riparare Mocha OS?" }
                 Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 14; alpha: 0.75
-                      text: win.conferma === "inizio" ? "Perderai l'aspetto attuale. Ne salvo prima una copia."
-                                                       : "Ci vuole qualche secondo." }
+                      text: ({ inizio: "Perderai l'aspetto attuale. Ne salvo prima una copia.",
+                               riprendi: (win.fileData ? "Salvato il " + win.fileData + ". " : "") + "Prende il posto dell'aspetto attuale, di cui tengo una copia. La barra sparisce qualche secondo. Usa solo file tuoi.",
+                               torna: "Rimetto com'era prima dell'ultima ripresa. La barra sparisce qualche secondo." })[win.conferma] || "Ci vuole qualche secondo." }
                 RowLayout { Layout.alignment: Qt.AlignHCenter; spacing: 12
                     Btn { id: annulla; text: "Annulla"; onClicked: win.conferma = "" }
-                    Btn { text: win.conferma === "inizio" ? "Torna all'inizio" : "Ripara"; primary: true; danger: win.conferma === "inizio"; onClicked: { win.incorso = win.conferma; win.esito = ""; api.fai(win.conferma); win.conferma = "" } } } } }
+                    Btn { text: ({ inizio: "Torna all'inizio", riprendi: "Riprendi", torna: "Torna a prima" })[win.conferma] || "Ripara"; primary: true; danger: win.conferma === "inizio"
+                          onClicked: {
+                              const c = win.conferma; win.esito = ""; win.incorso = c === "torna" ? "riprendi" : c; win.conferma = ""
+                              if (c === "riprendi") api.riprendiFile(win.file); else if (c === "torna") api.riprendiFile(""); else api.fai(c)
+                          } } } } }
     }
 }

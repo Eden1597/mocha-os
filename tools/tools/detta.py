@@ -62,7 +62,7 @@ def main(cmd, args):
     from tools import snippets
 
     class Api(QObject):
-        stato = Signal(str, str)          # ascolto | trascrivo | scritto | copiato | vuoto | manca | errore, dettaglio
+        stato = Signal(str, str)          # ascolto | abbassato | trascrivo | scritto | copiato | vuoto | muto | manca | errore, dettaglio
         livello = Signal(float)
 
         def __init__(self):
@@ -89,7 +89,7 @@ def main(cmd, args):
                     elif "errore" in d:
                         if not self.annullato:
                             e = str(d["errore"])
-                            self.stato.emit("vuoto" if "sentito niente" in e else "manca" if "non pronta" in e or "manca il" in e else "errore", e)
+                            self.stato.emit("vuoto" if "sentito niente" in e else "muto" if "segnale" in e else "manca" if "non pronta" in e or "manca il" in e else "errore", e)
                         return
                     elif "testo" in d:
                         testo = sistema(d["testo"])
@@ -113,6 +113,10 @@ def main(cmd, args):
             self.annullato = True
             if self.p and self.p.poll() is None:
                 os.killpg(self.p.pid, signal.SIGKILL)      # SIGTERM per voce.py vuol dire «ho finito»: trascriverebbe lo stesso
+
+        @Slot()
+        def microfoni(self):
+            subprocess.Popen([sys.executable, os.path.join(core.HOME, ".local/share/mochaglass-tools/mt.py"), "impostazioni", "kcm_pulseaudio"], start_new_session=True)
 
         @Slot()
         def attiva(self):

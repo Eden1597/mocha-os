@@ -14,6 +14,11 @@ Item {
     readonly property bool gradientFill: from.a > 0
     property real radius: 26 * scale
     property real scale: 1
+    readonly property bool eScheda: true
+    // Grandezza del testo scelta nelle Impostazioni rispetto a quella di serie (10 punti): da 1 a 1,3, oltre non ci sta.
+    // All'accesso la dice KDE. Se cambia a desktop aperto KDE non avvisa i widget: la scrive la pagina «Caratteri» e la legge loadStyle.
+    property real testoScelto: 0
+    readonly property real testo: Math.max(1, Math.min(1.3, testoScelto || Kirigami.Theme.defaultFont.pointSize / 10))      // per i campi in cui si scrive; il resto lo fa Txt
     property real strength: 0.14            // quanto l'accento colora la superficie
     property real inset: 9                  // margine trasparente: distanza uguale tra widget vicini
     default property alias content: inner.data
@@ -41,7 +46,17 @@ Item {
             try { const v = JSON.parse(x.responseText || "{}"); if (JSON.stringify(v) !== JSON.stringify(card.styles)) card.styles = v } catch (e) {}
         }
         x.send()
+        const t = new XMLHttpRequest()            // grandezza del testo cambiata a desktop aperto (il primo valore letto può essere vecchio: si salta)
+        t.open("GET", StandardPaths.writableLocation(StandardPaths.HomeLocation) + "/.local/share/mochaglass-accent/testo")
+        t.onreadystatechange = function () {
+            if (t.readyState !== XMLHttpRequest.DONE) return
+            const v = (t.responseText || "").trim()
+            if (card.testoLetto !== null && v !== card.testoLetto && parseFloat(v) > 0) card.testoScelto = parseFloat(v) / 10
+            card.testoLetto = v
+        }
+        t.send()
     }
+    property var testoLetto: null
     Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: card.loadStyle() }
     property alias backdrop: back.data      // strati sotto il contenuto (es. copertina sfocata)
 

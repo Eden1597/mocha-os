@@ -181,16 +181,15 @@ PlasmoidItem {
                 Ring { id: bigRing; anchors.left: parent.left; anchors.top: parent.top; width: (card.wide ? 170 : 150) * bigView.s; height: width; s: bigView.s; thick: 14 }
                 Column {
                     anchors.left: card.wide ? parent.left : bigRing.right; anchors.leftMargin: card.wide ? 0 : 20 * bigView.s
-                    anchors.top: card.wide ? bigRing.bottom : undefined; anchors.topMargin: 18 * bigView.s
-                    anchors.verticalCenter: card.wide ? undefined : bigRing.verticalCenter
+                    y: card.wide ? bigRing.height + 18 * bigView.s : (bigRing.height - height) / 2       // non con gli anchors: cambiandoli restava attaccato sotto
                     anchors.right: parent.right
                     spacing: 6 * bigView.s
-                    Txt { text: "TEMPO D'USO"; size: 12 * bigView.s; font.weight: Font.Bold; font.letterSpacing: 0.8 * bigView.s; color: Qt.lighter(acc.color, 1.2) }
-                    Txt { text: root.apps.length ? root.apps.length + (root.apps.length === 1 ? " app usata" : " app usate") : "Nessuna app ancora"
+                    Txt { width: parent.width; text: "TEMPO D'USO"; size: 12 * bigView.s; font.weight: Font.Bold; font.letterSpacing: 0.8 * bigView.s; color: Qt.lighter(acc.color, 1.2) }
+                    Txt { width: parent.width; text: root.apps.length ? root.apps.length + (root.apps.length === 1 ? " app usata" : " app usate") : "Nessuna app ancora"
                           size: 15 * bigView.s; font.weight: Font.DemiBold }
-                    Txt { visible: root.firstUse >= 0; text: "Primo utilizzo verso le " + root.firstUse + ":00"; size: 12.5 * bigView.s; alpha: 0.7 }
-                    Txt { visible: root.apps.length > 0; text: "La più usata: " + (root.apps.length ? root.apps[0].name : ""); size: 12.5 * bigView.s; alpha: 0.7 }
-                    Txt { text: "Clic per gli ultimi 7 giorni"; size: 12 * bigView.s; alpha: 0.72 }
+                    Txt { width: parent.width; visible: root.firstUse >= 0; text: "Primo uso alle " + root.firstUse; size: 12.5 * bigView.s; alpha: 0.7 }
+                    Txt { width: parent.width; visible: root.apps.length > 0; text: "La più usata: " + (root.apps.length ? root.apps[0].name : ""); size: 12.5 * bigView.s; alpha: 0.7 }
+                    Txt { width: parent.width; text: "Clic per la settimana"; size: 12 * bigView.s; alpha: 0.72 }
                 }
             }
             ColumnLayout {

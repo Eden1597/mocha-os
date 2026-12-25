@@ -867,7 +867,7 @@ QtObject {
                     ["edit-cut", "Taglia", "key", "taglia"], ["klipper-symbolic", "Appunti", "appunti", ""],
                     ["view-refresh", "Converti copiato", "converti", ""], ["edit-select-text", "Testo dallo schermo", "ocr", ""],
                     ["camera-photo-symbolic", "Cattura", "cattura", ""], ["media-record", "Registra schermo", "registra", ""],
-                    ["mochaglass-cattura-lunga", "Cattura lunga", "mt", "cattura-lunga"], ["mochaglass-sottotitoli", "Sottotitoli", "mt", "sottotitoli"], ["audio-input-microphone-symbolic", "Detta ovunque", "mt", "detta"],
+                    ["mochaglass-cattura-lunga", "Cattura lunga", "mt", "cattura-lunga"], ["mochaglass-sottotitoli", "Sottotitoli", "mt", "sottotitoli"],
                     ["zoom-select", "Mocha Lens", "lens", ""], ["edit-paste-in-place-symbolic", "Incolla come…", "incolla", ""], ["insert-text", "Frasi pronte", "frasi", ""],
                     ["smiley", "Emoji", "emoji", ""], ["view-pim-notes", "Note", "note", ""],
                     ["color-picker-symbolic", "Contagocce", "mt", "colore"], ["speedometer", "Perché è lento?", "mt", "lento"], ["question", "Perché non si apre", "mt", "perche"]]

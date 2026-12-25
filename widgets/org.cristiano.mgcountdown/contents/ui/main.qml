@@ -90,7 +90,7 @@ PlasmoidItem {
                     QQC2.TextField {
                         id: campo
                         anchors.fill: parent; anchors.leftMargin: 12 * card.s; anchors.rightMargin: 12 * card.s
-                        background: null; color: "white"; font.pixelSize: 13 * card.s; font.family: "Inter"
+                        background: null; color: "white"; font.pixelSize: 13 * card.s * card.testo; font.family: "Inter"
                         placeholderText: "12/03 Compleanno di Anna"; placeholderTextColor: Qt.rgba(1, 1, 1, 0.35)
                         onAccepted: root.aggiungi(text)
                         Keys.onEscapePressed: root.scrivo = false

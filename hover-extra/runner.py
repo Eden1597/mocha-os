@@ -259,7 +259,7 @@ TOOLS = [  # (parole, comando mt, testo, sottotesto, icona)
      "Come sta il PC e cosa sistemare", "mochaglass-salute"),
     (("driver", "manca un driver", "scheda video", "dispositivo non funziona"), "driver", "Driver",
      "Trova e installa quello che serve ai dispositivi", "mochaglass-driver"),
-    (("ripristina", "ripara mocha os", "torna indietro", "punto di ripristino"), "ripristina", "Ripristina Mocha OS",
+    (("ripristina", "ripara mocha os", "torna indietro", "punto di ripristino", "salva il mio mocha", "esporta impostazioni", "il tuo mocha in un file"), "ripristina", "Ripristina Mocha OS",
      "Ripara Mocha OS o torna a prima di un aggiornamento", "mochaglass-ripristina"),
     (("pulizia", "pulisci", "spazio disco", "libera spazio", "disco pieno"), "pulizia", "Pulizia",
      "Cosa occupa spazio e quanto si recupera", "mochaglass-pulizia"),

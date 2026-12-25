@@ -20,13 +20,15 @@ Window {
 
     property string st: "avvio"
     property string dett: ""
+    property bool abbassato: false         // il microfono era così alto da schiacciare la voce: l'ho sistemato
+    readonly property bool sordo: st === "vuoto" || st === "muto"
     property var onde: Array(9).fill(0)
-    readonly property bool finale: ["scritto", "copiato", "vuoto", "manca", "errore"].indexOf(st) >= 0
+    readonly property bool finale: ["scritto", "copiato", "vuoto", "muto", "manca", "errore"].indexOf(st) >= 0
     Connections { target: api
-        function onStato(s, d) { win.st = s; win.dett = d }
+        function onStato(s, d) { if (s === "abbassato") { win.abbassato = true; return } win.st = s; win.dett = d }
         function onLivello(v) { win.onde = win.onde.slice(1).concat(Math.min(1, v * 1.6)) } }
     // il risultato resta il tempo di leggerlo; un errore un po' di più
-    Timer { running: win.finale; interval: win.st === "scritto" ? 1100 : win.st === "manca" ? 8000 : 3600; onTriggered: lastra.opacity = 0 }
+    Timer { running: win.finale; interval: win.st === "scritto" ? 1100 : win.st === "manca" || win.sordo ? 8000 : 3600; onTriggered: lastra.opacity = 0 }
     Timer { running: win.finale && lastra.opacity === 0; interval: 260; onTriggered: Qt.quit() }
 
     Glass {
@@ -60,15 +62,16 @@ Window {
             ColumnLayout { spacing: 0; Layout.maximumWidth: 330
                 Txt { size: 14; font.weight: Font.DemiBold; Layout.maximumWidth: 330; elide: Text.ElideRight
                       text: win.st === "ascolto" ? "Parla pure" : win.st === "trascrivo" ? "Scrivo…" : win.st === "scritto" ? "Scritto"
-                          : win.st === "copiato" ? "Copiato: incollalo con Ctrl+V" : win.st === "vuoto" ? "Non ho sentito niente"
+                          : win.st === "copiato" ? "Copiato: incollalo con Ctrl+V" : win.st === "vuoto" ? "Non ho sentito niente" : win.st === "muto" ? "Il microfono non dà segnale"
                           : win.st === "manca" ? "La dettatura non è ancora attiva" : win.st === "errore" ? "Non riesco ad ascoltare" : "Un attimo…" }
                 Txt { visible: text !== ""; size: 12; alpha: 0.65; Layout.maximumWidth: 330; elide: Text.ElideRight; textFormat: Text.PlainText
-                      text: win.st === "ascolto" ? "Mi fermo da solo quando fai silenzio" : win.st === "vuoto" ? "Controlla il microfono in Impostazioni, Suono"
+                      text: win.st === "ascolto" ? (win.abbassato ? "Il microfono era troppo alto: l'ho sistemato" : "Mi fermo da solo quando fai silenzio") : win.st === "vuoto" ? "Avvicinati, o scegli un altro microfono" : win.st === "muto" ? "È spento o scollegato: scegline un altro"
                           : win.st === "manca" ? "Si scarica una volta sola, poi funziona senza internet" : win.st === "errore" ? (win.dett || "Riprova fra poco") : win.st === "trascrivo" || win.st === "avvio" ? "" : win.dett.replace(/\n+/g, " ") }
             }
             Btn { visible: win.st === "ascolto"; text: "Fine"; size: 13; onClicked: api.finito() }
             Btn { visible: win.st === "manca"; text: "Attiva"; size: 13; primary: true; onClicked: { api.attiva(); lastra.opacity = 0; esci.start() } }
-            Chiudi { visible: !win.finale || win.st === "manca"; scale: 0.85; onClicked: { api.annulla(); lastra.opacity = 0; esci.start() } }
+            Btn { visible: win.sordo; text: "Microfoni"; size: 13; onClicked: { api.microfoni(); lastra.opacity = 0; esci.start() } }
+            Chiudi { visible: !win.finale || win.st === "manca" || win.sordo; scale: 0.85; onClicked: { api.annulla(); lastra.opacity = 0; esci.start() } }
         }
     }
     Timer { id: esci; interval: 220; onTriggered: Qt.quit() }

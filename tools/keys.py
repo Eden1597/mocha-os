@@ -19,7 +19,7 @@ META, SHIFT, CTRL, ALT = 0x10000000, 0x02000000, 0x04000000, 0x08000000
 # file, nome, icona, comando, scorciatoia (modificatori, tasto Qt), mostrata nel menu
 LAUNCHERS = [
     ("mochaglass-cattura", "Cattura", "mochaglass-cattura", "cattura", (META | ALT, ord("C")), True),
-    ("mochaglass-detta", "Detta ovunque", "mochaglass-detta", "detta", (META | ALT, ord("D")), True),
+    ("mochaglass-detta", "Detta ovunque", "mochaglass-detta", "detta", (META | ALT, ord("D")), False),
     ("mochaglass-colore", "Contagocce", "mochaglass-colore", "colore", (META | SHIFT, ord("C")), False),
     ("mochaglass-audio-prossima", "Uscita audio successiva", "mochaglass-audio-prossima", "audio prossima", (META | ALT, ord("A")), False),
     ("mochaglass-mixer", "Mixer audio", "mochaglass-mixer", "audio", (META | ALT, ord("M")), True),

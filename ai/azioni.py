@@ -131,7 +131,7 @@ STRUMENTI = [
     (r"(?:attiva|accendi|apri|metti|spegni|disattiva|togli) (?:i )?sottotitoli(?: dal vivo)?", ["sottotitoli"], "i sottotitoli dal vivo"),
     (r"(?:fai|fammi|avvia) (?:una |il )?(?:copia|backup)(?: di sicurezza)?(?: de(?:i|gli) (?:miei )?(?:file|documenti)| del (?:pc|computer))?|apri (?:la )?custodia", ["custodia"], "Custodia"),
     (r"(?:prendi|copia|scegli) un colore(?: dallo schermo)?|(?:apri )?(?:il )?contagocce", ["colore"], "il contagocce"),
-    (r"detta(?:re)? ovunque|(?:avvia|inizia|apri) (?:la )?dettatura", ["detta"], "Detta ovunque"),
+    (r"detta(?:re|tura)?(?: ovunque)?|(?:avvia|inizia|apri) (?:la )?dettatura", ["detta"], "Detta ovunque"),
     (r"(?:fai |avvia )?(?:una )?cattura lunga|(?:fai |cattura )(?:uno screenshot di )?tutta la pagina", ["cattura-lunga"], "Cattura lunga"),
     (r"(?:apri |mostra )(?:il )?tempo (?:d'uso|di utilizzo)|quanto tempo (?:ho passato|passo) al (?:pc|computer)", ["tempo"], "il tempo d'uso"),
     (r"(?:attiva|imposta|metti)? ?(?:il )?promemoria (?:per bere|dell'acqua|delle pause)|(?:apri )?acqua e pause", ["benessere"], "Acqua e pause"),
@@ -139,7 +139,7 @@ STRUMENTI = [
     (r"(?:apri|mostra)(?:mi)? (?:i )?(?:miei )?giochi", ["giochi"], "Mocha Giochi"),
     (r"(?:apri|mostra|rifai) (?:la )?(?:guida(?: di benvenuto)?|benvenuto)|come si usa (?:mocha os|il pc|questo pc)", ["benvenuto"], "la guida di benvenuto"),
     (r"perche (?:un'app|l'app|un programma|l'ultima app|il programma|questa app)? ?non si (?:apre|avvia)|un'app non si apre", ["perche"], "«Perché non si apre»"),
-    (r"(?:ripara|ripristina) mocha os", ["ripristina"], "Ripristina"),
+    (r"(?:ripara|ripristina) mocha os|(?:salva|esporta|riprendi|importa) (?:il )?(?:mio |tuo )?mocha(?: in un file| da un file)?|(?:salva|esporta) (?:tutte )?le (?:mie )?impostazioni", ["ripristina"], "Ripristina"),
     (r"(?:chi usa|chi sta usando) (?:il )?(?:microfono|la webcam|la fotocamera)|(?:apri|mostra) (?:la )?privacy", ["privacy"], "Privacy"),
 ]
 # pagine delle Impostazioni: parole dette -> pagina di mt.py impostazioni

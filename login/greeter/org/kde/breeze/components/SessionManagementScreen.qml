@@ -108,6 +108,10 @@ FocusScope {
                 c.implicitHeight = 46
                 c.leftPadding = 20
                 c.color = "#cdd6f4"
+                // lo spazio premuto per svegliare la schermata non è il primo carattere della password.
+                // activeFocus: con due monitor l'altra copia riceve il testo già scritto qui e non deve toccarlo
+                if (c.echoMode !== TextInput.Normal)
+                    c.textChanged.connect(() => { if (c.text === " " && c.activeFocus && root.loginScreenUiVisible === false) c.clear() })
                 if (c.placeholderTextColor !== undefined) c.placeholderTextColor = Qt.rgba(0.80, 0.84, 0.96, 0.5)
             } else if (isGo && !(c.background && c.background.mgMocha)) {
                 c.background = mgBtnBg.createObject(c, { b: c })
@@ -176,7 +180,6 @@ FocusScope {
             horizontalAlignment: Text.AlignHCenter
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
-            font.italic: true
 
             SequentialAnimation {
                 id: bounceAnimation

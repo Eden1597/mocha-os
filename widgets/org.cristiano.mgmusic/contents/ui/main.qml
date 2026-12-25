@@ -289,7 +289,7 @@ PlasmoidItem {
                 id: field
                 anchors.left: sIcon.right; anchors.leftMargin: 8 * ctl.s; anchors.right: parent.right; anchors.rightMargin: 14 * ctl.s
                 anchors.verticalCenter: parent.verticalCenter
-                color: "white"; font.pixelSize: 13 * ctl.s; clip: true; selectByMouse: true
+                color: "white"; font.pixelSize: 13 * ctl.s * Math.max(1, Math.min(1.3, Kirigami.Theme.defaultFont.pointSize / 10)); clip: true; selectByMouse: true
                 Txt { anchors.verticalCenter: parent.verticalCenter; visible: !field.text; size: 13 * ctl.s; alpha: 0.55
                       text: "Cerca un brano, un album…" }
                 Keys.onEscapePressed: { text = ""; ctl.searching = false }
@@ -476,7 +476,7 @@ PlasmoidItem {
                     id: sField
                     anchors.left: sIco.right; anchors.leftMargin: 10; anchors.right: parent.right; anchors.rightMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    color: "white"; font.pixelSize: 15; clip: true; selectByMouse: true; selectionColor: Qt.alpha(root.tint, 0.6)
+                    color: "white"; font.pixelSize: 15 * Math.max(1, Math.min(1.3, Kirigami.Theme.defaultFont.pointSize / 10)); clip: true; selectByMouse: true; selectionColor: Qt.alpha(root.tint, 0.6)
                     text: root.query
                     Txt { anchors.verticalCenter: parent.verticalCenter; visible: !sField.text; size: 15; alpha: 0.5; text: "Brani, album, artisti…" }
                     Keys.onEscapePressed: searchWin.visible = false

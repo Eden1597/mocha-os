@@ -216,13 +216,13 @@ PlasmoidItem {
             id: stats
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
             spacing: 8 * card.s
-            Stat { s: card.s; icon: "cpu-symbolic"; label: width < 78 * card.s ? "CPU" : "Processore"; value: cpu.value || 0; text: Math.round(cpu.value || 0) + "%"
+            Stat { s: card.s; icon: "cpu-symbolic"; label: width < 78 * card.s * card.testo ? "CPU" : "Processore"; value: cpu.value || 0; text: Math.round(cpu.value || 0) + "%"
                    detail: ((freq.value || 0) / 1000).toLocaleString(Qt.locale("it_IT"), "f", 1) + " GHz" }
             Stat { s: card.s; icon: "memory"; label: "Memoria"; value: mem.value || 0; text: Math.round(mem.value || 0) + "%"
                    detail: root.gb(memUsed.value || 0) + " di " + Math.round((memTotal.value || 0) / 1073741824) + " GB" }
             Stat { s: card.s; icon: "drive-harddisk-symbolic"; label: "Disco"; value: disk.value || 0; text: Math.round(disk.value || 0) + "%"
                    detail: Math.round((diskFree.value || 0) / 1073741824) + " GB liberi" }
-            Stat { s: card.s; icon: "temperature-normal-symbolic"; label: width < 78 * card.s ? "Calore" : "Temperatura"; value: temp.value || 0; text: Math.round(temp.value || 0) + "°"; color: root.warm(temp.value || 0)
+            Stat { s: card.s; icon: "temperature-normal-symbolic"; label: width < 78 * card.s * card.testo ? "Calore" : "Temperatura"; value: temp.value || 0; text: Math.round(temp.value || 0) + "°"; color: root.warm(temp.value || 0)
                    detail: gpuTemp.value > 0 ? "Grafica " + Math.round(gpuTemp.value) + "°" : "Processore" }
         }
         Press { anchors.fill: net; radius: 8 * card.s; visible: !card.big; onClicked: root.openMonitor("") }
@@ -244,6 +244,7 @@ PlasmoidItem {
 
         // ---- grande: andamento e programmi piu' attivi ----
         GridLayout {
+            id: griglia
             visible: card.big
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
             anchors.top: stats.bottom; anchors.topMargin: 16 * card.s
@@ -252,13 +253,13 @@ PlasmoidItem {
             // da alto: i due grafici hanno un'altezza fissa e i programmi prendono il resto
             Panel {
                 Layout.fillWidth: true; Layout.fillHeight: card.wide; Layout.preferredWidth: 1; s: card.s
-                Layout.preferredHeight: card.wide ? -1 : 120 * card.s
+                Layout.preferredHeight: card.wide ? -1 : Math.min(120 * card.s, (griglia.height - griglia.rowSpacing) / 2)
                 title: "Processore e memoria"; value: Math.round(cpu.value || 0) + "%"; value2: Math.round(mem.value || 0) + "%"
                 Spark { anchors.fill: parent; values: root.hCpu; values2: root.hMem; max: 100 }
             }
             Panel {
                 Layout.fillWidth: true; Layout.fillHeight: card.wide; Layout.preferredWidth: 1; s: card.s
-                Layout.preferredHeight: card.wide ? -1 : 120 * card.s
+                Layout.preferredHeight: card.wide ? -1 : Math.min(120 * card.s, (griglia.height - griglia.rowSpacing) / 2)
                 title: "Rete"; value: "↓ " + root.speed(down.value); value2: "↑ " + root.speed(up.value); c2: "#a6e3a1"
                 Spark { anchors.fill: parent; values: root.hDown; values2: root.hUp; color2: "#a6e3a1" }
             }

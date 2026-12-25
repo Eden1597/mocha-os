@@ -63,7 +63,7 @@ PlasmoidItem {
                     id: field
                     anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12
                     placeholderText: "Nuova nota…"; color: "#cdd6f4"; placeholderTextColor: "#7f849c"
-                    font.family: "Inter"; font.pixelSize: 13; background: null
+                    font.family: "Inter"; font.pixelSize: 13 * card.testo; background: null
                     onAccepted: { if (text.trim() !== "") { root.run("note aggiungi " + root.q(text)); text = "" } }
                 }
             }

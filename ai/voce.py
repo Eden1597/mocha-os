@@ -6,6 +6,7 @@ con whisper.cpp (libwhisper del pacchetto Fedora «whisper-cpp», chiamata via c
 
     voce.py stato            -> JSON {"pronta": bool, "motivo": "..."}
     voce.py ascolta          -> righe JSON: {"stato": "ascolto"}, {"livello": 0..1}, {"stato": "trascrivo"},
+                                {"stato": "abbassato"} se il microfono era troppo alto e l'ho sistemato,
                                 poi {"testo": "..."} oppure {"errore": "..."}
     voce.py ascolta --testo  -> stampa solo il testo finale (per Hover)
     voce.py ferma            -> chiude l'ascolto in corso (come un silenzio)
@@ -71,36 +72,98 @@ def status():
 
 
 # ------------------------------------------------------------------ registrazione
-def record(on_level=None):
-    """Registra PCM s16 mono a 16 kHz finché c'è voce; ritorna i campioni (array 'h')."""
+class Orecchio:
+    """Capisce se in un decimo di secondo c'è voce. Guarda solo le frequenze della voce (via ronzii e ventola) e si
+    regola sul rumore più basso sentito finora: chi parla subito, senza aspettare, viene sentito lo stesso."""
+    MINIMO = 120.0
+
+    def __init__(self):
+        self.x = self.y = 0.0
+        self.storia = []
+        self.alti = self.muti = 0
+
+    def senti(self, a):
+        """-> (livello, è voce)"""
+        x0, y0, somma = self.x, self.y, 0.0
+        for x in a:                                  # passa-alto a circa 280 Hz
+            y0 = 0.9 * (y0 + x - x0)
+            x0 = x
+            somma += y0 * y0
+        self.x, self.y = x0, y0
+        liv = math.sqrt(somma / max(1, len(a)))
+        saturi = sum(1 for x in a if x >= 32700 or x <= -32700)
+        self.alti = self.alti + 1 if saturi > len(a) * 0.04 else 0
+        self.muti = self.muti + 1 if not a or max(a) - min(a) <= 2 else 0
+        self.storia = (self.storia + [liv])[-50:]
+        fondo = sorted(self.storia)[len(self.storia) // 6]
+        return liv, liv > max(self.MINIMO, fondo * 2.4)
+
+    def riparti(self):
+        self.storia, self.alti = [], 0
+
+    def qualcosa(self):
+        """Hai premuto «Fine» ma la voce non superava la soglia: c'è comunque qualcosa da trascrivere?"""
+        s = sorted(self.storia)
+        return bool(s) and s[-1] > self.MINIMO and s[-1] > s[len(s) // 6] * 1.6
+
+
+def volume(nuovo=None):
+    """Volume del microfono in uso -> (0..1, muto). None se non si sa. Con «nuovo» lo cambia."""
+    try:
+        if nuovo is not None:
+            subprocess.run(["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", "%.2f" % nuovo], capture_output=True, timeout=3)
+        t = subprocess.run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@"], capture_output=True, text=True, timeout=3,
+                           env=dict(os.environ, LC_ALL="C")).stdout.split()
+        return float(t[1]), "[MUTED]" in t
+    except (OSError, subprocess.SubprocessError, IndexError, ValueError):
+        return None
+
+
+def record(on_level=None, on_abbassa=None):
+    """Registra PCM s16 mono a 16 kHz finché c'è voce; ritorna (campioni, motivo se non c'è niente: "" | "muto" | "zitto")."""
     try:
         os.remove(STOP)
     except OSError:
         pass
+    vol = volume()
+    if vol and vol[1]:
+        return array.array("h"), "muto"
     with open(PID, "w") as fh:
         fh.write(str(os.getpid()))
     p = subprocess.Popen(["pw-record", "--rate", str(RATE), "--channels", "1", "--format", "s16", "--raw", "-"],
                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-    pcm = array.array("h")
+    pcm, orecchio = array.array("h"), Orecchio()
     chunk = RATE // 10 * 2          # 100 ms
-    noise, spoke, last_voice, t0 = None, False, 0.0, time.time()
+    spoke, last_voice, t0, motivo = False, 0.0, time.time(), ""
     try:
         while True:
             b = p.stdout.read(chunk)
             if not b:
+                motivo = "muto"
                 break
             a = array.array("h", b[: len(b) // 2 * 2])
             pcm.extend(a)
-            rms = math.sqrt(sum(x * x for x in a) / max(1, len(a)))
+            liv, voce = orecchio.senti(a)
             now = time.time() - t0
-            if noise is None or (not spoke and now < 0.6):
-                noise = rms if noise is None else 0.7 * noise + 0.3 * rms
-            thr = max(450.0, noise * 2.6)
-            if rms > thr:
+            if orecchio.alti >= 3 and vol and vol[0] > 0.1:
+                # il microfono di molti PC parte amplificato al massimo: il suono è tutto schiacciato e non si capisce niente
+                vol = volume(max(0.1, vol[0] * 0.5))
+                orecchio.riparti()
+                if not spoke or now < 2:
+                    pcm, spoke = array.array("h"), False
+                    t0 = time.time()
+                if on_abbassa:
+                    on_abbassa()
+                continue
+            if voce:
                 spoke, last_voice = True, now
             if on_level:
-                on_level(min(1.0, rms / 6000.0))
+                on_level(min(1.0, liv / 4000.0))
             if os.path.exists(STOP):
+                spoke = spoke or orecchio.qualcosa()
+                break
+            if orecchio.muti >= 25:                  # due secondi e mezzo di zeri: di lì non arriva niente
+                motivo = "muto"
                 break
             if spoke and now - last_voice > SILENCE_END:
                 break
@@ -115,7 +178,7 @@ def record(on_level=None):
                 os.remove(f)
             except OSError:
                 pass
-    return pcm if spoke else array.array("h")
+    return (pcm, "") if spoke and not motivo else (array.array("h"), motivo or "zitto")
 
 
 # ------------------------------------------------------------------ trascrizione (libwhisper via ctypes)
@@ -256,10 +319,10 @@ def listen(text_only=False):
         if not text_only and time.time() - last[0] > 0.08:
             last[0] = time.time()
             out({"livello": round(v, 2)})
-    pcm = record(level)
+    pcm, motivo = record(level, lambda: None if text_only else out({"stato": "abbassato"}))
     if len(pcm) < RATE // 3:
         if not text_only:
-            out({"errore": "Non ho sentito niente"})
+            out({"errore": "Il microfono non dà segnale" if motivo == "muto" else "Non ho sentito niente"})
         return
     if not text_only:
         out({"stato": "trascrivo"})

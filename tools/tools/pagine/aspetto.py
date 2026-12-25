@@ -39,6 +39,7 @@ def aggiorna_font():
 
 CARTELLA_FONT = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "fonts")
 MIEI = "Aggiunti da te"
+TESTO = os.path.expanduser("~/.local/share/mochaglass-accent/testo")
 
 
 @pagina("kcm_fonts", "Caratteri", "Carattere e grandezza dei testi")
@@ -54,9 +55,14 @@ def caratteri(b):
             f, d, r = leggi_font(g.leggi(gruppo, chiave), "%s,%g" % (fam, gr if chiave != "smallestReadableFont" else 8))
             r = r if nuova is None or not r or not re.search("[A-Za-z]", r[-1]) else r[:-1]
             scrivi("kdeglobals", gruppo, chiave, scrivi_font(nuova or f, max(8, d + delta), r))
+        try:                                     # i widget del desktop la leggono da qui, senza aspettare il prossimo accesso
+            with open(TESTO, "w") as fh:
+                fh.write("%g" % max(8, gr + delta))
+        except OSError:
+            pass
         aggiorna_font()
         return "Fatto. Le app già aperte lo prendono quando le riapri."
-    b.sezione("Testi", "Vale per finestre, menu e app. Gli strumenti di Mocha OS restano in Inter, ma seguono la grandezza quando li riapri. I widget no.")
+    b.sezione("Testi", "Vale per finestre, menu e app. Gli strumenti di Mocha OS restano in Inter, ma seguono la grandezza quando li riapri. I widget la seguono subito.")
     b.scelta("fam", "Carattere", "", fam, [(f, f) for f in tutte], lambda v: tutti(nuova=v), campione=True)
     b.cursore("gr", "Grandezza", "", gr, 8, 18, 1, lambda v: tutti(delta=v - gr), unita=" pt")
     b.scelta("fis", "Carattere per il codice", "Terminale ed editor: tutte le lettere larghe uguali", ffam, [(f, f) for f in famiglie(True)],

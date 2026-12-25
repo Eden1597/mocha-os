@@ -75,6 +75,9 @@ Requires:       aajohan-comfortaa-fonts
 Recommends:     kitty
 Recommends:     elisa-player
 Recommends:     okular
+# calendario: kdepim-runtime tiene il calendario personale e gli account; senza, Merkuro resta vuoto
+Recommends:     merkuro
+Recommends:     kdepim-runtime
 Recommends:     qt6-qtwebengine
 # il solo pacchetto della lingua non porta il programma
 Recommends:     tesseract

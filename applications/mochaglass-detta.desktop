@@ -7,5 +7,6 @@ Icon=mochaglass-detta
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py detta
 Categories=Utility;
 X-MochaGlass=true
+NoDisplay=true
 X-KDE-Shortcuts=Meta+Alt+D
 StartupNotify=false

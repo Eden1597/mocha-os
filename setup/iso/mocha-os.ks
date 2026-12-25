@@ -99,6 +99,8 @@ gwenview
 haruna
 okular
 elisa-player
+merkuro
+kdepim-runtime
 kate
 kcalc
 ark

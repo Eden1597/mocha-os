@@ -222,7 +222,19 @@ def locate_named():
     return {"lat": lat, "lon": lon, "name": reverse_lookup(lat, lon) or "Qui", "accuracy": round(fix[2])}
 
 
-def location(cfg, coords, tz, now=None, locate=None):
+def in_rete(percorsi=("/proc/net/route", "/proc/net/ipv6_route")):
+    """C'è una strada verso l'esterno? Lettura immediata: senza, cercare la posizione farebbe aspettare 15 secondi per niente."""
+    try:
+        with open(percorsi[0]) as fh:
+            if any(r.split()[1:2] == ["00000000"] for r in fh.readlines()[1:]):
+                return True
+        with open(percorsi[1]) as fh:
+            return any(r.startswith("0" * 32 + " 00 ") and r.split()[-1] != "lo" for r in fh)
+    except (OSError, IndexError):
+        return True
+
+
+def location(cfg, coords, tz, now=None, locate=None, rete=in_rete):
     """(lat, lon, nome). Modalita' automatica: GeoClue (rinnovata ogni 30 min), altrimenti la citta'
     scelta, altrimenti la citta' del fuso orario. Aggiorna cfg["auto"] se trova una posizione nuova."""
     now = time.time() if now is None else now
@@ -230,17 +242,30 @@ def location(cfg, coords, tz, now=None, locate=None):
         a = cfg.get("auto")
         if a and now - a.get("at", 0) < AUTO_MAX_AGE:
             return a["lat"], a["lon"], a["name"]
-        fix = (locate or locate_named)()
+        collegato = rete()
+        fix = (locate or locate_named)() if collegato else None
         if fix:
             cfg["auto"] = dict(fix, at=now)
             return fix["lat"], fix["lon"], fix["name"]
-        if a and now - a.get("at", 0) < 24 * 3600:     # ultima posizione nota, se di oggi
+        if a and (not collegato or now - a.get("at", 0) < 24 * 3600):     # ultima posizione nota, se di oggi; senza rete sempre
             return a["lat"], a["lon"], a["name"]
     w = cfg.get("where")
     if w:
         return w["lat"], w["lon"], w["name"]
     lat, lon = coords()
     return round(lat, 2), round(lon, 2), place(tz)
+
+
+def invecchia(data, at, now):
+    """Previsioni lette ieri o prima, rimesse in pari con oggi: via i giorni e le ore passati. None se non ne resta."""
+    prima, oggi = dt.datetime.fromtimestamp(at), dt.datetime.fromtimestamp(now)
+    via = (oggi.date() - prima.date()).days
+    days = [dict(g) for g in data.get("days", [])[max(0, via):]]
+    if not days:
+        return None
+    days[0]["name"] = "Oggi"
+    passate = int((now - at) // 3600)
+    return dict(data, days=days, hours=data.get("hours", [])[passate:], stale=True, letto=int(at))
 
 
 def get(lat, lon, cache=CACHE, fetch=fetch, now=None, units="celsius"):
@@ -257,7 +282,9 @@ def get(lat, lon, cache=CACHE, fetch=fetch, now=None, units="celsius"):
         data = summarize(fetch(lat, lon, units))
     except Exception:
         if c:
-            return dict(c["data"], stale=True)
+            vecchie = invecchia(c["data"], c["at"], now)
+            if vecchie:
+                return vecchie
         return {"error": "Meteo non raggiungibile"}
     os.makedirs(os.path.dirname(cache), exist_ok=True)
     with open(cache + ".tmp", "w") as fh:

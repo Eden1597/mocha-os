@@ -145,14 +145,14 @@ PlasmoidItem {
         property string icon
         property string value
         property string label
-        implicitWidth: chRow.implicitWidth + 20 * s; implicitHeight: 46 * s
+        implicitWidth: chRow.implicitWidth + (vl.testo > 1.15 ? 12 : 20) * s; implicitHeight: 46 * s
         radius: 14 * s; color: Qt.rgba(1, 1, 1, 0.10)
         Row {
             id: chRow; anchors.centerIn: parent; spacing: 8 * ch.s
             Glyph { anchors.verticalCenter: parent.verticalCenter; name: ch.icon; width: 16 * ch.s; height: width }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
-                Txt { text: ch.value; size: 14 * ch.s; font.weight: Font.DemiBold }
+                Txt { id: vl; text: ch.value; size: 14 * ch.s; font.weight: Font.DemiBold }
                 Txt { text: ch.label; size: 12 * ch.s; alpha: 0.7 }
             }
         }
@@ -224,6 +224,7 @@ PlasmoidItem {
             MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor
                         onClicked: root.adviceOn ? root.adviceOn = false : root.showAdvice() }
             readonly property real s: card.s
+            readonly property bool alto: card.wide || height >= 390 * s      // basso: alba e tramonto lasciano il posto ai giorni
             // colonna "adesso": luogo, temperatura, condizione, dettagli
             Item {
                 id: nowCol
@@ -255,8 +256,8 @@ PlasmoidItem {
                     Chip { s: bigView.s; icon: "temperature-normal"; value: (root.w.feels ?? "–") + "°"; label: "Percepita" }
                     Chip { s: bigView.s; icon: "raindrop"; value: (root.w.humidity ?? "–") + "%"; label: "Umidità" }
                     Chip { s: bigView.s; icon: "weather-windy"; value: (root.w.wind ?? "–") + " km/h"; label: "Vento" }
-                    Chip { s: bigView.s; visible: !!root.w.sunrise; icon: "weather-clear"; value: root.w.sunrise || ""; label: "Alba" }
-                    Chip { s: bigView.s; visible: !!root.w.sunset; icon: "weather-clear-night"; value: root.w.sunset || ""; label: "Tramonto" }
+                    Chip { s: bigView.s; visible: !!root.w.sunrise && bigView.alto; icon: "weather-clear"; value: root.w.sunrise || ""; label: "Alba" }
+                    Chip { s: bigView.s; visible: !!root.w.sunset && bigView.alto; icon: "weather-clear-night"; value: root.w.sunset || ""; label: "Tramonto" }
                 }
             }
             // ore e giorni
@@ -272,12 +273,12 @@ PlasmoidItem {
                     Layout.fillWidth: true; s: bigView.s; showRain: true
                     count: Math.max(4, Math.min(12, Math.floor(width / (44 * bigView.s))))
                 }
-                Rectangle { Layout.fillWidth: true; height: 1; color: Qt.rgba(1, 1, 1, 0.12) }
+                Rectangle { Layout.fillWidth: true; height: 1; color: Qt.rgba(1, 1, 1, 0.12); visible: bigDays.count > 0 }
                 // tanti giorni quanti ne stanno (fino a 7) sotto le ore
                 Days {
                     id: bigDays
                     Layout.fillWidth: true; s: bigView.s
-                    count: Math.max(2, Math.min(7, Math.floor((bigCol.height - bigHours.implicitHeight - 40 * bigView.s) / (30 * bigView.s))))
+                    count: Math.max(0, Math.min(7, Math.floor((bigCol.height - bigHours.implicitHeight - 40 * bigView.s) / (30 * bigView.s))))
                     Layout.preferredHeight: count * 30 * bigView.s
                 }
                 Item { Layout.fillHeight: true }
