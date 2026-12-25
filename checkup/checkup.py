@@ -71,6 +71,8 @@ def snapshots(last, now=None):
     now = time.time() if now is None else now
     if last is None:
         return item("snap", "Snapshot del sistema", "warn", "Nessuna snapshot: in caso di guai non si torna indietro", "snapshot")
+    if last == RISERVATI:
+        return item("snap", "Snapshot del sistema", "ok", "Le gestisce chi amministra il PC", "snapshot")
     days = int((now - last) // DAY)
     if days > 14:
         return item("snap", "Snapshot del sistema", "warn", "L'ultima è di %d giorni fa" % days, "snapshot")
@@ -104,7 +106,7 @@ def mocha(states):
 
 
 def firewall(state):
-    if state.strip() == "running":
+    if state.strip() in ("active", "running"):
         return item("firewall", "Firewall", "ok", "Attivo")
     return item("firewall", "Firewall", "warn", "Spento: il PC è più esposto sulle reti pubbliche")
 
@@ -144,7 +146,7 @@ def changes(prev, cur):
     if not prev:
         return []
     return ["%s %s → %s" % (LABELS[k], prev[k], cur[k])
-            for k in ("fedora", "plasma", "kernel") if k in prev and k in cur and prev[k] != cur[k]]
+            for k in ("fedora", "plasma", "kernel") if prev.get(k) and cur.get(k) and prev[k] != cur[k]]
 
 
 def is_big(ch):
@@ -199,7 +201,12 @@ def read_updates():
         return {"error": "store"}
 
 
+RISERVATI = -1        # i punti ci sono, ma li vede solo l'amministratore del PC
+
+
 def read_last_snapshot():
+    if os.path.isdir("/.snapshots") and not os.access("/.snapshots", os.R_OK):
+        return RISERVATI
     try:
         rows = json.loads(sh("snapper", "-c", "root", "--jsonout", "list"))["root"]
         rows = [r for r in rows if r.get("number")]
@@ -226,7 +233,9 @@ def boot_seconds():
 
 
 def versions():
-    rpmq = lambda p: sh("rpm", "-q", "--qf", "%{VERSION}", p).strip()
+    def rpmq(p):
+        v = sh("rpm", "-q", "--qf", "%{VERSION}", p).strip()
+        return v if re.fullmatch(r"\d[\w.~^+-]*", v) else ""       # rpm scrive anche i suoi errori: non sono una versione
     rel = ""
     try:
         rel = re.search(r'VERSION_ID=(\S+)', open("/etc/os-release").read()).group(1).strip('"')
@@ -252,7 +261,7 @@ def run_all():
         snapshots(read_last_snapshot()),
         services(failed(), failed(user=True)),
         mocha(unit_states()),
-        firewall(sh("firewall-cmd", "--state")),
+        firewall(sh("systemctl", "is-active", "firewalld")),
         backup(backup_configured()),
         boot(boot_seconds()),
         scrub(sh("journalctl", "-u", "btrfs-scrub.service", "-n", "60", "--no-pager", "-o", "cat")),
@@ -317,14 +326,14 @@ def login():
     ch = changes(st.get("versions", {}), cur)
     if ch:
         st.update(lastChanges=ch, changedAt=int(time.time()))
-    st["versions"] = cur
+    st["versions"] = {**st.get("versions", {}), **{k: v for k, v in cur.items() if v}}
     save_state(st)
     items = run_all()
     bad = [i for i in items if i["state"] == "bad"]
     if not notify_enabled():
         return
     if is_big(ch):
-        notify("Benvenuto nel sistema aggiornato", "\n".join(ch) + "\nApri Salute per vedere che tutto vada bene.",
+        notify("Benvenuto nel sistema aggiornato", "\n".join(ch) + ".\nApri Salute per vedere che tutto vada bene.",
                "Apri Salute")
     elif bad:
         notify("Il check-up ha trovato un problema", "\n".join("%s: %s" % (i["title"], i["detail"]) for i in bad),

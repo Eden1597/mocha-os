@@ -22,17 +22,16 @@ def parse(text, now=None):
     if re.search(r"\b(annulla|stop|ferma)\b", t):
         return ("annulla", None)
     verb = next((v for v in VERBS if v in t), "spegni")
-    m = re.search(r"tra\s+(\d+(?:[.,]\d+)?)\s*(m|min|minuti|minuto|h|ora|ore)\b", t)
-    if m:
-        n = float(m.group(1).replace(",", "."))
-        mins = n * 60 if m.group(2) in ("h", "ora", "ore") else n
-        return (verb, now + datetime.timedelta(minutes=mins))
-    m = re.search(r"alle\s+(\d{1,2})(?:[:.](\d{2}))?", t)
-    if m:
-        h, mi = int(m.group(1)), int(m.group(2) or 0)
-        if h > 23 or mi > 59:
-            return None
-        at = now.replace(hour=h, minute=mi, second=0, microsecond=0)
+    from tools import reminders
+    t = " " + reminders._plain(t) + " "
+    d = reminders.durata(t)
+    if d:
+        return (verb, now + d[0]) if d[0].total_seconds() >= 60 else None
+    if " a mezzanotte " in t:
+        return (verb, (now + datetime.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0))
+    o = reminders.orario(t)
+    if o:
+        at = now.replace(hour=o[0], minute=o[1], second=0, microsecond=0)
         if at <= now:
             at += datetime.timedelta(days=1)
         return (verb, at)

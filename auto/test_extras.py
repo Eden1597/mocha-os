@@ -27,6 +27,18 @@ def test_free_name():
         assert x.free_name(d, "nuovo") == "nuovo"
 
 
+def test_nessuno_davanti():
+    """Sfondo fermo: tre minuti se niente tiene sveglio il PC, quindici in ogni caso."""
+    class F:
+        def __init__(self, idle):
+            self.idle = idle
+    e = x.Extras.__new__(x.Extras)
+    assert not e.nessuno()
+    for lontano, fermo, atteso in ((False, False, False), (True, False, True), (False, True, True)):
+        e.lontano, e.fermo = F(lontano), F(fermo)
+        assert e.nessuno() is atteso
+
+
 def test_schedule_windows():
     c = x.DEFAULT_SCHEDULE
     assert x.scheduled_mode(c, D(2026, 12, 14, 10, 0)) == "concentrazione"      # lunedi'
@@ -93,3 +105,25 @@ def test_volume_sull_uscita_giusta():
 
 def test_volume_con_predefinita_ferma():
     assert not x.uscita_sbagliata(USCITE, {"pebble": (100, True, False), "interna": (70, False, True)})
+
+
+def test_disco_quasi_pieno():
+    g = 1024 ** 3
+    assert [x.quanto_pieno(500 * g, l * g) for l in (100, 6, 4.9, 1.1, 0.9, 0)] == [0, 0, 1, 1, 2, 2]
+    assert x.quanto_pieno(500 * g, 5.5 * g, 1) == 1 and x.quanto_pieno(500 * g, 7 * g, 1) == 0      # non va e viene
+    assert x.quanto_pieno(500 * g, 1.2 * g, 2) == 2 and x.quanto_pieno(500 * g, 2 * g, 2) == 1
+    assert x.quanto_pieno(40 * g, 3 * g) == 0 and x.quanto_pieno(40 * g, 1.5 * g) == 1              # dischi piccoli
+
+
+if __name__ == "__main__":
+    import inspect
+    import pathlib
+    import tempfile as _t
+    prove = [(n, f) for n, f in list(globals().items()) if n.startswith("test_") and callable(f)]
+    for n, f in prove:
+        if "tmp_path" in inspect.signature(f).parameters:
+            with _t.TemporaryDirectory() as d:
+                f(pathlib.Path(d))
+        else:
+            f()
+    print("OK", len(prove))

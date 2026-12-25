@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Detta ovunque
+Keywords=detta;dettatura;voce;microfono;scrivi;parla;
+Comment=Parli e il testo compare dove stai scrivendo
+Icon=mochaglass-detta
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py detta
+Categories=Utility;
+X-MochaGlass=true
+X-KDE-Shortcuts=Meta+Alt+D
+StartupNotify=false

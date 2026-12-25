@@ -28,6 +28,8 @@ QtObject {
     readonly property real radius: 24
     // durate: seguono «Lentezza animazioni» di Studio e Impostazioni (0 = nessuna animazione); 1,25 è il valore di serie di Mocha OS
     readonly property real passo: typeof animFactor !== "undefined" ? animFactor : 1
+    // testo: segue la grandezza del carattere scelta nelle impostazioni di sistema (1 = di serie)
+    readonly property real testo: typeof testoFactor !== "undefined" ? testoFactor : 1
     function ms(n) { return Math.round(n * passo) }
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 }

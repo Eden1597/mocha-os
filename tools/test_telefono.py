@@ -203,10 +203,10 @@ class Finestra(Base):
 class MandaFile(unittest.TestCase):
     def test_pronti_solo_se_si_possono_prendere(self):
         from tools import ponte
-        pieno = {"attivo": True, "qui": True, "porta": True, "dispositivi": [{}]}
+        pieno = {"attivo": True, "qui": True, "porta": True, "dispositivi": [{"id": "a", "nome": "iPhone"}]}
         for s, ok in ((pieno, True), (dict(pieno, attivo=False), False), (dict(pieno, dispositivi=[]), False), ({}, False)):
             with mock.patch.object(ponte, "chiedi_stato", return_value=s), mock.patch.object(ponte, "ordina", return_value=0) as o, mock.patch.object(ponte.subprocess, "run") as r:
-                self.assertEqual(ponte.manda_file(["/x"]) == 0, ok)
+                self.assertEqual(ponte.manda_file([__file__]) == 0, ok)
                 self.assertEqual(o.called, ok)
                 self.assertEqual("File pronto" in r.call_args[0][0], ok)
 

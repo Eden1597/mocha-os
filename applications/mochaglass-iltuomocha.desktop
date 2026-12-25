@@ -7,3 +7,4 @@ Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py iltuomocha
 Categories=Qt;KDE;Utility;
 Keywords=anno;statistiche;riepilogo;wrapped;numeri;
 X-MochaGlass=true
+NoDisplay=true

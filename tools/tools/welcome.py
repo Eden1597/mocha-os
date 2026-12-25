@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 
 from PySide6.QtCore import QObject, Signal, Slot
 
@@ -500,7 +501,12 @@ class Api(QObject):
 
 
 def main(cmd, args):
-    if args and args[0] == "primo" and os.path.exists(SEEN):
-        return 0
+    if args and args[0] == "primo":
+        if os.path.exists(SEEN):
+            return 0
+        core.aspetta_desktop()
+        fine = time.monotonic() + 12                       # al primissimo accesso l'accento arriva un attimo dopo: senza, si apre lilla
+        while not os.path.exists(os.path.join(core.ACCENT_DIR, "current")) and time.monotonic() < fine:
+            time.sleep(0.3)
     start = int(args[0]) - 1 if args and args[0].isdigit() else 0      # "mt.py benvenuto 3": dalla terza pagina
     return core.run("Welcome", Api(start))

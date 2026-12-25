@@ -95,6 +95,7 @@ PlasmoidItem {
                     id: row
                     required property var modelData
                     width: ListView.view.width; height: Math.max(44 * card.s, col.implicitHeight + 12 * card.s)
+                    HoverHandler { id: sopra }
                     RowLayout {
                         anchors.fill: parent; spacing: 12 * card.s
                         Rectangle {
@@ -119,8 +120,18 @@ PlasmoidItem {
                             id: col; Layout.fillWidth: true; spacing: 1
                             Txt { Layout.fillWidth: true; text: row.modelData.text; size: 13.5 * card.s; wrapMode: Text.WordWrap; maximumLineCount: 2
                                   font.strikeout: tick.done; alpha: tick.done ? 0.45 : 1 }
-                            Txt { text: root.when(row.modelData.at); size: 12 * card.s
+                            Txt { Layout.fillWidth: true; text: root.when(row.modelData.at) + (row.modelData.ogni && row.modelData.ogni.detto ? " · " + row.modelData.ogni.detto : ""); size: 12 * card.s
                                   color: row.modelData.late ? "#f38ba8" : Qt.rgba(1, 1, 1, 0.72) }
+                        }
+                        Txt {
+                            id: ferma
+                            property double chiesto: 0          // come nelle Note: non basta un clic solo
+                            visible: !!row.modelData.ogni && (sopra.hovered || chiesto > 0); Layout.rightMargin: 14 * card.s
+                            text: chiesto ? "Sicuro?" : "Non ripetere"; size: 12 * card.s; color: chiesto ? "#f38ba8" : acc.color; font.weight: Font.DemiBold
+                            Timer { id: ripensa; interval: 3000; onTriggered: ferma.chiesto = 0 }
+                            Press { anchors.fill: parent; anchors.margins: -8; radius: height / 2
+                                    onClicked: { if (!ferma.chiesto) { ferma.chiesto = Date.now(); ripensa.restart() }
+                                                 else if (Date.now() - ferma.chiesto > 450) root.run("promemoria ferma " + row.modelData.id) } }
                         }
                     }
                 }

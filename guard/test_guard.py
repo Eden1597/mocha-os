@@ -73,5 +73,19 @@ class Portale(unittest.TestCase):
                 self.assertEqual(len(f), 1)
 
 
+class Scorciatoie(unittest.TestCase):
+    def test_solo_quelle_perse(self):
+        with tempfile.TemporaryDirectory() as t:
+            with open(t + "/plasma-org.kde.plasma.desktop-appletsrc", "w") as f:
+                for n, w, tasto in ((4, "mochahover", ""), (5, "mochamenu", "Alt+F1"), (6, "mgkeys", "")):
+                    f.write("[Containments][2][Applets][%d]\nimmutability=1\nplugin=org.cristiano.%s\n\n" % (n, w))
+                    if tasto:
+                        f.write("[Containments][2][Applets][%d][Shortcuts]\nglobal=%s\n\n" % (n, tasto))
+            with open(t + "/kglobalshortcutsrc", "w") as f:
+                f.write("[plasmashell]\nactivate widget 4=Alt+Space,none,Hover\nactivate widget 5=Alt+F1,none,Menu\n"
+                        "activate widget 6=none,none,Scorciatoie\n")          # la 6 l'ha tolta la persona
+            self.assertEqual(G.scorciatoie(True, t), {"4": "Alt+Space"})
+
+
 if __name__ == "__main__":
     unittest.main()

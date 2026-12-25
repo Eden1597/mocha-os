@@ -19,9 +19,12 @@
         property date now: new Date()
         Timer { interval: 1000; running: true; repeat: true; onTriggered: mochaHeader.now = new Date() }
 
-        ModernClock {
+        Item {   // sugli schermi bassi si rimpicciolisce: altrimenti esce dal bordo in alto
             visible: MS.s.logout_useLockClock === true
             anchors.horizontalCenter: parent.horizontalCenter
+            readonly property real k: Math.max(0.3, Math.min(1, (mochaHeader.parent.height / 2 - Kirigami.Units.gridUnit * 3 - 90) / Math.max(1, orologio.implicitHeight)))
+            width: orologio.implicitWidth * k; height: orologio.implicitHeight * k
+            ModernClock { id: orologio; width: implicitWidth; height: implicitHeight; scale: parent.k; transformOrigin: Item.TopLeft }
         }
         Text {
             visible: MS.s.logout_useLockClock !== true
@@ -34,6 +37,7 @@
             font.letterSpacing: 2
         }
         Text {
+            visible: !(MS.s.logout_useLockClock === true && (MS.s.date_visible ?? true))      // la data è già nell'orologio
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.locale().toString(mochaHeader.now, "dddd d MMMM").toUpperCase()
             color: "#ffffff"
@@ -60,6 +64,12 @@
                     source: kuser.faceIconUrl
                     fillMode: Image.PreserveAspectCrop
                     visible: false
+                }
+                Text {   // senza foto: l'iniziale, come nel menu
+                    anchors.centerIn: parent
+                    visible: mochaFace.status !== Image.Ready
+                    text: (kuser.fullName || kuser.loginName).charAt(0).toUpperCase()
+                    color: "#ffffff"; font.family: "Inter"; font.weight: Font.DemiBold; font.pixelSize: Math.round(parent.width * 0.42)
                 }
                 Kirigami.ShadowedTexture {
                     anchors.fill: parent; anchors.margins: 2

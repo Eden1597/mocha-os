@@ -45,6 +45,7 @@ Item {
     readonly property string al: o("align", "left")
     readonly property int halign: al === "right" ? Text.AlignRight : al === "center" ? Text.AlignHCenter : Text.AlignLeft
     readonly property bool conData: o("date.visible", true)
+    readonly property real fondo: col.y + col.height * col.scale      // dove finiscono ora e data
     readonly property bool dataSopra: o("date.position", "below") === "above"
     // chi mette la data da sé, e chi ha già un fondo suo (lo «sfondo di vetro» sarebbe un doppione)
     readonly property bool dataDentro: modello === "torre" || modello === "riga"

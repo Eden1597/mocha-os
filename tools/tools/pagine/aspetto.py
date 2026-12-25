@@ -56,7 +56,7 @@ def caratteri(b):
             scrivi("kdeglobals", gruppo, chiave, scrivi_font(nuova or f, max(8, d + delta), r))
         aggiorna_font()
         return "Fatto. Le app già aperte lo prendono quando le riapri."
-    b.sezione("Testi", "Vale per finestre, menu e app. Gli strumenti e i widget di Mocha OS usano sempre Inter.")
+    b.sezione("Testi", "Vale per finestre, menu e app. Gli strumenti di Mocha OS restano in Inter, ma seguono la grandezza quando li riapri. I widget no.")
     b.scelta("fam", "Carattere", "", fam, [(f, f) for f in tutte], lambda v: tutti(nuova=v), campione=True)
     b.cursore("gr", "Grandezza", "", gr, 8, 18, 1, lambda v: tutti(delta=v - gr), unita=" pt")
     b.scelta("fis", "Carattere per il codice", "Terminale ed editor: tutte le lettere larghe uguali", ffam, [(f, f) for f in famiglie(True)],

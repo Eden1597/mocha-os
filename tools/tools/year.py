@@ -71,7 +71,8 @@ def cards(year):
         mx = max(a["secs"] for a in sc["top"]) or 1
         out.append({"kind": "list", "title": "Le tue app", "sub": "Quelle con cui hai passato più tempo",
                     "list": [{"name": a["name"], "value": hours(a["secs"]) + " h", "frac": a["secs"] / mx, "icon": a["icon"]} for a in sc["top"]]})
-    mu = music_stats(per_day(MUSIC_DIR, year, []))
+    brani = per_day(MUSIC_DIR, year, [])
+    mu = music_stats({g: [x for x in v if x.get("artist") or x.get("art")] for g, v in brani.items()})      # le pagine video del browser non sono brani
     if mu["plays"]:
         out.append({"kind": "big", "big": str(mu["plays"]), "unit": "brani", "title": "ascoltati",
                     "sub": ("Artista preferito: %s" % mu["artists"][0][0]) if mu["artists"] else ""})

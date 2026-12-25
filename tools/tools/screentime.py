@@ -3,12 +3,12 @@ import datetime
 import os
 
 import core
+from tools import sessions
 
 DIR = os.path.join(core.HOME, ".local/state/mochaglass-screentime")
 GG = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"]
 # finestre di sistema che non sono «app usate» (richieste di password, ecc.)
-SKIP = ("polkit", "org.kde.polkit-kde-authentication-agent-1", "org.kde.plasmashell", "org.kde.krunner", "ksmserver",
-        "org.kde.ksecretd", "kwalletd6", "ksmserver-logout-greeter", "xdg-desktop-portal-kde", "org.freedesktop.impl.portal.desktop.kde")
+SKIP = ("polkit",) + sessions.SISTEMA
 SKIP_NAMES = ("Agente di autenticazione di PolicyKit", "PolicyKit")
 RENAME = {"Mocha OS Tools": "Strumenti di Mocha", "Impostazioni di sistema": "Impostazioni KDE"}
 

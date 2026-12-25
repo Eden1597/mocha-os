@@ -409,7 +409,9 @@ def main(argv):
         return 2
     if argv[0] == "fai":
         return fai(argv[1] if len(argv) > 1 else "", argv[2] if len(argv) > 2 else "")
-    f = CONSIGLI.get(argv[0])
+    # niente consigli sulla chiavetta di prova, né finché il Benvenuto è aperto la prima volta: parlano di abitudini che non ci sono
+    nuovo = os.path.isdir("/run/initramfs/live") or not os.path.exists(os.path.join(HOME, ".config/mochaglass/benvenuto-visto"))
+    f = None if nuovo else CONSIGLI.get(argv[0])
     try:
         opt = json.loads(argv[1]) if len(argv) > 1 and argv[1] else {}
     except ValueError:

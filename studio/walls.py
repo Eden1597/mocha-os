@@ -39,6 +39,14 @@ def resolve(path):
         return path if os.path.isfile(path) else ""
 
 
+def _vero(link):
+    """Il file scelto, com'era scritto: solo il nostro collegamento, non gli altri che attraversa."""
+    try:
+        return os.readlink(link.rstrip("/"))
+    except OSError:
+        return link.rstrip("/")
+
+
 def plasma(js):
     """Esegue uno script di Plasma e ne restituisce l'output (print)."""
     from gi.repository import Gio, GLib
@@ -55,8 +63,11 @@ def parse_screens(text):
         return []
     out = []
     for s in data:
+        img = re.sub(r"^file://", "", s.get("image", "") or "")
+        if img.startswith(os.path.join(ACC, "nomi") + "/"):       # nome con # ? %: quello che ha scelto lui
+            img = _vero(img) + ("/" if img.endswith("/") else "")
         out.append({"id": int(s["id"]), "x": int(s["x"]), "y": int(s["y"]), "w": int(s["w"]), "h": int(s["h"]),
-                    "image": re.sub(r"^file://", "", s.get("image", "") or "")})
+                    "image": img})
     return sorted(out, key=lambda s: (s["x"], s["y"]))
 
 
@@ -142,6 +153,10 @@ def assign_js(assign):
     parts = []
     for sid, path in sorted(assign.items()):
         # con gli Sfondi vivi accesi il plugin resta quello animato: l'immagine va in tutti e due i gruppi
+        try:
+            path = _resolver().pulito(path)
+        except (OSError, ImportError, AttributeError):
+            pass
         img = json.dumps("file://" + path)
         parts.append('if(d.screen==%d){if(d.wallpaperPlugin!="org.cristiano.mochavivo")d.wallpaperPlugin="org.kde.image";'
                      'd.currentConfigGroup=["Wallpaper","org.kde.image","General"];d.writeConfig("Image",%s);'

@@ -7,3 +7,4 @@ Icon=mochaglass-trasmetti
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py trasmetti
 Categories=Utility;Qt;KDE;
 X-MochaGlass=true
+NoDisplay=true

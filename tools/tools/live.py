@@ -1,6 +1,6 @@
 """Sessione live di Mocha OS: provare o installare. La apre mocha-live.sh, solo dalla ISO.
 
-  mt.py live
+  mt.py live [primo]
 """
 import subprocess
 
@@ -18,4 +18,6 @@ class Api(QObject):
 
 
 def main(cmd, args):
+    if args and args[0] == "primo":        # all'accesso: prima la scrivania, poi la scelta
+        core.aspetta_desktop()
     return core.run("Live", Api())

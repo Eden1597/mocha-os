@@ -5,7 +5,7 @@ import Mocha
 // «Perché è lento?»: la risposta in una frase, quattro indicatori e chi sta pesando di più.
 Window {
     id: win
-    width: 720; height: misura.alta
+    width: Math.round(720 * Theme.testo); height: misura.alta
     visible: true
     color: "transparent"
     title: "Perché è lento?"
@@ -84,12 +84,12 @@ Window {
                         Ico { name: modelData.icon; px: 26 }
                         ColumnLayout { Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: 0
                             Txt { text: modelData.name + (modelData.pids.length > 1 ? "  ·  " + modelData.pids.length + " parti" : ""); size: 14; font.weight: Font.DemiBold; Layout.fillWidth: true; elide: Text.ElideRight }
-                            Txt { text: modelData.stopped ? "In pausa" : modelData.altro ? "Giochi, chiamate e video che non dicono di chi sono" : modelData.system ? "Parte del sistema, non toccarla" : ""; size: 12; alpha: 0.6; visible: !!text } }
+                            Txt { Layout.fillWidth: true; text: modelData.stopped ? "In pausa" : modelData.altro ? "Giochi, chiamate e video che non dicono di chi sono" : modelData.system ? "Parte del sistema" : ""; size: 12; alpha: 0.6; visible: !!text } }
                         Txt { visible: win.inRete; text: modelData.totText ? modelData.totText + " finora" : ""; size: 12; alpha: 0.6; Layout.preferredWidth: 96; horizontalAlignment: Text.AlignRight }
                         Txt { visible: win.inRete; text: modelData.giuText ? "↓ " + modelData.giuText : ""; size: 13; alpha: 0.85; font.features: { "tnum": 1 }; Layout.preferredWidth: 84; horizontalAlignment: Text.AlignRight }
                         Txt { visible: win.inRete; text: modelData.suText ? "↑ " + modelData.suText : ""; size: 13; alpha: 0.85; font.features: { "tnum": 1 }; Layout.preferredWidth: 84; horizontalAlignment: Text.AlignRight }
-                        Txt { visible: !win.inRete; text: modelData.cpuText || ""; size: 13; alpha: 0.8; font.features: { "tnum": 1 }; Layout.preferredWidth: 46; horizontalAlignment: Text.AlignRight }
-                        Txt { visible: !win.inRete; text: modelData.memText || ""; size: 13; alpha: 0.8; font.features: { "tnum": 1 }; Layout.preferredWidth: 70; horizontalAlignment: Text.AlignRight }
+                        Txt { visible: !win.inRete; text: modelData.cpuText || ""; size: 13; alpha: 0.8; font.features: { "tnum": 1 }; Layout.preferredWidth: Math.round(46 * Theme.testo); horizontalAlignment: Text.AlignRight }
+                        Txt { visible: !win.inRete; text: modelData.memText || ""; size: 13; alpha: 0.8; font.features: { "tnum": 1 }; Layout.preferredWidth: Math.round(70 * Theme.testo); horizontalAlignment: Text.AlignRight }
                         Txt { visible: !win.inRete; text: modelData.ioText || ""; size: 13; alpha: 0.8; font.features: { "tnum": 1 }; Layout.preferredWidth: 64; horizontalAlignment: Text.AlignRight }
                         Item { visible: !!modelData.system && !win.inRete; Layout.preferredWidth: 196; Layout.minimumWidth: 196 }   // tiene in colonna i numeri di chi non ha pulsanti
                         Btn { visible: !modelData.system; Layout.preferredWidth: 92; text: modelData.stopped ? "Riprendi" : "Pausa"

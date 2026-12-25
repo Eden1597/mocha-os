@@ -23,8 +23,9 @@ Item {
     Rectangle { id: via; anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 6; radius: 3; color: Qt.rgba(1, 1, 1, 0.08) }
     Rectangle { anchors.verticalCenter: parent.verticalCenter; height: 6; radius: 3; color: Theme.accent; width: Math.max(8, via.width * c.parte) }
     Rectangle { width: 20; height: 20; radius: 10; color: "white"; anchors.verticalCenter: parent.verticalCenter
-                border.width: c.activeFocus ? 5 : 3; border.color: Qt.darker(Theme.accent, 1.15)
-                x: Math.min(via.width - width, Math.max(0, via.width * c.parte - width / 2)) }
+                border.width: 3; border.color: Qt.darker(Theme.accent, 1.15)
+                x: Math.min(via.width - width, Math.max(0, via.width * c.parte - width / 2))
+                Rectangle { visible: c.activeFocus; anchors.fill: parent; anchors.margins: -4; radius: 14; color: "transparent"; border.width: 2; border.color: Theme.accent } }
     MouseArea {
         id: ma
         anchors.fill: parent; cursorShape: Qt.PointingHandCursor; preventStealing: true

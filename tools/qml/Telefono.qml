@@ -134,7 +134,7 @@ Window {
             else if (m.op === "abbinato" && !m.ospite) { win.altro = false; win.di(m.nome + " collegato", true); api.chiedi("stato") }
             else if (m.op === "negato") { win.comanda = false; win.di("Il Telecomando è rimasto spento: per usarlo rispondi OK alla domanda di KDE", false) }
             else if (m.op === "porta" && m.frase) win.di(m.frase, m.ok)
-            else if (m.op === "scelti") { win.di(m.quanti === 0 ? "Posso mandare solo file, non cartelle" : (m.quanti === 1 ? "File pronto" : "File pronti") + ": apri Mocha sul telefono", m.quanti > 0); api.chiedi("stato") }
+            else if (m.op === "scelti") { win.di(m.quanti === 0 ? (m.cartelle ? "Posso mandare solo file, non cartelle" : "Non trovo questo file sul PC") : (m.quanti === 1 ? "File pronto" : "File pronti") + ": apri Mocha sul telefono", m.quanti > 0); api.chiedi("stato") }
         }
     }
 
@@ -338,14 +338,17 @@ Window {
                         Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; color: Theme.peach; text: "L'iPhone non fa ancora leggere i messaggi al PC." }
                         TelTasto { size: 13; text: "Sistema"; onClicked: win.vai("bt", true) } }
                     GridLayout {
-                        visible: win.casa && (suono.visible || mani.visible || win.primo.tipo !== "android")
+                        id: griglia                      // non guarda `visible` dei figli: nascosta lei, sarebbero nascosti per sempre
+                        readonly property bool conAudio: win.casa && win.primo.id === "iphone" && win.t.qui && win.t.audio !== ""
+                        readonly property bool conMani: win.casa && win.s.attivo && !!win.primo.dev && !(win.primo.dev.fermo && win.primo.dev.comanda)
+                        visible: win.casa && (conAudio || conMani || win.primo.tipo !== "android")
                         Layout.fillWidth: true; columns: 2; columnSpacing: 12; rowSpacing: 12
-                        Riga { Layout.preferredWidth: 1; visible: win.casa && win.primo.id === "iphone" && win.t.qui && win.t.audio !== ""; id: suono; titolo: "Audio dalle casse del PC"
+                        Riga { Layout.preferredWidth: 1; visible: griglia.conAudio; id: suono; titolo: "Audio dalle casse del PC"
                             TelInterruttore { acceso: win.t.audio === "pc"; Accessible.name: "Audio dell'iPhone dalle casse del PC"; onPremuto: tel.audio(win.t.audio !== "pc") } }
-                        Riga { Layout.preferredWidth: 1; visible: win.casa && win.s.attivo && !!win.primo.dev && !(win.primo.dev.fermo && win.primo.dev.comanda); id: mani; titolo: "Può comandare il PC"; sotto: "Mai a schermo bloccato"
+                        Riga { Layout.preferredWidth: 1; visible: griglia.conMani; id: mani; titolo: "Può comandare il PC"; sotto: "Mai a schermo bloccato"
                             TelInterruttore { acceso: !!win.primo.dev && !!win.primo.dev.comanda; Accessible.name: "Può comandare il PC"; opacity: win.s.chiede ? 0.45 : 1
                                 onPremuto: if (!win.s.chiede) api.comanda(win.primo.dev.id, !win.primo.dev.comanda) } }
-                        Riga { Layout.preferredWidth: 1; visible: win.casa && win.primo.tipo !== "android"; Layout.columnSpan: suono.visible === mani.visible ? 2 : 1; titolo: "Foto dell'iPhone"; sotto: "Col cavo, solo quelle nuove"
+                        Riga { Layout.preferredWidth: 1; visible: win.casa && win.primo.tipo !== "android"; Layout.columnSpan: griglia.conAudio === griglia.conMani ? 2 : 1; titolo: "Foto dell'iPhone"; sotto: "Col cavo, solo quelle nuove"
                             TelTasto { size: 13; text: "Importa"; onClicked: api.foto() } }
                     }
                     // un iPhone c'è già sulla pagina, ma senza Bluetooth: i messaggi si attivano da qui

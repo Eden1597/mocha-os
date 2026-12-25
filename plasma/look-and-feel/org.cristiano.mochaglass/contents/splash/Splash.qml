@@ -1,7 +1,8 @@
 // Mocha OS: schermata di caricamento del desktop.
 // Riprende l'ultimo fotogramma dell'avvio (Plymouth) con le stesse misure in pixel, cosi' il passaggio e' continuo:
 // squircle d'accento con la M, "ocha" e la capsula "OS". Durante il caricamento la capsula respira piano,
-// una linea sottile sotto la parola segue le fasi; alla fine tutto svanisce sul desktop.
+// una linea sottile sotto la parola segue le fasi. Resta piena fino all'ultimo: quando la scrivania è pronta Plasma la chiude
+// e KWin (effetto «login») la dissolve sulla scrivania. Se svanisse da sola, prima, si vedrebbe il nero.
 import QtQuick
 import "Accent.js" as A
 
@@ -20,8 +21,6 @@ Rectangle {
     readonly property real capW: osM.advanceWidth + 44
     readonly property real capH: 54
     readonly property real total: 2 * r + sw + gap1 + ochaM.advanceWidth + gap2 + capW
-
-    onStageChanged: if (stage >= 5) fadeOut.start()
 
     TextMetrics { id: ochaM; font.family: "Comfortaa"; font.bold: true; font.pixelSize: 64; text: "ocha" }
     TextMetrics { id: osM; font.family: "Comfortaa"; font.bold: true; font.pixelSize: 30; text: "OS" }
@@ -46,7 +45,7 @@ Rectangle {
                     const py = cy + R * Math.sign(si) * Math.pow(Math.abs(si), 2 / n);
                     j ? c.lineTo(px, py) : c.moveTo(px, py);
                 }
-                c.closePath(); c.lineWidth = root.sw; c.lineJoin = "round"; c.strokeStyle = root.acc; c.stroke();
+                c.closePath(); c.lineWidth = root.sw; c.lineJoin = "bevel"; c.strokeStyle = root.acc; c.stroke();
             }
         }
         Text {   // la M, centrata sull'inchiostro come nel fotogramma di avvio
@@ -81,6 +80,4 @@ Rectangle {
             Behavior on width { NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
         }
     }
-
-    OpacityAnimator { id: fadeOut; target: root; from: 1; to: 0; duration: 450; easing.type: Easing.InOutQuad }
 }

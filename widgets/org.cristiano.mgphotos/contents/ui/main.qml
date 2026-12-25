@@ -67,7 +67,7 @@ PlasmoidItem {
                     target: root
                     function onNowChanged() {
                         if (!root.now) return
-                        const u = "file://" + root.now.path
+                        const u = "file://" + root.now.path.split("/").map(encodeURIComponent).join("/")
                         if (stage.flip) stage.a = u; else stage.b = u
                         stage.flip = !stage.flip
                     }

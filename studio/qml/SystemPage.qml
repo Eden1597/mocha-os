@@ -87,9 +87,10 @@ Item {
                 Note {
                     text: sysm.snapsReady
                         ? "Attive: prima di ogni aggiornamento (dnf o Mocha Store) viene salvata una fotografia del sistema. I tuoi file in /home non vengono toccati da un ripristino."
-                        : "Non attive. Per attivarle lancia questo comando nel terminale (ti chiederà la password):"
+                        : sysm.amministra ? "Non attive. Per attivarle lancia questo comando nel terminale (ti chiederà la password):"
+                        : "Le gestisce chi amministra questo PC."
                 }
-                CmdRow { visible: !sysm.snapsReady; cmd: sysm.snapCmd }
+                CmdRow { visible: !sysm.snapsReady && sysm.amministra; cmd: sysm.snapCmd }
                 Repeater {
                     model: sysm.snaps
                     delegate: RowLayout {

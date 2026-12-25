@@ -436,7 +436,7 @@ Window {
         property var item: ({})
         function play(it) {
             item = it
-            mp.source = "file://" + it.id
+            mp.source = "file://" + it.id.split("/").map(encodeURIComponent).join("/")      // i nomi con # o ? sono comuni
             visible = true
             video.forceActiveFocus()
             mp.play()

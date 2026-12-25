@@ -14,7 +14,7 @@ TMP=$(mktemp -d)
 cp -r "$SYS" "$TMP/shell"
 # senza lo Studio: file di stile vuoto = tutti i valori di ripiego
 [ -s "$SRC/MochaStyleData.js" ] || printf '.pragma library\nvar s = {};\n' > "$SRC/MochaStyleData.js"
-cp "$SRC/Aurora.qml" "$SRC/ModernClock.qml" "$SRC/Ambient.qml" "$SRC/MochaStyleData.js" "$TMP/shell/contents/lockscreen/"
+cp "$SRC/Aurora.qml" "$SRC/MochaActionButton.qml" "$SRC/ModernClock.qml" "$SRC/Ambient.qml" "$SRC/MochaStyleData.js" "$TMP/shell/contents/lockscreen/"
 # meteo per la vista a riposo: lo scrive il widget meteo; si conserva l'ultimo, altrimenti vuoto
 if [ -s "$LOC/contents/lockscreen/MochaWeather.js" ]; then
   cp "$LOC/contents/lockscreen/MochaWeather.js" "$TMP/shell/contents/lockscreen/"

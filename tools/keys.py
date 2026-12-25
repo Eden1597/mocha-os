@@ -18,25 +18,28 @@ META, SHIFT, CTRL, ALT = 0x10000000, 0x02000000, 0x04000000, 0x08000000
 
 # file, nome, icona, comando, scorciatoia (modificatori, tasto Qt), mostrata nel menu
 LAUNCHERS = [
-    ("mochaglass-colore", "Contagocce", "mochaglass-colore", "colore", (META | SHIFT, ord("C")), True),
+    ("mochaglass-cattura", "Cattura", "mochaglass-cattura", "cattura", (META | ALT, ord("C")), True),
+    ("mochaglass-detta", "Detta ovunque", "mochaglass-detta", "detta", (META | ALT, ord("D")), True),
+    ("mochaglass-colore", "Contagocce", "mochaglass-colore", "colore", (META | SHIFT, ord("C")), False),
     ("mochaglass-audio-prossima", "Uscita audio successiva", "mochaglass-audio-prossima", "audio prossima", (META | ALT, ord("A")), False),
     ("mochaglass-mixer", "Mixer audio", "mochaglass-mixer", "audio", (META | ALT, ord("M")), True),
     ("mochaglass-schermi", "Schermi", "mochaglass-schermi", "schermi", (META | SHIFT, ord("P")), True),
     ("mochaglass-giochi", "Mocha Giochi", "mochaglass-giochi", "giochi", (META | SHIFT, ord("G")), True),
-    ("mochaglass-oggi", "Oggi", "mochaglass-oggi", "oggi", (META | ALT, ord("O")), True),
-    ("mochaglass-note", "Note veloci", "mochaglass-note", "note", (META | ALT, ord("N")), True),
-    ("mochaglass-tempo", "Tempo d'uso", "mochaglass-tempo", "tempo", None, True),
-    ("mochaglass-riepilogo", "Riepilogo della settimana", "mochaglass-riepilogo", "riepilogo", None, True),
+    ("mochaglass-oggi", "Giornata", "mochaglass-oggi", "oggi", (META | ALT, ord("O")), True),
+    ("mochaglass-note", "Note veloci", "mochaglass-note", "note", (META | ALT, ord("N")), False),
+    ("mochaglass-tempo", "Tempo d'uso", "mochaglass-tempo", "tempo", None, False),
+    ("mochaglass-riepilogo", "Riepilogo della settimana", "mochaglass-riepilogo", "riepilogo", None, False),
     ("mochaglass-attivita", "Attività (Lavoro, Studio, Serata)", "mochaglass-attivita", "attivita", (META | ALT, ord("W")), True),
     ("mochaglass-accento-musica", "Accento dalla musica", "mochaglass-accento-musica", "accento musica", None, True),
-    ("mochaglass-dove", "Dove eravamo", "mochaglass-dove", "dove", (META, ord("Z")), True),
-    ("mochaglass-testo", "Testo rapido", "mochaglass-testo", "testo", (META | ALT, ord("T")), True),
-    ("mochaglass-incolla", "Incolla come…", "mochaglass-incolla", "incolla", (META | SHIFT, ord("V")), True),
+    ("mochaglass-dove", "Dove eravamo", "mochaglass-dove", "dove", (META, ord("Z")), False),
+    ("mochaglass-appunti", "Appunti", "mochaglass-appunti", "appunti", None, True),
+    ("mochaglass-testo", "Testo rapido", "mochaglass-testo", "testo", (META | ALT, ord("T")), False),
+    ("mochaglass-incolla", "Incolla come…", "mochaglass-incolla", "incolla", (META | SHIFT, ord("V")), False),
     ("mochaglass-custodia", "Custodia", "mochaglass-custodia", "custodia", None, False),
     ("mochaglass-foto-iphone", "Foto dell'iPhone", "mochaglass-foto-iphone", "foto-iphone", None, False),
     ("mochaglass-sottotitoli", "Sottotitoli dal vivo", "mochaglass-sottotitoli", "sottotitoli", None, True),
-    ("mochaglass-cattura-lunga", "Cattura lunga", "mochaglass-cattura-lunga", "cattura-lunga", None, True),
-    ("mochaglass-trasmetti", "Trasmetti alla TV", "mochaglass-trasmetti", "trasmetti", None, True),
+    ("mochaglass-cattura-lunga", "Cattura lunga", "mochaglass-cattura-lunga", "cattura-lunga", None, False),
+    ("mochaglass-trasmetti", "Trasmetti alla TV", "mochaglass-trasmetti", "trasmetti", None, False),
     ("mochaglass-ponte", "Telefono", "mochaglass-ponte", "telefono", None, True),
     ("mochaglass-salute", "Salute", "mochaglass-salute", "salute", None, True),
     ("mochaglass-lento", "Perché è lento?", "mochaglass-lento", "lento", (META, 0x01000000), False),
@@ -56,7 +59,7 @@ def desktop_text(name, icon, cmd, shown, keys=None):
     return ("[Desktop Entry]\nType=Application\nName=%s\nIcon=%s\nExec=python3 %s %s\n"
             "Categories=Utility;\nX-MochaGlass=true\n%s%s"
             % (name, icon, MT, cmd, "X-KDE-Shortcuts=%s\n" % key_text(keys) if keys else "",
-               "" if shown else "NoDisplay=true\n"))
+               ("" if shown else "NoDisplay=true\n") + ("StartupNotify=false\n" if cmd == "detta" else "")))   # niente icona che salta nel dock
 
 
 def bus():

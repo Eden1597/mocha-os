@@ -3,6 +3,7 @@ La notifica mostra il campione e permette di copiarlo anche come rgb() o hsl(); 
 12 colori restano in ~/.local/state/mochaglass-tools/colori.json (li mostra Hover)."""
 import colorsys
 import os
+import re
 import subprocess
 import time
 
@@ -10,9 +11,9 @@ HIST_MAX = 12
 
 
 def parse_pick(out):
-    """'((4294945147,),)' o '(uint32 4294945147,)' -> (r, g, b)."""
-    digits = "".join(c if c.isdigit() else " " for c in out).split()
-    v = int(digits[0]) if digits else None
+    """'((4294945147,),)' o '((uint32 4294945147,),)' -> (r, g, b). Il 32 di «uint32» non è il colore."""
+    m = re.search(r"\b\d+\b", out)
+    v = int(m.group()) if m else None
     if v is None:
         return None
     return (v >> 16) & 255, (v >> 8) & 255, v & 255
@@ -30,17 +31,30 @@ def remember(hist, hexv):
     return ([hexv] + hist)[:HIST_MAX]
 
 
-def main(cmd, args):
-    import core
+def scegli():
+    """Il colore di un punto dello schermo, in tutte le forme; {} se hai premuto Esc."""
     r = subprocess.run(["gdbus", "call", "--session", "--dest", "org.kde.KWin", "--object-path", "/ColorPicker",
                         "--method", "org.kde.kwin.ColorPicker.pick"], capture_output=True, text=True, timeout=300)
     rgb = parse_pick(r.stdout) if r.returncode == 0 else None
-    if not rgb:
-        return 1        # annullato (Esc)
-    f = formats(rgb)
-    subprocess.run(["wl-copy", f["hex"]])
+    return formats(rgb) if rgb else {}
+
+
+def ricorda(hexv):
+    """Lo mette in cima agli ultimi colori, e li restituisce."""
+    import core
     path = os.path.join(core.STATE, "colori.json")
-    core.save_json(path, remember(core.load_json(path, []), f["hex"]))
+    ultimi = remember(core.load_json(path, []), hexv)
+    core.save_json(path, ultimi)
+    return ultimi
+
+
+def main(cmd, args):
+    import core
+    f = scegli()
+    if not f:
+        return 1        # annullato (Esc)
+    subprocess.run(["wl-copy", f["hex"]])
+    ricorda(f["hex"])
     sw = os.path.join(os.path.expanduser("~/.cache/mochaglass-tools"), "campione-%s.png" % f["hex"][1:])
     os.makedirs(os.path.dirname(sw), exist_ok=True)
     subprocess.run(["magick", "-size", "96x96", "xc:none", "-fill", f["hex"], "-stroke", "#ffffff40",

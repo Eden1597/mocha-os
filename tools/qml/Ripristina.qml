@@ -14,11 +14,12 @@ Window {
     property string esito: ""
     property bool esitoOk: true
     property var punti: []
+    property bool letti: false
     Component.onCompleted: api.leggi()
     Shortcut { sequence: "Escape"; onActivated: win.conferma !== "" ? win.conferma = "" : Qt.quit() }
     Connections { target: api
         function onFatto(cosa, ok, testo) { win.incorso = ""; win.esitoOk = ok; win.esito = testo }
-        function onSnapshotPronte(l) { win.punti = l } }
+        function onSnapshotPronte(l) { win.punti = l; win.letti = true } }
 
     component Scheda: Rectangle {
         id: sc
@@ -54,7 +55,7 @@ Window {
             Scheda { icona: "view-history"; titolo: "Torna indietro"; tasto: "Scegli"
                 testo: "Annulla gli ultimi aggiornamenti. Serve un riavvio."
                 nota: win.punti.length ? "Ultimo punto salvato: " + win.punti[0].quando
-                                       : "Nessun punto salvato"
+                                       : !win.letti ? "" : api.riservati ? "Chiedi a chi amministra il PC" : "Nessun punto salvato"
                 attivo: api.assistente && win.punti.length > 0; onPremuto: api.apriSnapshot() }
             Txt { Layout.fillWidth: true; visible: win.esito !== ""; text: win.esito; size: 13; wrapMode: Text.WordWrap; maximumLineCount: 2
                   color: win.esitoOk ? Theme.green : Theme.red }

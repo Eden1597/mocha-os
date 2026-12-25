@@ -21,6 +21,8 @@ PlasmoidItem {
     property int offline: 0
     property string error: ""
     property bool checking: false
+    property bool visto: false       // finché non ha controllato almeno una volta non dice «Tutto aggiornato»
+    onExpandedChanged: if (expanded && !visto) check()
     readonly property int total: rpm + flatpak
     property string accent: Kirigami.Theme.highlightColor
 
@@ -28,7 +30,7 @@ PlasmoidItem {
     Plasmoid.icon: "mochaglass-store"
     Plasmoid.status: PlasmaCore.Types.ActiveStatus
     toolTipMainText: "Aggiornamenti"
-    toolTipSubText: checking && total === 0 ? "Controllo in corso…"
+    toolTipSubText: (checking || !visto) && total === 0 && error === "" ? "Controllo in corso…"
         : offline > 0 ? offline + " aggiornamenti pronti: verranno installati al prossimo riavvio"
         : total === 0 ? (error !== "" ? "Non sono riuscito a controllare (" + error + ")" : "Tutto aggiornato")
         : [rpm > 0 ? rpm + " di sistema" : "", flatpak > 0 ? flatpak + " app Flatpak" : ""].filter(s => s).join(" · ")
@@ -51,7 +53,7 @@ PlasmoidItem {
             try {
                 const r = JSON.parse((data["stdout"] || "").trim())
                 root.rpm = r.rpm || 0; root.flatpak = r.flatpak || 0
-                root.offline = r.offline || 0; root.error = r.error || ""
+                root.offline = r.offline || 0; root.error = r.error || ""; root.visto = true
             } catch (e) { root.error = "risposta non valida" }
         }
     }
@@ -113,24 +115,50 @@ PlasmoidItem {
         }
     }
 
-    fullRepresentation: ColumnLayout {
-        Layout.minimumWidth: Kirigami.Units.gridUnit * 16
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 18
-        spacing: Kirigami.Units.smallSpacing * 2
-        Kirigami.Heading { level: 3; text: "Aggiornamenti"; Layout.fillWidth: true }
-        PC3.Label {
-            Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.85
-            text: root.checking ? "Controllo in corso…"
-                : root.offline > 0 ? root.offline + " aggiornamenti di sistema pronti: verranno installati al prossimo riavvio."
-                : root.total === 0 ? (root.error !== "" ? "Non sono riuscito a controllare (" + root.error + "). Riprova tra poco." : "Tutto aggiornato.")
-                : "Disponibili: " + [root.rpm > 0 ? root.rpm + " pacchetti di sistema" : "",
-                                     root.flatpak > 0 ? root.flatpak + " app Flatpak" : ""].filter(s => s).join(" e ") + "."
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            PC3.Button { text: "Controlla ora"; icon.name: "view-refresh"; enabled: !root.checking; onClicked: root.check() }
-            Item { Layout.fillWidth: true }
-            PC3.Button { text: "Apri Mocha Store"; icon.name: "mochaglass-store"; onClicked: root.openStore() }
+    // pulsante a pillola come negli strumenti; pieno d'accento quello principale
+    component Pillola: Rectangle {
+        id: pl
+        property string testo
+        property string icona
+        property bool pieno: false
+        signal premuto()
+        readonly property color inchiostro: pieno ? "#1e1e2e" : Kirigami.Theme.textColor
+        implicitHeight: 36; implicitWidth: riga.implicitWidth + 28; radius: 18
+        opacity: enabled ? 1 : 0.5
+        color: pieno ? (area.containsMouse ? Qt.lighter(root.accent, 1.08) : root.accent)
+                     : Qt.rgba(1, 1, 1, area.containsMouse ? 0.13 : 0.07)
+        scale: area.pressed ? 0.97 : 1
+        Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
+        Behavior on scale { NumberAnimation { duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
+        Row { id: riga; anchors.centerIn: parent; spacing: 7
+            Kirigami.Icon { visible: pl.icona !== ""; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; source: pl.icona; isMask: true; color: pl.inchiostro }
+            PC3.Label { anchors.verticalCenter: parent.verticalCenter; text: pl.testo; color: pl.inchiostro; font.weight: Font.DemiBold } }
+        MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pl.premuto() }
+        Premi { nome: pl.testo; tinta: root.accent; onPremuto: pl.premuto() }
+    }
+    function quanti(n, uno, tanti) { return n + " " + (n === 1 ? uno : tanti) }
+
+    fullRepresentation: Item {
+        Layout.minimumWidth: 320; Layout.preferredWidth: 340
+        Layout.minimumHeight: colonna.implicitHeight + 28; Layout.preferredHeight: Layout.minimumHeight; Layout.maximumHeight: Layout.minimumHeight
+        ColumnLayout {
+            id: colonna
+            anchors.fill: parent; anchors.margins: 14; spacing: 6
+            PC3.Label { text: "Aggiornamenti"; font.pixelSize: 16; font.weight: Font.Bold; Layout.fillWidth: true }
+            PC3.Label {
+                Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.75
+                text: root.checking || (!root.visto && root.error === "") ? "Controllo in corso…"
+                    : root.offline > 0 ? (root.offline === 1 ? "1 aggiornamento di sistema pronto: si installa" : root.offline + " aggiornamenti di sistema pronti: si installano") + " al prossimo riavvio."
+                    : root.total === 0 ? (root.error !== "" ? "Non sono riuscito a controllare (" + root.error + "). Riprova tra poco." : "Tutto aggiornato.")
+                    : "Da installare quando vuoi: " + [root.rpm > 0 ? root.quanti(root.rpm, "pacchetto di sistema", "pacchetti di sistema") : "",
+                                         root.flatpak > 0 ? root.quanti(root.flatpak, "app Flatpak", "app Flatpak") : ""].filter(s => s).join(" e ") + "."
+            }
+            RowLayout {
+                Layout.fillWidth: true; Layout.topMargin: 8; spacing: 8
+                Item { Layout.fillWidth: true }
+                Pillola { testo: "Controlla ora"; icona: "view-refresh-symbolic"; enabled: !root.checking; onPremuto: root.check() }
+                Pillola { testo: "Apri lo Store"; pieno: root.total > 0; onPremuto: root.openStore() }
+            }
         }
     }
 }

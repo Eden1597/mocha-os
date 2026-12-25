@@ -221,8 +221,9 @@ def mocha_svg(simbolo, accento, nome="squircle", raggio=24, piena=False):
     a = "#" + accento.lstrip("#")
     d = svg(nome, 58, raggio)
     k = 0.96 * FORME[nome][1]
+    # «bevel»: sono centinaia di segmentini, con «round» Qt lascia due granelli sul bordo
     fondo = ('<path d="M0 0H64V64H0Z" fill="#1e1e2e"/><path d="M0 0H64V64H0Z" fill="%s" fill-opacity="0.18"/>' % a if piena else
              '<g transform="translate(3 3)"><path d="%s" fill="#1e1e2e"/><path d="%s" fill="%s" fill-opacity="0.18" stroke="%s" '
-             'stroke-width="2.5" stroke-linejoin="round"/></g>' % (d, d, a, a))
+             'stroke-width="2.5" stroke-linejoin="bevel"/></g>' % (d, d, a, a))
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">%s<g transform="translate(32 32) scale(%.3f) '
             'translate(-32 -32)">%s</g></svg>' % (fondo, k, simbolo.replace('"A"', '"%s"' % a)))

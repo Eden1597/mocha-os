@@ -80,7 +80,7 @@ Window {
             }
             Txt { visible: !!pr.v.installato; text: "✓ Installato"; size: 13; color: Theme.green; font.weight: Font.DemiBold }
             Txt { visible: !!pr.v.link && !pr.v.installato; text: "Pagina"; size: 12; color: Theme.accent
-                  MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: api.apri(pr.v.link) } }
+                  Tocca { nome: "Pagina di " + (pr.v.titolo || "questo driver"); anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: api.apri(pr.v.link) } }
             Btn { visible: !pr.v.installato && pr.v.disponibile !== false && pr.v.tipo !== "funziona"
                   text: win.inCorso === pr.v.id ? "Installo…" : win.confermare[pr.v.id] ? "Conferma" : pr.v.fw ? "Aggiorna" : "Installa"
                   primary: !!win.confermare[pr.v.id] || pr.v.tipo !== "comunita"; icon: pr.v.fw ? "update-none" : "download"
@@ -112,7 +112,7 @@ Window {
                     QQC2.TextField {
                         id: campo
                         Layout.fillWidth: true
-                        background: null; color: Theme.text; selectionColor: Theme.alpha(Theme.accent, 0.5); font.pixelSize: 14
+                        background: null; color: Theme.text; selectionColor: Theme.alpha(Theme.accent, 0.5); font.pixelSize: Math.round(14 * Theme.testo)
                         placeholderText: "Descrivi un dispositivo: «8BitDo Ultimate», «stampante Epson», «volante Logitech G29»…"
                         placeholderTextColor: Theme.alpha(Theme.text, 0.6)
                         onAccepted: win.cerca(); QQC2.ContextMenu.menu: MenuTesto { campo: win.cercato }

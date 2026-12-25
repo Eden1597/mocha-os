@@ -101,6 +101,11 @@ ColumnLayout {
     component DateLine: Rectangle {
         id: dl
         Layout.alignment: clock.hAlign
+        // sugli schermi piccoli l'orologio si rimpicciolisce per far posto alla password: la data non scende sotto i 12 pixel
+        readonly property bool sopra: clock.v("date_position", "above") === "above"
+        scale: clock.scale > 0 ? Math.max(1, Math.min(2.4, 12 / (clock.v("date_size", 15) * clock.scale))) : 1
+        transformOrigin: clock.hAlign === Qt.AlignLeft ? (sopra ? Item.BottomLeft : Item.TopLeft)
+                       : clock.hAlign === Qt.AlignRight ? (sopra ? Item.BottomRight : Item.TopRight) : (sopra ? Item.Bottom : Item.Top)
         readonly property bool pill: clock.v("date_pill", true)
         readonly property string cs: clock.v("date_case", "upper")
         implicitWidth: dateText.implicitWidth + (pill ? 2 * clock.v("date_pillPadX", 20) : 0)

@@ -16,7 +16,7 @@ RowLayout {
     signal chiudi()
     Layout.fillWidth: true
     spacing: 16
-    // aperta da «Salute»: una freccia riporta lì
+    // aperta da «Salute» o da «Giornata»: una freccia riporta lì
     Rectangle {
         id: torna
         visible: typeof tornaA !== "undefined" && tornaA !== null && tornaA.nome !== ""
@@ -26,7 +26,7 @@ RowLayout {
         border.width: activeFocus ? 2 : 0; border.color: Theme.accent
         Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
         activeFocusOnTab: visible
-        Accessible.role: Accessible.Button; Accessible.name: "Torna a Salute"; Accessible.onPressAction: vai()
+        Accessible.role: Accessible.Button; Accessible.name: visible ? "Torna a " + tornaA.nome : ""; Accessible.onPressAction: vai()
         Keys.onReturnPressed: vai(); Keys.onSpacePressed: vai()
         Repeater { model: [-45, 45]
             Rectangle { required property real modelData

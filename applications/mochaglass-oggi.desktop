@@ -1,10 +1,36 @@
 [Desktop Entry]
 Type=Application
-Name=Oggi
-Keywords=oggi;agenda;impegni;meteo;calendario;
-Comment=Meteo, impegni, note e musica della giornata
+Name=Giornata
 Icon=mochaglass-oggi
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py oggi
 Categories=Utility;Qt;KDE;
 X-MochaGlass=true
 X-KDE-Shortcuts=Meta+Alt+O
+Comment=Riprendi da dove eri, impegni, cose da fare, musica e tempo d'uso
+Keywords=oggi;giornata;dove eravamo;note;tempo d'uso;settimana;il tuo mocha;anno;acqua;pause;impegni;meteo;
+Actions=dove;note;tempo;iltuomocha;benessere;
+
+[Desktop Action dove]
+Name=Dove eravamo
+Icon=mochaglass-dove
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py dove
+
+[Desktop Action note]
+Name=Note veloci
+Icon=mochaglass-note
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py note
+
+[Desktop Action tempo]
+Name=Tempo d'uso
+Icon=mochaglass-tempo
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py tempo
+
+[Desktop Action iltuomocha]
+Name=Il tuo Mocha
+Icon=mochaglass-iltuomocha
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py iltuomocha
+
+[Desktop Action benessere]
+Name=Acqua e pause
+Icon=mochaglass-benessere
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py benessere

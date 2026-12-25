@@ -156,7 +156,7 @@ class Agent:
                   "foto": avatar(p.pw_name), "prog": programma(r["details"])})
         self._req = r
         self._invia({"cmd": "mostra", "messaggio": r["messaggio"], "azione": r["azione"], "prog": r["prog"],
-                     "nome": r["nome"], "foto": r["foto"]})
+                     "nome": r["nome"], "foto": r["foto"], "altri": "" if r["uid"] == os.getuid() else "si"})
         self._sessione()
 
     def _sessione(self):
@@ -299,6 +299,7 @@ def ui_main():
         prog = Property(str, lambda s: s._g("prog"), notify=changed)
         nome = Property(str, lambda s: s._g("nome"), notify=changed)
         foto = Property(str, lambda s: s._g("foto"), notify=changed)
+        altri = Property(bool, lambda s: s._g("altri") == "si", notify=changed)      # serve la password di un'altra persona
         prompt = Property(str, lambda s: s._prompt, notify=changed)
         info = Property(str, lambda s: s._info, notify=changed)
         pronto = Property(bool, lambda s: s._attesa, notify=changed)

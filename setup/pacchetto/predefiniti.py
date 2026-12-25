@@ -176,10 +176,15 @@ theme=Darkly
     c["ksplashrc"] = "[KSplash]\nEngine=KSplashQML\nTheme=org.cristiano.mochaglass\n"
     c["kscreenlockerrc"] = ("[Daemon]\nLockGrace=10\nTimeout=10\n\n[Greeter][Wallpaper][org.kde.image][General]\n"
                             "Image=file://%s\nPreviewImage=file://%s\n" % (SFONDO_SISTEMA, SFONDO_SISTEMA))
+    # l'uscita aspettava 5 secondi fissi un avviso che non si chiudeva mai: così l'isola lo riceve e lo chiude (island.py)
+    c["plasma_workspace.notifyrc"] = "[Event/exitkde]\nAction=Popup\n"
     c["plasmanotifyrc"] = "[Notifications]\nPopupPosition=TopRight\nPopupTimeout=6000\n"
     # i file li trova la ricerca di Mocha, con la frase del documento: quella di KDE farebbe da doppione
     c["krunnerrc"] = "[General]\nFreeFloating=true\n\n[Plugins]\nbaloosearchEnabled=false\n"
-    c["dolphinrc"] = "[General]\nVersion=202\n\n[MainWindow]\nMenuBar=Disabled\n"
+    # senza «Version»: così Dolphin fa il suo primo avvio e tiene chiusi terminale, albero e informazioni
+    c["dolphinrc"] = "[MainWindow]\nMenuBar=Disabled\n"
+    # doppioni nel tasto destro: lo sfondo lo mette Mocha (tutti i monitor, accento), al telefono manda «Manda al telefono»
+    c["kservicemenurc"] = "[Show]\nkdeconnectfileitemaction=false\nwallpaperfileitemaction=false\n"
     c["kwalletrc"] = ("[Wallet]\nClose When Idle=false\nClose on Screensaver=false\nEnabled=true\nFirst Use=false\n"
                       "Leave Open=true\nPrompt on Open=false\nUse One Wallet=true\n")
     c["kglobalshortcutsrc"] = ("[kwin]\nMochaGlassFrost=Meta+Alt+F,none,Mocha OS: vetro appannato sulle finestre dietro\n"
@@ -191,6 +196,8 @@ theme=Darkly
     k = leggi(os.path.join(HOME, ".config/kitty/kitty.conf"))
     m = re.search(r"^cursor (#[0-9a-fA-F]{6})$", k, re.M)
     c["kitty/kitty.conf"] = k.replace(m.group(1), ACCENTO) if m else k
+    # gli aggiornamenti li segnala Mocha Store: l'avviso di Discover sarebbe un doppione
+    c["autostart/org.kde.discover.notifier.desktop"] = "[Desktop Entry]\nType=Application\nName=Discover\nHidden=true\n"
     c["autostart/mochaglass-benvenuto.desktop"] = (
         "[Desktop Entry]\nType=Application\nName=Benvenuto in Mocha OS\nIcon=mochaglass-benvenuto\n"
         "Exec=/usr/bin/mochaos benvenuto primo\nX-KDE-autostart-phase=2\nNoDisplay=true\nX-MochaGlass=true\n")

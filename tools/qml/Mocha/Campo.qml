@@ -19,7 +19,7 @@ Rectangle {
         id: t
         anchors.left: parent.left; anchors.leftMargin: 14; anchors.right: occhio.visible ? occhio.left : parent.right; anchors.rightMargin: occhio.visible ? 6 : 14
         height: parent.height; verticalAlignment: TextInput.AlignVCenter; clip: true      // risponde al clic su tutta l'altezza
-        color: Theme.text; font.family: "Inter"; font.pixelSize: 14; selectByMouse: true; selectionColor: Theme.alpha(Theme.accent, 0.5)
+        color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo); selectByMouse: true; selectionColor: Theme.alpha(Theme.accent, 0.5)
         echoMode: c.segreto && !c.visto ? TextInput.Password : TextInput.Normal
         activeFocusOnTab: true
         Accessible.name: c.nome
@@ -30,6 +30,6 @@ Rectangle {
         id: occhio
         visible: c.segreto; width: 36; height: parent.height; anchors.right: parent.right
         Ico { anchors.centerIn: parent; px: 16; name: c.visto ? "view-hidden-symbolic" : "view-visible-symbolic"; tinta: Theme.text; opacity: 0.8 }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: c.visto = !c.visto }
+        Tocca { nome: c.visto ? "Nascondi" : "Mostra"; raggio: 12; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: c.visto = !c.visto }
     }
 }

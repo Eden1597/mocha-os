@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tools import cleanup, pdf, reminders, slow  # noqa: E402
+from tools import cleanup, pdf, reminders, shutdown, slow  # noqa: E402
 
 NOW = datetime.datetime(2026, 12, 13, 18, 30)       # domenica
 
@@ -27,6 +27,31 @@ class Reminders(unittest.TestCase):
         self.check("ricordami lunedì prossimo alle 9 e mezza riunione con Giulia", "14/12 09:30", "Riunione con Giulia")
         self.check("ricordami il 5 di rinnovare l'assicurazione", "05/01 09:00", "Rinnovare l'assicurazione")
         self.check("ricordami alle 9 di sera di spegnere il forno", "13/12 21:00", "Spegnere il forno")
+
+    def test_come_si_parla(self):
+        self.check("ricordami stasera alle 8 cena da Marta", "13/12 20:00", "Cena da Marta")
+        self.check("ricordami domani sera alle 9 partita", "14/12 21:00", "Partita")
+        self.check("ricordami domani pomeriggio alle 3 visita", "14/12 15:00", "Visita")
+        self.check("ricordami stasera alle 21 film", "13/12 21:00", "Film")
+        self.check("ricordami stanotte alle 2 backup", "14/12 02:00", "Backup")
+        self.check("ricordami tra un’ora e mezza di partire", "13/12 20:00", "Partire")
+        self.check("ricordami tra 2 ore e 30 minuti treno", "13/12 21:00", "Treno")
+        self.check("ricordami tra un quarto d'ora la torta", "13/12 18:45", "La torta")
+        self.check("ricordami domani mattina alle 7 corsa", "14/12 07:00", "Corsa")
+        self.check("ricordami il 31 affitto", "31/12 09:00", "Affitto")
+        self.assertEqual(reminders.parse("ricordami il 29 febbraio festa", NOW)[0], datetime.datetime(2028, 2, 29, 9))
+
+    def test_orari_impossibili(self):
+        for t in ("alle 18:75 prova", "alle 25 prova", "tra 1000000000000 ore prova", "il 31/02/2027 prova"):
+            self.assertIsNone(reminders.parse("ricordami " + t, NOW), t)
+
+    def test_spegnimento(self):
+        for t, quando in (("spegni tra un'ora", "13/12 19:30"), ("spegni fra mezz'ora", "13/12 19:00"), ("sospendi tra 1h", "13/12 19:30"),
+                          ("spegni tra 45 min", "13/12 19:15"), ("spegni tra 1,5 ore", "13/12 20:00"), ("spegni alle 23 e mezza", "13/12 23:30"),
+                          ("spegni alle 11 di sera", "13/12 23:00"), ("spegni a mezzanotte", "14/12 00:00"), ("riavvia alle 7:30", "14/12 07:30")):
+            self.assertEqual(shutdown.parse(t, NOW)[1].strftime("%d/%m %H:%M"), quando, t)
+        for t in ("spegni tra 0 minuti", "spegni alle 24:70", "spegni", "spegni tra 99999999999 ore"):
+            self.assertIsNone(shutdown.parse(t, NOW), t)
 
     def test_no_when(self):
         self.assertIsNone(reminders.parse("ricordami di fare la spesa", NOW))

@@ -5,6 +5,7 @@ QWidget { background-color: #1e1e2e; color: #cdd6f4; selection-background-color:
 QLabel { background: transparent; }
 QPushButton { background-color: #313244; border: none; border-radius: 17px; padding: 9px 20px; font-weight: 600; }
 QPushButton:hover { background-color: #45475a; }
+QPushButton#view-button-back, QPushButton#view-button-next, QPushButton#view-button-cancel { icon-size: 0px; }
 QPushButton:disabled { color: #6c7086; background-color: #242436; }
 QPushButton#view-button-next { background-color: #f2b48c; color: #11111b; }
 QPushButton#view-button-next:hover { background-color: #f7cbae; }
@@ -19,10 +20,17 @@ QProgressBar { background-color: #313244; border: none; border-radius: 6px; heig
 QProgressBar::chunk { background-color: #f2b48c; border-radius: 6px; }
 QCheckBox::indicator, QRadioButton::indicator { width: 18px; height: 18px; border: 2px solid #6c7086; background: transparent; }
 QCheckBox::indicator { border-radius: 6px; } QRadioButton::indicator { border-radius: 11px; }
-QCheckBox::indicator:checked, QRadioButton::indicator:checked { background-color: #f2b48c; border-color: #f2b48c; }
+QCheckBox::indicator:checked { background-color: #f2b48c; border-color: #f2b48c; image: url(/usr/share/calamares/branding/mocha/segno.svg); }
+QRadioButton::indicator:checked { width: 8px; height: 8px; border: 7px solid #f2b48c; background-color: #11111b; }
 QScrollBar:vertical { background: transparent; width: 10px; } QScrollBar::handle:vertical { background: #45475a; border-radius: 5px; min-height: 30px; }
 QScrollBar::add-line, QScrollBar::sub-line { height: 0; width: 0; }
 QScrollArea, QFrame { border: none; }
 QToolTip { background-color: #313244; color: #cdd6f4; border: none; padding: 6px; }
 /* la legenda del disco ha le scritte nere fisse nel codice */
 PartitionLabelsView { background-color: #eff1f5; }
+/* la prova della tastiera nasce troppo stretta per la sua scritta */
+QLineEdit#LE_TestKeyboard { min-width: 210px; }
+/* nelle domande Calamares tiene pronto il «sì», che qui cancella il disco o interrompe l'installazione: rosso, come ogni conferma che fa danni */
+QMessageBox QPushButton:default { background-color: #f38ba8; color: #11111b; }
+QMessageBox QPushButton:default:hover { background-color: #f5a3ba; }
+QLineEdit#m_passphraseLineEdit, QLineEdit#m_confirmLineEdit { padding: 3px 10px; }

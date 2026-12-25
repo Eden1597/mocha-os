@@ -28,15 +28,25 @@ def clean(name):
     return re.sub(r"-{2,}", "-", n) or "file"
 
 
+def lecito(nome, base):
+    """Un nome che il disco accetta: senza «/» né caratteri di controllo, non vuoto, non troppo lungo."""
+    stem, ext = os.path.splitext(re.sub(r"[/\x00-\x1f]+", "-", nome))
+    if not stem.strip(" .") or stem == nome and stem.startswith(".") and not base.startswith("."):
+        return base
+    while len((stem + ext).encode()) > 240:          # 255 è il limite, e può servire « (2)»
+        stem = stem[:-1]
+    return stem + ext
+
+
 def plan(paths, mode, label="", start=1, find="", repl="", dates=None):
     """Nuovi nomi (solo il nome, stessa cartella). Senza collisioni con altri file o tra loro."""
-    out, taken = [], set()
     digits = max(2, len(str(start + len(paths) - 1)))
     if mode == "data":
         dates = dates or {p: shot_date(p) for p in paths}
         paths = sorted(paths, key=lambda p: dates[p])
+    voluti = {}
     for i, p in enumerate(paths):
-        d, base = os.path.split(p)
+        base = os.path.basename(p)
         stem, ext = os.path.splitext(base)
         if mode == "data":
             new = dates[p].strftime("%Y-%m-%d %H.%M.%S") + (" " + label.strip() if label.strip() else "") + ext.lower()
@@ -48,13 +58,51 @@ def plan(paths, mode, label="", start=1, find="", repl="", dates=None):
             new = (stem.replace(find, repl) if find else stem) + ext
         else:
             new = base
+        voluti[p] = lecito(new, base)
+    # chi tiene il suo nome lo tiene; chi lo cambia lascia libero quello vecchio, che un altro scelto può prendere
+    presi = {p for p in paths if voluti[p] == os.path.basename(p)}
+    liberi = set(paths) - presi
+    out = []
+    for p in paths:
+        d, new = os.path.dirname(p), voluti[p]
+        if p in presi:
+            out.append((p, new))
+            continue
         cand, k = new, 2
-        while (cand != base and os.path.exists(os.path.join(d, cand))) or cand in taken:
+        while (q := os.path.join(d, cand)) in presi or (os.path.lexists(q) and q not in liberi):
             s, e = os.path.splitext(new)
             cand, k = "%s (%d)%s" % (s, k, e), k + 1
-        taken.add(cand)
+        presi.add(q)
         out.append((p, cand))
     return out
+
+
+def esegui(pl):
+    """Rinomina in due passaggi, così gli scambi di nome non si pestano. Se qualcosa va storto rimette tutto com'era."""
+    fatti = []                                        # (adesso, prima)
+    def sposta(da, a):
+        if os.path.lexists(a):
+            raise FileExistsError(a)
+        os.rename(da, a)
+        fatti.append((a, da))
+    try:
+        tmp = []
+        for i, (p, n) in enumerate(pl):
+            if os.path.basename(p) != n:
+                d = os.path.dirname(p)
+                t = os.path.join(d, ".mocha-rinomina-%d-%d" % (os.getpid(), i))
+                sposta(p, t)
+                tmp.append((t, os.path.join(d, n)))
+        for t, finale in tmp:
+            sposta(t, finale)
+        return len(tmp)
+    except OSError:
+        for ora, prima in reversed(fatti):
+            try:
+                os.rename(ora, prima)
+            except OSError:
+                pass
+        return -1
 
 
 def main(cmd, args):
@@ -81,16 +129,13 @@ def main(cmd, args):
         @Slot(str, str, int, str, str, result=int)
         def apply(self, mode, label, start, find, repl):
             pl = plan(paths, mode, label, start, find, repl, dates)
-            # in due passaggi, cosi' gli scambi di nome tra i file selezionati non si pestano
-            tmp = []
-            for p, n in pl:
-                if os.path.basename(p) != n:
-                    t = p + ".mg-rinomina"
-                    os.rename(p, t)
-                    tmp.append((t, os.path.join(os.path.dirname(p), n)))
-            for t, final in tmp:
-                os.rename(t, final)
-            core.notify("File rinominati", "%d file" % len(tmp), "edit-rename")
-            return len(tmp)
+            n = esegui(pl)
+            if n < 0:
+                core.notify("Nomi non cambiati", "In questa cartella non si può scrivere, oppure un file è cambiato nel frattempo. È tutto come prima.", "dialog-warning")
+            elif n == 0:
+                core.notify("Niente da rinominare", "I nomi erano già così.", "edit-rename")
+            else:
+                core.notify("File rinominati" if n > 1 else "File rinominato", "%d file" % n if n > 1 else next(b for a, b in pl if os.path.basename(a) != b), "edit-rename")
+            return n
 
     return core.run("Rename", Api(), props={"fileCount": len(paths)})

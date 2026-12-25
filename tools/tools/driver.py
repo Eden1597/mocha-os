@@ -560,6 +560,8 @@ def controlla():
         return 0
     titolo = "Driver consigliato" if len(nuovi) == 1 else "%d driver consigliati" % len(nuovi)
     corpo = "; ".join("%s: %s" % (c["dispositivo"], c["titolo"]) for c in nuovi[:3])
+    if len(nuovi) == 1:                        # uno solo: prima che cosa, poi per quale dispositivo
+        titolo, corpo = nuovi[0]["titolo"], "Consigliato per " + nuovi[0]["dispositivo"]
     p = subprocess.Popen(["notify-send", "-a", "Mocha OS", "-i", "mochaglass-driver", "-A", "apri=Apri Driver", titolo, corpo],
                          stdout=subprocess.PIPE, text=True)
     # l'avviso è partito: non lo ripeto ai prossimi accessi (Driver resta nel menu per rivederlo)

@@ -60,12 +60,18 @@ PlasmoidItem {
         Layout.minimumWidth: 320; Layout.minimumHeight: 150
         Layout.preferredWidth: 560; Layout.preferredHeight: 230
         Quadrante {
+            id: quadrante
             anchors.fill: parent
             s: root.s; now: root.now; acc: accent.color
             // con le animazioni di KDE spente longDuration vale quasi zero: l'ora cambia e basta
             ritmo: Kirigami.Units.longDuration < 10 ? 0 : Kirigami.Units.longDuration / 250
+            // il suggerimento sale dal fondo, dove sta la data: finché c'è, l'orologio gli fa posto
+            transform: Translate {
+                y: sugg.aperto ? -Math.max(0, quadrante.fondo + 8 - sugg.y) : 0      // solo quanto serve
+                Behavior on y { NumberAnimation { duration: 300 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
+            }
         }
         // suggerimento intelligente: spegnimento programmato, cambio dell'ora legale, ore piccole
-        Hint { chiave: "clock" }
+        Hint { id: sugg; chiave: "clock" }
     }
 }

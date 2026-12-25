@@ -89,9 +89,14 @@ def e_codice(rel):
 def scrivi(dest, dati, modo):
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     tmp = dest + ".mochaos-nuovo"
-    with open(tmp, "wb") as f:
-        f.write(dati)
-    os.chmod(tmp, modo)
+    try:
+        with open(tmp, "wb") as f:
+            f.write(dati)
+        os.chmod(tmp, modo)
+    except OSError:                 # disco pieno: niente pezzi a metà in giro, si finisce al prossimo accesso
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
     if os.path.isdir(dest) and not os.path.islink(dest):
         shutil.rmtree(dest)
     os.replace(tmp, dest)           # sostituisce anche un collegamento, senza seguirlo
@@ -562,6 +567,8 @@ def pannelli(attesa=90, calmo=30):
         elif time.monotonic() - buono >= calmo:
             break
         time.sleep(3)
+    # le scorciatoie di Hover, menu ed elenco dei tasti: Plasma le usa ma non le scrive, e dall'accesso dopo sono morte
+    subprocess.run([sys.executable, os.path.join(HOME, ".local/share/mochaglass-guard/guard.py"), "--tasti"], check=False)
     if volte:
         print("Impostazioni dei widget rimesse a posto: %d" % len(volte))
 
@@ -594,6 +601,9 @@ def dopo(prima_volta, ver, vecchia, cambiati, arrivati=()):
         if u:
             sh("systemctl", "--user", "enable", *u)
             sh("systemctl", "--user", "start", "--no-block", *u)
+        # lo schermo bloccato si rifà all'inizio dell'accesso, prima di questa copia: senza, resterebbe quello vecchio fino all'accesso dopo
+        if any(r.startswith(".local/share/mochaglass-lockscreen/") for r in cambiati):
+            sh("systemctl", "--user", "restart", "--no-block", "mochaglass-lockscreen.service")
     if any(r.startswith(".local/share/applications/") for r in cambiati):
         sh("kbuildsycoca6")
     # dentro la sessione (dopo un «dnf upgrade»): avviso; all'accesso non serve, si vede già tutto

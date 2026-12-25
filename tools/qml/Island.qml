@@ -189,14 +189,14 @@ QtObject {
             return
         }
         root.open = false
-        if (v && !stessa && v.urgent) root.urgenti = root.urgenti.concat([v]).slice(-20)
+        if (v && !stessa && (v.urgent || v.resta)) root.urgenti = root.urgenti.concat([v]).slice(-20)
         root.urgenti = root.urgenti.filter(u => u.id !== n.id)
         root.note = Object.assign({ key: stessa ? v.key : "n" + n.id + "-" + Date.now(), kind: "note" }, n)
         conta()
     }
-    function conta() {               // quanto resta: gli urgenti finché non li tocchi
+    function conta() {               // quanto resta: urgenti e promemoria finché non li tocchi
         const n = root.note
-        if (!n || n.urgent) { noteEnd.stop(); return }
+        if (!n || n.urgent || n.resta) { noteEnd.stop(); return }
         noteEnd.interval = n.nostra && n.timeout > 0 ? Math.max(2500, Math.min(15000, n.timeout)) : 7000
         noteEnd.restart()
     }
@@ -279,7 +279,11 @@ QtObject {
                                                                : LayerShell.Window.KeyboardInteractivityNone
 
         // solo l'isola riceve i clic: il resto della finestra e' trasparente anche al mouse
-        function updateMask() { api.setMask(win, pill.x - 2, pill.y, pill.width + 4, pill.height + 4) }
+        function updateMask() { if (scosta) api.setMask(win, 0, 0, 1, 1); else api.setMask(win, pill.x - 2, pill.y, pill.width + 4, pill.height + 4) }
+        // mentre scegli la zona di una foto l'isola si scosta: sotto ci sono gli strumenti per disegnare
+        readonly property bool scosta: !!root.st.scosta
+        onScostaChanged: updateMask()
+        contentItem.opacity: scosta ? 0 : 1
         // monitor: quello scelto (clic destro sull'isola lo cambia), altrimenti il principale di KDE
         function placeOn(name, force) {
             for (const s of Qt.application.screens) if (s.name === name) {
@@ -437,7 +441,7 @@ QtObject {
                 anchors.fill: parent
                 keys: ["text/uri-list"]
                 onEntered: (drag) => { if (!drag.hasUrls) { drag.accepted = false; return }
-                    root.open = false; if (root.note && !root.note.urgent) root.dismissNote()
+                    root.open = false; if (root.note && !root.note.urgent && !root.note.resta) root.dismissNote()
                     root.flash = { key: "lascia", sopra: true, kind: "generic", icon: "document-import", color: root.acc, text: "Lascia qui", sub: "Converti o tieni nello scaffale",
                                    short: "", until: Date.now() + 60000, actions: [] } }
                 onExited: if (root.flash && root.flash.key === "lascia") root.flash = null
@@ -861,7 +865,7 @@ QtObject {
                     ["edit-cut", "Taglia", "key", "taglia"], ["klipper-symbolic", "Appunti", "appunti", ""],
                     ["view-refresh", "Converti copiato", "converti", ""], ["edit-select-text", "Testo dallo schermo", "ocr", ""],
                     ["camera-photo-symbolic", "Cattura", "cattura", ""], ["media-record", "Registra schermo", "registra", ""],
-                    ["mochaglass-cattura-lunga", "Cattura lunga", "mt", "cattura-lunga"], ["mochaglass-sottotitoli", "Sottotitoli", "mt", "sottotitoli"],
+                    ["mochaglass-cattura-lunga", "Cattura lunga", "mt", "cattura-lunga"], ["mochaglass-sottotitoli", "Sottotitoli", "mt", "sottotitoli"], ["audio-input-microphone-symbolic", "Detta ovunque", "mt", "detta"],
                     ["zoom-select", "Mocha Lens", "lens", ""], ["edit-paste-in-place-symbolic", "Incolla come…", "incolla", ""], ["insert-text", "Frasi pronte", "frasi", ""],
                     ["smiley", "Emoji", "emoji", ""], ["view-pim-notes", "Note", "note", ""],
                     ["color-picker-symbolic", "Contagocce", "mt", "colore"], ["speedometer", "Perché è lento?", "mt", "lento"], ["question", "Perché non si apre", "mt", "perche"]]

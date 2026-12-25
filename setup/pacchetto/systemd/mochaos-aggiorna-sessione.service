@@ -1,5 +1,7 @@
 [Unit]
 Description=Mocha OS: aggiornamento arrivato durante la sessione
+# non per gli utenti di sistema: quello della schermata di accesso si ritroverebbe tutta Mocha OS in casa
+ConditionUser=!@system
 
 [Service]
 Type=oneshot

@@ -390,6 +390,13 @@ class Servizio(unittest.TestCase):
         self.assertNotIn("testo", r)
         self.p.ritira()                                                          # «Annulla»: anche il codice già dato non vale più
         self.assertIn("errore", self.op(tel, op="prendi", file=r["mandati"][0]["id"], da=0)[0])
+        for nome in ("Lista è #1 100%.md", "strano.qwxyz"):                      # estensioni che il sistema può non riconoscere
+            f = os.path.join(self.d, nome)
+            open(f, "wb").write(b"# ciao")
+            self.p.offri([f])
+            m = self.op(tel, op="guarda", solo=True)[0]["mandati"]
+            self.assertEqual([x["nome"] for x in m], [nome])
+            self.assertEqual(self.op(tel, op="prendi", file=m[0]["id"], da=0)[1], b"# ciao")
         vuoto = os.path.join(self.d, "vuoto.txt")
         open(vuoto, "w").close()
         self.p.offri([vuoto])
@@ -475,6 +482,107 @@ class Servizio(unittest.TestCase):
         tel, _ = self.telefono()
         self.assertEqual(self.op(tel, b"12345", op="file", file="a", nome="a", peso=3, da=0), 403)
         self.assertEqual(self.http("GET", "/")[0], 200)
+
+
+# Apre la finestra «Telefono» vera, fuori schermo e con un servizio finto, e ci lascia sopra dei file come fa Dolphin. Stampa ciò che arriva al servizio.
+LASCIA = r"""
+import json, os, sys
+sys.path.insert(0, sys.argv[1])
+from PySide6.QtCore import QObject, QTimer, QMimeData, QUrl, QPointF, QPoint, Qt, QCoreApplication, QEvent, Signal, Slot
+from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QGuiApplication, QMouseEvent
+from tools import ponte as P, telefono
+come, file = sys.argv[2], sys.argv[3:]
+KC = {"id": "", "nome": "", "tipo": "", "qui": False, "batteria": -1, "carica": False, "android": False}
+T = {"motore": True, "puoInstallare": True, "abbinato": True, "nome": "iPhone", "qui": True, "batteria": 82, "messaggi": True, "contatti": True, "permesso": True,
+     "audio": "pc", "bloccato": False, "acceso": True, "schermo": True, "aperto": False, "scrcpy": True, "kc": KC}
+class Tel(QObject):
+    stato = Signal("QVariantMap"); conversazioni = Signal("QVariantList"); contatti = Signal("QVariantList"); esito = Signal(str, bool)
+    mandato = Signal(bool); abbina = Signal("QVariantMap"); android = Signal("QVariantMap"); apri = Signal(str, str)
+    @Slot()
+    def pronta(self): QTimer.singleShot(100, lambda: self.stato.emit(T))
+    @Slot()
+    def aggiorna(self): pass
+    def chiudi(self): pass
+STATO = {"op": "stato", "attivo": True, "reti": ["Casa"], "porta": True, "rete": "Casa", "scelta": True, "qui": True, "usa": "", "mandati": 0, "telecomando": True,
+         "chiede": False, "dispositivi": [{"id": "a", "nome": "iPhone", "mandati": 0, "quando": "20/12", "condividi": True, "comanda": True, "fermo": False, "qui": True}]}
+def guasto(*e): sys.__excepthook__(*e); os._exit(1)
+sys.excepthook = guasto
+def cerca(i, che):
+    if che(i) and i.isVisible(): return i
+    for c in i.childItems():
+        r = cerca(c, che)
+        if r: return r
+def dillo(m): print(json.dumps(m, ensure_ascii=False), flush=True)
+def prova():
+    w = next(w for w in QGuiApplication.topLevelWindows() if w.isVisible())
+    i = cerca(w.contentItem(), lambda i: i.property("text") == "Trascina qui un file")
+    p = i.mapToScene(QPointF(i.width() / 2, i.height() / 2))
+    L, N = Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier
+    if come == "trascina":
+        m = QMimeData(); m.setUrls([QUrl.fromLocalFile(f) for f in file])
+        for e in (QDragEnterEvent(p.toPoint(), Qt.CopyAction, m, L, N), QDragMoveEvent(p.toPoint(), Qt.CopyAction, m, L, N), QDropEvent(p, Qt.CopyAction, m, L, N)):
+            QCoreApplication.sendEvent(w, e)
+    else:
+        for t in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonRelease):
+            QCoreApplication.sendEvent(w, QMouseEvent(t, p, p, L, L, N))
+    def fine():
+        t = [x for x in ("File pronto", "File pronti", "Posso mandare solo file", "Non trovo") if cerca(w.contentItem(), lambda i: str(i.property("text") or "").startswith(x))]
+        dillo({"op": "scritta", "testo": t}); os._exit(0)
+    QTimer.singleShot(1500, fine)
+class Filo:
+    def __init__(self, riceve, all_inizio=()): self.riceve, self.via = riceve, False
+    def manda(self, m):
+        if m["op"] == "stato":
+            self.riceve(STATO)
+            if not self.via: self.via = True; QTimer.singleShot(1200, prova)
+        else: dillo(m)
+P.Filo, telefono.gia_aperta, telefono.crea = Filo, lambda *a: False, lambda *a: Tel()
+P.finestra()
+"""
+
+
+class Finestra(unittest.TestCase):
+    """I file lasciati sulla finestra, o scelti con il clic, arrivano davvero al servizio."""
+    def lascia(self, come, *file):
+        d = tempfile.mkdtemp()
+        os.makedirs(d + "/bin")
+        with open(d + "/bin/kdialog", "w") as f:                                # la scelta dei file, già fatta
+            f.write("#!/bin/sh\ncat <<'X'\n%s\nX\n" % "\n".join(file))
+        os.chmod(d + "/bin/kdialog", 0o755)
+        os.makedirs(d + "/run", 0o700)
+        env = dict({k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")}, HOME=d, XDG_RUNTIME_DIR=d + "/run", XDG_CONFIG_HOME=d + "/.config",
+                   XDG_CACHE_HOME=d + "/.cache", XDG_DATA_HOME=d + "/.local/share", QT_QPA_PLATFORM="offscreen", MT_NOMON="1", PATH=d + "/bin:" + os.environ["PATH"],
+                   DBUS_SESSION_BUS_ADDRESS="unix:path=/non/esiste")
+        r = subprocess.run([sys.executable, "-c", LASCIA, QUI, come, *file], env=env, capture_output=True, text=True, timeout=20)
+        m = [json.loads(x) for x in r.stdout.splitlines() if x.startswith("{")]
+        self.assertTrue(m, r.stderr[-1500:])
+        return m
+
+    def nomi(self):
+        d = os.path.join(tempfile.mkdtemp(), "Mocha Glass – perché è così")
+        os.makedirs(d)
+        ff = [os.path.join(d, n) for n in ("appunti.md", "Lista è #1 100%.md", "strano.qwxyz", "senza estensione")]
+        for f in ff:
+            with open(f, "w") as fh:
+                fh.write("ciao")
+        return d, ff
+
+    def test_trascina(self):
+        d, ff = self.nomi()
+        m = self.lascia("trascina", *ff, d)                                     # la cartella in mezzo si salta
+        self.assertEqual(m[0], {"op": "offri", "file": ff, "a": "a"})
+        self.assertEqual(m[-1]["testo"], ["File pronti"])
+        self.assertEqual(self.lascia("trascina", ff[0])[-1]["testo"], ["File pronto"])
+
+    def test_trascina_cartella(self):
+        d, _ = self.nomi()
+        self.assertEqual(self.lascia("trascina", d), [{"op": "scritta", "testo": ["Posso mandare solo file"]}])
+        self.assertEqual(self.lascia("trascina", d + "/sparito.md"), [{"op": "scritta", "testo": ["Non trovo"]}])
+
+    def test_clic(self):
+        _, ff = self.nomi()
+        m = self.lascia("clic", *ff)
+        self.assertEqual(m[0], {"op": "offri", "file": ff, "a": "a"})
 
 
 if __name__ == "__main__":

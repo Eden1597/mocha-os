@@ -99,14 +99,24 @@ PlasmoidItem {
     }
     fullRepresentation: Item {}
 
+    // la primissima ricerca si perdeva: KRunner non aspetta i servizi di Mocha OS se sono ancora spenti. Alla prima apertura si
+    // accendono, e la ricerca parte appena hanno risposto (al più dopo un secondo e mezzo)
+    property bool cercaPronta: false
+    P5Support.DataSource { id: sveglia; engine: "executable"; onNewData: s => { disconnectSource(s); root.cercaPronta = true } }
+    Timer { id: svegliaMax; interval: 1500; onTriggered: root.cercaPronta = true }
+    function svegliaServizi() {
+        if (cercaPronta || svegliaMax.running) return
+        svegliaMax.start()
+        sveglia.connectSource("for s in extra modes; do gdbus call --session --timeout 2 --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.StartServiceByName org.cristiano.mochaglass.$s 0 & done; wait")
+    }
     Kicker.RunnerModel {
         id: runnerModel
         appletInterface: root
         mergeResults: true
-        runners: ["mochaglass-modes", "mochaglass-extra", "krunner_services", "krunner_systemsettings", "krunner_sessions", "krunner_powerdevil",
+        runners: ["mochaglass-modes", "mochaglass-extra", "krunner_services", "krunner_sessions", "krunner_powerdevil",
                   "baloosearch", "calculator", "unitconverter", "locations", "krunner_recentdocuments",
                   "krunner_shell", "krunner_webshortcuts", "windows", "krunner_placesrunner"]
-        query: field.text
+        query: root.cercaPronta ? field.text : ""
     }
     readonly property var results: runnerModel.count > 0 ? runnerModel.modelForRow(0) : null
 
@@ -180,6 +190,7 @@ PlasmoidItem {
 
     function toggle() {
         if (win.visible && !closing) { close(); return }
+        svegliaServizi()
         // chiediamo a KWin qual è lo schermo attivo, poi apriamo lì
         exec.connectSource("gdbus call --session --dest org.kde.KWin --object-path /KWin --method org.kde.KWin.activeOutputName #" + Date.now())
     }
@@ -300,16 +311,16 @@ PlasmoidItem {
                         placeholderText: root.voiceState ? "Ti ascolto… parla pure" : root.voiceHint || "Cerca app, file, risposte…"
                         placeholderTextColor: Qt.alpha(root.fg, 0.45)
                         selectByMouse: true
-                        onTextChanged: { list.currentIndex = 0; if (root.aiQ && text.trim().replace(/^\?\s*/, "") !== root.aiQ) { root.aiQ = ""; root.aiAnswer = "" } }
+                        onTextChanged: { list.mossa = false; list.currentIndex = 0; if (root.aiQ && text.trim().replace(/^\?\s*/, "") !== root.aiQ) { root.aiQ = ""; root.aiAnswer = "" } }
                         Keys.onEscapePressed: root.close()
                         Keys.onReturnPressed: e => {
                             if ((e.modifiers & Qt.ControlModifier) && root.mostraInCartella(list.currentIndex)) return
                             root.aiMode ? root.askInline() : root.launch(list.currentIndex)
                         }
                         Keys.onEnterPressed: root.aiMode ? root.askInline() : root.launch(list.currentIndex)
-                        Keys.onDownPressed: list.incrementCurrentIndex()
-                        Keys.onUpPressed: list.decrementCurrentIndex()
-                        Keys.onTabPressed: list.incrementCurrentIndex()
+                        Keys.onDownPressed: { list.mossa = true; list.incrementCurrentIndex() }
+                        Keys.onUpPressed: { list.mossa = true; list.decrementCurrentIndex() }
+                        Keys.onTabPressed: { list.mossa = true; list.incrementCurrentIndex() }
                         Keys.onPressed: e => { if (e.key === Qt.Key_D && (e.modifiers & Qt.ControlModifier)) { root.toggleVoice(); e.accepted = true } }
                     }
                     PC3.BusyIndicator {
@@ -361,6 +372,18 @@ PlasmoidItem {
                         model: root.righe > 0 ? root.results : null      // l'elenco entra a finestra già aperta
                         clip: true
                         currentIndex: 0
+                        // si parte da chi si chiama come hai scritto («wifi» è Wi-Fi, non la calcolatrice «scientifica»), poi decidono le frecce: come nel menu
+                        property bool mossa: false
+                        function piana(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "") }
+                        function migliore() {
+                            const q = piana(field.text), m = root.results
+                            for (let i = 0; q.length > 1 && m && i < Math.min(count, 12); i++)
+                                if (piana(m.data(m.index(i, 0), Qt.DisplayRole)).startsWith(q)) return i
+                            return 0
+                        }
+                        function scegli() { if (!mossa && count > 0) currentIndex = migliore() }
+                        onCountChanged: Qt.callLater(scegli)
+                        Connections { target: runnerModel; function onQueryingChanged() { if (!runnerModel.querying) list.scegli() } }
                         boundsBehavior: Flickable.StopAtBounds
                         highlightMoveDuration: 140
                         highlightResizeDuration: 0
@@ -439,7 +462,7 @@ PlasmoidItem {
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 property bool ignora: false       // il clic che chiude il menu non apre anche il risultato sotto
                                 onPressed: ignora = menuRisultato.visible || Date.now() - root.menuChiuso < 50
-                                onEntered: list.currentIndex = index
+                                onEntered: { list.mossa = true; list.currentIndex = index }
                                 onClicked: mouse => {
                                     if (ignora && mouse.button !== Qt.RightButton) return
                                     if (mouse.button !== Qt.RightButton) { root.launch(index); return }
@@ -530,7 +553,7 @@ PlasmoidItem {
                         }
                         PC3.Label {
                             anchors.centerIn: parent
-                            visible: field.text !== "" && root.trovati === 0 && !runnerModel.querying
+                            visible: field.text !== "" && root.trovati === 0 && root.cercaPronta && !runnerModel.querying
                             text: "Nessun risultato per «" + field.text + "»"
                             opacity: 0.6
                             color: root.fg

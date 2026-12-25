@@ -28,6 +28,7 @@ ColumnLayout {
 
 
     QQC2.Label {
+        id: nome
         Layout.preferredWidth: win.stretta ? 150 : 230
         Layout.fillWidth: p.type === "bool"      // accanto a un interruttore c'è posto: niente testi tagliati
         Layout.alignment: Qt.AlignVCenter
@@ -35,8 +36,8 @@ ColumnLayout {
         color: Theme.text
         elide: Text.ElideRight
         font.weight: row.changed ? Font.DemiBold : Font.Normal
-        QQC2.ToolTip.text: p.help || (p.label + "  ·  " + p.id)
-        QQC2.ToolTip.visible: lma.containsMouse
+        QQC2.ToolTip.text: p.help || p.label
+        QQC2.ToolTip.visible: lma.containsMouse && (!!p.help || nome.truncated)
         QQC2.ToolTip.delay: 600
         MouseArea { id: lma; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
     }

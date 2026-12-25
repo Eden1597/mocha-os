@@ -1,0 +1,36 @@
+[Desktop Entry]
+Type=Application
+Name=Cattura
+Keywords=cattura;schermata;screenshot;foto;video;registra;testo;ocr;pagina;lunga;colore;contagocce;lens;
+Comment=Foto, video, testo, pagina intera o colore dallo schermo
+Icon=mochaglass-cattura
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py cattura
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true
+X-KDE-Shortcuts=Meta+Alt+C
+Actions=foto;testo;lunga;colore;lens;
+
+[Desktop Action foto]
+Name=Foto
+Icon=mochaglass-cattura
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py cattura foto
+
+[Desktop Action testo]
+Name=Copia il testo
+Icon=mochaglass-cattura
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py cattura testo
+
+[Desktop Action lunga]
+Name=Cattura lunga
+Icon=mochaglass-cattura-lunga
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py cattura-lunga
+
+[Desktop Action colore]
+Name=Contagocce
+Icon=mochaglass-colore
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py colore
+
+[Desktop Action lens]
+Name=Mocha Lens
+Icon=mochaglass-lens
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py lens

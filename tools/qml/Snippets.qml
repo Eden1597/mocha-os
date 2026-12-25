@@ -54,7 +54,7 @@ Window {
                     selectionColor: Theme.alpha(Theme.accent, 0.5)
                     id: q
                     Layout.fillWidth: true
-                    font.pixelSize: 20; font.family: "Inter"; color: Theme.text
+                    font.pixelSize: Math.round(20 * Theme.testo); font.family: "Inter"; color: Theme.text
                     onTextChanged: { win.sel = 0; win.refresh() }
                     Keys.onDownPressed: win.sel = Math.min(win.items.length - 1, win.sel + 1)
                     Keys.onUpPressed: win.sel = Math.max(0, win.sel - 1)
@@ -112,7 +112,7 @@ Window {
                     selectionColor: Theme.alpha(Theme.accent, 0.5)
                     id: inp
                     anchors.fill: parent; leftPadding: 12; rightPadding: 12; topPadding: 12; bottomPadding: 12
-                    font.pixelSize: 14; font.family: "Inter"; color: Theme.text; wrapMode: TextEdit.Wrap
+                    font.pixelSize: Math.round(14 * Theme.testo); font.family: "Inter"; color: Theme.text; wrapMode: TextEdit.Wrap
                     selectByMouse: true
                     Keys.onTabPressed: nextItemInFocusChain().forceActiveFocus()
                     Keys.onEscapePressed: { win.editing = null; q.forceActiveFocus() }

@@ -75,7 +75,7 @@ RowLayout {
                 border.width: chi.activeFocus ? 2 : 0; border.color: Theme.accent
                 RowLayout { anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 6; spacing: 8
                     Txt { text: "A:"; size: 14; alpha: 0.6 }
-                    TextInput { Destro {} id: chi; selectionColor: Theme.alpha(Theme.accent, 0.5); Layout.fillWidth: true; visible: !m.scelto; color: Theme.text; font.family: "Inter"; font.pixelSize: 14; clip: true; activeFocusOnTab: true
+                    TextInput { Destro {} id: chi; selectionColor: Theme.alpha(Theme.accent, 0.5); Layout.fillWidth: true; visible: !m.scelto; color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo); clip: true; activeFocusOnTab: true
                         Accessible.name: "Cerca un contatto o scrivi un numero"
                         onTextChanged: cerca.restart()
                         Timer { id: cerca; interval: 250; onTriggered: { if (chi.text.trim().length > 1) tel.cerca(chi.text.trim()); else m.trovati = [] } }
@@ -120,7 +120,7 @@ RowLayout {
                         Column { id: dentro; x: 14; y: 9; width: parent.width - 28; spacing: 2
                             Txt { visible: text !== ""; width: parent.width; text: b.d.da; size: 12; font.weight: Font.DemiBold; color: Theme.accent; textFormat: Text.PlainText }
                             // testo semplice: un messaggio non può disegnare niente, né caricare immagini dalla rete
-                            TextEdit { Destro {} id: t; width: parent.width; text: b.d.testo || "Allegato: aprilo sull'iPhone"; font.family: "Inter"; font.pixelSize: 14; color: Theme.text
+                            TextEdit { Destro {} id: t; width: parent.width; text: b.d.testo || "Allegato: aprilo sull'iPhone"; font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo); color: Theme.text
                                        wrapMode: Text.Wrap; readOnly: true; selectByMouse: true; textFormat: TextEdit.PlainText; selectionColor: Theme.accent; selectedTextColor: Theme.crust }
                             Txt { id: ora; anchors.right: parent.right; text: m.quando(b.d.quando); size: 12; alpha: 0.6; font.features: { "tnum": 1 } } }
                     }
@@ -149,7 +149,7 @@ RowLayout {
                     border.width: campo.activeFocus ? 2 : 0; border.color: Theme.accent
                     Flickable { id: scorri; anchors.fill: parent; anchors.margins: 10; anchors.leftMargin: 14; anchors.rightMargin: 14; clip: true; contentHeight: campo.contentHeight; boundsBehavior: Flickable.StopAtBounds
                         TextEdit { Destro {} id: campo; width: scorri.width; height: Math.max(implicitHeight, scorri.height); enabled: !!m.st.messaggi && !m.parte; textFormat: TextEdit.PlainText
-                            font.family: "Inter"; font.pixelSize: 14; color: Theme.text; wrapMode: Text.Wrap; selectByMouse: true; selectionColor: Theme.accent; selectedTextColor: Theme.crust; activeFocusOnTab: true
+                            font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo); color: Theme.text; wrapMode: Text.Wrap; selectByMouse: true; selectionColor: Theme.accent; selectedTextColor: Theme.crust; activeFocusOnTab: true
                             Accessible.name: "Scrivi un messaggio"
                             onCursorRectangleChanged: { const c = cursorRectangle; if (c.y < scorri.contentY) scorri.contentY = c.y; else if (c.y + c.height > scorri.contentY + scorri.height) scorri.contentY = c.y + c.height - scorri.height }
                             Keys.onReturnPressed: e => { if (e.modifiers & Qt.ShiftModifier) e.accepted = false; else m.manda() }

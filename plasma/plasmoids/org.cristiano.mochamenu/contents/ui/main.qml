@@ -45,6 +45,9 @@ PlasmoidItem {
     property string page: "home"            // home | all
     readonly property bool searching: query.length > 0
     property string query: ""
+    property int scelta: -1                 // app scelta con le frecce, -1 = nessuna
+    onPageChanged: scelta = -1
+    onQueryChanged: scelta = -1
 
     Plasmoid.icon: Plasmoid.configuration.icon
     toolTipMainText: "Applicazioni"
@@ -67,7 +70,8 @@ PlasmoidItem {
     onExpandedChanged: if (root.expanded) { Qt.callLater(() => { root.expanded = false }); if (Date.now() - attivatoAt > 400) aperto = !aperto }
     onApertoChanged: {
         if (!aperto) { aggiornaApp.restart(); return }
-        page = "home"
+        svegliaServizi()
+        page = "home"; scelta = -1
         query = ""
         // l'elenco delle app NON si ricostruisce qui: bloccava la barra ~200 ms prima dell'animazione.
         // Si aggiorna da solo quando installi/togli app, e a menu chiuso (vedi aggiornaApp).
@@ -140,14 +144,24 @@ PlasmoidItem {
         function onRefreshed() { root.allApps = rootModel.count > 0 ? rootModel.modelForRow(0) : null }
     }
 
+    // la primissima ricerca si perdeva: KRunner non aspetta i servizi di Mocha OS se sono ancora spenti. Alla prima apertura si
+    // accendono, e la ricerca parte appena hanno risposto (al più dopo un secondo e mezzo)
+    property bool cercaPronta: false
+    P5Support.DataSource { id: sveglia; engine: "executable"; onNewData: s => { disconnectSource(s); root.cercaPronta = true } }
+    Timer { id: svegliaMax; interval: 1500; onTriggered: root.cercaPronta = true }
+    function svegliaServizi() {
+        if (cercaPronta || svegliaMax.running) return
+        svegliaMax.start()
+        sveglia.connectSource("for s in extra modes; do gdbus call --session --timeout 2 --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.StartServiceByName org.cristiano.mochaglass.$s 0 & done; wait")
+    }
     Kicker.RunnerModel {
         id: runnerModel
         appletInterface: root
         favoritesModel: rootModel.favoritesModel
         mergeResults: true
-        runners: ["krunner_services", "krunner_systemsettings", "krunner_sessions", "krunner_powerdevil",
+        runners: ["mochaglass-extra", "krunner_services", "krunner_sessions", "krunner_powerdevil",
                   "baloosearch", "calculator", "unitconverter", "locations", "krunner_recentdocuments"]
-        query: root.query
+        query: root.cercaPronta ? root.query : ""
     }
     readonly property var results: runnerModel.count > 0 ? runnerModel.modelForRow(0) : null
 
@@ -246,7 +260,8 @@ PlasmoidItem {
         scale: mfx.scaleV
         transform: Translate { y: mfx.liftY }
         readonly property bool hot: ma.containsMouse && mfx.style !== "none"
-        readonly property bool on: ma.pressed || hot || tile.GridView.isCurrentItem && tile.grid && tile.grid.activeFocus
+        readonly property bool scelto: root.scelta === idx && (root.page === "all") === !reorder && !root.searching
+        readonly property bool on: ma.pressed || hot || scelto || tile.GridView.isCurrentItem && tile.grid && tile.grid.activeFocus
         readonly property string selStyle: root.sv("selStyle", "fill")
         HoverFx { id: mfx; anchors.margins: 3; style: root.sv("hoverFx", "lighten"); click: root.sv("clickFx", "none"); hovered: ma.containsMouse; accent: root.accent; radius: bg.radius }
         RectangularGlow {
@@ -261,7 +276,7 @@ PlasmoidItem {
             color: !tile.on ? "transparent"
                  : tile.selStyle === "fill" ? (ma.pressed ? Qt.rgba(1, 1, 1, root.sv("hover", 0.09) + 0.07) : Qt.rgba(1, 1, 1, root.sv("hover", 0.09)))
                  : tile.selStyle === "glow" ? Qt.alpha(root.accent, 0.16) : tile.selStyle === "bar" ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
-            border.width: tile.on && (tile.selStyle === "outline" || tile.selStyle === "glow") ? 2 : 0
+            border.width: tile.scelto || tile.on && (tile.selStyle === "outline" || tile.selStyle === "glow") ? 2 : 0
             border.color: root.accent
             Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
             Rectangle {
@@ -373,6 +388,7 @@ PlasmoidItem {
             }
         }
         MouseArea { id: moMa; anchors.fill: parent; hoverEnabled: true; onClicked: mo.clicked() }
+        Premi { anchors.margins: 3; raggio: 13; nome: mo.kind + ", " + mo.title; tinta: root.accent; onPremuto: mo.clicked() }
     }
 
     component SectionTitle: RowLayout {
@@ -396,6 +412,7 @@ PlasmoidItem {
                 Kirigami.Icon { implicitWidth: 12; implicitHeight: 12; source: "go-next-symbolic"; isMask: true; color: root.fg }
             }
             MouseArea { id: actMa; anchors.fill: parent; hoverEnabled: true; onClicked: stl.actionClicked() }
+            Premi { nome: stl.action; tinta: root.accent; onPremuto: stl.actionClicked() }
         }
     }
 
@@ -411,6 +428,7 @@ PlasmoidItem {
         Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
         Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: rb.icon; isMask: true; color: root.fg }
         MouseArea { id: rbMa; anchors.fill: parent; hoverEnabled: true; onClicked: rb.clicked() }
+        Premi { nome: rb.tip || "Indietro"; tinta: root.accent; onPremuto: rb.clicked() }
         PC3.ToolTip { text: rb.tip; visible: rbMa.containsMouse && rb.tip !== ""; delay: 500 }
     }
 
@@ -432,6 +450,11 @@ PlasmoidItem {
                 search.forceActiveFocus()
             }
         }
+
+        // cambiata pagina, il pulsante premuto sparisce: si torna alla ricerca. Esc fa un passo alla volta anche dai pulsanti
+        Connections { target: root; function onPageChanged() { search.forceActiveFocus() } }
+        Keys.onShortcutOverride: e => e.accepted = e.key === Qt.Key_Escape && root.page !== "home"
+        Keys.onEscapePressed: { if (root.page !== "home") root.page = "home"; else root.aperto = false }
 
         ColumnLayout {
             id: body
@@ -484,8 +507,10 @@ PlasmoidItem {
                         }
                     }
 
-                    SectionTitle { text: "Riprendi"; Layout.topMargin: 4 }
+                    readonly property bool daRiprendere: recentDocs.count > 0 || !!root.mom.gioco || !!root.mom.musica
+                    SectionTitle { visible: parent.daRiprendere; text: "Riprendi"; Layout.topMargin: 4 }
                     RowLayout {
+                        visible: parent.daRiprendere
                         Layout.fillWidth: true
                         spacing: 8
                         // ultimo documento
@@ -516,7 +541,7 @@ PlasmoidItem {
                     }
 
                     SectionTitle { visible: (root.mom.app || []).length > 0; Layout.topMargin: 6
-                                   text: ({ "Mattina": "Per la mattina", "Pomeriggio": "Per il pomeriggio", "Sera": "Per la sera", "Notte": "Per la notte" })[root.mom.momento] || "Per adesso" }
+                                   text: root.mom.inizio ? "Per iniziare" : ({ "Mattina": "Per la mattina", "Pomeriggio": "Per il pomeriggio", "Sera": "Per la sera", "Notte": "Per la notte" })[root.mom.momento] || "Per adesso" }
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 4
@@ -537,7 +562,9 @@ PlasmoidItem {
                                                 color: root.fg; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
                                 }
                                 MouseArea { id: amMa; anchors.fill: parent; hoverEnabled: true
-                                            onClicked: { root.sh("gtk-launch " + modelData.id.replace(/\.desktop$/, "")); root.aperto = false } }
+                                            onClicked: premi.premuto() }
+                                Premi { id: premi; anchors.margins: 6; raggio: 12; nome: modelData.nome || ""; tinta: root.accent
+                                        onPremuto: { root.sh("gtk-launch " + modelData.id.replace(/\.desktop$/, "")); root.aperto = false } }
                             }
                         }
                     }
@@ -619,7 +646,18 @@ PlasmoidItem {
                     model: root.results
                     currentIndex: 0
                     boundsBehavior: Flickable.StopAtBounds
-                    onCountChanged: currentIndex = 0
+                    // si parte da chi si chiama come hai scritto («wifi» è Wi-Fi, non la calcolatrice «scientifica»), poi decidono le frecce
+                    property bool mossa: false
+                    function piana(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "") }
+                    function migliore() {
+                        const q = piana(root.query), m = root.results
+                        for (let i = 0; q.length > 1 && m && i < Math.min(count, 12); i++)
+                            if (piana(m.data(m.index(i, 0), Qt.DisplayRole)).startsWith(q)) return i
+                        return 0
+                    }
+                    function scegli() { if (!mossa && count > 0) currentIndex = migliore() }
+                    onCountChanged: Qt.callLater(scegli)
+                    Connections { target: runnerModel; function onQueryingChanged() { if (!runnerModel.querying) resultList.scegli() } }
                     QQC2.ScrollBar.vertical: PC3.ScrollBar {}
                     highlightMoveDuration: 120
                     highlight: Rectangle { radius: 14; color: Qt.alpha(root.accent, 0.22); border.width: 1; border.color: Qt.alpha(root.accent, 0.45) }
@@ -640,13 +678,13 @@ PlasmoidItem {
                         }
                         MouseArea {
                             anchors.fill: parent; hoverEnabled: true
-                            onEntered: resultList.currentIndex = index
+                            onEntered: { resultList.mossa = true; resultList.currentIndex = index }
                             onClicked: root.launch(root.results, index)
                         }
                     }
                     PC3.Label {
                         anchors.centerIn: parent
-                        visible: root.searching && resultList.count === 0 && !runnerModel.querying
+                        visible: root.searching && resultList.count === 0 && root.cercaPronta && !runnerModel.querying
                         text: "Nessun risultato per «" + root.query + "»"
                         opacity: 0.6
                     }
@@ -677,19 +715,36 @@ PlasmoidItem {
                         placeholderTextColor: Qt.alpha(root.fg, 0.5)
                         font.pointSize: Kirigami.Theme.defaultFont.pointSize + 1.5
                         selectByMouse: true
-                        onTextChanged: root.query = text
+                        onTextChanged: { resultList.mossa = false; root.query = text }
                         Keys.onEscapePressed: event => {
                             if (text !== "") text = ""
                             else if (root.page !== "home") root.page = "home"
                             else root.aperto = false
                         }
+                        Keys.onEnterPressed: e => Keys.returnPressed(e)
                         Keys.onReturnPressed: {
                             if (root.searching && root.results && root.results.count > 0)
                                 root.launch(root.results, Math.max(0, resultList.currentIndex))
+                            else if (!root.searching && root.scelta >= 0)
+                                root.launch(root.page === "all" ? root.allApps : root.favorites, root.scelta)
                         }
+                        // le frecce girano tra le app senza lasciare la ricerca: appena scrivi, cerchi
+                        function gira(d) {
+                            const g = root.page === "all" ? allGrid : favGrid, col = root.sv("columns", 6)
+                            const n = root.page === "all" ? g.count : Math.min(g.count, 2 * col)      // in casa si vedono due righe
+                            if (n < 1) return
+                            if (root.scelta < 0) root.scelta = 0
+                            else if (root.scelta + d < 0) { if (d < -1) root.scelta = -1 }
+                            else if (root.scelta + d < n) root.scelta += d
+                            else if (d > 1 && Math.floor(root.scelta / col) < Math.floor((n - 1) / col)) root.scelta = n - 1
+                            if (root.page === "all" && root.scelta >= 0) allGrid.positionViewAtIndex(root.scelta, GridView.Contain)
+                        }
+                        Keys.onLeftPressed: e => { if (!root.searching && root.scelta >= 0) gira(-1); else e.accepted = false }
+                        Keys.onRightPressed: e => { if (!root.searching && root.scelta >= 0) gira(1); else e.accepted = false }
+                        Keys.onBacktabPressed: { root.scelta = -1; const p = nextItemInFocusChain(false); if (p) p.forceActiveFocus(Qt.BacktabFocusReason) }
                         Keys.onTabPressed: root.page = root.page === "all" ? "home" : "all"
-                        Keys.onDownPressed: if (root.searching) resultList.incrementCurrentIndex()
-                        Keys.onUpPressed: if (root.searching) resultList.decrementCurrentIndex()
+                        Keys.onDownPressed: if (root.searching) { resultList.mossa = true; resultList.incrementCurrentIndex() } else gira(root.sv("columns", 6))
+                        Keys.onUpPressed: if (root.searching) { resultList.mossa = true; resultList.decrementCurrentIndex() } else if (root.scelta >= 0) gira(-root.sv("columns", 6))
                     }
                     Rectangle {
                         visible: search.text !== ""
@@ -697,6 +752,7 @@ PlasmoidItem {
                         color: clrMa.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
                         Kirigami.Icon { anchors.centerIn: parent; width: 14; height: 14; source: "edit-clear-symbolic"; isMask: true; color: root.fg }
                         MouseArea { id: clrMa; anchors.fill: parent; hoverEnabled: true; onClicked: { search.text = ""; search.forceActiveFocus() } }
+                        Premi { nome: "Cancella la ricerca"; tinta: root.accent; onPremuto: { search.text = ""; search.forceActiveFocus() } }
                     }
                 }
             }
@@ -739,6 +795,7 @@ PlasmoidItem {
                             font.weight: Font.Bold; color: root.fg
                         }
                         MouseArea { anchors.fill: parent; onClicked: { root.sh("setsid -f systemsettings kcm_users"); root.aperto = false } }
+                        Premi { nome: "Il tuo account"; tinta: root.accent; onPremuto: { root.sh("setsid -f systemsettings kcm_users"); root.aperto = false } }
                     }
                     ColumnLayout { Layout.maximumWidth: 9999;
                         spacing: 0

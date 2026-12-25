@@ -11,7 +11,8 @@ def _extras():
     return extras
 
 
-def state():
+def microfono():
+    """Chi usa il microfono e se è muto: tre domande a PulseAudio, da fare solo quando qualcosa cambia."""
     ex = _extras()
     so = json.loads(subprocess.run(["pactl", "-f", "json", "list", "source-outputs"], capture_output=True,
                                    text=True).stdout or "[]")
@@ -22,7 +23,11 @@ def state():
         o["source"] = names.get(o.get("source"), str(o.get("source")))
     default = subprocess.run(["pactl", "get-default-source"], capture_output=True, text=True).stdout.strip()
     muted = any(s["name"] == default and s.get("mute") for s in srcs)
-    return {"mic": ex.mic_users(so), "cam": ex.camera_users(), "muted": muted}
+    return {"mic": ex.mic_users(so), "muted": muted}
+
+
+def state():
+    return dict(microfono(), cam=_extras().camera_users())
 
 
 def main(cmd, args):

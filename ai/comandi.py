@@ -149,14 +149,14 @@ def parse_one(seg):
         sys.path.insert(0, TOOLS)
         try:
             import reminders
-            r = reminders.parse(re.sub(r"^(metti|crea|aggiungi|imposta) un ", "", seg.strip(), flags=re.I))
+            r = reminders.parse_ogni(re.sub(r"^(metti|crea|aggiungi|imposta) un ", "", seg.strip(), flags=re.I))
         except Exception:
             r = None
         if not r:
             return None
-        when, what = r
+        when, what, ogni = r
         return {"kind": "promemoria", "testo": re.sub(r"^(metti|crea|aggiungi|imposta) un ", "", seg.strip(), flags=re.I),
-                "label": "Promemoria %s alle %s: %s" % (_giorno(when), when.strftime("%H:%M"), what)}
+                "label": "Promemoria %s alle %s: %s" % (ogni["detto"] if ogni else _giorno(when), when.strftime("%H:%M"), what)}
     # note
     m = re.match(r"^(?:nota|annota|appunta|(?:crea|aggiungi|scrivi|fai|segna)(?:mi)? (?:una|la|nelle|tra le)? ?(?:nota|note|appunto))"
                  r"\s*(?:che|con scritto|:|-)?\s*(.+)$", t)

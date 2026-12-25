@@ -7,7 +7,7 @@
 Tutti i valori vengono da MochaStyleData.js (Mocha Studio), con ripieghi.
 Uso: lockui.py <LockScreenUi.qml>. Esce con 1 senza toccare nulla se i punti essenziali mancano.
 """
-import re, sys
+import os, re, sys
 
 f = sys.argv[1]
 s = open(f).read()
@@ -71,6 +71,7 @@ s = s[:clk.start()] + """        ModernClock {
         Ambient {
             id: ambient
             idle: !lockScreenRoot.uiVisible
+            Connections { target: mainBlock; ignoreUnknownSignals: true; function onSveglia() { lockScreenRoot.uiVisible = true } }
             anchors.horizontalCenter: clock.horizontalCenter
             y: clock.y + clock.height + 26
         }
@@ -88,6 +89,36 @@ s = s.replace("                showUserList: userList.y + mainStack.y > 0\n",
               "                showUserList: userList.y + mainStack.y > 0\n"
               "                actionItemsVisible: MS.s.actions_visible !== false\n", 1)
 s = s.replace("            id: footer\n", "            id: footer\n            visible: MS.s.footer_visible !== false\n", 1)
+
+# «Sospendi», «Ibernare» e «Cambia utente» uguali a quelli della schermata di accesso (facoltativo)
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(f)), "MochaActionButton.qml")):
+    s = re.sub(r"(\n +)ActionButton \{", r"\1MochaActionButton {", s)
+# la frase di KDE non dice che cosa è andato storto (facoltativo)
+s = s.replace('i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "Unlocking failed")', '(mainBlock.passwordInputVisible === false ? "Accesso non riuscito. Riprova." : "Password sbagliata")', 1)
+
+# Invio premuto prima che il controllo della password sia pronto: capita quando la schermata si è addormentata e si scrive in fretta.
+# KDE la butterebbe via; qui aspetta la domanda e risponde allora. Una volta sola, e solo se nessuna domanda è già aperta. (facoltativo, o tutto o niente)
+cambi = [
+    ("    property string pendingPassword\n",
+     "    property string pendingPassword\n    property string inAttesa\n    Timer { running: lockScreenUi.inAttesa !== \"\"; interval: 8000; onTriggered: lockScreenUi.inAttesa = \"\" }\n"),
+    ("                    } else {\n                        authenticator.respond(password)\n                    }\n",
+     "                    } else if (password !== \"\" && !authenticator.promptForSecret && !authenticator.prompt) {\n"
+     "                        lockScreenUi.inAttesa = password\n                        authenticator.startAuthenticating()\n"
+     "                    } else {\n                        lockScreenUi.inAttesa = \"\"\n                        authenticator.respond(password)\n                    }\n"),
+    ("        function onPromptForSecretChanged() {\n",
+     "        function onPromptForSecretChanged() {\n"
+     "            if (lockScreenUi.inAttesa !== \"\" && authenticator.promptForSecret) {\n"
+     "                const scritta = lockScreenUi.inAttesa;\n                lockScreenUi.inAttesa = \"\";\n"
+     "                authenticator.respond(scritta);\n                return;\n            }\n"),
+    ("                return;\n            }\n            const msg = ", "                return;\n            }\n            lockScreenUi.inAttesa = \"\";\n            const msg = "),
+    ("        function onAboutToSuspend() {\n", "        function onAboutToSuspend() {\n            lockScreenUi.inAttesa = \"\";\n"),
+    ("            // We do not want to show the password prompt in this case.\n", "            // We do not want to show the password prompt in this case.\n            lockScreenUi.inAttesa = \"\";\n"),
+]
+if all(s.count(a) == 1 for a, _ in cambi):
+    for a, b in cambi:
+        s = s.replace(a, b)
+else:
+    print("lockscreen: attesa della password non applicabile", [s.count(a) for a, _ in cambi])
 
 open(f, "w").write(s)
 print("lockscreen Mocha OS applicata")

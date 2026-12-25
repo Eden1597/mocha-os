@@ -54,7 +54,7 @@ Rectangle {
                 TextInput {
                     Destro {}
                     id: cerca; anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; verticalAlignment: TextInput.AlignVCenter; clip: true
-                    color: Theme.text; font.family: "Inter"; font.pixelSize: 14; selectByMouse: true; selectionColor: Theme.alpha(Theme.accent, 0.5)
+                    color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo); selectByMouse: true; selectionColor: Theme.alpha(Theme.accent, 0.5)
                     onTextChanged: { elenco.filtro = text.trim(); lista.currentIndex = 0 }
                     Keys.onDownPressed: lista.incrementCurrentIndex()
                     Keys.onUpPressed: lista.decrementCurrentIndex()

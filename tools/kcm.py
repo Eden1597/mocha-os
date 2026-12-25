@@ -28,7 +28,7 @@ ALTRI_NOMI = {"kcm_mobile_wifi": "kcm_networkmanagement", "kcm_mobile_wired": "k
 def categorie():
     """{modulo: categoria} letto dall'elenco delle Impostazioni di Mocha OS (senza caricare Qt)."""
     out, cat = {}, None
-    with open(os.path.join(QUI, "tools/settings.py"), encoding="utf-8") as f:
+    with open(os.path.join(QUI, "tools/voci.py"), encoding="utf-8") as f:
         for r in f:
             m = re.search(r'\{"id": "(\w+)"', r)
             if m:

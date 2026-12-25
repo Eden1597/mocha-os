@@ -10,6 +10,14 @@ F = 'fill="A"'
 SOFT = 'fill="A" fill-opacity="0.35"'
 
 GLIFI = {
+    # Appunti: cartellina con la molla e tre righe
+    "mochaglass-appunti":
+        f'<path d="M25 17 H21 a4 4 0 0 0 -4 4 V46 a4 4 0 0 0 4 4 H43 a4 4 0 0 0 4 -4 V21 a4 4 0 0 0 -4 -4 H39" {L}/>'
+        f'<rect x="25" y="12" width="14" height="9" rx="3.5" {F}/><path d="M25 30 H39 M25 36.5 H39 M25 43 H33" {T}/>',
+    # Cattura: gli angoli di un'inquadratura con l'obiettivo in mezzo
+    "mochaglass-cattura":
+        f'<path d="M15 24 V20 a5 5 0 0 1 5 -5 H24 M40 15 H44 a5 5 0 0 1 5 5 V24 M49 40 V44 a5 5 0 0 1 -5 5 H40 M24 49 H20 a5 5 0 0 1 -5 -5 V40" {L}/>'
+        f'<circle cx="32" cy="32" r="7.5" {F}/>',
     # Mocha Store: un'app che scende nella tazza
     "mochaglass-store":
         f'<path d="M17 31 H42 V38 a10 10 0 0 1 -10 10 H27 a10 10 0 0 1 -10 -10Z" {L}/>'
@@ -117,6 +125,10 @@ GLIFI = {
     # Sottotitoli: riquadro con due righe di testo
     "mochaglass-sottotitoli":
         f'<rect x="12" y="17" width="40" height="30" rx="8" {L}/><path d="M20 33 H33 M38 33 H44 M20 40 H27 M32 40 H44" {T}/>',
+    # Detta ovunque: microfono e cursore del testo
+    "mochaglass-detta":
+        f'<rect x="19" y="12" width="13" height="23" rx="6.5" {F}/><path d="M14 30 a11.5 11.5 0 0 0 23 0 M25.5 42 V50 M19 50 H32" {L}/>'
+        f'<path d="M42 17 h3 m3 0 h-3 V47 m-3 0 h3 m3 0 h-3" {T}/>',
     # Cattura lunga: pagina che continua, con la freccia
     "mochaglass-cattura-lunga":
         f'<rect x="19" y="11" width="26" height="42" rx="6" {L}/><path d="M26 20 H38 M26 26 H38 M32 32 V45 M27 40 L32 45 L37 40" {T}/>',

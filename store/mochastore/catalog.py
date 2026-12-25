@@ -235,6 +235,15 @@ def mark_installed(apps, rpms, flatpaks):
                 o.installed = o.ref in rpms
 
 
+def rendi_memoria():
+    """Leggere AppStream occupa circa 240 MB che poi non servono più: tornano subito al sistema."""
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
+
+
 class Catalog(QObject):
     ready = Signal()
     failed = Signal(str)
@@ -257,6 +266,7 @@ class Catalog(QObject):
             self.apps = apps
             self.loading = False
             self.ready.emit()
+            rendi_memoria()
         except Exception as e:  # noqa: BLE001 - il motivo va mostrato all'utente
             self.loading = False
             self.failed.emit(str(e))

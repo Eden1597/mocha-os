@@ -91,8 +91,9 @@ Item {
                 ColumnLayout {
                     id: actCol
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
-                    Note { text: "Per poter cambiare queste impostazioni da qui, lancia una volta questo comando nel terminale (ti chiederà la password). Intanto vedi già lo stato attuale." }
+                    Note { text: !sic.amministra ? "Qui vedi lo stato. Per cambiare qualcosa chiedi a chi amministra questo PC." : "Per poter cambiare queste impostazioni da qui, lancia una volta questo comando nel terminale (ti chiederà la password). Intanto vedi già lo stato attuale." }
                     RowLayout {
+                        visible: sic.amministra
                         Layout.fillWidth: true
                         QQC2.TextField { Layout.fillWidth: true; readOnly: true; text: sic.setupCmd; font.family: "JetBrains Mono"; font.pixelSize: 12 }
                         QQC2.Button { text: "Copia"; icon.name: "edit-copy"; onClicked: sic.copy(sic.setupCmd) }

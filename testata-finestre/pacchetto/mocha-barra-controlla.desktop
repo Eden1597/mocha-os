@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Mocha OS: controllo della barra delle app
+Exec=/usr/bin/mocha-barra controlla
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

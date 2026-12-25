@@ -14,6 +14,16 @@ chiedi() {       # 1 = annullato; oltre = la scheda non si è aperta, e lo dico
     return $r
 }
 
+# scrivi FILE USCITA OPZIONI…: passa da un file provvisorio, perché nel nome di uscita magick legge %d come un numero.
+# JPG non ha la trasparenza: senza fondo bianco diventerebbe nera. Di una GIF animata, dove non si muove, resta il primo fotogramma.
+scrivi() {
+    local f="$1" src="$1" out="$2" ext="${2##*.}" tmp fondo=(); shift 2
+    tmp=$(mktemp -p "$(dirname -- "$out")" ".mocha-XXXXXX.$ext" 2>/dev/null) || return 1
+    [ "$ext" = jpg ] && fondo=(-background white -alpha remove)
+    case "$ext" in webp|gif) ;; *) f="$f[0]" ;; esac
+    if magick "$f" "${fondo[@]}" "$@" "$tmp" 2>/dev/null; then chmod --reference="$src" "$tmp"; chmod u+w "$tmp"; mv -- "$tmp" "$out"; else rm -f -- "$tmp"; return 1; fi
+}
+
 case "$act" in
 sfondo)
     python3 "$HOME/.local/share/mochaglass-studio/walls.py" metti "$1" >/dev/null 2>&1 \
@@ -26,22 +36,23 @@ converti)
     for f in "$@"; do
         out="${f%.*}.$fmt"; [ "$out" = "$f" ] && continue
         i=1; while [ -e "$out" ]; do out="${f%.*}-convertita$([ $i -gt 1 ] && echo "-$i").$fmt"; i=$((i + 1)); done
-        magick "$f" -quality 90 "$out" && n=$((n + 1)) || ko=$((ko + 1))
+        scrivi "$f" "$out" -quality 90 && n=$((n + 1)) || ko=$((ko + 1))
     done
-    [ "$ko" -gt 0 ] && say dialog-warning "$([ "$ko" = 1 ] && echo "1 file non convertito" || echo "$ko file non convertiti")" "Non sono immagini, oppure nella cartella non si può scrivere."
+    [ "$n" = 0 ] && [ "$ko" -gt 0 ] && say dialog-warning "$([ "$ko" = 1 ] && echo "1 file non convertito" || echo "$ko file non convertiti")" "Non sono immagini, oppure nella cartella non si può scrivere."
     [ "$n" = 0 ] && { [ "$ko" = 0 ] && say dialog-information "Niente da convertire" "I file scelti sono già in ${fmt^^}."; exit 0; }
-    say image-x-generic "Conversione finita" "$([ "$n" = 1 ] && echo "1 immagine" || echo "$n immagini") in ${fmt^^}"
+    say image-x-generic "Conversione finita" "$([ "$n" = 1 ] && echo "1 immagine" || echo "$n immagini") in ${fmt^^}$([ "$ko" -gt 0 ] && echo ". $([ "$ko" = 1 ] && echo "1 file saltato" || echo "$ko file saltati")")"
     ;;
 riduci)
-    n=0; before=0; after=0
+    n=0; ko=0; before=0; after=0
     for f in "$@"; do
         ext="${f##*.}"; case "${ext,,}" in png|webp|avif) ;; *) ext=jpg ;; esac
         out="${f%.*}-ridotta.$ext"
-        magick "$f" -auto-orient -resize '1920x1920>' -strip -quality 82 "$out" || continue
+        i=2; while [ -e "$out" ]; do out="${f%.*}-ridotta-$i.$ext"; i=$((i + 1)); done
+        scrivi "$f" "$out" -auto-orient -resize '1920x1920>' -strip -quality 82 || { ko=$((ko + 1)); continue; }
         before=$((before + $(stat -c %s "$f"))); after=$((after + $(stat -c %s "$out"))); n=$((n + 1))
     done
     [ "$n" = 0 ] && { say dialog-warning "Nessuna immagine ridotta" "I file scelti non sono immagini, oppure nella cartella non si può scrivere."; exit 1; }
-    say image-x-generic "Immagini ridotte" "$n file: da $((before / 1024)) KB a $((after / 1024)) KB"
+    say image-x-generic "$([ "$n" = 1 ] && echo "Immagine ridotta" || echo "$n immagini ridotte")" "Da $((before / 1024)) KB a $((after / 1024)) KB$([ "$ko" -gt 0 ] && echo ". $([ "$ko" = 1 ] && echo "1 file saltato" || echo "$ko file saltati")")"
     ;;
 testo)
     if ! command -v tesseract >/dev/null; then

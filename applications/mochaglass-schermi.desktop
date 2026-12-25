@@ -1,10 +1,16 @@
 [Desktop Entry]
 Type=Application
 Name=Schermi
-Keywords=monitor;schermo;proietta;duplica;estendi;hdmi;
+Keywords=monitor;schermo;proietta;duplica;estendi;hdmi;tv;trasmetti;miracast;
 Comment=Entrambi, solo uno o duplicati: scegli in un tocco
 Icon=mochaglass-schermi
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py schermi
 Categories=Settings;HardwareSettings;Qt;KDE;
 X-MochaGlass=true
 X-KDE-Shortcuts=Meta+Shift+P
+Actions=trasmetti;
+
+[Desktop Action trasmetti]
+Name=Trasmetti alla TV
+Icon=mochaglass-trasmetti
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py trasmetti

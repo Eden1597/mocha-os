@@ -47,6 +47,16 @@ class SicBackend(QObject):
     def msg(self):
         return self._msg
 
+    @Property(bool, constant=True)
+    def amministra(self):
+        """Questo utente può usare la password di sistema? (gruppo wheel)"""
+        import grp
+        import os
+        try:
+            return grp.getgrnam("wheel").gr_gid in os.getgroups()
+        except KeyError:
+            return True
+
     @Property(str, constant=True)
     def setupCmd(self):
         return S.SETUP_CMD

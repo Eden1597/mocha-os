@@ -113,7 +113,7 @@ Window {
                 TextArea {
                     id: scritto; ContextMenu.menu: MenuTesto { campo: scritto }
                     readOnly: true; text: cur.text; wrapMode: TextEdit.NoWrap
-                    font.family: "JetBrains Mono"; font.pixelSize: 13; color: Theme.text
+                    font.family: "JetBrains Mono"; font.pixelSize: Math.round(13 * Theme.testo); color: Theme.text
                     selectionColor: Theme.alpha(Theme.accent, 0.45)
                     background: null
                 }

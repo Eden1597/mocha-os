@@ -15,7 +15,7 @@ ME = os.getuid()
 NAMES = {  # nomi tecnici -> nomi che si capiscono
     "firefox": "Firefox", "firefox-bin": "Firefox", "Isolated Web Co": "Firefox (una scheda)", "Web Content": "Firefox (una scheda)",
     "chrome": "Chrome", "chromium": "Chromium", "steam": "Steam", "steamwebhelper": "Steam (finestra)",
-    "plasmashell": "Desktop (pannelli e widget)", "kwin_wayland": "Gestore delle finestre", "Xwayland": "App per X11",
+    "plasmashell": "Scrivania e widget", "plasma-keyboard": "Tastiera su schermo", "kwin_wayland": "Gestore delle finestre", "Xwayland": "App per X11",
     "baloo_file": "Indicizzazione dei file", "baloo_file_extractor": "Indicizzazione dei file",
     "packagekitd": "Aggiornamenti", "dnf": "Aggiornamenti", "dnf5": "Aggiornamenti", "flatpak": "Flatpak",
     "pipewire": "Audio", "wireplumber": "Audio", "pipewire-pulse": "Audio", "kswapd0": "Memoria piena: sposto dati sul disco",
@@ -31,7 +31,7 @@ SYSTEM = {"kwin_wayland", "plasmashell", "Xwayland", "systemd", "pipewire", "wir
           "kded6", "ksmserver", "kactivitymanage", "mt.py",
           # i nomi dei processi si fermano a 15 lettere. Fermare questi chiuderebbe fuori o toglierebbe password e vassoio
           "kscreenlocker_g", "kscreenlocker_w", "mochaos-polkit-", "ksecretd", "kwalletd6", "xdg-desktop-por", "org_kde_powerde",
-          "kwin_wayland_wr", "startplasma-way", "ksystemstats", "dbus-broker-lau", "plasma_session"}
+          "kwin_wayland_wr", "startplasma-way", "ksystemstats", "dbus-broker-lau", "plasma_session", "plasma-keyboard"}
 
 
 # ------------------------------------------------------------------ logica (testata)
@@ -190,7 +190,7 @@ def icon_for(comm, cmd):
     if comm in _ICONS and not comm.startswith("python"):      # «python3» è Mocha OS o altro, secondo lo script
         return _ICONS[comm]
     guess = {"Isolated Web Co": "firefox", "Web Content": "firefox", "firefox-bin": "firefox", "steamwebhelper": "steam",
-             "kwin_wayland": "preferences-system-windows", "plasmashell": "plasma", "baloo_file": "baloo", "baloo_file_extractor": "baloo",
+             "kwin_wayland": "preferences-system-windows", "plasmashell": "plasma", "plasma-keyboard": "input-keyboard", "baloo_file": "baloo", "baloo_file_extractor": "baloo",
              "kswapd0": "memory", "telegram-desktop": "org.telegram.desktop",
              "karere": "io.github.tobagin.karere", "kscreenlocker_g": "system-lock-screen", "blueferry-qt": "io.weirdware.BlueFerry",
              "blueferry": "io.weirdware.BlueFerry", "Xwayland": "preferences-system-windows",

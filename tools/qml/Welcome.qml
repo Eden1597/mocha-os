@@ -109,7 +109,7 @@ Window {
                 Item { required property var modelData; required property int index; width: vt.implicitWidth + 26; height: 30
                     Txt { id: vt; anchors.centerIn: parent; text: modelData; size: 13; font.weight: Font.DemiBold
                           color: index === sg.scelta ? Theme.crust : Theme.text; Behavior on color { ColorAnimation { duration: Theme.ms(180) } } }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sg.cambiata(index) } } } }
+                    Tocca { pieno: index === sg.scelta; raggio: 15; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sg.cambiata(index) } } } }
     }
     // superfici piene, tinte d'accento
     readonly property color fondo: Qt.tint(Theme.mantle, Theme.alpha(Theme.accent, 0.07))
@@ -138,7 +138,7 @@ Window {
                 Txt { Layout.fillWidth: true; text: ch.sotto; size: 12; alpha: 0.65; wrapMode: Text.WordWrap; maximumLineCount: 2 } }
             Spunta { visible: ch.spunta; acceso: ch.scelto }
         }
-        MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ch.premuta() }
+        Tocca { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ch.premuta() }
     }
     component Intro: Item {                 // il segno di Mocha OS che si disegna da solo (circa 2,5 secondi)
         id: it
@@ -167,7 +167,7 @@ Window {
                     const px = 75 + R * Math.sign(co) * Math.pow(Math.abs(co), 2 / n), py = 75 + R * Math.sign(si) * Math.pow(Math.abs(si), 2 / n)
                     j ? c.lineTo(px, py) : c.moveTo(px, py) }
                 if (it.tratto >= 1) c.closePath()
-                c.lineWidth = 7.5; c.lineJoin = "round"; c.lineCap = "round"; c.strokeStyle = Theme.accent; c.stroke() } }
+                c.lineWidth = 7.5; c.lineJoin = "bevel"; c.lineCap = "round"; c.strokeStyle = Theme.accent; c.stroke() } }
         Text { anchors.centerIn: cv; text: "M"; color: Theme.text; font.family: "Comfortaa"; font.bold: true; font.pixelSize: 86
                opacity: Math.min(1, it.emme); scale: 0.7 + 0.3 * it.emme }
         Text { id: ot; anchors.verticalCenter: parent.verticalCenter; x: it.sinistra + 170 - (1 - it.parola) * 26; text: "ocha"; color: Theme.text
@@ -230,7 +230,7 @@ Window {
                     ColumnLayout {
                         anchors.centerIn: parent; width: Math.min(parent.width, 660); spacing: 22
                         Intro { id: intro; Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 520; Layout.preferredHeight: 170 }
-                        Txt { Layout.alignment: Qt.AlignHCenter; text: "Ciao " + api.name(); size: 32; display: true; font.weight: Font.DemiBold
+                        Txt { Layout.alignment: Qt.AlignHCenter; text: "Ciao, " + api.name(); size: 32; display: true; font.weight: Font.DemiBold
                               opacity: intro.saluto; transform: Translate { y: (1 - intro.saluto) * 14 } }
                         Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 15.5; alpha: 0.7
                               opacity: intro.saluto
@@ -270,7 +270,7 @@ Window {
                                                 Rectangle { required property int index; x: parent.width * (index + 1) / win.schermi - 2; width: 4; height: parent.height; color: win.fondo } }
                                             Rectangle { anchors.fill: parent; anchors.margins: -2; radius: 15; color: "transparent"
                                                         border.width: 3; border.color: sf.scelto ? Theme.accent : "transparent"; Behavior on border.color { ColorAnimation { duration: Theme.ms(180) } } }
-                                            MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                            Tocca { id: sm; nome: sf.modelData.nome; raggio: 15; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                                         onClicked: { win.sfondo = sf.modelData.file; api.mettiSfondo(sf.modelData.file, win.esteso) } }
                                         }
                                         Txt { Layout.alignment: Qt.AlignHCenter; text: sf.modelData.nome; size: 12; alpha: sf.scelto ? 1 : 0.65 }
@@ -332,7 +332,7 @@ Window {
                                     Layout.fillWidth: true; implicitHeight: 47; radius: 15
                                     color: su ? Qt.tint(win.riga, Theme.alpha(Theme.accent, 0.20)) : fm.containsMouse ? win.riga2 : win.riga
                                     Behavior on color { ColorAnimation { duration: Theme.ms(180) } }
-                                    MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pFunz.scegli(fr.index) }
+                                    Tocca { id: fm; nome: fr.modelData.nome; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pFunz.scegli(fr.index) }
                                     Rectangle { x: 0; anchors.verticalCenter: parent.verticalCenter; width: 4; radius: 2; color: Theme.accent; height: fr.su ? 24 : 0
                                                 Behavior on height { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutBack } } }
                                     Txt { x: 18; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.nome; size: 14.5; font.weight: Font.DemiBold }
@@ -342,7 +342,7 @@ Window {
                                                      api.cambiaFunzione(fr.modelData.id, v) } }
                                     Txt { visible: fr.modelData.apri; anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
                                           text: "Configura"; size: 13; font.weight: Font.DemiBold; color: Theme.accent
-                                          MouseArea { anchors.fill: parent; anchors.margins: -10; cursorShape: Qt.PointingHandCursor
+                                          Tocca { nome: "Configura " + fr.modelData.nome; anchors.fill: parent; anchors.margins: -10; cursorShape: Qt.PointingHandCursor
                                                       onClicked: { pFunz.scegli(fr.index); api.apriFunzione(fr.modelData.id) } } }
                                 }
                             }
@@ -407,7 +407,7 @@ Window {
                     }
                 }
                 Pagina { id: pCerca; i: 5
-                    onVivaChanged: if (viva) campo.forceActiveFocus()
+                    onVivaChanged: if (viva) campo.forceActiveFocus(); else campo.focus = false      // o Invio resterebbe al campo nascosto
                     ColumnLayout {
                         anchors.fill: parent; spacing: 18
                         Blocco { viva: pCerca.viva; Layout.fillWidth: true
@@ -418,7 +418,8 @@ Window {
                                 Ico { x: 18; anchors.verticalCenter: parent.verticalCenter; name: "search"; px: 20 }
                                 Txt { x: 52; anchors.verticalCenter: parent.verticalCenter; visible: campo.text === ""; text: "Cerca un'app"; size: 15; alpha: 0.6 }
                                 TextInput { Destro {} id: campo; objectName: "campo"; anchors.fill: parent; anchors.leftMargin: 52; anchors.rightMargin: 20; verticalAlignment: TextInput.AlignVCenter; clip: true
-                                    color: Theme.text; selectionColor: Theme.accent; selectedTextColor: Theme.crust; font.family: "Inter"; font.pixelSize: 15
+                                    color: Theme.text; selectionColor: Theme.accent; selectedTextColor: Theme.crust; font.family: "Inter"; font.pixelSize: Math.round(15 * Theme.testo)
+                                    onAccepted: if (text.trim() === "") Qt.callLater(win.go, win.page + 1)      // vuoto: Invio va avanti. Un istante dopo, o il prossimo Invio va perso
                                     onTextChanged: aspetta.restart() }
                                 Timer { id: aspetta; interval: 220; onTriggered: api.cerca(campo.text) } } }
                         Blocco { viva: pCerca.viva; n: 2; Layout.fillWidth: true; Layout.fillHeight: true
@@ -502,29 +503,30 @@ Window {
 
         // barra in basso: pallini, indietro/avanti
         RowLayout {
+            id: piede; spacing: 8
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-            anchors.margins: 30; anchors.leftMargin: 52; anchors.rightMargin: 40
+            anchors.margins: 30; anchors.leftMargin: 52; anchors.rightMargin: 52
             Txt { text: "Salta"; size: 13.5; alpha: 0.6; opacity: win.page < win.pages - 1 ? 1 : 0
-                  MouseArea { anchors.fill: parent; anchors.margins: -8; enabled: parent.opacity > 0; cursorShape: Qt.PointingHandCursor; onClicked: win.done() } }
-            Item { Layout.fillWidth: true }
-            Row {
-                spacing: 8
-                Repeater {
-                    model: win.pages
-                    Rectangle {
-                        required property int index
-                        width: index === win.page ? 26 : 8; height: 8; radius: 4
-                        color: index <= win.page ? Theme.accent : win.riga2
-                        Behavior on width { NumberAnimation { duration: Theme.ms(300); easing.type: Easing.OutBack } }
-                        Behavior on color { ColorAnimation { duration: Theme.ms(240) } }
-                        MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: win.go(index) }
-                    }
-                }
-            }
+                  Tocca { anchors.fill: parent; anchors.margins: -8; enabled: parent.opacity > 0; cursorShape: Qt.PointingHandCursor; onClicked: win.done() } }
             Item { Layout.fillWidth: true }
             Btn { visible: win.page > 0; text: "Indietro"; onClicked: win.go(win.page - 1) }
             Btn { primary: true; text: win.page === 0 ? "Inizia" : win.page === win.pages - 1 ? "Chiudi" : "Avanti"
                   onClicked: win.page === win.pages - 1 ? win.done() : win.go(win.page + 1) }
+        }
+        // i pallini stanno al centro della finestra, anche quando a destra compare «Indietro»
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: piede.verticalCenter; spacing: 8
+            Repeater {
+                model: win.pages
+                Rectangle {
+                    required property int index
+                    width: index === win.page ? 26 : 8; height: 8; radius: 4
+                    color: index <= win.page ? Theme.accent : Theme.alpha(Theme.text, 0.28)
+                    Behavior on width { NumberAnimation { duration: Theme.ms(300); easing.type: Easing.OutBack } }
+                    Behavior on color { ColorAnimation { duration: Theme.ms(240) } }
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: win.go(index) }
+                }
+            }
         }
     }
 }

@@ -30,6 +30,10 @@ OsdWindow {
     // Mocha OS: se la Mocha Island e' attiva, il volume lo mostra lei (stessa isola in alto al centro)
     function islandAlive() {
         try {
+            // volume tolto dall'isola in Studio: allora lo mostra questa pillola
+            let c = new XMLHttpRequest()
+            c.open("GET", StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/mochaglass/isola.json", false); c.send()
+            try { if ((JSON.parse(c.responseText).mostra || {}).volume === false) return false } catch (e) {}
             let run = StandardPaths.writableLocation(StandardPaths.RuntimeLocation).toString()
             let x = new XMLHttpRequest()
             x.open("GET", run + "/mochaglass-island.pid", false); x.send()
@@ -37,7 +41,7 @@ OsdWindow {
             if (pid === "") return false
             let y = new XMLHttpRequest()
             y.open("GET", "file:///proc/" + pid + "/cmdline", false); y.send()
-            return (y.responseText || "").indexOf("island") >= 0
+            return /mt\.py\0(isola|island)/.test(y.responseText || "")
         } catch (e) { return false }
     }
     function maybeHide() { if (visible && (icon + "").indexOf("audio-volume") === 0 && islandAlive()) visible = false }

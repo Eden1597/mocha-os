@@ -23,12 +23,16 @@ s = s.replace(old_font, '            font.pointSize: (sessionManager.ms.pw_textS
 
 # valori comuni + avatar e nome
 s = s.replace("    signal passwordResult(string password)\n", """    signal passwordResult(string password)
+    signal sveglia()
 
     // ---- Mocha Studio
     readonly property var ms: MS.s
     readonly property color msAccent: Kirigami.Theme.focusColor
     Item {   // contenitore invisibile: qui i figli devono essere elementi grafici
     visible: false
+    // l'avviso sopra la password («Password sbagliata») è in corsivo dentro un componente di KDE: qui torna dritto
+    function dritto(o) { if (o.font !== undefined && o.font.italic) o.font.italic = false; for (const c of o.children || []) dritto(c) }
+    Component.onCompleted: dritto(sessionManager)
     Binding { target: sessionManager.userList; property: "opacity"; value: sessionManager.ms.avatar_visible === false ? 0 : 1 }
     Binding {
         target: sessionManager.userListCurrentItem; property: "faceSize"
@@ -42,6 +46,15 @@ s = s.replace("    signal passwordResult(string password)\n", """    signal pass
     }
     }
 """, 1)
+
+# la barra spaziatrice che sveglia lo schermo non deve finire nella password (facoltativo)
+s = s.replace("            Keys.onPressed: event => {\n                if (event.key === Qt.Key_Left && !text) {", """            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Space && !text && !sessionManager.lockScreenUiVisible) {
+                    event.accepted = true
+                    sessionManager.sveglia()
+                    return
+                }
+                if (event.key === Qt.Key_Left && !text) {""", 1)
 
 s = s.replace(placeholder, 'placeholderText: (sessionManager.ms.pw_placeholder ?? "") !== "" ? sessionManager.ms.pw_placeholder : i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:placeholder in text field", "Password")', 1)
 

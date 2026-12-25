@@ -5,6 +5,7 @@ welcomeExpandingLogo: false
 windowExpanding: normal
 windowSize: 1024px,640px
 windowPlacement: center
+sidebar: qml,left        # calamares-sidebar.qml, in questa cartella
 strings:
     productName:         Mocha OS
     shortProductName:    Mocha OS

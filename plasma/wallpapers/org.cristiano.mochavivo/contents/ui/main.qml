@@ -9,6 +9,7 @@ import org.kde.taskmanager as TaskManager
 //    e a piena frequenza (144-240 Hz) teneva occupati Plasma e KWin anche a computer fermo
 //  - si ferma quando una finestra a tutto schermo o ingrandita copre lo schermo
 //  - un effetto per ogni tempo: pioggia, temporale, neve, nebbia, nuvole, stelle (sereno di notte), luce (sereno di giorno)
+//  - si ferma anche se da 3 minuti non tocchi mouse e tastiera (lo scrive mochaglass-auto), e riparte da dov'era
 //  - pausa automatica in modalità Gioco e Presentazione, e senza accelerazione grafica
 //  - prova: vivi.py prova pioggia|neve|... (scrive ~/.cache/mochaglass-vivo-prova.json)
 WallpaperItem {
@@ -42,6 +43,11 @@ WallpaperItem {
         catch (e) { paused = false }
     }
     Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.poll() }
+    property bool assente: false
+    readonly property bool fermo: coperto || assente
+    Timer { interval: root.assente ? 1000 : 10000; running: true; repeat: true
+            onTriggered: { const da = parseInt(root.readFile(root.home + "/.cache/mochaglass-assente")) || 0      // un segno vecchio: chi lo scrive si è fermato
+                           root.assente = da > 0 && Date.now() / 1000 - da < 300 } }
     // senza accelerazione grafica (macchine virtuali, driver mancanti) disegnerebbe tutto il processore: sfondo fermo
     readonly property bool senzaScheda: !/DRIVER=(?!virtio|vmwgfx|qxl|bochs|vbox|hyperv|simple)/.test(readFile("file:///sys/class/drm/renderD128/device/uevent"))
     readonly property bool live: !paused && !senzaScheda
@@ -73,7 +79,7 @@ WallpaperItem {
     // rallenta e riprende da dov'era, senza saltare avanti.
     property real ultimo: 0
     Timer { interval: 33; repeat: true
-            running: !root.coperto && (root.moving || (root.weatherOn && root.mood !== "snow"))
+            running: !root.fermo && (root.moving || (root.weatherOn && root.mood !== "snow"))
             onRunningChanged: root.ultimo = 0
             onTriggered: { const o = Date.now(); root.t += root.ultimo ? Math.min(0.05, (o - root.ultimo) / 1000) : 0.033; root.ultimo = o } }
     function wave(period, phase) { return Math.sin(2 * Math.PI * (t / period + (phase || 0))) }
@@ -121,6 +127,9 @@ WallpaperItem {
         flip = !flip
         passaggio.restart()
     }
+    // all'accesso la firma «Mocha OS» resta finché lo sfondo non c'è (Plasma aspetta «loading»); mai più di 4 secondi
+    function pronto() { if (b.status === Image.Ready || b.status === Image.Error) loading = false }
+    Timer { interval: 4000; running: root.loading; onTriggered: root.loading = false }
     onImageChanged: if (mostrata !== "") cambia()
     // se l'immagine non si apre (file spostato o disco non ancora pronto) riprova ogni 20 s
     Timer { interval: 20000; repeat: true
@@ -149,7 +158,7 @@ WallpaperItem {
             z: nuova ? 1 : 0
         }
         Foto { id: a; nuova: !root.flip; onStatusChanged: if (status === Image.Ready && root.flip) root.mostraNuova() }
-        Foto { id: b; nuova: root.flip; onStatusChanged: if (status === Image.Ready && !root.flip) root.mostraNuova() }
+        Foto { id: b; nuova: root.flip; onStatusChanged: { root.pronto(); if (status === Image.Ready && !root.flip) root.mostraNuova() } }
         ShaderEffect {
             anchors.fill: parent; z: 2
             visible: root.k < 1 && !root.senzaShader
@@ -164,7 +173,7 @@ WallpaperItem {
             }
             fragmentShader: "../shader/luce.frag.qsb"
         }
-        Component.onCompleted: { b.source = root.image; root.mostrata = root.image }
+        Component.onCompleted: { root.loading = root.image !== ""; b.source = root.image; root.mostrata = root.image; root.pronto() }
     }
 
     // la sera un velo più scuro
@@ -229,13 +238,13 @@ WallpaperItem {
             color: "#cdd6f4"; opacity: 0.14 + r * 0.2; rotation: 12
             x: Math.random() * root.width
             NumberAnimation on y { from: -90 - Math.random() * root.height; to: root.height + 90
-                                   duration: 850 + Math.random() * 650; loops: Animation.Infinite; running: root.live; paused: running && root.coperto }
+                                   duration: 850 + Math.random() * 650; loops: Animation.Infinite; running: root.live; paused: running && root.fermo }
         }
     }
     Rectangle {
         anchors.fill: parent; color: "#ffffff"; opacity: 0
         SequentialAnimation on opacity {
-            running: root.weatherOn && root.mood === "storm" && !root.coperto; loops: Animation.Infinite
+            running: root.weatherOn && root.mood === "storm" && !root.fermo; loops: Animation.Infinite
             PauseAnimation { duration: 9000 + Math.random() * 12000 }
             NumberAnimation { to: 0.22; duration: 60 } NumberAnimation { to: 0; duration: 140 }
             NumberAnimation { to: 0.14; duration: 50 } NumberAnimation { to: 0; duration: 420 }
@@ -251,7 +260,7 @@ WallpaperItem {
             property real x0: Math.random() * root.width
             x: x0 + Math.sin(y / 90 + r * 6) * 30
             NumberAnimation on y { from: -20 - Math.random() * root.height; to: root.height + 20
-                                   duration: 8000 + Math.random() * 8000; loops: Animation.Infinite; running: root.live; paused: running && root.coperto }
+                                   duration: 8000 + Math.random() * 8000; loops: Animation.Infinite; running: root.live; paused: running && root.fermo }
         }
     }
     // nebbia

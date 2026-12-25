@@ -54,6 +54,9 @@ def parse_timer(query):
     if not m:
         return None
     rest = query.strip().split(None, 1)[1] if len(query.strip().split(None, 1)) > 1 else ""
+    for p, v in (("un['’]ora e mezza", "1h30"), ("un['’]ora e un quarto", "1h15"), (r"(\d+) ore e mezza", r"\1h30"), ("un['’]ora", "1h"),
+                 ("mezz['’]ora", "30 min"), ("un quarto d['’]ora", "15 min"), ("tre quarti d['’]ora", "45 min"), ("un minuto", "1 min")):
+        rest = re.sub(r"(?i)\b" + p + r"\b", v, rest, count=1)
     total, pos, last_unit = 0, 0, None
     rn = norm(rest)
     while True:
@@ -109,6 +112,14 @@ def start_timer(secs, label):
 
 def active_timers():
     """[(unit, descrizione, secondi rimanenti)] dai timer systemd dell'utente."""
+    try:       # systemd tiene qui i timer creati al volo: se non ce n'è nessuno dei nostri non serve chiederglielo
+        if not any(x.startswith(UNIT_PREFIX) for x in os.listdir(os.path.join(
+                os.environ.get("XDG_RUNTIME_DIR") or "/run/user/%d" % os.getuid(), "systemd/transient"))):
+            return []
+    except FileNotFoundError:
+        return []
+    except OSError:
+        pass
     try:
         out = subprocess.run(["systemctl", "--user", "list-timers", "--all", "--no-legend", "--output=json"],
                              capture_output=True, text=True, timeout=3).stdout
@@ -221,27 +232,29 @@ def one_line(s, n=70):
 MT = os.path.expanduser("~/.local/share/mochaglass-tools/mt.py")
 TOOLS = [  # (parole, comando mt, testo, sottotesto, icona)
     (("colore", "contagocce", "prendi colore", "color picker"), "colore", "Prendi un colore dallo schermo",
-     "Clic su un punto: il codice va negli appunti", "color-picker"),
+     "Clic su un punto: il codice va negli appunti", "mochaglass-colore"),
     (("giochi", "mocha giochi", "libreria giochi"), "giochi", "Mocha Giochi", "La libreria Steam a tutto schermo",
-     "input-gaming"),
+     "mochaglass-giochi"),
     (("audio", "uscita audio", "mixer", "volume app"), "audio", "Mixer audio", "Uscita e volume di ogni app",
-     "audio-volume-high"),
+     "mochaglass-mixer"),
     (("cambia uscita", "prossima uscita", "cuffie", "casse"), "audio prossima", "Passa alla prossima uscita audio",
-     "Anche con Meta+Alt+A", "audio-card"),
+     "Anche con Meta+Alt+A", "mochaglass-audio-prossima"),
     (("schermi", "monitor", "duplica schermo", "proiettore"), "schermi", "Schermi in un tocco",
-     "Entrambi, solo uno, duplica", "video-display"),
-    (("oggi", "buongiorno", "riepilogo di oggi"), "oggi", "Oggi", "Meteo, impegni, note e aggiornamenti",
-     "view-calendar-day"),
+     "Entrambi, solo uno, duplica", "mochaglass-schermi"),
+    (("giornata", "oggi", "buongiorno", "riepilogo di oggi", "riprendi"), "oggi", "Giornata", "Riprendi da dove eri, impegni, cose da fare e musica",
+     "mochaglass-oggi"),
     (("riepilogo settimana", "settimana"), "riepilogo", "Riepilogo della settimana", "Tempo d'uso e app preferite",
-     "view-statistics"),
-    (("tempo d'uso", "tempo uso", "screen time"), "tempo", "Tempo d'uso", "Ultimi 7 giorni", "chronometer"),
-    (("note", "note veloci", "post-it"), "note", "Note veloci", "Le tue note e liste", "knotes"),
+     "mochaglass-riepilogo"),
+    (("tempo d'uso", "tempo uso", "screen time"), "tempo", "Tempo d'uso", "Ultimi 7 giorni", "mochaglass-tempo"),
+    (("il tuo mocha", "anno in numeri", "il mio anno"), "iltuomocha", "Il tuo Mocha", "L'anno in numeri", "mochaglass-iltuomocha"),
+    (("acqua", "acqua e pause", "pause", "ricordami di bere"), "benessere", "Acqua e pause", "Due promemoria gentili", "mochaglass-benessere"),
+    (("note", "note veloci", "post-it"), "note", "Note veloci", "Le tue note e liste", "mochaglass-note"),
     (("lavoro", "studio", "serata", "attivita"), "attivita", "Avvia un'attività", "Lavoro, Studio o Serata",
-     "preferences-activities"),
+     "mochaglass-attivita"),
     (("dove eravamo", "dove ero", "linea del tempo", "cronologia giornata", "cosa ho fatto"), "dove", "Dove eravamo",
-     "La giornata su una linea del tempo · Meta+Z", "view-history"),
+     "La giornata su una linea del tempo · Meta+Z", "mochaglass-dove"),
     (("perche e lento", "perche lento", "lento", "rallenta", "cosa consuma", "chi usa la cpu"), "lento", "Perché è lento?",
-     "Chi usa processore, memoria e disco · Meta+Esc", "speedometer"),
+     "Chi usa processore, memoria e disco · Meta+Esc", "mochaglass-lento"),
     (("salute", "check-up", "checkup", "come sta il pc", "controlla il pc", "problemi del pc"), "salute", "Salute",
      "Come sta il PC e cosa sistemare", "mochaglass-salute"),
     (("driver", "manca un driver", "scheda video", "dispositivo non funziona"), "driver", "Driver",
@@ -249,31 +262,37 @@ TOOLS = [  # (parole, comando mt, testo, sottotesto, icona)
     (("ripristina", "ripara mocha os", "torna indietro", "punto di ripristino"), "ripristina", "Ripristina Mocha OS",
      "Ripara Mocha OS o torna a prima di un aggiornamento", "mochaglass-ripristina"),
     (("pulizia", "pulisci", "spazio disco", "libera spazio", "disco pieno"), "pulizia", "Pulizia",
-     "Cosa occupa spazio e quanto si recupera", "edit-clear-all"),
+     "Cosa occupa spazio e quanto si recupera", "mochaglass-pulizia"),
     (("programmi windows", "exe", "disinstalla programma windows", "wine"), "windows", "Programmi Windows",
      "Apri, disinstalla e installa i file .exe e .msi", "mochaglass-windows"),
+    (("apri appunti", "cronologia appunti", "frasi pronte"), "appunti", "Appunti",
+     "Quello che hai copiato, in ogni forma, e le frasi pronte", "mochaglass-appunti"),
     (("incolla come", "incolla senza formattazione", "incolla speciale"), "incolla", "Incolla come…",
-     "Le forme utili di quello che hai copiato · Meta+Shift+V", "edit-paste"),
+     "Le forme utili di quello che hai copiato · Meta+Shift+V", "mochaglass-incolla"),
     (("custodia", "backup", "copia di sicurezza", "salva i file", "file cancellato"), "custodia", "Custodia",
-     "Copie cifrate dei tuoi file su un disco esterno", "document-save-all"),
+     "Copie cifrate dei tuoi file su un disco esterno", "mochaglass-custodia"),
     (("foto iphone", "importa foto", "foto dal telefono"), "foto-iphone", "Foto dell'iPhone",
-     "Importa col cavo solo le foto nuove", "smartphone"),
+     "Importa col cavo solo le foto nuove", "mochaglass-foto-iphone"),
     (("chi usa la rete", "chi scarica", "rete lenta", "internet lento"), "lento rete", "Chi usa la rete",
      "Quale programma sta scaricando, e quanto", "network-wired"),
     (("cosa occupa spazio", "mappa del disco", "cartelle grandi"), "pulizia mappa", "Cosa occupa spazio",
      "Una mappa: più grande è il riquadro, più spazio occupa", "folder"),
     (("sottotitoli", "sottotitoli dal vivo", "trascrivi audio"), "sottotitoli", "Sottotitoli dal vivo",
      "Scrive quello che si sente dal PC. Di nuovo per spegnere", "mochaglass-sottotitoli"),
+    (("detta", "detta ovunque", "dettatura", "scrivi con la voce"), "detta", "Detta ovunque",
+     "Parli e il testo compare dove stai scrivendo · Meta+Alt+D", "mochaglass-detta"),
+    (("cattura", "catturare", "cattura schermo"), "cattura", "Cattura",
+     "Foto, video, testo o colore dallo schermo", "mochaglass-cattura"),
     (("cattura lunga", "pagina intera", "schermata lunga"), "cattura-lunga", "Cattura lunga",
      "La pagina scorre da sola e diventa una sola immagine", "mochaglass-cattura-lunga"),
     (("trasmetti", "trasmetti alla tv", "miracast", "smart view"), "trasmetti", "Trasmetti alla TV",
      "Lo schermo del PC sulla TV, senza cavo", "mochaglass-trasmetti"),
     (("ponte rapido", "ponte", "telefono", "iphone", "manda al telefono", "abbina telefono", "collega telefono"), "telefono", "Telefono",
-     "Foto, link, testo e file fra il telefono e questo PC", "smartphone"),
+     "Foto, link, testo e file fra il telefono e questo PC", "mochaglass-ponte"),
     (("perche non si apre", "non si apre", "app che si chiude"), "perche", "Perché non si apre",
      "Il motivo dell'ultima app che si è chiusa da sola", "dialog-question"),
     (("testo rapido", "testi rapidi", "frasi rapide"), "testo", "Testo rapido",
-     "Le frasi che scrivi spesso · Meta+Alt+T · oppure ;codice", "edit-paste"),
+     "Le frasi che scrivi spesso · Meta+Alt+T · oppure ;codice", "mochaglass-testo"),
 ]
 
 
@@ -329,18 +348,19 @@ def reminder_matches(q, nq):
     sys.path.insert(0, os.path.dirname(MT))
     try:
         from tools import reminders
-        r = reminders.parse(q)
+        r = reminders.parse_ogni(q)
     except Exception:
         return []
     if not r:
         return [{"id": "noop:", "text": "Promemoria: quando?", "icon": "appointment-new", "relevance": 0.9, "exact": True,
-                 "subtext": "Es. «ricordami domani alle 9 di chiamare Luca» o «tra 20 minuti di …»"}]
-    when, what = r
+                 "subtext": "Es. «ricordami domani alle 9 di chiamare Luca» o «ogni lunedì alle 8 …»"}]
+    when, what, ogni = r
     import datetime
     d = when.date() - datetime.date.today()
     day = "oggi" if d.days == 0 else "domani" if d.days == 1 else when.strftime("%d/%m")
     return [{"id": "mt:promemoria\t" + q, "text": "Promemoria: " + what, "icon": "appointment-new",
-             "subtext": "%s alle %s · Invio per salvarlo nel calendario" % (day.capitalize(), when.strftime("%H:%M")),
+             "subtext": ("%s alle %s, da %s" % (ogni["detto"][:1].upper() + ogni["detto"][1:], when.strftime("%H:%M"), day) if ogni else
+                         "%s alle %s · Invio per salvarlo nel calendario" % (day.capitalize(), when.strftime("%H:%M"))),
              "relevance": 1.0, "exact": True}]
 
 
@@ -353,7 +373,7 @@ def tool_matches(q, nq):
         return [{"id": "mt:nota\t" + m.group(2), "text": "Nuova nota: " + one_line(m.group(2), 60),
                  "subtext": "Invio: salvala nelle note veloci", "icon": "knotes", "relevance": 1.0, "exact": True}]
     m = re.match(r"^(spegni|sospendi|riavvia)\b(.*)$", nq) or re.match(r"^(annulla) spegnimento$", nq)
-    if m and (re.search(r"\b(tra|alle)\b", nq) or nq.startswith("annulla")):
+    if m and (re.search(r"\b(tra|fra|alle|all'una|mezzanotte)\b", nq) or nq.startswith("annulla")):
         sys.path.insert(0, os.path.dirname(MT))
         try:
             from tools import shutdown
@@ -593,6 +613,8 @@ def command_match(q):
         return None
     if not acts or (len(acts) == 1 and acts[0]["kind"] in ("app", "timer")):   # app e timer singoli: ci pensano gia' le altre ricerche
         return None
+    if len(acts) == 1 and (acts[0]["kind"] == "promemoria" or acts[0].get("id") == "spegni-poi") and tool_matches(q, norm(q)):
+        return None                          # la stessa cosa è già nell'elenco
     text = "  ·  ".join(a["label"] for a in acts)
     sub = "Invio: lo faccio subito" + ("" if len(acts) == 1 else " (%d azioni)" % len(acts))
     ids = [a.get("id") for a in acts if a["kind"] == "azione"]
@@ -616,9 +638,48 @@ def matches(query, history=None, timers=None, search=content_search):
     """Gli strumenti di Mocha, poi i file: questi solo se non hai chiesto qualcosa di preciso."""
     out = strumenti(query, history, timers)
     q = query.strip()
-    if any(m["exact"] for m in out) or re.match(r"^(?:[?:;=]|(?:emoji|timer|appunti|cb)\b)", norm(q)):
+    preciso = any(m["exact"] for m in out)
+    if not re.match(r"^(?:[?:;=/]|(?:emoji|timer|appunti|cb|dentro|contiene|nei file)\b)", norm(q)) and not (out and out[0]["relevance"] >= 1.0):
+        out = out + impostazioni(q, [m["text"] for m in out])
+    if preciso or re.match(r"^(?:[?:;=]|(?:emoji|timer|appunti|cb)\b)", norm(q)):
         return out
     return out + file_matches(q, search) or near_matches(q)          # i suggerimenti solo se non c'è nient'altro
+
+
+KCM = os.path.join(os.path.dirname(MT), "kcm.py")
+
+
+@functools.lru_cache(1)
+def _voci():
+    """Le voci di Impostazioni presenti su questo PC; senza Mocha Tools se ne fa a meno."""
+    if os.path.dirname(MT) not in sys.path:
+        sys.path.insert(0, os.path.dirname(MT))
+    from tools import voci
+    have = voci.installed_kcms()
+    return voci, [dict(c, items=voci.available(c["items"], have)) for c in voci.CATEGORIES]
+
+
+def impostazioni(q, gia=(), limite=3):
+    """Le stesse risposte della ricerca di Impostazioni: «stampante», «cambiare password», «tema scuro»."""
+    if len(norm(q)) < 3:
+        return []
+    try:
+        voci, cats = _voci()
+        trovate = voci.search(q, cats, precisa=True)
+    except Exception as e:                       # una voce in meno, non una ricerca rotta
+        print("mochaglass-extra: impostazioni:", type(e).__name__, e, file=sys.stderr, flush=True)
+        return []
+    out, visti = [], {norm(x) for x in gia}
+    for v in trovate:
+        if norm(v["title"]) in visti:
+            continue
+        visti.add(norm(v["title"]))
+        cosa = "%s:%s" % ({"kcm": "imp", "page": "cat"}.get(v["kind"], "voce"), v["id"])
+        out.append({"id": cosa, "text": v["title"], "subtext": v["cat"] if v["kind"] == "page" else v["sub"], "icon": v["icon"],
+                    "relevance": 0.8 - len(out) * 0.05, "exact": False, "livello": 70})
+        if len(out) == limite:
+            break
+    return out
 
 
 def strumenti(query, history=None, timers=None):
@@ -691,7 +752,7 @@ SHOTS = [
     (("testo", "ocr", "copia testo", "leggi testo", "testo schermo"), "shot:text",
      "Copia il testo da una zona dello schermo", "Seleziona la zona, poi in Spectacle: Estrai testo",
      "edit-select-text"),
-    (("screenshot", "cattura", "schermata", "screen"), "shot:region",
+    (("screenshot", "schermata", "screen"), "shot:region",
      "Cattura una zona dello schermo", "Poi puoi annotarla, copiarla o salvarla", "spectacle"),
     (("registra", "registra schermo", "registrazione", "video schermo"), "shot:record",
      "Registra una zona dello schermo", "Invio: scegli la zona e parte la registrazione", "media-record"),
@@ -717,6 +778,14 @@ def run(match_id):
     if kind == "mt":
         subprocess.Popen([sys.executable, MT] + rest.split("\t"), stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, start_new_session=True)
+        return
+    if kind in ("imp", "cat", "voce"):
+        cmd = [sys.executable, KCM, rest] if kind == "imp" else [sys.executable, MT, "impostazioni", rest]
+        if kind == "voce":
+            cmd = _voci()[0].TOOLS.get(rest)
+            cmd = cmd and [sys.executable] + cmd
+        if cmd:
+            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         return
     if kind == "shot":
         args = {"text": ["-r"], "region": ["-r"], "record": ["-R", "region"]}.get(rest)

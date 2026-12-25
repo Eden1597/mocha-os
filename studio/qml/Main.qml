@@ -14,13 +14,13 @@ QQC2.ApplicationWindow {
     readonly property string lockWall: studio.lockWallpaper
     visible: true
     width: 1500; height: 940
-    minimumWidth: 1080; minimumHeight: 640
+    minimumWidth: 1080; minimumHeight: Screen.height > 0 ? Math.min(640, Screen.height - 130) : 640      // 130: barra in alto, dock e barra del titolo
     title: "Mocha Studio" + (studio.activeProfile ? " — " + studio.activeProfile + (studio.dirty ? " •" : "") : "")
     readonly property bool sfocata: vetri.attivo
     readonly property bool stretta: width < 1320        // barra in alto: restano le icone
     color: sfocata ? Qt.alpha(Theme.crust, 0.76) : Theme.crust
     readonly property color barra: sfocata ? Qt.rgba(0, 0, 0, 0.16) : Theme.mantle      // barre in alto e di lato
-    Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 60) }; if (sfocata) vetri.intera(win) }
+    Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 130) }; if (sfocata) vetri.intera(win) }
 
     readonly property color accent: win.accentNow
     Binding { target: Theme; property: "accent"; value: win.accentNow }       // i pulsanti seguono l'accento anche mentre cambia

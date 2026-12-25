@@ -3,7 +3,7 @@
 Un file resta com'e'. Un pacchetto KDE (cartella con contents/images) diventa la sua
 immagine piu' grande, preferendo la versione scura (images_dark) e quella orizzontale.
 Percorsi inesistenti o pacchetti vuoti vengono saltati."""
-import os, re, sys
+import hashlib, os, re, sys
 
 EXT = (".jpg", ".jpeg", ".png", ".webp", ".avif", ".jxl", ".bmp")
 
@@ -32,6 +32,22 @@ def resolve(path):
             if img:
                 return img
     return None
+
+
+def pulito(path, nomi=os.path.expanduser("~/.local/share/mochaglass-accent/nomi")):
+    """Plasma legge lo sfondo come indirizzo: # ? % nel nome lo spezzano. Si passa da un collegamento dal nome semplice."""
+    if not re.search(r"[#?%]", path):
+        return path
+    vero = path.rstrip("/")
+    link = os.path.join(nomi, hashlib.sha1(vero.encode()).hexdigest()[:16] + os.path.splitext(vero)[1].lower())
+    try:
+        os.makedirs(nomi, exist_ok=True)
+        if os.path.lexists(link):
+            os.remove(link)
+        os.symlink(vero, link)
+    except OSError:
+        return path
+    return link + ("/" if path.endswith("/") else "")
 
 
 if __name__ == "__main__":

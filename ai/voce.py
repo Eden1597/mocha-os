@@ -35,8 +35,8 @@ MODELS = {   # nome -> (file, dimensione indicativa)
     "turbo": ("ggml-large-v3-turbo-q5_0.bin", "547 MB"),
 }
 URL = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/"
-SILENCE_END = 1.3        # secondi di silenzio dopo aver parlato
-MAX_LEN = 45.0
+SILENCE_END = float(os.environ.get("MOCHA_VOCE_PAUSA", 1.3))     # secondi di silenzio dopo aver parlato
+MAX_LEN = float(os.environ.get("MOCHA_VOCE_MASSIMO", 45))
 NO_SPEECH = 8.0          # se non dici niente per 8 s si chiude
 
 

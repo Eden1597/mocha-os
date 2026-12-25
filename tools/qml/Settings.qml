@@ -12,7 +12,7 @@ Window {
     readonly property bool sfocata: vetri.attivo
     color: sfocata ? Theme.alpha(Theme.crust, 0.76) : Theme.crust     // sfondo sfocato da KWin, come kitty
     // sui portatili piccoli nasce più piccola, invece di uscire dallo schermo
-    Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 60) }; if (sfocata) vetri.intera(win); if (mocha.includes(evidenzia)) apriPagina(evidenzia) }
+    Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 130) }; if (sfocata) vetri.intera(win); if (mocha.includes(evidenzia)) apriPagina(evidenzia) }
     title: "Impostazioni"
 
     readonly property var cats: JSON.parse(api.categories)
@@ -67,21 +67,32 @@ Window {
         id: lv
         property real value: 0
         property real max: 100
+        property string nome
+        property real vista: value         // quello che si vede: si sposta subito, poi segue di nuovo il valore vero
+        onValueChanged: if (!presa.pressed) vista = value
         signal moved(int v)
         height: 28
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Slider; Accessible.name: nome
+        function sposta(d) { if (d > 0 && lv.vista >= lv.max) return      // un volume oltre il 100% non scende di colpo
+                             lv.vista = Math.max(0, d > 0 ? Math.min(lv.max, lv.vista + d) : lv.vista + d); lv.moved(lv.vista) }
+        Keys.onLeftPressed: sposta(-Math.max(1, Math.round(lv.max / 20)))
+        Keys.onRightPressed: sposta(Math.max(1, Math.round(lv.max / 20)))
         Rectangle { id: track; anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 8; radius: 4; color: Qt.rgba(1, 1, 1, 0.12) }
         Rectangle { anchors.verticalCenter: parent.verticalCenter; height: 8; radius: 4; color: Theme.accent
-                    width: Math.max(8, track.width * Math.min(1, lv.value / lv.max)) }
+                    width: Math.max(8, track.width * Math.min(1, lv.vista / lv.max)) }
         Rectangle { width: 20; height: 20; radius: 10; color: "white"; anchors.verticalCenter: parent.verticalCenter
                     border.width: 3; border.color: Qt.darker(Theme.accent, 1.15)
-                    x: Math.min(track.width - width, Math.max(0, track.width * Math.min(1, lv.value / lv.max) - width / 2)) }
+                    x: Math.min(track.width - width, Math.max(0, track.width * Math.min(1, lv.vista / lv.max) - width / 2))
+                    Rectangle { visible: lv.activeFocus; anchors.fill: parent; anchors.margins: -4; radius: 14; color: "transparent"; border.width: 2; border.color: Theme.accent } }
         MouseArea {
+            id: presa
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
             function at(x) { return Math.round(Math.max(0, Math.min(1, x / width)) * lv.max) }
-            onPressed: m => { lv.value = at(m.x); lv.moved(lv.value) }
-            onPositionChanged: m => { if (pressed) { lv.value = at(m.x); lv.moved(lv.value) } }
+            onPressed: m => { lv.vista = at(m.x); lv.moved(lv.vista) }
+            onPositionChanged: m => { if (pressed) { lv.vista = at(m.x); lv.moved(lv.vista) } }
         }
-        WheelHandler { onWheel: e => { lv.value = Math.max(0, Math.min(lv.max, lv.value + (e.angleDelta.y > 0 ? 5 : -5))); lv.moved(lv.value) } }
+        WheelHandler { enabled: lv.activeFocus; onWheel: e => lv.sposta(e.angleDelta.y > 0 ? 5 : -5) }
     }
     component Card: Rectangle {            // scheda di vetro della pagina
         default property alias content: cin.data
@@ -123,13 +134,13 @@ Window {
             width: parent.width; spacing: 10
             RowLayout { Layout.fillWidth: true; spacing: 14
                 Chip { icon: lc.icon; strong: !lc.muted
-                       MouseArea { anchors.fill: parent; enabled: lc.canMute; cursorShape: Qt.PointingHandCursor; onClicked: lc.mute(!lc.muted) } }
+                       Tocca { nome: (lc.muted ? "Riattiva " : "Silenzia ") + lc.title; anchors.fill: parent; enabled: lc.canMute; cursorShape: Qt.PointingHandCursor; onClicked: lc.mute(!lc.muted) } }
                 ColumnLayout { Layout.fillWidth: true; spacing: 2
                     Txt { Layout.fillWidth: true; text: lc.title; size: 14; font.weight: Font.DemiBold }
                     Txt { Layout.fillWidth: true; text: lc.status; size: 13; alpha: 0.6 } }
                 Txt { text: lc.muted ? "Muto" : Math.round(lc.value) + "%"; size: 14; font.weight: Font.DemiBold; color: lc.muted ? Theme.red : Theme.text }
             }
-            Level { Layout.fillWidth: true; value: lc.value; max: lc.max; opacity: lc.muted ? 0.4 : 1; onMoved: v => lc.moved(v) }
+            Level { Layout.fillWidth: true; nome: lc.title; value: lc.value; max: lc.max; opacity: lc.muted ? 0.4 : 1; onMoved: v => lc.moved(v) }
         }
     }
     component Tile: Rectangle {            // pagina completa o strumento
@@ -153,7 +164,7 @@ Window {
             readonly property bool fuori: tl.item.kind === "kcm" && !win.mocha.includes(tl.item.id)
             Txt { text: parent.fuori ? "↗" : "›"; size: parent.fuori ? 16 : 22; alpha: tma.containsMouse ? 0.9 : 0.6; color: Theme.accent }
         }
-        MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+        Tocca { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                     onClicked: tl.item.kind === "page" ? win.go(tl.item.id) : api.open(tl.item.kind, tl.item.id) }
     }
     component SectionTitle: Txt { size: 12; font.weight: Font.Bold; font.letterSpacing: 1.0; color: Qt.lighter(Theme.accent, 1.15) }
@@ -182,7 +193,7 @@ Window {
                     ColumnLayout { Layout.fillWidth: true; Layout.maximumWidth: 9999; spacing: 0
                         Txt { text: "Impostazioni"; size: 20; display: true; font.weight: Font.DemiBold }
                         Txt { text: "Mocha OS"; size: 12; alpha: 0.6 } } }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.go("") }
+                Tocca { nome: "Impostazioni, pagina iniziale"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.go("") }
             }
             // ricerca
             Rectangle {
@@ -195,7 +206,7 @@ Window {
                     id: search
                     anchors.left: lens.right; anchors.leftMargin: 10; anchors.right: parent.right; anchors.rightMargin: 14
                     height: parent.height; verticalAlignment: TextInput.AlignVCenter
-                    color: Theme.text; font.family: "Inter"; font.pixelSize: 14; selectByMouse: true; clip: true
+                    color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo); selectByMouse: true; clip: true
                     selectionColor: Theme.alpha(Theme.accent, 0.5)
                     onTextChanged: { win.query = text.trim(); api.find(win.query) }
                     Keys.onReturnPressed: if (win.results.length) { const r = win.results[0]; r.kind === "page" ? win.go(r.id) : api.open(r.kind, r.id) }
@@ -223,7 +234,7 @@ Window {
                                     Ico { anchors.centerIn: parent; name: row.modelData.sym || row.modelData.icon; px: 16; tinta: row.sel ? Theme.crust : "transparent"; opacity: row.sel ? 1 : 0.85 } }
                         Txt { Layout.fillWidth: true; text: row.modelData.title; size: 14; font.weight: row.sel ? Font.DemiBold : Font.Normal }
                     }
-                    MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.go(row.modelData.id) }
+                    Tocca { id: rma; pieno: row.sel; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.go(row.modelData.id) }
                 }
             }
             // le impostazioni KDE di sempre, per tutto il resto
@@ -234,7 +245,7 @@ Window {
                     Ico { name: "preferences-system-symbolic"; px: 16; tinta: Theme.text; opacity: 0.7 }
                     Txt { Layout.fillWidth: true; text: "Tutte le impostazioni KDE"; size: 13; alpha: 0.7 }
                     Txt { text: "↗"; size: 13; alpha: 0.6 } }
-                MouseArea { id: kma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.open("kde", "") }
+                Tocca { id: kma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.open("kde", "") }
             }
         }
     }
@@ -280,16 +291,18 @@ Window {
                 // controlli rapidi
                 SectionTitle { text: "RAPIDI" }
                 GridLayout {
+                    id: rapidi
+                    readonly property int schede: 2 + (win.st.wific !== false) + (win.st.btc !== false)
                     Layout.fillWidth: true; columns: body.width > 820 ? 3 : 2; rowSpacing: 12; columnSpacing: 12
-                    ToggleCard { Layout.fillWidth: true; icon: "network-wireless-symbolic"; title: "Wi-Fi"; on: !!win.st.wifi
+                    ToggleCard { visible: win.st.wific !== false; Layout.fillWidth: true; icon: "network-wireless-symbolic"; title: "Wi-Fi"; on: !!win.st.wifi
                                  status: win.st.wifi ? (win.st.net || "") : "Spento"; onToggled: v => api.toggle("wifi", v) }
-                    ToggleCard { Layout.fillWidth: true; icon: "network-bluetooth-symbolic"; title: "Bluetooth"; on: !!win.st.bt
-                                 status: win.st.bt ? (win.st.btDevices ? win.st.btDevices + " connessi" : "Acceso") : "Spento"; onToggled: v => api.toggle("bt", v) }
+                    ToggleCard { visible: win.st.btc !== false; Layout.fillWidth: true; icon: "network-bluetooth-symbolic"; title: "Bluetooth"; on: !!win.st.bt
+                                 status: win.st.bt ? (win.st.btDevices ? win.st.btDevices + (win.st.btDevices === 1 ? " connesso" : " connessi") : "Acceso") : "Spento"; onToggled: v => api.toggle("bt", v) }
                     ToggleCard { Layout.fillWidth: true; icon: "night-light-symbolic"; title: "Luce notturna"; on: !!win.st.night
                                  status: win.st.night ? "Colori caldi la sera" : "Spenta"; onToggled: v => api.toggle("night", v) }
                     ToggleCard { Layout.fillWidth: true; icon: "notifications-disabled-symbolic"; title: "Non disturbare"; on: !!win.st.dnd
                                  status: win.st.dnd ? "Notifiche in silenzio" : "Spento"; onToggled: v => api.toggle("dnd", v) }
-                    LevelCard { Layout.fillWidth: true; Layout.columnSpan: body.width > 820 ? 2 : 2; icon: "audio-volume-high-symbolic"; title: "Volume"
+                    LevelCard { Layout.fillWidth: true; Layout.columnSpan: rapidi.columns - rapidi.schede % rapidi.columns; icon: "audio-volume-high-symbolic"; title: "Volume"
                                 status: win.st.output || ""; value: win.st.volume || 0; muted: !!win.st.muted; canMute: true
                                 onMoved: v => api.setLevel("volume", v); onMute: m => api.toggle("mute", m) }
                 }
@@ -311,7 +324,7 @@ Window {
                                 ColumnLayout { Layout.fillWidth: true; spacing: 3
                                     Txt { Layout.fillWidth: true; text: cc.modelData.title; size: 14; font.weight: Font.DemiBold }
                                     Txt { Layout.fillWidth: true; text: cc.modelData.desc; size: 12; alpha: 0.6; wrapMode: Text.WordWrap; maximumLineCount: 2 } } }
-                            MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.go(cc.modelData.id) }
+                            Tocca { id: cma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.go(cc.modelData.id) }
                         }
                     }
                 }
@@ -335,7 +348,7 @@ Window {
                     Loader {
                         required property string modelData
                         Layout.fillWidth: true
-                        visible: modelData !== "bright" || (win.st.bright ?? -1) >= 0      // senza schermi regolabili non resta un vuoto
+                        visible: modelData === "bright" ? (win.st.bright ?? -1) >= 0 : modelData === "wifi" ? win.st.wific !== false : modelData === "bt" ? win.st.btc !== false : true      // senza schermi regolabili non resta un vuoto
                         sourceComponent: ({ wifi: qWifi, bt: qBt, volume: qVolume, mic: qMic, bright: qBright, night: qNight,
                                             screens: qScreens, accent: qAccent, modes: qModes, dnd: qDnd, profile: qProfile,
                                             keys: qKeys, browser: qBrowser, user: qUser, about: qAbout, grafica: qGrafica, ai: qAi, vivi: qVivi, profili: qProfili, pronte: qPronte, isola: qIsola })[modelData] || null
@@ -368,7 +381,7 @@ Window {
         Behavior on anchors.bottomMargin { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } }
         Txt { id: segno; anchors.left: parent.left; anchors.leftMargin: 18; anchors.verticalCenter: parent.verticalCenter; text: avviso.bene ? "✓" : "!"; size: 16; font.weight: Font.Bold; color: avviso.bene ? Theme.green : Theme.peach }
         TextEdit { Destro {} id: messaggio; anchors.left: segno.right; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 18; anchors.verticalCenter: parent.verticalCenter
-                   readOnly: true; selectByMouse: true; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; color: Theme.text; selectionColor: Theme.alpha(Theme.accent, 0.5); font.family: "Inter"; font.pixelSize: 14 }
+                   readOnly: true; selectByMouse: true; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; color: Theme.text; selectionColor: Theme.alpha(Theme.accent, 0.5); font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo) }
         HoverHandler { onHoveredChanged: if (avviso.bene) hovered ? via.stop() : via.restart() }
     }
     // schermi: senza risposta si torna com'era
@@ -387,17 +400,17 @@ Window {
                 Txt { text: "Va bene così?"; size: 20; display: true; font.weight: Font.DemiBold }
                 Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 14; alpha: 0.75; text: "Se non rispondi, fra " + ritorno.resta + (ritorno.resta === 1 ? " secondo" : " secondi") + " lo schermo torna com'era." }
                 RowLayout { Layout.topMargin: 12; Layout.alignment: Qt.AlignRight; spacing: 8
-                    Btn { text: "Torna com'era"; activeFocusOnTab: true; onClicked: ritorno.rispondi(false) }
-                    Btn { id: vaBene; text: "Va bene"; primary: true; activeFocusOnTab: true; onClicked: ritorno.rispondi(true) } } } }
+                    Btn { id: comera; text: "Torna com'era"; activeFocusOnTab: true; KeyNavigation.tab: vaBene; KeyNavigation.backtab: vaBene; onClicked: ritorno.rispondi(false) }
+                    Btn { id: vaBene; text: "Va bene"; primary: true; activeFocusOnTab: true; KeyNavigation.tab: comera; KeyNavigation.backtab: comera; onClicked: ritorno.rispondi(true) } } } }
     }
 
     // ================= comandi rapidi =================
     Component { id: qWifi
-        ToggleCard { icon: "network-wireless-symbolic"; title: "Wi-Fi"; on: !!win.st.wifi; status: win.st.wifi ? "Connesso a " + (win.st.net || "") : "Spento"
+        ToggleCard { icon: "network-wireless-symbolic"; title: "Wi-Fi"; on: !!win.st.wifi; status: win.st.wifi ? (!win.st.net || win.st.net === "Non connesso" ? "Acceso, nessuna rete" : "Connesso a " + win.st.net) : "Spento"
                      onToggled: v => api.toggle("wifi", v) } }
     Component { id: qBt
         ToggleCard { icon: "network-bluetooth-symbolic"; title: "Bluetooth"; on: !!win.st.bt
-                     status: win.st.bt ? (win.st.btDevices ? win.st.btDevices + " dispositivi connessi" : "Acceso, nessun dispositivo connesso") : "Spento"
+                     status: win.st.bt ? (win.st.btDevices ? (win.st.btDevices === 1 ? "1 dispositivo connesso" : win.st.btDevices + " dispositivi connessi") : "Acceso, nessun dispositivo connesso") : "Spento"
                      onToggled: v => api.toggle("bt", v) } }
     Component { id: qVolume
         LevelCard { icon: "audio-volume-high-symbolic"; title: "Volume"; status: win.st.output || ""; value: win.st.volume || 0; max: 100
@@ -452,15 +465,15 @@ Window {
                         border.width: sel ? 3 : 0; border.color: "white"
                         scale: am.containsMouse ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
                         Txt { anchors.centerIn: parent; text: "A"; size: 13; font.weight: Font.Black; color: Theme.crust }
-                        MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setAccent("auto") } }
+                        Tocca { id: am; nome: "Accento dallo sfondo"; pieno: true; raggio: 22; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setAccent("auto") } }
                     Repeater { model: [Theme.peach, Theme.mauve, Theme.blue, Theme.green, Theme.pink, Theme.yellow].map(String)
                         Rectangle {
-                            required property string modelData
+                            required property string modelData; required property int index
                             readonly property bool sel: win.st.accentMode === "fixed" && (win.st.accentColor || "").toLowerCase() === modelData
                             width: 34; height: 34; radius: 17; color: modelData
                             border.width: sel ? 3 : 0; border.color: "white"
                             scale: sm.containsMouse ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
-                            MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setAccent(modelData) } } } }
+                            Tocca { id: sm; nome: "Accento " + ["pesca", "malva", "azzurro", "verde", "rosa", "giallo"][index]; pieno: true; raggio: 22; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setAccent(modelData) } } } }
             } } }
     Component { id: qModes
         Card {
@@ -488,7 +501,7 @@ Window {
                             ColumnLayout { anchors.centerIn: parent; spacing: 2
                                 Txt { Layout.alignment: Qt.AlignHCenter; text: modelData[1]; size: 14; font.weight: Font.DemiBold }
                                 Txt { Layout.alignment: Qt.AlignHCenter; text: modelData[2]; size: 12; alpha: 0.6 } }
-                            MouseArea { id: pma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setProfile(modelData[0]) }
+                            Tocca { id: pma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setProfile(modelData[0]) }
                         } } } } } }
     Component { id: qKeys
         Card {
@@ -559,7 +572,7 @@ Window {
                             Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
                             Txt { id: pl; anchors.centerIn: parent; text: modelData.name; size: 13; font.weight: sel ? Font.Bold : Font.Normal
                                   color: sel ? Theme.crust : Theme.text }
-                            MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            Tocca { id: pm; pieno: sel; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                         onClicked: api.setAiBackend(modelData.id) } } } }
                 // con Claude Code: niente da configurare
                 RowLayout { visible: (win.st.ai || {}).backend === "code"; Layout.fillWidth: true; spacing: 12
@@ -585,7 +598,7 @@ Window {
                     Rectangle { Layout.fillWidth: true; implicitHeight: 40; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
                         border.width: baseIn.activeFocus ? 2 : 0; border.color: Theme.accent
                         TextInput { Destro {} id: baseIn; selectionColor: Theme.alpha(Theme.accent, 0.5); anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
-                            color: Theme.text; font.family: "Inter"; font.pixelSize: 13; clip: true; text: (win.st.ai || {}).base || ""
+                            color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(13 * Theme.testo); clip: true; text: (win.st.ai || {}).base || ""
                             onAccepted: api.setAiBase(text)
                             Txt { visible: baseIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "https://…/v1"; size: 13; alpha: 0.6 } } }
                     Btn { text: "Usa"; onClicked: api.setAiBase(baseIn.text) } }
@@ -602,7 +615,7 @@ Window {
                             Rectangle { Layout.fillWidth: true; implicitHeight: 40; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
                                 border.width: keyIn.activeFocus ? 2 : 0; border.color: Theme.accent
                                 TextInput { Destro {} id: keyIn; selectionColor: Theme.alpha(Theme.accent, 0.5); anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
-                                    echoMode: TextInput.Password; color: Theme.text; font.family: "Inter"; font.pixelSize: 13; clip: true
+                                    echoMode: TextInput.Password; color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(13 * Theme.testo); clip: true
                                     onAccepted: { api.saveAiKey(text); text = "" }
                                     Txt { visible: keyIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: (win.st.ai || {}).backend === "api" ? "sk-ant-…" : "Chiave API…"; size: 13; alpha: 0.6 } } }
                             Btn { text: "Salva"; enabled: keyIn.text.length > 10; onClicked: { api.saveAiKey(keyIn.text); keyIn.text = "" } }
@@ -624,7 +637,7 @@ Window {
                                 color: sel ? Theme.alpha(Theme.accent, 0.3) : Qt.rgba(1, 1, 1, mm.containsMouse ? 0.12 : 0.06)
                                 border.width: sel ? 1 : 0; border.color: Theme.accent
                                 Txt { id: ml; anchors.centerIn: parent; text: modelData; size: 12 }
-                                MouseArea { id: mm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                Tocca { id: mm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                             onClicked: api.setAiModel(modelData) } } } } }
                 // dettatura vocale (sul PC, niente audio in rete)
                 RowLayout { Layout.fillWidth: true; spacing: 12
@@ -632,7 +645,7 @@ Window {
                     ColumnLayout { Layout.fillWidth: true; spacing: 2
                         Txt { text: "Dettatura vocale"; size: 14; font.weight: Font.DemiBold }
                         Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12; alpha: 0.6
-                              text: (win.st.voice || {}).pronta ? "Pronta: microfono in Mocha AI e in Hover, oppure Ctrl+D. Funziona senza internet."
+                              text: (win.st.voice || {}).pronta ? "Pronta, anche senza internet: Windows + Alt + D per dettare in qualunque app, Ctrl+D in Mocha AI e in Hover."
                                     : "Parli e Mocha scrive. Tutto resta sul PC: serve scaricare una volta il motore e il modello italiano (circa 500 MB)." } }
                     Btn { visible: !(win.st.voice || {}).pronta; text: "Attiva"; primary: true; onClicked: api.setupVoice() }
                     Txt { visible: !!(win.st.voice || {}).pronta; text: "✓"; size: 16; color: Theme.green }
@@ -707,7 +720,7 @@ Window {
                             ColumnLayout { anchors.centerIn: parent; spacing: 2
                                 Txt { Layout.alignment: Qt.AlignHCenter; text: modelData[1]; size: 14; font.weight: Font.DemiBold }
                                 Txt { Layout.alignment: Qt.AlignHCenter; text: modelData[2]; size: 12; alpha: 0.6 } }
-                            MouseArea { id: gma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            Tocca { id: gma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                         onClicked: if (!sel) gm.scegli(modelData[0]) } } } }
 
                 // la prima volta: serve installare l'aiutante (password, una volta sola)
@@ -720,11 +733,11 @@ Window {
                 RowLayout { visible: !!gm.g.regolabile && !!gm.g.riavvio; Layout.fillWidth: true; spacing: 12
                     Txt { Layout.fillWidth: true; size: 13; color: Theme.yellow; wrapMode: Text.WordWrap
                           text: "Scelto: " + (gm.g.scelto > 0 ? gm.g.scelto + " GB" : "automatica") + ". Vale dal prossimo riavvio." }
-                    Btn { text: "Riavvia ora"; icon: "system-reboot"; onClicked: api.riavvia() } }
+                    Btn { text: "Riavvia ora"; icon: "system-reboot"; conferma: true; onClicked: api.riavvia() } }
 
                 // opzioni avanzate: il valore preciso
                 Txt { visible: !!gm.g.regolabile; text: (gm.avanzate ? "▾" : "▸") + "  Opzioni avanzate"; size: 13; color: Theme.accent
-                      MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: gm.avanzate = !gm.avanzate } }
+                      Tocca { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: gm.avanzate = !gm.avanzate } }
                 ColumnLayout { visible: !!gm.g.regolabile && gm.avanzate; Layout.fillWidth: true; spacing: 10
                     RowLayout { Layout.fillWidth: true; spacing: 14
                         Level { Layout.fillWidth: true; max: (gm.g.massimo || 2) - (gm.g.minimo || 2); value: gm.prova - (gm.g.minimo || 2)

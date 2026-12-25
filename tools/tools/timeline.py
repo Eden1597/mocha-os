@@ -23,6 +23,11 @@ def color_for(app):
     return PALETTE[sum(map(ord, app)) % len(PALETTE)]
 
 
+def durata(s):
+    m = int(s) // 60
+    return "" if not m else "%d min" % m if m < 60 else "%d h %02d min" % (m // 60, m % 60)
+
+
 def bounds(day):
     start = datetime.datetime.combine(day, datetime.time())
     return start.timestamp(), (start + datetime.timedelta(days=1)).timestamp()
@@ -96,13 +101,14 @@ def day_data(offset=0):
     raw = core.load_json(os.path.join(SCREEN_DIR, day.isoformat() + ".json"), {})
     apps = raw.get("apps", {})
     segs = []
-    for app, s, e in clean_segments(raw.get("timeline", [])):
+    for app, s, e in clean_segments([x for x in raw.get("timeline", []) if x[0] not in sessions.SISTEMA]):
         info = apps.get(app, {})
         segs.append({"app": app, "name": info.get("name", app), "icon": info.get("icon", "application-x-executable"),
                      "start": s, "end": e, "color": color_for(app)})
     files = [{"path": p, "name": os.path.basename(p), "t": t, "icon": file_icon(p)}
              for p, t, _ in sessions.recent_files(a, b, limit=40)]
-    music = [m for m in core.load_json(os.path.join(core.STATE, "musica", day.isoformat() + ".json"), [])]
+    music = [m for m in core.load_json(os.path.join(core.STATE, "musica", day.isoformat() + ".json"), [])
+             if m.get("artist") or m.get("art")]      # senza: è una pagina del browser
     notes = [{"t": n["ts"], "text": n["text"], "done": n.get("done", False)}
              for n in core.load_json(NOTES, []) if a <= n.get("ts", 0) < b]
     times = [datetime.datetime.fromtimestamp(x) for x in
@@ -113,8 +119,22 @@ def day_data(offset=0):
     total = sum(s["end"] - s["start"] for s in segs)
     return {"label": label, "date": day.isoformat(), "dayStart": a, "from": lo, "to": hi, "segments": segs,
             "files": files, "music": music, "notes": notes, "offset": offset,
-            "total": "%d h %02d min" % (total // 3600, total % 3600 // 60) if total else "",
+            "total": durata(total),
             "hasHistory": os.path.exists(os.path.join(SCREEN_DIR, (day - datetime.timedelta(days=1)).isoformat() + ".json"))}
+
+
+def riapri(offset, a, b, apps, files):
+    """Riapre app e file di un momento. Le finestre tornano dove stavano, sia quelle aperte sia quelle che si aprono adesso."""
+    giorno = (datetime.date.today() - datetime.timedelta(days=offset)).isoformat()
+    sessions.rimetti(posti_di(core.load_json(os.path.join(POSTI, giorno + ".json"), []), a, b, apps))
+    for f in files:
+        if os.path.exists(f):
+            subprocess.Popen(["xdg-open", f], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    # le app già aperte non si raddoppiano; quelle di sistema non si «riaprono»
+    running = {w["app"] for w in sessions.windows()}
+    started = [x for x in sessions.to_launch([{"app": x} for x in apps], running) if sessions.launch_app(x)]
+    n = len(started) + len([f for f in files if os.path.exists(f)])
+    core.osd("Riapro quel momento" if n else "Era già tutto aperto", "view-history")
 
 
 def demo_data(offset=0):
@@ -163,17 +183,7 @@ def main(cmd, args):
 
         @Slot(int, float, float, "QVariantList", "QVariantList")
         def reopen(self, offset, a, b, apps, files):
-            # le finestre tornano dove stavano, sia quelle aperte sia quelle che si aprono adesso
-            giorno = (datetime.date.today() - datetime.timedelta(days=offset)).isoformat()
-            sessions.rimetti(posti_di(core.load_json(os.path.join(POSTI, giorno + ".json"), []), a, b, apps))
-            for f in files:
-                if os.path.exists(f):
-                    subprocess.Popen(["xdg-open", f], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-            # le app già aperte non si raddoppiano; quelle di sistema non si «riaprono»
-            running = {w["app"] for w in sessions.windows()}
-            started = [a for a in sessions.to_launch([{"app": a} for a in apps], running) if sessions.launch_app(a)]
-            n = len(started) + len([f for f in files if os.path.exists(f)])
-            core.osd("Riapro quel momento" if n else "Era già tutto aperto", "view-history")
+            riapri(offset, a, b, apps, files)
 
         @Slot(str)
         def open(self, path):

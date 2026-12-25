@@ -148,6 +148,17 @@ def analyse():
     return {"items": items, "free": human(du.free), "total": human(du.total), "usedPct": round(100 - du.free * 100 / du.total)}
 
 
+def svuota_cestino():
+    """Prima il programma di KDE: «gio» senza gvfs, che su un sistema appena installato non c'è, non sa svuotarlo."""
+    for c in (["ktrash6", "--empty"], ["gio", "trash", "--empty"]):
+        try:
+            if subprocess.run(c, capture_output=True, timeout=300).returncode == 0:
+                return True
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return False
+
+
 def clean(ids):
     freed = 0
     for i in ids:
@@ -158,8 +169,10 @@ def clean(ids):
                 p = os.path.join(arg, e)
                 shutil.rmtree(p, ignore_errors=True) if os.path.isdir(p) and not os.path.islink(p) else os.remove(p)
         elif kind == "trash":
-            freed += size_of(os.path.join(H, ".local/share/Trash/files"))
-            subprocess.run(["gio", "trash", "--empty"], capture_output=True, timeout=300)
+            cestino = os.path.join(H, ".local/share/Trash/files")
+            prima = size_of(cestino)
+            svuota_cestino()
+            freed += max(0, prima - size_of(cestino))
         elif kind == "flatpak":
             subprocess.run(["flatpak", "uninstall", "--unused", "-y", "--noninteractive"], capture_output=True, timeout=900)
         elif kind in ("dup", "big"):

@@ -9,7 +9,7 @@ QQC2.ApplicationWindow {
     id: win
     visible: true
     width: 1400; height: 900
-    minimumWidth: 1000; minimumHeight: 640
+    minimumWidth: 1000; minimumHeight: Screen.height > 0 ? Math.min(640, Screen.height - 130) : 640      // 130: barra in alto, dock e barra del titolo
     title: "Mocha Store"
     readonly property bool sfocata: vetri.attivo
     color: sfocata ? Qt.alpha(Theme.base, 0.76) : Theme.base
@@ -21,7 +21,7 @@ QQC2.ApplicationWindow {
     property string query: store.startQuery
     property string exploreCat: "games"
     property string openApp: ""
-    Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 60) }; if (sfocata) vetri.intera(win); if (store.startApp) openApp = store.startApp }
+    Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 130) }; if (sfocata) vetri.intera(win); if (store.startApp) openApp = store.startApp }
 
     readonly property var pages: [
         { key: "home", label: "Home", icon: "go-home" },

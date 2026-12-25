@@ -12,7 +12,16 @@ ApplicationWindow {
     title: "Note veloci"
     flags: Qt.Window | Qt.FramelessWindowHint
     property var notes: api.notes()
-    function reload() { const n = api.notes(); if (JSON.stringify(n) !== JSON.stringify(notes)) notes = n }     // uguale: l'elenco resta dov'è
+    property string fuoco            // la nota appena segnata da tastiera: l'elenco si rifà, il punto resta
+    function dopo(id) {              // tolta una nota da tastiera si passa alla vicina, o al campo se era l'ultima
+        const i = notes.findIndex(n => n.id === id), v = notes[i + 1] || notes[i - 1]
+        if (v) fuoco = v.id; else input.forceActiveFocus()
+    }
+    function reload() { const n = api.notes(); if (JSON.stringify(n) === JSON.stringify(notes)) return     // uguale: l'elenco resta dov'è
+        const y = elenco.contentY; notes = n; elenco.forceLayout()
+        elenco.contentY = Math.max(0, Math.min(y, elenco.contentHeight - elenco.height))
+        const i = notes.findIndex(x => x.id === fuoco); if (i >= 0) elenco.positionViewAtIndex(i, ListView.Contain)
+        Qt.callLater(() => fuoco = "") }
     Timer { interval: 3000; running: true; repeat: true; onTriggered: win.reload() }
     Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
 
@@ -36,12 +45,13 @@ ApplicationWindow {
                     anchors.fill: parent; anchors.leftMargin: 18; anchors.rightMargin: 18
                     placeholderText: "Scrivi una nota e premi Invio"
                     placeholderTextColor: Theme.alpha(Theme.text, 0.6)
-                    color: Theme.text; font.family: "Inter"; font.pixelSize: 14
+                    color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo)
                     background: null; focus: true; selectionColor: Theme.alpha(Theme.accent, 0.5); ContextMenu.menu: MenuTesto { campo: input }
                     onAccepted: { if (text.trim() !== "") { api.add(text); text = ""; win.reload() } }
                 }
             }
             ListView {
+                id: elenco
                 Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: Math.max(80, contentHeight)
                 clip: true; spacing: 6
                 model: win.notes
@@ -58,20 +68,20 @@ ApplicationWindow {
                             color: modelData.done ? Theme.accent : "transparent"
                             border.width: 2; border.color: modelData.done ? Theme.accent : Theme.overlay
                             Txt { anchors.centerIn: parent; visible: modelData.done; text: "✓"; size: 13; color: Theme.crust; font.weight: Font.Bold }
-                            MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
-                                        onClicked: { api.toggle(modelData.id); win.reload() } }
+                            Tocca { id: fatta; hoverEnabled: false; nome: (modelData.done ? "Da rifare: " : "Fatta: ") + modelData.text; raggio: 17; Component.onCompleted: if (win.fuoco === modelData.id) { win.fuoco = ""; Qt.callLater(() => fatta.forceActiveFocus()) } anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
+                                        onClicked: { if (activeFocus) win.fuoco = modelData.id; api.toggle(modelData.id); win.reload() } }
                         }
                         Txt { id: t; Layout.fillWidth: true; text: modelData.text; size: 14; wrapMode: Text.WordWrap
                               alpha: modelData.done ? 0.6 : 1; font.strikeout: modelData.done }
-                        Txt { id: via; visible: ma.containsMouse || sicura; text: sicura ? "Sicuro?" : "✕"; size: 13; alpha: sicura ? 1 : 0.6; color: sicura ? Theme.red : Theme.text
+                        Txt { id: via; visible: ma.containsMouse || sicura || fatta.activeFocus || togli.activeFocus; text: sicura ? "Sicuro?" : "✕"; size: 13; alpha: sicura ? 1 : 0.6; color: sicura ? Theme.red : Theme.text
                               property bool sicura: false; property double chiesto: 0      // una nota non ancora fatta non si perde con un clic solo
                               Timer { id: ripensa; interval: 3000; onTriggered: via.sicura = false }
-                              MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
-                                          onClicked: { if (!modelData.done && !via.sicura) { via.sicura = true; via.chiesto = Date.now(); ripensa.restart() }
-                                                       else if (Date.now() - via.chiesto > 450) { api.remove(modelData.id); win.reload() } } } }
+                              Tocca { id: togli; hoverEnabled: false; nome: "Togli: " + modelData.text; anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
+                                          onClicked: m => { if ((!modelData.done || !m) && !via.sicura) { via.sicura = true; via.chiesto = Date.now(); ripensa.restart() }
+                                                       else if (Date.now() - via.chiesto > 450) { if (activeFocus) win.dopo(modelData.id); api.remove(modelData.id); win.reload() } } } }
                     }
                 }
-                Txt { anchors.centerIn: parent; visible: win.notes.length === 0; size: 13; alpha: 0.6
+                Txt { anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 16); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter; visible: win.notes.length === 0; size: 13; alpha: 0.6
                       text: "Nessuna nota. Anche da Hover: «nota comprare il latte»" }
             }
         }

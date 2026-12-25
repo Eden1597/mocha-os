@@ -11,4 +11,5 @@ Text {
     color: Qt.rgba(1, 1, 1, alpha >= 0.5 ? Math.max(0.72, alpha) : alpha)
     renderType: Text.NativeRendering
     elide: Text.ElideRight
+    textFormat: Text.PlainText          // quello che scrivi resta com'è: «<b>» non diventa grassetto e niente scarica immagini
 }

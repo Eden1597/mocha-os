@@ -129,12 +129,14 @@ def grub_icons(d, acc):
                f'<path d="M36 14 V24 M48 14 V24 M60 14 V24 M36 72 V82 M48 72 V82 M60 72 V82 M14 36 H24 M14 48 H24 M14 60 H24 M72 36 H82 M72 48 H82 M72 60 H82" {st}/>',
         "restart": f'<path d="M74 48 A26 26 0 1 1 64 27" {st}/><path d="M66 14 L66 30 L50 30" {st}/>',
         "shutdown": f'<path d="M62 26 A28 28 0 1 1 34 26" {st}/><path d="M48 14 V46" {st}/>',
+        "verifica": f'<circle cx="42" cy="42" r="26" {st}/><path d="M62 62 L80 80 M31 43 L39 51 L53 35" {st}/>',      # menu della chiavetta
         "windows": f'<rect x="18" y="18" width="27" height="27" rx="4" {st}/><rect x="51" y="18" width="27" height="27" rx="4" {st}/>'
                    f'<rect x="18" y="51" width="27" height="27" rx="4" {st}/><rect x="51" y="51" width="27" height="27" rx="4" {st}/>',
     }
     alias = {"mocha": ["kernel", "fedora", "gnu-linux", "gnu", "os", "linux", "mochaos"],
              "recovery": ["recovery", "rescue"], "efi": ["efi", "uefi"], "restart": ["restart", "reboot"],
-             "shutdown": ["shutdown", "halt"], "windows": ["windows", "windows10", "windows11"]}
+             "shutdown": ["shutdown", "halt"], "windows": ["windows", "windows10", "windows11"],
+             "verifica": ["verifica"]}
     for key, body in shapes.items():
         svg = os.path.join(d, "_i.svg")
         with open(svg, "w") as fh:
@@ -161,10 +163,10 @@ desktop-image-scale-method: "stretch"
 desktop-color: "{BASE}"
 terminal-font: "Inter Regular 20"
 terminal-box: "terminal_box_*.png"
-terminal-left: "10%"
-terminal-top: "10%"
-terminal-width: "80%"
-terminal-height: "80%"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
 
 + boot_menu {{
     left = {pct(MENU['left'])}
@@ -224,10 +226,10 @@ def grub_scrollbar(d, acc):
 
 
 def grub_terminal_box(d):
-    """Riquadro della console (tasto e/c): vetro scuro semplice, 9-slice."""
+    """Console (tasto e/c): nera e a tutto schermo. GRUB la disegna anche mentre carica Linux: più piccola, sembrava un riquadro nero sul menu."""
     for name, (w, h) in {"nw": (8, 8), "n": (4, 8), "ne": (8, 8), "w": (8, 4), "c": (4, 4),
                          "e": (8, 4), "sw": (8, 8), "s": (4, 8), "se": (8, 8)}.items():
-        magick("-size", f"{w}x{h}", "xc:" + CRUST, os.path.join(d, f"terminal_box_{name}.png"))
+        magick("-size", f"{w}x{h}", "xc:black", "PNG24:" + os.path.join(d, f"terminal_box_{name}.png"))
 
 
 # ------------------------------------------------------------------ rEFInd (menu a icone, si usa anche col mouse)

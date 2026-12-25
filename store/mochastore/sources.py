@@ -109,8 +109,9 @@ def load_settings(path=SETTINGS):
 
 def save_settings(data, path=SETTINGS):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
+    with open(path + ".tmp", "w") as f:
         json.dump(data, f, indent=2)
+    os.replace(path + ".tmp", path)
 
 
 def detect(repo_ids, remotes, settings):

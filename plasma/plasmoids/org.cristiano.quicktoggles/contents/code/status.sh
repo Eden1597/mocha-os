@@ -4,17 +4,25 @@
 # status.sh telefono iPhone e KDE Connect
 # status.sh pc       tutto il resto · senza argomenti: tutto
 P=${1:-tutto}
+# senza Bluetooth nel PC bluetoothctl aspetta per sempre: non si chiama, e comunque mai oltre 3 secondi
+BT=; for h in /sys/class/bluetooth/hci*; do [ -e "$h" ] && BT=1; done
+RF=; grep -qsx bluetooth /sys/class/rfkill/*/type && RF=1      # spento col tasto del portatile: c'è ancora
+blu() { [ -n "$BT" ] && timeout 3 bluetoothctl "$@" 2>/dev/null </dev/null; }
+acceso() { [[ $(busctl --timeout=3 get-property "$@" 2>/dev/null) == *true ]]; }      # molto più leggero di nmcli e bluetoothctl
 barra() {
-  echo "wifi=$(nmcli -t radio wifi 2>/dev/null)"
-  bluetoothctl show 2>/dev/null | grep -q 'Powered: yes' && echo bt=on || echo bt=off
+  acceso org.freedesktop.NetworkManager /org/freedesktop/NetworkManager org.freedesktop.NetworkManager WirelessEnabled && echo wifi=enabled || echo wifi=disabled
+  W=no; for n in /sys/class/net/*/phy80211; do [ -e "$n" ] && W=si; done; echo "wific=$W"
+  C=no; for n in /sys/class/net/*/; do X=; [ -e "$n/device" ] && [ ! -e "$n/phy80211" ] && read -r X 2>/dev/null <"$n/carrier"; [ "$X" = 1 ] && C=si; done; echo "cavo=$C"
+  B=off; for h in /sys/class/bluetooth/hci*; do [ -e "$h" ] && [[ $h != *:* ]] && acceso org.bluez "/org/bluez/${h##*/}" org.bluez.Adapter1 Powered && B=on; done; echo "bt=$B"
+  [ -n "$BT$RF" ] && echo btc=si || echo btc=no
   echo "vol=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)"
-  VPN=$(nmcli -t -f NAME,TYPE con show 2>/dev/null | grep ':vpn$' | head -1 | cut -d: -f1)
-  echo "vpnname=$VPN"
-  nmcli -t -f NAME con show --active 2>/dev/null | grep -qxF "$VPN" && [ -n "$VPN" ] && echo vpn=on || echo vpn=off
+  VPN= A=off      # la prima VPN dell'elenco, e se è attiva
+  while read -r r; do case $r in *:vpn:*) VPN=${r%:vpn:*}; VPN=${VPN//\\:/:}; [ "${r##*:}" = yes ] && A=on; break;; esac; done < <(nmcli -t -f NAME,TYPE,ACTIVE con show 2>/dev/null)
+  echo "vpnname=$VPN"; echo "vpn=$A"
 }
 altro() {
   echo "ssid=$(nmcli -t -f NAME,TYPE con show --active 2>/dev/null | grep ':802-11-wireless$' | head -1 | cut -d: -f1)"
-  echo "btdev=$(bluetoothctl devices Connected 2>/dev/null | head -1 | cut -d' ' -f3-)"
+  echo "btdev=$(blu devices Connected | head -1 | cut -d' ' -f3-)"
   echo "night=$(kreadconfig6 --file kwinrc --group NightColor --key Active)"
   echo "profile=$(busctl get-property net.hadess.PowerProfiles /net/hadess/PowerProfiles net.hadess.PowerProfiles ActiveProfile 2>/dev/null | cut -d'"' -f2)"
   echo "mic=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null)"

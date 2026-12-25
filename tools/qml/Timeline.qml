@@ -120,12 +120,12 @@ Window {
                                 x: win.xOf(modelData.start); y: 8
                                 width: Math.max(4, win.xOf(modelData.end) - x); height: 68
                                 radius: Math.min(12, width / 2)
-                                color: Theme.alpha(Qt.lighter(modelData.color, 1.0), hov.containsMouse ? 0.55 : 0.32)
+                                color: Theme.alpha(Qt.lighter(modelData.color, 1.0), hov.acceso ? 0.55 : 0.32)
                                 border.width: 1; border.color: Theme.alpha(Qt.lighter(modelData.color, 1.0), 0.6)
                                 Ico { visible: parent.width > 34; anchors.centerIn: parent; name: modelData.icon; px: 26 }
-                                MouseArea { id: hov; anchors.fill: parent; hoverEnabled: true
+                                Tocca { id: hov; nome: modelData.name + ", " + win.hhmm(modelData.start); anchors.fill: parent
                                     onClicked: win.pick((modelData.start + modelData.end) / 2) }
-                                ToolTipGlass { show: hov.containsMouse; text: modelData.name + " · " + win.hhmm(modelData.start) + "–" + win.hhmm(modelData.end) }
+                                ToolTipGlass { show: hov.acceso; text: modelData.name + " · " + win.hhmm(modelData.start) + "–" + win.hhmm(modelData.end) }
                             }
                         }
                         Txt { anchors.centerIn: parent; visible: win.d.segments.length === 0; size: 13; alpha: 0.6
@@ -142,11 +142,11 @@ Window {
                                 required property int index
                                 x: win.xOf(modelData.t) - 18; y: 10 + (index % 2) * 4
                                 width: 36; height: 36; radius: 12
-                                color: fh.containsMouse ? Theme.alpha(Theme.accent, 0.3) : Qt.rgba(1, 1, 1, 0.07)
+                                color: fh.acceso ? Theme.alpha(Theme.accent, 0.3) : Qt.rgba(1, 1, 1, 0.07)
                                 Ico { anchors.centerIn: parent; name: modelData.icon; px: 22 }
-                                MouseArea { id: fh; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                Tocca { id: fh; nome: modelData.name; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                     onClicked: api.open(modelData.path) }
-                                ToolTipGlass { show: fh.containsMouse; text: modelData.name + " · " + win.hhmm(modelData.t) }
+                                ToolTipGlass { show: fh.acceso; text: modelData.name + " · " + win.hhmm(modelData.t) }
                             }
                         }
                     }
@@ -229,7 +229,7 @@ Window {
                                 Row { id: fr; anchors.centerIn: parent; spacing: 6
                                     Ico { name: modelData.icon; px: 18; anchors.verticalCenter: parent.verticalCenter }
                                     Txt { text: modelData.name; size: 13; width: Math.min(implicitWidth, 170); anchors.verticalCenter: parent.verticalCenter } }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: api.open(modelData.path) } }
+                                Tocca { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: api.open(modelData.path) } }
                         }
                     }
                     Btn {
@@ -258,18 +258,22 @@ Window {
                                 required property var modelData
                                 property bool sicuro: false; property double chiesto: 0
                                 Timer { id: ripensa; interval: 3000; onTriggered: ses.sicuro = false }
+                                function elimina() {
+                                    if (!sicuro) { sicuro = true; chiesto = Date.now(); ripensa.restart() }
+                                    else if (Date.now() - chiesto >= 450) { keys.forceActiveFocus(); api.deleteSession(modelData.key); win.sess = api.sessions() }
+                                }
                                 implicitHeight: 40; implicitWidth: sr.implicitWidth + 24; radius: 20
-                                color: sicuro ? Theme.alpha(Theme.red, 0.3) : sh.containsMouse ? Theme.alpha(Theme.accent, 0.25) : Qt.rgba(1, 1, 1, 0.07)
+                                color: sicuro ? Theme.alpha(Theme.red, 0.3) : sh.acceso ? Theme.alpha(Theme.accent, 0.25) : Qt.rgba(1, 1, 1, 0.07)
                                 Row { id: sr; anchors.centerIn: parent; spacing: 8
                                     Ico { name: "window-duplicate"; px: 16; anchors.verticalCenter: parent.verticalCenter }
                                     Txt { text: modelData.name; size: 13; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
-                                    Txt { text: ses.sicuro ? "Tasto destro di nuovo per eliminarla" : modelData.n + (modelData.n === 1 ? " finestra · " : " finestre · ") + modelData.when; size: 12; alpha: ses.sicuro ? 1 : 0.72; anchors.verticalCenter: parent.verticalCenter } }
-                                MouseArea { id: sh; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                    Txt { text: ses.sicuro ? "Ancora una volta per eliminarla" : modelData.n + (modelData.n === 1 ? " finestra · " : " finestre · ") + modelData.when; size: 12; alpha: ses.sicuro ? 1 : 0.72; anchors.verticalCenter: parent.verticalCenter } }
+                                Tocca { id: sh; Keys.onDeletePressed: e => { if (!e.isAutoRepeat) ses.elimina() } nome: "Riapri " + modelData.name; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: m => { if (m.button === Qt.RightButton) { if (ses.sicuro) { if (Date.now() - ses.chiesto < 450) return; api.deleteSession(modelData.key); win.sess = api.sessions() } else { ses.sicuro = true; ses.chiesto = Date.now(); ripensa.restart() } }
+                                    onClicked: m => { if (m && m.button === Qt.RightButton) ses.elimina()
                                                       else if (ses.sicuro) ses.sicuro = false      // ci hai ripensato
                                                       else { api.openSession(modelData.key); Qt.quit() } } }
-                                ToolTipGlass { show: sh.containsMouse && !ses.sicuro; text: "Clic: riapri · tasto destro: elimina" }
+                                ToolTipGlass { show: sh.acceso && !ses.sicuro; text: "Clic: riapri · tasto destro o Canc: elimina" }
                             }
                         }
                         Txt { visible: win.sess.length === 0; text: "Nessuna sessione salvata"; size: 13; alpha: 0.6; height: 40; verticalAlignment: Text.AlignVCenter }
@@ -283,7 +287,7 @@ Window {
                         selectionColor: Theme.alpha(Theme.accent, 0.5)
                         id: nameIn
                         anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16
-                        verticalAlignment: Text.AlignVCenter; color: Theme.text; font.pixelSize: 13; font.family: "Inter"
+                        verticalAlignment: Text.AlignVCenter; color: Theme.text; font.pixelSize: Math.round(13 * Theme.testo); font.family: "Inter"
                         clip: true; selectByMouse: true
                         Keys.onReturnPressed: save.clicked()
                         Keys.onEscapePressed: { text = ""; keys.forceActiveFocus() }

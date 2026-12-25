@@ -224,6 +224,10 @@ def main():
          and "Progetto Fedora" in leggi(os.path.join(QUI, "calamares/branding/mocha/lang/calamares-mocha_it_IT.py"))),
         ("la versione non è la stessa dappertutto (VERSIONE, mocha-os.ks, costruisci.sh, branding.desc)", _versioni()),
         ("il menu GRUB non mostra che ci sono altre voci", "scrollbar = true" in leggi(os.path.join(QUI, "avvio/grub/mochaglass/theme.txt"))),
+        ("l'installatore resterebbe senza la colonna dei passi", "sidebar: qml" not in leggi(os.path.join(QUI, "calamares/branding/mocha/branding.desc"))
+         or os.path.exists(os.path.join(QUI, "calamares/branding/mocha/calamares-sidebar.qml"))),
+        ("prima di cancellare un disco ci vuole la conferma (prompt-install)", re.search(r"^prompt-install: true", leggi(os.path.join(QUI, "calamares/settings.conf")), re.M)),
+        ("il menu della chiavetta resterebbe senza aspetto", "mocha/icons/" in leggi(os.path.join(QUI, "costruisci.sh"))),
         ("mancano i menu di avvio", all(os.path.exists(os.path.join(QUI, "grub/grub2-%s.cfg" % g)) for g in ("efi", "bios"))),
     ) if not buono], "installatore e menu di avvio")
     if "--veloce" not in a:

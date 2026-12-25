@@ -86,7 +86,7 @@ Window {
             }
             Txt {
                 Layout.alignment: Qt.AlignHCenter
-                text: "Serve la tua password"; size: 20; font.weight: Font.Bold
+                text: api.altri ? "Serve la password di " + api.nome.split(" ")[0] : "Serve la tua password"; size: 20; font.weight: Font.Bold
             }
             Txt {
                 Layout.fillWidth: true
@@ -121,7 +121,7 @@ Window {
                     anchors { fill: parent; leftMargin: 20; rightMargin: 48 }
                     verticalAlignment: TextInput.AlignVCenter
                     echoMode: TextInput.Password; passwordCharacter: "●"
-                    color: Theme.text; font.pixelSize: 14; selectionColor: Theme.accent
+                    color: Theme.text; font.pixelSize: Math.round(14 * Theme.testo); selectionColor: Theme.accent
                     enabled: api.pronto || text.length > 0
                     Keys.onReturnPressed: win.conferma()
                     Keys.onEnterPressed: win.conferma()
@@ -152,7 +152,7 @@ Window {
                 Layout.alignment: Qt.AlignHCenter
                 text: win.dettagli ? "Nascondi dettagli" : "Dettagli"
                 size: 12; alpha: dm.containsMouse ? 0.9 : 0.6
-                MouseArea { id: dm; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true
+                Tocca { id: dm; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor; onClicked: win.dettagli = !win.dettagli }
             }
             Rectangle {

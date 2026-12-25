@@ -29,9 +29,14 @@ class Logica(unittest.TestCase):
             {"name": "nvme0n1", "tran": "nvme", "children": [{"name": "p1", "uuid": "a", "mountpoints": ["/home"]}]},
             {"name": "sda", "tran": "usb", "model": "Samsung T7 ", "children": [
                 {"name": "sda1", "uuid": "b", "mountpoints": ["/run/media/u/T7"], "fsavail": "5", "fssize": 9},
-                {"name": "sda2", "uuid": "c", "mountpoints": [None]}]},
+                {"name": "sda2", "uuid": "c", "mountpoints": [None]},
+                {"name": "sda3", "path": "/dev/sda3", "uuid": "e", "label": "Copie", "fstype": "exfat", "mountpoints": [None]},
+                {"name": "sda4", "uuid": "f", "fstype": "vfat", "parttype": C.EFI, "mountpoints": [None]},
+                {"name": "sda5", "uuid": "g", "fstype": "crypto_LUKS", "mountpoints": [None]}]},
+            {"name": "sdc", "tran": "sata", "hotplug": True, "uuid": "h", "fstype": "ntfs", "mountpoints": [None]},
             {"name": "sdb", "tran": "usb", "uuid": "d", "ro": True, "mountpoints": ["/run/media/u/X"]}]})
-        self.assertEqual([(d["uuid"], d["nome"], d["libero"]) for d in C.leggi_dischi(t)], [("b", "Samsung T7", 5)])
+        self.assertEqual([(d["uuid"], d["nome"], d["libero"], d["dove"]) for d in C.leggi_dischi(t)],
+                         [("b", "Samsung T7", 5, "/run/media/u/T7"), ("e", "Copie", 0, "")])
         self.assertEqual(C.leggi_dischi("rotto"), [])
 
 

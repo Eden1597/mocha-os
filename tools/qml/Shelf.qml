@@ -21,6 +21,8 @@ Window {
     property bool dragIn: false
     readonly property bool open: dragIn || hover.hovered || dragging > 0
     property int dragging: 0
+    // encodeURI lascia stare # e ?: un file che li ha nel nome non arrivava a destinazione
+    function indirizzo(p) { return "file://" + encodeURI(p).replace(/#/g, "%23").replace(/\?/g, "%3F") }
     readonly property int tabW: items.length ? 22 : 6
     Connections { target: api; function onShelfChanged() { shelf.items = api.shelf() } }
     // sul monitor principale; se si spegne, sul primo acceso, e poi torna al suo posto
@@ -78,8 +80,12 @@ Window {
             RowLayout {
                 Layout.fillWidth: true
                 Txt { text: "Scaffale"; size: 16; font.weight: Font.Bold; Layout.fillWidth: true }
-                Txt { visible: shelf.items.length > 0; text: "Svuota"; size: 12; color: Theme.accent
-                      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: api.shelfClear() } }
+                Txt { id: svuota; visible: shelf.items.length > 0; text: sicuro ? "Sicuro?" : "Svuota"; size: 12; color: sicuro ? Theme.red : Theme.accent
+                      property bool sicuro: false; property double chiesto: 0
+                      Timer { id: ripensa; interval: 3000; onTriggered: svuota.sicuro = false }
+                      MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor
+                                  onClicked: { if (!svuota.sicuro) { svuota.sicuro = true; svuota.chiesto = Date.now(); ripensa.restart() }
+                                               else if (Date.now() - svuota.chiesto > 450) { svuota.sicuro = false; api.shelfClear() } } } }
             }
             Rectangle {   // zona di rilascio
                 visible: shelf.items.length === 0 || shelf.dragIn
@@ -119,13 +125,13 @@ Window {
                         Drag.active: dh.active
                         Drag.dragType: Drag.Automatic
                         Drag.supportedActions: Qt.CopyAction | Qt.MoveAction | Qt.LinkAction
-                        Drag.mimeData: { "text/uri-list": "file://" + encodeURI(row.modelData.path) + "\r\n" }
+                        Drag.mimeData: { "text/uri-list": shelf.indirizzo(row.modelData.path) + "\r\n" }
                         Drag.onDragStarted: shelf.dragging++
                         Drag.onDragFinished: a => { shelf.dragging = Math.max(0, shelf.dragging - 1)
                                                      if (a === Qt.MoveAction) api.shelfRemove(row.modelData.path) }
                     }
                     DragHandler { id: dh; target: null }
-                    TapHandler { onDoubleTapped: Qt.openUrlExternally("file://" + encodeURI(row.modelData.path)) }
+                    TapHandler { onDoubleTapped: Qt.openUrlExternally(shelf.indirizzo(row.modelData.path)) }
                 }
             }
             Rectangle {   // trascina tutti insieme
@@ -139,7 +145,7 @@ Window {
                     Drag.active: allDrag.active
                     Drag.dragType: Drag.Automatic
                     Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
-                    Drag.mimeData: { "text/uri-list": shelf.items.map(i => "file://" + encodeURI(i.path)).join("\r\n") + "\r\n" }
+                    Drag.mimeData: { "text/uri-list": shelf.items.map(i => shelf.indirizzo(i.path)).join("\r\n") + "\r\n" }
                     Drag.onDragStarted: shelf.dragging++
                     Drag.onDragFinished: a => { shelf.dragging = Math.max(0, shelf.dragging - 1); if (a === Qt.MoveAction) api.shelfClear() }
                 }

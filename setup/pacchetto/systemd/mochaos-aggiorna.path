@@ -1,5 +1,7 @@
 [Unit]
 Description=Mocha OS: si accorge quando il pacchetto viene aggiornato
+# non per gli utenti di sistema: quello della schermata di accesso si ritroverebbe tutta Mocha OS in casa
+ConditionUser=!@system
 
 [Path]
 PathChanged=/usr/share/mochaos/VERSION

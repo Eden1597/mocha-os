@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Description": "La testata delle finestre di Mocha OS",
+        "EnabledByDefault": true,
+        "Id": "org.mochaos.testata",
+        "Name": "Mocha OS"
+    },
+    "org.kde.kdecoration3": {
+        "blur": true,
+        "recommendedBorderSize": "None"
+    }
+}

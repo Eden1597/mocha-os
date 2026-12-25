@@ -14,7 +14,7 @@ HOME = os.path.expanduser("~")
 sys.path.insert(0, os.path.join(HOME, ".local/share/mochaglass-tools"))
 FASCE = [(5, 12, "Mattina", "Buongiorno"), (12, 18, "Pomeriggio", "Buon pomeriggio"),
          (18, 23, "Sera", "Buonasera"), (23, 29, "Notte", "Buonanotte")]
-DIRS = ["/usr/share/applications", os.path.join(HOME, ".local/share/applications"),
+DIRS = [os.path.join(HOME, ".local/share/applications"), "/usr/share/applications",      # prima i lanciatori nostri: vincono anche nel menu
         "/var/lib/flatpak/exports/share/applications", os.path.join(HOME, ".local/share/flatpak/exports/share/applications")]
 NASCOSTE = ("org.kde.krunner", "org.kde.plasmashell", "org.kde.kmenuedit", "kcm_", "org.kde.systemsettings")
 
@@ -53,6 +53,15 @@ def desktop(did):
                 return None
             return {"id": did, "nome": e.get("Name[it]", e.get("Name", did)), "icona": e.get("Icon", "application-x-executable")}
     return None
+
+
+# utente appena arrivato: il menu non può essere vuoto
+PER_INIZIARE = ["org.mozilla.firefox.desktop", "org.kde.dolphin.desktop", "mochaglass-store.desktop", "systemsettings.desktop",
+                "mochaglass-studio.desktop", "mochaglass-benvenuto.desktop"]
+
+
+def per_iniziare():
+    return [d for d in map(desktop, PER_INIZIARE) if d]
 
 
 def app_della_fascia(n=6):
@@ -113,6 +122,7 @@ def musica():
             items = json.load(open(f))
         except Exception:
             continue
+        items = [x for x in items if x.get("artist") or x.get("art")]      # senza autore né copertina è una pagina del browser, non un brano
         if items:
             m = items[-1]
             return {"titolo": m.get("title", ""), "artista": m.get("artist", ""), "art": m.get("art", ""), "quando": quando(m.get("t", 0))}
@@ -135,8 +145,13 @@ def modo():
 
 def main():
     _, _, nome, saluto = fascia()
+    app = app_della_fascia()
+    inizio = len(app) < 3               # troppo poche per dire qualcosa: le prime da provare
+    if inizio:
+        miei = {x["id"] for x in app}      # prima le tue, poi quelle da provare
+        app = (app + [x for x in per_iniziare() if x["id"] not in miei])[:6]
     print(json.dumps({"momento": nome, "saluto": saluto, "modo": modo(), "gioco": gioco(),
-                      "musica": musica(), "app": app_della_fascia()}, ensure_ascii=False))
+                      "musica": musica(), "app": app, "inizio": inizio}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

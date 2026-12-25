@@ -109,8 +109,8 @@ def kitty_conf(acc):
     lines = ["# Generato da Mocha OS (apps-accent.py): si riscrive quando cambia l'accento.",
              "# Le tue aggiunte vanno in ~/.config/kitty/personale.conf (incluso in fondo).",
              "font_family JetBrains Mono", "font_size 11", "modify_font cell_height 110%",
-             "background #1e1e2e", "foreground #cdd6f4",
-             "background_opacity 0.72", "background_blur 40",
+             "background #181825", "foreground #cdd6f4",   # come la barra delle app: insieme sono un vetro solo
+             "background_opacity 0.74", "background_blur 40",
              "cursor " + a, "cursor_text_color #1e1e2e", "cursor_shape beam", "cursor_beam_thickness 2",
              # animazioni: il cursore scivola quando scrivi, cancelli o vai a capo, e lampeggia sfumando
              "cursor_trail 1", "cursor_trail_decay 0.08 0.32", "cursor_trail_start_threshold 0",
@@ -816,13 +816,14 @@ def fastfetch(acc, d=FASTFETCH_DIR, base_version=None):
         "logo": {"type": "file", "source": logo, "color": {"1": a, "2": txt},
                  "padding": {"top": 1, "left": 2, "right": 3}},
         "display": {"separator": "  ", "color": {"keys": a, "title": a}},
+        # i segni si scrivono come codici: quelli incollati nel file erano andati persi, lasciando le righe senza icona
         "modules": [
             "break",
             {"type": "title", "color": {"user": a, "at": sub, "host": txt}},
             {"type": "custom", "key": "󰣇 ", "keyColor": a,
              "format": ("Mocha OS " + mocha_version()).strip() + (" · basato su Fedora %s" % ver if ver else "")},
-            m("kernel", " "), m("de", " "), m("wm", " "), m("shell", " "), m("terminal", " "),
-            m("cpu", " "), m("gpu", "󰍛 "), m("memory", " "), m("disk", "󰋊 "), m("uptime", "󰔟 "),
+            m("kernel", "\U000f033d "), m("de", "\U000f0379 "), m("wm", "\U000f05af "), m("shell", "\U000f018d "), m("terminal", "\U000f07b7 "),
+            m("cpu", "\U000f0ee0 "), m("gpu", "󰍛 "), m("memory", "\U000f061a "), m("disk", "󰋊 "), m("uptime", "󰔟 "),
             "break", {"type": "colors", "symbol": "circle"},
         ],
     }

@@ -17,11 +17,22 @@ Item {
     property bool daCapo: false
     property real vista: 0
     readonly property real tetto: Math.min(massima, (Screen.height > 0 ? Screen.height : 9999) - 60)     // 60: barra e respiro
-    readonly property real alta: vista > 0 ? Math.min(tetto, vista) : tetto
+    readonly property real alta: (vista > 0 ? Math.min(tetto, vista) : tetto) + ritocco
+    property int ritocco: 0
+    onAltaChanged: if (!ritocco) verifica.restart()
+    // appena aperta, KWin può rispondere con la misura di prima e la finestra resterebbe alta: si ricontrolla e si richiede
+    Timer { id: verifica; interval: 250; property int volte: 0
+        onTriggered: { const f = m.Window.window
+            if (!f || !m.mostrata || Math.abs(f.height - m.alta) < 2) { volte = 0; return }
+            if (++volte > 4) { volte = 0; return }      // non la vuole così il gestore delle finestre: basta insistere
+            m.ritocco = 1; m.ritocco = 0; restart() } }
     visible: false
+    // finché la finestra è nascosta l'impaginazione non è vera (testi a capo in zero spazio): la misura presa lì non vale come minimo
+    readonly property bool mostrata: Window.visibility !== Window.Hidden
+    onMostrataChanged: if (mostrata) { daCapo = true; attesa.restart() }
     onServeChanged: attesa.restart()
     onProntaChanged: attesa.restart()
     onVistaSceltaChanged: { daCapo = true; attesa.restart() }
-    Timer { id: attesa; interval: 60; running: true
-        onTriggered: if (m.pronta && m.serve > 0) { m.vista = Math.max(m.daCapo ? 0 : m.vista, m.minima, Math.ceil(m.serve + m.contorno)); m.daCapo = false } }
+    Timer { id: attesa; interval: m.daCapo ? 8 : 60; running: true       // cambio di scheda: subito, o per qualche fotogramma il contenuto esce dal vetro
+        onTriggered: if (m.pronta && m.serve > 0) { m.vista = Math.max(m.daCapo ? 0 : m.vista, m.minima, Math.ceil(m.serve + m.contorno)); m.daCapo = !m.mostrata } }
 }

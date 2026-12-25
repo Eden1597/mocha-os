@@ -52,7 +52,7 @@ Window {
                 Txt { visible: win.fase === "conto"; anchors.centerIn: parent; text: win.conto; size: 26; font.weight: Font.DemiBold }
                 Ico { visible: win.fase === "lavora" || win.fase === "male"; anchors.centerIn: parent; name: "camera-photo-symbolic"; px: 26 }
                 Image { visible: win.fase === "fatto"; anchors.fill: parent; anchors.margins: 6; fillMode: Image.PreserveAspectCrop; verticalAlignment: Image.AlignTop
-                        asynchronous: true; sourceSize.width: 180; source: win.fase === "fatto" ? "file://" + encodeURI(win.r.file) : "" }
+                        asynchronous: true; sourceSize.width: 180; source: win.fase === "fatto" ? "file://" + encodeURI(win.r.file).replace(/#/g, "%23").replace(/\?/g, "%3F") : "" }
             }
             ColumnLayout {
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 8

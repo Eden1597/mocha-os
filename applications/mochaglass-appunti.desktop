@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Appunti
+Keywords=appunti;incolla;copia;cronologia;frasi;testo;rapido;tabella;elenco;
+Comment=Quello che hai copiato, in ogni forma, e le frasi pronte
+Icon=mochaglass-appunti
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py appunti
+Categories=Utility;Qt;KDE;
+X-MochaGlass=true
+Actions=incolla;testo;
+
+[Desktop Action incolla]
+Name=Incolla come…
+Icon=mochaglass-incolla
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py incolla
+
+[Desktop Action testo]
+Name=Testo rapido
+Icon=mochaglass-testo
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py testo

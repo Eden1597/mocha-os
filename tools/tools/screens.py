@@ -1,7 +1,8 @@
-"""Schermi in un tocco: entrambi, solo il principale, duplica, solo il secondo (kscreen-doctor)."""
+"""Schermi in un tocco: entrambi, solo il principale, duplica, solo il secondo (kscreen-doctor), e lo schermo sulla TV senza cavo."""
 import json
 import os
 import subprocess
+import sys
 
 import core
 
@@ -58,22 +59,29 @@ def remember(outs):
 def main(cmd, args):
     from PySide6.QtCore import QObject, Slot
     outs = outputs()
-    if len(outs) < 2:
-        core.osd("Un solo schermo collegato", "video-display")
-        return 0
-    remember(outs)
+    if len(outs) > 1:
+        remember(outs)
+    mt = [sys.executable, os.path.join(core.HERE, "mt.py")]
 
     class Api(QObject):
         @Slot(result=str)
         def current(self):
-            return current(outs)
+            return current(outs) if len(outs) > 1 else "principale"
 
         @Slot(result="QVariantList")
         def names(self):
+            """I nomi degli schermi collegati, al massimo due."""
             return [o["name"] for o in outs[:2]]
 
         @Slot(str)
         def choose(self, choice):
             subprocess.run(["kscreen-doctor"] + layout_cmds(choice, outs, core.load_json(SAVED, {})), capture_output=True)
+
+        @Slot(str)
+        def apri(self, cosa):
+            """trasmetti: la TV senza cavo; schermi: la pagina delle Impostazioni con posizione, misura e luce notturna."""
+            if cosa in ("trasmetti", "schermi"):
+                subprocess.Popen(mt + (["trasmetti"] if cosa == "trasmetti" else ["impostazioni", "schermi"]), start_new_session=True,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     return core.run("Screens", Api(), layer=True)

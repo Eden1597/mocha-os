@@ -24,6 +24,12 @@ RowLayout {
                                     : value <= 125 ? Kirigami.Theme.neutralTextColor
                                     : Kirigami.Theme.negativeTextColor
 
+    // l'icona si tinge d'accento: quelle disegnate su un fondo pieno diventerebbero un quadratino
+    readonly property var aTratto: ({
+        "knotes": "note", "edit-paste": "edit-paste-symbolic", "window-duplicate": "view-restore-symbolic",
+        "application-pdf": "x-office-document-symbolic", "accessories-dictionary": "accessories-dictionary-symbolic",
+        "preferences-desktop-notification-bell": "alarm-symbolic", "view-history": "preferences-system-time-symbolic" })
+
     function formatPercent(number) { return i18nc("Percentage value", "%1%", number); }
 
     spacing: 14
@@ -40,7 +46,7 @@ RowLayout {
             id: iconItem
             anchors.centerIn: parent
             width: 20; height: 20
-            source: root.icon + (Application.layoutDirection === Qt.RightToLeft ? "-rtl" : "")
+            source: (root.aTratto[root.icon] || root.icon) + (Application.layoutDirection === Qt.RightToLeft ? "-rtl" : "")
             color: root.acc
             isMask: true
         }

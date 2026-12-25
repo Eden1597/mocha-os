@@ -25,7 +25,7 @@ Window {
         ColumnLayout { anchors.centerIn: parent; spacing: 4
             Txt { Layout.alignment: Qt.AlignHCenter; text: s.titolo; size: 20; display: true; font.weight: Font.DemiBold; color: s.pieno ? Theme.crust : Theme.text }
             Txt { Layout.alignment: Qt.AlignHCenter; text: s.sotto; size: 13; color: s.pieno ? Theme.alpha(Theme.crust, 0.75) : Theme.subtext } }
-        MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: s.premuta() }
+        Tocca { id: m; pieno: s.pieno; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: s.premuta() }
     }
 
     Rectangle {

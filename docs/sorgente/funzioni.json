@@ -296,6 +296,14 @@
   },
   {
    "a": "strumenti",
+   "n": "Detta ovunque",
+   "d": "Parli e il testo compare dove stai scrivendo, in qualunque app. «A capo» va a capo. Tutto sul PC, niente viene salvato.",
+   "c": "Windows + Alt + D, Hover «detta» o Isola › Scorciatoie. Di nuovo per finire",
+   "q": "2026-12-25",
+   "nuovo": true
+  },
+  {
+   "a": "strumenti",
    "n": "Sottotitoli dal vivo",
    "d": "Scrive in basso quello che si sente dal PC, in italiano e in altre lingue. Resta tutto sul PC, niente viene salvato.",
    "c": "Menu, Hover «sottotitoli» o Isola › Scorciatoie. Di nuovo per spegnere",

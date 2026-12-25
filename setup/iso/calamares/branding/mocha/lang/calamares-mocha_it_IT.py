@@ -11,6 +11,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 FRASI = {
+    "calamares-sidebar": [("About", "Informazioni", ""), ("current step", "passo attuale", ""), ("done", "fatto", "")],
     "Config": [("Keyboard model has been set to %1.", "Modello di tastiera: %1.", "@label, %1 is keyboard model, as in Apple Magic Keyboard"),
                ("Set timezone to %1.", "Fuso orario: %1.", "@action"),
                # avviso chiesto da Fedora a chi distribuisce un sistema derivato: deve stare in vista
@@ -53,6 +54,75 @@ FRASI = {
         ("Setting flags <strong>%2</strong> on partition <strong>%1</strong>…", "Contrassegno <strong>%2</strong> alla partizione <strong>%1</strong>…", "@status"),
         ("Setting flags <strong>%3</strong> on %1MiB <strong>%2</strong> partition…", "Contrassegno <strong>%3</strong> alla partizione <strong>%2</strong> da %1 MiB…", "@status"),
         ("Setting flags <strong>%1</strong> on new partition…", "Contrassegno <strong>%1</strong> alla nuova partizione…", "@status")],
+}
+
+
+# Frasi ufficiali riscritte come parla Mocha OS: dirette, col «tu», una cosa per frase. Valgono in ogni punto in cui compaiono.
+VOCE = {
+    "%1 Installer": "Installa %1",
+    "This program will ask you some questions and set up %2 on your computer.": "Poche domande, poi %2 si installa da solo.",
+    "Requirements checking for module '%1' is complete.": "Guardo se il PC va bene…",
+    "System-requirements checking is complete.": "Controllo finito.",
+    "Partitions": "Disco",
+    "Users": "Account",
+    "Welcome": "Benvenuto",
+    "Finish": "Fine",
+    "Select storage de&vice:": "Installa s&u:",
+    "Current:": "Adesso:",
+    "Unpartitioned space or unknown partition table": "Spazio vuoto o non riconosciuto",  # mai solo «vuoto»: Calamares lo scrive anche per un disco pieno che non sa leggere
+    '<strong>Erase disk</strong><br/>This will <font color="red">delete</font> all data currently present on the selected storage device.':
+        '<strong>Usa tutto il disco</strong><br/><font color="#f38ba8">Cancella tutto</font> quello che c\'è sul disco: file, programmi e altri sistemi.',
+    "<strong>Install alongside</strong><br/>The installer will shrink a partition to make room for %1.":
+        "<strong>Affianca al sistema che c'è</strong><br/>Riduce una partizione per fare posto a %1. Prima copia altrove i file importanti.",
+    "<strong>Replace a partition</strong><br/>Replaces a partition with %1.":
+        "<strong>Sostituisci una partizione</strong><br/><font color=\"#f38ba8\">Cancella</font> la partizione che scegli e ci mette %1. Le altre restano come sono.",
+    "<strong>Manual partitioning</strong><br/>You can create or resize partitions yourself.":
+        "<strong>Scegli tu le partizioni</strong><br/>Per chi sa già come dividere il disco.",
+    "Type here to test your keyboard": "Prova la tastiera qui",
+    "Type here to test your keyboard…": "Prova la tastiera qui",
+    "Switch Keyboard:": "Cambia tastiera:",
+    "What is your name?": "Come ti chiami?",
+    "Your Full Name": "Nome e cognome",
+    "What name do you want to use to log in?": "Nome per entrare nel PC",
+    "login": "minuscole, senza spazi",
+    "En&crypt system": "&Cripta il disco. Se perdi la password, perdi i dati.",
+    "Passphrase": "Password del disco",
+    "Confirm passphrase": "Ripeti la password",
+    "Password is too short": "Almeno 6 caratteri",
+    "What is the name of this computer?": "Come si chiama questo PC?",
+    "<small>This name will be used if you make the computer visible to others on a network.</small>": "<small>Lo vedono gli altri dispositivi della tua rete.</small>",
+    "Computer Name": "Nome del PC",
+    "Choose a password to keep your account safe.": "Scegli una password",
+    "Repeat Password": "Ripeti la password",
+    "Log in automatically without asking for the password.": "Entra senza chiedere la password",
+    "<small>If more than one person will use this computer, you can create multiple accounts after installation.</small>":
+        "<small>Se il PC lo usano in più persone, aggiungi gli altri account dopo.</small>",
+    "The %1 installer is about to make changes to your disk in order to install %2.<br/><strong>You will not be able to undo these changes.</strong>":
+        "Modifico il disco come scritto nel riepilogo.<br/><strong>I dati cancellati non si recuperano.</strong>",
+    "This is an overview of what will happen once you start the install procedure.": "Ecco che cosa succede quando premi «Installa».",
+    "Go &Back": "Torna al &riepilogo",
+    "This computer does not satisfy some of the recommended requirements for installing %1.<br/>Installation can continue, but some features might be disabled.":
+        "Puoi installare %1 anche così, ma prima leggi qui:",
+    "There is not enough drive space. At least %1 GiB is required.": "Poco spazio sul disco: servono almeno %1 GB",
+    "Please enter the same passphrase in both boxes.": "Le due password non sono uguali",
+    "Install %1 <strong>alongside</strong> another operating system": "Installa %1 <strong>accanto</strong> al sistema che c'è",
+    "Install %1 <strong>alongside</strong> another operating system on disk <strong>%2</strong> (%3)":
+        "Installa %1 <strong>accanto</strong> al sistema che c'è sul disco <strong>%2</strong> (%3)",
+    "Continue with Installation?": "Installo Mocha OS?",
+    "Cancel Installation?": "Annullo l'installazione?",
+    "Do you really want to cancel the current install process?\nThe installer will quit and all changes will be lost.": "L'installazione si ferma e le scelte fatte si perdono.",
+    "Cancel the installation process without changing the system.": "Esci senza cambiare niente.",
+    "&Yes": "&Sì",
+    "<h1>All done.</h1><br/>%1 has been installed on your computer.<br/>You may now restart into your new system, or continue using the %2 Live environment.":
+        "<h1>Fatto</h1><br/>%1 è installato.<br/>Riavvia per cominciare. Togli la chiavetta quando il PC si riaccende.",
+    "&Restart now": "&Riavvia quando premo «Fatto»",
+    "<h1>Installation Failed</h1><br/>%1 has not been installed on your computer.<br/>The error message was: %2.":
+        "<h1>L'installazione si è fermata</h1><br/>%1 non è stato installato.<br/>Messaggio: %2.",
+    "Installation Failed": "L'installazione si è fermata",
+    "This computer does not satisfy the minimum requirements for installing %1.<br/>Installation cannot continue.": "Su questo PC %1 non si può installare. Ecco che cosa manca:",
+    "The system does not have enough working memory. At least %1 GiB is required.": "Poca memoria: servono almeno %1 GB",
+    "The system is not plugged in to a power source.": "Collega l'alimentatore: se la batteria finisce, l'installazione si rovina",
+    "The system is not connected to the Internet.": "Senza Internet: puoi installare lo stesso, gli aggiornamenti li fai dopo",
 }
 
 
@@ -108,6 +178,10 @@ def main():
     scrivi_qm(os.path.join(qui, "calamares-mocha_it_IT.qm"), nostre)
     if len(sys.argv) > 1:
         tutte = ufficiali(sys.argv[1])
+        assenti = set(VOCE) - {en for _, en, _ in tutte}
+        if assenti:
+            print("Frasi cambiate in Calamares, da riguardare:", *sorted(assenti), sep="\n  ")
+        tutte.update({k: [VOCE[k[1]]] for k in tutte if k[1] in VOCE})
         tutte.update(nostre)
         lang = os.path.normpath(os.path.join(qui, "../../../lang"))
         os.makedirs(lang, exist_ok=True)

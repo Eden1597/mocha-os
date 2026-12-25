@@ -20,8 +20,9 @@ Window {
     property int contati: 0
     onSchedaChanged: if (scheda === "mappa" && !qui) api.leggiMappa("", false)
     function rifai() { if (qui && mappa.width > 0) v = api.vista(qui, mappa.width, mappa.height) }
+    property bool tastiera: false      // entrato da tastiera: il primo riquadro prende il posto di quello premuto
     function vai(p) { qui = p; rifai(); entrata.restart() }
-    function su() { if (qui !== casa) vai(qui.substring(0, qui.lastIndexOf("/")) || "/") }
+    function su() { tastiera = false; if (qui !== casa) vai(qui.substring(0, qui.lastIndexOf("/")) || "/") }
     property var picked: ({})
     property string result: ""
     property bool working: false
@@ -85,17 +86,18 @@ Window {
                                 required property var modelData; required property int index
                                 x: modelData.x + 2; y: modelData.y + 2; width: Math.max(0, modelData.w - 4); height: Math.max(0, modelData.h - 4)
                                 radius: Math.min(14, width / 4, height / 4)
-                                color: modelData.altro ? Qt.rgba(1, 1, 1, 0.04) : Theme.alpha(modelData.cartella ? Theme.accent : Theme.blue, (mq.containsMouse ? 0.5 : 0.34) - Math.min(0.2, index * 0.018))
+                                color: modelData.altro ? Qt.rgba(1, 1, 1, 0.04) : Theme.alpha(modelData.cartella ? Theme.accent : Theme.blue, (mq.acceso ? 0.5 : 0.34) - Math.min(0.2, index * 0.018))
                                 Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
                                 Column { visible: q.width > 66 && q.height > 40; anchors.left: parent.left; anchors.top: parent.top; anchors.margins: 10; width: parent.width - 20; spacing: 1
                                     Txt { width: parent.width; elide: Text.ElideMiddle; size: 13; font.weight: Font.DemiBold; text: q.modelData.nome }
                                     Txt { width: parent.width; elide: Text.ElideRight; size: 12; alpha: 0.7; text: q.modelData.testo } }
-                                MouseArea { id: mq; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                Tocca { id: mq; nome: q.modelData.nome + ", " + q.modelData.testo; activeFocusOnTab: !q.modelData.altro; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     cursorShape: q.modelData.altro ? Qt.ArrowCursor : Qt.PointingHandCursor
-                                    onContainsMouseChanged: sotto.voce = containsMouse ? q.modelData : null
+                                    onAccesoChanged: if (acceso) sotto.voce = q.modelData; else if (sotto.voce && sotto.voce.percorso === q.modelData.percorso) sotto.voce = null
+                                    Component.onCompleted: if (win.tastiera && q.index === 0) { win.tastiera = false; Qt.callLater(() => mq.forceActiveFocus()) }
                                     onClicked: m => { if (q.modelData.altro) return
-                                        if (m.button === Qt.RightButton || !q.modelData.cartella) api.apriCartella(q.modelData.percorso, q.modelData.cartella)
-                                        else win.vai(q.modelData.percorso) } }
+                                        if (m && m.button === Qt.RightButton || !q.modelData.cartella) api.apriCartella(q.modelData.percorso, q.modelData.cartella)
+                                        else { win.tastiera = !m; win.vai(q.modelData.percorso) } } }
                             } } }
                 }
                 Txt { id: sotto; property var voce: null; Layout.fillWidth: true; elide: Text.ElideMiddle; size: 12; alpha: 0.6
@@ -128,6 +130,8 @@ Window {
                         width: list.width; height: 58; radius: 16
                         color: win.picked[modelData.id] ? Theme.alpha(modelData.danger ? Theme.red : Theme.accent, 0.16) : (rh.hovered ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(1, 1, 1, 0.03))
                         HoverHandler { id: rh }
+                        Tocca { id: scegli; nome: (win.picked[modelData.id] ? "Scelto: " : "") + modelData.title + ", " + modelData.sizeText; anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                            onClicked: { const p = Object.assign({}, win.picked); p[modelData.id] = !p[modelData.id]; win.picked = p } }
                         RowLayout {
                             anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; spacing: 12
                             Rectangle { width: 22; height: 22; radius: 8
@@ -138,12 +142,10 @@ Window {
                             ColumnLayout { Layout.fillWidth: true; spacing: 0
                                 Txt { Layout.fillWidth: true; text: modelData.title; size: 14; font.weight: Font.DemiBold }
                                 Txt { Layout.fillWidth: true; text: modelData.detail; size: 12; alpha: 0.6; color: modelData.danger ? Theme.red : Theme.text } }
-                            Txt { visible: !!modelData.path && rh.hovered; text: "Mostra"; size: 12; color: Theme.accent
-                                  MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: api.show(modelData.path) } }
+                            Txt { visible: !!modelData.path; opacity: rh.hovered || scegli.activeFocus || mostra.activeFocus ? 1 : 0; text: "Mostra"; size: 12; color: Theme.accent
+                                  Tocca { id: mostra; nome: "Mostra " + modelData.title; anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: api.show(modelData.path) } }
                             Txt { text: modelData.sizeText; size: 14; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
                         }
-                        MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor
-                            onClicked: { const p = Object.assign({}, win.picked); p[modelData.id] = !p[modelData.id]; win.picked = p } }
                     }
                     Txt { anchors.centerIn: parent; visible: win.info && win.info.items.length === 0; text: "Tutto in ordine: niente da pulire"; size: 14; alpha: 0.6 }
                 }
@@ -153,7 +155,7 @@ Window {
                 Layout.fillWidth: true; spacing: 12
                 Txt { Layout.fillWidth: true; size: 13; alpha: 0.7
                       text: (win.selected || []).length ? win.selected.length + (win.selected.length === 1 ? " scelto" : " scelti") + " · si recuperano circa " + win.human(win.selSize) : "Scegli cosa togliere: niente parte da solo" }
-                Btn { text: "Pulisci"; primary: true; danger: (win.selected || []).some(i => i.danger); icon: "edit-clear-all"; opacity: (win.selected || []).length ? 1 : 0.4
+                Btn { text: "Pulisci"; primary: true; danger: (win.selected || []).some(i => i.danger); conferma: danger; icon: "edit-clear-all"; opacity: (win.selected || []).length ? 1 : 0.4
                       onClicked: if (win.selected.length && !win.working) { win.working = true; api.clean(win.selected.map(i => i.id)); win.info = null } }
             }
         }

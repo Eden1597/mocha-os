@@ -17,6 +17,7 @@ const blacklist = {
 const CLICK_MS = 2500;      // un'apertura entro questo tempo da un clic parte dal punto del clic
 const state = {
     frostOn: effect.readConfig("Frost", true),
+    anima: effect.readConfig("Anima", true),     // spenta da Studio con «Dissolvenza» o «Nessuno»: restano solo i vetri dietro
     shader: effect.addFragmentShader(Effect.MapTexture, "frost.frag"),
     press: null,            // ultimo clic {x, y, t}
     hovered: null,
@@ -58,7 +59,7 @@ function prenota(w, role) {
 }
 
 function opened(w) {
-    if (effects.hasActiveFullScreenEffect || !animWindow(w) || !w.visible) return;
+    if (!state.anima || effects.hasActiveFullScreenEffect || !animWindow(w) || !w.visible) return;
     if (effect.isGrabbed(w, Effect.WindowAddedGrabRole)) return;
     prenota(w, Effect.WindowAddedGrabRole);
     const c = centre(w);
@@ -107,7 +108,7 @@ function ritira(w) {
 
 function closed(w) {
     forget(w);
-    if (effects.hasActiveFullScreenEffect || !animWindow(w) || !w.visible || w.skipsCloseAnimation) return;
+    if (!state.anima || effects.hasActiveFullScreenEffect || !animWindow(w) || !w.visible || w.skipsCloseAnimation) return;
     if (effect.isGrabbed(w, Effect.WindowClosedGrabRole)) return;
     prenota(w, Effect.WindowClosedGrabRole);
     if (w.mochaIn) { cancel(w.mochaIn); delete w.mochaIn; }
@@ -257,6 +258,7 @@ sig("windowMinimized", function (w) { forget(w); later(); });      // versioni d
 sig("windowUnminimized", later);
 sig("windowFrameGeometryChanged", function (w) { if (w === effects.activeWindow || w.mochaFrostOn) later(); });
 effects.stackingOrder.forEach(watch);
+if (effect.configChanged && effect.configChanged.connect) effect.configChanged.connect(function () { state.anima = effect.readConfig("Anima", true); });
 
 registerShortcut("MochaGlassFrost", "Mocha OS: vetro appannato sulle finestre dietro", "Meta+Alt+F", function () {
     state.frostOn = !state.frostOn;

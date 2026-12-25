@@ -223,7 +223,7 @@ Window {
                 model: chat
                 header: Item {
                     width: list.width; height: win.image ? shot.height + 12 : 0; visible: !!win.image
-                    Image { id: shot; source: win.image ? "file://" + win.image : ""; fillMode: Image.PreserveAspectFit
+                    Image { id: shot; source: win.image ? "file://" + win.image.split("/").map(encodeURIComponent).join("/") : ""; fillMode: Image.PreserveAspectFit
                             width: Math.min(list.width, sourceSize.width); height: Math.min(220, sourceSize.height * width / Math.max(1, sourceSize.width))
                             anchors.horizontalCenter: parent.horizontalCenter }
                 }
@@ -309,15 +309,15 @@ Window {
                             x: 16; y: 11; width: Math.min(list.width * (bubble.me ? 0.8 : 1) - 32, implicitWidth)
                             text: row.text === "" && row.who === "ai" ? "…" : row.text
                             textFormat: row.who === "ai" && row.dati !== "pc" ? Text.MarkdownText : Text.PlainText
-                            wrapMode: Text.Wrap; color: Theme.text; font.family: "Inter"; font.pixelSize: 14; lineHeight: 1.15
+                            wrapMode: Text.Wrap; color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo); lineHeight: 1.15
                             onLinkActivated: l => Qt.openUrlExternally(l)
                         }
                         // copia la risposta
                         Txt {
-                            visible: row.who === "ai" && !win.busy && row.text.length > 0 && bh.hovered
+                            visible: row.who === "ai" && !win.busy && row.text.length > 0; opacity: bh.hovered || copia.activeFocus ? 1 : 0      // invisibile non prenderebbe il Tab
                             anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
                             text: "Copia"; size: 12; color: Theme.accent
-                            MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: api.copy(row.text) }
+                            Tocca { id: copia; nome: "Copia la risposta"; anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: api.copy(row.text) }
                         }
                         HoverHandler { id: bh }
                     }
@@ -359,7 +359,7 @@ Window {
                     id: field
                     anchors.left: parent.left; anchors.right: mic.left; anchors.verticalCenter: parent.verticalCenter
                     anchors.leftMargin: 20; anchors.rightMargin: 10
-                    color: Theme.text; font.family: "Inter"; font.pixelSize: 14; wrapMode: TextEdit.Wrap
+                    color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo); wrapMode: TextEdit.Wrap
                     selectByMouse: true; selectionColor: Theme.alpha(Theme.accent, 0.5)
                     Keys.onPressed: e => { if (e.matches(StandardKey.Paste) && api.incollaFile()) e.accepted = true }
                     Keys.onTabPressed: nextItemInFocusChain().forceActiveFocus()
@@ -394,14 +394,14 @@ Window {
                         RotationAnimation on rotation { running: win.voiceState === "trascrivo"; from: -8; to: 8; duration: 400; loops: Animation.Infinite; easing.type: Easing.InOutSine
                             onStopped: micIcon.rotation = 0 }
                     }
-                    MouseArea { id: micMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.toggleVoice() }
+                    Tocca { id: micMa; nome: "Parla"; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.toggleVoice() }
                 }
                 Rectangle {
                     id: send
                     anchors.right: parent.right; anchors.rightMargin: 7; anchors.verticalCenter: parent.verticalCenter
                     width: 36; height: 36; radius: 18; color: field.text.trim() && !win.busy ? Theme.accent : Qt.rgba(1, 1, 1, 0.1)
                     Txt { anchors.centerIn: parent; text: "↑"; size: 17; font.weight: Font.Bold; color: field.text.trim() && !win.busy ? Theme.crust : Theme.text }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.ask(field.text) }
+                    Tocca { nome: "Invia"; enabled: field.text.trim() !== "" && !win.busy; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.ask(field.text) }
                 }
             }
         }

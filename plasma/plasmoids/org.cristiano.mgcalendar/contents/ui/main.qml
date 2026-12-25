@@ -42,7 +42,7 @@ PlasmoidItem {
     // il giorno in alto torna a oggi dopo un po'
     Timer { interval: 30000; running: root.selected !== null || !root.onToday; onTriggered: root.goToday() }
     P5Support.DataSource { id: launcher; engine: "executable"; onNewData: s => disconnectSource(s) }
-    function openOrganizer() { launcher.connectSource("setsid -f sh -c 'command -v merkuro-calendar >/dev/null && exec merkuro-calendar || exec korganizer' # " + Date.now()) }
+    function openOrganizer() { launcher.connectSource("setsid -f python3 \"$HOME/.local/share/mochaglass-tools/mt.py\" calendario # " + Date.now()) }
 
     PlasmaCalendar.EventPluginsManager { id: plugins; enabledPlugins: ["pimevents", "holidaysevents"] }
     PlasmaCalendar.Calendar {
@@ -62,21 +62,33 @@ PlasmoidItem {
         while (out.length % 7) out.push(null)
         return out
     }
+    // promemoria («ricordami …»): letti da qui, perché il calendario di KDE può non essere installato
+    property var promemoria: []
+    MgRun.DataSource {
+        engine: "executable"; interval: 60000
+        connectedSources: ["python3 '" + Qt.resolvedUrl("../code/hub.py").toString().replace("file://", "") + "' promemoria"]
+        onNewData: (s, d) => { try { root.promemoria = JSON.parse(d["stdout"] || "[]").map(r => ({ title: r.text, isAllDay: false, startDateTime: new Date(r.at * 1000), eventColor: "" })); root.read() } catch (e) { } }
+    }
+    function eventi(d) {
+        const e = Array.from(cal.daysModel.eventsForDate(d) || []), g = d.toDateString()
+        for (const r of root.promemoria)
+            if (r.startDateTime.toDateString() === g && !e.some(x => x.title === r.title)) e.push(r)
+        return e.sort((a, b) => (b.isAllDay ? 1 : 0) - (a.isAllDay ? 1 : 0) || a.startDateTime - b.startDateTime)
+    }
     property var events: []
     property int maxEvents: 3                 // quanti impegni ci stanno: lo decide il widget in base allo spazio
     onMaxEventsChanged: read()
     property var eventDays: ({})
     function read() {
-        const model = cal.daysModel
         const list = [], marks = {}
         const y = view.getFullYear(), m = view.getMonth()
         for (let d = 1; d <= 31; d++) {
             const day = new Date(y, m, d)
             if (day.getMonth() !== m) break
-            if ((model.eventsForDate(day) || []).length) marks[d] = true
+            if (root.eventi(day).length) marks[d] = true
         }
         if (selected) {
-            for (const e of (model.eventsForDate(selected) || []).slice(0, root.maxEvents))
+            for (const e of root.eventi(selected).slice(0, root.maxEvents))
                 list.push({ when: e.isAllDay ? "Tutto il giorno" : Qt.formatTime(e.startDateTime, "HH:mm"), title: e.title, time: "",
                             color: e.eventColor && e.eventColor !== "" ? e.eventColor : acc.color })
             events = list; eventDays = marks
@@ -84,8 +96,11 @@ PlasmoidItem {
         }
         for (let i = 0; i < 31 && list.length < root.maxEvents; i++) {
             const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i)
-            for (const e of (model.eventsForDate(day) || [])) {
+            for (const e of root.eventi(day)) {
                 if (list.length >= root.maxEvents) break
+                // passato da più di mezz'ora: lascia il posto a quello che deve venire
+                const fine = e.endDateTime && e.endDateTime > e.startDateTime ? e.endDateTime : e.startDateTime
+                if (!e.isAllDay && new Date() - fine > 1800000) continue
                 list.push({ when: i === 0 ? "Oggi" : i === 1 ? "Domani" : day.toLocaleDateString(Qt.locale(), "ddd d MMM"),
                             title: e.title, time: e.isAllDay ? "" : Qt.formatTime(e.startDateTime, "HH:mm"),
                             color: e.eventColor && e.eventColor !== "" ? e.eventColor : acc.color })
@@ -97,9 +112,9 @@ PlasmoidItem {
     // suggerimento: il prossimo impegno di oggi poco prima che inizi; la sera, a che ora parte domani
     property var suggerimento: ({})
     function suggerisci() {
-        const model = cal.daysModel, t = new Date()
+        const t = new Date()
         const avviso = (root.opt.avviso !== undefined ? root.opt.avviso : 15) * 60000
-        const timed = d => (model.eventsForDate(d) || []).filter(e => !e.isAllDay).sort((a, b) => a.startDateTime - b.startDateTime)
+        const timed = d => root.eventi(d).filter(e => !e.isAllDay).sort((a, b) => a.startDateTime - b.startDateTime)
         if (root.opt.consigli !== false && avviso > 0) {
             const prossimo = timed(t).find(e => e.startDateTime > t && e.startDateTime - t <= avviso)
             if (prossimo) {

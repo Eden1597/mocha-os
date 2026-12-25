@@ -3,8 +3,8 @@
     w = IdleWatcher(timeout_ms=300000, on_change=lambda idle: ...)
     w.start()          # thread in sottofondo; w.idle dice se l'utente e' inattivo
 
-Su Wayland GetSessionIdleTime non esiste: questo e' il modo previsto dal compositor. Rispetta gli
-"inibitori" (video a schermo intero ecc.): mentre un video blocca lo spegnimento, non risulta inattivo.
+Su Wayland GetSessionIdleTime non esiste: questo e' il modo previsto dal compositor. Di suo guarda
+solo mouse e tastiera; con inibitori=True rispetta i video: mentre uno blocca lo spegnimento, non risulta inattivo.
 """
 import ctypes
 import ctypes.util
@@ -41,7 +41,8 @@ def _messages(*pairs):
 
 
 class IdleWatcher:
-    def __init__(self, timeout_ms, on_change=None):
+    def __init__(self, timeout_ms, on_change=None, inibitori=False):
+        self.inibitori = inibitori
         self.timeout = int(timeout_ms)
         self.on_change = on_change
         self.idle = False
@@ -58,6 +59,8 @@ class IdleWatcher:
             self._loop()
         except Exception as e:          # niente Wayland / protocollo assente: resta "attivo"
             self.error = str(e)
+        self.ok = False
+        self._set(False)                # collegamento caduto: nel dubbio c'è qualcuno
 
     def _loop(self):
         lib = ctypes.CDLL(ctypes.util.find_library("wayland-client") or "libwayland-client.so.0")
@@ -126,10 +129,10 @@ class IdleWatcher:
         # v2: inattivita' solo dall'input (ignora gli inibitori, es. un'app che tiene acceso lo schermo)
         ver = min(2, found[b"ext_idle_notifier_v1"][1])
         idle_mgr = bind(found[b"ext_idle_notifier_v1"][0], notifier, ver)
-        self.input_only = ver >= 2
+        self.input_only = ver >= 2 and not self.inibitori
         a = (wl_argument * 3)()
         a[0].o, a[1].u, a[2].o = None, self.timeout, seat
-        note = lib.wl_proxy_marshal_array_flags(idle_mgr, 2 if ver >= 2 else 1, ctypes.addressof(notif), ver, 0, a)
+        note = lib.wl_proxy_marshal_array_flags(idle_mgr, 2 if self.input_only else 1, ctypes.addressof(notif), ver, 0, a)
 
         def idled(data, proxy):
             self._set(True)

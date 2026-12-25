@@ -21,9 +21,12 @@ WINFILE = os.path.join(core.HOME, ".local/state/mochaglass-auto/finestre.json")
 KWIN_DIR = os.path.join(core.HOME, ".cache/mochaglass-tools/kwin")
 ACTIVITY_DB = os.path.join(core.HOME, ".local/share/kactivitymanagerd/resources/database")
 MODES = os.path.join(core.HOME, ".local/share/mochaglass-modes/modes.py")
-SKIP_APPS = ("org.kde.plasmashell", "org.kde.krunner", "org.kde.spectacle", "org.kde.polkit-kde-authentication-agent-1",
-             "ksmserver-logout-greeter", "org.freedesktop.impl.portal.desktop.kde", "xdg-desktop-portal-kde",
-             "org.kde.ksecretd", "kwalletd6", "mochaglass-tools")
+# pezzi del sistema che aprono finestre ma non sono app usate da qualcuno: un elenco solo, per Giornata, tempo d'uso e sessioni
+SISTEMA = ("org.kde.plasmashell", "plasmashell", "org.kde.plasmawindowed", "org.kde.krunner", "org.kde.polkit-kde-authentication-agent-1",
+           "ksmserver", "ksmserver-logout-greeter", "kscreenlocker_greet", "plasma-login-greeter", "org.freedesktop.impl.portal.desktop.kde",
+           "xdg-desktop-portal-kde", "org.kde.ksecretd", "kwalletd6", "org.kde.ksshaskpass", "org.kde.kwin.killer", "org.kde.kde-open",
+           "org.kde.xwaylandvideobridge", "xwaylandvideobridge")
+SKIP_APPS = SISTEMA + ("org.kde.spectacle", "mochaglass-tools")
 
 
 def is_system(app):

@@ -15,7 +15,9 @@ Window {
     property string mode: api.photos() ? "data" : "numera"
     property var rows: []
     function refresh() { rows = api.preview(mode, label.text, start.value, find.text, repl.text) }
-    Component.onCompleted: refresh()
+    function scrivi() { if (mode === "sostituisci") find.forceActiveFocus(); else if (mode !== "pulisci") label.forceActiveFocus() }
+    function applica() { api.apply(mode, label.text, start.value, find.text, repl.text); Qt.quit() }
+    Component.onCompleted: { refresh(); scrivi() }
     Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
 
     Glass {
@@ -31,7 +33,7 @@ Window {
                 Repeater {
                     model: [["data", "Data di scatto"], ["numera", "Numera"], ["pulisci", "Pulisci nomi"], ["sostituisci", "Trova e sostituisci"]]
                     Btn { required property var modelData; text: modelData[1]; selected: win.mode === modelData[0]
-                          onClicked: { win.mode = modelData[0]; win.refresh() } }
+                          onClicked: { win.mode = modelData[0]; win.refresh(); win.scrivi() } }
                 }
             }
             // parametri
@@ -40,17 +42,18 @@ Window {
                 visible: win.mode !== "pulisci"
                 component Field: TextField {
                     id: cam; selectionColor: Theme.alpha(Theme.accent, 0.5); ContextMenu.menu: MenuTesto { campo: cam }
-                    Layout.fillWidth: true; implicitHeight: 40; color: Theme.text; font.family: "Inter"; font.pixelSize: 14
+                    Layout.fillWidth: true; implicitHeight: 40; color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo)
                     placeholderTextColor: Theme.alpha(Theme.text, 0.6); leftPadding: 14
                     background: Rectangle { radius: 16; color: Qt.rgba(0, 0, 0, 0.25); border.width: parent.activeFocus ? 2 : 0; border.color: Theme.accent }
                     onTextChanged: win.refresh()
+                    onAccepted: win.applica()
                 }
                 Field { id: label; visible: win.mode === "data" || win.mode === "numera"
                         placeholderText: win.mode === "data" ? "Descrizione facoltativa (es. Natale)" : "Nome di base (es. Vacanze)" }
                 SpinBox { id: start; visible: win.mode === "numera"; from: 0; to: 99999; value: 1; editable: true; onValueChanged: win.refresh()
                     implicitWidth: 136; implicitHeight: 40; leftPadding: 36; rightPadding: 36
                     background: Rectangle { radius: height / 2; color: Qt.rgba(1, 1, 1, 0.07) }
-                    contentItem: TextInput { Destro {} text: start.displayText; color: Theme.text; font.pixelSize: 14; horizontalAlignment: Qt.AlignHCenter; verticalAlignment: Qt.AlignVCenter
+                    contentItem: TextInput { Destro {} text: start.displayText; color: Theme.text; font.pixelSize: Math.round(14 * Theme.testo); horizontalAlignment: Qt.AlignHCenter; verticalAlignment: Qt.AlignVCenter
                                              validator: start.validator; selectByMouse: true; selectionColor: Theme.alpha(Theme.accent, 0.5) }
                     down.indicator: Rectangle { x: 5; y: 5; width: 30; height: 30; radius: 15; color: Qt.rgba(1, 1, 1, start.down.pressed ? 0.2 : start.down.hovered ? 0.13 : 0.06)
                                                 Txt { anchors.centerIn: parent; text: "−"; size: 16 } }
@@ -83,7 +86,7 @@ Window {
                       text: win.mode === "data" ? "Le foto vengono ordinate per data di scatto (dall'EXIF, altrimenti data di modifica)."
                           : win.mode === "pulisci" ? "Minuscole, senza accenti, trattini al posto di spazi e simboli." : "" }
                 Btn { text: "Annulla"; onClicked: Qt.quit() }
-                Btn { text: "Rinomina"; primary: true; onClicked: { api.apply(win.mode, label.text, start.value, find.text, repl.text); Qt.quit() } }
+                Btn { text: "Rinomina"; primary: true; onClicked: win.applica() }
             }
         }
     }

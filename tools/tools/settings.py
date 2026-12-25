@@ -22,198 +22,10 @@ from PySide6.QtCore import Property, Signal, Slot
 import core
 from tools.pagine import PAGINE
 from tools.pagine.api import Pagine
+from tools.voci import CATEGORIES, TOOLS, available, search
 
 MODES_DIR = os.path.join(core.HOME, ".local/share/mochaglass-modes")
-STUDIO = os.path.join(core.HOME, ".local/share/mochaglass-studio/studio.py")
-STORE = os.path.join(core.HOME, ".local/share/mochaglass-store/store.py")
-MT = os.path.join(core.HERE, "mt.py")
-
-
-def P(kcm, title, sub, icon, keys=""):
-    """Pagina completa di KDE (si apre con kcmshell6)."""
-    return {"kind": "kcm", "id": kcm, "title": title, "sub": sub, "icon": icon, "keys": keys}
-
-
-def T(cmd, title, sub, icon, keys=""):
-    """Strumento di Mocha OS (comando)."""
-    return {"kind": "cmd", "id": cmd, "title": title, "sub": sub, "icon": icon, "keys": keys}
-
-
-# ordine e raggruppamento pensati per chi cerca "una cosa", non per come e' fatto KDE
-CATEGORIES = [
-    {"id": "rete", "sym": "network-wireless-symbolic", "title": "Rete e Internet", "icon": "network-wireless", "desc": "Wi-Fi, Bluetooth e connessioni",
-     "quick": ["wifi", "bt"],
-     "items": [P("kcm_networkmanagement", "Connessioni", "Wi-Fi, cavo, VPN e password delle reti", "network-wired-symbolic", "wifi vpn rete ethernet password"),
-               P("kcm_bluetooth", "Bluetooth", "Cuffie, mouse e altri dispositivi", "network-bluetooth-symbolic", "cuffie auricolari associa"),
-               P("kcm_mobile_hotspot", "Hotspot", "Condividi Internet di questo PC", "network-wireless-hotspot-symbolic", "hotspot tethering condividi wifi internet"),
-               T("sottotitoli", "Sottotitoli dal vivo", "Scrive in basso quello che si sente dal PC", "mochaglass-sottotitoli", "sottotitoli trascrivi audio video chiamata sordo lingua"),
-               T("cattura-lunga", "Cattura lunga", "Una pagina intera in una sola immagine o in PDF", "mochaglass-cattura-lunga", "cattura lunga schermata pagina intera scorri screenshot pdf"),
-               T("trasmetti", "Trasmetti alla TV", "Lo schermo del PC sulla TV, senza cavo", "mochaglass-trasmetti", "trasmetti tv miracast smart view schermo proietta senza fili duplica"),
-               T("ponte", "Telefono", "Foto, file e telecomando dal telefono, senza app", "mochaglass-ponte", "telefono iphone android ponte condividi foto file airdrop telecomando qr abbina"),
-               P("kcm_proxy", "Proxy", "Uscire su Internet passando da un server", "preferences-system-network-proxy-symbolic", "proxy"),
-               P("kcm_krdpserver", "Desktop remoto", "Controllare questo PC da un altro", "preferences-desktop-remote-desktop-symbolic", "remoto rdp")]},
-    {"id": "suono", "sym": "audio-volume-high-symbolic", "title": "Suono", "icon": "audio-volume-high", "desc": "Volume, casse, cuffie e microfono",
-     "quick": ["volume", "mic"],
-     "items": [T("mixer", "Mixer delle app", "Volume di ogni app e uscita audio", "mochaglass-mixer", "mixer volume app"),
-               P("kcm_pulseaudio", "Dispositivi audio", "Casse, cuffie, microfoni e profili", "audio-card-symbolic", "uscita ingresso microfono cuffie hdmi"),
-               P("kcm_soundtheme", "Suoni di sistema", "Suoni di avvisi, notifiche e avvio", "audio-volume-high-symbolic", "suoni notifica")]},
-    {"id": "schermi", "sym": "video-display-symbolic", "title": "Schermi", "icon": "video-display", "desc": "Monitor, luminosità e luce notturna",
-     "quick": ["bright", "night", "screens"],
-     "items": [T("schermi", "Disposizione rapida", "Duplica, estendi o un solo schermo", "mochaglass-schermi", "duplica estendi proiettore"),
-               P("kcm_kscreen", "Schermi", "Risoluzione, frequenza, scala e posizione", "preferences-desktop-display-symbolic", "risoluzione hz scala monitor"),
-               P("kcm_nightlight", "Luce notturna", "Colori più caldi la sera", "night-light-symbolic", "notte caldo blu"),
-               P("kcm_colord", "Profili colore", "Calibrazione dei colori", "color-management-symbolic", "icc calibrazione")]},
-    {"id": "aspetto", "sym": "preferences-desktop-wallpaper-symbolic", "title": "Aspetto", "icon": "preferences-desktop-theme", "desc": "Colore d'accento, sfondi, modalità e temi",
-     "quick": ["accent", "vivi", "modes"],
-     "items": [T("studio", "Mocha Studio", "Sfondi, accento, widget, schermata di blocco", "mochaglass-studio", "studio sfondo accento"),
-               T("accento-musica", "Accento dalla musica", "Il colore segue la copertina del brano", "mochaglass-accento-musica", "musica copertina"),
-               P("kcm_fonts", "Caratteri", "Carattere e dimensione del testo", "preferences-desktop-font-symbolic", "font testo grandezza"),
-               P("kcm_icons", "Icone", "Tema delle icone", "view-grid-symbolic", "icone"),
-               P("kcm_cursortheme", "Puntatore", "Forma e dimensione del puntatore", "input-mouse-symbolic", "cursore mouse"),
-               P("kcm_kwin_effects", "Effetti", "Animazioni ed effetti delle finestre", "view-restore-symbolic", "animazioni effetti"),
-               P("kcm_animations", "Velocità animazioni", "Animazioni più rapide o più lente", "media-playback-start-symbolic", "animazioni")]},
-    {"id": "notifiche", "sym": "notifications-symbolic", "title": "Notifiche", "icon": "preferences-desktop-notification-bell", "desc": "Avvisi delle app e non disturbare",
-     "quick": ["dnd", "isola"],
-     "items": [P("kcm_notifications", "Notifiche", "Cosa può avvisarti e come", "notifications-symbolic", "avvisi popup non disturbare"),
-               T("benessere", "Acqua e pause", "Due promemoria gentili: bere e alzarti un momento", "mochaglass-benessere", "acqua bere pausa promemoria riposo salute alzarsi")]},
-    {"id": "energia", "sym": "preferences-system-power-symbolic", "title": "Energia", "icon": "preferences-system-power-management", "desc": "Prestazioni, sospensione e spegnimento",
-     "quick": ["profile"],
-     "items": [T("spegni", "Spegni più tardi", "Spegnimento programmato", "system-shutdown-symbolic", "timer spegnimento"),
-               P("kcm_powerdevilprofilesconfig", "Risparmio energetico", "Quando spegnere lo schermo e sospendere", "preferences-system-power-symbolic", "sospensione schermo"),
-               P("kcm_smserver", "Avvio e arresto", "Cosa riaprire all'accesso", "system-log-out-symbolic", "sessione accesso"),
-               P("kcm_screenlocker", "Blocco schermo", "Quando bloccare e la password al risveglio", "system-lock-screen-symbolic", "blocco password")]},
-    {"id": "input", "sym": "input-keyboard-symbolic", "title": "Tastiera e mouse", "icon": "input-keyboard", "desc": "Tastiera, scorciatoie, mouse e controller",
-     "quick": ["keys"],
-     "items": [P("kcm_keys", "Scorciatoie", "Tutte le combinazioni di tasti", "preferences-desktop-keyboard-shortcuts-symbolic", "scorciatoie tasti meta"),
-               P("kcm_keyboard", "Tastiera", "Lingua della tastiera e ripetizione", "input-keyboard-symbolic", "layout italiano lingua"),
-               P("kcm_mouse", "Mouse", "Velocità e pulsanti", "input-mouse-symbolic", "puntatore velocità"),
-               P("kcm_gamecontroller", "Controller", "Joypad e volanti", "input-gaming-symbolic", "joypad gamepad"),
-               P("kcm_tablet", "Tavoletta grafica", "Penna e tavoletta", "input-tablet-symbolic", "penna wacom"),
-               P("kcm_kwinoptions", "Comportamento finestre", "Clic, focus e spostamento", "focus-windows-symbolic", "finestre clic"),
-               P("kcm_kwin_virtualdesktops", "Desktop virtuali", "Più scrivanie", "view-grid-symbolic", "desktop virtuali"),
-               P("kcm_kwintabbox", "Alt + Tab", "Come si passa da una finestra all'altra", "view-restore-symbolic", "alt tab cambia finestra"),
-               P("kcm_kwinscreenedges", "Bordi dello schermo", "Cosa succede portando il puntatore in un angolo", "video-display-symbolic", "angoli bordi angolo attivo"),
-               P("kcm_workspace", "Clic e suggerimenti", "Un clic o due, scorrimento e suggerimenti", "input-mouse-symbolic", "doppio clic singolo scorrimento tablet"),
-               P("kcm_touchpad", "Touchpad", "Tocco, gesti e scorrimento", "input-touchpad-symbolic", "touchpad tocco"),
-               P("kcm_virtualkeyboard", "Tastiera sullo schermo", "Per scrivere col tocco", "input-keyboard-virtual-symbolic", "tastiera virtuale schermo touch")]},
-    {"id": "app", "sym": "view-app-grid-symbolic", "title": "App", "icon": "preferences-desktop-default-applications", "desc": "App predefinite, avvio e permessi",
-     "quick": ["browser", "pronte", "profili"],
-     "items": [T("store", "Mocha Store", "Installa e aggiorna le app", "mochaglass-store", "installa aggiorna negozio"),
-               T("windows", "Programmi Windows", "Apri, disinstalla e scegli cosa possono vedere", "mochaglass-windows", "windows exe msi wine programmi disinstalla cartelle permesse"),
-               P("kcm_componentchooser", "App predefinite", "Browser, posta, lettore musicale…", "preferences-desktop-apps-symbolic", "predefinite browser"),
-               P("kcm_filetypes", "Tipi di file", "Con cosa aprire ogni tipo di file", "text-x-generic-symbolic", "apri con estensione"),
-               P("kcm_autostart", "Avvio automatico", "App che partono all'accesso", "system-run-symbolic", "avvio esecuzione automatica"),
-               P("kcm_app-permissions", "Permessi delle app", "Cosa può fare ogni app Flatpak", "security-high-symbolic", "flatpak permessi"),
-               P("kcm_plasmasearch", "Ricerca", "Cosa trova Hover", "search-symbolic", "hover krunner cerca"),
-               P("kcm_webshortcuts", "Ricerche sul web", "Motore di ricerca e sigle", "applications-internet-symbolic", "motore ricerca google duckduckgo web"),
-               P("kcm_kwinxwayland", "App meno recenti", "Compatibilità con i programmi per X11", "preferences-desktop-apps-symbolic", "x11 xwayland discord scorciatoie")]},
-    {"id": "account", "sym": "system-users-symbolic", "title": "Account e privacy", "icon": "system-users", "desc": "Utenti, account online e sicurezza",
-     "quick": ["user"],
-     "items": [T("privacy", "Privacy", "Chi usa microfono, fotocamera e posizione", "security-high-symbolic", "microfono fotocamera"),
-               P("kcm_users", "Utente", "Nome, foto e password", "system-users-symbolic", "password utente foto"),
-               P("kcm_kaccounts", "Account online", "Google, Nextcloud e altri", "applications-internet-symbolic", "google account"),
-               P("kcm_kwallet", "Portafoglio", "Dove sono custodite le password", "dialog-password-symbolic", "password portafoglio"),
-               P("kcm_recentFiles", "Cronologia", "File e attività recenti", "document-open-recent-symbolic", "recenti cronologia"),
-               P("kcm_feedback", "Dati inviati a KDE", "Statistiche d'uso anonime", "mail-send-symbolic", "telemetria statistiche dati")]},
-    {"id": "sistema", "sym": "emblem-system-symbolic", "title": "Sistema", "icon": "computer", "desc": "Informazioni, aggiornamenti e manutenzione",
-     "quick": ["about", "grafica"],
-     "items": [T("salute", "Salute", "Come sta il PC e cosa sistemare", "mochaglass-salute", "checkup check-up controllo salute driver ripristina ripara problemi"),
-               T("custodia", "Custodia", "Copie dei tuoi file su un disco esterno", "mochaglass-custodia", "backup copia sicurezza salva ripristina file cancellato disco esterno"),
-               T("pulizia", "Pulizia", "Libera spazio sul disco", "mochaglass-pulizia", "spazio disco pulisci"),
-               T("lento", "Perché è lento?", "Cosa sta consumando adesso", "mochaglass-lento", "lento lag processi"),
-               P("kcm_regionandlang", "Lingua e formati", "Lingua, date, numeri e valuta", "preferences-desktop-locale-symbolic", "lingua italiano formato"),
-               P("kcm_clock", "Data e ora", "Ora, fuso orario e sincronizzazione", "preferences-system-time-symbolic", "ora data fuso"),
-               P("kcm_disks", "Dischi", "Salute dei dischi", "drive-harddisk-symbolic", "disco smart"),
-               P("kcm_device_automounter", "Dischi rimovibili", "Chiavette e dischi esterni", "drive-removable-media-symbolic", "usb chiavetta disco esterno monta espelli"),
-               P("kcm_desktoppaths", "Cartelle personali", "Dove finiscono documenti, foto e scaricati", "folder-symbolic", "cartelle documenti scaricati percorsi"),
-               P("kcm_printer_manager", "Stampanti", "Aggiungi e gestisci le stampanti", "printer-symbolic", "stampa"),
-               P("kcm_baloofile", "Ricerca file", "Indicizzazione dei file", "system-search-symbolic", "indicizza baloo"),
-               P("kcm_about-distro", "Informazioni", "Dettagli tecnici del PC", "help-about-symbolic", "info versione hardware")]},
-    {"id": "ai", "sym": "mochaglass-ai-symbolic", "title": "Mocha AI", "icon": "mochaglass-ai", "desc": "L'assistente: Claude, ChatGPT, Gemini, Mistral o un'IA sul PC",
-     "quick": ["ai"],
-     "items": [T("chiedi", "Apri Mocha AI", "Fai una domanda o dai un comando (Windows + X)", "mochaglass-ai", "assistente intelligenza artificiale claude chiedi"),
-               T("lens", "Mocha Lens", "Seleziona un pezzo di schermo e chiedi cosa c'è (Windows + Shift + X)", "mochaglass-lens", "lens schermo immagine traduci spiega")]},
-    {"id": "accessibilita", "sym": "preferences-desktop-accessibility-symbolic", "title": "Accessibilità", "icon": "preferences-desktop-accessibility", "desc": "Vista, udito e movimento",
-     "quick": [],
-     "items": [P("kcm_access", "Accessibilità", "Tasti permanenti, segnali visivi, lettore", "preferences-desktop-accessibility-symbolic", "accessibilità tasti lettore schermo"),
-               P("kcm_spellchecking", "Correttore", "Controllo ortografico", "tools-check-spelling-symbolic", "ortografia")]},
-]
-
-TOOLS = {
-    "mixer": [MT, "audio"], "schermi": [MT, "schermi"], "privacy": [MT, "privacy"], "pulizia": [MT, "pulizia"],
-    "lento": [MT, "lento"], "spegni": [MT, "spegni"], "accento-musica": [MT, "accento", "musica"],
-    "studio": [STUDIO], "store": [STORE],
-    "salute": [MT, "salute"],
-    "sottotitoli": [MT, "sottotitoli"], "cattura-lunga": [MT, "cattura-lunga"], "trasmetti": [MT, "trasmetti"], "ponte": [MT, "telefono"], "benessere": [MT, "benessere"], "custodia": [MT, "custodia"],
-    "chiedi": [MT, "chiedi"], "lens": [MT, "lens"],
-    "windows": [MT, "windows"],
-}
 AI_DIR = os.path.join(core.HOME, ".local/share/mochaglass-ai")
-
-
-def available(items, have=None):
-    """Toglie le pagine KDE che su questo PC non ci sono (kcm non installato)."""
-    have = have if have is not None else installed_kcms()
-    return [i for i in items if i["kind"] != "kcm" or (i["id"] in have and not (i["id"] == "kcm_touchpad" and not ha_touchpad()))]
-
-
-def ha_touchpad():
-    try:
-        return "touchpad" in open("/proc/bus/input/devices").read().lower()
-    except OSError:
-        return True
-
-
-def installed_kcms():
-    have = set()
-    for d in ("/usr/share/applications", os.path.join(core.HOME, ".local/share/applications")):
-        try:
-            have |= {f[:-8] for f in os.listdir(d) if f.startswith("kcm_") and f.endswith(".desktop")}
-        except OSError:
-            pass
-    # alcune pagine non hanno un .desktop ma esistono come plugin
-    for d in ("/usr/lib64/qt6/plugins/plasma/kcms/systemsettings", "/usr/lib64/qt6/plugins/plasma/kcms/systemsettings_qwidgets"):
-        try:
-            have |= {f[:-3] for f in os.listdir(d) if f.endswith(".so")}
-        except OSError:
-            pass
-    return have
-
-
-# nomi dei comandi rapidi: cercandoli si arriva alla categoria che li contiene
-QUICK_NAMES = {"wifi": "Wi-Fi", "bt": "Bluetooth", "volume": "Volume", "mic": "Microfono", "bright": "Luminosità",
-               "night": "Luce notturna", "screens": "Schermi collegati", "accent": "Colore d'accento", "modes": "Modalità",
-               "dnd": "Non disturbare", "profile": "Prestazioni", "keys": "Scorciatoie", "browser": "Browser predefinito",
-               "user": "Utente", "about": "Informazioni sul PC", "ai": "Quale IA usare", "vivi": "Sfondi vivi", "profili": "Profili per app", "pronte": "App pronte dopo l'accesso"}
-
-
-def search(query, cats):
-    """Risultati per la ricerca: titolo > sottotitolo > parole chiave; senza accenti e maiuscole.
-    Anche i comandi rapidi (luminosita', volume...) portano alla loro categoria (kind "page")."""
-    q = norm(query)
-    if not q:
-        return []
-    out = []
-    for c in cats:
-        for k in c["quick"]:
-            name = QUICK_NAMES.get(k, k)
-            if q in norm(name):
-                out.append({"kind": "page", "id": c["id"], "title": name, "sub": "Comando rapido", "icon": c.get("sym") or c["icon"],
-                            "cat": c["title"], "score": 3 if norm(name).startswith(q) else 2})
-    for c in cats:
-        for it in c["items"]:
-            t, s, k = norm(it["title"]), norm(it["sub"]), norm(it.get("keys", ""))
-            score = 3 if t.startswith(q) else 2 if q in t else 1 if (q in s or q in k or q in norm(c["title"])) else 0
-            if score:
-                out.append(dict(it, cat=c["title"], score=score))
-    out.sort(key=lambda x: -x["score"])
-    return out
-
-
-def norm(s):
-    import unicodedata
-    s = unicodedata.normalize("NFD", s.lower())
-    return "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
 
 
 def sh(*cmd, timeout=4):
@@ -223,6 +35,24 @@ def sh(*cmd, timeout=4):
                               env=dict(os.environ, LC_ALL="C")).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
+
+
+def _rfkill_bt():
+    """Bluetooth presente ma spento col tasto del portatile: hci sparisce, rfkill resta."""
+    for x in _nomi("/sys/class/rfkill"):
+        try:
+            if open("/sys/class/rfkill/%s/type" % x).read().strip() == "bluetooth":
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def _nomi(cartella):
+    try:
+        return os.listdir(cartella)
+    except OSError:
+        return []
 
 
 def parse_volume(text):
@@ -397,12 +227,14 @@ class Api(Pagine):
             s["voice"] = voce.status()
         except Exception:
             s["voice"] = {"pronta": False, "motivo": ""}
-        s["wifi"] = sh("nmcli", "radio", "wifi") == "enabled"
+        s["wific"] = any(os.path.exists("/sys/class/net/%s/phy80211" % x) for x in _nomi("/sys/class/net"))
+        s["wifi"] = s["wific"] and sh("nmcli", "radio", "wifi") == "enabled"
         act = [l.split(":") for l in sh("nmcli", "-t", "-f", "NAME,TYPE", "con", "show", "--active").splitlines()]
         net = [a for a in act if len(a) >= 2 and a[1] in ("802-11-wireless", "802-3-ethernet")]
         s["net"] = (net[0][0] + (" (cavo)" if net[0][1] == "802-3-ethernet" else "")) if net else "Non connesso"
-        s["bt"] = "Powered: yes" in sh("bluetoothctl", "show")
-        s["btDevices"] = len([l for l in sh("bluetoothctl", "devices", "Connected").splitlines() if l.startswith("Device")])
+        s["btc"] = any(x.startswith("hci") for x in _nomi("/sys/class/bluetooth")) or _rfkill_bt()      # senza Bluetooth nel PC bluetoothctl non risponde mai
+        s["bt"] = any(x.startswith("hci") for x in _nomi("/sys/class/bluetooth")) and "Powered: yes" in sh("bluetoothctl", "show")
+        s["btDevices"] = len([l for l in sh("bluetoothctl", "devices", "Connected").splitlines() if l.startswith("Device")]) if s["bt"] else 0
         s["volume"], s["muted"] = parse_volume(sh("wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"))
         s["mic"], s["micMuted"] = parse_volume(sh("wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@"))
         sink = sh("pactl", "get-default-sink")
@@ -548,9 +380,7 @@ class Api(Pagine):
             path = os.path.join(core.CONF, "isola.json")
             conf = core.load_json(path, {})
             conf["notifiche"] = bool(on)
-            os.makedirs(core.CONF, exist_ok=True)
-            with open(path, "w") as fh:
-                json.dump(conf, fh, indent=1)
+            core.save_json(path, conf)
         elif what == "dnd":
             # stesso meccanismo dell'applet notifiche ("non disturbare fino a"); --notify lo fa sapere a Plasma subito
             if on:

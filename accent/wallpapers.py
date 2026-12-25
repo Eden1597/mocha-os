@@ -35,6 +35,17 @@ def save(path, data):
     os.replace(path + ".tmp", path)
 
 
+def pulito(path):
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("resolve_wallpaper", os.path.join(os.path.dirname(os.path.abspath(__file__)), "resolve-wallpaper.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.pulito(path)
+    except (OSError, ImportError, AttributeError):
+        return path
+
+
 def plasma(script):
     r = subprocess.run(["gdbus", "call", "--session", "--dest", "org.kde.plasmashell",
                         "--object-path", "/PlasmaShell", "--method",
@@ -56,7 +67,8 @@ def screens():
     for line in out.split("||"):
         if "@@" in line:
             i, img = line.split("@@", 1)
-            res.append((int(i), img.replace("file://", "")))
+            img = img.replace("file://", "")
+            res.append((int(i), os.readlink(img.rstrip("/")) if "/mochaglass-accent/nomi/" in img and os.path.islink(img.rstrip("/")) else img))
     return res
 
 
@@ -102,6 +114,7 @@ def next_wallpaper():
         choice = next((p for p in queue if os.path.basename(p) not in current and p not in picks), queue[0])
         queue.remove(choice)
         picks.append(choice)
+    picks = [pulito(p) for p in picks]
     js = []
     for (idx, _), img in zip(scr, picks):
         js.append('var d=desktops()[%d];d.currentConfigGroup=["Wallpaper","org.kde.image","General"];'

@@ -28,12 +28,22 @@ def on_signal(*_):
     _pending = GLib.timeout_add(DEBOUNCE_MS, fire)
 
 
+def all_accesso(rimasti=5):
+    """mochaglass-accent.service parte prima della scrivania: non trova lo sfondo ed esce. Se dopo un aggiornamento colori e icone
+    sono da rifare (.stamp tolto da mochaos-aggiorna) resterebbero cosi' fino al prossimo sfondo: si riprova quando c'e' Plasma."""
+    if rimasti and not os.path.exists(os.path.join(HERE, ".stamp")):
+        fire()
+        GLib.timeout_add_seconds(6, all_accesso, rimasti - 1)
+    return False
+
+
 def main():
     bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     bus.signal_subscribe(None, "org.kde.PlasmaShell", "wallpaperChanged", "/PlasmaShell",
                          None, Gio.DBusSignalFlags.NONE, on_signal)
     subprocess.Popen(["nice", "-n", "15", "python3", os.path.join(HERE, "thumb.py"), "--warm", *WARM_DIRS],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    GLib.timeout_add_seconds(3, all_accesso)
     GLib.MainLoop().run()
 
 

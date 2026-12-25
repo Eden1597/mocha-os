@@ -131,6 +131,8 @@ def conflicts(db, present_widgets):
         for action, v in acts.items():
             if _stale(group, action, present_widgets):
                 continue
+            if group == "plasmashell" and action == "activate application launcher":
+                continue                    # apre lo stesso Mocha Menu: non è un conflitto
             for k in v["keys"]:
                 if not hardware(k):
                     seen.setdefault(k, set()).add(v["name"] or action)

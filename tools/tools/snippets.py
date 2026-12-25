@@ -104,26 +104,27 @@ def _appunti_di_prima():
     return lambda: old and subprocess.run(cmd, input=old, timeout=3)
 
 
-def ctrl_v():
-    """Preme Ctrl+V nella finestra attiva; False se ydotool non c'è."""
+def ctrl_v(terminale=False):
+    """Preme Ctrl+V nella finestra attiva (Ctrl+Maiusc+V nei terminali); False se ydotool non c'è."""
     sock = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), ".ydotool_socket")
     if not (shutil.which("ydotool") and os.path.exists(sock)):
         return False
-    subprocess.run(["ydotool", "key", "29:1", "47:1", "47:0", "29:0"], env=dict(os.environ, YDOTOOL_SOCKET=sock),
+    subprocess.run(["ydotool", "key"] + (["29:1", "42:1", "47:1", "47:0", "42:0", "29:0"] if terminale else ["29:1", "47:1", "47:0", "29:0"]), env=dict(os.environ, YDOTOOL_SOCKET=sock),
                    capture_output=True, timeout=5)
     return True
 
 
-def paste(text):
+def paste(text, avvisa=True, terminale=False):
     """Mette il testo negli appunti e lo incolla nella finestra attiva; poi rimette gli appunti di prima."""
     rimetti = _appunti_di_prima()
     subprocess.run(["wl-copy"], input=text.encode(), timeout=3)
     time.sleep(0.25)                 # il tempo che la finestra di prima torni attiva
-    if ctrl_v():
+    if ctrl_v(terminale):
         time.sleep(0.6)
         rimetti()
         return True
-    core.osd("Testo negli appunti: incollalo con Ctrl+V", "edit-paste")
+    if avvisa:
+        core.osd("Testo negli appunti: incollalo con Ctrl+V", "edit-paste")
     return False
 
 

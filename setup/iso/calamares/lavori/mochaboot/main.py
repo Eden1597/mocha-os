@@ -19,7 +19,7 @@ CARTELLE_ISO = ("usr/share/calamares", "etc/calamares", "usr/lib64/calamares")
 
 
 def pretty_name():
-    return "Preparazione dell'avvio."
+    return "Preparo l'avvio: ci vuole circa un minuto"
 
 
 def leggi(*comando):

@@ -73,6 +73,11 @@ class Api(QObject):
         return pronto()
 
     @Property(bool, constant=True)
+    def riservati(self):
+        """I punti ci sono, ma questo utente non amministra il PC."""
+        return os.path.isdir("/.snapshots") and not os.access("/.snapshots", os.R_OK)
+
+    @Property(bool, constant=True)
     def assistente(self):
         return bool(shutil.which("btrfs-assistant-launcher"))
 

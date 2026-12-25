@@ -154,6 +154,26 @@ def portale(dry, fixed):
             fixed.append("finestre dei permessi di Mocha")
 
 
+def scorciatoie(dry, conf=os.path.expanduser("~/.config")):
+    """Al primo accesso Plasma tiene a mente la scorciatoia dei widget (Hover, menu, elenco dei tasti) ma non la scrive:
+    dall'accesso dopo il tasto è morto. Fa fede il file: se manca lì, si riassegna (svuotata e rimessa, altrimenti Plasma
+    non scrive). Se l'hai tolta tu, KDE segna «none» e resta tolta."""
+    applets = open(os.path.join(conf, "plasma-org.kde.plasma.desktop-appletsrc"), encoding="utf-8").read()
+    tasti = open(os.path.join(conf, "kglobalshortcutsrc"), encoding="utf-8").read()
+    voluti = {}
+    for n, plugin in re.findall(r"^\[Containments\]\[\d+\]\[Applets\]\[(\d+)\]\n(?:[^\[\n].*\n)*?plugin=(org\.cristiano\.\S+)$", applets, re.M):
+        if re.search(r"^\[Containments\]\[\d+\]\[Applets\]\[%s\]\[Shortcuts\]$" % n, applets, re.M):
+            continue
+        m = re.search(r"^activate widget %s=([^,\n]*)," % n, tasti, re.M)
+        if m and m.group(1) not in ("", "none"):
+            voluti[n] = m.group(1).split("\\t")[0]
+    if voluti and not dry:
+        run("busctl", "--user", "call", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript", "s",
+            "var T = %s; panels().forEach(p => p.widgets().forEach(w => { if (T[w.id]) { w.globalShortcut = ''; w.globalShortcut = T[w.id] } }))"
+            % json.dumps(voluti), timeout=20)
+    return voluti
+
+
 def versions():
     v = {}
     for pkg in ("plasma-workspace", "kwin", "qt6-qtbase", "python3-pyside6", "steam"):
@@ -164,11 +184,14 @@ def versions():
 
 
 def main(argv):
+    if "--tasti" in argv:                             # primo accesso: solo le scorciatoie dei widget
+        scorciatoie(False)
+        return 0
     dry = "--dry" in argv
     fixed, problems = [], []
     for fn in (lambda: osd_check(dry, fixed, problems), lambda: steam_hook(dry, fixed, problems),
                lambda: kwin_check(dry, fixed, problems), lambda: style_check(problems), lambda: refresh(dry, fixed),
-               lambda: portale(dry, fixed)):
+               lambda: portale(dry, fixed), lambda: scorciatoie(dry)):
         try:
             fn()
         except Exception as e:

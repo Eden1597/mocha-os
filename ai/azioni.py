@@ -131,6 +131,7 @@ STRUMENTI = [
     (r"(?:attiva|accendi|apri|metti|spegni|disattiva|togli) (?:i )?sottotitoli(?: dal vivo)?", ["sottotitoli"], "i sottotitoli dal vivo"),
     (r"(?:fai|fammi|avvia) (?:una |il )?(?:copia|backup)(?: di sicurezza)?(?: de(?:i|gli) (?:miei )?(?:file|documenti)| del (?:pc|computer))?|apri (?:la )?custodia", ["custodia"], "Custodia"),
     (r"(?:prendi|copia|scegli) un colore(?: dallo schermo)?|(?:apri )?(?:il )?contagocce", ["colore"], "il contagocce"),
+    (r"detta(?:re)? ovunque|(?:avvia|inizia|apri) (?:la )?dettatura", ["detta"], "Detta ovunque"),
     (r"(?:fai |avvia )?(?:una )?cattura lunga|(?:fai |cattura )(?:uno screenshot di )?tutta la pagina", ["cattura-lunga"], "Cattura lunga"),
     (r"(?:apri |mostra )(?:il )?tempo (?:d'uso|di utilizzo)|quanto tempo (?:ho passato|passo) al (?:pc|computer)", ["tempo"], "il tempo d'uso"),
     (r"(?:attiva|imposta|metti)? ?(?:il )?promemoria (?:per bere|dell'acqua|delle pause)|(?:apri )?acqua e pause", ["benessere"], "Acqua e pause"),
@@ -157,6 +158,19 @@ def _a(ident, label, **altro):
     return dict({"kind": "azione", "id": ident, "label": label}, **altro)
 
 
+def _spegni_quando(t):
+    """La stessa lettura dell'orario di «mt.py spegni»: «alle 23 e mezza», «a mezzanotte»."""
+    tools = os.path.join(SHARE, "mochaglass-tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    try:
+        from tools import shutdown
+        r = shutdown.parse("spegni " + t)
+    except Exception:
+        return None
+    return r and r[1]
+
+
 # ------------------------------------------------------------------ riconoscere
 def riconosci(t, seg):
     """t = frase senza accenti e minuscola, seg = com'è scritta. -> azione oppure None. Non fa e non cambia niente."""
@@ -165,9 +179,9 @@ def riconosci(t, seg):
     # --- spegnimento programmato: prima degli altri, così «alle 23» non si perde
     if f(r"(?:annulla|ferma|togli) (?:lo )?(?:spegnimento|riavvio)(?: programmato)?|non spegnere piu(?: il pc)?"):
         return _a("annulla-spegni", "Annulla lo spegnimento programmato")
-    m = f(r"(spegni|sospendi|riavvia)(?:mi)?(?: (?:il )?(?:pc|computer|sistema))? ((?:tra|fra|alle|all'|all) ?.+)")
+    m = f(r"(spegni|sospendi|riavvia)(?:mi)?(?: (?:il )?(?:pc|computer|sistema))? ((?:tra|fra|alle|all'|all|a mezzanotte) ?.*)")
     if m:
-        quando = _quando(m.group(2))
+        quando = _spegni_quando(m.group(2)) or _quando(m.group(2))
         if quando:
             return _a("spegni-poi", "%s alle %s" % ({"spegni": "Spegni il PC", "sospendi": "Sospendi il PC", "riavvia": "Riavvia il PC"}[m.group(1)],
                                                    quando.strftime("%H:%M")), testo="%s alle %s" % (m.group(1), quando.strftime("%H:%M")))
@@ -561,13 +575,18 @@ def _meteo(giorno):
     code, out = _run(sys.executable, os.path.join(SHARE, "mochaglass-widgets/code/weather.py"), timeout=30)
     try:
         d = json.loads(out)
+        vecchie = ""
+        if d.get("stale"):      # senza rete valgono le ultime lette: si dice, e «adesso» non si può dire
+            vecchie = " Sono le ultime previsioni lette, %s: ora non raggiungo Internet." % datetime.datetime.fromtimestamp(d["letto"]).strftime("il %d/%m alle %H:%M")
         if giorno == 0:
             g = d["days"][0]
-            pioggia = [h["h"] for h in d.get("hours", []) if h.get("rain", 0) >= 50]
+            pioggia = [h["h"] for h in d.get("hours", []) if (h.get("rain") or 0) >= 50]
+            if vecchie:
+                return "%s, oggi: %s, tra %d° e %d°.%s" % (d["place"], _cielo(g["icon"]), g["min"], g["max"], vecchie)
             return "%s: adesso %s, %d°. Oggi tra %d° e %d°.%s" % (d["place"], d["text"].lower(), d["temp"], g["min"], g["max"],
                                                                  " Può piovere verso le %d." % int(pioggia[0]) if pioggia else "")
         g = d["days"][giorno]
-        return "%s, %s: %s, tra %d° e %d°." % (d["place"], "domani" if giorno == 1 else "dopodomani", _cielo(g["icon"]), g["min"], g["max"])
+        return "%s, %s: %s, tra %d° e %d°." % (d["place"], "domani" if giorno == 1 else "dopodomani", _cielo(g["icon"]), g["min"], g["max"]) + vecchie
     except (ValueError, KeyError, IndexError, TypeError):
         raise NonRiuscito("Non riesco a leggere le previsioni. Controlla di essere collegato a Internet e riprova.")
 
@@ -717,7 +736,9 @@ def fai(a):
     if i == "cestino":
         if not cestino()[0]:
             return "Il Cestino è già vuoto."
-        if _run("gio", "trash", "--empty", timeout=300)[0] or cestino()[0]:
+        if _run("ktrash6", "--empty", timeout=300)[0]:       # «gio» senza gvfs non sa svuotarlo: è la riserva
+            _run("gio", "trash", "--empty", timeout=300)
+        if cestino()[0]:
             raise NonRiuscito("Non sono riuscito a svuotarlo del tutto. Apri il Cestino e guarda che cosa resta.")
         return "Cestino svuotato."
     if i == "ultimo-scaricato":

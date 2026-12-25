@@ -57,6 +57,39 @@ def device_label(root):
     return os.path.basename(root.rstrip("/")) or "Chiavetta USB"
 
 
+def espelli(root):
+    """Chiude tutte le parti del disco e lo prepara allo stacco (UDisks, senza bisogno di gvfs). -> riuscito"""
+    from gi.repository import Gio, GLib
+    U = "org.freedesktop.UDisks2"
+    nodo = subprocess.run(["findmnt", "-no", "SOURCE", "--mountpoint", root], capture_output=True, text=True, timeout=10).stdout.strip()
+    if not nodo:
+        return False
+    bus = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+
+    def chiama(ogg, ifc, met, arg, attesa=120000):
+        return bus.call_sync(U, ogg, ifc, met, arg, None, Gio.DBusCallFlags.NONE, attesa, None)
+    vuoto = GLib.Variant("(a{sv})", ({},))
+    try:
+        tutti = chiama("/org/freedesktop/UDisks2", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects", None).unpack()[0]
+        testo = lambda b: bytes(b).rstrip(b"\0").decode(errors="replace")
+        mio = next(o for o, i in tutti.items() if testo(i.get(U + ".Block", {}).get("Device", [])) == os.path.realpath(nodo))
+        disco = tutti[mio][U + ".Block"]["Drive"]
+        for o, i in tutti.items():
+            if i.get(U + ".Block", {}).get("Drive") == disco and i.get(U + ".Filesystem", {}).get("MountPoints"):
+                chiama(o, U + ".Filesystem", "Unmount", vuoto)
+    except (GLib.Error, StopIteration, KeyError):
+        return False
+    d = tutti.get(disco, {}).get(U + ".Drive", {})
+    try:
+        if d.get("Ejectable"):
+            chiama(disco, U + ".Drive", "Eject", vuoto)
+        elif d.get("CanPowerOff"):
+            chiama(disco, U + ".Drive", "PowerOff", vuoto)
+    except GLib.Error:
+        pass                                                 # è già chiuso: si può staccare lo stesso
+    return True
+
+
 def main(cmd, args):
     from PySide6.QtCore import QObject, Slot, Signal, Property
     import core
@@ -78,6 +111,10 @@ def main(cmd, args):
         def info(self):
             st = shutil.disk_usage(root)
             return {"name": device_label(root), "root": root, "used": st.used, "total": st.total}
+
+        @Slot(result=bool)
+        def collegata(self):
+            return os.path.ismount(root)
 
         @Slot(result=int)
         def photoCount(self):
@@ -103,8 +140,7 @@ def main(cmd, args):
 
         @Slot(result=str)
         def eject(self):
-            r = subprocess.run(["gio", "mount", "-e", root], capture_output=True, text=True, timeout=60)
-            if r.returncode == 0:
+            if espelli(root):
                 core.notify("Puoi scollegare la chiavetta", device_label(root) + " è stata espulsa in sicurezza.",
                             "media-eject")
                 return ""

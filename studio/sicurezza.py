@@ -61,7 +61,7 @@ def pulisci_domini(testo):
 
 def firewall_info(state_out, list_out):
     """Dallo stato e da `firewall-cmd --list-all`: acceso, telefono e AirPlay aperti, SSH aperto."""
-    on = state_out.strip() == "running"
+    on = state_out.strip() in ("active", "running")
     services = re.search(r"^\s*services:(.*)$", list_out, re.M)
     ports = re.search(r"^\s*ports:(.*)$", list_out, re.M)
     sv = services.group(1).split() if services else []
@@ -84,7 +84,8 @@ def backup_info(installed, periodic_out, last_out):
 
 # ---------------------------------------------------------------- lettura dal sistema
 def stato(run=_run):
-    _, st = run(["firewall-cmd", "--state"])
+    # non «firewall-cmd --state»: a chi non è amministratore chiede la password
+    _, st = run(["systemctl", "is-active", "firewalld"])
     _, la = run(["firewall-cmd", "--list-all"])
     _, ssh = run(["systemctl", "is-active", "sshd"])
     _, au = run(["systemctl", "is-enabled", "dnf5-automatic.timer"])

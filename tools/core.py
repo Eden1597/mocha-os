@@ -4,10 +4,13 @@ Ogni strumento e' un file QML in qml/ con un piccolo "backend" Python esposto co
 Le finestre sovrapposte (pillole, schede, pannelli) usano layer-shell: si posizionano da sole
 sopra a tutto, come i pannelli di Plasma.
 """
+import errno
 import json
 import os
+import shutil
 import subprocess
 import sys
+import time
 
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,6 +68,18 @@ def anim_factor():
     return 1.0
 
 
+def testo_factor():
+    """Quanto è grande il testo scelto nelle impostazioni rispetto a quello di serie (10 punti): da 1 a 1,3, oltre non ci sta."""
+    try:
+        t = open(os.path.join(HOME, ".config/kdeglobals")).read().split("[General]", 1)[1].split("\n[", 1)[0]
+        for r in t.splitlines():
+            if r.startswith("font="):
+                return max(1.0, min(1.3, float(r.split(",")[1]) / 10))
+    except (OSError, IndexError, ValueError):
+        pass
+    return 1.0
+
+
 def accent(heat=False):
     """Accento attuale: 'live' (puo' seguire la musica), altrimenti quello degli sfondi.
     heat=True: scaldato verso il rosa-rosso quanto il PC lavora (file 'calore', 0-1), come nei widget."""
@@ -93,17 +108,58 @@ def load_json(path, default):
     try:
         with open(path) as fh:
             d = json.load(fh)
-    except (OSError, ValueError):
+    except OSError:
         return default
+    except ValueError:
+        return _da_parte(path, default)
     # un file rovinato può essere JSON valido ma di un altro tipo: conta come illeggibile
-    return default if isinstance(default, (dict, list)) and not isinstance(d, type(default)) else d
+    return _da_parte(path, default) if isinstance(default, (dict, list)) and not isinstance(d, type(default)) else d
+
+
+def _da_parte(path, default):
+    """Il prossimo salvataggio coprirebbe il file illeggibile: la prima copia resta accanto, col nome che finisce in .illeggibile."""
+    try:
+        if os.path.getsize(path) and not os.path.exists(path + ".illeggibile"):
+            shutil.copy2(path, path + ".illeggibile")
+    except OSError:
+        pass
+    return default
 
 
 def save_json(path, data):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path + ".tmp", "w") as fh:
-        json.dump(data, fh, indent=1, ensure_ascii=False)
-    os.replace(path + ".tmp", path)
+    """Mai a metà: il file di prima resta finché quello nuovo non è completo. Se non c'è posto, lo si dice."""
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path + ".tmp", "w") as fh:
+            json.dump(data, fh, indent=1, ensure_ascii=False)
+        os.replace(path + ".tmp", path)
+    except OSError as e:
+        try:
+            os.remove(path + ".tmp")
+        except OSError:
+            pass
+        _non_salvato(e)
+        raise
+
+
+_detto = [0.0]
+
+
+def _non_salvato(e):
+    """Un avviso solo ogni minuto: una finestra può provare a salvare a ogni tasto."""
+    if e.errno in (errno.ENOSPC, errno.EDQUOT):
+        testo = "Il disco è pieno. Libera un po' di spazio con Pulizia, poi riprova."
+    elif e.errno == errno.EROFS:
+        testo = "Il disco è in sola lettura. Riavvia il PC, poi riprova."
+    else:
+        return
+    if time.monotonic() - _detto[0] < 60 and _detto[0]:
+        return
+    _detto[0] = time.monotonic()
+    try:
+        notify("Non ho potuto salvare", testo, icon="dialog-warning")
+    except OSError:
+        pass
 
 
 def notify(title, body="", icon="preferences-desktop-theme", actions=None, wait=False):
@@ -133,11 +189,11 @@ def _ritorno(app):
     class Ritorno(QObject):
         @Property(str, constant=True)
         def nome(self):
-            return DA if DA == "salute" else ""
+            return {"salute": "Salute", "oggi": "Giornata"}.get(DA, "")
 
         @Slot()
         def vai(self):
-            subprocess.Popen([sys.executable, os.path.join(HERE, "mt.py"), "salute"], start_new_session=True,
+            subprocess.Popen([sys.executable, os.path.join(HERE, "mt.py"), DA], start_new_session=True,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             app.quit()
     return Ritorno(app)
@@ -173,7 +229,7 @@ def run(qml, api=None, layer=False, props=None, web=False):
         def requestImage(self, ident, size, requested):
             from PySide6.QtGui import QImage, QPainter, QPainterPath
             from PySide6.QtCore import QRectF
-            path, _, query = ident.partition("?")
+            path, _, query = ident.rpartition("?") if "?r=" in ident else (ident, "", "")      # un «?» può stare nel nome
             from urllib.parse import parse_qs
             ratio = float(parse_qs(query).get("r", ["0.09"])[0])      # raggio degli angoli / lato (0.5 = cerchio)
             w = requested.width() if requested.width() > 0 else 400
@@ -241,6 +297,7 @@ def run(qml, api=None, layer=False, props=None, web=False):
     ctx = eng.rootContext()
     ctx.setContextProperty("accentHex", accent())
     ctx.setContextProperty("animFactor", anim_factor())
+    ctx.setContextProperty("testoFactor", testo_factor())
     from sfocato import Vetri
     run.vetri = Vetri(app)
     ctx.setContextProperty("vetri", run.vetri)                  # sfocatura di KWin dietro le finestre
@@ -272,6 +329,23 @@ def run(qml, api=None, layer=False, props=None, web=False):
             app.quit()
         QTimer.singleShot(int(os.environ.get("MT_SHOT_MS", "1500")), grab)
     return app.exec()
+
+
+def aspetta_desktop(limite=20):
+    """Prima finestra dopo l'accesso: aspetta che sfondo e barre siano al loro posto, altrimenti compare sul nero."""
+    import time
+    fine = time.monotonic() + limite
+    while time.monotonic() < fine:
+        try:                                        # risponde solo quando Plasma ha finito di comporre la scrivania
+            r = subprocess.run(["busctl", "--user", "--timeout=2", "call", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell",
+                                "evaluateScript", "s", "print(panels().length)"], capture_output=True, text=True, timeout=4)
+            if r.returncode == 0 and r.stdout.strip() not in ("", 's ""', 's "0"'):
+                time.sleep(2.5)                     # il tempo di dissolvere lo sfondo e far salire il dock
+                return True
+        except (OSError, subprocess.SubprocessError):
+            pass
+        time.sleep(0.4)
+    return False
 
 
 def versione():

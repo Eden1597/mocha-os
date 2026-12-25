@@ -121,6 +121,12 @@ def conv_group(paths):
     return groups.pop() if len(groups) == 1 else None
 
 
+def percorsi(indirizzi):
+    """I percorsi di ciò che arriva dal QML: QUrl (file trascinati), indirizzi file:// o percorsi già pronti."""
+    from urllib.parse import unquote
+    return [u.toLocalFile() if hasattr(u, "toLocalFile") else unquote(u[7:]) if u.startswith("file://") else u for u in indirizzi]
+
+
 def classify_files(paths):
     """File copiati (da Dolphin, dal desktop...) -> scheda con i formati in cui convertirli."""
     g = conv_group(paths)
@@ -570,6 +576,7 @@ def parse_notify(args, img_dir):
             "inlineReply": inline, "canType": any(a["key"] == REPLY for a in acts),
             "icon": theme_icon, "entry": entry, "actions": acts, "hasDefault": has_default,
             "urgent": urg == 2, "timeout": int(timeout), "nostra": ours,
+            "resta": ours and str(hints.get("x-mocha-resta", "")) == "si",         # un promemoria: finché non lo tocchi
             "iconaEvento": event_icon(str(hints.get("x-kde-appname", "") or ""), str(hints.get("x-kde-eventId", "") or "")),
             "segno": str(hints.get("x-mocha-segno", "") or "")
                      or ("attenzione" if hints.get("x-kde-appname") in LOW_LEVEL else "")}         # icona animata: vedi qml/segni.js
@@ -614,8 +621,10 @@ def app_color(entry, icon, app):
         try:
             from gi.repository import GioUnix
             info = GioUnix.DesktopAppInfo.new(entry + ".desktop")
-        except Exception:
-            info = Gio.DesktopAppInfo.new(entry + ".desktop") if entry else None
+        except (ImportError, AttributeError):
+            info = Gio.DesktopAppInfo.new(entry + ".desktop")
+        except TypeError:                      # l'app non ha un file .desktop con quel nome: resta l'icona dell'avviso
+            info = None
         if info and info.get_icon():
             name = info.get_icon().to_string()
     ic = QIcon(name) if name.startswith("/") else QIcon.fromTheme(name or app.lower())
@@ -649,6 +658,15 @@ def give_back_popups():
 def plasma_popup(section, name, hidden):
     cmd = ["kwriteconfig6", "--notify", "--file", "plasmanotifyrc", "--group", section, "--group", name, "--key", "ShowPopups"]
     subprocess.run(cmd + (["false"] if hidden else ["--delete"]), capture_output=True, timeout=5)
+
+
+def scelgo_zona():
+    """Cattura sta facendo scegliere la zona? Conta solo se chi l'ha scritto è ancora vivo."""
+    try:
+        with open(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mocha-scelgo-zona")) as fh:
+            return os.path.exists("/proc/%d" % int(fh.read()))
+    except (OSError, ValueError):
+        return False
 
 
 def main(cmd, args):
@@ -689,6 +707,7 @@ def main(cmd, args):
             self.st = {}
             self.last_dump = ""
             self.slow = {"mic": [], "cam": [], "muted": False, "screen": [], "timers": []}
+            self.audio_nuovo, self.mic_nuovo, self.audio_vivo = True, True, False
             self.partials = {}
             self.done = None
             self.players, self.players_at = [], 0
@@ -718,6 +737,7 @@ def main(cmd, args):
             import threading
             if "demo" not in sys.argv:
                 threading.Thread(target=self.watch_volume, daemon=True).start()
+                bus.signal_subscribe("org.kde.plasmashell", "org.kde.osdService", "osdProgress", "/org/kde/osdService", None, 0, self.on_tasto_volume)
 
         # --- volume: l'isola prende il posto dell'indicatore di Plasma
         def read_volume(self):
@@ -730,19 +750,49 @@ def main(cmd, args):
             return None
 
         def watch_volume(self):
-            last = self.read_volume()
+            last = self.volume_ora = self.read_volume()
             import ctypes, signal
             libc = ctypes.CDLL("libc.so.6", use_errno=True)
+            while True:                                  # se l'audio del sistema si riavvia si torna ad ascoltare
+                last = self.volume_ora = self.segui_audio(last, libc, signal)
+                self.audio_vivo = False
+                time.sleep(3)
+
+        def segui_audio(self, last, libc, signal):
             p = subprocess.Popen(["pactl", "subscribe"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
                                  env=dict(os.environ, LC_ALL="C"),
                                  preexec_fn=lambda: libc.prctl(1, signal.SIGTERM))   # muore con l'isola
+            self.audio_nuovo, self.mic_nuovo, self.audio_vivo = True, True, True
             for line in p.stdout:
+                if "on source" in line or "on server" in line:      # anche «source-output»: un'app apre il microfono
+                    self.mic_nuovo = True
                 if "on sink #" in line or "on server" in line:
+                    self.audio_nuovo = True
                     cur = self.read_volume()
                     if cur and last and cur != last:
                         print("volume:", cur[0], file=sys.stderr, flush=True)
                         self.volume.emit(*cur)
-                    last = cur or last
+                    last = self.volume_ora = cur or last
+            p.wait()
+            return last
+
+        def guarda_audio(self):
+            """Microfono e volume: si chiedono solo se è arrivato un evento, e comunque una volta al minuto."""
+            giro = self.n % 60 == 1 or not self.audio_vivo
+            if self.mic_nuovo or giro:
+                self.mic_nuovo = False
+                self.slow.update(privacy.microfono())
+            if self.audio_nuovo or giro:
+                self.audio_nuovo = False
+                v = subprocess.run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"], capture_output=True, text=True, timeout=1).stdout
+                self._out_muted, self._vol = "MUTED" in v, round(float(re.search(r"[\d.]+", v).group(0)) * 100)
+
+        def on_tasto_volume(self, _conn, _mitt, _via, _ifc, _nome, par):
+            """Tasto del volume premuto quando non può più salire o scendere: niente cambia, ma si risponde lo stesso."""
+            icona, valore, *_ = par.unpack()
+            ora = getattr(self, "volume_ora", None)
+            if icona.startswith("audio-volume") and ora and ora[0] == valore:
+                self.volume.emit(*ora)
 
         # --- appunti
         def on_clip(self, *a):
@@ -805,9 +855,7 @@ def main(cmd, args):
             return core.load_json(os.path.join(core.CONF, "isola.json"), {})
 
         def write_conf(self, conf):
-            os.makedirs(core.CONF, exist_ok=True)
-            with open(os.path.join(core.CONF, "isola.json"), "w") as fh:
-                json.dump(conf, fh, indent=1)
+            core.save_json(os.path.join(core.CONF, "isola.json"), conf)
             self.conf = conf
 
         def watch_notifications(self):
@@ -977,7 +1025,14 @@ def main(cmd, args):
                 return msg
             try:
                 member, body = msg.get_member(), msg.get_body()
-                if member == "Notify" and body is not None:
+                if member == "Notify" and body is not None and body.unpack()[7].get("x-kde-eventId") == "exitkde":
+                    # Plasma non esce finché questo avviso non si chiude, o per 5 secondi: si chiude subito, senza mostrarlo.
+                    # Un attimo dopo, così chi l'ha mandato conosce già il numero (serve Action=Popup in plasma_workspace.notifyrc)
+                    chiudi = GLib.Variant("(u)", (int(body.unpack()[0]),))
+                    import threading
+                    threading.Timer(0.15, lambda: conn.call("org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+                                    "org.freedesktop.Notifications", "CloseNotification", chiudi, None, 0, 1000, None)).start()
+                elif member == "Notify" and body is not None:
                     self._watched.emit({"op": "add", "n": parse_notify(body.unpack(), os.path.join(RUNTIME, "mochaglass-island"))})
                 elif member == "CloseNotification" and body is not None:
                     self._watched.emit({"op": "close", "id": int(body.unpack()[0])})
@@ -1280,11 +1335,6 @@ def main(cmd, args):
                     pass
             if "comandi" in out["schede"] and (self.n % 3 == 0 or not hasattr(self, "_dnd")):
                 self._dnd = self.dnd()
-                try:
-                    v = subprocess.run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"], capture_output=True, text=True, timeout=1).stdout
-                    self._out_muted, self._vol = "MUTED" in v, round(float(re.search(r"[\d.]+", v).group(0)) * 100)
-                except Exception:
-                    self._out_muted, self._vol = False, -1
                 self._notte = self.luce_notturna()
             out["dnd"] = getattr(self, "_dnd", False)
             out["muto"] = getattr(self, "_out_muted", False)
@@ -1299,13 +1349,11 @@ def main(cmd, args):
         def poll(self):
             self.n += 1
             st = {"accent": core.accent(heat=True), "music": self.music(), "download": None, "done": None,
-                  "shutdown": None, "isola": self.prefs()}
+                  "shutdown": None, "isola": self.prefs(), "scosta": scelgo_zona()}
             if self.n % 4 == 1:
-                try:
-                    p = privacy.state()
-                    self.slow.update(mic=p["mic"], cam=p["cam"], muted=p["muted"])
-                except Exception:
-                    pass
+                self.in_fondo(lambda: self.slow.update(cam=privacy._extras().camera_users()))
+            if self.n % 2 == 1 and (self.audio_vivo or self.n % 4 == 1):
+                self.in_fondo(self.guarda_audio)
             if self.n % 5 == 1:
                 try:
                     out = subprocess.run(["pw-cli", "ls", "Node"], capture_output=True, text=True, timeout=3).stdout
@@ -1656,7 +1704,7 @@ def main(cmd, args):
                 bg(*(mt + ["testo"]))
             elif kind == "incolla":
                 bg("sh", "-c", "sleep 0.3; exec \"$@\"", "_", *(mt + ["incolla"]))
-            elif kind == "mt" and arg in ("colore", "lento", "perche", "cattura-lunga", "sottotitoli"):
+            elif kind == "mt" and arg in ("colore", "lento", "perche", "cattura-lunga", "sottotitoli", "detta"):
                 bg("sh", "-c", "sleep 0.3; exec \"$@\"", "_", *(mt + [arg]))
             elif kind == "note":
                 bg(*(mt + ["note"]))
@@ -1709,11 +1757,8 @@ def main(cmd, args):
 
         @Slot("QVariantList")
         def shelfAdd(self, urls):
-            from urllib.parse import unquote
             items = core.load_json(SHELF, [])
-            for u in urls:
-                u = str(u)
-                p = unquote(u[7:]) if u.startswith("file://") else u
+            for p in percorsi(urls):
                 if os.path.exists(p) and p not in items:
                     items.append(p)
             core.save_json(SHELF, items)
@@ -1741,10 +1786,8 @@ def main(cmd, args):
 
         @Slot(str)
         def openCalendar(self, day):
-            # KOrganizer (non accetta un giorno da riga di comando: si apre su oggi)
-            import shutil
-            app = "merkuro-calendar" if shutil.which("merkuro-calendar") else "korganizer"
-            subprocess.Popen(["setsid", "-f", app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            # le app calendario non accettano un giorno da riga di comando: si aprono su oggi
+            subprocess.Popen([sys.executable, os.path.join(core.HERE, "mt.py"), "calendario"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
         @Slot(result=str)
         def islandScreen(self):
@@ -1756,9 +1799,7 @@ def main(cmd, args):
             path = os.path.join(core.CONF, "isola.json")
             conf = core.load_json(path, {})
             conf["monitor"] = name
-            os.makedirs(core.CONF, exist_ok=True)
-            with open(path, "w") as fh:
-                json.dump(conf, fh)
+            core.save_json(path, conf)
 
         @Slot(result=str)
         def primaryScreen(self):
@@ -1826,9 +1867,13 @@ def main(cmd, args):
         import signal
         from PySide6.QtWidgets import QApplication as _A
         signal.signal(signal.SIGTERM, lambda *a: _A.quit())
-        tick = QTimer()
-        tick.timeout.connect(lambda: None)              # lascia a Python il tempo di vedere il segnale
-        tick.start(500)
+        import socket
+        from PySide6.QtCore import QSocketNotifier
+        svegliami, sveglia = socket.socketpair()        # il segnale sveglia Qt subito, senza controlli ogni mezzo secondo
+        svegliami.setblocking(False); sveglia.setblocking(False)
+        signal.set_wakeup_fd(sveglia.fileno())
+        campanello = QSocketNotifier(svegliami.fileno(), QSocketNotifier.Read)
+        campanello.activated.connect(lambda *a: svegliami.recv(64))
     try:
         return core.run("Island", api, layer=True)
     finally:

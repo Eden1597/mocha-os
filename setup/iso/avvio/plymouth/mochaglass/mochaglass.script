@@ -10,6 +10,8 @@ PASSO = 1 / 30;       # secondi per fotogramma
 FRETTA = 4;           # velocita' del cerchio mentre completa il giro
 
 mode = Plymouth.GetMode();
+chiude = 0; fermo = 0; frase = 0;      # spegnimento e riavvio: se durano, una frase sotto il cerchio
+if (mode == "shutdown" || mode == "reboot") chiude = 1;
 avvio = 0;
 if (mode == "boot") avvio = 1;
 lavori = 0;           # aggiornamenti: titolo e barra
@@ -79,6 +81,7 @@ fun refresh_callback()
     }
     else
         mostra(firma(global.FIRMA));      # ferma; si ridisegna al centro se cambia monitor
+    if (global.chiude) pazienza(dt);
     global.ultimo = 0;
     if (global.fase == 2) global.ultimo = n;
     disponi();
@@ -191,10 +194,33 @@ Plymouth.SetDisplayPasswordFunction(password_callback);
 Plymouth.SetDisplayQuestionFunction(testo_callback);
 Plymouth.SetDisplayNormalFunction(normale_callback);
 
+# ---- spegnimento lento: dopo 5 secondi si dice cosa succede, dopo 25 che ci vuole ancora un po'
+z_spr = Sprite(); z_spr.SetZ(25); z_spr.SetOpacity(0); z_img = 0; velo = 0;
+fun pazienza(dt)
+{
+    global.fermo += dt;
+    voluta = 0;
+    if (global.fermo > 5) voluta = 1;
+    if (global.fermo > 25) voluta = 2;
+    if (voluta != global.frase && global.velo > 0) global.velo -= dt * 3;      # la frase di prima sfuma
+    else if (voluta != global.frase)
+    {
+        global.frase = voluta;
+        if (voluta == 1) global.z_img = testo("Chiudo le ultime cose…", 13, 0);
+        else global.z_img = testo("Ci vuole più del solito. Non staccare la corrente.", 13, 0);
+        global.z_spr.SetImage(global.z_img);
+    }
+    else if (global.frase && global.velo < 1) global.velo += dt * 2;
+    if (global.velo < 0) global.velo = 0;
+    if (global.velo > 1) global.velo = 1;
+    global.z_spr.SetOpacity(global.velo);
+}
+
 # ---- posizioni: si ricalcolano sempre, cosi' restano giuste se cambia la risoluzione
 fun disponi()
 {
     if (global.m_img) centra(global.messaggio, global.m_img, 190);
+    if (global.z_img) centra(global.z_spr, global.z_img, 140);
     if (global.lavori)
     {
         centra(global.t_spr, global.t_img, -150);

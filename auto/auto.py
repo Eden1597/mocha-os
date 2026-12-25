@@ -30,6 +30,7 @@ SAVE_EVERY = 60     # secondi tra due salvataggi del tempo d'uso
 
 IFACE = """<node><interface name="org.cristiano.MochaAuto">
   <method name="Active"><arg type="s" name="app" direction="in"/></method>
+  <method name="InPrimoPiano"><arg type="s" name="app" direction="out"/></method>
   <method name="Windows"><arg type="s" name="json" direction="in"/></method>
   <method name="Places"><arg type="s" name="json" direction="in"/></method>
   <method name="Covered"><arg type="s" name="json" direction="in"/></method>
@@ -421,6 +422,9 @@ def main():
     def call(conn, sender, path, iface, method, params, inv):
         if method == "Active":
             auto.active(params.unpack()[0])
+        elif method == "InPrimoPiano":  # la chiede «Detta ovunque»: nei terminali si incolla con un altro tasto
+            inv.return_value(GLib.Variant("(s)", (auto.app or "",)))
+            return
         elif method == "Windows":       # elenco delle finestre aperte (da uno script KWin temporaneo, per le sessioni)
             p = os.path.join(HOME, ".local/state/mochaglass-auto/finestre.json")
             os.makedirs(os.path.dirname(p), exist_ok=True)

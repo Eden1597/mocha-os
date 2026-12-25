@@ -21,6 +21,10 @@ def writes(v):
             w.append(P + (key, v[pid] == name))
     # mai insieme a mochaglass-finestre: due animazioni sulla stessa finestra spengono la sfocatura per un attimo
     w.append(P + ("scaleEnabled", False))
+    apre = v["kwin.openEffect"]
+    w.append(("kwinrc", ["Effect-mochaglass-finestre"], "Anima", apre in ("scale", "glide")))
+    if apre in ("fade", "none"):        # con gli altri «Dissolvenza» resta com'è
+        w.append(P + ("fadeEnabled", apre == "fade"))
     w.append(P + ("wobblywindowsEnabled", v["kwin.wobbly"]))
     w.append(P + ("fallapartEnabled", v["kwin.closeFx"] == "fallapart"))
     w.append(P + ("translucencyEnabled", v["kwin.moveTranslucency"]))
@@ -59,6 +63,9 @@ def reconfigure():
     from PySide6.QtDBus import QDBusConnection, QDBusMessage
     bus = QDBusConnection.sessionBus()
     bus.call(QDBusMessage.createMethodCall("org.kde.KWin", "/KWin", "org.kde.KWin", "reconfigure"))
+    m = QDBusMessage.createMethodCall("org.kde.KWin", "/Effects", "org.kde.kwin.Effects", "reconfigureEffect")
+    m.setArguments(["mochaglass-finestre"])
+    bus.call(m)
     sig = QDBusMessage.createSignal("/KGlobalSettings", "org.kde.KGlobalSettings", "notifyChange")
     sig.setArguments([3, 0])  # impostazioni generali (animazioni)
     bus.send(sig)

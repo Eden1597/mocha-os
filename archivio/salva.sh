@@ -1,6 +1,7 @@
 #!/bin/bash
 # Salva Mocha OS nell'archivio privato su GitHub.
 # Uso: salva.sh ["cosa è cambiato"]
+# Con SOLO_PROVA=1 dice soltanto che cosa cambierebbe.
 # Esporta solo codice e temi, cerca segreti e dati personali, e carica soltanto se non ne trova.
 set -euo pipefail
 trap 'echo "Interrotto alla riga $LINENO: non ho caricato niente."' ERR
@@ -20,6 +21,10 @@ done
 cp -r "$QUI/../Design Mocha" "$T/design"
 cp -r "$QUI" "$T/archivio"
 mkdir -p "$T/docs"; cp -r "$REPO/docs/immagini" "$T/docs/"      # schermate della pagina iniziale
+# la barra delle finestre (componente di KWin): solo i sorgenti, non foto, registri e pacchetti costruiti
+rsync -a --exclude=/build --exclude=/foto --exclude=/rpm --exclude=/prova --exclude=/rotto --exclude='*.log' "$HOME/Progetti/mocha-testata/" "$T/testata-finestre/"
+# lavori ancora a metà: LASCIA_FUORI="percorso percorso" (relativi all'archivio)
+for f in ${LASCIA_FUORI:-}; do rm -rf "${T:?}/$f"; done
 find "$T" -name __pycache__ -type d -prune -exec rm -rf {} +
 { grep -rlIF "$HOME" "$T" || true; } | while IFS= read -r f; do sed -i "s#$HOME#@MOCHAOS_HOME@#g" "$f"; done
 echo "Cerco segreti e dati personali…"
@@ -27,6 +32,7 @@ if ! python3 "$QUI/cerca_segreti.py" "$T"; then
   echo "Non ho caricato niente: prima vanno tolte le voci qui sopra."; exit 1
 fi
 python3 "$QUI/archivi_uguali.py" "$T" "$REPO"
+if [ -n "${SOLO_PROVA:-}" ]; then diff -rq --exclude=.git --exclude=build "$REPO" "$T" | sed "s#$T#NUOVO#g;s#$REPO#ARCHIVIO#g" || true; exit 0; fi
 rsync -a --delete --exclude=/.git --exclude=/build "$T/" "$REPO/"
 cd "$REPO"
 git add -A

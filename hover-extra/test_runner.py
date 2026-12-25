@@ -160,3 +160,17 @@ def test_file_di_windows_passano_da_programmi_windows():
     finally:
         r.subprocess.Popen, r.WIN = vero, win
         __import__("shutil").rmtree(d)
+
+
+if __name__ == "__main__":
+    import inspect
+    import pathlib
+    import tempfile as _t
+    prove = [(n, f) for n, f in list(globals().items()) if n.startswith("test_") and callable(f)]
+    for n, f in prove:
+        if "tmp_path" in inspect.signature(f).parameters:
+            with _t.TemporaryDirectory() as d:
+                f(pathlib.Path(d))
+        else:
+            f()
+    print("OK", len(prove))

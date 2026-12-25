@@ -149,5 +149,23 @@ class LocationModesTest(unittest.TestCase):
         self.assertIsNone(W.reverse_name({}))
 
 
+class SenzaRete(unittest.TestCase):
+    def test_previsioni_di_ieri_rimesse_in_pari(self):
+        import datetime as dt
+        ieri, oggi = dt.datetime(2026, 12, 24, 20, 0).timestamp(), dt.datetime(2026, 12, 25, 6, 0).timestamp()
+        d = {"days": [{"name": "Oggi", "max": 1}, {"name": "Ven", "max": 2}, {"name": "Sab", "max": 3}], "hours": [{"h": "%02d" % (h % 24)} for h in range(21, 33)]}
+        v = W.invecchia(d, ieri, oggi)
+        self.assertEqual([(g["name"], g["max"]) for g in v["days"]], [("Oggi", 2), ("Sab", 3)])
+        self.assertEqual(v["hours"][0]["h"], "07")
+        self.assertEqual(d["days"][1]["name"], "Ven")            # l'originale non cambia
+        self.assertIsNone(W.invecchia(d, ieri, oggi + 5 * 86400))
+
+    def test_senza_strada_non_cerca_la_posizione(self):
+        def mai():
+            raise AssertionError("non deve cercare")
+        cfg = {"mode": "auto", "auto": {"lat": 1.0, "lon": 2.0, "name": "Qui", "at": 0}}
+        self.assertEqual(W.location(cfg, lambda: (0, 0), "Europe/Rome", now=9e8, locate=mai, rete=lambda: False), (1.0, 2.0, "Qui"))
+
+
 if __name__ == "__main__":
     unittest.main()

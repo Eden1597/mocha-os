@@ -2,7 +2,7 @@
 # Azioni dei toggle: action.sh <nome> [valore]
 case "$1" in
   wifi)    [ "$2" = on ] && nmcli radio wifi on || nmcli radio wifi off ;;
-  bt)      if [ "$2" = on ]; then rfkill unblock bluetooth; sleep 0.5; bluetoothctl power on; else bluetoothctl power off; fi ;;
+  bt)      if [ "$2" = on ]; then rfkill unblock bluetooth; sleep 0.5; timeout 8 bluetoothctl power on; else timeout 8 bluetoothctl power off; fi ;;
   night)   kwriteconfig6 --file kwinrc --group NightColor --key Active "$2"
            busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure ;;
   profile) busctl set-property net.hadess.PowerProfiles /net/hadess/PowerProfiles net.hadess.PowerProfiles ActiveProfile s "$2" ;;

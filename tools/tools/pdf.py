@@ -105,9 +105,9 @@ def motivo(testo):
     return "Non sono riuscito a creare il nuovo PDF. Riprova, o prova con un altro documento."
 
 
-def run(cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    if r.returncode != 0:
+def run(cmd, cwd=None):
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+    if r.returncode != 0 and not (cmd[0] == "qpdf" and r.returncode == 3):   # 3: riuscito, con un avviso sul documento di partenza
         testo = (r.stderr or r.stdout).strip()
         print(testo, file=sys.stderr)
         for c in cmd:                              # un file che si chiama «password.pdf» non è per forza protetto
@@ -126,9 +126,17 @@ def merge(files):
 
 def split(f):
     d = free_name(os.path.splitext(f)[0] + " - pagine")
-    os.makedirs(d)
-    if run(["pdfseparate", f, os.path.join(d, "pagina %d.pdf")]):
-        done("PDF diviso in %d pagine" % pages_of(f), d)
+    try:
+        os.makedirs(d)
+    except OSError:
+        core.notify("Non posso scrivere qui", "Copia il PDF in una tua cartella e riprova.", icon="dialog-warning")
+        return
+    n = pages_of(f)
+    # percorso relativo: un % nel nome del documento verrebbe letto come numero di pagina. Gli zeri tengono le pagine in ordine
+    if run(["pdfseparate", os.path.abspath(f), "pagina %d.pdf" if n < 10 else "pagina %%0%dd.pdf" % len(str(n))], cwd=d):
+        done("PDF diviso in %d pagine" % n if n != 1 else "PDF di una pagina sola", d)
+    elif not os.listdir(d):
+        os.rmdir(d)
 
 
 def rotate(files):
@@ -146,7 +154,7 @@ def compress(files):
     for f in files:
         out = out_name(f, "compresso")
         if run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=pdfwrite", "-dPDFSETTINGS=/ebook",
-                "-dCompatibilityLevel=1.6", "-sOutputFile=" + out, f]):
+                "-dCompatibilityLevel=1.6", "-sOutputFile=" + out.replace("%", "%%"), f]):
             a, b = os.path.getsize(f), os.path.getsize(out)
             if b >= a:
                 os.remove(out)
@@ -174,10 +182,14 @@ def extract(f):
 def ocr(files):
     if not need("ocrmypdf"):
         return
+    # «osd» serve solo a raddrizzare le pagine girate: se manca si fa il resto
+    r = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True)
+    lingue = (r.stdout + r.stderr).split()
     for f in files:
         out = out_name(f, "ricercabile")
         core.osd("Rendo ricercabile: " + os.path.basename(f), "application-pdf")
-        if run(["ocrmypdf", "-l", "ita+eng", "--skip-text", "--rotate-pages", "--deskew", "-q", f, out]):
+        if run(["ocrmypdf", "-l", "+".join(x for x in ("ita", "eng") if x in lingue) or "eng", "--skip-text"]
+               + (["--rotate-pages"] if "osd" in lingue else []) + ["--deskew", "-q", f, out]):
             done("Ora puoi cercare e copiare il testo", out)
 
 
@@ -185,18 +197,24 @@ def sign(f):
     if not need("qpdf"):
         return
     if not os.path.exists(SIGN):
-        r = subprocess.run(["kdialog", "--title", "La tua firma", "--getopenfilename", core.HOME,
+        r = subprocess.run(["kdialog", "--title", "Scegli la foto della tua firma, su carta bianca", "--getopenfilename", core.HOME,
                             "image/png image/jpeg"], capture_output=True, text=True)
         img = r.stdout.strip()
         if r.returncode != 0 or not img:
             return
         os.makedirs(core.CONF, exist_ok=True)
         # sfondo bianco -> trasparente, ritaglio ai bordi: la firma si appoggia sul documento
-        subprocess.run(["magick", img, "-fuzz", "12%", "-transparent", "white", "-trim", "+repage", SIGN], capture_output=True)
-        core.notify("Firma salvata", "La userò da ora in poi (è in ~/.config/mochaglass/firma.png)", icon="document-sign")
+        r = subprocess.run(["magick", img + "[0]", "-auto-orient", "-fuzz", "12%", "-transparent", "white", "-trim", "+repage", SIGN], capture_output=True)
+        if r.returncode != 0 or not os.path.exists(SIGN):
+            core.notify("Firma non salvata", "Non riesco a leggere quell'immagine. Prova con un'altra foto.", icon="dialog-warning")
+            return
+        core.notify("Firma salvata", "La userò da ora in poi. Per cambiarla elimina firma.png in ~/.config/mochaglass.", icon="document-sign")
     n = pages_of(f)
     page = ask("Firma", "Su quale pagina metto la firma? (in basso a destra)", str(n), "Firma")
-    if page is None or not page.isdigit() or not 1 <= int(page) <= n:
+    if page is None:
+        return
+    if not page.strip().isdigit() or not 1 <= int(page) <= n:
+        core.notify("Pagina non valida", "Il documento va da 1 a %d." % n if n > 1 else "Il documento ha una pagina sola.", icon="dialog-warning")
         return
     page = int(page)
     w, h = page_size(f, page)
@@ -207,7 +225,7 @@ def sign(f):
         sw = int(W * 0.28)
         subprocess.run(["magick", "-size", "%dx%d" % (W, H), "xc:none", "(", SIGN, "-resize", "%dx%d" % (sw, int(H * 0.12)), ")",
                         "-gravity", "southeast", "-geometry", "+%d+%d" % (int(W * 0.08), int(H * 0.07)), "-composite",
-                        "-density", str(72 * scale), "-units", "PixelsPerInch", ov], capture_output=True)
+                        "-density", str(72 * scale), "-units", "PixelsPerInch", "-compress", "zip", ov], capture_output=True)
         out = out_name(f, "firmato")
         if run(["qpdf", f, "--overlay", ov, "--to=%d" % page, "--from=1", "--", out]):
             done("PDF firmato (pagina %d)" % page, out)

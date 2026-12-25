@@ -275,7 +275,7 @@ class Backend(QObject):
     @Property(str, constant=True)
     def startSection(self):
         a = [x for x in sys.argv[1:] if not x.startswith("-")]
-        return a[0] if a else ""
+        return next((s for s in self._sections if a and s.lower() == a[0].lower()), "")      # nome sbagliato: si parte dalla prima pagina
 
     @Property(str, constant=True)
     def homeUrl(self):

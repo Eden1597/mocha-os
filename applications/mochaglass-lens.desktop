@@ -8,3 +8,4 @@ X-KDE-Shortcuts=Meta+Shift+X
 Categories=Qt;KDE;Utility;
 Keywords=lens;schermo;traduci;spiega;ocr;
 X-MochaGlass=true
+NoDisplay=true

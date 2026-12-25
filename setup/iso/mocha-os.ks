@@ -242,6 +242,7 @@ cp /var/tmp/mocha-calamares/modules/*.conf /etc/calamares/modules/
 cp -r /var/tmp/mocha-calamares/lavori/* /usr/lib64/calamares/modules/
 # italiano: la traduzione ufficiale con qualche frase corretta (Calamares la preferisce alla sua)
 install -D -m 644 /var/tmp/mocha-calamares/lang/calamares_it_IT.qm /usr/share/calamares/lang/calamares_it_IT.qm
+python3 /var/tmp/mocha-calamares/lang/frasi-python.py /usr/share/locale/it_IT/LC_MESSAGES/calamares-python.mo || true
 rm -rf /var/tmp/mocha-calamares
 
 # schermata di avvio di Mocha OS, col tempo di finire l'animazione; nel menu, voci in italiano

@@ -1,0 +1,10 @@
+[Unit]
+Description=Mocha OS: a disco pieno la cache sta in memoria, così si riesce a entrare
+# KWin si chiude da solo se i suoi file di cache non trovano posto: resterebbe lo schermo nero, sia
+# nella schermata di accesso sia nella scrivania. Con almeno 64 MB liberi qui non cambia niente.
+Before=plasma-login-kwin_wayland.service plasma-kwin_wayland.service plasma-plasmashell.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'l=$$(df --output=avail -k "$$HOME" | tail -1); [ "$$l" -ge 65536 ] || { mkdir -p %t/mochaos-cache && systemctl --user set-environment XDG_CACHE_HOME=%t/mochaos-cache; }'
+TimeoutStartSec=5

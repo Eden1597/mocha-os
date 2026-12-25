@@ -76,7 +76,7 @@ Window {
                                 anchors.fill: parent; anchors.margins: 14; contentHeight: reg.implicitHeight; contentY: Math.max(0, contentHeight - height)
                                 boundsBehavior: Flickable.StopAtBounds
                                 TextEdit { Destro {} id: reg; selectionColor: Theme.alpha(Theme.accent, 0.5); width: parent.width; readOnly: true; selectByMouse: true; wrapMode: TextEdit.WrapAnywhere; textFormat: TextEdit.PlainText
-                                    font.family: "JetBrains Mono"; font.pixelSize: 12; color: Theme.text; opacity: 0.8
+                                    font.family: "JetBrains Mono"; font.pixelSize: Math.round(12 * Theme.testo); color: Theme.text; opacity: 0.8
                                     text: win.d.registro.length ? win.d.registro.join("\n") : "Non ha scritto niente prima di chiudersi." }
                             }
                         }

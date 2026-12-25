@@ -24,12 +24,16 @@ import time
 import core
 
 CONF = os.path.join(core.CONF, "custodia.json")
+ZITTA = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or core.CONF, "mocha-custodia-apre")
 CARTELLA = "Custodia Mocha"                                 # sul disco esterno
 TIENI = ["--keep-last", "5", "--keep-daily", "14", "--keep-weekly", "8", "--keep-monthly", "12"]
 ESCLUDI = ["node_modules", "__pycache__", ".cache", ".Trash-*", "*.part", "*.crdownload", "SteamLibrary", "steamapps"]
 ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"               # senza I, O, 0, 1: si copia da un foglio
 ERRORI = {10: "Sul disco non c'è una Custodia", 11: "Un'altra copia è già in corso", 12: "La chiave non apre questa Custodia",
           130: "Interrotta"}
+
+
+PIENO = "Il disco è pieno"
 
 
 class Errore(Exception):
@@ -66,19 +70,26 @@ def salva_chiave(ident, chiave):
 
 
 # ---------------------------------------------------------------- dischi
+APRIBILI = {"ext2", "ext3", "ext4", "btrfs", "xfs", "f2fs", "exfat", "vfat", "ntfs"}
+EFI = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+
+
 def leggi_dischi(testo):
-    """Uscita JSON di lsblk -> dischi esterni montati e scrivibili."""
+    """Uscita JSON di lsblk -> dischi esterni scrivibili. «dove» vuoto: collegato, ma non ancora aperto."""
     out = []
 
-    def giro(n, esterno, modello):
+    def giro(n, esterno, modello, trasporto=None):
+        trasporto = n.get("tran") or trasporto
         esterno = esterno or n.get("tran") == "usb" or bool(n.get("hotplug"))
         modello = (n.get("model") or "").strip() or modello
         punti = [p for p in (n.get("mountpoints") or []) if p and not p.startswith(("/boot", "[")) and p != "/"]
-        if esterno and punti and n.get("uuid") and not n.get("ro"):
-            out.append({"uuid": n["uuid"], "nome": n.get("label") or modello or "Disco esterno", "dove": punti[0],
-                        "libero": int(n.get("fsavail") or 0), "totale": int(n.get("fssize") or 0)})
+        chiuso = not any(n.get("mountpoints") or []) and trasporto == "usb" \
+            and n.get("fstype") in APRIBILI and n.get("parttype") != EFI
+        if esterno and (punti or chiuso) and n.get("uuid") and not n.get("ro"):
+            out.append({"uuid": n["uuid"], "nome": n.get("label") or modello or "Disco esterno", "dove": punti[0] if punti else "",
+                        "nodo": n.get("path") or "", "libero": int(n.get("fsavail") or 0), "totale": int(n.get("fssize") or 0)})
         for f in n.get("children") or []:
-            giro(f, esterno, modello)
+            giro(f, esterno, modello, trasporto)
 
     try:
         for d in json.loads(testo).get("blockdevices", []):
@@ -90,11 +101,29 @@ def leggi_dischi(testo):
 
 def dischi():
     try:
-        r = subprocess.run(["lsblk", "-J", "-b", "-o", "NAME,LABEL,UUID,MODEL,TRAN,HOTPLUG,RO,FSAVAIL,FSSIZE,MOUNTPOINTS"],
+        r = subprocess.run(["lsblk", "-J", "-b", "-o", "NAME,PATH,LABEL,UUID,MODEL,TRAN,HOTPLUG,RO,FSTYPE,PARTTYPE,FSAVAIL,FSSIZE,MOUNTPOINTS"],
                            capture_output=True, text=True, timeout=15)
     except (OSError, subprocess.SubprocessError):
         return []
     return leggi_dischi(r.stdout) if r.returncode == 0 else []
+
+
+def _udisks(cosa, nodo):
+    try:
+        return subprocess.run(["udisksctl", cosa, "-b", nodo, "--no-user-interaction"], capture_output=True, text=True, timeout=60).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def apri_disco(d):
+    """Un disco appena collegato può non essere ancora aperto: lo si apre qui. -> il disco, con «dove»"""
+    if not d["dove"]:
+        open(ZITTA, "w").close()                             # niente scheda «chiavetta»: il disco l'apre Custodia
+        _udisks("mount", d["nodo"])
+        d = next((x for x in dischi() if x["uuid"] == d["uuid"]), d)
+        if not d["dove"]:
+            raise Errore("Non riesco ad aprire il disco «%s»" % d["nome"])
+    return d
 
 
 # ---------------------------------------------------------------- cosa si salva
@@ -190,7 +219,10 @@ class Deposito:
 
     def controlla(self):
         """Rilegge davvero un pezzo delle copie (il 5%), non solo l'indice."""
-        self._fai("check", "--read-data-subset=5%")
+        try:
+            self._fai("check", "--read-data-subset=5%")
+        except Errore as e:
+            raise Errore("Alcune copie sul disco sono rovinate: usa un altro disco" if str(e) == "Copia non riuscita" else str(e))
 
     def giorni(self):
         """Le copie, dalla più recente: [{id, quando, cartelle}]."""
@@ -264,7 +296,7 @@ def nome_libero(cartella, nome):
 def frase(codice, testo):
     t = testo.lower()
     if "no space left" in t:
-        return "Il disco è pieno"
+        return PIENO
     if "read-only file system" in t:
         return "Sul disco non si può scrivere"
     if "input/output error" in t or "no such device" in t:
@@ -291,15 +323,32 @@ def copia_ora(avanza=lambda f: None):
     d = collegato(c)
     if not d:
         raise Errore("Collega il disco «%s»" % c.get("nome", "della Custodia"))
+    d = apri_disco(d)
     chiave = leggi_chiave(c["disco"])
     if not chiave:
         raise Errore("Nel portafoglio non c'è la chiave: riscrivila dal foglio di recupero")
     dep = Deposito(os.path.join(d["dove"], CARTELLA), chiave)
-    r = dep.copia(c.get("cartelle") or cartelle_di_serie(), avanza)
+    cartelle = c.get("cartelle") or cartelle_di_serie()
+    try:
+        r = dep.copia(cartelle, avanza)
+    except Errore as e:
+        if str(e) != PIENO:
+            raise
+        try:
+            dep.sfoltisci()
+            dep._fai("prune")                                # i resti delle copie interrotte: «forget» da solo non li toglie
+            r = dep.copia(cartelle, avanza)
+        except Errore:
+            raise Errore("Il disco è pieno: libera spazio o usane uno più grande")
     c = conf()
     c.update(ultima=int(time.time()), completa=r["completa"], saltati=r["saltati"])
     core.save_json(CONF, c)
     dep.sfoltisci()
+    if time.time() - c.get("controllata", 0) > 30 * 86400:   # una volta al mese si rilegge davvero un pezzo delle copie
+        dep.controlla()
+        c = conf()
+        c["controllata"] = int(time.time())
+        core.save_json(CONF, c)
     return r
 
 
@@ -330,7 +379,7 @@ class Blocco:
         self.f.close()
 
 
-def copia_e_racconta(avanza=lambda f: None):
+def copia_e_racconta(avanza=lambda f: None, richiudi=""):
     ultimo = [0.0]
 
     def passo(f):
@@ -344,14 +393,31 @@ def copia_e_racconta(avanza=lambda f: None):
             r = copia_ora(passo)
         except Errore as e:
             segnala({"fase": "errore", "testo": str(e)})
+            if richiudi:
+                _udisks("unmount", richiudi)
             raise
-        segnala(dict(r, fase="fatta"))
+        segnala(dict(r, fase="fatta", staccabile=bool(richiudi) and _udisks("unmount", richiudi)))
         return r
 
 
 def serve_copia(c, adesso=None):
     """Una al giorno: abbastanza per non perdere lavoro, poco per non disturbare."""
-    return bool(c.get("disco")) and (adesso or time.time()) - c.get("ultima", 0) > 20 * 3600
+    t = adesso or time.time()
+    return bool(c.get("disco")) and t - c.get("ultima", 0) > 20 * 3600
+
+
+def copia_da_sola():
+    """Al collegamento del disco e, se resta sempre attaccato, una volta al giorno. Il disco aperto da qui si richiude."""
+    d = collegato()
+    if not d:
+        return 0
+    aperto = not d["dove"]
+    c = conf()
+    c["provata"] = int(time.time())
+    core.save_json(CONF, c)
+    apri_disco(d)
+    copia_e_racconta(richiudi=d["nodo"] if aperto else "")
+    return 0
 
 
 def scheda(ev):
@@ -365,7 +431,8 @@ def scheda(ev):
         n = ev["nuovi"] + ev["cambiati"]
         if not ev["completa"]:
             return dict(base, label="Copia fatta, ma non tutta", sub="Alcuni file non si possono leggere", actions=apri, durata=12000)
-        return dict(base, label="Copia fatta", sub=("%d file  ·  %s" % (n, island.peso(ev["scritti"]))) if n else "Niente di nuovo da salvare")
+        return dict(base, label="Copia fatta. Puoi staccare il disco" if ev.get("staccabile") else "Copia fatta",
+                    sub=("%d file  ·  %s" % (n, island.peso(ev["scritti"]))) if n else "Niente di nuovo da salvare")
     return None
 
 
@@ -434,6 +501,7 @@ def finestra(percorso=""):
             d = collegato(c)
             if not d:
                 raise Errore("Collega il disco «%s»" % c.get("nome", "della Custodia"))
+            d = apri_disco(d)
             k = leggi_chiave(c["disco"])
             if not k:
                 raise Errore("Nel portafoglio non c'è la chiave: spegni Custodia e riaccendila col foglio di recupero")
@@ -443,8 +511,8 @@ def finestra(percorso=""):
             c = conf()
             lst = dischi()
             for d in lst:
-                d["custodia"] = os.path.isfile(os.path.join(d["dove"], CARTELLA, "config"))
-                d["spazio"] = "%d GB liberi" % (d["libero"] // 10**9)
+                d["custodia"] = bool(d["dove"]) and os.path.isfile(os.path.join(d["dove"], CARTELLA, "config"))
+                d["spazio"] = "" if not d["dove"] else "%d GB liberi" % (d["libero"] // 10**9) if d["libero"] >= 10**9 else "%d MB liberi" % (d["libero"] // 10**6)
             self.stato.emit({"accesa": bool(c.get("disco")), "nome": c.get("nome", ""), "ultima": c.get("ultima", 0) * 1000,
                              "completa": c.get("completa", True), "collegato": any(d["uuid"] == c.get("disco") for d in lst), "dischi": lst,
                              "cartelle": [os.path.basename(x) for x in (c.get("cartelle") or cartelle_di_serie()) if "/.config/" not in x]})
@@ -464,11 +532,13 @@ def finestra(percorso=""):
                 d = next((x for x in dischi() if x["uuid"] == uuid), None)
                 if not d:
                     raise Errore("Il disco non c'è più")
+                d = apri_disco(d)
                 k = pulisci_chiave(chiave) if chiave else nuova_chiave()
                 dep = Deposito(os.path.join(d["dove"], CARTELLA), k)
                 if chiave:
                     dep.giorni()                             # la chiave giusta apre, quella sbagliata lo dice qui
                 elif dep.esiste():
+                    self._stato()                            # adesso il disco è aperto: l'elenco mostra «Riapri»
                     raise Errore("Su questo disco c'è già una Custodia: serve la sua chiave")
                 if not salva_chiave(uuid, k):                # prima la chiave al sicuro, poi il deposito
                     raise Errore("Il portafoglio non ha salvato la chiave: sbloccalo e riprova")
@@ -545,9 +615,11 @@ def finestra(percorso=""):
 def main(cmd, args):
     cosa = args[0] if args else ""
     if cosa in ("copia", "auto"):
-        if cosa == "auto" and not (serve_copia(conf()) and collegato()):
+        if cosa == "auto" and not serve_copia(conf()):
             return 0
         try:
+            if cosa == "auto":
+                return copia_da_sola()
             print(json.dumps(copia_e_racconta(), ensure_ascii=False))
         except Errore as e:
             print(e, file=sys.stderr)

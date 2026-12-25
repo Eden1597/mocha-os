@@ -14,7 +14,7 @@ BOOT = "BC13C2FF-59E6-4262-A352-B275FD6F7172"
 
 
 def pretty_name():
-    return "Controllo del disco."
+    return "Controllo il disco"
 
 
 def di_sistema(nome):

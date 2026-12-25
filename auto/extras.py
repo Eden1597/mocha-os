@@ -90,6 +90,11 @@ def config_texts():
                 out.append(f.read())
         except OSError:
             pass
+    nomi = os.path.join(HOME, ".local/share/mochaglass-accent/nomi")      # sfondi con # ? % nel nome: conta il file vero
+    try:
+        out += [os.readlink(e.path) for e in os.scandir(nomi) if e.is_symlink()]
+    except OSError:
+        pass
     return out
 
 
@@ -162,6 +167,8 @@ def mic_users(source_outputs):
 def camera_users(proc="/proc"):
     """App che hanno aperto la webcam (/dev/video*), solo dei processi dell'utente."""
     uid, names = os.getuid(), []
+    if proc == "/proc" and not any(x.startswith("video") for x in os.listdir("/dev")):
+        return names                          # nessuna webcam: inutile guardare tutti i programmi
     for pid in os.listdir(proc):
         if not pid.isdigit():
             continue
@@ -228,10 +235,10 @@ def mt(*args):
                             stderr=subprocess.DEVNULL, start_new_session=True)
 
 
-def notify_async(title, body, icon, actions, on_action):
+def notify_async(title, body, icon, actions, on_action, resta=False):
     """Notifica con pulsanti; on_action(id) viene chiamata nel thread quando si sceglie."""
     def run():
-        cmd = ["notify-send", "-a", "Mocha OS", "-i", icon]
+        cmd = ["notify-send", "-a", "Mocha OS", "-i", icon] + (["-h", "string:x-mocha-resta:si"] if resta else [])
         for k, v in actions.items():
             cmd += ["-A", "%s=%s" % (k, v)]
         try:
@@ -275,9 +282,42 @@ def downloads_dir():
 def island_running():
     try:
         pid = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mochaglass-island.pid")).read().strip()
-        return "island" in open("/proc/%s/cmdline" % pid).read()
+        return re.search(r"mt\.py\0(isola|island)", open("/proc/%s/cmdline" % pid).read()) is not None
     except (OSError, ValueError):
         return False
+
+
+def quanto_pieno(totale, liberi, prima=0):
+    """0 a posto, 1 quasi pieno (5 GB, o il 5% nei dischi piccoli), 2 agli sgoccioli (1 GB, o l'1%).
+    Si torna indietro solo con un po' di margine, così l'avviso non va e viene."""
+    gb = 1024 ** 3
+    poco, niente = min(5 * gb, totale * 0.05), min(gb, totale * 0.01)
+    if liberi < niente * (1.3 if prima == 2 else 1):
+        return 2
+    return 1 if liberi < poco * (1.3 if prima else 1) else 0
+
+
+def scrivi_intero(path, dati):
+    """Mai a metà: se la corrente salta mentre scrivo, resta il file di prima."""
+    with open(path + ".tmp", "w") as fh:
+        json.dump(dati, fh, indent=1, ensure_ascii=False)
+    os.replace(path + ".tmp", path)
+
+
+TOOLS = os.path.join(os.path.expanduser("~"), ".local/share/mochaglass-tools")
+
+
+def avanza(items, now):
+    """tools/ripeti.py, caricato per percorso; senza di lui i promemoria semplici funzionano lo stesso."""
+    try:
+        import importlib.util as iu
+        sp = iu.spec_from_file_location("mocha_ripeti", os.path.join(TOOLS, "tools/ripeti.py"))
+        m = iu.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        return m.avanza(items, now)
+    except Exception as e:
+        print("promemoria che si ripetono:", type(e).__name__, e, file=sys.stderr)
+        return items
 
 
 def due_reminders(items, now):
@@ -329,6 +369,10 @@ class Extras:
             from idle import IdleWatcher
             self.idle = IdleWatcher(60 * 1000, self.on_idle)
             self.idle.start()
+            self.assente(False)
+            self.lontano = IdleWatcher(180 * 1000, self.presenza, inibitori=True)     # durante un film non risulti assente…
+            self.fermo = IdleWatcher(900 * 1000, self.presenza)      # …ma dopo 15 minuti senza toccare niente sì: un'app può tenere sveglio il PC per ore
+            self.lontano.start(); self.fermo.start()
         except Exception:
             self.idle = None
         threading.Thread(target=self.pactl_events, daemon=True).start()
@@ -356,8 +400,13 @@ class Extras:
         m = time.strftime("%H:%M")
         if m != self.last_minute:
             self.last_minute = m
+            if self.nessuno():
+                self.assente(True)
+                if not self.nessuno():          # tornato proprio adesso
+                    self.assente(False)
             self.safe(self.check_schedule)
             self.safe(self.check_reminders)
+            self.safe(self.check_spazio)
             self.safe(self.check_weekly)
             self.safe(self.check_music)
             if m.endswith("0"):
@@ -365,6 +414,16 @@ class Extras:
                 self.safe(self.monthly_old_files)
 
     # --- promemoria («ricordami domani alle 9 di ...»): avvisa all'ora giusta, anche dopo un riavvio
+    # disco quasi pieno: KDE parla solo negli ultimi 200 MB, troppo tardi per un gioco o un aggiornamento
+    def check_spazio(self):
+        d = shutil.disk_usage(os.path.expanduser("~"))
+        livello = quanto_pieno(d.total, d.free, getattr(self, "pieno", 0))
+        if livello > getattr(self, "pieno", 0):
+            liberi = "%.1f GB" % (d.free / 1024 ** 3) if d.free >= 1024 ** 3 else "%d MB" % (d.free // 1024 ** 2)
+            notify_async("Il disco è quasi pieno", "Restano %s." % liberi.replace(".", ","), "drive-harddisk",
+                         {"apri": "Apri Pulizia"}, lambda a: mt("pulizia") if a == "apri" else None, resta=livello == 2)
+        self.pieno = livello
+
     def check_reminders(self):
         path = os.path.join(CONF, "promemoria.json")
         try:
@@ -372,12 +431,23 @@ class Extras:
         except (OSError, ValueError):
             return
         now, changed = time.time(), False
-        for it in due_reminders(items, now):
+        nuovi = avanza(items, now)            # chi si ripete lascia già pronto il prossimo
+        if nuovi != items:
+            items, changed = nuovi, True
+        avvisa = due_reminders(items, now)
+        # se il disco è pieno «notified» non si salva: senza questo elenco suonerebbero di nuovo a ogni controllo
+        detti = self.__dict__.setdefault("promemoria_detti", set())
+        avvisa = [it for it in avvisa if (it["id"], it["at"]) not in detti]
+        detti.update((it["id"], it["at"]) for it in avvisa)
+        for it in avvisa:
             it["notified"] = int(now)
             changed = True
-            rid, text = it["id"], it["text"]
+            rid, text, serie = it["id"], it["text"], it.get("serie")
 
             def act(a, rid=rid):
+                if a == "ferma":
+                    subprocess.run([sys.executable, os.path.join(TOOLS, "mt.py"), "promemoria", "ferma", rid])
+                    return
                 try:
                     data = json.load(open(path))
                 except (OSError, ValueError):
@@ -388,14 +458,13 @@ class Extras:
                             x["done"] = True
                         elif a == "dopo":
                             x["at"], x["notified"] = int(time.time()) + 600, 0
-                with open(path, "w") as fh:
-                    json.dump(data, fh, indent=1, ensure_ascii=False)
-            notify_async("Promemoria", text, "appointment-soon", {"fatto": "Fatto", "dopo": "Tra 10 minuti"}, act)
-        if changed and not dnd_attivo():
+                scrivi_intero(path, data)
+            notify_async("Promemoria", text, "appointment-soon",
+                         dict({"fatto": "Fatto", "dopo": "Tra 10 minuti"}, **({"ferma": "Non ripetere"} if serie else {})), act, resta=True)
+        if avvisa and not dnd_attivo():
             suono("mocha-reminder")          # uno solo, anche se scadono in più insieme
         if changed:
-            with open(path, "w") as fh:
-                json.dump(items, fh, indent=1, ensure_ascii=False)
+            scrivi_intero(path, items)
 
     # --- l'accento "respira": piu' caldo quando il PC lavora sodo
     def breathe(self):
@@ -473,6 +542,21 @@ class Extras:
                 o["source"] = names.get(o.get("source"), str(o.get("source")))
         if mic_users(so) or camera_users():
             self.pill = mt("privacy")
+
+    def nessuno(self):
+        return any(w and w.idle for w in (getattr(self, "lontano", None), getattr(self, "fermo", None)))
+
+    def presenza(self, _=None):
+        self.assente(self.nessuno())
+
+    @staticmethod
+    def assente(si):
+        """Per lo sfondo vivo: se non c'è nessuno a guardarlo si ferma. Scrive l'ora: un segno vecchio non vale più."""
+        try:
+            with open(os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "mochaglass-assente"), "w") as fh:
+                fh.write(str(int(time.time())) if si else "0")
+        except OSError:
+            pass
 
     # --- pause gentili
     def on_idle(self, idle):
@@ -628,21 +712,53 @@ class Extras:
 
     # --- chiavetta USB
     def usb_watch(self):
+        """Direttamente da UDisks: il controllo di GLib vede i dischi solo con gvfs, che su un sistema appena installato non c'è."""
         from gi.repository import Gio
-        self.vm = Gio.VolumeMonitor.get()
+        U = "org.freedesktop.UDisks2"
+        try:
+            self.sbus = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+        except Exception:
+            return
 
-        def added(vm, mount):
+        def leggi(ogg, ifc):
+            return self.sbus.call_sync(U, ogg, "org.freedesktop.DBus.Properties", "GetAll", self.auto.GLib.Variant("(s)", (U + "." + ifc,)),
+                                       None, Gio.DBusCallFlags.NONE, 3000, None).unpack()[0]
+
+        def montato(_c, _m, ogg, _i, _n, par):
             try:
-                drive = mount.get_drive()
-                if not drive or not (drive.is_removable() or drive.can_eject()):
+                punti = par.unpack()[1].get("MountPoints")
+                if not punti:
                     return
-                root = mount.get_root().get_path()
-                if root and root.startswith(("/run/media/", "/media/")):
+                root = bytes(punti[0]).rstrip(b"\0").decode()
+                drive = leggi(ogg, "Block").get("Drive", "/")
+                d = leggi(drive, "Drive") if drive != "/" else {}
+                if not (d.get("Removable") or d.get("Ejectable")):
+                    return
+                segno = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/nessuno"), "mocha-custodia-apre")
+                if os.path.exists(segno) and time.time() - os.path.getmtime(segno) < 10:
+                    return                                # l'ha aperto Custodia per la sua copia
+                if root.startswith(("/run/media/", "/media/")):
                     mt("usb", root)
-                    mt("custodia", "auto")            # è il disco delle copie? allora si copia, se è ora
+                    mt("custodia", "auto")                # è il disco delle copie? allora si copia, se è ora
             except Exception:
                 pass
-        self.vm.connect("mount-added", added)
+
+        def comparso(_c, _m, _o, _i, _n, par):
+            if U + ".Filesystem" in par.unpack()[1]:
+                self.auto.GLib.timeout_add_seconds(3, self.custodia_ora, 0)
+        self.sbus.signal_subscribe(U, "org.freedesktop.DBus.Properties", "PropertiesChanged", None, U + ".Filesystem", 0, montato)
+        self.sbus.signal_subscribe(U, "org.freedesktop.DBus.ObjectManager", "InterfacesAdded", None, None, 0, comparso)
+        # il disco delle copie può essere collegato ma non aperto, oppure restare attaccato per giorni
+        self.auto.GLib.timeout_add_seconds(180, self.custodia_ora)
+        self.auto.GLib.timeout_add_seconds(1800, lambda: self.custodia_ora() or True)
+
+    def custodia_ora(self, riposo=3 * 3600):
+        c = _load(os.path.join(HOME, ".config/mochaglass/custodia.json"), {})
+        t = time.time()
+        if c.get("disco") and t - c.get("ultima", 0) > 20 * 3600 and t - c.get("provata", 0) > riposo \
+                and os.path.exists("/dev/disk/by-uuid/" + c["disco"]):
+            mt("custodia", "auto")
+        return False
 
     # --- iPhone col cavo: la scheda delle foto nuove
     def iphone_watch(self):

@@ -494,7 +494,7 @@ N("kwin.noise", "Grana del vetro", 5, 0, 14, 1)
 N("kwin.blurSaturation", "Saturazione del vetro", 120, 50, 200, 5, "%")
 B("kwin.contrast", "Contrasto dietro i pannelli", True)
 N("kwin.animSpeed", "Lentezza animazioni (0 = nessuna)", 1.25, 0.0, 4.0, 0.05, "×")
-CH("kwin.openEffect", "Apertura finestre", "scale", [("scale", "Zoom"), ("glide", "Planata"),
+CH("kwin.openEffect", "Apertura finestre", "scale", [("scale", "Dal punto del clic (Mocha OS)"), ("glide", "Planata"),
    ("fade", "Dissolvenza"), ("none", "Nessuno")])
 CH("kwin.minimizeEffect", "Riduzione a icona", "magiclamp", [("magiclamp", "Lampada magica"),
    ("squash", "Schiaccia"), ("none", "Nessuno")])

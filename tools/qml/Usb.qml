@@ -6,7 +6,7 @@ import Mocha
 // Scheda della chiavetta: in basso a destra, sopra il pannello.
 Window {
     id: win
-    width: 420; height: 236
+    width: 420; height: 206
     color: "transparent"
     title: "Chiavetta USB"
     LayerShell.Window.scope: "mochaglass-usb"
@@ -24,6 +24,7 @@ Window {
     property string msg: ""
     property real prog: -1
     Timer { interval: 50; running: true; onTriggered: win.photos = api.photoCount() }
+    Timer { interval: 1500; repeat: true; running: true; onTriggered: if (!api.collegata()) Qt.quit() }     // staccata: la scheda non serve più
     Timer { id: life; interval: 25000; running: win.prog < 0; onTriggered: Qt.quit() }
     Connections { target: api
         function onProgress(i, n) { win.prog = i / n; win.msg = "Importo… " + i + " di " + n }
@@ -46,15 +47,15 @@ Window {
                     Ico { anchors.centerIn: parent; name: "drive-removable-media-usb"; px: 32 } }
                 ColumnLayout { spacing: 2; Layout.fillWidth: true
                     Txt { text: win.info.name; size: 16; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
-                    Txt { text: win.gb(win.info.used) + " usati di " + win.gb(win.info.total) +
-                                (win.photos > 0 ? " · " + win.photos + " foto e video" : ""); size: 12; alpha: 0.65 } }
+                    Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; size: 12; alpha: win.msg ? 0.85 : 0.65
+                          text: win.msg || win.gb(win.info.used) + " usati di " + win.gb(win.info.total) +
+                                (win.photos > 0 ? " · " + win.photos + " foto e video" : "") } }
                 Chiudi { onClicked: Qt.quit() }
             }
             Rectangle { Layout.fillWidth: true; height: 6; radius: 3; color: Qt.rgba(1, 1, 1, 0.1)
                 Rectangle { height: parent.height; radius: 3; color: Theme.accent
                             width: parent.width * (win.prog >= 0 ? win.prog : win.info.used / Math.max(1, win.info.total))
                             Behavior on width { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutCubic } } } }
-            Txt { visible: win.msg !== ""; text: win.msg; size: 12; alpha: 0.8 }
             Item { Layout.fillHeight: true }
             RowLayout { spacing: 8
                 Btn { text: "Apri"; icon: "document-open-folder"; primary: true; onClicked: { api.open(); Qt.quit() } }

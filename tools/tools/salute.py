@@ -83,10 +83,19 @@ def v_driver(d):
                 "Apro Driver: scegli tu se installare quello che serve")
 
 
+def in_rete():
+    """C'è una strada verso l'esterno?"""
+    try:
+        with open("/proc/net/route") as f:
+            return any(r.split()[1:2] == ["00000000"] for r in f.readlines()[1:])
+    except OSError:
+        return True
+
+
 def v_aggiornamenti(u):
     """Ce n'è quasi ogni giorno: sono da sapere, non un problema."""
     if u.get("error"):
-        return voce("aggiornamenti", "Aggiornamenti", "Non lo so", "controllo non riuscito", "info", "store")
+        return voce("aggiornamenti", "Aggiornamenti", "Non lo so", "controllo non riuscito" if in_rete() else "manca Internet", "info", "store")
     if u.get("offline"):
         return voce("aggiornamenti", "Aggiornamenti", "Pronti", "si installano al riavvio", "info", "store")
     n = u.get("rpm", 0) + u.get("flatpak", 0)
@@ -98,6 +107,8 @@ def v_aggiornamenti(u):
 def v_ripristino(quando, adesso):
     if not quando:
         return voce("ripristino", "Ripristino", "Nessun punto", "non si torna indietro", "info", "ripristina")
+    if quando < 0:
+        return voce("ripristino", "Ripristino", "Riservato", "lo gestisce chi amministra il PC", "info", "ripristina")
     gg = int((adesso - quando) // 86400)
     return voce("ripristino", "Ripristino", "Oggi" if gg < 1 else "Ieri" if gg == 1 else "%d giorni fa" % gg, "ultimo punto salvato", "ok", "ripristina")
 
@@ -170,7 +181,7 @@ def controlli():
          "disk": lambda: v_altro(C.disk_health(*C.read_disk())),
          "services": lambda: v_altro(C.services(C.failed(), C.failed(user=True))),
          "mocha": lambda: v_altro(C.mocha(C.unit_states())),
-         "firewall": lambda: v_altro(C.firewall(C.sh("firewall-cmd", "--state"))),
+         "firewall": lambda: v_altro(C.firewall(C.sh("systemctl", "is-active", "firewalld"))),
          "boot": lambda: v_altro(C.boot(C.boot_seconds())),
          "scrub": lambda: v_altro(C.scrub(C.sh("journalctl", "-u", "btrfs-scrub.service", "-n", "60", "--no-pager", "-o", "cat")))}
     return r

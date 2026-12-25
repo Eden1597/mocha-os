@@ -29,7 +29,7 @@ cat > "$casa/.config/autostart/mocha-live.desktop" <<'DESK'
 [Desktop Entry]
 Type=Application
 Name=Prova o installa Mocha OS
-Exec=mochaos live
+Exec=mochaos live primo
 X-KDE-autostart-phase=2
 DESK
 chown liveuser:liveuser "$casa/.config/autostart/mocha-live.desktop"

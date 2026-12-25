@@ -45,7 +45,7 @@ ColumnLayout {
             Kirigami.Icon { implicitWidth: 20; implicitHeight: 20; source: "system-reboot"; color: store.accent }
             QQC2.Label {
                 Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.text; font.pointSize: 9.5
-                text: store.offlinePending + " aggiornamenti di sistema pronti: verranno installati al prossimo riavvio."
+                text: (store.offlinePending === 1 ? "1 aggiornamento di sistema pronto: si installa" : store.offlinePending + " aggiornamenti di sistema pronti: si installano") + " al prossimo riavvio."
             }
             GlassButton { text: "Annulla"; iconName: "dialog-cancel"; onClicked: store.cancelOffline() }
             GlassButton { text: "Riavvia ora"; primary: true; iconName: "system-reboot"; onClicked: store.rebootNow() }
@@ -56,8 +56,8 @@ ColumnLayout {
         wrapMode: Text.Wrap; font.pointSize: 9
         color: store.snapshotsReady ? Theme.green : Theme.subtext
         text: store.snapshotsReady
-              ? "✓ Prima di aggiornare il sistema viene salvata una snapshot: se qualcosa va storto puoi tornare indietro con Btrfs Assistant."
-              : "Snapshot automatiche non ancora attive (si attivano con lo script di configurazione Mocha OS)."
+              ? "✓ Prima di aggiornare salvo una copia del sistema: se qualcosa va storto, torni indietro da «Ripristina»."
+              : "Prima di aggiornare non posso salvare una copia del sistema: su questo PC non è attiva, o la gestisce chi lo amministra."
     }
     GlassCard {
         Layout.fillWidth: true; Layout.leftMargin: 28; Layout.rightMargin: 28
@@ -69,7 +69,7 @@ ColumnLayout {
             Kirigami.Icon { implicitWidth: 18; implicitHeight: 18; source: "network-wireless"; color: Theme.yellow }
             QQC2.Label {
                 Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.text; font.pointSize: 9
-                text: "Aggiorna con una connessione stabile: se la rete cambia (Ethernet staccata, VPN che cade) lo store te lo segnala e potrai riprovare, senza bloccarsi."
+                text: "Aggiorna con una connessione stabile. Se cade a metà te lo dico e puoi riprovare."
             }
         }
     }
@@ -105,7 +105,7 @@ ColumnLayout {
                                 Layout.fillWidth: true
                                 QQC2.Label { text: modelData.name; color: Theme.text; Layout.fillWidth: true; elide: Text.ElideRight }
                                 QQC2.Label { text: modelData.to_v; color: Theme.subtext }
-                                QQC2.Label { text: modelData.source; color: Theme.overlay; Layout.preferredWidth: 90; horizontalAlignment: Text.AlignRight }
+                                QQC2.Label { text: modelData.source; color: Theme.overlay; Layout.preferredWidth: 150; elide: Text.ElideRight; horizontalAlignment: Text.AlignRight }
                             }
                         }
                     }

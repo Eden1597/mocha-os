@@ -11,6 +11,7 @@ Window {
     title: "Custodia"
     flags: Qt.Window | Qt.FramelessWindowHint
     property var s: ({ accesa: false, dischi: [], cartelle: [], collegato: false, ultima: 0, nome: "", completa: true })
+    property string visto: ""
     property bool pronto: false
     property real passo: -1                 // copia in corso: 0…1
     property bool lavora: false
@@ -32,6 +33,7 @@ Window {
     function di(t, ok) { avviso = t; bene = ok; pulito.restart() }
     function quandoE(d) { return new Date(d).toLocaleString(Qt.locale("it_IT"), "ddd d MMMM, HH:mm") }
     function peso(b) { return b < 1000 ? b + " B" : b < 1e6 ? Math.round(b / 1000) + " KB" : b < 1e9 ? (b / 1e6).toFixed(1).replace(".", ",") + " MB" : (b / 1e9).toFixed(1).replace(".", ",") + " GB" }
+    property bool tastiera: false      // cartella aperta da tastiera: il punto passa alla prima voce
     function entra(c) { lavora = true; api.apri(giorno, c) }
     function copia() { passo = 0; api.copia() }
     function radici() { const g = giorni.find(x => x.id === giorno); return g ? g.cartelle.filter(c => c.indexOf("/.config/") < 0) : [] }
@@ -40,15 +42,18 @@ Window {
         target: api
         function onStato(m) {
             const prima = win.s.collegato
-            win.s = m; win.pronto = true
+            // il controllo passa ogni 3 secondi: se non è cambiato niente l'elenco non si rifà, e un clic a metà non va perso
+            const ora = JSON.stringify(m); if (ora !== win.visto) { win.visto = ora; win.s = m }
+            win.pronto = true
             if (m.accesa && m.collegato && (!prima || !win.lette)) { win.lette = true; win.lavora = true; if (win.file) api.leggiVersioni(win.file); else api.leggiGiorni() }
             else if (!m.accesa) { win.lette = false; win.giorni = []; win.lavora = false }
         }
         function onAvanza(f) { win.passo = f }
-        function onEsito(t, ok) { win.lavora = false; win.di(t, ok) }
+        function onEsito(t, ok) { win.lavora = false; win.tastiera = false; win.di(t, ok) }
         function onChiave(k) { win.lavora = false; win.chiedi = ""; win.chiave = k }
         function onGiorni(l) { win.lavora = false; win.giorni = l; if (l.length && !l.some(x => x.id === win.giorno)) { win.giorno = l[0].id; win.cartella = ""; win.voci = [] } }
-        function onDentro(c, l) { win.lavora = false; win.cartella = c; win.voci = l }
+        function onDentro(c, l) { win.lavora = false; win.cartella = c; win.voci = l
+            if (win.tastiera) { win.tastiera = false; Qt.callLater(() => { elencoVoci.forceLayout(); const p = elencoVoci.itemAtIndex(0); if (p) p.prendi() }) } }
         function onVersioni(l) { win.lavora = false; win.versioni = l }
     }
 
@@ -57,23 +62,24 @@ Window {
         property string icona; property string titolo; property string sotto; property string tasto
         property bool apribile: false
         signal scelto(); signal aperto()
+        function prendi() { (apribile ? tocco : azione).forceActiveFocus() }
         width: ListView.view ? ListView.view.width : 0; height: 56; radius: 16
         color: apribile && tocco.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.05)
         Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-        MouseArea { id: tocco; anchors.fill: parent; enabled: r.apribile; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: r.aperto() }
+        Tocca { id: tocco; anchors.fill: parent; enabled: r.apribile; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: m => { win.tastiera = !m; r.aperto() } }
         RowLayout { anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 8; spacing: 12
             Ico { name: r.icona; px: 26 }
             ColumnLayout { Layout.fillWidth: true; spacing: 1
                 Txt { Layout.fillWidth: true; elide: Text.ElideMiddle; text: r.titolo; size: 14; font.weight: Font.DemiBold }
                 Txt { visible: r.sotto !== ""; Layout.fillWidth: true; elide: Text.ElideRight; size: 12; alpha: 0.6; text: r.sotto } }
-            Btn { visible: r.tasto !== ""; text: r.tasto; size: 13; enabled: !win.lavora; opacity: enabled ? 1 : 0.5; onClicked: r.scelto() } }
+            Btn { id: azione; visible: r.tasto !== ""; text: r.tasto; size: 13; enabled: !win.lavora; opacity: enabled ? 1 : 0.5; onClicked: r.scelto() } }
     }
 
     Glass {
         anchors.fill: parent; anchors.margins: 12
         radius: 32; opacityLevel: 0.95; padding: 26
         MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
-        Altezza { id: misura; massima: 640; minima: 420; serve: colonna.implicitHeight; pronta: win.pronto && !win.lavora }
+        Altezza { id: misura; massima: 640; minima: !win.s.accesa && !win.s.dischi.length && !win.chiave ? 200 : 420; serve: colonna.implicitHeight; pronta: win.pronto && !win.lavora }
         ColumnLayout {
             id: colonna
             anchors.fill: parent; spacing: 16
@@ -115,13 +121,13 @@ Window {
                 ListView {
                     Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: contentHeight; clip: true; spacing: 8; model: win.s.dischi; boundsBehavior: Flickable.StopAtBounds
                     delegate: Riga { required property var modelData
-                        icona: "drive-harddisk"; titolo: modelData.nome; sotto: modelData.spazio + (modelData.custodia ? " · c'è già una Custodia" : "")
+                        icona: "drive-harddisk"; titolo: modelData.nome; sotto: modelData.custodia ? modelData.spazio + " · c'è già una Custodia" : modelData.spazio || "Collegato"
                         tasto: modelData.custodia ? "Riapri" : "Usa questo"
                         onScelto: { if (modelData.custodia) { win.chiedi = modelData.uuid; campo.forceActiveFocus() } else { win.lavora = true; api.accendi(modelData.uuid, "") } } }
                 }
                 RowLayout { visible: win.chiedi !== ""; Layout.fillWidth: true; spacing: 10
                     Rectangle { Layout.fillWidth: true; height: 44; radius: 16; color: Qt.rgba(0, 0, 0, 0.25); border.width: 2; border.color: campo.activeFocus ? Theme.accent : "transparent"
-                        TextInput { Destro {} id: campo; selectionColor: Theme.alpha(Theme.accent, 0.5); anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter; color: Theme.text; font.family: "JetBrains Mono"; font.pixelSize: 14; clip: true
+                        TextInput { Destro {} id: campo; selectionColor: Theme.alpha(Theme.accent, 0.5); anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter; color: Theme.text; font.family: "JetBrains Mono"; font.pixelSize: Math.round(14 * Theme.testo); clip: true
                                     onAccepted: if (text) { win.lavora = true; api.accendi(win.chiedi, text) } }
                         Txt { visible: !campo.text; anchors.verticalCenter: parent.verticalCenter; x: 16; size: 14; alpha: 0.6; text: "La chiave del foglio di recupero" } }
                     Btn { text: "Apri"; primary: true; enabled: !win.lavora; onClicked: campo.accepted() } }
@@ -154,19 +160,19 @@ Window {
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 20
                 ColumnLayout { Layout.preferredWidth: 220; Layout.maximumWidth: 220; Layout.fillHeight: true; spacing: 10
                     Txt { text: "Giorni"; size: 16; font.weight: Font.Bold }
-                    Txt { visible: win.giorni.length === 0; Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6; text: win.lavora ? "Leggo le copie…" : "Ancora nessuna copia. Premi «Copia adesso»." }
+                    Txt { visible: win.giorni.length === 0; Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6; text: win.passo >= 0 ? "Faccio la prima copia…" : win.lavora ? "Leggo le copie…" : "Ancora nessuna copia. Premi «Copia adesso»." }
                     ListView { Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: contentHeight; clip: true; spacing: 4; model: win.giorni; boundsBehavior: Flickable.StopAtBounds
                         delegate: Rectangle { id: g; required property var modelData; readonly property bool qui: win.giorno === modelData.id
                             width: ListView.view.width; height: 40; radius: 16; color: qui ? Theme.accent : gm.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
                             Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
                             Txt { anchors.verticalCenter: parent.verticalCenter; x: 14; size: 13; font.weight: Font.DemiBold; text: win.quandoE(g.modelData.quando); color: g.qui ? Theme.crust : Theme.text }
-                            MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.giorno = g.modelData.id; win.cartella = ""; win.voci = [] } } } }
+                            Tocca { id: gm; pieno: g.qui; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.giorno = g.modelData.id; win.cartella = ""; win.voci = [] } } } }
                 }
                 ColumnLayout { Layout.fillWidth: true; Layout.fillHeight: true; spacing: 10
                     RowLayout { Layout.fillWidth: true; spacing: 10
                         Btn { visible: win.cartella !== ""; text: "Indietro"; size: 13; onClicked: win.su() }
                         Txt { Layout.fillWidth: true; elide: Text.ElideMiddle; size: 16; font.weight: Font.Bold; text: win.cartella ? win.cartella.split("/").pop() : win.giorno ? "Cosa c'era" : "" } }
-                    ListView { Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: contentHeight; clip: true; spacing: 8; boundsBehavior: Flickable.StopAtBounds
+                    ListView { id: elencoVoci; Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: contentHeight; clip: true; spacing: 8; boundsBehavior: Flickable.StopAtBounds
                         model: win.cartella ? win.voci : win.radici().map(c => ({ nome: c.split("/").pop(), percorso: c, cartella: true, peso: 0, quando: "" }))
                         delegate: Riga { required property var modelData
                             icona: modelData.cartella ? "folder" : "text-x-generic"; titolo: modelData.nome; apribile: modelData.cartella && !win.lavora

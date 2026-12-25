@@ -41,7 +41,7 @@ FORMA = os.path.join(CACHE, "forma.json")
 PIENE = os.path.join(CACHE, "piene")
 TESSERE = os.path.join(CACHE, "tessere")       # tessere gia' disegnate: dipendono da icona e forma, non dall'accento
 SEGNO = os.path.join(CACHE, "icone.segno")    # con che cosa sono state fatte quelle in uso
-VERSIONE = 1                    # da alzare se cambia il disegno in forme.tessera
+VERSIONE = 2                    # da alzare se cambia il disegno in forme.tessera
 ANTICIPO = 1.7                  # secondi: il dock legge FORMA ogni secondo, poi tutti partono insieme
 TILE_DIR = "apps/mocha"     # tessere 256 px dentro SVG: KDE sceglie gli SVG prima dei PNG di qualsiasi tema
 DEFAULTS = {"forma": "squircle", "raggio": 24, "adatta": "mancanti"}
@@ -535,6 +535,7 @@ def generate(acc=None):
     if made:
         os.rename(nuove, os.path.join(THEME, TILE_DIR))
     write_index(made > 0)
+    simboliche(base)
     d = cambio(leggi_forma(), c)
     if os.environ.get("MOCHA_SCENA"):                     # cambia tutto dietro la copertina di temi.py: niente passaggio nel dock
         d = dict(forma=d["forma"], raggio=d["raggio"], tutte=d["tutte"], avvio=0)
@@ -552,6 +553,33 @@ def generate(acc=None):
         f.write(fatte_con)
     print("icone ridisegnate:", made)
     return d["avvio"]
+
+
+def _nomi(cartella):
+    return {os.path.splitext(f)[0]: os.path.join(d, f) for d, _, ff in os.walk(cartella) for f in ff if f.endswith((".svg", ".png"))}
+
+
+def simboliche(base, tema=None, radici=(os.path.join(HOME, ".local/share/icons"), "/usr/share/icons")):
+    """KDE, prima di passare al tema di base, accorcia il nome dentro il nostro: «preferences-system-power-symbolic» diventa
+    «preferences-system», cioè una tessera piena, e nelle sagome si vede un quadratino. Qui si mettono i collegamenti
+    alle sagome vere che le tessere coprirebbero."""
+    tema = tema or THEME
+    dest = os.path.join(tema, "apps", "symbolic")
+    if not os.path.isdir(dest):                             # non è nell'index.theme: KDE non ci guarderebbe
+        return 0
+    nostri, fatte = _nomi(tema), 0
+    for radice in radici:
+        for nome, file in sorted(_nomi(os.path.join(radice, base)).items()):
+            if not nome.endswith("-symbolic") or nome in nostri:
+                continue
+            corto = nome
+            while "-" in corto and corto not in nostri:
+                corto = corto.rsplit("-", 1)[0]
+            if corto in nostri:
+                os.symlink(file, os.path.join(dest, nome + os.path.splitext(file)[1]))
+                nostri[nome] = file
+                fatte += 1
+    return fatte
 
 
 def write_index(on):

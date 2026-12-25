@@ -247,6 +247,19 @@ def incolla_ricco(forma):
     QTimer.singleShot(250, premi)                        # il tempo che la finestra di prima torni attiva
 
 
+def incolla_forma(d, i):
+    """Incolla la forma scelta nella finestra attiva; dopo l'ultima c'è «Traduci», che apre Mocha AI."""
+    if i >= len(d["forme"]):
+        subprocess.Popen(["python3", os.path.join(core.HERE, "mt.py"), "chiedi", "--appunti", "traduci"], start_new_session=True)
+        return
+    from tools import snippets
+    t = testo_immagine() if d["forme"][i].get("ocr") else d["forme"][i]["testo"]
+    if t:
+        snippets.paste(t)
+    else:
+        core.osd("Qui non trovo testo", "dialog-warning")
+
+
 def main(cmd, args):
     from PySide6.QtCore import QObject, Slot
     d = leggi()
@@ -271,14 +284,5 @@ def main(cmd, args):
 
     rc = core.run("Incolla", Api(), layer=True)
     if scelta:                                   # la finestra di prima è di nuovo attiva
-        i = scelta[0]
-        if i >= len(d["forme"]):
-            subprocess.Popen(["python3", os.path.join(core.HERE, "mt.py"), "chiedi", "--appunti", "traduci"], start_new_session=True)
-            return rc
-        from tools import snippets
-        t = testo_immagine() if d["forme"][i].get("ocr") else d["forme"][i]["testo"]
-        if t:
-            snippets.paste(t)
-        else:
-            core.osd("Qui non trovo testo", "dialog-warning")
+        incolla_forma(d, scelta[0])
     return rc

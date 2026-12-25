@@ -246,7 +246,7 @@ Item {
                         Image {
                             anchors.fill: parent; anchors.margins: mon.border.width
                             visible: page.mode !== "span"
-                            source: page.shownFor(mon.modelData) ? "file://" + page.shownFor(mon.modelData) : ""
+                            source: page.shownFor(mon.modelData) ? "file://" + page.shownFor(mon.modelData).split("/").map(encodeURIComponent).join("/") : ""
                             fillMode: Image.PreserveAspectCrop; asynchronous: true
                             sourceSize.width: 720
                         }
@@ -258,7 +258,7 @@ Item {
                                 x: -(mon.modelData.x - page.bx) * desk.k - desk.gap / 2
                                 y: -(mon.modelData.y - page.by) * desk.k - desk.gap / 2
                                 width: page.bw * desk.k; height: page.bh * desk.k
-                                source: page.picks["all"] ? "file://" + page.picks["all"].file : ""
+                                source: page.picks["all"] ? "file://" + page.picks["all"].file.split("/").map(encodeURIComponent).join("/") : ""
                                 fillMode: Image.PreserveAspectCrop; asynchronous: true
                                 sourceSize.width: 1400
                             }
@@ -275,7 +275,7 @@ Item {
                             color: Qt.rgba(0.07, 0.07, 0.11, 0.75)
                             QQC2.Label {
                                 id: lbl; anchors.centerIn: parent; color: Theme.text; font.pointSize: 9
-                                text: (mon.modelData.x === page.bx ? "Sinistra" : mon.modelData.x + mon.modelData.w === page.bx + page.bw ? "Destra" : "Centro") + " · " + mon.modelData.w + "×" + mon.modelData.h
+                                text: (mon.modelData.w === page.bw ? "Schermo" : mon.modelData.x === page.bx ? "Sinistra" : mon.modelData.x + mon.modelData.w === page.bx + page.bw ? "Destra" : "Centro") + " · " + mon.modelData.w + "×" + mon.modelData.h
                             }
                         }
                         MouseArea {

@@ -95,8 +95,12 @@ def main():
     # 2. aggiornamento per utente: programma, servizio e attivazione per tutti
     installa(os.path.join(radice, "usr/bin/mochaos-aggiorna"), os.path.join(QUI, "mochaos-aggiorna"), 0o755)
     for f in ("mochaos-aggiorna.service", "mochaos-aggiorna.path", "mochaos-aggiorna-sessione.service",
-              "mochaos-primo-avvio.service", "mochaos-passaggio.service"):
+              "mochaos-primo-avvio.service", "mochaos-passaggio.service", "mochaos-poco-spazio.service"):
         installa(os.path.join(radice, "usr/lib/systemd/user", f), os.path.join(QUI, "systemd", f))
+    for u in ("plasma-kwin_wayland", "plasma-login-kwin_wayland"):
+        d = os.path.join(radice, "usr/lib/systemd/user", u + ".service.wants")
+        os.makedirs(d, exist_ok=True)
+        os.symlink("../mochaos-poco-spazio.service", os.path.join(d, "mochaos-poco-spazio.service"))
     installa(os.path.join(radice, "usr/lib/systemd/user-preset/80-mochaos.preset"), os.path.join(QUI, "systemd/80-mochaos.preset"))
 
     installa(os.path.join(radice, "usr/lib/udev/rules.d/70-mochaos-uinput.rules"), os.path.join(QUI, "systemd/70-mochaos-uinput.rules"))

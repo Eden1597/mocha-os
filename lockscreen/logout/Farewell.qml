@@ -128,7 +128,7 @@ Rectangle {
             // 3. lo squircle si riapre nell'arco che gira, sopra la traccia tenue
             const o = seg(0.78, 1.0);
             const n = 4.2 - 2.2 * o;
-            c.lineWidth = sw;
+            c.lineWidth = sw; c.lineJoin = "bevel";      // con «round» restano due granelli sul bordo
             if (o > 0) {
                 c.strokeStyle = Qt.rgba(1, 1, 1, 0.10 * o);
                 shape(c, cx, cy, R, n, 0, 2 * Math.PI); c.closePath(); c.stroke();

@@ -242,7 +242,7 @@ def porta_aperta(r):
         return True
     try:
         q = lambda *a: subprocess.run(["firewall-cmd"] + list(a), capture_output=True, text=True, timeout=5)
-        if q("--state").returncode != 0:                 # firewall spento
+        if subprocess.run(["systemctl", "is-active", "firewalld"], capture_output=True, timeout=5).returncode != 0:                 # firewall spento
             return True
         z = "--zone=" + _zona(r["dev"])
         return any(q(z, x).returncode == 0 for x in ("--query-rich-rule=" + regola(r["rete"]), "--query-port=%d/tcp" % PORTA))
@@ -1385,10 +1385,11 @@ def finestra(vista="", segno=""):
         def manda(self, indirizzi, a):
             """File trascinati nella finestra, per quel telefono. Le cartelle no."""
             from PySide6.QtCore import QUrl
-            f = [p for p in (QUrl(str(x)).toLocalFile() for x in indirizzi) if p and os.path.isfile(p)]
+            p = [(x if isinstance(x, QUrl) else QUrl(str(x))).toLocalFile() for x in indirizzi]      # dal QML arrivano già QUrl
+            f = [x for x in p if x and os.path.isfile(x)]
             if f:
                 self.filo.manda({"op": "offri", "file": f, "a": a})
-            self.arrivo.emit({"op": "scelti", "quanti": len(f)})
+            self.arrivo.emit({"op": "scelti", "quanti": len(f), "cartelle": any(x and os.path.isdir(x) for x in p)})
 
         @Slot(str)
         def ritira(self, a):
@@ -1467,11 +1468,29 @@ def ordina(m):
         return 1
 
 
+def scegli_telefono(s):
+    """A quale telefono: il suo id; "" se non c'è da scegliere; None se hai annullato. Quelli scollegati non contano."""
+    d = [x for x in s.get("dispositivi") or [] if not x.get("fermo")]
+    if len(d) < 2:
+        return d[0]["id"] if d else ""
+    r = subprocess.run([sys.executable, os.path.join(core.HERE, "mt.py"), "domanda", "--titolo", "Manda al telefono", "--testo", "A quale?",
+                        "--icona", "mochaglass-ponte"] + ["%s=%s" % (x["id"], x["nome"]) for x in d], capture_output=True, text=True)
+    k = r.stdout.strip()
+    return k if k in [x["id"] for x in d] else None
+
+
 def manda_file(f):
-    """File dalle Impostazioni rapide. Dice com'è andata: «pronti» solo se il telefono li può davvero prendere."""
+    """File da Dolphin o dalle Impostazioni rapide. Dice com'è andata: «pronti» solo se il telefono li può davvero prendere."""
+    f = [x for x in f if os.path.isfile(x)]
+    if not f:
+        subprocess.run(["notify-send", "-a", "Telefono", "-i", "mochaglass-ponte", "File non mandati", "Posso mandare solo file, non cartelle."])
+        return 1
     s = chiedi_stato()
     puo = bool(s.get("attivo") and s.get("qui") and s.get("porta") and s.get("dispositivi"))
-    e = ordina({"op": "offri", "file": f}) if puo else 1
+    a = scegli_telefono(s) if puo else ""
+    if a is None:
+        return 0
+    e = ordina({"op": "offri", "file": f, "a": a}) if puo else 1
     subprocess.run(["notify-send", "-a", "Telefono", "-i", "mochaglass-ponte", "File non mandati" if e else "File pronti" if len(f) > 1 else "File pronto",
                     "Apri Mocha sul telefono." if not e else "Accendi «File e telecomando» nella finestra «Telefono» e riprova." if s.get("dispositivi") else
                     "Prima collega il telefono dalla finestra «Telefono»."])

@@ -178,6 +178,9 @@ fi
 %{_userunitdir}/mochaos-aggiorna-sessione.service
 %{_userunitdir}/mochaos-aggiorna.path
 %{_userunitdir}/mochaos-primo-avvio.service
+%{_userunitdir}/mochaos-poco-spazio.service
+%{_userunitdir}/plasma-kwin_wayland.service.wants
+%{_userunitdir}/plasma-login-kwin_wayland.service.wants
 %{_userunitdir}/plasma-plasmashell.service.d/moch*.conf
 %{_userunitdir}/plasma-kwin_wayland.service.d/moch*.conf
 %{_userunitdir}/plasma-polkit-agent.service.d/mochaos.conf

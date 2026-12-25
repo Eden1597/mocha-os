@@ -57,6 +57,9 @@ PlasmoidItem {
 
     // ---- stato derivato
     readonly property bool wifiOn: st.wifi === "enabled"
+    readonly property bool soloCavo: st.wific === "no"      // PC senza Wi-Fi
+    readonly property bool cavoStaccato: soloCavo && st.cavo === "no"
+    property bool scorre: false      // pannello più alto dello schermo: la rotella scorre e non tocca i cursori
     readonly property bool btOn: st.bt === "on"
     readonly property bool nightOn: st.night === "true"
     readonly property bool dayOn: st.day === "on"
@@ -90,7 +93,7 @@ PlasmoidItem {
     readonly property var profileIcons: ({ "power-saver": "battery-profile-powersave", "balanced": "speedometer", "performance": "battery-profile-performance" })
 
     toolTipMainText: "Impostazioni rapide"
-    toolTipSubText: (wifiOn ? (st.ssid || "Wi‑Fi attivo") : "Wi‑Fi spento") + " · Volume " + volPct + "%"
+    toolTipSubText: (cavoStaccato ? "Cavo di rete scollegato" : soloCavo ? "Rete via cavo" : wifiOn ? (st.ssid || "Wi‑Fi attivo") : "Wi‑Fi spento") + " · Volume " + volPct + "%"
     Plasmoid.icon: "preferences-system"
     preferredRepresentation: compactRepresentation
 
@@ -139,7 +142,7 @@ PlasmoidItem {
     // il testo delle notifiche va a Mocha AI solo quando premi «Riassumi»
     function summarizeNotifications() {
         let lines = []
-        for (let i = 0; i < Math.min(notifModel.count, 25); ++i) {
+        for (let i = 0; i < Math.min(notifModel.rowCount(), 25); ++i) {
             const ix = notifModel.index(i, 0)
             const app = notifModel.data(ix, NotificationManager.Notifications.ApplicationNameRole) || ""
             const sum = notifModel.data(ix, NotificationManager.Notifications.SummaryRole) || ""
@@ -227,7 +230,8 @@ PlasmoidItem {
         open: root.aperto
         onClosed: root.aperto = false
         fullW: fullLoader.item ? fullLoader.item.Layout.preferredWidth : 420
-        fullH: fullLoader.item ? fullLoader.item.Layout.preferredHeight : 420
+        // sugli schermi bassi il pannello non esce dal bordo: dentro si scorre
+        fullH: Math.min(fullLoader.item ? fullLoader.item.Layout.preferredHeight : 420, height > 300 ? height - cy - 10 : 9999)
         Loader { id: fullLoader; anchors.fill: parent; active: true; sourceComponent: root.pannello }
     }
 
@@ -255,9 +259,9 @@ PlasmoidItem {
                 anchors.centerIn: parent
                 spacing: root.sv("compactSpacing", 8)
                 Kirigami.Icon { visible: root.vpnOn; source: "network-vpn"; implicitWidth: compact.isz; implicitHeight: compact.isz; isMask: true; color: Kirigami.Theme.textColor }
-                Kirigami.Icon { source: root.wifiOn ? "network-wireless" : "network-wireless-disconnected"; implicitWidth: compact.isz; implicitHeight: compact.isz; isMask: true; color: Kirigami.Theme.textColor }
+                Kirigami.Icon { source: root.cavoStaccato ? "network-wired-disconnected-symbolic" : root.soloCavo ? "network-wired-symbolic" : root.wifiOn ? "network-wireless" : "network-wireless-disconnected"; implicitWidth: compact.isz; implicitHeight: compact.isz; isMask: true; color: Kirigami.Theme.textColor }
                 Kirigami.Icon { visible: root.btOn; source: "network-bluetooth"; implicitWidth: compact.isz; implicitHeight: compact.isz; isMask: true; color: Kirigami.Theme.textColor }
-                Kirigami.Icon { visible: root.dndOn; source: "notifications-disabled"; implicitWidth: compact.isz; implicitHeight: compact.isz; isMask: true; color: Kirigami.Theme.textColor }
+                // Non disturbare: la campana barrata c'è già, accanto, fra le icone di sistema
                 Kirigami.Icon { source: root.volMuted ? "audio-volume-muted" : (root.volPct > 66 ? "audio-volume-high" : root.volPct > 33 ? "audio-volume-medium" : "audio-volume-low"); implicitWidth: compact.isz; implicitHeight: compact.isz; isMask: true; color: Kirigami.Theme.textColor }
             }
         }
@@ -311,6 +315,7 @@ PlasmoidItem {
                 else t.toggled()
             }
         }
+        Premi { nome: t.title + (t.subtitle ? ", " + t.subtitle : ""); tinta: root.accent; onPremuto: t.toggled() }
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: Math.max(10, (t.height - icoBox.height) / 2)
@@ -351,6 +356,7 @@ PlasmoidItem {
         property int value
         property bool dim: false
         property int shown: value
+        property string nome
         signal moved(int v)
         signal iconClicked()
         Layout.fillWidth: true
@@ -379,13 +385,16 @@ PlasmoidItem {
             color: sr.dim ? Kirigami.Theme.textColor : root.accentFg
         }
         PC3.Label {
-            anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+            // vicino alla fine il numero sta dentro il riempimento, prima della manopola: mai a cavallo del bordo
+            readonly property bool dentro: fill.width > sr.width - 60
+            anchors { right: parent.right; rightMargin: dentro ? sr.width - fill.width + 18 : 16; verticalCenter: parent.verticalCenter }
             text: sr.shown + "%"; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
-            color: fill.width > sr.width - 52 && !sr.dim ? root.accentFg : Kirigami.Theme.textColor; opacity: 0.85
+            color: dentro && !sr.dim ? root.accentFg : Kirigami.Theme.textColor; opacity: 0.85
         }
         MouseArea {
             id: sm
             anchors.fill: parent
+            preventStealing: true
             hoverEnabled: true
             property real px: 0
             property bool dragged: false
@@ -397,8 +406,14 @@ PlasmoidItem {
                 if (!dragged && m.x < sr.height) { sr.iconClicked(); return }
                 sr.shown = pct(m.x); sr.moved(sr.shown)
             }
-            onWheel: w => { sr.shown = Math.max(0, Math.min(100, sr.shown + (w.angleDelta.y > 0 ? 5 : -5))); sr.moved(sr.shown) }
+            onWheel: w => { if (root.scorre) { w.accepted = false; return }
+                            sr.shown = Math.max(0, Math.min(100, sr.shown + (w.angleDelta.y > 0 ? 5 : -5))); sr.moved(sr.shown) }
         }
+        // frecce: 5% alla volta; Invio: come il clic sull'icona
+        Premi { nome: sr.nome; tinta: root.accent; onPremuto: sr.iconClicked()
+                Accessible.role: Accessible.Slider
+                function sposta(d) { sr.shown = Math.max(0, Math.min(100, sr.shown + d)); sr.moved(sr.shown) }
+                Keys.onLeftPressed: sposta(-5); Keys.onRightPressed: sposta(5) }
     }
 
     component PhoneButton: ColumnLayout {
@@ -422,6 +437,7 @@ PlasmoidItem {
             Behavior on scale { NumberAnimation { duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
             Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: pb.icon; isMask: true; color: pb.active ? root.accentFg : Kirigami.Theme.textColor }
             MouseArea { id: pbm; anchors.fill: parent; hoverEnabled: true; enabled: pb.enabled; onClicked: pb.clicked() }
+            Premi { nome: pb.label; tinta: root.accent; enabled: pb.enabled; onPremuto: pb.clicked() }
         }
         PC3.Label { Layout.alignment: Qt.AlignHCenter; text: pb.label; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); opacity: 0.8 }
     }
@@ -449,6 +465,7 @@ PlasmoidItem {
                         color: pt.active ? root.accentFg : Kirigami.Theme.textColor }
         }
         MouseArea { id: ptm; anchors.fill: parent; hoverEnabled: true; onClicked: pt.clicked() }
+        Premi { nome: pt.label; tinta: root.accent; onPremuto: pt.clicked() }
     }
 
     component CircleButton: Rectangle {
@@ -464,6 +481,7 @@ PlasmoidItem {
         Behavior on scale { NumberAnimation { duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
         Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: cb.icon; isMask: true; color: Kirigami.Theme.textColor }
         MouseArea { id: cbm; anchors.fill: parent; hoverEnabled: true; onClicked: cb.clicked() }
+        Premi { nome: cb.tip; tinta: root.accent; onPremuto: cb.clicked() }
         PC3.ToolTip.text: cb.tip
         PC3.ToolTip.visible: cbm.containsMouse
         PC3.ToolTip.delay: 500
@@ -490,6 +508,7 @@ PlasmoidItem {
             Kirigami.Icon { anchors.centerIn: parent; width: 22; height: 22; source: mb.icon; isMask: true
                             color: mb.active ? root.accentFg : Kirigami.Theme.textColor }
             MouseArea { id: mbm; anchors.fill: parent; hoverEnabled: true; onClicked: mb.clicked() }
+            Premi { nome: mb.label; tinta: root.accent; onPremuto: mb.clicked() }
         }
         PC3.Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                     text: mb.label; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); opacity: mb.active ? 1 : 0.75
@@ -518,6 +537,7 @@ PlasmoidItem {
                         visible: ab.width > 110 }
         }
         MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; onPressed: m => afx.trigger(m.x, m.y); onClicked: ab.clicked() }
+        Premi { nome: ab.tip; tinta: root.accent; onPremuto: ab.clicked() }
         PC3.ToolTip.text: ab.tip
         PC3.ToolTip.visible: am.containsMouse && ab.width <= 110
         PC3.ToolTip.delay: 500
@@ -527,19 +547,46 @@ PlasmoidItem {
     // contenuto del pannello a isola (non è il fullRepresentation di Plasma: niente doppione nascosto)
     property Component pannello: Item {
         id: full
+        Item { id: inizio }       // a ogni apertura si riparte da qui: nessun pulsante già scelto
         OpenFx { id: ofx; style: root.sv("openFx", "isola") === "isola" ? "none" : root.sv("openFx", "isola"); duration: 260 * Kirigami.Units.longDuration / 250 }
-        Connections { target: root; function onAprendo() { if (ofx.style !== "none") ofx.play() } }
+        Connections { target: root; function onAprendo() { inizio.forceActiveFocus(); if (ofx.style !== "none") ofx.play() } }
         Layout.preferredWidth: root.sv("width", 420)
         Layout.minimumWidth: root.sv("width", 420)
         Layout.preferredHeight: col.implicitHeight + 2 * root.sv("margin", 16)
         Layout.minimumHeight: col.implicitHeight + 2 * root.sv("margin", 16)
 
+        Connections {
+            target: full.Window.window
+            function onActiveFocusItemChanged() {            // col Tab si scorre fino al pulsante scelto
+                const i = full.Window.window ? full.Window.window.activeFocusItem : null
+                if (!i || i.height > scorri.height) return
+                const p = i.mapToItem(col, 0, 0), m = root.sv("margin", 16)
+                if (p.y < 0 || p.y > col.height || !scorri.interactive) return
+                if (p.y < scorri.contentY) scorri.contentY = Math.max(0, p.y - m)
+                else if (p.y + m + i.height > scorri.contentY + scorri.height) scorri.contentY = Math.min(scorri.contentHeight - scorri.height, p.y + 2 * m + i.height - scorri.height)
+            }
+        }
+        // segno sottile di quanto resta: disegnato qui, quello di Plasma è una fascia larga
+        Rectangle {
+            visible: scorri.interactive; z: 2
+            anchors { right: parent.right; rightMargin: 5 }
+            width: 3; radius: 1.5; color: Qt.rgba(1, 1, 1, 0.28)
+            height: Math.max(40, (scorri.height - 48) * scorri.visibleArea.heightRatio)
+            y: 24 + (scorri.height - 48 - height) * Math.max(0, Math.min(1, scorri.contentY / Math.max(1, scorri.contentHeight - scorri.height)))
+        }
+        Flickable {
+            id: scorri
+            anchors.fill: parent
+            contentWidth: width; contentHeight: full.Layout.preferredHeight
+            interactive: contentHeight > height + 1; clip: interactive
+            onInteractiveChanged: root.scorre = interactive
+            boundsBehavior: Flickable.StopAtBounds
+            Connections { target: root; function onAprendo() { scorri.contentY = 0 } }
         ColumnLayout {
             id: col
             opacity: ofx.op; scale: ofx.sc
             transform: [Scale { origin.x: width; xScale: ofx.sx; yScale: ofx.sy }, Translate { y: ofx.dy }]
-            anchors.fill: parent
-            anchors.margins: root.sv("margin", 16)
+            x: root.sv("margin", 16); y: x; width: scorri.width - 2 * x
             spacing: root.sv("spacing", 14)
 
             // intestazione: ora e data grandi a sinistra, scorciatoie tonde a destra
@@ -571,10 +618,10 @@ PlasmoidItem {
                 columnSpacing: root.sv("tileGap", 10)
                 rowSpacing: root.sv("tileGap", 10)
 
-                Tile { visible: root.cfg.showWifi; active: root.wifiOn; icon: "network-wireless"; title: "Wi‑Fi"; kcm: "kcm_networkmanagement"
+                Tile { visible: root.cfg.showWifi && !root.soloCavo; active: root.wifiOn; icon: "network-wireless"; title: "Wi‑Fi"; kcm: "kcm_networkmanagement"
                        subtitle: root.wifiOn ? (root.st.ssid || "Non connesso") : "Spento"
                        onToggled: { root.setLocal("wifi", root.wifiOn ? "disabled" : "enabled"); root.act("wifi", root.wifiOn ? "on" : "off") } }
-                Tile { visible: root.cfg.showBluetooth; active: root.btOn; icon: "network-bluetooth"; title: "Bluetooth"; kcm: "kcm_bluetooth"
+                Tile { visible: root.cfg.showBluetooth && root.st.btc !== "no"; active: root.btOn; icon: "network-bluetooth"; title: "Bluetooth"; kcm: "kcm_bluetooth"
                        subtitle: root.btOn ? (root.st.btdev || "Acceso") : "Spento"
                        onToggled: { root.setLocal("bt", root.btOn ? "off" : "on"); root.act("bt", root.btOn ? "on" : "off") } }
                 Tile { visible: root.cfg.showDnd; active: root.dndOn; icon: root.dndOn ? "notifications-disabled" : "notifications"; title: "Non disturbare"; kcm: "kcm_notifications"
@@ -589,7 +636,7 @@ PlasmoidItem {
                                : root.st.dayphase === "notte" || root.st.dayphase === "alba" ? "Alba alle " + root.st.dayrise : "Buio dalle " + root.st.dayset
                        onToggled: { root.setLocal("day", root.dayOn ? "off" : "on"); root.act("day", root.dayOn ? "off" : "on") } }
                 Tile { visible: root.cfg.showDay !== false && !root.dayOn; active: root.st.dayglass === "chiaro"
-                       icon: "preferences-desktop-effects"; title: "Vetro"
+                       icon: "edit-opacity-symbolic"; title: "Vetro"
                        subtitle: root.st.dayglass === "chiaro" ? "Chiaro" : "Scuro"
                        onToggled: { const g = root.st.dayglass === "chiaro" ? "scuro" : "chiaro"; root.setLocal("dayglass", g); root.act("day", "glass", g) } }
                 Tile { visible: root.cfg.showVpn && (root.st.vpnname || "") !== ""; active: root.vpnOn; icon: "network-vpn"; title: "VPN"; kcm: "kcm_networkmanagement"
@@ -639,11 +686,11 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 visible: root.cfg.showVolume || root.cfg.showBrightness
                 spacing: root.sv("tileGap", 10)
-                SliderRow { visible: root.cfg.showVolume; icon: root.volMuted ? "audio-volume-muted" : root.volPct > 66 ? "audio-volume-high" : root.volPct > 33 ? "audio-volume-medium" : "audio-volume-low"
+                SliderRow { nome: "Volume"; visible: root.cfg.showVolume; icon: root.volMuted ? "audio-volume-muted" : root.volPct > 66 ? "audio-volume-high" : root.volPct > 33 ? "audio-volume-medium" : "audio-volume-low"
                             dim: root.volMuted; value: root.volPct
                             onMoved: v => { root.setLocal("vol", "Volume: " + (v / 100)); volTimer.v = v; volTimer.restart() }
                             onIconClicked: root.act("mute") }
-                SliderRow { visible: root.cfg.showBrightness; icon: "brightness-high"; value: root.briPct
+                SliderRow { nome: "Luminosità"; visible: root.cfg.showBrightness; icon: "brightness-high"; value: root.briPct
                             onMoved: v => { root.setLocal("bri", String(v * 100)); briTimer.v = v; briTimer.restart() } }
                 Timer { id: volTimer; property int v; interval: 60; onTriggered: root.act("vol", v) }
                 Timer { id: briTimer; property int v; interval: 350; onTriggered: root.act("bri", v) }
@@ -723,6 +770,7 @@ PlasmoidItem {
                                 PC3.Label { Layout.fillWidth: true; text: root.st.telda || ""; textFormat: Text.PlainText; elide: Text.ElideRight; font.weight: Font.DemiBold }
                                 PC3.Label { Layout.fillWidth: true; text: root.st.teltesto || ""; textFormat: Text.PlainText; elide: Text.ElideRight; maximumLineCount: 1; opacity: 0.75; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) } } }
                         MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.telefono("--message=" + (root.st.telchiave || "")) }
+                        Premi { nome: "Messaggio di " + (root.st.telda || ""); tinta: root.accent; onPremuto: root.telefono("--message=" + (root.st.telchiave || "")) }
                     }
                     RowLayout {
                         visible: root.telC
@@ -732,7 +780,7 @@ PlasmoidItem {
                         PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; icon: "screen-shared-symbolic"; label: "Schermo"; active: root.padOn
                                       onClicked: { if (root.st.telandroid === "si") root.telefono("schermo"); else { root.aperto = false; root.act("pad") } } }
                         PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; icon: "document-send"; label: "Manda file"; onClicked: { root.aperto = false; if (root.kcOn) root.kc("share"); else root.act("mt", "telefono", "scegli") } }
-                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; visible: root.kcOn; icon: "find-location"; label: "Trova"; onClicked: root.kc("ring") }
+                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; visible: root.kcOn; icon: "find-location-symbolic"; label: "Trova"; onClicked: root.kc("ring") }
                         PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; icon: "go-next-symbolic"; label: "Altro"; onClicked: root.telefono() }
                     }
                     PillToggle { visible: !root.telC; icon: "smartphone"; label: "Collega il telefono"; onClicked: root.telefono("collega") }
@@ -745,15 +793,16 @@ PlasmoidItem {
                 spacing: 6
                 RowLayout {
                     Layout.fillWidth: true
-                    PC3.Label { text: "Notifiche" + (notifModel.count ? "  ·  " + notifModel.count : ""); font.weight: Font.DemiBold; opacity: 0.85; Layout.fillWidth: true }
-                    PC3.ToolButton { visible: notifModel.count > 1; text: "Riassumi"; icon.name: "mochaglass-ai-symbolic"; display: PC3.AbstractButton.TextBesideIcon
+                    PC3.Label { text: "Notifiche" + (avvisi.count ? "  ·  " + avvisi.count : ""); font.weight: Font.DemiBold; opacity: 0.85; Layout.fillWidth: true }
+                    PC3.ToolButton { visible: avvisi.count > 1; text: "Riassumi"; icon.name: "mochaglass-ai-symbolic"; display: PC3.AbstractButton.TextBesideIcon
                                      onClicked: root.summarizeNotifications() }
-                    PC3.ToolButton { visible: notifModel.count > 0; text: "Cancella"; icon.name: "edit-clear-history"; display: PC3.AbstractButton.TextBesideIcon
+                    PC3.ToolButton { visible: avvisi.count > 0; text: "Cancella"; icon.name: "edit-clear-history"; display: PC3.AbstractButton.TextBesideIcon
                                      onClicked: notifModel.clear(NotificationManager.Notifications.ClearExpired) }
                 }
-                PC3.Label { visible: notifModel.count === 0; text: root.dndOn ? "Non disturbare è acceso: le notifiche arrivano in silenzio." : "Nessuna notifica. Tutto tranquillo."
+                PC3.Label { visible: avvisi.count === 0; text: root.dndOn ? "Non disturbare è acceso: le notifiche arrivano in silenzio." : "Nessuna notifica. Tutto tranquillo."
                             opacity: 0.55; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); Layout.fillWidth: true; wrapMode: Text.WordWrap }
                 Repeater {
+                    id: avvisi      // il conto si prende da qui: quello del modello a volte resta a zero
                     model: notifModel
                     delegate: Rectangle {
                         required property int index
@@ -778,14 +827,16 @@ PlasmoidItem {
                                             elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.WordWrap; Layout.fillWidth: true
                                             opacity: 0.7; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
                             }
-                            PC3.ToolButton { icon.name: "window-close"; implicitWidth: 26; implicitHeight: 26; opacity: nma.containsMouse ? 0.8 : 0
+                            PC3.ToolButton { icon.name: "window-close"; implicitWidth: 26; implicitHeight: 26; opacity: activeFocus ? 1 : nma.containsMouse ? 0.8 : 0
                                              onClicked: notifModel.close(notifModel.index(index, 0)) }
                         }
                         MouseArea { id: nma; anchors.fill: parent; hoverEnabled: true; z: -1; acceptedButtons: Qt.LeftButton
-                                    onClicked: if (model.hasDefaultAction) { notifModel.invokeDefaultAction(notifModel.index(index, 0)); root.aperto = false } }
+                                    onClicked: apri()
+                                    function apri() { if (model.hasDefaultAction) { notifModel.invokeDefaultAction(notifModel.index(index, 0)); root.aperto = false } } }
+                        Premi { z: -1; activeFocusOnTab: !!model.hasDefaultAction && parent.visible; nome: model.summary || model.applicationName || ""; tinta: root.accent; onPremuto: nma.apri() }
                     }
                 }
-                PC3.Label { visible: notifModel.count > 4; text: "e altre " + (notifModel.count - 4) + "…"; opacity: 0.5; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
+                PC3.Label { visible: avvisi.count > 4; text: "e altre " + (avvisi.count - 4) + "…"; opacity: 0.5; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
             }
 
             RowLayout {
@@ -801,6 +852,7 @@ PlasmoidItem {
                 ActionButton { icon: "view-split-left-right"; tip: "Sfondi"; onClicked: { root.aperto = false; root.act("studio", "Sfondi") }
                                Layout.fillWidth: false; Layout.preferredWidth: implicitHeight }
             }
+        }
         }
     }
 }

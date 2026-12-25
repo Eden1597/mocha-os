@@ -1,6 +1,8 @@
 [Unit]
 Description=Mocha OS: porta nella home la versione installata
 # prima di KWin e della barra, così partono già con i file nuovi
+# non per gli utenti di sistema: quello della schermata di accesso si ritroverebbe tutta Mocha OS in casa
+ConditionUser=!@system
 Before=plasma-kwin_wayland.service plasma-plasmashell.service
 
 [Service]
