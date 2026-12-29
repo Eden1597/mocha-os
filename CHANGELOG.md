@@ -13,6 +13,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 ### Widget Musica
 
 - **Spotify suona subito:** scegli un brano, un album o un artista dalla ricerca e parte in sottofondo, senza aprire la finestra. Prima mostrava solo la sua ricerca. Se il brano non si trova, si apre la ricerca di Spotify come prima.
+- **La ricerca resta anche mentre suona:** nel widget grande c'è una lente nell'angolo in alto a destra. Prima spariva appena partiva la musica.
 - **Per trovarlo** il widget manda titolo e artista a ListenBrainz e, se serve, a Deezer, Spotify e MusicBrainz. Non serve collegare l'account.
 
 ## 0.9 — 24 dicembre 2026

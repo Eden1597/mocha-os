@@ -795,10 +795,24 @@ PlasmoidItem {
             }
         }
 
+        // grande, mentre suona qualcosa: la lente sta nell'angolo (nel piccolo è accanto al nome dell'app,
+        // senza niente in riproduzione è tra i comandi)
+        Item {
+            id: lente
+            visible: card.big && root.has
+            anchors.right: parent.right; anchors.top: parent.top
+            width: 34 * card.s; height: width
+            Rectangle { anchors.fill: parent; radius: width / 2; color: Qt.rgba(0, 0, 0, 0.45) }      // si legge anche sopra la copertina
+            Glyph { anchors.centerIn: parent; name: "search"; width: 18 * card.s; height: width; tint: "white" }
+            Press { anchors.fill: parent; radius: width / 2; pad: 0; onClicked: { searchWin.visible = true; searchWin.focusField() }
+                    Accessible.role: Accessible.Button; Accessible.name: "Cerca un brano" }
+        }
+
         // rotellina sopra il widget: volume del lettore
         WheelHandler { acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad; onWheel: e => root.wheel(e.angleDelta.y) }
         Rectangle {
             anchors.right: parent.right; anchors.top: parent.top
+            anchors.rightMargin: lente.visible ? lente.width + 8 * card.s : 0; anchors.topMargin: lente.visible ? (lente.height - height) / 2 : 0
             visible: opacity > 0; opacity: root.shownVol >= 0 ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
             width: volRow.implicitWidth + 16 * card.s; height: 24 * card.s; radius: height / 2
