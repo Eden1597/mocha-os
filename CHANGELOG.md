@@ -2,6 +2,13 @@
 
 Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una versione.
 
+## In arrivo — 29 dicembre 2026
+
+### Widget Musica
+
+- **Spotify suona subito:** scegli un brano, un album o un artista dalla ricerca e parte in sottofondo, senza aprire la finestra. Prima mostrava solo la sua ricerca. Se il brano non si trova, si apre la ricerca di Spotify come prima.
+- **Per trovarlo** il widget manda titolo e artista a ListenBrainz e, se serve, a Deezer, Spotify e MusicBrainz. Non serve collegare l'account.
+
 ## 1.2 — 24 dicembre 2026
 
 ### Programmi Windows

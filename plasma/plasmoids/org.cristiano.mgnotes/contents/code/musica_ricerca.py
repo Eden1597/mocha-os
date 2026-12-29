@@ -2,6 +2,7 @@
 
 risultati(testo) -> {"brani":[…], "album":[…], "playlist":[…], "artisti":[…]}
   ogni voce: {titolo, sotto, img, v (brano), list (raccolta)}
+brani(list) -> i primi brani di una raccolta, con titolo e artista
 primo_brano(list) -> videoId del primo brano di una raccolta
 """
 import json, urllib.parse, urllib.request
@@ -101,12 +102,23 @@ def risultati(testo):
         return {t: f.result() for t, f in fut.items()}
 
 
-def primo_brano(lista):
+def brani(lista, quanti=4):
+    """I primi brani di una raccolta: [{v, titolo, artista}]."""
     try:
         d = _post("next", {"playlistId": lista, "enablePersistentPlaylistPanel": True, "isAudioOnly": True})
     except Exception:
-        return ""
-    return _cerca(_cerca(d, "playlistPanelRenderer"), "videoId") or ""
+        return []
+    out = []
+    for c in (_cerca(d, "playlistPanelRenderer") or {}).get("contents") or []:
+        n = _cerca(c, "playlistPanelVideoRenderer")
+        if n and n.get("videoId"):
+            t, a = ("".join(r.get("text", "") for r in (n.get(k) or {}).get("runs") or []) for k in ("title", "longBylineText"))
+            out.append({"v": n["videoId"], "titolo": t, "artista": a.split(" • ")[0]})
+    return out[:quanti]
+
+
+def primo_brano(lista):
+    return next((x["v"] for x in brani(lista, 1)), "")
 
 
 if __name__ == "__main__":

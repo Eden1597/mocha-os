@@ -9,8 +9,9 @@
   musica_app.py risultati <testo> -> brani/album/playlist/artisti dal catalogo (musica_ricerca.py)
   musica_app.py suona <v> [list] [titolo] [artista]
                                   -> lo fa suonare nell'app in uso. Flow: ponte locale, senza mostrarla. Deezer: trova lo
-                                     stesso brano nel suo catalogo e lo apre lì. Spotify: apre la sua ricerca già scritta
-                                     (non dà gli identificativi dei brani senza account). Haruna e mpv: il video di YouTube.
+                                     stesso brano nel suo catalogo e lo apre lì. Spotify: trova lo stesso brano, album o
+                                     artista (musica_spotify.py) e lo fa partire senza mostrarla; se non lo trova apre la
+                                     sua ricerca già scritta. Haruna e mpv: il video di YouTube.
                                      Le altre: YouTube Music nel browser
 L'app scelta sta in ~/.config/mochaglass/widget-musica.json ({"app": "<desktop id>"}), scritto da Mocha Studio o dal widget.
 "auto" o file mancante = la prima installata tra le app note; "" = nessuna, il widget comanda solo quello che già suona."""
@@ -153,11 +154,11 @@ def _call(o, method, *a):
 # L'app parte nascosta: trasparente E ridotta a icona (solo ridotta si vedeva l'animazione della lampada).
 # Lo script resta caricato: quando poi apri tu la finestra, torna visibile.
 KWIN_TIENI = """
-const cls = "%s";
+const cls = %s;                          // l'app può chiamarsi in più modi (vedi _classi)
 const fino = Date.now() + %d * 1000;      // per questi secondi l'app non può comparire da sola
 const giaAperta = %s;
 function tieni(w) {
-    if (!w || (w.resourceClass + "").toLowerCase() !== cls || !w.normalWindow) return;
+    if (!w || cls.indexOf((w.resourceClass + "").toLowerCase()) < 0 || !w.normalWindow) return;
     if (!w.minimized && giaAperta && w.opacity > 0.5) return;     // era già a schermo: la lascio dov'è
     w.opacity = 0;
     w.minimized = true;
@@ -171,7 +172,22 @@ workspace.windowList().forEach(tieni);
 workspace.windowAdded.connect(tieni);
 """
 
+# Il contrario: l'app era nascosta ma adesso va vista
+KWIN_MOSTRA = """
+workspace.windowList().forEach(function (w) {
+    if (%s.indexOf((w.resourceClass + "").toLowerCase()) < 0 || !w.normalWindow) return;
+    w.opacity = 1;
+    w.minimized = false;
+});
+"""
+
 FLOW_PORTE = (47893, 47894, 47895)
+
+
+def _classi(app):
+    """I nomi che la finestra dell'app può avere per KWin: Spotify dichiara «spotify» ma in Wayland è «com.spotify.Client»."""
+    exe = os.path.basename(app["exec"].split()[0].strip('"')) if app.get("exec") else ""
+    return json.dumps(sorted({x.lower() for x in (app.get("wm"), app.get("id"), exe) if x and x != "flatpak"}))
 
 
 def _kwin(js, nome, secondi):
@@ -254,21 +270,81 @@ def _play_tra_poco(app, secondi=12):
     return False
 
 
+def _stato(app):
+    """(stato, brano) del lettore dell'app; ("", "") se non c'è ancora."""
+    try:
+        import dbus
+        p = dbus.Interface(_player(app), "org.freedesktop.DBus.Properties")
+        return (str(p.Get("org.mpris.MediaPlayer2.Player", "PlaybackStatus")),
+                str(p.Get("org.mpris.MediaPlayer2.Player", "Metadata").get("mpris:trackid", "")))
+    except Exception:
+        return "", ""
+
+
+def _parte(app, uri, prima, secondi):
+    """Aspetta che `uri` suoni davvero: il brano chiesto, oppure (album, artista, versione sostituita) uno diverso da `prima`.
+    Appena avviata, l'app si presenta come lettore prima di essere pronta e la richiesta va persa: la si ripete."""
+    ident = uri.rsplit(":", 1)[-1]
+    inizio = chiesto = time.time()
+    while time.time() - inizio < secondi:
+        time.sleep(0.25)
+        stato, ora = _stato(app)
+        if stato == "Playing" and ora and (ora.endswith(ident) or ora != prima
+                                           or (":track:" not in uri and time.time() - inizio > 2)):
+            return True
+        if stato and stato != "Playing" and time.time() - chiesto > 2:
+            chiesto = time.time()
+            try:
+                _call(_player(app), "OpenUri", uri)
+            except Exception:
+                pass
+    return False
+
+
+def _spotify(app, titolo, artista, lista):
+    """Fa partire in Spotify, senza mostrarlo, il brano (o l'album, l'artista, la playlist: `lista`) scelto nella ricerca."""
+    import musica_ricerca, musica_spotify
+    titolo = _pulito(titolo)
+    if lista.startswith("RDAO"):                                   # radio di un artista: il titolo è il suo nome
+        artista, uris = "", musica_spotify.artista(titolo)
+    elif lista:
+        primi = musica_ricerca.brani(lista)
+        coppie = [(x["artista"], _pulito(x["titolo"])) for x in primi]
+        uris = musica_spotify.album(titolo, artista, coppie) if lista.startswith("OLAK") else []
+        if not uris:                                               # le playlist di YouTube su Spotify non ci sono:
+            uris = next((u for a, t in coppie[:2] for u in [musica_spotify.brano(t, a)] if u), [])      # parte dal primo brano
+    else:
+        uris = musica_spotify.brano(titolo, artista)
+    for n, uri in enumerate(uris[:3]):
+        aperta = _player(app)
+        _kwin(KWIN_TIENI % (_classi(app), 8 if aperta else 30, "true" if aperta else "false"), "mocha-musica-tieni", 0)
+        prima = _stato(app)[1]
+        if aperta:
+            _call(aperta, "OpenUri", uri)
+        else:
+            _apri(app, uri)
+        if _parte(app, uri, prima, 5 if aperta else 20):
+            return {"ok": True, "come": "spotify", "uri": uri}
+    # non trovato, o Spotify non lo suona (per esempio manca l'accesso): si vede, con la ricerca già scritta
+    _kwin(KWIN_MOSTRA % _classi(app), "mocha-musica-tieni", 0)
+    uri = "spotify:search:" + urllib.parse.quote((titolo + " " + artista).strip())
+    o = _player(app)
+    if o:
+        import dbus
+        _call(o, "OpenUri", uri)
+        dbus.Interface(o, "org.mpris.MediaPlayer2").Raise()
+    else:
+        _apri(app, uri)
+    return {"ok": True, "come": "ricerca"}
+
+
 def suona(v="", lista="", titolo="", artista=""):
     """Fa suonare un risultato della ricerca nell'app in uso."""
     import musica_ricerca
     app = _app() or {}
     raccolta = bool(lista and not v)
     if _e(app, "spotify") and titolo:
-        uri = "spotify:search:" + urllib.parse.quote((_pulito(titolo) + " " + artista).strip())
-        o = _player(app)
-        if o:
-            _call(o, "OpenUri", uri)
-            import dbus
-            dbus.Interface(o, "org.mpris.MediaPlayer2").Raise()
-        else:
-            _apri(app, uri)
-        return {"ok": True, "come": "ricerca"}
+        return _spotify(app, titolo, artista, lista if raccolta else "")
     if _e(app, "deezer") and titolo:
         cosa = _deezer(titolo, artista, raccolta)
         if cosa:
@@ -296,7 +372,7 @@ def suona(v="", lista="", titolo="", artista=""):
         return {"ok": False, "motivo": "niente da suonare"}
     cls = (app.get("wm") or "flow").lower()
     aperta = _flow("ping")
-    _kwin(KWIN_TIENI % (cls, 8 if aperta else 30, "true" if aperta else "false"), "mocha-musica-tieni", 0)
+    _kwin(KWIN_TIENI % (_classi(app), 8 if aperta else 30, "true" if aperta else "false"), "mocha-musica-tieni", 0)
     if not aperta:
         subprocess.Popen(["gtk-launch", app["id"]], start_new_session=True,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -336,8 +412,7 @@ def avvia():
     if o:
         _call(o, "Play")
         return {"ok": True, "come": "play"}
-    cls = (app["wm"] or os.path.basename(app["exec"].split()[0].strip('"'))).lower()
-    _kwin(KWIN_TIENI % (cls, 30, "false"), "mocha-musica-tieni", 0)
+    _kwin(KWIN_TIENI % (_classi(app), 30, "false"), "mocha-musica-tieni", 0)
     subprocess.Popen(["gtk-launch", app["id"]], start_new_session=True,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(40):            # fino a 20 s: appena l'app si presenta come lettore, Play
