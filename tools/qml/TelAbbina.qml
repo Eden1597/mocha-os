@@ -55,7 +55,7 @@ ColumnLayout {
         Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; visible: a.fase === "codice" && !!a.passo.codice; size: 48; display: true; font.features: { "tnum": 1 }
               text: (a.passo.codice || "").replace(/(...)(...)/, "$1 $2") }
         Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 14; alpha: 0.75
-              text: a.fase === "attesa" ? "Quando compare la richiesta sull'iPhone, tocca «Abbina». Può metterci 15 secondi." : "Confronta con quello sull'iPhone. Se è diverso, premi «No»." }
+              text: a.fase === "attesa" ? a.passo.frase || "Quando compare la richiesta sull'iPhone, tocca «Abbina». Può metterci 15 secondi." : "Confronta con quello sull'iPhone. Se è diverso, premi «No»." }
         RowLayout { Layout.alignment: Qt.AlignHCenter; visible: a.fase === "codice" && !!a.passo.chiede; spacing: 12
             TelTasto { primary: true; text: "È uguale"; onClicked: tel.conferma(true) }
             TelTasto { text: "No"; onClicked: tel.conferma(false) } }

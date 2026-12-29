@@ -25,11 +25,20 @@ esac
 FINTO_BF = '''#!/usr/bin/env python3
 import json, os, sys
 def di(**k): print(json.dumps(k), flush=True)
+D = os.environ["FINTO"]
+def c(n): return os.path.exists(D + "/" + n)
 if sys.argv[1] == "pairing-devices-json":
-    print(json.dumps([{"mac": "AA:BB:CC:DD:EE:FF", "name": "iPhone di Prova"}])); sys.exit()
-open(os.environ["FINTO"] + "/argomenti", "w").write(" ".join(sys.argv[1:]))
+    if c("tolto") and not c("lontano"): os.remove(D + "/tolto")          # una ricerca nuova lo ritrova
+    print(json.dumps([] if c("tolto") else [{"mac": "AA:BB:CC:DD:EE:FF", "name": "iPhone di Prova"}])); sys.exit()
+open(D + "/argomenti", "a").write(" ".join(sys.argv[1:]) + "\\n")
+if sys.argv[1] == "pairing-forget":
+    di(event="confirmation", purpose="forget")
+    if sys.stdin.readline().strip() != "yes": sys.exit(2)
+    open(D + "/tolto", "w").close(); di(ok=True); sys.exit()
+if "--replace-saved-mac" in sys.argv and sys.argv[sys.argv.index("--replace-saved-mac") + 1] == sys.argv[2]: open(D + "/tolto", "w").close()
 di(event="confirmation", passkey="", purpose="bind")
 if sys.stdin.readline().strip() != "yes": di(ok=False, error="x"); sys.exit(2)
+if c("tolto"): di(ok=False, error="no longer available; scan again"); sys.exit(2)
 di(event="confirmation", passkey="012345")
 si = sys.stdin.readline().strip() == "yes"
 di(ok=si, **({} if si else {"error": "x"})); sys.exit(0 if si else 2)
@@ -157,6 +166,43 @@ class Finestra(Base):
         self.t.conferma(True)
         self.aspetta(lambda: v[-1]["fase"] == "permessi")
         self.assertIn("--replace-saved-mac 11:22:33:44:55:66", open(self.d + "/argomenti").read())
+
+    def _riabbina(self, legato, salvato):
+        if salvato:
+            self.scrivi("conf/blueferry/local.env", "BLUEFERRY_MAC=AA:BB:CC:DD:EE:FF\n")
+        v = self.fasi()
+        with mock.patch.object(T, "legato", return_value=legato):
+            self.t.abbinaTelefono("AA:BB:CC:DD:EE:FF")
+            self.aspetta(lambda: v[-1]["fase"] in ("codice", "errore"))
+        return v
+
+    def test_lo_stesso_iphone_di_nuovo(self):
+        """25/12/2026: riabbinare lo stesso iPhone lo cancellava e poi non lo trovava più."""
+        for legato, salvato in ((True, True), (True, False), (False, True)):
+            v = self._riabbina(legato, salvato)
+            self.assertEqual(v[-1]["fase"], "codice", (legato, salvato))
+            self.t.conferma(True)
+            self.aspetta(lambda: v[-1]["fase"] == "permessi")
+        self.assertNotIn("--replace-saved-mac", open(self.d + "/argomenti").read())
+
+    def test_riabbinare_un_iphone_che_non_si_vede(self):
+        self.scrivi("lontano", "")
+        v = self._riabbina(True, True)
+        self.assertEqual(v[-1]["fase"], "errore")
+        self.assertIn("Dissocia", v[-1]["frase"])
+
+    def test_avvisi_delle_app_restano_spenti(self):
+        """L'abbinamento li riaccende: se la scelta è spenti, tornano spenti e il resto del file non cambia."""
+        self.scrivi("conf/blueferry/local.env", "BLUEFERRY_MAC=AA:BB:CC:DD:EE:FF\nBLUEFERRY_ANCS_ENABLED=true\n")
+        env = self.d + "/conf/blueferry/local.env"
+        with mock.patch.object(T.subprocess, "run") as r:
+            T.rispetta_avvisi()
+            self.assertIn("ENABLED=true", open(env).read())
+            self.scrivi("conf/mochaglass/iphone-avvisi-spenti", "")
+            T.rispetta_avvisi()
+            T.rispetta_avvisi()
+            self.assertEqual(r.call_count, 1)                  # riavvia BlueFerry una volta sola
+        self.assertEqual(open(env).read(), "BLUEFERRY_MAC=AA:BB:CC:DD:EE:FF\nBLUEFERRY_ANCS_ENABLED=false\n")
 
     def test_codice_diverso(self):
         v = self.fasi()

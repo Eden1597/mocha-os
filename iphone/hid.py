@@ -250,7 +250,7 @@ class Hid:
 
         self.sent, self.dito, self.ultimo, self.attesa, self.quando = 0, False, (0, 0), None, 0.0
         GLib.timeout_add_seconds(5, self.report)
-        self.riletture, self.attesa_le, self.lontano = 0, 0, 0
+        self.riletture, self.attesa_le, self.lontano, self.chiamo = 0, 0, 0, False
         GLib.timeout_add_seconds(1, self.fai_rileggere)
         self.update_state()
 
@@ -298,6 +298,8 @@ class Hid:
         if not vivi:
             self.attesa_le = 0
             self.lontano += 1
+            if self.lontano % 10 == 3:
+                self.chiama_le(objs)
             if self.lontano > 30:                             # se n'è andato davvero: al ritorno si ricomincia
                 self.riletture = 0
             return True
@@ -314,6 +316,23 @@ class Hid:
             dbus.Interface(self.bus.get_object(BLUEZ, p), "org.bluez.Bearer.LE1").Disconnect(
                 reply_handler=lambda: None, error_handler=lambda e: print("rilettura non riuscita:", e.get_dbus_name(), file=sys.stderr, flush=True))
         return True
+
+    def chiama_le(self, objs):
+        """Il tocco passa solo dal Bluetooth LE. Lo apriva BlueFerry per gli avvisi delle app: con quelli spenti
+        non lo apre nessuno e i clic non arrivano (visto il 25/12/2026). Lo si chiede qui, finché la finestra è aperta."""
+        if self.chiamo:
+            return
+        for p, i in objs.items():
+            le = i.get("org.bluez.Bearer.LE1", {})
+            if str(i.get("org.bluez.Device1", {}).get("Modalias", "")).lower().startswith("bluetooth:v004c") and le.get("Bonded") and not le.get("Connected"):
+                self.chiamo = True
+
+                def fine(e=None):
+                    self.chiamo = False
+                    if e is None:
+                        print("collegamento del tocco aperto", flush=True)
+                dbus.Interface(self.bus.get_object(BLUEZ, p), "org.bluez.Bearer.LE1").Connect(reply_handler=fine, error_handler=fine, timeout=30)
+                return
 
     def fatal(self, err):
         print("errore BlueZ:", err, file=sys.stderr, flush=True)

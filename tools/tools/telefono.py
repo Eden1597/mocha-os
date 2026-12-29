@@ -63,10 +63,14 @@ def bf(metodo, firma="", *valori, interfaccia=MSG, attesa=20000):
 
 
 # ------------------------------------------------------------------ iPhone
+def _conf(nome):
+    return os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config"), nome)
+
+
 def _abbinato():
     """L'indirizzo dell'iPhone scelto in BlueFerry, o «»."""
     try:
-        with open(os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config"), "blueferry/local.env")) as f:
+        with open(_conf("blueferry/local.env")) as f:
             m = re.search(r"^BLUEFERRY_MAC=['\"]?([0-9A-Fa-f:]{17})", f.read(), re.M)
         return m.group(1).upper() if m else ""
     except OSError:
@@ -78,6 +82,33 @@ def _nome_bluetooth(mac):
         return proprieta("org.bluez", "/org/bluez/hci0/dev_" + mac.replace(":", "_"), "org.bluez.Device1", "Alias", sistema=True)
     except Guasto:
         return "iPhone"
+
+
+def legato(mac):
+    """Il Bluetooth del PC ha già un abbinamento con questo telefono."""
+    try:
+        return bool(proprieta("org.bluez", "/org/bluez/hci0/dev_" + mac.replace(":", "_"), "org.bluez.Device1", "Paired", sistema=True))
+    except Guasto:
+        return False
+
+
+def rispetta_avvisi():
+    """Chi non vuole gli avvisi delle app dell'iPhone ha il file «iphone-avvisi-spenti»: abbinare di nuovo li riaccende, qui si rispengono."""
+    env = _conf("blueferry/local.env")
+    try:
+        if not os.path.exists(_conf("mochaglass/iphone-avvisi-spenti")):
+            return
+        with open(env) as f:
+            testo = f.read()
+        nuovo = re.sub(r"^BLUEFERRY_ANCS_ENABLED=true$", "BLUEFERRY_ANCS_ENABLED=false", testo, flags=re.M)
+        if nuovo == testo:
+            return
+        with open(os.open(env + ".mocha", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+            f.write(nuovo)
+        os.replace(env + ".mocha", env)
+    except OSError:
+        return
+    subprocess.run(["systemctl", "--user", "restart", "blueferry.service"], capture_output=True)
 
 
 def attivo(unita):
@@ -323,6 +354,8 @@ def crea(vista="", segno=""):
 
         def _stato(self):
             i, k = iphone(), kdeconnect()
+            if i["permesso"] and i["contatti"]:              # abbinamento finito: solo ora si può riavviare BlueFerry
+                rispetta_avvisi()
             self.stato.emit(dict(i, kc=k, schermo=bool(shutil.which("uxplay")) and os.path.exists(os.path.join(HOME, ".config/systemd/user", IPHONE)), aperto=attivo(IPHONE),
                                  scrcpy=bool(shutil.which("scrcpy") and shutil.which("adb"))))
 
@@ -445,6 +478,25 @@ def crea(vista="", segno=""):
                 if mio != self.giro_abbina:
                     return
                 cmd, prima = ["blueferry", "pairing-complete", mac, "--interactive-agent"], _abbinato()
+                if prima == mac.upper() or legato(mac):
+                    # lo stesso iPhone di nuovo: BlueFerry 0.9.1 lo toglierebbe e poi non lo troverebbe più. Si toglie prima, e si ricerca
+                    self.abbina.emit({"fase": "attesa", "frase": "Tolgo il vecchio abbinamento e cerco di nuovo l'iPhone. Può metterci un minuto."})
+                    subprocess.run(["blueferry", "pairing-forget", mac, "--interactive-approval"], input="yes\n", capture_output=True, text=True)
+                    prima = ""
+                    for _ in range(3):
+                        if mio != self.giro_abbina:
+                            return
+                        r = subprocess.run(["blueferry", "pairing-devices-json", "--scan-seconds", "15"], capture_output=True, text=True)
+                        if mac.upper() in r.stdout.upper():
+                            break
+                    else:
+                        if mio == self.giro_abbina:
+                            self._stato()
+                            self.abbina.emit({"fase": "errore", "frase": "Non trovo più l'iPhone. In Impostazioni › Bluetooth tocca ⓘ accanto a questo PC, poi «Dissocia», resta lì e riprova."})
+                        return
+                    if mio != self.giro_abbina:
+                        return
+                    self.abbina.emit({"fase": "attesa"})
                 if prima:
                     cmd += ["--replace-saved-mac", prima]
                 p = self.aiuto = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
