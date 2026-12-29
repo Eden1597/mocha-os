@@ -47,6 +47,7 @@ presto.timeout.connect(function () {
         callDBus("org.cristiano.MochaAuto", "/org/cristiano/MochaAuto", "org.cristiano.MochaAuto", "Covered", t);
     }
     barre();
+    pieni();
 });
 
 // Le barre in alto e la finestra che ci arriva sotto, se c'è: icone e scritte si scuriscono sul chiaro (mochaglass-auto, barra.py).
@@ -71,6 +72,25 @@ function barre() {
     if (t === ultime) return;
     ultime = t;
     callDBus("org.cristiano.MochaAuto", "/org/cristiano/MochaAuto", "org.cristiano.MochaAuto", "Bars", t);
+}
+// Che cosa c'è sopra il posto dell'isola, schermo per schermo: «intero» (schermo intero) o «finestra». L'isola si ritira come le due barre.
+let pieno = "";
+function pieni() {
+    const tutte = workspace.stackingOrder, out = {};
+    workspace.screens.forEach(function (s) {
+        const o = s.geometry, m = o.x + o.width / 2;
+        const sotto = tutte.filter(function (w) {
+            const f = w.frameGeometry;
+            return w.normalWindow && !w.deleted && !w.minimized && (w.desktopFileName || w.fullScreen) && w.resourceClass !== "plasmashell"
+                && (w.onAllDesktops || w.desktops.indexOf(workspace.currentDesktop) >= 0)
+                && f.x < m + 100 && f.x + f.width > m - 100 && f.y < o.y + 35 && f.y + f.height > o.y;      // 36 = la barra «Sempre visibile»: lì l’isola resta
+        });
+        if (sotto.length) out[s.name] = sotto[sotto.length - 1].fullScreen ? "intero" : "finestra";
+    });
+    const t = JSON.stringify(out);
+    if (t === pieno) return;
+    pieno = t;
+    callDBus("org.cristiano.MochaAuto", "/org/cristiano/MochaAuto", "org.cristiano.MochaAuto", "Full", t);
 }
 function mosse() { calma.start(); presto.start(); }
 function segui(w) {

@@ -22,5 +22,16 @@ class T(unittest.TestCase):
         self.assertLess(B.mescola((1, 1, 1), {"top.bgMode": "custom", "top.bgColor": "#000000", "top.bgAlpha": .8})[0], .21)
 
 
+    def test_piena_sopra_una_finestra(self):
+        b = B.Barra.__new__(B.Barra)
+        b.ora = {}
+        b.barre = [{"schermo": "X", "lato": l, "x": 0, "y": 0, "w": 9, "h": 9, "sx": 0, "sy": 0, "area": [0, 0, 9, 9], "finestra": "f"} for l in ("left", "right")]
+        prima, B.valori = B.valori, dict
+        try:
+            self.assertEqual(b.calcola(), {"X": {"left": False, "right": False, "piene": ["left", "right"]}})
+        finally:
+            B.valori = prima
+
+
 if __name__ == "__main__":
     unittest.main()

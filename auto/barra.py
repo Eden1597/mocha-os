@@ -4,6 +4,8 @@ Lo script KWin mochaglass-screentime dice dove stanno le barre e quale finestra 
 quanto e' chiaro quello che c'e' dietro: lo sfondo di quello schermo oppure, se una finestra arriva sotto la barra,
 lo schermo vero (una foto in memoria, ridotta a un numero e buttata subito). La risposta va in
 ~/.local/share/mochaglass-accent/barra, che Panel Colorizer rilegge ogni secondo: {"DP-1": {"right": true}} = scure.
+Se la barra si nasconde da sola, sopra una finestra si vede solo richiamata dal bordo: li' e' piena come l'isola ("piene"),
+cosi' non si confonde con i pulsanti della finestra, e non serve nessuna foto.
 """
 import contextlib
 import glob
@@ -158,6 +160,11 @@ class Barra:
         for b in self.barre:
             prima = self.ora.get(b["schermo"], {}).get(b["lato"], False)
             rett = (b["x"], b["y"], b["w"], b["h"])
+            if b.get("finestra") and v.get("top.hiding", "dodgewindows") in ("dodgewindows", "autohide"):
+                d = out.setdefault(b["schermo"], {})
+                d[b["lato"]] = False
+                d["piene"] = d.get("piene", []) + [b["lato"]]
+                continue
             if b.get("finestra"):
                 c = sotto_finestra(rett, b["area"])       # c'e' gia' dentro anche il vetro della barra
             else:

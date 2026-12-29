@@ -23,7 +23,7 @@ function pannello(dove, lato, alto, nascondi) {
 }
 
 // ---- barra, a sinistra
-var s = pannello("top", "left", 36, "none");
+var s = pannello("top", "left", 36, "dodgewindows");
 metti_in(s, "luisbocanegra.panel.colorizer", "@top");
 var hover = metti_in(s, "org.cristiano.mochahover");
 hover.globalShortcut = "Alt+Space";
@@ -33,7 +33,7 @@ var tasti = s.addWidget("org.cristiano.mgkeys");
 tasti.globalShortcut = "Meta+/";
 
 // ---- barra, a destra
-var d = pannello("top", "right", 36, "none");
+var d = pannello("top", "right", 36, "dodgewindows");
 metti_in(d, "org.kde.plasma.systemtray");
 metti_in(d, "luisbocanegra.panel.colorizer", "@top");
 metti_in(d, "org.cristiano.quicktoggles");

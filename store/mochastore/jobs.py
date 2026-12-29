@@ -4,7 +4,7 @@ import os
 import re
 import signal
 
-from PySide6.QtCore import Property, QObject, QProcess, Signal
+from PySide6.QtCore import Property, QObject, QProcess, QTimer, Signal
 
 PCT_RE = re.compile(r"(?:Percentage:\s*(\d{1,3})\b)|(?:(\d{1,3})(?:[.,]\d+)?\s*%)")
 CANCEL_HINTS = ("not authorized", "dismissed", "non autorizzat", "authentication failed",
@@ -20,6 +20,8 @@ MESSAGES = {
     "cancelled": "Operazione annullata.",
     "error": "L'operazione non è riuscita.",
 }
+LOCK_HINT = "system-repo.lock"
+LOCK_MESSAGE = "Un altro programma sta usando i pacchetti: riprovo tra poco."
 _ids = itertools.count(1)
 STORE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -43,6 +45,10 @@ def classify_failure(code, output):
     return "error"
 
 
+def is_system_update(argv):
+    return argv[:1] == ["pkcon"] and "update" in argv
+
+
 class Job(QObject):
     changed = Signal()
     finished = Signal(str)          # stato finale
@@ -55,6 +61,8 @@ class Job(QObject):
         self.output = ""
         self.proc = None
         self.user_cancel = False
+        self.lock_tries = 0             # riprove automatiche per il lucchetto dei pacchetti
+        self.holding = False            # in attesa della riprova: la coda non lo avvia prima
 
     def _set(self, **kw):
         for k, v in kw.items():
@@ -96,6 +104,8 @@ class Job(QObject):
 
 
 class JobQueue(QObject):
+    LOCK_WAIT_MS = 15000
+    LOCK_MAX = 4
     changed = Signal()
     networkWarning = Signal(str)
     jobFinished = Signal(QObject)
@@ -115,6 +125,7 @@ class JobQueue(QObject):
 
     def cancel(self, job):
         if job.state == "queued":
+            job.holding = False
             job._set(state="cancelled", message=MESSAGES["cancelled"])
             self.changed.emit()
         elif job.state == "running" and job.proc and job.cancellable:
@@ -127,7 +138,7 @@ class JobQueue(QObject):
 
     def retry(self, job):
         if job.state in ("failed", "cancelled"):
-            job.output, job.user_cancel = "", False
+            job.output, job.user_cancel, job.lock_tries = "", False, 0
             job._set(state="queued", progress=0, message="")
             self.changed.emit()
             self._pump()
@@ -150,6 +161,7 @@ class JobQueue(QObject):
         if self.paused:
             return
         busy = {j.kind for j in self.jobs if j.state == "running"}
+        busy |= {j.kind for j in self.jobs if j.holding}
         for job in self.jobs:
             if job.state == "queued" and job.kind not in busy:
                 busy.add(job.kind)
@@ -186,7 +198,12 @@ class JobQueue(QObject):
     def _done(self, job, code):
         if job.state != "running":
             return
-        if code == 0:
+        update = is_system_update(job.argv)
+        if update and code not in (0, 5) and not job.user_cancel and LOCK_HINT in job.output \
+                and job.lock_tries < self.LOCK_MAX:
+            self._hold(job)
+            return
+        if code == 0 or (update and code == 5):     # 5: non resta niente da aggiornare
             job._set(state="done", progress=100, message="Completato.")
         elif job.user_cancel:
             job._set(state="cancelled", message=MESSAGES["cancelled"])
@@ -197,6 +214,22 @@ class JobQueue(QObject):
             job._set(state="cancelled" if why == "cancelled" else "failed",
                      message=MESSAGES[why] + detail)
         self._finish(job)
+
+    def _hold(self, job):
+        """Dopo un kernel nuovo akmods installa i suoi moduli appena finisce l'aggiornamento, e
+        PackageKit puo' dare errore anche se ha gia' installato tutto. Si aspetta e si riprova:
+        se non resta niente, pkcon esce con 5 e l'operazione risulta completata."""
+        job.lock_tries += 1
+        job.proc.deleteLater()
+        job.proc, job.output, job.holding = None, "", True
+        job._set(state="queued", progress=0, message=LOCK_MESSAGE)
+        self.changed.emit()
+        QTimer.singleShot(self.LOCK_WAIT_MS, self, lambda: self._release(job))
+
+    def _release(self, job):
+        if job.holding:
+            job.holding = False
+            self._pump()
 
     def _finish(self, job):
         if job.proc:

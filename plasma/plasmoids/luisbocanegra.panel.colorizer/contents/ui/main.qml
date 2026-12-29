@@ -235,6 +235,7 @@ PlasmoidItem {
     // MochaGlass patch barra: dietro la barra in alto e' chiaro, icone e scritte scure (lo decide mochaglass-auto, barra.py)
     readonly property color mochaInchiostro: "#1e1e2e"
     property bool mochaScuro: false
+    property bool mochaPiena: false // MochaGlass patch: sopra una finestra (barra.py, piene)
     Timer {
         interval: 1000; repeat: true; triggeredOnStart: true
         running: Plasmoid.location === PlasmaCore.Types.TopEdge
@@ -249,6 +250,7 @@ PlasmoidItem {
             const a = main.panelView?.alignment ?? 0;
             const lato = a & Qt.AlignLeft ? "left" : a & Qt.AlignRight ? "right" : "center";
             main.mochaScuro = v[lato] ?? Object.values(v)[0] ?? false;
+            main.mochaPiena = (v.piene ?? []).includes(lato);
         }
     }
 

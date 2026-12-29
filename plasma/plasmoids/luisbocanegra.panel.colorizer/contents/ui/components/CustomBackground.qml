@@ -105,7 +105,7 @@ Rectangle {
     property var itemConfig: Utils.getItemCfg(itemType, widgetName, widgetId, main.cfg, main.configurationOverrides, widgetProperties.busy, widgetProperties.needsAttention, widgetProperties.hovered, widgetProperties.expanded)
     property var cfg: itemConfig.settings
     property bool cfgOverride: itemConfig.override
-    property var bgColorCfg: cfg.backgroundColor
+    property var bgColorCfg: isPanel && main?.mochaPiena ? Object.assign({}, cfg.backgroundColor, { enabled: true, sourceType: 0, custom: "#06060a", alpha: 0.97, saturationEnabled: false, lightnessEnabled: false }) : cfg.backgroundColor // MochaGlass patch
     property var fgColorCfg: cfg.foregroundColor
     property int itemCount: 0
     property int maxDepth: 0

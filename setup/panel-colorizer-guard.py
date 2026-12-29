@@ -22,6 +22,9 @@ PATCHES = {
          r"hovered, main.plasmaVersion, inTray, main.systemTrayIconsReplacementEnabled ? main.panelColorizer : null); // " + TAG),
         (r"active: rect\.themeForegroundActive\n(\s*)foreground: rect\.fgColor\n",
          r"active: rect.themeForegroundActive || rect.mochaScuro\n\1foreground: rect.mochaScuro ? rect.main.mochaInchiostro : rect.fgColor\n"),
+        # richiamata sopra una finestra la barra e' piena come l'isola: niente pulsanti che traspaiono
+        (r"property var bgColorCfg: cfg\.backgroundColor\n",
+         r'property var bgColorCfg: isPanel && main?.mochaPiena ? Object.assign({}, cfg.backgroundColor, { enabled: true, sourceType: 0, custom: "#06060a", alpha: 0.97, saturationEnabled: false, lightnessEnabled: false }) : cfg.backgroundColor // ' + TAG + "\n"),
     ],
     "main.qml": [
         (r"(function updateScreenEdgeMargin\(\) \{\s*if \(!panelView \|\| !panelColorizer \|\| !isWayland\)\s*return;)(?!\s*// " + TAG + ")",
@@ -64,6 +67,8 @@ AGGIUNTE = [
     Binding { target: rect.mochaIcona; property: "isMask"; value: true; when: rect.mochaBianca }
     Binding { target: rect.mochaIcona; property: "color"; value: rect.main.mochaInchiostro; when: rect.mochaBianca }
 """),
+    ("main.qml", "    property bool mochaScuro: false\n", "    property bool mochaPiena: false // MochaGlass patch: sopra una finestra (barra.py, piene)\n"),
+    ("main.qml", "            main.mochaScuro = v[lato] ?? Object.values(v)[0] ?? false;\n", "            main.mochaPiena = (v.piene ?? []).includes(lato);\n"),
 ]
 
 changed, missing = [], []

@@ -37,7 +37,7 @@ class PanelsTest(unittest.TestCase):
         self.assertNotIn("\n", js)
         data = payload(js)
         self.assertEqual(data["dock"]["geo"]["height"], 72)
-        self.assertEqual(data["top"]["geo"]["hiding"], "none")
+        self.assertEqual(data["top"]["geo"]["hiding"], "dodgewindows")
 
     def test_no_panels(self):
         self.assertTrue(panels.apply(self.v, run=lambda js: "").startswith("saltato"))

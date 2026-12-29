@@ -34,6 +34,7 @@ IFACE = """<node><interface name="org.cristiano.MochaAuto">
   <method name="Windows"><arg type="s" name="json" direction="in"/></method>
   <method name="Places"><arg type="s" name="json" direction="in"/></method>
   <method name="Covered"><arg type="s" name="json" direction="in"/></method>
+  <method name="Full"><arg type="s" name="json" direction="in"/></method>
   <method name="Bars"><arg type="s" name="json" direction="in"/></method>
 </interface></node>"""
 
@@ -453,6 +454,12 @@ def main():
             with open(p + ".tmp", "w") as fh:
                 fh.write(params.unpack()[0])
             os.replace(p + ".tmp", p)
+        elif method == "Full":          # schermi dove una finestra occupa il posto dell'isola: island.py guarda la cartella
+            d = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mochaglass-isola")
+            os.makedirs(d, exist_ok=True)
+            with open(os.path.join(d, "sopra.tmp"), "w") as fh:
+                fh.write(params.unpack()[0])
+            os.replace(os.path.join(d, "sopra.tmp"), os.path.join(d, "sopra"))
         elif method == "Bars":          # dove stanno le barre in alto e che cosa hanno sotto
             colori.barre_nuove(params.unpack()[0])
         inv.return_value(None)

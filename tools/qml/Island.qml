@@ -223,6 +223,20 @@ QtObject {
     property Timer _noteEnd: Timer { id: noteEnd; interval: 7000
         onTriggered: root.notePaused ? restart() : root.dismissNote() }
 
+    // Con un'app ingrandita o a schermo intero l'isola si ritira, come le due barre. Avvisi, volume e attività nuove si
+    // affacciano qualche secondo; portando il mouse sul bordo in alto torna (non a schermo intero: lì il bordo è dell'app).
+    property string sopra: ""         // "", "finestra" o "intero"
+    property bool affacciata: false
+    property bool annuncio: false
+    onSopraChanged: { affacciata = false; annuncio = false }
+    readonly property string chi: { const i = items.find(x => x.key !== "music"); return i ? i.key : "" }
+    onChiChanged: if (chi !== "" && sopra !== "") { annuncio = true; annuncioEnd.restart() }
+    property Timer _annuncio: Timer { id: annuncioEnd; interval: 6000; onTriggered: root.annuncio = false }
+    readonly property bool ritirata: sopra !== "" && !open && !note && !flash && !annuncio && !affacciata && !replying && !typing
+    onRitirataChanged: win.updateMask()
+    property real via: ritirata ? 1 : 0
+    Behavior on via { NumberAnimation { duration: Theme.ms(260); easing.type: Easing.OutCubic } }
+
     readonly property bool shown: true
     function sync() { if (root.shown) { win.visible = true; win.updateMask() } }
     Component.onCompleted: sync()
@@ -231,6 +245,7 @@ QtObject {
         target: api
         function onChanged(s) {
             root.st = s
+            root.sopra = s.sopra || ""
             if (!s.done) root.animati = root.animati.filter(k => k.indexOf("done") !== 0)     // il prossimo download si anima di nuovo
             if (root.flash && Date.now() > root.flash.until) root.flash = null
             root.sync()
@@ -242,6 +257,7 @@ QtObject {
                     arg: a.id === "copyresult" ? c.result : a.id === "copyrgb" ? c.detail : a.id === "copyclean" ? c.detail.replace(/[^\d+A-Z]/gi, "") : c.detail })) }
             flashEnd.interval = (c.durata || 7000) + 100; flashEnd.restart()
         }
+        function onPosto(s) { root.sopra = s }
         function onVolume(v, muted, label) {
             if (!root.on("volume")) return
             root.flash = { key: "vol", kind: "generic", icon: muted || v === 0 ? "audio-volume-muted" : v < 34 ? "audio-volume-low" : v < 67 ? "audio-volume-medium" : "audio-volume-high",
@@ -268,24 +284,29 @@ QtObject {
     // ---------------------------------------------------------------- isola
     property Window _win: Window {
         id: win
-        width: 760; height: 520
+        width: 760; height: 526
         color: "transparent"
         title: "Mocha Island"
         visible: false
         LayerShell.Window.scope: "mochaglass-island"
         LayerShell.Window.layer: LayerShell.Window.LayerOverlay
         LayerShell.Window.anchors: LayerShell.Window.AnchorTop
-        LayerShell.Window.margins.top: 6
+        LayerShell.Window.margins.top: 0        // fino al bordo: è lì che il mouse la richiama
         LayerShell.Window.exclusionZone: -1
         LayerShell.Window.keyboardInteractivity: root.replying || root.typing ? LayerShell.Window.KeyboardInteractivityOnDemand
                                                                : LayerShell.Window.KeyboardInteractivityNone
 
         // solo l'isola riceve i clic: il resto della finestra e' trasparente anche al mouse
-        function updateMask() { if (scosta) api.setMask(win, 0, 0, 1, 1); else api.setMask(win, pill.x - 2, pill.y, pill.width + 4, pill.height + 4) }
+        function updateMask() {
+            if (scosta || (root.ritirata && root.sopra === "intero")) api.setMask(win, 0, 0, 1, 1)
+            else if (root.ritirata) api.setMask(win, Math.round(win.width / 2) - 100, 0, 200, 2)
+            else if (root.affacciata) api.setMask(win, pill.x - 2, 0, pill.width + 4, pill.height + 10)
+            else api.setMask(win, pill.x - 2, 6, pill.width + 4, pill.height + 4)
+        }
         // mentre scegli la zona di una foto l'isola si scosta: sotto ci sono gli strumenti per disegnare
         readonly property bool scosta: !!root.st.scosta
         onScostaChanged: updateMask()
-        contentItem.opacity: scosta ? 0 : 1
+        contentItem.opacity: scosta ? 0 : 1 - root.via
         // monitor: quello scelto (clic destro sull'isola lo cambia), altrimenti il principale di KDE
         function placeOn(name, force) {
             for (const s of Qt.application.screens) if (s.name === name) {
@@ -339,7 +360,7 @@ QtObject {
             readonly property real wantH: root.open ? Math.max(44, list.implicitHeight + 24)
                 : kind === "clock" ? 36 : kind === "note" ? face.implicitHeight + 36
                 : kind === "music" ? root.lp(44, 64) : kind === "timer" ? root.lp(44, 52) : kind === "fatto" ? 66 : 50
-            x: Math.round((win.width - width) / 2); y: 0
+            x: Math.round((win.width - width) / 2); y: 6 - 16 * root.via
             width: wantW; height: wantH
             radius: Math.min(26, height / 2)
             color: Qt.rgba(0.024, 0.024, 0.039, root.look.opacita !== undefined ? root.look.opacita : 0.97)
@@ -451,6 +472,14 @@ QtObject {
             }
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: win.nextScreen() }   // clic destro: sull'altro monitor
         }
+        Item {                                    // il bordo in alto, sopra l'isola
+            x: pill.x; width: pill.width; height: pill.height + 10
+            HoverHandler { id: bordo; enabled: root.sopra === "finestra"
+                onHoveredChanged: hovered ? (viaTimer.stop(), eccomi.restart()) : (eccomi.stop(), viaTimer.restart()) }
+            DropArea { anchors.fill: parent; enabled: root.ritirata; onEntered: (drag) => { root.affacciata = true; viaTimer.interval = 4000; viaTimer.restart(); drag.accepted = false } }
+        }
+        Timer { id: eccomi; interval: 180; onTriggered: if (bordo.hovered) { root.affacciata = true; win.updateMask() } }
+        Timer { id: viaTimer; interval: 700; onTriggered: { interval = 700; if (!bordo.hovered) { root.affacciata = false; win.updateMask() } } }
         Timer { id: openTimer; interval: 350; onTriggered: if (hover.hovered && !root.idle && !root.note && root.look.apriPassando !== false) root.open = true }
         Timer { id: closeTimer; interval: 600; onTriggered: { interval = 600; if (!hover.hovered && !root.typing) root.open = false } }
 

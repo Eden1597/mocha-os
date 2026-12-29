@@ -269,7 +269,7 @@ section("Pannelli e dock", "panels")
 group("Pannelli in alto")
 N("top.height", "Altezza", 36, 20, 80, 1, "px")
 B("top.floating", "Flottanti", True)
-CH("top.hiding", "Visibilità", "none", HIDING)
+CH("top.hiding", "Visibilità", "dodgewindows", HIDING)
 group("Vetro dei pannelli in alto")
 CH("top.bgMode", "Riempimento", "custom", [("system", "Colore del tema"), ("custom", "Colore scelto"),
    ("gradient", "Sfumatura"), ("accent", "Accento"), ("none", "Trasparente")])

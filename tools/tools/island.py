@@ -673,7 +673,7 @@ def main(cmd, args):
     if args[:1] == ["popup"]:                # dal servizio, dopo ogni chiusura dell'isola
         return give_back_popups()
     os.environ["QT_WAYLAND_SHELL_INTEGRATION"] = "layer-shell"     # prima di creare l'applicazione
-    from PySide6.QtCore import QObject, QTimer, Signal, Slot
+    from PySide6.QtCore import QFileSystemWatcher, QObject, QTimer, Signal, Slot
     from PySide6.QtGui import QIcon, QRegion
     from PySide6.QtWidgets import QApplication
     qapp = QApplication.instance() or QApplication(sys.argv[:1])   # i timer qui sotto ne hanno bisogno
@@ -693,6 +693,7 @@ def main(cmd, args):
         clip = Signal("QVariant")
         glow = Signal(str, bool)
         volume = Signal(int, bool, str)
+        posto = Signal(str)
         notif = Signal("QVariant")                   # una notifica da mostrare nell'isola
         notifGone = Signal(int)                      # chiusa dall'app o da Plasma
         said = Signal(str, bool)                     # esito di un comando rapido (testo, riuscito)
@@ -714,6 +715,10 @@ def main(cmd, args):
             self.t = QTimer(self)
             self.t.timeout.connect(self.poll)
             self.t.start(1000)
+            d = os.path.join(RUNTIME, "mochaglass-isola")          # l'isola si ritira subito, senza aspettare il giro dopo
+            os.makedirs(d, exist_ok=True)
+            self.guardia = QFileSystemWatcher([d], self)
+            self.guardia.directoryChanged.connect(lambda *_: self.posto.emit(self.leggi_sopra()))
             bus.signal_subscribe("org.kde.klipper", "org.kde.klipper.klipper", "clipboardHistoryUpdated",
                                  "/klipper", None, 0, self.on_clip)
             self.last_clip = ""
@@ -1388,6 +1393,7 @@ def main(cmd, args):
                 left = (datetime.datetime.fromisoformat(sd["at"]) - datetime.datetime.now()).total_seconds()
                 if 0 < left <= 30 * 60:
                     st["shutdown"] = {"verb": shutdown.VERBS[sd["verb"]][1], "end": int(time.time() + left)}
+            st["sopra"] = self.leggi_sopra()
             # sotto l'isola non ci sono finestre: musica e timer possono restare grandi (non sapendolo, si fanno piccoli)
             try:
                 p = os.path.join(RUNTIME, "mochaglass-isola-coperta")
@@ -1412,6 +1418,18 @@ def main(cmd, args):
             if dump != self.last_dump:            # il QML lavora solo quando qualcosa cambia davvero
                 self.last_dump = dump
                 self.changed.emit(st)
+
+        def leggi_sopra(self):
+            """Che cosa occupa il posto dell'isola sul suo monitor: "", "finestra" o "intero" (lo scrive mochaglass-auto)."""
+            p = os.path.join(RUNTIME, "mochaglass-isola", "sopra")
+            try:
+                segno = (os.stat(p).st_mtime_ns, self.conf.get("monitor"))
+            except OSError:
+                return ""
+            if segno != getattr(self, "_segno_sopra", None):
+                d = core.load_json(p, {})
+                self._sopra, self._segno_sopra = (d.get(self.islandScreen(), "") if isinstance(d, dict) else ""), segno
+            return self._sopra
 
         def log_music(self, m):
             """Brani ascoltati oggi, per "Dove eravamo" (tiene due settimane)."""

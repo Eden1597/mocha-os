@@ -1,4 +1,7 @@
+import os
+import tempfile
 import unittest
+from unittest import mock
 from PySide6.QtCore import QCoreApplication, QEventLoop, QTimer
 from mochastore import jobs as J
 
@@ -121,3 +124,71 @@ class ReviewFixesJobsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LockTest(unittest.TestCase):
+    """pkcon finto: ogni avvio consuma una riga del copione (codice di uscita)."""
+    LOCK = 'Errore irreversibile: Failed to acquire system repo lock for reading, lock located at "/var/lib/dnf/system-repo.lock"'
+
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.addCleanup(self.d.cleanup)
+        f = os.path.join(self.d.name, "pkcon")
+        with open(f, "w") as h:
+            h.write("#!/bin/sh\necho x >> %s/avvii\nn=$(wc -l < %s/avvii)\n"
+                    "c=$(sed -n ${n}p %s/copione)\n[ \"$c\" = 1 ] && echo '%s'\nexit $c\n"
+                    % (self.d.name, self.d.name, self.d.name, self.LOCK))
+        os.chmod(f, 0o755)
+        p = mock.patch.dict(os.environ, PATH=self.d.name + ":" + os.environ["PATH"])
+        p.start(); self.addCleanup(p.stop)
+        self.q = J.JobQueue()
+        self.q.LOCK_WAIT_MS = 150
+
+    def script(self, *codes):
+        with open(os.path.join(self.d.name, "copione"), "w") as h:
+            h.write("".join("%d\n" % c for c in codes))
+
+    def runs(self):
+        with open(os.path.join(self.d.name, "avvii")) as h:
+            return len(h.readlines())
+
+    def test_lock_after_success_becomes_done(self):
+        self.script(1, 5)
+        job = self.q.submit("t", ["pkcon", "-y", "--plain", "update"], "rpm")
+        wait(lambda: job.holding)
+        self.assertEqual((job.state, job.message), ("queued", J.LOCK_MESSAGE))
+        wait(lambda: not job.active)
+        self.assertEqual((job.state, self.runs()), ("done", 2))
+
+    def test_lock_gives_up(self):
+        self.script(*[1] * 9)
+        job = self.q.submit("t", ["pkcon", "-y", "--plain", "update"], "rpm")
+        wait(lambda: not job.active)
+        self.assertEqual((job.state, self.runs()), ("failed", 1 + self.q.LOCK_MAX))
+
+    def test_cancel_while_holding(self):
+        self.script(1, 0)
+        job = self.q.submit("t", ["pkcon", "-y", "--plain", "update"], "rpm")
+        wait(lambda: job.holding)
+        self.q.cancel(job)
+        wait(lambda: False, 400)
+        self.assertEqual((job.state, self.runs()), ("cancelled", 1))
+
+    def test_next_job_waits_for_held_one(self):
+        self.script(1, 0)
+        a = self.q.submit("a", ["pkcon", "-y", "--plain", "update"], "rpm")
+        wait(lambda: a.holding)
+        b = self.q.submit("b", ["sh", "-c", "true"], "rpm")
+        self.assertEqual((a.state, b.state), ("queued", "queued"))
+        wait(lambda: not b.active)
+        self.assertEqual((a.state, b.state), ("done", "done"))
+
+    def test_other_errors_and_install_do_not_retry(self):
+        self.script(4)
+        a = self.q.submit("a", ["pkcon", "-y", "--plain", "update"], "rpm")
+        wait(lambda: not a.active)
+        self.assertEqual((a.state, self.runs()), ("failed", 1))
+        self.script(4, 1)
+        b = self.q.submit("b", ["pkcon", "-y", "--plain", "install", "vlc"], "rpm")
+        wait(lambda: not b.active)
+        self.assertEqual((b.state, self.runs()), ("failed", 2))

@@ -2,14 +2,20 @@
 
 Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una versione.
 
-## In arrivo — 29 dicembre 2026
+## 1.2 — 29 dicembre 2026
+
+### Tutto lo schermo alle app
+
+- **Le tre pillole si ritirano** quando un'app è ingrandita, a schermo intero o ci passa sotto: l'app usa anche lo spazio in alto. Si riaffacciano portando il mouse sul bordo in alto, con lo sfondo pieno come l'isola.
+- **A schermo intero (giochi, film, desktop remoto) il bordo resta all'app:** nessuna pillola torna col mouse. L'isola mostra solo volume, avvisi urgenti e attività nuove, per qualche secondo.
+- **Per tornare a prima:** Mocha Studio › Pannelli e dock › Visibilità › «Sempre visibile».
 
 ### Widget Musica
 
 - **Spotify suona subito:** scegli un brano, un album o un artista dalla ricerca e parte in sottofondo, senza aprire la finestra. Prima mostrava solo la sua ricerca. Se il brano non si trova, si apre la ricerca di Spotify come prima.
 - **Per trovarlo** il widget manda titolo e artista a ListenBrainz e, se serve, a Deezer, Spotify e MusicBrainz. Non serve collegare l'account.
 
-## 1.2 — 24 dicembre 2026
+## 0.9 — 24 dicembre 2026
 
 ### Programmi Windows
 
