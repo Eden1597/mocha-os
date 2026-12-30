@@ -18,6 +18,13 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Sblocco continuo:** l'orologio della schermata di blocco diventa quello dell'isola e le finestre tornano al loro posto.
 - **Tolte da Studio** tre regolazioni che non facevano più niente: pulsanti di accensione del menu, opacità delle schede, opacità della selezione di Hover.
 
+### Mocha AI
+
+- **Stessa forma del resto:** a sinistra la conversazione e le azioni pronte divise per argomento, con la ricerca. In basso si scrive, da qualunque pagina.
+- **Si può ricominciare** una conversazione da capo, senza chiudere la finestra.
+- **Impostazioni più chiare:** in alto che IA usi, sotto una riga per scelta, chiave e modello. Ora la chiave si può togliere e il modello può tornare automatico.
+- **Se cambi IA** mentre la finestra è aperta, se ne accorge da sola.
+
 ### Mocha TV
 
 - **Il film scelto riparte da solo:** TMDB aveva cambiato la sua pagina e si apriva sempre la ricerca. Ora c'è anche una seconda fonte.

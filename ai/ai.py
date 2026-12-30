@@ -160,7 +160,13 @@ def status():
         sdk = False
     key = bool(load_conf().get("key") or os.environ.get("ANTHROPIC_API_KEY")
                or os.path.isdir(os.path.join(HOME, ".config/anthropic")))
-    return {"sdk": sdk, "key": key, "backend": "api"}
+    return {"sdk": sdk, "key": key, "backend": "api", "fuori": key and not load_conf().get("key")}      # fuori: la chiave l'ha messa qualcun altro
+
+
+def nome(s=None):
+    """Il nome dell'IA scelta, da mostrare: «Claude», «Gemini»…"""
+    s = s or status()
+    return re.sub(r"\s*\(.*\)$", "", s.get("provider") or "Claude").replace("Altro", "Un altro servizio")
 
 
 def collegata(s=None):

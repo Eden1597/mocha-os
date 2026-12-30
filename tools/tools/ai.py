@@ -47,6 +47,7 @@ class Api(QObject):
     scelta = Signal(str, str)          # domanda, opzioni in JSON [{testo, sotto, danger}]
     nonSo = Signal(str, str)           # che cosa dire, voci dell'elenco vicine in JSON [[etichetta, frase]]
     apriElenco = Signal()
+    iaCambiata = Signal()
     allegatiCambiati = Signal()
     delta = Signal(str)
     risposta = Signal(str)             # quello che dice il PC da solo: testo semplice, non Markdown
@@ -62,6 +63,7 @@ class Api(QObject):
         self._allegati, self._opzioni = [], {}
         self._numero = 0
         self._fallito = False
+        self._ia = (self.ia, self.chi, ai.backend())
 
     @Property("QVariant", constant=True)
     def status(self):
@@ -75,18 +77,41 @@ class Api(QObject):
     def firstLabel(self):
         """Cosa mostrare nella chat al posto di un documento intero."""
         m = re.match(r"Questo è il contenuto del file «(.+?)»", self._first)
-        return ("📄 " + m.group(1) + " — di cosa parla?") if m else ""
+        return ("«" + m.group(1) + "»: di cosa parla?") if m else ""
 
     @Property(str, constant=True)
     def image(self):
         return self._shown
 
-    @Property(bool, constant=True)
+    @Slot()
+    def aggiorna(self):
+        """La finestra è tornata davanti: nelle Impostazioni si può aver collegato o cambiato l'IA."""
+        ora = (self.ia, self.chi, ai.backend())
+        if ora != self._ia:
+            self._ia = ora
+            self.chat = ai.make_chat()
+            self.iaCambiata.emit()
+
+    @Property(bool, notify=iaCambiata)
     def ia(self):
         """C'è un'IA collegata? Senza, la finestra mostra subito le azioni pronte."""
         return ai.collegata(self.status)
 
-    @Property("QVariantList", constant=True)
+    @Property(str, notify=iaCambiata)
+    def chi(self):
+        """L'IA collegata, col suo nome."""
+        return ai.nome(self.status)
+
+    @Slot()
+    def nuova(self):
+        """Si ricomincia da capo: conversazione, domande in sospeso e allegati."""
+        self.chat = ai.make_chat()
+        self._opzioni = {}
+        self._allegati = []
+        self._image = self._shown
+        self.allegatiCambiati.emit()
+
+    @Property("QVariantList", notify=iaCambiata)
     def chips(self):
         if self._image:
             return LENS_CHIPS if self.ia else [c for c in LENS_CHIPS if c[1] == ESTRAI]

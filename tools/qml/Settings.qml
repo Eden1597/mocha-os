@@ -176,7 +176,14 @@ Window {
         case "app": return { sopra: "Browser predefinito", titolo: s.browser || "Nessuno", sotto: "Le altre app predefinite sono qui sotto." }
         case "account": return { sopra: "Il tuo account", titolo: s.user || "Il tuo utente", foto: s.face || "", sotto: "Amministratore di questo PC.", tasto: "Modifica", fai: () => api.open("kcm", "kcm_users") }
         case "sistema": return { sopra: (s.about || {}).host || "", titolo: (s.about || {}).name || "Mocha OS", sotto: (s.about || {}).base || "" }
-        case "ai": return { titolo: "Chiedi a Mocha", sotto: "Risponde e fa cose sul PC. Senza un'IA collegata usa i suoi comandi." }
+        case "ai": {
+            const a = s.ai, va = !!a && a.sdk && a.key
+            return { sopra: va ? "IA scelta" : "", titolo: !a ? "Un momento…" : va ? s.aiNome || "Claude" : "Funziona già, senza IA",
+                     sotto: !a ? "" : !va ? "Volume, file, app e promemoria li fa il PC da solo. Un'IA serve per le domande libere, i riassunti e le traduzioni."
+                          : a.backend === "code" ? "Con il tuo abbonamento, tramite Claude Code: niente chiave, conta nei limiti dell'abbonamento."
+                          : a.local ? "Gira su questo PC: le domande non escono da qui." : "Con la tua chiave, salvata solo su questo PC.",
+                     tasto: "Apri Mocha AI", fai: () => api.open("cmd", "chiedi") }
+        }
         case "accessibilita": return { titolo: "Il PC si adatta a te", sotto: "Testo più grande, contrasto, lettura dello schermo e tasti più facili." }
         }
         return null
@@ -305,7 +312,7 @@ Window {
                 SectionTitle { text: "ALTRE IMPOSTAZIONI"; visible: win.cat && win.cat.items.length; Layout.topMargin: 6 }
                 GridLayout {
                     Layout.fillWidth: true; columns: body.width > 760 ? 2 : 1; rowSpacing: 10; columnSpacing: 10
-                    Repeater { model: win.cat ? win.cat.items : []; Tile { required property var modelData; item: modelData; Layout.fillWidth: true } }
+                    Repeater { model: win.cat ? win.cat.items.filter(i => i.id !== "chiedi") : []; Tile { required property var modelData; item: modelData; Layout.fillWidth: true } }
                 }
             }
         }
@@ -493,114 +500,78 @@ Window {
         ToggleCard { icon: "preferences-desktop-wallpaper-symbolic"; title: "Sfondi vivi"; on: !!win.st.vivi
                      status: win.st.vivi ? "Lo sfondo respira e segue il meteo (pausa in Gioco)" : "Sfondo fermo"
                      onToggled: v => api.toggle("vivi", v) } }
+    component RigaIa: RowLayout {          // una riga della scheda: che cos'è, come sta, il suo comando
+        id: ri
+        property string titolo
+        property string sotto
+        property bool allarme: false
+        Layout.fillWidth: true; Layout.minimumHeight: 56; spacing: 14
+        ColumnLayout { Layout.fillWidth: true; Layout.minimumWidth: 160; spacing: 2
+            Txt { Layout.fillWidth: true; text: ri.titolo; size: 14; font.weight: Font.DemiBold }
+            Txt { Layout.fillWidth: true; visible: text !== ""; text: ri.sotto; size: 12; alpha: ri.allarme ? 1 : 0.6; color: ri.allarme ? Theme.peach : Qt.rgba(0.804, 0.839, 0.957, alphaVera); wrapMode: Text.WordWrap } }
+    }
     Component { id: qAi
-        Card {
-            pad: 22
-            readonly property var a: win.st.ai || ({ sdk: false, key: false })
-            ColumnLayout {
-                width: parent.width; spacing: 14
-                RowLayout { spacing: 14
-                    Rectangle { width: 46; height: 46; radius: 16
-                        gradient: Gradient { orientation: Gradient.Horizontal
-                            GradientStop { position: 0; color: Theme.accent } GradientStop { position: 1; color: Qt.lighter(Theme.accent, 1.35) } }
-                        Txt { anchors.centerIn: parent; text: "✦"; size: 22; color: Theme.crust; font.weight: Font.Bold } }
+        ColumnLayout {
+            id: ia
+            readonly property var a: win.st.ai || ({})
+            readonly property var modelli: win.st.aiModels || []
+            readonly property bool conChiave: !!a.backend && a.backend !== "code" && !a.local
+            spacing: 18
+            Component.onCompleted: api.loadAiModels()
+            Card {
+                Layout.fillWidth: true
+                ColumnLayout { width: parent.width; spacing: 8
+                    Txt { text: "Intelligenza artificiale"; size: 16; font.weight: Font.Bold }
+                    Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6; text: "Le domande partono solo quando le fai tu. Appunti e schermo si leggono solo se lo chiedi." }
+                    RigaIa { titolo: "Quale IA usare"; sotto: ia.a.backend === "code" && !ia.a.sdk ? "Con l'abbonamento serve Claude Code: installalo o scegli un'altra IA" : "Claude, un'altra IA in rete o una che gira sul PC"
+                        Scelta { nome: "Quale IA usare"; larghezza: 320; valore: ia.a.backend || ""; opzioni: (win.st.aiProviders || []).map(p => ({ v: p.id, t: p.name })); onScelto: v => { chiave.text = ""; api.setAiBackend(v) } } }
+                    RigaIa { visible: ia.a.backend === "api"; titolo: "Libreria di Claude"; sotto: ia.a.sdk ? "Installata" : "Serve per usare la chiave. Si apre un terminale e chiede la password."
+                        Btn { visible: !ia.a.sdk; text: "Installa"; onClicked: api.installAi() } }
+                    RigaIa { visible: ia.a.backend === "custom"; titolo: "Indirizzo"; sotto: "Quello del servizio, di solito finisce con /v1"
+                        Campo { id: base; nome: "Indirizzo"; esempio: "https://…/v1"; Layout.preferredWidth: 280; Layout.fillWidth: true; Layout.maximumWidth: 280
+                                readonly property string salvato: ia.a.base || ""
+                                onSalvatoChanged: if (!scrive) text = salvato
+                                Component.onCompleted: text = salvato
+                                onAccettato: api.setAiBase(text) }
+                        Btn { visible: base.text.trim() !== base.salvato; text: "Salva"; onClicked: api.setAiBase(base.text) } }
+                    RigaIa { visible: ia.conChiave; titolo: "Chiave"
+                        sotto: ia.a.fuori ? "La prendo da un altro programma del PC. Se ne incolli una, uso quella." : ia.a.key ? "Salvata su questo PC. Per cambiarla incollane un'altra." : ia.a.backend === "api" ? "La trovi in console.anthropic.com › API Keys" : ia.a.where ? "La trovi in " + ia.a.where : "Te la dà il servizio che usi"
+                        Campo { id: chiave; nome: "Chiave"; segreto: true; esempio: ia.a.key ? "Nuova chiave" : "Incolla qui la chiave"; Layout.preferredWidth: 280; Layout.fillWidth: true; Layout.maximumWidth: 280
+                                function salva() { if (text.trim().length > 10) { api.saveAiKey(text); text = "" } }
+                                onAccettato: salva() }
+                        Btn { visible: chiave.text !== ""; enabled: chiave.text.trim().length > 10; opacity: enabled ? 1 : 0.45; text: "Salva"; onClicked: chiave.salva() }
+                        Btn { visible: !!ia.a.key && !ia.a.fuori && chiave.text === ""; danger: true; conferma: true; text: "Togli"; onClicked: api.saveAiKey("") } }
+                    RigaIa { visible: !!ia.a.provider && (ia.a.key || ia.a.local); titolo: "Modello"
+                        readonly property bool niente: !win.st.aiCerca && !ia.modelli.length
+                        allarme: niente
+                        sotto: win.st.aiCerca ? "Cerco i modelli…" : !niente ? (ia.a.model ? "L'hai scelto tu" : "Lo sceglie Mocha AI") : ia.a.local ? "Non risponde. Apri " + (win.st.aiNome || "il programma") + " e riprova." : ia.a.backend === "custom" ? "Nessun modello trovato. Controlla indirizzo, chiave e connessione." : "Nessun modello trovato. Controlla la chiave e la connessione."
+                        Btn { visible: parent.niente; text: "Riprova"; onClicked: api.loadAiModels() }
+                        Scelta { visible: !parent.niente && !win.st.aiCerca; nome: "Modello"; larghezza: 320; valore: ia.a.model || ""
+                                 opzioni: [{ v: "", t: "Scelto in automatico" }].concat((ia.a.model && !ia.modelli.includes(ia.a.model) ? [ia.a.model] : []).concat(ia.modelli).map(m => ({ v: m, t: m })))
+                                 onScelto: v => api.setAiModel(v) } }
+                }
+            }
+            Card {
+                Layout.fillWidth: true
+                RowLayout { width: parent.width; spacing: 14
+                    Chip { icon: "audio-input-microphone-symbolic"; strong: !!(win.st.voice || {}).pronta }
                     ColumnLayout { Layout.fillWidth: true; spacing: 2
-                        Txt { text: (win.st.ai || {}).sdk && (win.st.ai || {}).key ? "Mocha AI è pronta" : "Collega un'IA a Mocha AI"; size: 16; font.weight: Font.DemiBold }
+                        Txt { text: "Dettatura"; size: 14; font.weight: Font.DemiBold }
                         Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6
-                              text: "Le azioni pronte (volume, file, promemoria…) funzionano già così. Un'IA serve per le domande libere: scegli quella che preferisci. Le domande partono solo quando le fai tu; appunti e schermo solo se li chiedi." } }
-                }
-                // quale IA: Claude (abbonamento o chiave) oppure un'altra
-                Txt { text: "Quale IA usi?"; size: 13; font.weight: Font.DemiBold; alpha: 0.75 }
-                Flow { Layout.fillWidth: true; spacing: 8
-                    Repeater { model: win.st.aiProviders || []
-                        Rectangle {
-                            required property var modelData
-                            readonly property bool sel: (win.st.ai || {}).backend === modelData.id
-                            width: pl.implicitWidth + 28; height: 34; radius: 17
-                            color: sel ? Theme.accent : Qt.rgba(1, 1, 1, pm.containsMouse ? 0.12 : 0.07)
-                            Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-                            Txt { id: pl; anchors.centerIn: parent; text: modelData.name; size: 13; font.weight: sel ? Font.Bold : Font.Normal
-                                  color: sel ? Theme.crust : Theme.text }
-                            Tocca { id: pm; pieno: sel; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                        onClicked: api.setAiBackend(modelData.id) } } } }
-                // con Claude Code: niente da configurare
-                RowLayout { visible: (win.st.ai || {}).backend === "code"; Layout.fillWidth: true; spacing: 12
-                    Rectangle { width: 26; height: 26; radius: 13; color: Theme.green
-                        Txt { anchors.centerIn: parent; text: "✓"; size: 12; font.weight: Font.Bold; color: Theme.crust } }
-                    Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 14
-                          text: "Usa il tuo abbonamento a Claude tramite Claude Code: nessuna chiave e nessun costo in più (conta nei limiti d'uso dell'abbonamento)." } }
-                // Claude con chiave: serve la libreria
-                RowLayout { visible: (win.st.ai || {}).backend === "api"; Layout.fillWidth: true; spacing: 12
-                    Rectangle { width: 26; height: 26; radius: 13; color: (win.st.ai || {}).sdk ? Theme.green : Qt.rgba(1, 1, 1, 0.1)
-                        Txt { anchors.centerIn: parent; text: (win.st.ai || {}).sdk ? "✓" : "1"; size: 12; font.weight: Font.Bold; color: (win.st.ai || {}).sdk ? Theme.crust : Theme.text } }
-                    Txt { Layout.fillWidth: true; text: (win.st.ai || {}).sdk ? "Libreria di Claude installata" : "Installa la libreria di Claude (python3-anthropic, chiede la password)"; size: 14; wrapMode: Text.WordWrap }
-                    Btn { visible: !(win.st.ai || {}).sdk; text: "Installa"; onClicked: api.installAi() }
-                }
-                // IA sul PC: niente chiave
-                RowLayout { visible: !!(win.st.ai || {}).local; Layout.fillWidth: true; spacing: 12
-                    Rectangle { width: 26; height: 26; radius: 13; color: Theme.green
-                        Txt { anchors.centerIn: parent; text: "✓"; size: 12; font.weight: Font.Bold; color: Theme.crust } }
-                    Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 14
-                          text: (win.st.ai || {}).provider + " gira su questo PC: nessuna chiave, e le domande non escono dal computer. Tienilo aperto mentre usi Mocha AI." } }
-                // indirizzo (solo «Altro»)
-                RowLayout { visible: (win.st.ai || {}).backend === "custom"; Layout.fillWidth: true; spacing: 8
-                    Rectangle { Layout.fillWidth: true; implicitHeight: 40; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
-                        border.width: baseIn.activeFocus ? 2 : 0; border.color: Theme.accent
-                        TextInput { Destro {} id: baseIn; selectionColor: Theme.alpha(Theme.accent, 0.5); anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
-                            color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(13 * Theme.testo); clip: true; text: (win.st.ai || {}).base || ""
-                            onAccepted: api.setAiBase(text)
-                            Txt { visible: baseIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "https://…/v1"; size: 13; alpha: 0.6 } } }
-                    Btn { text: "Usa"; onClicked: api.setAiBase(baseIn.text) } }
-                // chiave
-                RowLayout { visible: (win.st.ai || {}).backend !== "code" && !(win.st.ai || {}).local; Layout.fillWidth: true; spacing: 12
-                    Rectangle { width: 26; height: 26; radius: 13; color: (win.st.ai || {}).key ? Theme.green : Qt.rgba(1, 1, 1, 0.1)
-                        Txt { anchors.centerIn: parent; text: (win.st.ai || {}).key ? "✓" : "2"; size: 12; font.weight: Font.Bold; color: (win.st.ai || {}).key ? Theme.crust : Theme.text } }
-                    ColumnLayout { Layout.fillWidth: true; spacing: 6
-                        Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 14
-                              text: (win.st.ai || {}).key ? "Chiave salvata su questo PC (puoi sostituirla)"
-                                  : (win.st.ai || {}).backend === "api" ? "Incolla la tua chiave API di Claude (da console.anthropic.com › API Keys)"
-                                  : "Incolla la tua chiave di " + ((win.st.ai || {}).provider || "") + ((win.st.ai || {}).where ? " (da " + (win.st.ai || {}).where + ")" : "") }
-                        RowLayout { Layout.fillWidth: true; spacing: 8
-                            Rectangle { Layout.fillWidth: true; implicitHeight: 40; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
-                                border.width: keyIn.activeFocus ? 2 : 0; border.color: Theme.accent
-                                TextInput { Destro {} id: keyIn; selectionColor: Theme.alpha(Theme.accent, 0.5); anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
-                                    echoMode: TextInput.Password; color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(13 * Theme.testo); clip: true
-                                    onAccepted: { api.saveAiKey(text); text = "" }
-                                    Txt { visible: keyIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: (win.st.ai || {}).backend === "api" ? "sk-ant-…" : "Chiave API…"; size: 13; alpha: 0.6 } } }
-                            Btn { text: "Salva"; enabled: keyIn.text.length > 10; onClicked: { api.saveAiKey(keyIn.text); keyIn.text = "" } }
-                        }
-                    }
-                }
-                // modello (le altre IA): quelli che l'IA offre davvero
-                ColumnLayout { visible: !!(win.st.ai || {}).provider; Layout.fillWidth: true; spacing: 8
-                    Component.onCompleted: api.loadAiModels()
-                    Txt { text: "Modello" + ((win.st.ai || {}).model ? ": " + (win.st.ai || {}).model : " (scelto in automatico)"); size: 13; font.weight: Font.DemiBold; alpha: 0.75 }
-                    Txt { visible: !(win.st.aiModels || []).length; Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6
-                          text: (win.st.ai || {}).key ? "Nessun modello trovato: controlla la chiave o che il programma sia aperto." : "Dopo la chiave compaiono qui i modelli disponibili." }
-                    Flow { Layout.fillWidth: true; spacing: 6
-                        Repeater { model: win.st.aiModels || []
-                            Rectangle {
-                                required property var modelData
-                                readonly property bool sel: (win.st.ai || {}).model === modelData
-                                width: ml.implicitWidth + 22; height: 30; radius: 15
-                                color: sel ? Theme.alpha(Theme.accent, 0.3) : Qt.rgba(1, 1, 1, mm.containsMouse ? 0.12 : 0.06)
-                                border.width: sel ? 1 : 0; border.color: Theme.accent
-                                Txt { id: ml; anchors.centerIn: parent; text: modelData; size: 12 }
-                                Tocca { id: mm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                            onClicked: api.setAiModel(modelData) } } } } }
-                // dettatura vocale (sul PC, niente audio in rete)
-                RowLayout { Layout.fillWidth: true; spacing: 12
-                    Chip { icon: "audio-input-microphone-symbolic" }
-                    ColumnLayout { Layout.fillWidth: true; spacing: 2
-                        Txt { text: "Dettatura vocale"; size: 14; font.weight: Font.DemiBold }
-                        Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12; alpha: 0.6
-                              text: (win.st.voice || {}).pronta ? "Pronta, anche senza internet: Windows + Alt + D per dettare in qualunque app, Ctrl+D in Mocha AI e in Hover."
-                                    : "Parli e Mocha scrive. Tutto resta sul PC: serve scaricare una volta il motore e il modello italiano (circa 500 MB)." } }
-                    Btn { visible: !(win.st.voice || {}).pronta; text: "Attiva"; primary: true; onClicked: api.setupVoice() }
-                    Txt { visible: !!(win.st.voice || {}).pronta; text: "✓"; size: 16; color: Theme.green }
-                }
-                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12; alpha: 0.6
-                      text: "Scorciatoie: Windows + X per chiedere, Windows + Shift + X per Mocha Lens. In Hover scrivi «?» e la domanda. Ctrl+D per dettare." }
+                              text: (win.st.voice || {}).pronta ? "Pronta, anche senza Internet. La tua voce resta sul PC." : "Parli e Mocha scrive. La tua voce resta sul PC: si scaricano una volta sola circa 500 MB." } }
+                    Btn { visible: !!win.st.voice && !win.st.voice.pronta; text: "Attiva"; onClicked: api.setupVoice() } }
+            }
+            Card {
+                Layout.fillWidth: true
+                ColumnLayout { width: parent.width; spacing: 12
+                    Txt { text: "Scorciatoie"; size: 16; font.weight: Font.Bold }
+                    GridLayout { Layout.fillWidth: true; columns: width > 620 ? 2 : 1; columnSpacing: 24; rowSpacing: 8
+                        Repeater { model: [["Windows + X", "Apri Mocha AI"], ["Windows + Shift + X", "Chiedi di un pezzo di schermo"], ["Windows + Alt + D", "Detta in qualunque app"],
+                                           ["Ctrl + D", "Detta in Mocha AI e in Hover"], ["F1", "Tutte le azioni, in Mocha AI"], ["?", "In Hover, prima di una domanda"]]
+                            RowLayout { required property var modelData; Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: 10
+                                Rectangle { implicitWidth: tasti.implicitWidth + 16; implicitHeight: 26; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.08)
+                                    Txt { id: tasti; anchors.centerIn: parent; text: modelData[0]; size: 12; font.weight: Font.DemiBold; color: Theme.accent } }
+                                Txt { Layout.fillWidth: true; text: modelData[1]; size: 13; alpha: 0.8 } } } } }
             }
         } }
     Component { id: qBrowser

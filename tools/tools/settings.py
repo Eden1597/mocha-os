@@ -218,6 +218,7 @@ class Api(Pagine):
             sys.path.insert(0, AI_DIR)
             import ai
             s["ai"] = ai.status()
+            s["aiNome"] = ai.nome(s["ai"])
             s["aiProviders"] = ([{"id": "code", "name": "Claude · abbonamento"}, {"id": "api", "name": "Claude · chiave API"}]
                                 + [{"id": k, "name": v["name"]} for k, v in ai.PROVIDERS.items()])
         except Exception:
@@ -481,10 +482,16 @@ class Api(Pagine):
         sys.path.insert(0, AI_DIR)
         import ai
         b = ai.backend()
-        self._state["aiModels"] = []
+        self._state.update(aiModels=[], aiCerca=b in ai.PROVIDERS)
         self.stateChanged.emit()
+
+        base = ai.provider_base(b) if b in ai.PROVIDERS else ""
+
+        def cerca():
+            trovati = ai.list_models(b)[:14]
+            return {"aiModels": trovati, "aiCerca": False} if ai.backend() == b and ai.provider_base(b) == base else {}      # nel frattempo è cambiato qualcosa
         if b in ai.PROVIDERS:
-            self._later(lambda: {"aiModels": ai.list_models(b)[:14]})
+            self._later(cerca)
 
     @Slot(str)
     def setAiBackend(self, which):
