@@ -72,3 +72,48 @@ function closed(window) {
 
 effects.windowAdded.connect(opened);
 effects.windowClosed.connect(closed);
+
+// ------------------------------------------------------------------ dock e barre che si nascondono
+// Quando un'app prende tutto lo schermo la dock e le due barre si ritirano, e tornano dal bordo. KWin le nasconde di
+// colpo: a farle scorrere sarebbe "Finestre a comparsa scorrevoli", spento per i popup (vedi sopra). Qui scivolano
+// verso il loro bordo e tornano da li'. Se cambi idea a meta' strada tornano indietro da dove sono.
+function fuori(w) {
+    const g = w.geometry, s = w.screen ? w.screen.geometry : null;
+    if (!g || !s) return null;
+    const lati = [
+        { d: g.y - s.y, x: 0, y: -g.height, ok: g.width >= g.height },
+        { d: s.y + s.height - g.y - g.height, x: 0, y: g.height, ok: g.width >= g.height },
+        { d: g.x - s.x, x: -g.width, y: 0, ok: g.width < g.height },
+        { d: s.x + s.width - g.x - g.width, x: g.width, y: 0, ok: g.width < g.height },
+    ].filter(l => l.ok).sort((a, b) => a.d - b.d);
+    return { value1: lati[0].x, value2: lati[0].y };
+}
+
+function scorri(w, viene) {
+    const mia = viene ? "mochaDentro" : "mochaFuori", altra = viene ? "mochaFuori" : "mochaDentro";
+    if (w[altra]) {
+        const torna = redirect(w[altra], Effect.Backward);
+        if (torna) return;
+        cancel(w[altra]);
+        delete w[altra];
+    }
+    if (w[mia]) {
+        if (redirect(w[mia], Effect.Forward)) return;
+        cancel(w[mia]);
+        delete w[mia];
+    }
+    const via = fuori(w), qui = { value1: 0, value2: 0 };
+    if (!via || effects.hasActiveFullScreenEffect) return;
+    w[mia] = animate({ window: w, duration: animationTime(viene ? 280 : 240), curve: viene ? QEasingCurve.OutCubic : QEasingCurve.InCubic, animations: [
+        { type: Effect.Translation, from: viene ? via : qui, to: viene ? qui : via },
+        { type: Effect.Opacity, from: viene ? 0 : 1, to: viene ? 1 : 0 },
+    ] });
+}
+
+function segui(w) {
+    if (!w.dock || w.mochaSeguita || !w.windowHiddenChanged) return;
+    w.mochaSeguita = true;
+    w.windowHiddenChanged.connect(function () { scorri(w, w.visible); });
+}
+effects.windowAdded.connect(segui);
+effects.stackingOrder.forEach(segui);

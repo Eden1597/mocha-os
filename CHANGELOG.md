@@ -4,6 +4,10 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ## 1.3 — 30 dicembre 2026
 
+### Dock e barre
+
+- **La dock e le barre in alto scorrono** verso il bordo quando un'app è ingrandita, e tornano allo stesso modo. Prima sparivano di netto.
+
 ### Una sola forma per tutto
 
 - **Gli strumenti si aprono in una finestra sola,** con la stessa disposizione delle Impostazioni. Se chiudi mentre uno sta lavorando, finisce e ti avvisa.
