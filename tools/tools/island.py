@@ -1827,11 +1827,11 @@ def main(cmd, args):
 
         @Slot(result=str)
         def primaryScreen(self):
-            r = subprocess.run(["kscreen-doctor", "-j"], capture_output=True, text=True)
             try:
+                r = subprocess.run(["kscreen-doctor", "-j"], capture_output=True, text=True, timeout=3)
                 outs = [o for o in json.loads(r.stdout)["outputs"] if o.get("enabled")]
                 return min(outs, key=lambda o: o.get("priority", 99))["name"]
-            except (ValueError, KeyError):
+            except (ValueError, KeyError, OSError, subprocess.TimeoutExpired):
                 return ""
 
     api = Api()

@@ -112,6 +112,9 @@ def config():
     colori = "\n".join(b for b in re.split(r"\n(?=\[)", schema) if re.match(r"\[(Colors:|ColorEffects:|WM)", b))
     font = "%s,%d,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
     c = {}
+    # il lilla dello schema diventa il pesca di partenza: la prima schermata di accesso si vede prima che l'accento sia applicato
+    rgb = ", ".join(str(int(ACCENTO[i:i + 2], 16)) for i in (1, 3, 5))
+    colori = re.sub(r"180, ?190, ?254", rgb, colori)
     c["kdeglobals"] = colori.rstrip() + "\n\n" + "\n".join([
         "[General]", "AccentColorFromWallpaper=false", "ColorScheme=CatppuccinMochaGlass",
         "TerminalApplication=kitty", "TerminalService=kitty.desktop", "XftAntialias=true", "XftHintStyle=hintslight",

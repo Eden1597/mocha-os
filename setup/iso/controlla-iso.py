@@ -23,7 +23,8 @@ KS = os.path.join(QUI, "mocha-os.ks")
 # cose di questo PC che non vanno nella ISO, di proposito
 FUORI = {"mochaglass-archivio": "copie vecchie", "mochaglass-docs": "documentazione", "mochaglass-fixes": "strumenti di chi sviluppa",
          "mochaglass-promo": "presentazione", "mochaglass-tv": "dati di Mocha TV",
-         "mochaglass-notes": "note personali", "mochaglass-temi": "temi fatti da te, con le tue foto"}
+         "mochaglass-notes": "note personali", "mochaglass-temi": "temi fatti da te, con le tue foto",
+         "mochaglass-fotocamera": "il modello lo scarica fotocamera.sh"}
 # file che un motore web lascia nel profilo: dentro ci sono accessi e cronologia
 BROWSER = re.compile(r"(?i)(cookies(-journal)?|login data.*|web data.*|history(-journal)?|local storage|session storage|indexeddb|"
                      r"service worker|favicons(-journal)?|visited links|network persistent state|.*\.leveldb)$")

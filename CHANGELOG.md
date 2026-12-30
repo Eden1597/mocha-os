@@ -9,6 +9,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Lo sfondo vivo pesa circa la metà, o meno:** con la pioggia da 76% a 40% di un core, con la neve da 88% a 29%, con le nuvole da 25% a 15%. Anche la scheda grafica lavora molto meno.
 - **Un servizio in meno:** a guardare quali app sono aperte ora ci pensa uno solo, per Modalità Gioco e profili insieme.
 - **Posta e calendario** usano meno memoria: tolti quattro account vuoti mai configurati.
+- **L'isola** carica il calendario solo quando lo apri o se mostra il prossimo impegno, e non si blocca più se il desktop è fermo.
 - **Il widget Musica** non dà più errori quando un brano non ha il testo.
 
 ### Strumenti più chiari
@@ -19,6 +20,9 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ### Installazione
 
+- **La chiavetta si avvia prima:** non rifà più a ogni avvio un lavoro che lasciava lo schermo nero per 22 secondi.
+- **I PC con 3 GB di memoria** si possono installare davvero: prima l'installatore li rifiutava pur dicendo che bastavano.
+- **Nel dock l'installatore ha un'icona sola,** e la prima schermata di accesso è già color pesca.
 - **Chi aggiorna dalla 1.0** trova le pillole che si ritirano e nessun resto dei servizi tolti.
 
 ## 0.10 — 29 dicembre 2026

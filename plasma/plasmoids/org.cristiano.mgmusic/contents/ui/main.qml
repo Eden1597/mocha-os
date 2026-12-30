@@ -572,7 +572,7 @@ PlasmoidItem {
                         id: th
                         anchors.left: parent.left; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter
                         width: 46; height: 46
-                        Image { id: thi; anchors.fill: parent; source: rw.modelData.img || ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; visible: false }
+                        Image { id: thi; anchors.fill: parent; source: rw.modelData.img || ""; fillMode: Image.PreserveAspectCrop; sourceSize.width: 160; asynchronous: true; visible: false }
                         Rectangle { id: thm; anchors.fill: parent; radius: rw.tondo ? width / 2 : 9; visible: false; layer.enabled: true }
                         MultiEffect { anchors.fill: parent; source: thi; maskEnabled: true; maskSource: thm }
                         Rectangle { anchors.fill: parent; radius: thm.radius; color: Qt.rgba(0, 0, 0, 0.45); visible: rp.containsMouse || rw.busy

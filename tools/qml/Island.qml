@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import org.kde.layershell as LayerShell
-import org.kde.plasma.workspace.calendar as PlasmaCalendar
 import Mocha
 import "segni.js" as Segni
 
@@ -108,8 +107,7 @@ QtObject {
         if (!root.rest.impegno) { nextEvent = ""; return }
         let best = null; const now = Date.now(), end = new Date(root.clock.getFullYear(), root.clock.getMonth(), root.clock.getDate() + 1).getTime()
         try {
-            cal.displayedDate = root.clock
-            for (const e of (cal.daysModel.eventsForDate(root.clock) || [])) {
+            for (const e of root.impegniDel(root.clock)) {
                 if (e.isAllDay) continue
                 const t = e.startDateTime.getTime()
                 if (t >= now && (!best || t < best.at)) best = { at: t, title: e.title }
@@ -681,9 +679,16 @@ QtObject {
     }
 
     // ---------------------------------------------------------------- mese e impegni (isola aperta)
-    property var _plugins: PlasmaCalendar.EventPluginsManager { id: plugins; enabledPlugins: ["pimevents", "holidaysevents"] }
-    property var _cal: PlasmaCalendar.Calendar { id: cal; days: 7; weeks: 6; firstDayOfWeek: 1; today: new Date()
-        Component.onCompleted: daysModel.setPluginsManager(plugins) }
+    // il calendario di KDE si porta dietro mezza posta (28 MB): si carica solo se l'isola mostra il prossimo impegno o quando apri il mese
+    property bool calServe: false
+    property var _cal: Loader { id: cal; asynchronous: true; active: root.calServe || !!root.rest.impegno; source: "GiornataEventi.qml"
+        onLoaded: root.updateNextEvent() }
+    function maiuscola(s) { return s.charAt(0).toUpperCase() + s.slice(1) }
+    function impegniDel(giorno, mostrato) {
+        if (!cal.item) return []
+        cal.item.mostra(mostrato || giorno)
+        return cal.item.del(giorno)
+    }
 
     component Agenda: RowLayout {
         id: ag
@@ -698,11 +703,10 @@ QtObject {
         function key(d) { return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate() }
         function load() {
             if (!active) return
-            cal.displayedDate = month
             const out = [], m = {}, today = new Date(guarda.getFullYear(), guarda.getMonth(), guarda.getDate())
             for (let i = 0; i < (scelto ? 1 : 7); i++) {
                 const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i)
-                for (const e of (cal.daysModel.eventsForDate(day) || []))
+                for (const e of root.impegniDel(day, month))
                     out.push({ day: i, at: e.isAllDay ? day.getTime() : e.startDateTime.getTime(), allDay: e.isAllDay,
                                title: e.title, color: e.eventColor || root.acc })
             }
@@ -714,12 +718,12 @@ QtObject {
             out.sort((a, b) => a.at - b.at)
             for (let i = 0; i < 42; i++) {
                 const d = new Date(month.getFullYear(), month.getMonth(), 1 - ((month.getDay() + 6) % 7) + i)
-                if ((cal.daysModel.eventsForDate(d) || []).length) m[key(d)] = true
+                if (root.impegniDel(d, month).length) m[key(d)] = true
             }
             for (const e of out) m[key(new Date(e.at))] = true
             events = out.slice(0, 6); marks = m
         }
-        onActiveChanged: { if (active) { shift = 0; scelto = null; Qt.callLater(load) } }
+        onActiveChanged: { if (active) { root.calServe = true; shift = 0; scelto = null; Qt.callLater(load) } }
         onMonthChanged: Qt.callLater(load)
         onSceltoChanged: Qt.callLater(load)
         Timer { interval: 1500; running: ag.active; repeat: true; onTriggered: ag.load() }   // gli eventi arrivano da Akonadi con calma
@@ -779,7 +783,7 @@ QtObject {
                     ColumnLayout { Layout.fillWidth: true; spacing: 0
                         Txt { Layout.fillWidth: true; text: modelData.title; size: 13; font.weight: Font.DemiBold }
                         Txt { size: 12; alpha: 0.6
-                              text: (ag.scelto ? (modelData.allDay ? "Tutto il giorno" : "") : modelData.day === 0 ? "Oggi" : modelData.day === 1 ? "Domani" : new Date(modelData.at).toLocaleDateString(Qt.locale(), "dddd"))
+                              text: (ag.scelto ? (modelData.allDay ? "Tutto il giorno" : "") : modelData.day === 0 ? "Oggi" : modelData.day === 1 ? "Domani" : root.maiuscola(new Date(modelData.at).toLocaleDateString(Qt.locale(), "dddd")))
                                     + (modelData.allDay ? "" : (ag.scelto ? "" : " · ") + Qt.formatTime(new Date(modelData.at), "HH:mm")) + (modelData.reminder ? " · promemoria" : "") } }
                 }
             }

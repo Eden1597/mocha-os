@@ -177,9 +177,10 @@ def notify(title, body="", icon="preferences-desktop-theme", actions=None, wait=
 
 def osd(text, icon="preferences-desktop-theme"):
     """Pillola OSD di Mocha OS (la stessa di volume e luminosita')."""
-    subprocess.run(["gdbus", "call", "--session", "--dest", "org.kde.plasmashell", "--object-path",
-                    "/org/kde/osdService", "--method", "org.kde.osdService.showText", icon, text],
-                   capture_output=True)
+    # senza aspettare: se il desktop è fermo non si ferma anche chi chiama (l'isola)
+    subprocess.Popen(["gdbus", "call", "--session", "--timeout", "3", "--dest", "org.kde.plasmashell", "--object-path",
+                      "/org/kde/osdService", "--method", "org.kde.osdService.showText", icon, text],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
 def _ritorno(app):

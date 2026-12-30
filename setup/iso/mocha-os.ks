@@ -299,12 +299,17 @@ systemctl enable mocha-nome.service
 echo "mocha-os" > /etc/hostname
 # SSH spento: la regola che lo tiene spento può essere installata dopo openssh, che allora si è già acceso
 systemctl disable sshd.service sshd.socket
+# i registri li tiene già journald, e nessuno programma comandi con «at»
+systemctl disable rsyslog.service atd.service || true
 # firewall: le regole da PC di casa, che le portava fedora-release. Con quelle da server anche solo guardarne lo stato chiede la password
 ln -sfn org.fedoraproject.FirewallD1.desktop.policy.choice /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy
 ln -sfn org.fedoraproject.FirewallD1.desktop.rules.choice /usr/share/polkit-1/rules.d/org.fedoraproject.FirewallD1.rules
 # ogni PC deve nascere con la sua identità, non con quella della macchina che costruisce
 : > /etc/machine-id
 rm -f /var/lib/systemd/random-seed /root/anaconda-ks.cfg /root/original-ks.cfg
+# la cache delle librerie è già pronta: senza questo segno ldconfig la rifà a ogni avvio della chiavetta (22 secondi di schermo nero)
+ldconfig
+touch /etc/.updated /var/.updated
 %end
 
 %post --nochroot --erroronfail
