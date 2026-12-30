@@ -41,7 +41,10 @@ PlasmoidItem {
     // ---- stile da Mocha Studio (chiave studioStyle, JSON); ripieghi = aspetto originale
     readonly property var ms: { try { return JSON.parse(Plasmoid.configuration.studioStyle || "{}") || {} } catch (e) { return {} } }
     function sv(k, d) { const x = ms[k]; return (x === undefined || x === null) ? d : x }
-    readonly property color fg: Kirigami.Theme.textColor
+    // il colore del testo a finestra attiva, sempre: Kirigami.Theme seguirebbe la finestra che ospita il widget (la barra)
+    // e, con quella non attiva, i testi uscivano spenti. Stessa riga in Hover
+    SystemPalette { id: tavolozza; colorGroup: SystemPalette.Active }
+    readonly property color fg: tavolozza.windowText
     property string page: "home"            // home | all | recenti | spegni
     readonly property bool searching: query.length > 0
     property string query: ""
