@@ -38,7 +38,7 @@ asuser cat "$UH/.config/kcminputrc" > "$GH/.config/kcminputrc.tmp" 2>/dev/null &
 for t in MochaAccent MochaAccent-cursors; do
   [ -d "$UH/.local/share/icons/$t" ] || continue
   TMP=$(mktemp -d "$GH/.local/share/icons/.sync-XXXXXX")
-  if asuser tar -C "$UH/.local/share/icons" -chf - "$t" 2>/dev/null | tar -C "$TMP" --no-same-owner -xf - 2>/dev/null \
+  if asuser tar -C "$UH/.local/share/icons" --hard-dereference -chf - "$t" 2>/dev/null | tar -C "$TMP" --no-same-owner -xf - 2>/dev/null \
      && [ -d "$TMP/$t" ]; then
     rm -rf "$GH/.local/share/icons/$t"
     mv "$TMP/$t" "$GH/.local/share/icons/$t"

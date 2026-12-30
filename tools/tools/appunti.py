@@ -2,7 +2,7 @@
 
   mt.py appunti
 
-Le tre scorciatoie di sempre restano: Meta+V (cronologia di KDE), Meta+Shift+V (Incolla come…), Meta+Alt+T (Testo rapido).
+Le tre scorciatoie di sempre restano: Meta+V (cronologia di KDE), Meta+Shift+V (Incolla come…), Meta+Alt+T (Frasi pronte).
 """
 import ast
 import os

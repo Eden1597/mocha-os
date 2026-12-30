@@ -12,7 +12,9 @@
    ~/.local/state/mochaglass-screentime/AAAA-MM-GG.json, letto dal widget "Tempo d'uso".
 4. Posti delle finestre: lo stesso script dice dove stanno (app e posizione, mai i titoli). Restano in
    ~/.local/state/mochaglass-auto/posti/AAAA-MM-GG.json, per "Dove eravamo > Riapri questo momento".
-5. Barra in alto: icone e scritte scure quando dietro e' chiaro (barra.py).
+5. Profili per app (mochaglass-modes/profili.py): una modalita' che si accende con OBS, videochiamate, film.
+   Prima era un servizio a parte, che ogni 5 secondi rileggeva gli stessi programmi di questo.
+6. Barra in alto: icone e scritte scure quando dietro e' chiaro (barra.py).
 """
 import json
 import os
@@ -201,8 +203,8 @@ def gioco_del_menu(cartella="/sys/fs/cgroup/user.slice/user-%d.slice/user@%d.ser
     return False
 
 
-def c_e_un_gioco():
-    c = cmdlines()
+def c_e_un_gioco(c=None):
+    c = cmdlines() if c is None else c
     return steam_game_running(c) or altro_gioco(c) or gioco_del_menu()
 
 
@@ -254,6 +256,15 @@ class Auto:
         self.posti_di, self.posti_oggi = "", []
         self.spenta = False                 # modalita' Gioco spenta a mano mentre si gioca
         self.infos = {}
+        self.profili = None
+        try:
+            import importlib.util               # non con sys.path: li' c'e' un altro «runner»
+            s = importlib.util.spec_from_file_location("profili", os.path.join(os.path.dirname(MODES), "profili.py"))
+            self.profili = importlib.util.module_from_spec(s)
+            s.loader.exec_module(self.profili)
+        except Exception as e:
+            self.profili = None
+            print("profili:", e, flush=True)
         self.load_day()
         # avvio a schermo sbloccato con un profilo rimasto da un blocco precedente: lo rimette
         if self.saved_profile:
@@ -397,8 +408,14 @@ class Auto:
         if time.monotonic() - self.dirty_at >= SAVE_EVERY:
             self.save_day()
             self.dirty_at = time.monotonic()
+        aperti = cmdlines()
         try:
-            playing = not os.path.exists(GIOCO_SPENTO) and c_e_un_gioco()
+            if self.profili:
+                self.profili.step(aperti)
+        except Exception as e:              # un guasto qui non deve fermare il resto
+            print("profili:", e, flush=True)
+        try:
+            playing = not os.path.exists(GIOCO_SPENTO) and c_e_un_gioco(aperti)
             if not playing:
                 self.spenta = False
                 if not self.owned:

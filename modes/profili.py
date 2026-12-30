@@ -89,8 +89,9 @@ def decide(rule, current_mode, own):
     return None
 
 
-def step():
-    rule = wanted(cmdlines(), enabled())
+def step(righe=None):
+    """Un controllo. righe: programmi aperti, se chi chiama li ha appena letti (mochaglass-auto)."""
+    rule = wanted(cmdlines() if righe is None else righe, enabled())
     cur = load(MODE_STATE, {}).get("mode", "")
     own = load(OWN, {}).get("mode", "")
     if own and cur != own:                      # spenta o cambiata a mano: non è più nostra

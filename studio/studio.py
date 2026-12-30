@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Mocha Studio: l'app. Interfaccia QML costruita dallo schema; modifiche applicate dal vivo."""
-import colorsys, json, os, queue, re, subprocess, sys, threading, warnings
+import colorsys, json, os, queue, subprocess, sys, threading, warnings
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

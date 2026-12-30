@@ -3,7 +3,7 @@
   mt.py detta            comincia ad ascoltare; di nuovo = ho finito, scrivi
 
 Tutto sul PC, con il motore della dettatura di Mocha AI: l'audio non si salva e non esce dalla macchina.
-Il testo si incolla come Testo rapido e quello che avevi copiato torna negli appunti.
+Il testo si incolla come Frasi pronte e quello che avevi copiato torna negli appunti.
 """
 import json
 import os

@@ -329,15 +329,6 @@ def build_grub(acc):
 
 
 # ------------------------------------------------------------------ Plymouth
-def arc_path(c, rad, a0, a1):
-    """Arco SVG da a0 a a1 gradi (0 = destra, senso orario), estremi arrotondati."""
-    import math
-    p = lambda a: (c + rad * math.cos(math.radians(a)), c + rad * math.sin(math.radians(a)))
-    (x0, y0), (x1, y1) = p(a0), p(a1)
-    large = 1 if (a1 - a0) % 360 > 180 else 0
-    return "M %.1f,%.1f A %d,%d 0 %d,1 %.1f,%.1f" % (x0, y0, rad, rad, large, x1, y1)
-
-
 # "Goccia": l'anello passa da cerchio a squircle e ritorno mentre un arco lo percorre.
 # Alla fine dell'avvio l'arco chiude la forma, che si ferma squircle, e dentro si disegna la M.
 def _rgb(col):

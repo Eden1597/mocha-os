@@ -111,7 +111,7 @@ GLIFI = {
         f'<path d="M20 14 H44 M20 50 H44" {L}/>'
         f'<path d="M23 14 c0 10 9 12 9 18 c0 6 -9 8 -9 18 M41 14 c0 10 -9 12 -9 18 c0 6 9 8 9 18" {T}/>'
         f'<path d="M26.5 46 c1.5 -4 5.5 -6 5.5 -8 c0 2 4 4 5.5 8z" {F}/>',
-    # Testo rapido: righe di testo con il cursore
+    # Frasi pronte: righe di testo con il cursore
     "mochaglass-testo":
         f'<path d="M15 21 H39 M15 30 H33 M15 39 H27" {L}/><path d="M44 17 V47 M40 17 H48 M40 47 H48" {T}/>',
     # Incolla come: foglio degli appunti con la freccia

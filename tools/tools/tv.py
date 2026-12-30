@@ -116,10 +116,6 @@ def install_widevine(log=print):
 
 
 # ------------------------------------------------------------------ contenuti
-def firefox_running():
-    return subprocess.run(["pgrep", "-f", "firefox.*--profile " + FF_PROFILE], capture_output=True).returncode == 0
-
-
 def videos(limit=30):
     base = subprocess.run(["xdg-user-dir", "VIDEOS"], capture_output=True, text=True).stdout.strip() or os.path.join(core.HOME, "Video")
     files = [f for f in glob.glob(os.path.join(base, "**", "*"), recursive=True) if f.lower().endswith(VIDEO_EXT)]

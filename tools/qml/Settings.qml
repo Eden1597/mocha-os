@@ -509,7 +509,7 @@ Window {
                 Txt { text: "Scorciatoie di Mocha OS"; size: 16; font.weight: Font.DemiBold }
                 GridLayout { columns: 2; columnSpacing: 24; rowSpacing: 6
                     Repeater { model: [["Windows + /", "Tutte le scorciatoie"], ["Alt + Spazio", "Hover"], ["Windows + Z", "Dove eravamo"],
-                                       ["Windows + Alt + T", "Testo rapido"], ["Windows + Esc", "Perché è lento?"], ["Windows + W", "Panoramica"],
+                                       ["Windows + Alt + T", "Frasi pronte"], ["Windows + Esc", "Perché è lento?"], ["Windows + W", "Panoramica"],
                                        ["Windows + I", "Impostazioni"], ["Windows + Alt + O", "Oggi"]]
                         RowLayout { required property var modelData; spacing: 10
                             Rectangle { implicitWidth: kt.implicitWidth + 16; implicitHeight: 26; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.08)

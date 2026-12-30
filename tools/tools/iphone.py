@@ -200,12 +200,6 @@ def importa(fonte, lista, radice, avanza=lambda i, n: None, fermo=lambda: False)
     return out
 
 
-def legge_heic():
-    """Questo PC sa aprire le HEIC? Senza il codec libero (libheif-freeworld) no."""
-    r = subprocess.run(["magick", "-list", "format"], capture_output=True, text=True)
-    return any(x.split()[:1] and x.split()[0].rstrip("*") == "HEIC" and " r" in x for x in r.stdout.splitlines())
-
-
 def main(cmd, args):
     from PySide6.QtCore import QObject, Signal, Slot
     radice = subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True).stdout.strip() or os.path.join(core.HOME, "Immagini")

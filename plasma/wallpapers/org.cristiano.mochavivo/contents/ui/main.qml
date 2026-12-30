@@ -5,8 +5,8 @@ import org.kde.kirigami as Kirigami
 import org.kde.taskmanager as TaskManager
 
 // Sfondo vivo di Mocha OS: la stessa immagine scelta da rotazione e Studio, con
-//  - un movimento lento ma visibile (zoom e scivolamento), 30 passi al secondo: si sposta di pochi pixel al secondo, di più non si vede
-//    e a piena frequenza (144-240 Hz) teneva occupati Plasma e KWin anche a computer fermo
+//  - un movimento lento ma visibile (zoom e scivolamento), 15 passi al secondo: si sposta di 5-10 pixel al secondo, di più non si vede
+//    e a piena frequenza (144-240 Hz) teneva occupati Plasma e KWin anche a computer fermo. Pioggia 60, neve 30: vedi «passo»
 //  - si ferma quando una finestra a tutto schermo o ingrandita copre lo schermo
 //  - un effetto per ogni tempo: pioggia, temporale, neve, nebbia, nuvole, stelle (sereno di notte), luce (sereno di giorno)
 //  - si ferma anche se da 3 minuti non tocchi mouse e tastiera (lo scrive mochaglass-auto), e riparte da dov'era
@@ -78,10 +78,39 @@ WallpaperItem {
     // un solo orologio per tutto. Il passo è limitato: se Plasma è occupato per un attimo il movimento
     // rallenta e riprende da dov'era, senza saltare avanti.
     property real ultimo: 0
-    Timer { interval: 33; repeat: true
-            running: !root.fermo && (root.moving || (root.weatherOn && root.mood !== "snow"))
+    // Ogni passo fa ridisegnare tutto lo schermo a Plasma e a KWin: si va veloci solo se c'è qualcosa di veloce da vedere.
+    readonly property int passo: !weatherOn ? 66 : mood === "rain" || mood === "storm" ? 16 : mood === "snow" ? 33 : 66
+    Timer { interval: root.passo; repeat: true
+            running: !root.fermo && (root.moving || root.weatherOn)
             onRunningChanged: root.ultimo = 0
-            onTriggered: { const o = Date.now(); root.t += root.ultimo ? Math.min(0.05, (o - root.ultimo) / 1000) : 0.033; root.ultimo = o } }
+            onTriggered: { const o = Date.now(), p = root.passo / 1000
+                           root.t += root.ultimo ? Math.min(p * 1.5, (o - root.ultimo) / 1000) : p; root.ultimo = o } }
+    // Gocce e fiocchi stanno in pochi strati e si muove solo lo strato: una goccia alla volta, e alla frequenza dello schermo
+    // (fino a 240 al secondo), la pioggia teneva occupato quasi un processore. Ogni strato è disegnato due volte, una sopra
+    // l'altra: quando la prima copia esce in basso la seconda è già al suo posto.
+    function caso(i, s) { const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v) }
+    component Strato: Item {
+        id: strato
+        property int numero               // quante gocce
+        property int quale                // strati diversi, gocce diverse
+        property real secondi             // tempo per attraversare lo schermo
+        property real dondola: 0
+        property Component goccia
+        width: root.width; height: root.height
+        y: height * ((root.t / secondi + quale * 0.37) % 1)
+        x: dondola * Math.sin(root.t * 0.7 + quale * 2)
+        Repeater {
+            model: strato.numero * 2
+            Loader {
+                required property int index
+                readonly property int i: index % strato.numero
+                readonly property real r: root.caso(i, strato.quale + 1)
+                sourceComponent: strato.goccia
+                x: root.caso(i, strato.quale + 11) * strato.width
+                y: root.caso(i, strato.quale + 23) * strato.height - (index < strato.numero ? 0 : strato.height)
+            }
+        }
+    }
     function wave(period, phase) { return Math.sin(2 * Math.PI * (t / period + (phase || 0))) }
 
     Rectangle { anchors.fill: parent; color: "#11111b" }
@@ -231,14 +260,15 @@ WallpaperItem {
 
     // pioggia e temporale
     Repeater {
-        model: root.weatherOn && (root.mood === "rain" || root.mood === "storm") ? (root.mood === "storm" ? 130 : 90) : 0
-        Rectangle {
-            readonly property real r: Math.random()
-            width: 1.6; height: 30 + r * 34; radius: 1
-            color: "#cdd6f4"; opacity: 0.14 + r * 0.2; rotation: 12
-            x: Math.random() * root.width
-            NumberAnimation on y { from: -90 - Math.random() * root.height; to: root.height + 90
-                                   duration: 850 + Math.random() * 650; loops: Animation.Infinite; running: root.live; paused: running && root.fermo }
+        model: root.weatherOn && (root.mood === "rain" || root.mood === "storm") ? 5 : 0
+        Strato {
+            required property int index
+            quale: index; numero: root.mood === "storm" ? 26 : 18; secondi: 0.75 + index * 0.13
+            goccia: Rectangle {
+                readonly property real r: parent ? parent.r : 0
+                width: 1.6; height: 30 + r * 34; radius: 1
+                color: "#cdd6f4"; opacity: 0.14 + r * 0.2; rotation: 12
+            }
         }
     }
     Rectangle {
@@ -250,17 +280,18 @@ WallpaperItem {
             NumberAnimation { to: 0.14; duration: 50 } NumberAnimation { to: 0; duration: 420 }
         }
     }
-    // neve
+    // neve: gli strati lenti hanno i fiocchi piccoli, sembrano più lontani
     Repeater {
-        model: root.weatherOn && root.mood === "snow" ? 110 : 0
-        Rectangle {
-            readonly property real r: Math.random()
-            width: 3 + r * 6; height: width; radius: width / 2
-            color: "white"; opacity: 0.4 + r * 0.45
-            property real x0: Math.random() * root.width
-            x: x0 + Math.sin(y / 90 + r * 6) * 30
-            NumberAnimation on y { from: -20 - Math.random() * root.height; to: root.height + 20
-                                   duration: 8000 + Math.random() * 8000; loops: Animation.Infinite; running: root.live; paused: running && root.fermo }
+        model: root.weatherOn && root.mood === "snow" ? 6 : 0
+        Strato {
+            id: falda
+            required property int index
+            quale: index; numero: 18; secondi: 8 + index * 1.5; dondola: 30
+            goccia: Rectangle {
+                readonly property real r: Math.max(0, Math.min(1, (parent ? parent.r : 0) * 0.4 + 0.6 - falda.index * 0.12))
+                width: 3 + r * 6; height: width; radius: width / 2
+                color: "white"; opacity: 0.4 + r * 0.45
+            }
         }
     }
     // nebbia

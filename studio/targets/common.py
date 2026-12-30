@@ -53,11 +53,6 @@ def kread(file, groups, key, default=""):
         return str(default)
 
 
-def dbus_signal(path, iface, member, *args):
-    subprocess.run(["dbus-send", "--session", "--type=signal", path, "%s.%s" % (iface, member), *args],
-                   check=False, capture_output=True)
-
-
 def run(*cmd, timeout=60):
     try:
         return subprocess.run(list(cmd), capture_output=True, text=True, timeout=timeout)

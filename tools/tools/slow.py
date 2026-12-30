@@ -2,7 +2,6 @@
 con i pulsanti Pausa (ferma il programma senza chiuderlo), Riprendi e Chiudi. Si aggiorna ogni 2 secondi.
 """
 import os
-import pwd
 import signal
 import time
 

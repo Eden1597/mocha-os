@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Mocha OS Tools
-Exec=python3 %h/.local/share/mochaglass-tools/mt.py
+Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py
 Icon=mochaglass-tools
 NoDisplay=true

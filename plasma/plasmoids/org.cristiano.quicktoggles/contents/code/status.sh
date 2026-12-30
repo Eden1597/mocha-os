@@ -17,7 +17,14 @@ barra() {
   [ -n "$BT$RF" ] && echo btc=si || echo btc=no
   echo "vol=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)"
   VPN= A=off      # la prima VPN dell'elenco, e se è attiva
-  while read -r r; do case $r in *:vpn:*) VPN=${r%:vpn:*}; VPN=${VPN//\\:/:}; [ "${r##*:}" = yes ] && A=on; break;; esac; done < <(nmcli -t -f NAME,TYPE,ACTIVE con show 2>/dev/null)
+  # nmcli costa più di tutto il resto: se non c'è nessuna VPN lo si richiede solo quando le connessioni salvate cambiano
+  D=/etc/NetworkManager/system-connections R=/run/NetworkManager/system-connections S=${XDG_RUNTIME_DIR:-/tmp}/mocha-senza-vpn
+  if [ ! -e "$S" ] || [ "$D" -nt "$S" ] || [ "$R" -nt "$S" ]; then
+    if L=$(nmcli -t -f NAME,TYPE,ACTIVE con show 2>/dev/null); then
+      while read -r r; do case $r in *:vpn:*|*:wireguard:*) A=${r##*:}; VPN=${r%:*}; VPN=${VPN%:*}; VPN=${VPN//\\:/:}; [ "$A" = yes ] && A=on || A=off; break;; esac; done <<<"$L"
+      [ -n "$VPN" ] && rm -f "$S" || : >"$S"
+    fi
+  fi
   echo "vpnname=$VPN"; echo "vpn=$A"
 }
 altro() {

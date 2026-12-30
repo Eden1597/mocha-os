@@ -4,7 +4,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 
 ## Indirizzo email (202)
 
-- `auto/auto.py` (righe 78)
+- `auto/auto.py` (righe 80)
 - `auto/pronte.py` (righe 89)
 - `auto/test_auto.py` (righe 77, 80)
 - `auto/test_pronte.py` (righe 15, 17)
@@ -95,7 +95,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `accent/vivi.py` (righe 2, 13)
 - `accent/wallpapers.py` (righe 63, 122)
 - `applications/mochaos-scorciatoie.desktop` (righe 6)
-- `auto/auto.py` (righe 31, 467, 468)
+- `auto/auto.py` (righe 33, 484, 485)
 - `dbus-services/org.cristiano.mochaglass.extra.service` (righe 2)
 - `dbus-services/org.cristiano.mochaglass.modes.service` (righe 2)
 - `docs/sorgente/esporta-repo.py` (righe 32, 32, 33, 33, 53, 66, 197)
@@ -174,7 +174,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `setup/pacchetto/layout-iniziale.js` (righe 28, 30, 32, 39, 40, 54, 56, 66)
 - `setup/pacchetto/mappa.json` (righe 27, 27, 29, 29)
 - `setup/pacchetto/mocha-os.spec` (righe 164)
-- `setup/pacchetto/mochaos-aggiorna` (righe 374, 375, 376, 377, 537)
+- `setup/pacchetto/mochaos-aggiorna` (righe 374, 375, 376, 377, 541)
 - `setup/pacchetto/predefiniti.py` (righe 97, 97, 98, 98, 99, 99, 102, 121, 121, 121, 176, 249 …)
 - `setup/pacchetto/prepara.py` (righe 72, 73)
 - `setup/pacchetto/test_passaggio.py` (righe 25)

@@ -82,7 +82,7 @@
   {
    "a": "aspetto",
    "n": "Finestre che nascono dal clic",
-   "d": "Le finestre si aprono dal punto in cui hai cliccato, quelle dietro si smerigliano leggermente. Scuoti una finestra per ridurre le altre; Meta+Shift+T la tiene sempre in primo piano.",
+   "d": "Le finestre si aprono dal punto in cui hai cliccato, quelle dietro si smerigliano leggermente. Scuoti una finestra per ridurre le altre; Windows + Shift+T la tiene sempre in primo piano.",
    "c": "Automatico",
    "q": "2026-12-13"
   },
@@ -211,56 +211,56 @@
    "a": "strumenti",
    "n": "Contagocce",
    "d": "Prende un colore dallo schermo e lo copia negli appunti.",
-   "c": "Meta+Shift+C",
+   "c": "Windows + Shift+C",
    "q": "2026-12-13"
   },
   {
    "a": "strumenti",
    "n": "Mixer audio",
-   "d": "Uscite audio e volume per ogni app; Meta+Alt+A passa all'uscita successiva.",
-   "c": "Meta+Alt+M",
+   "d": "Uscite audio e volume per ogni app; Windows + Alt+A passa all'uscita successiva.",
+   "c": "Windows + Alt+M",
    "q": "2026-12-13"
   },
   {
    "a": "strumenti",
    "n": "Schermi",
    "d": "Scelta rapida della disposizione dei monitor.",
-   "c": "Meta+Shift+P",
+   "c": "Windows + Shift+P",
    "q": "2026-12-13"
   },
   {
    "a": "strumenti",
    "n": "Oggi",
    "d": "Il riassunto della giornata: meteo, agenda, promemoria, musica. Compare da solo al primo accesso del mattino.",
-   "c": "Meta+Alt+O",
+   "c": "Windows + Alt+O",
    "q": "2026-12-13"
   },
   {
    "a": "strumenti",
    "n": "Note veloci",
    "d": "Appunti al volo, anche da Hover («nota …»).",
-   "c": "Meta+Alt+N",
+   "c": "Windows + Alt+N",
    "q": "2026-12-13"
   },
   {
    "a": "strumenti",
    "n": "Dove eravamo",
    "d": "Riapre le finestre e i file di un momento passato; le sessioni si possono salvare con un nome.",
-   "c": "Meta+Z",
+   "c": "Windows + Z",
    "q": "2026-12-13"
   },
   {
    "a": "strumenti",
-   "n": "Testo rapido",
+   "n": "Frasi pronte",
    "d": "Frasi e dati che scrivi spesso, da incollare con un codice.",
-   "c": "Meta+Alt+T, oppure «;codice» in Hover",
+   "c": "Windows + Alt+T, oppure «;codice» in Hover",
    "q": "2026-12-13"
   },
   {
    "a": "strumenti",
    "n": "Incolla come…",
    "d": "Quello che hai copiato, in un'altra forma: senza formattazione, su una riga, maiuscole, link pulito, tabella, testo di un'immagine.",
-   "c": "Meta+Shift+V, oppure Mocha Island › Scorciatoie",
+   "c": "Windows + Shift+V, oppure Mocha Island › Scorciatoie",
    "q": "2026-12-22"
   },
   {
@@ -354,7 +354,7 @@
    "a": "strumenti",
    "n": "Perché è lento?",
    "d": "Cosa sta consumando adesso, con Pausa, Riprendi e Chiudi.",
-   "c": "Meta+Esc",
+   "c": "Windows + Esc",
    "q": "2026-12-13"
   },
   {
@@ -368,7 +368,7 @@
    "a": "strumenti",
    "n": "Attività",
    "d": "Lavoro, Studio, Serata: ognuna apre le sue app e imposta la modalità giusta.",
-   "c": "Meta+Alt+W",
+   "c": "Windows + Alt+W",
    "q": "2026-12-13"
   },
   {
@@ -389,28 +389,28 @@
    "a": "strumenti",
    "n": "Cattura e registrazione",
    "d": "Screenshot di una zona, oppure video solo del riquadro scelto; l'isola mostra il tempo e «Ferma».",
-   "c": "Meta+R per registrare, centro di controllo",
+   "c": "Windows + R per registrare, centro di controllo",
    "q": "2026-12-17"
   },
   {
    "a": "strumenti",
    "n": "Impostazioni Mocha OS",
    "d": "Impostazioni di sistema riscritte in stile Mocha: rete, Bluetooth, suono, schermi, energia, tastiera, stampanti, notifiche, Mocha AI. 48 pagine che prima erano di KDE hanno lo stesso stile.",
-   "c": "Meta+I, oppure icona «M» nel dock",
+   "c": "Windows + I, oppure icona «M» nel dock",
    "q": "2026-12-14"
   },
   {
    "a": "ai",
    "n": "Chiedi a Mocha AI",
    "d": "Un assistente che risponde e agisce sul PC (apri, cerca, imposta). Usa il tuo abbonamento Claude, oppure altri fornitori. Funziona anche senza un'IA collegata, con le azioni pronte: F1 mostra l'elenco.",
-   "c": "Meta+X, oppure «? domanda» in Hover",
+   "c": "Windows + X, oppure «? domanda» in Hover",
    "q": "2026-12-14"
   },
   {
    "a": "ai",
    "n": "Mocha Lens",
    "d": "Seleziona un pezzo di schermo e chiedi cosa c'è: spiega, traduci, estrai il testo.",
-   "c": "Meta+Shift+X",
+   "c": "Windows + Shift+X",
    "q": "2026-12-14"
   },
   {
@@ -501,7 +501,7 @@
    "a": "giochi",
    "n": "Mocha Giochi",
    "d": "La libreria Steam a tutto schermo, con copertine.",
-   "c": "Meta+Shift+G",
+   "c": "Windows + Shift+G",
    "q": "2026-12-13"
   },
   {
@@ -633,7 +633,7 @@
    "a": "avvio",
    "n": "Schermata di blocco",
    "d": "Orologio grande regolabile, campo password a pillola, meteo e musica; da ferma diventa uno schermo «ambiente».",
-   "c": "Meta+L · Studio › Lockscreen",
+   "c": "Windows + L · Studio › Lockscreen",
    "q": "2026-12-13"
   },
   {

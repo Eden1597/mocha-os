@@ -2,7 +2,7 @@
 """Generatore di elementi FrameSvg per il tema Plasma MochaGlass (lineedit, viewitem).
 Colori: "hl" = colore d'accento del sistema (ColorScheme-Highlight), "fg" = testo, oppure esadecimale.
 """
-import os, sys
+import os
 
 THEME = os.path.expanduser("~/.local/share/plasma/desktoptheme/MochaGlass/widgets")
 STYLE = ('<style id="current-color-scheme" type="text/css">'

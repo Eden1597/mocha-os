@@ -8,7 +8,7 @@ Uso: apps-accent.py "#rrggbb"
   indirizzo, selezioni). Firefox legge questi file all'avvio: il nuovo accento si vede
   alla prossima apertura.
 """
-import configparser, glob, json, os, re, subprocess, sys
+import configparser, json, os, re, subprocess, sys
 
 HOME = os.path.expanduser("~")
 MARK = "/* mochaglass: generato automaticamente da apps-accent.py, non modificare a mano */"

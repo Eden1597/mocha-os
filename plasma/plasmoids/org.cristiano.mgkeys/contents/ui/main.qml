@@ -25,7 +25,7 @@ PlasmoidItem {
 
     preferredRepresentation: compactRepresentation
     toolTipMainText: "Scorciatoie"
-    toolTipSubText: "Meta+/"
+    toolTipSubText: "Windows + /"
     compactRepresentation: Item { Layout.minimumWidth: 1; Layout.preferredWidth: 1; Layout.maximumWidth: 1 }
     fullRepresentation: Item {}
     onExpandedChanged: if (root.expanded) { root.expanded = false; toggle() }

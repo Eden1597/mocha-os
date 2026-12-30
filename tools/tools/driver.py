@@ -13,12 +13,10 @@ I risultati sono divisi per tipo:
   comunita   repository della comunità (Terra, Copr): non verificati da Fedora
   app        programmi per configurare il dispositivo
 """
-import fnmatch
 import glob
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time

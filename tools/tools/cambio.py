@@ -10,7 +10,6 @@ Non puo' restare sullo schermo: se temi.py finisce o si ferma, se la copertura d
 o la pillola piu' di ATTESA, si apre da sola.
 """
 import os
-import subprocess
 import sys
 import tempfile
 import threading

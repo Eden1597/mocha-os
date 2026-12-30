@@ -355,7 +355,7 @@ def inizio():
 
 # ------------------------------------------------------------------ dalla 1.0 alla 1.1: le misure nuove
 # Un gruppo cambia solo se è ancora tutto com'era nella 1.0: chi ha ritoccato la barra o il dock li ritrova uguali.
-# (posto, widget, chiave, percorso nel JSON, prima, dopo); la chiave «altezza» è quella del pannello. In «prima» un elenco
+# (posto, widget, chiave, percorso nel JSON, prima, dopo); le chiavi «altezza» e «nascondi» sono quelle del pannello. In «prima» un elenco
 # sono i valori possibili (un tema applicato da Studio ne scriveva altri), None vuol dire che non conta.
 _N = "panel.normal."
 _ANGOLI = [_N + "radius.corner." + a for a in ("topLeft", "topRight", "bottomRight", "bottomLeft")]
@@ -375,6 +375,8 @@ PASSAGGIO = {
               ("top", "org.cristiano.mochahover", "studioStyle", "fontSize", 25, 20),
               ("top", "org.cristiano.mochahover", "studioStyle", "iconSize", 49, 38)],
     "controlli": [("top", "org.cristiano.quicktoggles", "studioStyle", "compactSpacing", 20, 8)],
+    # dalla 1.3 le pillole si ritirano davanti a un'app ingrandita
+    "pillole": [("top", "", "nascondi", "", "none", "dodgewindows")],
 }
 # le stesse voci in Mocha Studio, che scrive solo quelle diverse dalla partenza: con le partenze nuove, a chi tiene
 # le sue misure vanno scritte quelle vecchie, altrimenti Studio mostrerebbe valori che non sono quelli sullo schermo
@@ -384,6 +386,7 @@ STUDIO_10 = {
     "dock": {"dock.height": 112, "dock.radius": 34, "dock.iconSizePx": 84},
     "hover": {"spot.fieldHeight": 80, "spot.fontSize": 25, "spot.iconSize": 49},
     "controlli": {"qt.compactSpacing": 20},
+    "pillole": {"top.hiding": "none"},
 }
 PASSAGGIO_JS = """
 var G = DATI, esito = {}, pp = panels();
@@ -397,6 +400,7 @@ function metti(o, via, v) {
     var k = via.split("."); for (var i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = v; }
 function uguale(a, b) {
     if (typeof b == "boolean") return a === b || String(a) == String(b);
+    if (isNaN(Number(b))) return a == b;
     return a !== undefined && a !== null && a !== "" && Math.abs(Number(a) - b) <= (b > 40 ? 1 : 0.001);
 }
 function ogni(g, fai) {
@@ -413,7 +417,7 @@ function ogni(g, fai) {
     return trovati;
 }
 for (var g in G) {
-    var adesso = function (p, w, x) { return !w ? p.height : x[3] ? prendi(JSON.parse(w.readConfig(x[2], "{}") || "{}"), x[3]) : w.readConfig(x[2], ""); };
+    var adesso = function (p, w, x) { return !w ? (x[2] == "nascondi" ? p.hiding : p.height) : x[3] ? prendi(JSON.parse(w.readConfig(x[2], "{}") || "{}"), x[3]) : w.readConfig(x[2], ""); };
     var n = ogni(g, function (p, w, x) {
         return x[4] === null || [].concat(x[4]).some(function (v) { return uguale(adesso(p, w, x), misura(v, p, 1920)); });
     });
@@ -423,7 +427,7 @@ for (var g in G) {
     }
     else if (n > 0) ogni(g, function (p, w, x) {
         var v = misura(x[5], p, 1600);
-        if (!w) p.height = v;
+        if (!w) { if (x[2] == "nascondi") p.hiding = v; else p.height = v; }
         else if (x[3]) { var o = JSON.parse(w.readConfig(x[2], "{}")); metti(o, x[3], v); w.writeConfig(x[2], JSON.stringify(o)); }
         else w.writeConfig(x[2], v);
         return true;
@@ -587,6 +591,13 @@ def dopo(prima_volta, ver, vecchia, cambiati, arrivati=()):
     if os.environ.get("MOCHAOS_DA_ACCESSO") == "1" and os.path.exists(da_passare()):
         sh("systemctl", "--user", "start", "--no-block", "mochaos-passaggio.service")
     unita = [r for r in cambiati if r.startswith(".config/systemd/user/")]
+    # un servizio che non c'è più lascia il suo collegamento fra quelli da avviare
+    base = os.path.join(HOME, ".config/systemd/user")
+    for d in (os.listdir(base) if os.path.isdir(base) else []):
+        for x in (os.listdir(os.path.join(base, d)) if d.endswith(".wants") else []):
+            p = os.path.join(base, d, x)
+            if x.startswith("mocha") and os.path.islink(p) and not os.path.exists(p):
+                os.remove(p)
     if unita:
         sh("systemctl", "--user", "daemon-reload")
     if prima_volta:

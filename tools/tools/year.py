@@ -7,7 +7,6 @@ import collections
 import datetime
 import glob
 import os
-import sys
 
 from PySide6.QtCore import QObject, Property
 

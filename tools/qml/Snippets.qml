@@ -3,13 +3,13 @@ import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
 
-// Testo rapido: scrivi il codice (";mail") o una parola, Invio = incolla nell'app di prima.
+// Frasi pronte: scrivi il codice (";mail") o una parola, Invio = incolla nell'app di prima.
 // Frecce su/giu' per scegliere, Ctrl+E (o "Modifica") per cambiare un testo, Esc chiude.
 Window {
     id: win
     width: 640; height: 520
     color: "transparent"
-    title: "Testo rapido"
+    title: "Frasi pronte"
     LayerShell.Window.scope: "mochaglass-snippets"
     LayerShell.Window.wantsToBeOnActiveScreen: true
     LayerShell.Window.layer: LayerShell.Window.LayerOverlay

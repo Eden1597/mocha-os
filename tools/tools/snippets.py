@@ -1,4 +1,4 @@
-"""Testo rapido: frasi e dati che scrivi spesso, richiamati con un codice (";mail", ";data", ";firma"...).
+"""Frasi pronte: frasi e dati che scrivi spesso, richiamati con un codice (";mail", ";data", ";firma"...).
 
 Meta+Alt+T apre il selettore: scrivi il codice (o parte del testo), Invio e il testo finisce nell'app in cui
 stavi scrivendo (incollato con ydotool; senza ydotool resta negli appunti, pronto per Ctrl+V).
@@ -132,7 +132,7 @@ def insert(code):
     for i in load():
         if i["code"] == code or i["code"].lstrip(";") == code.lstrip(";"):
             if not i["text"]:
-                core.notify("Testo rapido " + i["code"] + " vuoto", "Aprilo con Meta+Alt+T e scrivilo con Modifica.",
+                core.notify("La frase " + i["code"] + " è vuota", "Apri Frasi pronte con Windows + Alt + T e scrivilo con Modifica.",
                             icon="edit-paste")
                 return False
             return paste(expand(i["text"]))

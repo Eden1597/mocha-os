@@ -10,7 +10,6 @@ Doppio clic / F / F11: schermo intero. Esc: esce dallo schermo intero. Spazio: p
 Per le prove: --mute (niente audio) e --no-resume (alla chiusura non tocca il lettore d'origine)."""
 import argparse
 import json
-import os
 import signal
 import sys
 

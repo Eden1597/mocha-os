@@ -1,8 +1,5 @@
 """Schermi e luce notturna."""
 import json
-import os
-import subprocess
-import sys
 
 from .base import Conf, Errore, bus, fai, kwin, metti, pagina, proprieta, scrivi, sh
 

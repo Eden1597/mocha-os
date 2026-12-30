@@ -2,7 +2,26 @@
 
 Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una versione.
 
-## 1.2 — 29 dicembre 2026
+## 1.2 — 30 dicembre 2026
+
+### Meno lavoro per il PC
+
+- **Lo sfondo vivo pesa circa la metà, o meno:** con la pioggia da 76% a 40% di un core, con la neve da 88% a 29%, con le nuvole da 25% a 15%. Anche la scheda grafica lavora molto meno.
+- **Un servizio in meno:** a guardare quali app sono aperte ora ci pensa uno solo, per Modalità Gioco e profili insieme.
+- **Posta e calendario** usano meno memoria: tolti quattro account vuoti mai configurati.
+- **Il widget Musica** non dà più errori quando un brano non ha il testo.
+
+### Strumenti più chiari
+
+- **«Testo rapido» ora si chiama «Frasi pronte»,** «Mixer delle app» è «Mixer audio» e le scorciatoie dicono «Windows» invece di «Meta». I nomi vecchi funzionano ancora nella ricerca.
+- **Impostazioni:** «Sottotitoli dal vivo» è in Suono; «Trasmetti alla TV», «Cattura» e «Cattura lunga» sono in Schermi.
+- **Menu più corto:** fuori le voci tecniche in inglese come Btrfs Assistant. Restano installate.
+
+### Installazione
+
+- **Chi aggiorna dalla 1.0** trova le pillole che si ritirano e nessun resto dei servizi tolti.
+
+## 0.10 — 29 dicembre 2026
 
 ### Tutto lo schermo alle app
 

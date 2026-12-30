@@ -1,5 +1,4 @@
 """Catalogo unificato: AppStream (Fedora, RPM Fusion, Terra, Flathub) -> App."""
-import re
 import subprocess
 import threading
 from dataclasses import dataclass, field

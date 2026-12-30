@@ -15,6 +15,6 @@ Icon=mochaglass-incolla
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py incolla
 
 [Desktop Action testo]
-Name=Testo rapido
+Name=Frasi pronte
 Icon=mochaglass-testo
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py testo

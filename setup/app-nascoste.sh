@@ -8,6 +8,7 @@ wine-winefile wine-winemine wine-winhelp wine-wordpad winetricks org.kde.akonadi
 org.kde.kdebugsettings org.kde.kjournaldbrowser org.kde.kwalletmanager org.kde.kmenuedit org.kde.kcharselect
 org.kde.kdeconnect.nonplasma org.kde.kdeconnect.sms calamares firewall-config org.kde.kwatchgnupg
 org.kde.kleopatra kdesystemsettings org.kde.kinfocenter org.kde.merkuro.mail
+btrfs-assistant org.kde.kaccounts-fedora-settings org.kde.drkonqi.coredump.gui
 org.gnome.NetworkDisplays org.kde.kdeconnect.app"      # le usano «Trasmetti alla TV» e «Telefono»
 D="${MOCHA_APPLICAZIONI:-$HOME/.local/share/applications}"      # la ISO lo usa per tutti gli utenti
 mkdir -p "$D"

@@ -373,17 +373,18 @@ PlasmoidItem {
             delegate: Txt {
                 required property var modelData
                 required property int index
-                readonly property bool sung: root.lyrics.synced && index === root.lineNow
+                readonly property bool sincro: !!root.lyrics && root.lyrics.synced === true      // al cambio di brano il testo sparisce prima delle sue righe
+                readonly property bool sung: sincro && index === root.lineNow
                 width: ListView.view.width; wrapMode: Text.WordWrap; horizontalAlignment: lp.align
                 text: modelData.text === "" ? "♪" : modelData.text
-                size: (root.lyrics.synced ? 19 : 15) * lp.s
-                font.weight: root.lyrics.synced ? Font.Bold : Font.Normal
-                alpha: !root.lyrics.synced ? 0.85 : sung ? 1 : (index < root.lineNow ? 0.35 : 0.5)
+                size: (sincro ? 19 : 15) * lp.s
+                font.weight: sincro ? Font.Bold : Font.Normal
+                alpha: !sincro ? 0.85 : sung ? 1 : (index < root.lineNow ? 0.35 : 0.5)
                 scale: sung ? 1.04 : 1; transformOrigin: lp.align === Text.AlignHCenter ? Item.Center : Item.Left
                 Behavior on alpha { NumberAnimation { duration: 240 * Kirigami.Units.longDuration / 250 } }
                 Behavior on scale { NumberAnimation { duration: 240 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
                 MouseArea {
-                    anchors.fill: parent; enabled: root.lyrics.synced && root.player.canSeek
+                    anchors.fill: parent; enabled: sincro && !!root.player && root.player.canSeek
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: { root.player.position = modelData.t * 1000; root.rebase() }
                 }
