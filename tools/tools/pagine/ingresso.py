@@ -170,12 +170,12 @@ def tastiera(b):
     b.scelta("caps", "Il tasto Bloc Maiusc fa da", "", caps, [("", "Bloc Maiusc")] + list(CAPS.items()), cambia_caps)
 
 
-@pagina("kcm_virtualkeyboard", "Tastiera sullo schermo", "Per scrivere col tocco", completa=False)
+@pagina("kcm_virtualkeyboard", "Tastiera sullo schermo", "Per scrivere col tocco e per le lettere accentate", completa=False)
 def virtuale(b):
     import glob
     import os
     w = Conf("kwinrc")
-    b.sezione("", "Compare quando tocchi un campo di testo su uno schermo touch.")
+    b.sezione("", "Compare quando tocchi un campo di testo su uno schermo touch. Con la Tastiera di Plasma, tenendo premuta una lettera scegli anche l'accento: È, À, É.")
     op = [("", "Nessuna")]
     for f in sorted(glob.glob("/usr/share/applications/*.desktop")):
         try:

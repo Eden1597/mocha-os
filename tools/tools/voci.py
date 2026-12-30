@@ -77,7 +77,7 @@ CATEGORIES = [
                P("kcm_kwinscreenedges", "Bordi dello schermo", "Cosa succede portando il puntatore in un angolo", "video-display-symbolic", "angoli bordi angolo attivo"),
                P("kcm_workspace", "Clic e suggerimenti", "Un clic o due, scorrimento e suggerimenti", "input-mouse-symbolic", "doppio clic singolo scorrimento tablet"),
                P("kcm_touchpad", "Touchpad", "Tocco, gesti e scorrimento", "input-touchpad-symbolic", "touchpad tocco"),
-               P("kcm_virtualkeyboard", "Tastiera sullo schermo", "Per scrivere col tocco", "input-keyboard-virtual-symbolic", "tastiera virtuale schermo touch")]},
+               P("kcm_virtualkeyboard", "Tastiera sullo schermo", "Per scrivere col tocco e per le lettere accentate", "input-keyboard-virtual-symbolic", "tastiera virtuale schermo touch accenti lettere accentate maiuscole")]},
     {"id": "app", "sym": "view-app-grid-symbolic", "title": "App", "icon": "preferences-desktop-default-applications", "desc": "App predefinite, avvio e permessi",
      "quick": ["browser", "pronte", "profili"],
      "items": [T("store", "Mocha Store", "Installa e aggiorna le app", "mochaglass-store", "installa aggiorna negozio"),
