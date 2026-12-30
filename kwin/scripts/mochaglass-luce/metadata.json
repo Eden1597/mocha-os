@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Id": "mochaglass-luce",
+        "Name": "Mocha OS: luce vera",
+        "Description": "Dice alle finestre degli strumenti di Mocha dove si trovano, cosi' ombra e bordo seguono la luce dello sfondo",
+        "EnabledByDefault": true,
+        "License": "GPL",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "javascript"
+}

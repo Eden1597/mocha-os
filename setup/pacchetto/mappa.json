@@ -15,6 +15,7 @@
  "krunner/dbusplugins": ".local/share/krunner/dbusplugins",
  "kwin/effects/mochaglass-finestre": ".local/share/kwin/effects/mochaglass-finestre",
  "kwin/effects/mochahover": ".local/share/kwin/effects/mochahover",
+ "kwin/scripts/mochaglass-luce": ".local/share/kwin/scripts/mochaglass-luce",
  "kwin/scripts/mochaglass-ontop": ".local/share/kwin/scripts/mochaglass-ontop",
  "kwin/scripts/mochaglass-screentime": ".local/share/kwin/scripts/mochaglass-screentime",
  "kwin/scripts/mochaglass-scuoti": ".local/share/kwin/scripts/mochaglass-scuoti",

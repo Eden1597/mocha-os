@@ -22,6 +22,18 @@ def _sfoca(a, r):
     return a
 
 
+def _macchia(chiaro, j, i):
+    """I punti chiari attaccati a (j, i)."""
+    c = chiaro & False; c[j, i] = True
+    while True:
+        n = c.copy()
+        n[1:] |= c[:-1]; n[:-1] |= c[1:]; n[:, 1:] |= c[:, :-1]; n[:, :-1] |= c[:, 1:]
+        n &= chiaro
+        if (n == c).all():
+            return c
+        c = n
+
+
 def cerca(im):
     """(x, y, colore) della luce, con x e y da 0 a 1; None se non ce n'e' una sola e netta."""
     import numpy as np
@@ -32,7 +44,15 @@ def cerca(im):
     m = s - .6 * _sfoca(y, 40)                       # chiaro in se' e piu' chiaro di quello che ha intorno
     j, i = np.unravel_index(int(np.argmax(m)), m.shape)
     buio = np.median(y); stacco = s[j, i] - buio
-    if stacco < .18 or (s > buio + .6 * stacco).mean() > .05:
+    if stacco < .18:
+        return None
+    chiaro = s > buio + .8 * stacco
+    # una luce e' una macchia sola, piccola, staccata dai bordi e piena (la luna, il sole) o ad anello (l'eclissi):
+    # cosi' non contano le onde, i disegni e il cielo chiaro attorno a un sole basso
+    c = _macchia(chiaro, j, i); jj, ii = np.nonzero(c); h, w = np.ptp(jj) + 1, np.ptp(ii) + 1
+    piena, tonda = c.sum() / (h * w), min(h, w) / max(h, w)
+    if (chiaro.mean() > .03 or c.sum() < .9 * chiaro.sum() or c[0].any() or c[-1].any() or c[:, 0].any() or c[:, -1].any()
+            or not (piena >= .52 or tonda >= .85)):
         return None
     r, g, b = a[max(0, j - 4):j + 5, max(0, i - 4):i + 5].reshape(-1, 3).mean(0)
     return (i + .5) / im.width, (j + .5) / im.height, "#%02x%02x%02x" % tuple(round(v * 255) for v in (r, g, b))

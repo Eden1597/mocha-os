@@ -150,6 +150,7 @@ fallapartEnabled=false
 glideEnabled=false
 magiclampEnabled=true
 mochaglass-finestreEnabled=true
+mochaglass-luceEnabled=true
 mochaglass-ontopEnabled=true
 mochaglass-screentimeEnabled=true
 mochaglass-scuotiEnabled=true

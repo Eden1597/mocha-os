@@ -7,10 +7,12 @@ Nel QML:  vetri.aggiungi(vetro)     sfoca dietro un Glass, seguendo angoli, movi
           vetri.intera(finestra)    sfoca dietro tutta la finestra (Impostazioni, Store, Studio)
 """
 import ctypes
+import json
 import math
+import os
 
-from PySide6.QtCore import Property, QObject, QPointF, QRect, QRectF, Slot
-from PySide6.QtGui import QRegion, QWindow
+from PySide6.QtCore import ClassInfo, Property, QFileSystemWatcher, QObject, QPointF, QRect, QRectF, Slot
+from PySide6.QtGui import QColor, QRegion, QWindow
 from PySide6.QtQuick import QQuickItem, QQuickWindow
 import shiboken6
 
@@ -44,10 +46,94 @@ def arrotonda(x, y, w, h, r):
     return reg
 
 
+LUCE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "mochaglass-luce")
+
+
+def leggi_luce(cartella=LUCE):
+    """Le luci dello sfondo trovate da luce.py: [(schermo, punto, colore)]. Vuota: nessuna luce, vetri di sempre."""
+    try:
+        with open(os.path.join(cartella, "luce.json")) as f:
+            return [(QRectF(*p["schermo"]), QPointF(*p["luce"]), QColor(p["colore"])) for p in json.load(f)["schermi"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
+def verso_luce(centro, luci):
+    """(lume, x, y, colore) per un vetro con quel centro. (x, y) punta alla luce ed e' lungo 1 da 500 pixel in su."""
+    for schermo, dove, colore in luci:
+        if schermo.contains(centro):
+            v = dove - centro
+            d = math.hypot(v.x(), v.y())
+            k = min(1.0, d / 500) / d if d >= 1 else 0.0
+            return max(0.5, min(1.0, 1.15 - d / 2800)), v.x() * k, v.y() * k, colore
+    return 0.0, 0.0, 0.0, None
+
+
+@ClassInfo({"D-Bus Interface": "org.mochaos.Vetri"})
+class _Posto(QObject):
+    """Dove sta la finestra: lo dice lo script di KWin mochaglass-luce, perche' su Wayland una finestra non lo sa."""
+    def __init__(self, vetri):
+        super().__init__(vetri)
+        self._vetri = vetri
+
+    @Slot(str, int, int, int, int)
+    def posto(self, titolo, x, y, w, h):
+        self._vetri.posto(titolo, x, y, w, h)
+
+
 class Vetri(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._per = {}          # finestra -> {"w": finestra, "v": [vetri], "ultimo": forma già chiesta a KWin}
+        self._per = {}          # finestra -> {"w": finestra, "v": [vetri], "ultimo": forma già chiesta a KWin, "posto": (x, y)}
+        self._luci = []
+        self._prima = []        # posti arrivati prima che il vetro si presentasse
+        try:
+            from PySide6.QtDBus import QDBusConnection
+            bus = QDBusConnection.sessionBus()
+            self._posto = _Posto(self)
+            if not (bus.registerObject("/Vetri", self._posto, QDBusConnection.RegisterOption.ExportAllSlots)
+                    and bus.registerService("org.mochaos.Vetri.p%d" % os.getpid())):
+                return
+            os.makedirs(LUCE, exist_ok=True)
+            self._guardia = QFileSystemWatcher([LUCE], self)
+            self._guardia.directoryChanged.connect(self._luce_cambiata)
+            self._luci = leggi_luce()
+        except (ImportError, OSError):
+            pass                # senza, i vetri restano quelli di sempre
+
+    def _luce_cambiata(self, *_):
+        self._luci = leggi_luce()
+        for k in list(self._per):
+            self._illumina(k)
+
+    def posto(self, titolo, x, y, w, h):
+        adatte = [k for k, s in self._per.items() if shiboken6.isValid(s["w"]) and abs(s["w"].width() - w) < 2 and abs(s["w"].height() - h) < 2]
+        if len(adatte) > 1:
+            adatte = [k for k in adatte if titolo.startswith(self._per[k]["w"].title())] or adatte
+        if not adatte:
+            self._prima = self._prima[-7:] + [(titolo, x, y, w, h)]
+            return
+        self._per[adatte[0]]["posto"] = (x, y)
+        self._illumina(adatte[0])
+
+    def _illumina(self, k):
+        s = self._per.get(k)
+        if not s or not s.get("posto") or not shiboken6.isValid(s["w"]):
+            return
+        for v in s["v"]:
+            if not shiboken6.isValid(v) or v.property("lume") is None:
+                continue
+            su = v.parentItem()
+            while su is not None and su not in s["v"]:
+                su = su.parentItem()
+            if su is not None:              # un vetro dentro un altro: la luce la prende quello fuori
+                continue
+            c = v.mapToScene(QPointF(v.width() / 2, v.height() / 2)) + QPointF(*s["posto"])
+            lume, x, y, colore = verso_luce(c, self._luci)
+            if colore is not None:
+                v.setProperty("luceColore", colore)
+                v.setProperty("luceX", x); v.setProperty("luceY", y)
+            v.setProperty("lume", lume)
 
     @Property(bool, constant=True)
     def attivo(self):
@@ -79,6 +165,10 @@ class Vetri(QObject):
             w.destroyed.connect(lambda *_, k=k: self._per.pop(k, None))
         s["v"].append(vetro)
         w.update()
+        prima, self._prima = self._prima, []
+        for p in prima:
+            self.posto(*p)
+        self._illumina(k)
 
     def _aggiorna(self, k):
         s = self._per.get(k)

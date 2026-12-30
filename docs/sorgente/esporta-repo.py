@@ -33,6 +33,7 @@ PEZZI = {
     "plasma/wallpapers/org.cristiano.mochavivo": "plasma/wallpapers/org.cristiano.mochavivo",
     "kwin/effects/mochaglass-finestre": "kwin/effects/mochaglass-finestre",
     "kwin/effects/mochahover": "kwin/effects/mochahover",
+    "kwin/scripts/mochaglass-luce": "kwin/scripts/mochaglass-luce",
     "kwin/scripts/mochaglass-ontop": "kwin/scripts/mochaglass-ontop",
     "kwin/scripts/mochaglass-screentime": "kwin/scripts/mochaglass-screentime",
     "kwin/scripts/mochaglass-scuoti": "kwin/scripts/mochaglass-scuoti",

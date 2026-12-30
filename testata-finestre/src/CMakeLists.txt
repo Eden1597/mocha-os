@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(mocha-testata VERSION 1.1 LANGUAGES CXX)
+project(mocha-testata VERSION 1.2 LANGUAGES CXX)
 set(QT_MAJOR_VERSION 6)
 find_package(ECM REQUIRED NO_MODULE)
 list(APPEND CMAKE_MODULE_PATH ${ECM_MODULE_PATH})

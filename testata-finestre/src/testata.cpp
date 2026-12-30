@@ -466,7 +466,7 @@ void Testata::ombra()
         setShadow(nullptr);
         return;
     }
-    constexpr int Giro = 60, Giu = 10, Meta = int(Angolo) + 40, Lato = 2 * Meta + 1, Tot = Lato + 2 * Giro;
+    constexpr int Giro = 72, Giu = 10, Meta = int(Angolo) + 40, Lato = 2 * Meta + 1, Tot = Lato + 2 * Giro;
     const BorderRadius a = angoli();
     const bool att = window()->isActive();
     const int forma = (a.topLeft() > 0) | (a.topRight() > 0) << 1 | (a.bottomRight() > 0) << 2 | (a.bottomLeft() > 0) << 3;
@@ -480,7 +480,7 @@ void Testata::ombra()
         const QPointF mezzo = QPointF(x.toReal(), y.toReal()) + QPointF(size().width(), size().height()) / 2;
         if (auto l = Luce::una().per(mezzo)) {
             const QPointF v = mezzo - l->dove;
-            const qreal d = std::hypot(v.x(), v.y()), lungo = std::min(24.0, d / 24);
+            const qreal d = std::hypot(v.x(), v.y()), lungo = std::min(32.0, d / 20);
             via = d < 1 ? QPoint() : QPoint(qRound(v.x() / d * lungo), qRound(v.y() / d * lungo));
             lume = std::clamp(qRound(4.6 - d / 700), 2, 4);
             colore = l->colore;
@@ -516,7 +516,7 @@ void Testata::ombra()
             sfoca(v, Tot, Tot, 11);
         }
         QImage img(Tot, Tot, QImage::Format_ARGB32_Premultiplied);
-        const float forza = att ? 0.55f : 0.36f;
+        const float forza = (att ? 0.55f : 0.36f) + (lume ? 0.07f : 0.0f);
         for (int j = 0; j < Tot; ++j) {
             auto riga = reinterpret_cast<QRgb *>(img.scanLine(j));
             const int sj = j - via.y();
@@ -525,19 +525,39 @@ void Testata::ombra()
                 riga[i] = si < 0 || sj < 0 || si >= Tot || sj >= Tot ? 0 : qRgba(0, 0, 0, qRound(v[sj * Tot + si] * forza * 255));
             }
         }
+        const qreal lungo = std::hypot(via.x(), via.y()), verso = std::min(1.0, lungo / 8), k = lume / 4.0 * (att ? 1 : 0.6);
+        const QPointF n = lungo > 0 ? QPointF(via) / lungo : QPointF();
+        if (lume) { // un alone tenue dal lato della luce: sugli sfondi scuri l'ombra non si vede, questo sì
+            const QPoint su(qRound(-n.x() * 7), qRound(-n.y() * 7));
+            const float cr = colore.redF(), cg = colore.greenF(), cb = colore.blueF(), quanto = float(k * 0.26);
+            const float nx = float(n.x() * verso / (Meta + 1)), ny = float(n.y() * verso / (Meta + 1)), base = 0.35f * float(1 - verso);
+            for (int j = std::max(0, su.y()); j < std::min(Tot, Tot + su.y()); ++j) {
+                auto riga = reinterpret_cast<QRgb *>(img.scanLine(j));
+                const float *da = &v[(j - su.y()) * Tot - su.x()];
+                const float inizio = base - (j - Tot / 2) * ny + (Tot / 2) * nx;
+                for (int i = std::max(0, su.x()); i < std::min(Tot, Tot + su.x()); ++i) {
+                    // da che parte sta questo punto: 1 verso la luce, 0 di lato e dietro
+                    const float peso = std::min(1.0f, inizio - i * nx), a = da[i] * quanto * peso;
+                    if (a < 0.002f) {
+                        continue;
+                    }
+                    const float resta = 1 - a;
+                    riga[i] = qRgba(int(a * cr * 255 + qRed(riga[i]) * resta + 0.5f), int(a * cg * 255 + qGreen(riga[i]) * resta + 0.5f),
+                                    int(a * cb * 255 + qBlue(riga[i]) * resta + 0.5f), int(a * 255 + qAlpha(riga[i]) * resta + 0.5f));
+                }
+            }
+        }
         QPainter q(&img);
         q.setRenderHint(QPainter::Antialiasing);
         if (lume) { // il filo di luce, sul lato che la guarda: sta appena fuori dal bordo, quindi non costa niente alla finestra
-            const qreal lungo = std::hypot(via.x(), via.y()), verso = std::min(1.0, lungo / 8), k = lume / 4.0 * (att ? 1 : 0.6);
-            const QPointF n = lungo > 0 ? QPointF(via) / lungo : QPointF();
             const QPointF c = box.center();
             QColor si = colore, no = colore;
-            si.setAlphaF(k * (0.45 + 0.35 * verso));
+            si.setAlphaF(k * (0.50 + 0.42 * verso));
             no.setAlphaF(k * 0.45 * (1 - verso));
             QLinearGradient g(c - n * Meta * 1.1, c + n * Meta * 0.35);
             g.setColorAt(0, si);
             g.setColorAt(1, no);
-            q.setPen(QPen(lungo > 0 ? QBrush(g) : QBrush(si), 3)); // metà della penna finisce sotto la finestra e si toglie qui sotto
+            q.setPen(QPen(lungo > 0 ? QBrush(g) : QBrush(si), 4)); // metà della penna finisce sotto la finestra e si toglie qui sotto
             q.setBrush(Qt::NoBrush);
             q.drawPath(contorno);
             q.setPen(Qt::NoPen);
