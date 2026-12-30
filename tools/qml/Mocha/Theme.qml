@@ -5,6 +5,8 @@ import QtQuick
 // È l'unico elenco dei colori: lo usano gli strumenti, Mocha Store e Mocha Studio. Un colore nuovo si aggiunge qui.
 QtObject {
     property color accent: typeof accentHex !== "undefined" ? accentHex : "#b4befe"
+    // forma scelta per le icone del tema, e raggio di «Quadrato»: la usano le icone degli utenti (Utente.qml)
+    property var icone: typeof iconeForma !== "undefined" ? iconeForma : ["squircle", 24]
     readonly property color base: "#1e1e2e"
     readonly property color mantle: "#181825"
     readonly property color crust: "#11111b"

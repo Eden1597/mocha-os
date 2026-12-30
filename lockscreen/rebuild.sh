@@ -14,7 +14,7 @@ TMP=$(mktemp -d)
 cp -r "$SYS" "$TMP/shell"
 # senza lo Studio: file di stile vuoto = tutti i valori di ripiego
 [ -s "$SRC/MochaStyleData.js" ] || printf '.pragma library\nvar s = {};\n' > "$SRC/MochaStyleData.js"
-cp "$SRC/Aurora.qml" "$SRC/MochaActionButton.qml" "$SRC/ModernClock.qml" "$SRC/Ambient.qml" "$SRC/Continuo.qml" "$SRC/MochaStyleData.js" "$TMP/shell/contents/lockscreen/"
+cp "$SRC/Aurora.qml" "$SRC/MochaActionButton.qml" "$SRC/ModernClock.qml" "$SRC/Ambient.qml" "$SRC/Continuo.qml" "$SRC/Utente.qml" "$SRC/MochaForme.js" "$SRC/MochaStyleData.js" "$TMP/shell/contents/lockscreen/"
 # meteo per la vista a riposo: lo scrive il widget meteo; si conserva l'ultimo, altrimenti vuoto
 if [ -s "$LOC/contents/lockscreen/MochaWeather.js" ]; then
   cp "$LOC/contents/lockscreen/MochaWeather.js" "$TMP/shell/contents/lockscreen/"
@@ -24,6 +24,8 @@ fi
 # dove sta l'isola: lo scrive l'isola, si conserva
 if [ -s "$LOC/contents/lockscreen/MochaIsola.js" ]; then cp "$LOC/contents/lockscreen/MochaIsola.js" "$TMP/shell/contents/lockscreen/"
 else cp "$SRC/MochaIsola.js" "$TMP/shell/contents/lockscreen/"; fi
+# icone degli utenti nella forma delle icone del tema
+python3 "$SRC/forma.py" "$TMP/shell/contents/lockscreen"
 if python3 "$SRC/lockui.py" "$TMP/shell/contents/lockscreen/LockScreenUi.qml"
 then
   # schermata Spegni/Riavvia/Esci: se la patch non si applica resta quella standard

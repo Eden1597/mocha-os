@@ -270,8 +270,8 @@ class Api(Pagine):
         s["accentMode"] = env.get("MG_MODE", "auto")
         s["accentColor"] = env.get("MG_COLOR", "")
         s["user"] = (sh("getent", "passwd", os.environ.get("USER", "")).split(":") + [""] * 5)[4].split(",")[0]
-        face = os.path.join(core.HOME, ".face.icon")
-        s["face"] = face if os.path.exists(face) else ""
+        from tools.polkit import avatar
+        s["face"] = avatar(os.environ.get("USER", ""))
         s["screens"] = self._screens()
         s["grafica"] = self._grafica()
         return s

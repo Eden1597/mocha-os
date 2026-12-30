@@ -32,7 +32,8 @@ ListView {
     readonly property string selectedUser: currentItem ? (currentItem as UserDelegate).userName : ""
     readonly property int userItemWidth: Kirigami.Units.gridUnit * 8
     readonly property int userItemHeight: Kirigami.Units.gridUnit * 9
-    readonly property bool constrainText: count > 1
+    property bool soloUno: false        // Mocha OS: come nel blocco schermo, si vede solo l'utente scelto
+    readonly property bool constrainText: count > 1 && !soloUno
     property real fontSize: Kirigami.Theme.defaultFont.pointSize + 2
 
     implicitHeight: userItemHeight
@@ -91,7 +92,7 @@ ListView {
             return displayName
         }
 
-        userName: model.name
+        userName: model.name || ""
 
         width: view.userItemWidth
         height: view.userItemHeight
@@ -100,6 +101,7 @@ ListView {
         constrainText: view.constrainText
 
         isCurrent: ListView.isCurrentItem
+        visible: isCurrent || !view.soloUno
 
         onClicked: {
             view.currentIndex = index;

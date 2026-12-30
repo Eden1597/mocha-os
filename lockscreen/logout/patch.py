@@ -42,7 +42,7 @@ L = L[:bg_old.start()] + '''    Item {
 # ---- LogoutControls.qml: orologio + utente al posto dell'avatar standard
 if "import QtQuick\n" not in C:
     sys.exit(1)
-C = C.replace("import QtQuick\n", "import QtQuick\nimport \"../lockscreen\"\nimport \"../lockscreen/MochaStyleData.js\" as MS\n", 1)
+C = C.replace("import QtQuick\n", "import QtQuick\nimport \"../lockscreen\"\nimport \"../lockscreen/MochaStyleData.js\" as MS\nimport \"../lockscreen/MochaForma.js\" as Icone\n", 1)
 start = C.find("    Item {\n        width: Kirigami.Units.gridUnit * 8")
 end = C.find("    ColumnLayout {\n        id: column")
 if start < 0 or end < 0 or "UserDelegate" not in C[start:end]:

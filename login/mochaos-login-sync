@@ -5,7 +5,8 @@ Gira come root (unità systemd mochaos-login-sync.path, che lo avvia quando camb
 Dalla cartella dell'utente prende solo DATI, mai codice:
   - i valori dell'orologio e del campo password (JSON dentro MochaStyleData.js, riscritto da qui);
   - lo sfondo della lockscreen (solo immagini JPEG/PNG, sue o fornite col sistema);
-  - i colori (kdeglobals, file di impostazioni).
+  - i colori (kdeglobals, file di impostazioni);
+  - dove sta l'isola e il meteo a riposo (MochaIsola.js, MochaWeather.js: valori controllati e riscritti da qui).
 Uso: mochaos-login-sync UTENTE
 """
 import json
@@ -63,6 +64,42 @@ def stile():
         print("stile aggiornato")
 
 
+def isola_e_meteo():
+    """Dove sta l'isola (l'orologio dell'accesso ci va a finire) e il meteo a riposo, come nel blocco schermo."""
+    base = os.path.join(UH, ".local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen")
+
+    def leggi(nome):
+        try:
+            with open(os.path.join(base, nome), encoding="utf-8") as fh:
+                return fh.read(20000)
+        except (OSError, UnicodeDecodeError):
+            return ""
+    m = re.search(r'monitor = "([A-Za-z0-9_-]{0,40})", stile = "([a-z]{0,20})"', leggi("MochaIsola.js"))
+    if m:
+        scrivi(os.path.join(MOD, "MochaIsola.js"), (".pragma library\n// scritto da mochaos-login-sync\nvar monitor = %s, stile = %s;\n"
+                                                    % (json.dumps(m[1]), json.dumps(m[2]))).encode())
+    m = re.search(r'forma = "([a-z]{1,20})", raggio = ([0-9.]{1,6});', leggi("MochaForma.js"))
+    if m:                                   # la forma delle icone del tema, per le icone degli utenti
+        try:
+            raggio = min(50.0, max(0.0, float(m[2])))
+        except ValueError:
+            raggio = 24.0
+        scrivi(os.path.join(MOD, "MochaForma.js"), (".pragma library\n// scritto da mochaos-login-sync\nvar forma = %s, raggio = %g;\n"
+                                                    % (json.dumps(m[1]), raggio)).encode())
+    t = leggi("MochaWeather.js")
+    try:
+        w = json.loads(t[t.index("{"):t.rindex("}") + 1])
+    except ValueError:
+        return
+    pulito = {k: w[k] for k in ("temp", "at") if isinstance(w.get(k), (int, float)) and not isinstance(w.get(k), bool)}
+    pulito.update({k: re.sub(r"[<>&]", "", w[k])[:60] for k in ("text", "place") if isinstance(w.get(k), str)})
+    if isinstance(w.get("icon"), str) and re.fullmatch(r"[a-z0-9-]{1,60}", w["icon"]):
+        pulito["icon"] = w["icon"]
+    if isinstance(w.get("day"), bool):
+        pulito["day"] = w["day"]
+    scrivi(os.path.join(MOD, "MochaWeather.js"), (".pragma library\n// scritto da mochaos-login-sync\nvar w = %s;\n" % json.dumps(pulito)).encode())
+
+
 def sfondo():
     rc = os.path.join(UH, ".config/kscreenlockerrc")
     try:
@@ -84,6 +121,7 @@ def sfondo():
     dst = os.path.join(WPDIR, "background" + ext)
     with open(img, "rb") as fh:
         nuovo = scrivi(dst, fh.read())
+    scrivi(os.path.join(MOD, "MochaSfondo.js"), (".pragma library\n// scritto da mochaos-login-sync\nvar file = %s;\n" % json.dumps(dst)).encode())
     conf = open(CONF, encoding="utf-8").read()
     riga = "Image=file://" + dst
     if riga not in conf:
@@ -116,7 +154,7 @@ if __name__ == "__main__":
     if os.geteuid() != 0:
         sys.exit("va eseguito come root")
     os.makedirs(MOD, exist_ok=True)
-    for f in (stile, sfondo, colori):
+    for f in (stile, isola_e_meteo, sfondo, colori):
         try:
             f()
         except Exception as e:      # un pezzo che non va non deve fermare gli altri

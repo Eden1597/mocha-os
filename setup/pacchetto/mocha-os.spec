@@ -142,11 +142,12 @@ udevadm trigger --sysname-match=uinput >/dev/null 2>&1 || :
 %post login
 # la schermata di accesso segue la lockscreen del primo utente (UID da 1000)
 u=$(getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }')
+systemctl daemon-reload >/dev/null 2>&1 || :
 if [ -n "$u" ]; then
-    systemctl enable --now "mochaos-login-sync@$u.path" >/dev/null 2>&1 || :
+    systemctl enable "mochaos-login-sync@$u.path" >/dev/null 2>&1 || :
+    systemctl restart "mochaos-login-sync@$u.path" >/dev/null 2>&1 || :
     /usr/libexec/mochaos-login-sync "$u" >/dev/null 2>&1 || :
 fi
-systemctl daemon-reload >/dev/null 2>&1 || :
 
 %preun login
 if [ $1 -eq 0 ]; then
@@ -189,6 +190,7 @@ fi
 %{_userunitdir}/plasma-login-kwin_wayland.service.wants
 %{_userunitdir}/plasma-plasmashell.service.d/moch*.conf
 %{_userunitdir}/plasma-kwin_wayland.service.d/moch*.conf
+%{_userunitdir}/plasma-ksplash.service.d/moch*.conf
 %{_userunitdir}/plasma-polkit-agent.service.d/mochaos.conf
 %{_userpresetdir}/80-mochaos.preset
 %{_udevrulesdir}/70-mochaos-uinput.rules

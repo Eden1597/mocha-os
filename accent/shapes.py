@@ -634,6 +634,10 @@ if __name__ == "__main__":
     elif a and a[0] == "scalda" and len(a) > 2:
         scalda(a[1], float(a[2]))
     else:
+        foglio = os.path.join(HOME, ".local/share/mochaglass-lockscreen/forma.py")
+        if os.path.isfile(foglio):    # le icone degli utenti nel blocco schermo hanno la stessa forma
+            import subprocess
+            subprocess.run([sys.executable, foglio])
         with un_solo_giro():
             acc = a[0] if a and a[0].startswith("#") else accent()
             try:                                # gia' fatte (temi.py e Studio scrivono icone.json, e l'avviso arriva dopo)

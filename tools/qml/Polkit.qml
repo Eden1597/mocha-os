@@ -20,24 +20,27 @@ Window {
     property bool aperta: false
     property string err: ""
     property bool dettagli: false
+    property int mandate: 0                // lettere della password in attesa di risposta: il filo dell'icona resta dov'è
 
-    Shortcut { sequence: "Escape"; enabled: win.aperta && !campo.activeFocus; onActivated: api.annulla() }      // fuoco su un pulsante (Tab)
+    Shortcut { sequence: "Escape"; enabled: win.aperta && !campo.activeFocus; onActivated: win.annulla() }      // fuoco su un pulsante (Tab)
     Component.onCompleted: api.avvia()
 
     Connections {
         target: api
         function onDomanda() {
-            Theme.accent = api.accento()
+            Theme.accent = api.accento(); Theme.icone = api.forma()
+            win.mandate = 0; ritratto.dentro = false
             win.err = ""; win.dettagli = false; campo.text = ""
             win.visible = true; win.aperta = true
             campo.forceActiveFocus()
         }
-        function onChiudi() { win.aperta = false; chiusura.restart() }
-        function onErrore(t) { win.err = t; campo.text = ""; scuoti.restart(); campo.forceActiveFocus() }
+        function onChiudi() { ritratto.dentro = win.mandate > 0; win.aperta = false; chiusura.restart() }
+        function onErrore(t) { win.err = t; ritratto.sbagliato(); win.mandate = 0; campo.text = ""; scuoti.restart(); campo.forceActiveFocus() }
     }
     Timer { id: chiusura; interval: Theme.ms(260) + 1; onTriggered: if (!win.aperta) win.visible = false }
 
-    function conferma() { if (campo.text.length && api.pronto) { win.err = ""; api.rispondi(campo.text); campo.text = "" } }
+    function conferma() { if (campo.text.length && api.pronto) { win.err = ""; win.mandate = campo.text.length; api.rispondi(campo.text); campo.text = "" } }
+    function annulla() { mandate = 0; api.annulla() }
 
     Rectangle {
         anchors.fill: parent
@@ -97,12 +100,12 @@ Window {
             // utente
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter; spacing: 10
-                Rectangle {
-                    width: 30; height: 30; radius: 15; color: Theme.alpha(Theme.accent, 0.25); clip: true
-                    Image { anchors.fill: parent; visible: api.foto !== ""; sourceSize: Qt.size(60, 60)
-                            source: api.foto !== "" ? "image://round/" + api.foto + "?r=0.5" : "" }
-                    Txt { anchors.centerIn: parent; visible: api.foto === ""; text: api.nome.charAt(0).toUpperCase()
-                          size: 14; font.weight: Font.Bold }
+                Utente {
+                    id: ritratto
+                    implicitWidth: 44; implicitHeight: 44
+                    nome: api.nome; foto: api.foto; accento: Theme.accent; rosso: Theme.red
+                    forma: Theme.icone[0]; raggio: Theme.icone[1]; passo: Theme.passo
+                    vivo: true; lettere: win.mandate || campo.text.length
                 }
                 Txt { text: api.nome; size: 14; font.weight: Font.DemiBold }
             }
@@ -125,7 +128,7 @@ Window {
                     enabled: api.pronto || text.length > 0
                     Keys.onReturnPressed: win.conferma()
                     Keys.onEnterPressed: win.conferma()
-                    Keys.onEscapePressed: api.annulla()
+                    Keys.onEscapePressed: win.annulla()
                     Txt { anchors.verticalCenter: parent.verticalCenter; visible: campo.text === ""
                           text: api.pronto ? api.prompt : "Un attimo…"; alpha: 0.6; size: 14 }
                 }
@@ -173,7 +176,7 @@ Window {
 
             RowLayout {
                 Layout.fillWidth: true; Layout.topMargin: 4; spacing: 10
-                Btn { Layout.fillWidth: true; text: "Annulla"; onClicked: api.annulla() }
+                Btn { Layout.fillWidth: true; text: "Annulla"; onClicked: win.annulla() }
                 Btn { Layout.fillWidth: true; text: "Autorizza"; primary: true; onClicked: win.conferma() }
             }
         }

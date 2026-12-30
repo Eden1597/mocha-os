@@ -85,7 +85,7 @@ def main():
                 t.extractall(ic, filter="tar")
     copia_albero(os.path.join(repo, "icone/hicolor"), os.path.join(ic, "hicolor"))
     # variabili di Plasma e KWin: servono già al primo accesso, prima che la home sia pronta
-    for u in ("plasma-plasmashell.service.d", "plasma-kwin_wayland.service.d"):
+    for u in ("plasma-plasmashell.service.d", "plasma-kwin_wayland.service.d", "plasma-ksplash.service.d"):
         copia_albero(os.path.join(repo, "systemd/user", u), os.path.join(radice, "usr/lib/systemd/user", u))
     # finestra della password: senza questo le due partono insieme e vince quella di KDE
     installa(os.path.join(radice, "usr/lib/systemd/user/plasma-polkit-agent.service.d/mochaos.conf"),

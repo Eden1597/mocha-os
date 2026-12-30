@@ -50,33 +50,13 @@
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 12
-            Rectangle {
-                width: MS.s.logout_avatar ?? 40; height: width; radius: width / 2
+            Utente {
+                width: MS.s.logout_avatar ?? 40; height: width
                 visible: width > 0
                 anchors.verticalCenter: parent.verticalCenter
-                color: Qt.alpha(Kirigami.Theme.highlightColor, 0.25)
-                border.width: 2
-                border.color: Kirigami.Theme.highlightColor
-                clip: true
-                Image {
-                    id: mochaFace
-                    anchors.fill: parent; anchors.margins: 2
-                    source: kuser.faceIconUrl
-                    fillMode: Image.PreserveAspectCrop
-                    visible: false
-                }
-                Text {   // senza foto: l'iniziale, come nel menu
-                    anchors.centerIn: parent
-                    visible: mochaFace.status !== Image.Ready
-                    text: (kuser.fullName || kuser.loginName).charAt(0).toUpperCase()
-                    color: "#ffffff"; font.family: "Inter"; font.weight: Font.DemiBold; font.pixelSize: Math.round(parent.width * 0.42)
-                }
-                Kirigami.ShadowedTexture {
-                    anchors.fill: parent; anchors.margins: 2
-                    radius: width / 2
-                    source: mochaFace
-                    visible: mochaFace.status === Image.Ready
-                }
+                foto: kuser.faceIconUrl; nome: kuser.fullName || kuser.loginName
+                accento: Kirigami.Theme.highlightColor
+                forma: Icone.forma; raggio: Icone.raggio
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter

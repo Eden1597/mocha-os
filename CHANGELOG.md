@@ -9,6 +9,12 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **La dock e le barre in alto scorrono** verso il bordo quando un'app è ingrandita, e tornano allo stesso modo. Prima sparivano di netto.
 - **La dock si ritira anche se un'app chiede la tua attenzione.** Prima restava sopra l'app ingrandita.
 
+### Accesso e utenti
+
+- **La schermata di accesso è uguale a quella di blocco.** Dopo la password l'orologio va verso l'isola, senza più la scritta «Mocha OS».
+- **Anello vivo:** le icone degli utenti hanno la forma scelta per le icone delle app e un filo di luce che si allunga a ogni lettera della password. Se è sbagliata il filo diventa rosso, torna all'inizio e riprende il suo colore.
+- **Senza foto ci sono le iniziali,** al posto dell'omino grigio.
+
 ### Una sola forma per tutto
 
 - **Gli strumenti si aprono in una finestra sola,** con la stessa disposizione delle Impostazioni. Se chiudi mentre uno sta lavorando, finisce e ti avvisa.

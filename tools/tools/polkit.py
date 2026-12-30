@@ -308,6 +308,10 @@ def ui_main():
         def accento(self):
             return core.accent()
 
+        @Slot(result="QVariantList")
+        def forma(self):
+            return core.forma_icone()
+
         @Slot()
         def avvia(self):
             from PySide6.QtWidgets import QApplication

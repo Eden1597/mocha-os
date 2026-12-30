@@ -82,6 +82,8 @@ def impronta_file(p):
 
 
 def e_codice(rel):
+    if rel.endswith("/splash/Dati.js"):            # lo riscrive splash-dati.py a ogni accesso: è un dato, non una modifica a mano
+        return False
     n = os.path.basename(rel)
     return n.endswith(CODICE) or n in CODICE
 

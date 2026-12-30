@@ -2,6 +2,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import QtQuick.Controls as QQC2
 import Qt5Compat.GraphicalEffects
+import Mocha
 
 // Anteprima in scala della lockscreen: schermo logico 2560×1440 rimpicciolito.
 // Orologio e aurora sono i file veri della lockscreen; avatar e campo password sono imitati.
@@ -47,13 +48,13 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height / 2 - avatar.height / 2 - 40
             spacing: 18
-            Rectangle {
+            Utente {
                 id: avatar
                 visible: pv.v("avatar_visible", true)
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: pv.v("avatar_size", 112); height: width; radius: width / 2
-                color: "#313244"; border.width: 2; border.color: Qt.rgba(1, 1, 1, 0.3)
-                Text { anchors.centerIn: parent; text: "C"; color: "#cdd6f4"; font.pixelSize: parent.width * 0.42; font.weight: Font.DemiBold }
+                width: pv.v("avatar_size", 112); height: width
+                nome: "Cristiano"; accento: pv.accent; vivo: true
+                forma: win.v["icone.forma"] || "squircle"; raggio: win.v["icone.raggio"] || 24
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter

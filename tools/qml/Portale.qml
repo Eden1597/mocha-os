@@ -81,9 +81,8 @@ Window {
             Item {
                 Layout.alignment: Qt.AlignHCenter
                 implicitWidth: 72; implicitHeight: 72
-                Image { anchors.fill: parent; visible: p.utente && !!win.d.foto; sourceSize: Qt.size(144, 144)
-                        source: p.utente && win.d.foto ? "image://round/" + win.d.foto + "?r=0.5" : "" }
-                Ico { anchors.centerIn: parent; visible: !(p.utente && win.d.foto); px: 64
+                Utente { anchors.fill: parent; visible: p.utente; nome: win.d.nome || ""; foto: win.d.foto || ""; accento: Theme.accent; forma: Theme.icone[0]; raggio: Theme.icone[1] }
+                Ico { anchors.centerIn: parent; visible: !p.utente; px: 64
                       name: win.d.icona_app || win.d.icona || "dialog-question" }
             }
             Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; size: 20; display: true; font.weight: Font.Bold; maximumLineCount: 4; elide: Text.ElideRight; textFormat: Text.PlainText

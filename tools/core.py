@@ -80,6 +80,12 @@ def testo_factor():
     return 1.0
 
 
+def forma_icone():
+    """Forma scelta per le icone del tema, e raggio di «Quadrato»: valgono anche per le icone degli utenti."""
+    c = load_json(os.path.join(CONF, "icone.json"), {})
+    return [str(c.get("forma") or "squircle"), float(c.get("raggio") or 24)]
+
+
 def accent(heat=False):
     """Accento attuale: 'live' (puo' seguire la musica), altrimenti quello degli sfondi.
     heat=True: scaldato verso il rosa-rosso quanto il PC lavora (file 'calore', 0-1), come nei widget."""
@@ -306,6 +312,7 @@ def run(qml, api=None, layer=False, props=None, web=False, fine=None, da_sola=Fa
     eng.addImportPath(os.path.join(HERE, "qml"))
     ctx = eng.rootContext()
     ctx.setContextProperty("accentHex", accent())
+    ctx.setContextProperty("iconeForma", forma_icone())
     ctx.setContextProperty("animFactor", anim_factor())
     ctx.setContextProperty("testoFactor", testo_factor())
     from sfocato import Vetri

@@ -57,6 +57,7 @@ FILE = {
     ".config/systemd/user/mocha*": "systemd/user",
     ".config/systemd/user/plasma-kwin_wayland.service.d/moch*": "systemd/user/plasma-kwin_wayland.service.d",
     ".config/systemd/user/plasma-plasmashell.service.d/moch*": "systemd/user/plasma-plasmashell.service.d",
+    ".config/systemd/user/plasma-ksplash.service.d/moch*.conf": "systemd/user/plasma-ksplash.service.d",
 }
 FILE_VERSO = {"applications": ".local/share/applications", "servicemenus": ".local/share/kio/servicemenus",
               "krunner/dbusplugins": ".local/share/krunner/dbusplugins", "dbus-services": ".local/share/dbus-1/services",
@@ -197,6 +198,9 @@ def icone(repo):
     # logo del caricamento: stesso colore dell'avvio, non quello di oggi su questo PC
     with open(os.path.join(repo, "plasma/look-and-feel/org.cristiano.mochaglass/contents/splash/Accent.js"), "w") as g:
         g.write('.pragma library\nvar accent = "%s";\n' % ACCENTO)
+    # sfondi e monitor di questo PC: li riscrive splash-dati.py a ogni accesso, nel pacchetto partono vuoti
+    with open(os.path.join(repo, "plasma/look-and-feel/org.cristiano.mochaglass/contents/splash/Dati.js"), "w") as g:
+        g.write('.pragma library\nvar accesso = "", monitor = "", stile = "", schermi = {};\n')
 
 
 # cosa cercare prima di pubblicare

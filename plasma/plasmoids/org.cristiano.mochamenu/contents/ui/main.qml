@@ -60,6 +60,15 @@ PlasmoidItem {
     switchHeight: 0
 
     // ---- apertura come l'isola (IslandPopup al posto del riquadro di Plasma)
+    property var icone: ({})                // forma delle icone del tema: la prende anche l'icona dell'utente
+    function leggiForma() {
+        try {
+            const x = new XMLHttpRequest()
+            x.open("GET", StandardPaths.writableLocation(StandardPaths.HomeLocation) + "/.config/mochaglass/icone.json", false); x.send()
+            const c = JSON.parse(x.responseText) || {}
+            if (c.forma !== icone.forma || c.raggio !== icone.raggio) icone = c
+        } catch (e) {}
+    }
     property bool aperto: false
     signal aprendo()
     property Item compactItem: null
@@ -73,6 +82,7 @@ PlasmoidItem {
     onExpandedChanged: if (root.expanded) { Qt.callLater(() => { root.expanded = false }); if (Date.now() - attivatoAt > 400) aperto = !aperto }
     onApertoChanged: {
         if (!aperto) { aggiornaApp.restart(); return }
+        leggiForma()
         svegliaServizi()
         page = "home"; scelta = -1
         query = ""
@@ -510,32 +520,11 @@ PlasmoidItem {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 12
-            Rectangle {
+            Utente {
                 visible: root.page === "home" && !root.searching
-                implicitWidth: 44; implicitHeight: 44; radius: 22
-                color: Qt.alpha(root.accent, 0.25)
-                border.width: 2; border.color: root.accent
-                clip: true
-                Image {
-                    id: face
-                    anchors.fill: parent; anchors.margins: 2
-                    source: kuser.faceIconUrl
-                    sourceSize: Qt.size(width * 2, height * 2)
-                    fillMode: Image.PreserveAspectCrop
-                    visible: false
-                }
-                Kirigami.ShadowedTexture {
-                    anchors.fill: parent; anchors.margins: 2
-                    radius: width / 2
-                    source: face
-                    visible: face.status === Image.Ready
-                }
-                PC3.Label {
-                    anchors.centerIn: parent
-                    visible: face.status !== Image.Ready
-                    text: (kuser.fullName || kuser.loginName).charAt(0).toUpperCase()
-                    font.weight: Font.Bold; color: root.fg
-                }
+                implicitWidth: 44; implicitHeight: 44
+                foto: kuser.faceIconUrl; nome: kuser.fullName || kuser.loginName
+                accento: root.accent; forma: root.icone.forma || "squircle"; raggio: root.icone.raggio || 24
                 MouseArea { anchors.fill: parent; onClicked: { root.sh("setsid -f systemsettings kcm_users"); root.aperto = false } }
                 Premi { nome: "Il tuo account"; tinta: root.accent; onPremuto: { root.sh("setsid -f systemsettings kcm_users"); root.aperto = false } }
             }

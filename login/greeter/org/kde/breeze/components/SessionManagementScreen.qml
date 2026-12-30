@@ -10,6 +10,7 @@ import QtQuick.Layouts
 
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
+import "MochaStyleData.js" as MS
 
 FocusScope {
     id: root
@@ -17,7 +18,7 @@ FocusScope {
     /*
      * Any message to be displayed to the user, visible above the text fields
      */
-    property alias notificationMessage: notificationsLabel.text
+    property string notificationMessage
 
     /*
      * A list of Items (typically ActionButtons) to be shown in a Row beneath the prompts
@@ -67,6 +68,23 @@ FocusScope {
 
     default property alias _children: innerLayout.children
 
+    // ---- Mocha OS: gli stessi valori del blocco schermo (Mocha Studio), con gli stessi ripieghi di mainblock.py
+    readonly property var ms: MS.s
+    readonly property color accento: Kirigami.Theme.focusColor
+    property bool tutti: false      // tutti gli utenti in fila, o solo quello che entra (Blocco.qml)
+    // la pagina di KDE ridefinisce fontSize più piccolo: nel blocco vale questa misura
+    readonly property real misuraTesto: Kirigami.Theme.defaultFont.pointSize + 2
+    Binding {
+        target: root.userListCurrentItem; property: "faceSize"
+        when: root.userListCurrentItem !== null && (root.ms.avatar_size ?? 0) > 0
+        value: root.ms.avatar_size ?? 112
+    }
+    Binding {
+        target: root.userListCurrentItem; property: "nameFontSize"
+        when: root.userListCurrentItem !== null && (root.ms.avatar_nameSize ?? 0) > 0
+        value: root.ms.avatar_nameSize ?? 12
+    }
+
     signal userSelected()
 
     // ---- Mocha OS: campo password e pulsante d'accesso come nella lockscreen.
@@ -76,10 +94,12 @@ FocusScope {
         Rectangle {
             readonly property bool mgMocha: true
             property Item f
-            radius: height / 2
-            color: f && f.activeFocus ? Qt.rgba(0.07, 0.07, 0.11, 0.66) : Qt.rgba(0.07, 0.07, 0.11, 0.5)
-            border.width: f && f.activeFocus ? 2 : 1
-            border.color: f && f.activeFocus ? Kirigami.Theme.focusColor : Qt.rgba(1, 1, 1, 0.13)
+            readonly property bool acceso: f !== null && f.activeFocus
+            radius: Math.min(height / 2, root.ms.pw_radius ?? 24)
+            color: acceso ? (root.ms.pw_bgFocus ?? "#9e12121c") : (root.ms.pw_bg ?? "#7a12121c")
+            border.width: acceso ? (root.ms.pw_focusBorder ?? 2) : (root.ms.pw_border ?? 1)
+            border.color: acceso ? ((root.ms.pw_focusMode ?? "accent") === "accent" ? root.accento : (root.ms.pw_focusColor ?? "#80d7f0"))
+                                 : (root.ms.pw_borderColor ?? "#1fffffff")
             Behavior on color { ColorAnimation { duration: 200 } }
             Behavior on border.color { ColorAnimation { duration: 200 } }
         }
@@ -89,9 +109,13 @@ FocusScope {
         Rectangle {
             readonly property bool mgMocha: true
             property Item b
-            radius: height / 2
-            color: b && b.down ? Qt.darker(Kirigami.Theme.focusColor, 1.25)
-                 : (b && b.hovered ? Qt.lighter(Kirigami.Theme.focusColor, 1.12) : Kirigami.Theme.focusColor)
+            readonly property string mode: root.ms.btn_colorMode ?? "accent"
+            readonly property color base: mode === "accent" ? root.accento
+                                        : mode === "glass" ? (root.ms.pw_bg ?? "#7a12121c") : (root.ms.btn_color ?? "#80d7f0")
+            radius: (root.ms.btn_shape ?? "circle") === "circle" ? height / 2 : (root.ms.btn_shape === "rounded" ? height / 4 : 0)
+            color: b && b.down ? Qt.darker(base, 1.25) : b && b.hovered ? Qt.lighter(base, 1.12) : base
+            border.width: mode === "glass" ? 1 : b && b.visualFocus ? 2 : 0
+            border.color: mode === "glass" ? (root.ms.pw_borderColor ?? "#1fffffff") : "#cdd6f4"
             Behavior on color { ColorAnimation { duration: 150 } }
         }
     }
@@ -105,9 +129,15 @@ FocusScope {
                          && String(c.icon.name).indexOf("go-") === 0
             if (isField && !(c.background && c.background.mgMocha)) {
                 c.background = mgFieldBg.createObject(c, { f: c })
-                c.implicitHeight = 46
-                c.leftPadding = 20
-                c.color = "#cdd6f4"
+                const pad = root.ms.pw_padX ?? 22
+                c.implicitHeight = root.ms.pw_height ?? 48
+                c.leftPadding = pad
+                c.rightPadding = pad + 22
+                c.color = root.ms.pw_text ?? "#cdd6f4"
+                c.selectionColor = Qt.alpha(root.accento, 0.45)
+                if ((root.ms.pw_textSize ?? 0) > 0) c.font.pointSize = root.ms.pw_textSize
+                if ((root.ms.pw_width ?? 0) > 0 && c.Layout) c.Layout.minimumWidth = root.ms.pw_width
+                if (c.echoMode !== TextInput.Normal && (root.ms.pw_placeholder ?? "") !== "") c.placeholderText = root.ms.pw_placeholder
                 // lo spazio premuto per svegliare la schermata non è il primo carattere della password.
                 // activeFocus: con due monitor l'altra copia riceve il testo già scritto qui e non deve toccarlo
                 if (c.echoMode !== TextInput.Normal)
@@ -115,9 +145,15 @@ FocusScope {
                 if (c.placeholderTextColor !== undefined) c.placeholderTextColor = Qt.rgba(0.80, 0.84, 0.96, 0.5)
             } else if (isGo && !(c.background && c.background.mgMocha)) {
                 c.background = mgBtnBg.createObject(c, { b: c })
-                c.icon.color = "#11111b"
-                c.implicitWidth = 46; c.implicitHeight = 46
-                if (c.Layout) { c.Layout.preferredWidth = 46; c.Layout.preferredHeight = 46 }
+                const lato = root.ms.pw_height ?? 48, ico = root.ms.btn_iconSize ?? 22
+                c.icon.color = root.ms.btn_icon ?? "#11111b"
+                c.icon.width = ico; c.icon.height = ico
+                c.implicitWidth = lato; c.implicitHeight = lato
+                if (c.Layout) { c.Layout.preferredWidth = lato; c.Layout.preferredHeight = lato }
+                if (item.spacing !== undefined) item.spacing = root.ms.btn_gap ?? 10
+                if (root.ms.btn_visible === false) c.visible = false
+            } else if (c.currentIndex !== undefined && c.model !== undefined && c.popup !== undefined && c.count < 2) {
+                c.visible = false            // la scelta della sessione non serve se ce n'è una sola: nel blocco non c'è
             }
             mgStyle(c, depth + 1)
         }
@@ -144,7 +180,9 @@ FocusScope {
             left: parent.left
             right: parent.right
         }
-        fontSize: root.fontSize
+        fontSize: root.misuraTesto
+        soloUno: !root.tutti
+        opacity: root.ms.avatar_visible === false ? 0 : 1
         // bubble up the signal
         onUserSelected: root.userSelected()
     }
@@ -167,13 +205,15 @@ FocusScope {
             Layout.fillHeight: false
             Layout.topMargin: Kirigami.Units.largeSpacing
             spacing: 0
-            visible: root.authenticationTypeItem !== null
-            children: [root.authenticationTypeItem]
+            // sempre presente, anche vuota: nel blocco schermo tiene la password alla stessa altezza
+            children: root.authenticationTypeItem ? [root.authenticationTypeItem] : []
         }
 
         PlasmaComponents3.Label {
             id: notificationsLabel
-            font.pointSize: root.fontSize
+            // la frase di KDE non dice che cosa è andato storto: qui come nel blocco schermo
+            text: root.notificationMessage.replace(i18nd("plasma_login", "Login Failed"), "Password sbagliata")
+            font.pointSize: root.misuraTesto
             Layout.maximumWidth: Kirigami.Units.gridUnit * 16
             Layout.alignment: Qt.AlignHCenter
             Layout.fillWidth: true
@@ -224,6 +264,7 @@ FocusScope {
             implicitWidth: actionItemsLayout.implicitWidth
             GridLayout {
                 id: actionItemsLayout
+                visible: root.ms.actions_visible !== false
                 anchors.centerIn: parent
 
                 readonly property int spacing: Kirigami.Units.largeSpacing

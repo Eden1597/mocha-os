@@ -174,7 +174,7 @@ Window {
         case "energia": return { sopra: "Prestazioni", titolo: ({ "power-saver": "Silenzioso", balanced: "Bilanciato", performance: "Al massimo" })[s.profile] || (s.net === undefined ? "Un momento…" : "Le decide il PC"), sotto: ({ "power-saver": "Consuma poco, ventole basse.", balanced: "Per tutti i giorni.", performance: "Per giochi e lavori pesanti." })[s.profile] || "" }
         case "input": return { sopra: "Tutte le scorciatoie", titolo: "Windows + /", sotto: "Le vedi tutte insieme, in qualsiasi momento." }
         case "app": return { sopra: "Browser predefinito", titolo: s.browser || "Nessuno", sotto: "Le altre app predefinite sono qui sotto." }
-        case "account": return { sopra: "Il tuo account", titolo: s.user || "Il tuo utente", foto: s.face || "", sotto: "Amministratore di questo PC.", tasto: "Modifica", fai: () => api.open("kcm", "kcm_users") }
+        case "account": return { sopra: "Il tuo account", titolo: s.user || "Il tuo utente", utente: s.user || "", foto: s.face || "", sotto: "Amministratore di questo PC.", tasto: "Modifica", fai: () => api.open("kcm", "kcm_users") }
         case "sistema": return { sopra: (s.about || {}).host || "", titolo: (s.about || {}).name || "Mocha OS", sotto: (s.about || {}).base || "" }
         case "ai": {
             const a = s.ai, va = !!a && a.sdk && a.key
@@ -292,7 +292,7 @@ Window {
                 visible: win.query === "" && win.cat !== null && !win.inPagina; Layout.fillWidth: true; spacing: 18
                 Protagonista {
                     visible: !!win.primo
-                    foto: win.primo && win.primo.foto || ""
+                    utente: win.primo && win.primo.utente || ""; foto: win.primo && win.primo.foto || ""
                     sopra: win.primo && win.primo.sopra || ""; titolo: win.primo ? win.primo.titolo : ""; sotto: win.primo && win.primo.sotto || ""
                     quota: win.primo && win.primo.quota !== undefined ? win.primo.quota : -1
                     Btn { visible: !!win.primo && !!win.primo.tasto; inverso: true; primary: true; text: win.primo && win.primo.tasto || ""; onClicked: win.primo.fai() }

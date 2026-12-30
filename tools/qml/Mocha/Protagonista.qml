@@ -6,7 +6,8 @@ import QtQuick.Layouts
 Rectangle {
     id: p
     property string sopra: ""
-    property string foto: ""              // percorso di un'immagine tonda, a destra
+    property string utente: ""            // nome di una persona: la sua icona, a destra
+    property string foto: ""              // percorso della sua foto; senza, le iniziali
     property string titolo
     property string sotto: ""
     property real quota: -1                // da 0 a 1: una barra (batteria, spazio); sotto zero non c'è
@@ -16,11 +17,16 @@ Rectangle {
     implicitHeight: col.implicitHeight + 44
     radius: 20; color: Theme.accent
     Behavior on color { ColorAnimation { duration: Theme.ms(240) } }
-    Image { id: tonda; visible: p.foto !== ""; anchors { right: parent.right; rightMargin: 22; verticalCenter: parent.verticalCenter } width: 72; height: 72; sourceSize: Qt.size(144, 144)
-            source: visible ? "image://round/" + p.foto + "?r=0.5" : "" }
+    Utente {
+        id: ritratto; visible: p.utente !== ""
+        anchors { right: parent.right; rightMargin: 22; verticalCenter: parent.verticalCenter }
+        width: 76; height: 76
+        nome: p.utente; foto: p.foto; forma: Theme.icone[0]; raggio: Theme.icone[1]
+        accento: Theme.crust; alto: Theme.alpha(Theme.crust, 0.9); basso: Theme.crust; scritta: Theme.accent     // il fondo qui è l'accento
+    }
     ColumnLayout {
         id: col
-        anchors { left: parent.left; right: tonda.visible ? tonda.left : parent.right; top: parent.top; margins: 22 }
+        anchors { left: parent.left; right: ritratto.visible ? ritratto.left : parent.right; top: parent.top; margins: 22 }
         spacing: 8
         Txt { Layout.fillWidth: true; visible: text !== ""; text: p.sopra; size: 13; color: Theme.alpha(Theme.crust, 0.82); textFormat: Text.PlainText }
         Txt { Layout.fillWidth: true; text: p.titolo; size: 32; display: true; font.weight: Font.Bold; color: Theme.crust; textFormat: Text.PlainText

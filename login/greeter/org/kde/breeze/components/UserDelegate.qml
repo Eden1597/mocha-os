@@ -10,6 +10,7 @@ import QtQuick.Window
 
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
+import "MochaForma.js" as Icone
 
 Item {
     id: wrapper
@@ -41,67 +42,36 @@ Item {
         }
     }
 
-    // Draw a translucent background circle under the user picture
-    Rectangle {
-        anchors.centerIn: imageSource
-        width: imageSource.width - 2 // Subtract to prevent fringing
-        height: width
-        radius: width / 2
+    // Mocha OS: «Anello vivo», la stessa icona del blocco schermo. Lettere, errore e ingresso li dà Blocco.qml
+    property int lettere: 0
+    property bool dentro: false
+    function sbagliato() { imageSource.sbagliato() }
+    // la voce «scrivi un nome» non è una persona: non ha nome utente
+    readonly property bool persona: userName !== ""
+    // la figura grigia di serie di KDE vuol dire «senza foto»
+    readonly property bool conFoto: !(avatarPath.startsWith("qrc:") && avatarPath.endsWith(".face.icon"))
 
-        color: Kirigami.Theme.backgroundColor
-        opacity: 0.6
-    }
-
-    Item {
+    Utente {
         id: imageSource
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
-
-        Behavior on width {
-            PropertyAnimation {
-                from: wrapper.faceSize
-                duration: Kirigami.Units.longDuration;
-            }
-        }
         width: wrapper.isCurrent ? wrapper.faceSize : wrapper.faceSize - Kirigami.Units.gridUnit
         height: width
-
-        //Image takes priority, taking a full path to a file, if that doesn't exist we show an icon
-        Image {
-            id: face
-            source: wrapper.avatarPath
-            sourceSize: Qt.size(wrapper.faceSize * Screen.devicePixelRatio, wrapper.faceSize * Screen.devicePixelRatio)
-            fillMode: Image.PreserveAspectCrop
-            anchors.fill: parent
-        }
-
+        Behavior on width { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
+        foto: wrapper.conFoto ? wrapper.avatarPath : ""
+        nome: wrapper.persona ? wrapper.name : ""
+        accento: Kirigami.Theme.focusColor
+        forma: Icone.forma; raggio: Icone.raggio
+        passo: Kirigami.Units.longDuration / 200
+        vivo: wrapper.isCurrent
+        lettere: wrapper.lettere
+        dentro: wrapper.dentro
         Kirigami.Icon {
-            id: faceIcon
-            source: wrapper.iconSource
-            visible: face.status === Image.Error || face.status === Image.Null
-            anchors.fill: parent
+            anchors.centerIn: parent
+            width: Math.round(parent.width * 0.44); height: width
+            visible: imageSource.senzaFoto && imageSource.iniziali === ""
+            source: "im-user"; isMask: true; color: imageSource.scritta
         }
-    }
-
-    ShaderEffect {
-        anchors.top: parent.top
-        anchors.horizontalCenter: parent.horizontalCenter
-
-        width: imageSource.width
-        height: imageSource.height
-
-        supportsAtlasTextures: true
-
-        readonly property Item source: ShaderEffectSource {
-            sourceItem: imageSource
-            // software rendering is just a fallback so we can accept not having a rounded avatar here
-            hideSource: wrapper.GraphicsInfo.api !== GraphicsInfo.Software
-            live: true // otherwise the user in focus will show a blurred avatar
-        }
-
-        readonly property color colorBorder: Kirigami.Theme.textColor
-
-        fragmentShader: "qrc:/qt/qml/org/kde/breeze/components/shaders/UserDelegate.frag.qsb"
     }
 
     PlasmaComponents3.Label {

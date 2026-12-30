@@ -3,6 +3,9 @@ Description=Mocha OS: segue i cambi di stile della lockscreen di %i
 
 [Path]
 PathChanged=/home/%i/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MochaStyleData.js
+PathChanged=/home/%i/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MochaForma.js
+PathChanged=/home/%i/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MochaIsola.js
+PathChanged=/home/%i/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MochaWeather.js
 PathChanged=/home/%i/.config/kscreenlockerrc
 PathChanged=/home/%i/.config/kdeglobals
 

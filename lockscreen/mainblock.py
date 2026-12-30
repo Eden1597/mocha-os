@@ -2,6 +2,7 @@
 """Mocha OS: campo password, pulsante di sblocco e avatar regolabili (MochaStyleData.js).
 Uso: mainblock.py <MainBlock.qml>. Esce con 1 senza toccare nulla se il file di sistema è cambiato.
 """
+import os
 import sys
 
 f = sys.argv[1]
@@ -99,6 +100,38 @@ s = s.replace(button_anchor, button_anchor + '''            visible: sessionMana
 ''', 1)
 
 s = s.replace(layout_anchor, layout_anchor + "        spacing: sessionManager.ms.btn_gap ?? 10\n", 1)
+
+# l'icona dell'utente, «Anello vivo»: prende il posto della foto tonda di KDE, sopra lo stesso riquadro (facoltativo, o tutto o niente)
+qui = os.path.dirname(os.path.abspath(f))
+gancio = "    Component.onCompleted: dritto(sessionManager)\n"
+if s.count(gancio) == 1 and all(os.path.exists(os.path.join(qui, x)) for x in ("Utente.qml", "MochaForme.js", "MochaForma.js")):
+    s = s.replace('import "MochaStyleData.js" as MS\n', 'import "MochaStyleData.js" as MS\nimport "MochaForma.js" as Icone\n', 1)
+    s = s.replace(gancio, gancio + """    Utente {
+        id: utente
+        readonly property Item posto: sessionManager.userListCurrentItem
+        // via la foto di KDE: tutto quello che sta nel riquadro, tranne il nome e la zona da premere
+        onPostoChanged: if (posto) for (const c of posto.children) if (c !== utente && c.text === undefined && c.containsMouse === undefined) c.opacity = 0
+        parent: posto
+        visible: posto !== null
+        anchors.top: parent ? parent.top : undefined
+        anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
+        width: posto ? posto.faceSize : 112; height: width
+        foto: posto ? posto.avatarPath : ""
+        nome: posto ? posto.name : ""
+        accento: sessionManager.msAccent
+        forma: Icone.forma; raggio: Icone.raggio
+        passo: Kirigami.Units.longDuration / 200
+        vivo: true
+        lettere: passwordBox.text.length
+    }
+    Connections {
+        target: authenticator
+        function onFailed(kind) { if (kind == 0) utente.sbagliato() }
+        function onSucceeded() { utente.dentro = true }
+    }
+""", 1)
+else:
+    print("icona dell'utente: resta quella di KDE", file=sys.stderr)
 
 open(f, "w").write(s)
 print("campo password Mocha OS applicato")
