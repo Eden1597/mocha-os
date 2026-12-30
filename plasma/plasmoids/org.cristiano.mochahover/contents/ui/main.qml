@@ -274,7 +274,7 @@ PlasmoidItem {
         LayerShell.Window.anchors: LayerShell.Window.AnchorTop        // solo in alto: al centro ci pensa KWin
         LayerShell.Window.margins.top: root.scr ? Math.round(root.scr.height * 0.24) - bordo : 0
         LayerShell.Window.exclusionZone: -1
-        LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityOnDemand
+        LayerShell.Window.keyboardInteractivity: root.closing ? LayerShell.Window.KeyboardInteractivityNone : LayerShell.Window.KeyboardInteractivityOnDemand   // mentre si chiude, i tasti vanno già alla finestra di prima
         LayerShell.Window.activateOnShow: true
 
         readonly property string fx: root.sv("openFx", root.sv("bounce", true) ? "bounce" : "zoom")
@@ -282,14 +282,17 @@ PlasmoidItem {
         property bool parte: false
         function apri(s) {
             sparisce.stop(); compare.stop()
+            parte = true
+            forma.chiusa = 0
             root.scr = s; root.mouseEra = null
             screen = s; x = s.virtualX; y = s.virtualY
-            forma.width = fx === "bounce" ? piena * 0.6 : piena
-            forma.scale = fx === "zoom" ? 0.96 : 1
-            forma.dy = fx === "slide" ? -16 : 0
-            forma.opacity = tempo > 0 ? 0 : 1
-            content.opacity = tempo > 0 ? 0 : 1
-            parte = true
+            if (!visible || tempo === 0) {          // richiamata mentre si chiude: riparte da dov'è, senza sparire
+                forma.width = fx === "bounce" ? piena * 0.6 : piena
+                forma.scale = fx === "zoom" ? 0.96 : 1
+                forma.dy = fx === "slide" ? -16 : 0
+                forma.opacity = tempo > 0 ? 0 : 1
+                content.opacity = tempo > 0 ? 0 : 1
+            }
             visible = true
             requestActivate()
             partenza.restart()
@@ -310,14 +313,20 @@ PlasmoidItem {
                 NumberAnimation { target: content; property: "opacity"; to: 1; duration: win.tempo * 0.7; easing.type: Easing.OutCubic }
             }
         }
+        // la chiusura è l'apertura al contrario: via il contenuto, la forma torna barra e si stringe, e solo alla fine svanisce.
+        // Se svanisse da subito, il movimento non si vedrebbe
         SequentialAnimation {
             id: sparisce
             ParallelAnimation {
-                NumberAnimation { target: content; property: "opacity"; to: 0; duration: win.tempo * 0.35; easing.type: Easing.OutCubic }
-                NumberAnimation { target: forma; property: "width"; to: win.fx === "bounce" ? win.piena * 0.86 : win.piena; duration: win.tempo * 0.6; easing.type: Easing.InOutCubic }
-                NumberAnimation { target: forma; property: "scale"; to: win.fx === "zoom" ? 0.97 : 1; duration: win.tempo * 0.6; easing.type: Easing.InOutCubic }
-                NumberAnimation { target: forma; property: "dy"; to: win.fx === "slide" ? -12 : 0; duration: win.tempo * 0.6; easing.type: Easing.InOutCubic }
-                NumberAnimation { target: forma; property: "opacity"; to: 0; duration: win.tempo * 0.6; easing.type: Easing.InOutCubic }
+                NumberAnimation { target: content; property: "opacity"; to: 0; duration: win.tempo * 0.45; easing.type: Easing.OutCubic }
+                NumberAnimation { target: forma; property: "chiusa"; to: win.fx === "bounce" ? 1 : 0; duration: win.tempo * 0.9; easing.type: Easing.InOutCubic }
+                NumberAnimation { target: forma; property: "width"; to: win.fx === "bounce" ? win.piena * 0.6 : win.piena; duration: win.tempo * 1.1; easing.type: Easing.InOutCubic }
+                NumberAnimation { target: forma; property: "scale"; to: win.fx === "zoom" ? 0.96 : 1; duration: win.tempo * 0.8; easing.type: Easing.InOutCubic }
+                NumberAnimation { target: forma; property: "dy"; to: win.fx === "slide" ? -16 : 0; duration: win.tempo * 0.8; easing.type: Easing.InOutCubic }
+                SequentialAnimation {
+                    PauseAnimation { duration: win.tempo * (win.fx === "bounce" ? 0.65 : 0.2) }
+                    NumberAnimation { target: forma; property: "opacity"; to: 0; duration: win.tempo * (win.fx === "bounce" ? 0.45 : 0.6); easing.type: Easing.InOutCubic }
+                }
             }
             ScriptAction { script: { win.visible = false; root.closing = false } }
         }
@@ -330,9 +339,10 @@ PlasmoidItem {
         Rectangle {
             id: forma
             property real dy: 0
+            property real chiusa: 0        // 1 = tornata alta quanto il solo campo di ricerca
             x: (win.width - width) / 2
             y: win.bordo + dy
-            height: content.height
+            height: content.height + (root.sv("fieldHeight", 64) - content.height) * chiusa
             radius: Math.min(26, height / 2)
             color: Qt.rgba(0.024, 0.024, 0.039, 0.97)
             border.width: 1; border.color: Qt.alpha(root.accent, 0.35)
