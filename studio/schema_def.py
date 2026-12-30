@@ -464,7 +464,7 @@ N("spot.iconSize", "Icone risultati", 38, 16, 64, 1, "px")
 N("spot.radius", "Arrotondamento selezione", 16, 0, 32, 1, "px")
 N("spot.anim", "Durata animazione", 260, 0, 800, 10, "ms")
 group("Effetti di Hover")
-CH("spot.openFx", "Apertura", "bounce", [('none', 'Nessuna'), ('fade', 'Dissolvenza'), ('zoom', 'Zoom'), ('slide', "Scivola dall'alto"), ('bounce', 'Zoom con rimbalzo')])
+CH("spot.openFx", "Apertura", "bounce", [('none', 'Nessuna'), ('fade', 'Dissolvenza'), ('zoom', 'Zoom'), ('slide', "Scivola dall'alto"), ('bounce', 'Si allarga, come il menu')])
 CH("spot.selStyle", "Risultato scelto", "fill", [('fill', 'Riempimento'), ('outline', "Contorno d'accento"), ('glow', "Bagliore d'accento"), ('bar', "Barra laterale d'accento")])
 
 # =====================================================================================

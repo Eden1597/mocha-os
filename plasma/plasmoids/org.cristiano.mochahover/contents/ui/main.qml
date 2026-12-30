@@ -7,6 +7,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
+import org.kde.layershell as LayerShell
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.private.kicker as Kicker
 
@@ -42,9 +43,9 @@ PlasmoidItem {
     property string filtro: "tutto"
     readonly property var filtri: [{ id: "tutto", nome: "Tutto (Ctrl+1)", icona: "view-grid-symbolic" }, { id: "app", nome: "App (Ctrl+2)", icona: "view-app-grid-symbolic" },
                                    { id: "file", nome: "File (Ctrl+3)", icona: "folder-symbolic" }, { id: "impostazioni", nome: "Impostazioni (Ctrl+4)", icona: "configure" }]
-    readonly property int primaH: rowH + 26            // il primo risultato è il protagonista: un po' più alto
+    // righe tutte alte uguali: con la prima più alta, quando i risultati si riordinavano ListView lasciava righe vecchie sovrapposte
     readonly property int piedeH: 30
-    function alta(n) { return n ? primaH + (n - 1) * rowH + 10 + piedeH : 0 }
+    function alta(n) { return n ? n * rowH + 10 + piedeH : 0 }
     onFiltroChanged: { list.mossa = false; list.currentIndex = 0; if (field.text !== "") rifai.restart() }
     readonly property int rowH: sv("rowHeight", 0) > 0 ? sv("rowHeight", 62) : sv("iconSize", 38) + 24
     readonly property string caratteri: Qt.fontFamilies().indexOf("Inter Display") >= 0 ? "Inter Display" : Kirigami.Theme.defaultFont.family
@@ -58,33 +59,14 @@ PlasmoidItem {
     property int righe: 0
     readonly property int servono: field.text === "" ? 0 : aiQ !== "" ? maxRows : Math.max(3, Math.min(maxRows, trovati))
     readonly property int trovati: results ? results.count : 0
-    onServonoChanged: servono === 0 ? (cala.stop(), cresci.stop(), attesa = false, righe = 0)
-                    : servono > righe && (trovati > 0 || aiQ !== "") ? (cala.stop(), cresci.running || attesa || cresci.start()) : cala.restart()
-    Timer { id: cresci; interval: 20; onTriggered: root.misura() }
-    Timer { id: cala; interval: 260; onTriggered: runnerModel.querying ? restart() : root.misura() }
-    // La finestra cambia misura solo quando non sta disegnando. Se un fotogramma è già in viaggio, KWin lo riceve
-    // con la misura nuova e lo stira: per un attimo il testo era deformato. Intanto rotellina ed elenco stanno fermi.
-    property bool attesa: false
-    property double disegnato: 0        // quando è arrivato l'ultimo fotogramma
-    property double daQuando: 0
+    onServonoChanged: servono === 0 ? (cala.stop(), cresci.stop(), righe = 0)
+                    : servono > righe && (trovati > 0 || aiQ !== "") ? (cala.stop(), cresci.running || cresci.start()) : cala.restart()
+    Timer { id: cresci; interval: 20; onTriggered: root.righe = root.servono }
+    Timer { id: cala; interval: 260; onTriggered: runnerModel.querying ? restart() : root.righe = root.servono }
     // la rotellina solo se la ricerca dura: comparendo a ogni tasto teneva la finestra in movimento
     property bool lenta: false
     Timer { interval: 200; running: runnerModel.querying; onRunningChanged: if (running) root.lenta = false; onTriggered: root.lenta = true }
     property double menuChiuso: 0
-    function misura() {
-        if (servono === righe) { attesa = false; return }
-        attesa = true; daQuando = Date.now(); fermo.restart()
-    }
-    Timer {
-        id: fermo; interval: 10; repeat: true
-        onTriggered: {
-            const ora = Date.now()
-            if (ora - root.daQuando < 40 || (ora - root.disegnato < 40 && ora - root.daQuando < 600)) return
-            stop()
-            root.righe = root.servono
-            root.attesa = false
-        }
-    }
     property bool closing: false
 
     preferredRepresentation: compactRepresentation
@@ -218,28 +200,15 @@ PlasmoidItem {
         filtro = "tutto"
         list.currentIndex = 0
         closing = false
-        root.scr = s
-        root.center()
-        // apertura e chiusura le anima l'effetto di KWin "mochahover" sulla finestra intera
-        // (vetro, ombra e contenuto insieme): animare qui il solo contenuto dava gli scatti
-        content.opacity = 1
-        win.visible = true
-        win.requestActivate()
+        win.apri(s)
         field.forceActiveFocus()
     }
-    // centra sullo schermo scelto. Alla prima apertura la finestra non e' ancora disegnata e
-    // win.width vale 0: si usa la larghezza del contenuto, e si ricentra appena e' nota
     property var scr: null
-    function center() {
-        if (!scr) return
-        const w = win.width > 0 ? win.width : content.width + win.margins.left + win.margins.right
-        win.x = scr.virtualX + Math.round((scr.width - w) / 2)
-        win.y = scr.virtualY + Math.round(scr.height * 0.24)
-    }
+    property var mouseEra: null        // dov'era il mouse sull'elenco (azzerato a ogni apertura)
     function close() {
-        if (!win.visible) return
-        win.visible = false
-        closing = false
+        if (!win.visible || closing) return
+        closing = true
+        win.chiudi()
     }
     // ---- percorso dei risultati che sono file o cartelle (file, documenti recenti, luoghi)
     function indirizzo(i) {
@@ -273,6 +242,7 @@ PlasmoidItem {
         root.close()
     }
     function launch(i) {
+        if (closing) return
         i = Math.max(0, i)                // Invio prima che l'elenco si veda: vale il primo risultato
         if (!root.results || i >= root.results.count) return
         const p = percorso(i)
@@ -283,25 +253,95 @@ PlasmoidItem {
         close()
     }
 
-    PlasmaCore.Dialog {
+    // Stessa forma del menu e dell'isola: fondo quasi pieno, angoli da 26, bordo d'accento leggero. La finestra è
+    // trasparente e grande da subito quanto il massimo dei risultati: dentro si muove solo la forma. Così KWin non deve
+    // ingrandire, stirare o sfocare niente mentre si apre: la sfocatura arrivava di colpo alla fine e si vedeva un lampo.
+    Window {
         id: win
-        // l'effetto di KWin "mochahover" riconosce la finestra da qui e ne legge stile e durata
-        title: "Mocha Hover [" + root.sv("openFx", root.sv("bounce", true) ? "bounce" : "zoom") + " " + root.sv("anim", 260) + "]"
-        location: PlasmaCore.Types.Floating
-        type: PlasmaCore.Dialog.Normal
-        flags: Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint
-        hideOnWindowDeactivate: true
+        title: "Mocha Hover"
+        color: "transparent"
+        flags: Qt.FramelessWindowHint
         visible: false
+        readonly property int bordo: 20
+        readonly property real piena: root.sv("width", 680) + root.colonna
+        width: piena + 2 * bordo
+        height: root.sv("fieldHeight", 64) + root.alta(root.maxRows) + 2 * bordo
+        LayerShell.Window.scope: "mochaglass-popup"
+        LayerShell.Window.layer: LayerShell.Window.LayerOverlay
+        LayerShell.Window.anchors: LayerShell.Window.AnchorTop        // solo in alto: al centro ci pensa KWin
+        LayerShell.Window.margins.top: root.scr ? Math.round(root.scr.height * 0.24) - bordo : 0
+        LayerShell.Window.exclusionZone: -1
+        LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityOnDemand
+        LayerShell.Window.activateOnShow: true
+
+        readonly property string fx: root.sv("openFx", root.sv("bounce", true) ? "bounce" : "zoom")
+        readonly property real tempo: fx === "none" ? 0 : root.sv("anim", 260) * Kirigami.Units.longDuration / 250
+        property bool parte: false
+        function apri(s) {
+            sparisce.stop(); compare.stop()
+            root.scr = s; root.mouseEra = null
+            screen = s; x = s.virtualX; y = s.virtualY
+            forma.width = fx === "bounce" ? piena * 0.6 : piena
+            forma.scale = fx === "zoom" ? 0.96 : 1
+            forma.dy = fx === "slide" ? -16 : 0
+            forma.opacity = tempo > 0 ? 0 : 1
+            content.opacity = tempo > 0 ? 0 : 1
+            parte = true
+            visible = true
+            requestActivate()
+            partenza.restart()
+        }
+        // l'animazione parte dal primo fotogramma arrivato davvero: preparare la finestra se ne mangiava l'inizio
+        function via() { if (parte) { parte = false; partenza.stop(); compare.restart() } }
+        onFrameSwapped: if (parte) via()
+        Timer { id: partenza; interval: 150; onTriggered: win.via() }
+        function chiudi() { parte = false; partenza.stop(); compare.stop(); sparisce.restart() }
+        ParallelAnimation {
+            id: compare
+            NumberAnimation { target: forma; property: "opacity"; to: 1; duration: win.tempo * 0.4; easing.type: Easing.OutCubic }
+            NumberAnimation { target: forma; property: "width"; to: win.piena; duration: win.tempo * 1.6; easing.type: Easing.OutQuint }
+            NumberAnimation { target: forma; property: "scale"; to: 1; duration: win.tempo; easing.type: Easing.OutCubic }
+            NumberAnimation { target: forma; property: "dy"; to: 0; duration: win.tempo; easing.type: Easing.OutCubic }
+            SequentialAnimation {
+                PauseAnimation { duration: win.tempo * 0.3 }
+                NumberAnimation { target: content; property: "opacity"; to: 1; duration: win.tempo * 0.7; easing.type: Easing.OutCubic }
+            }
+        }
+        SequentialAnimation {
+            id: sparisce
+            ParallelAnimation {
+                NumberAnimation { target: content; property: "opacity"; to: 0; duration: win.tempo * 0.35; easing.type: Easing.OutCubic }
+                NumberAnimation { target: forma; property: "width"; to: win.fx === "bounce" ? win.piena * 0.86 : win.piena; duration: win.tempo * 0.6; easing.type: Easing.InOutCubic }
+                NumberAnimation { target: forma; property: "scale"; to: win.fx === "zoom" ? 0.97 : 1; duration: win.tempo * 0.6; easing.type: Easing.InOutCubic }
+                NumberAnimation { target: forma; property: "dy"; to: win.fx === "slide" ? -12 : 0; duration: win.tempo * 0.6; easing.type: Easing.InOutCubic }
+                NumberAnimation { target: forma; property: "opacity"; to: 0; duration: win.tempo * 0.6; easing.type: Easing.InOutCubic }
+            }
+            ScriptAction { script: { win.visible = false; root.closing = false } }
+        }
         onActiveChanged: if (!active && visible) root.close()
-        onWidthChanged: if (visible) root.center()
-        onFrameSwapped: root.disegnato = Date.now()
         // comunque si chiuda (Esc, Invio, un clic fuori), il menu del tasto destro non resta aperto per la volta dopo
         onVisibleChanged: if (!visible) menuRisultato.close()
 
-        mainItem: Item {
+        MouseArea { anchors.fill: parent; onPressed: root.close() }     // la parte trasparente vale come «fuori»
+
+        Rectangle {
+            id: forma
+            property real dy: 0
+            x: (win.width - width) / 2
+            y: win.bordo + dy
+            height: content.height
+            radius: Math.min(26, height / 2)
+            color: Qt.rgba(0.024, 0.024, 0.039, 0.97)
+            border.width: 1; border.color: Qt.alpha(root.accent, 0.35)
+            clip: true
+            Behavior on height { enabled: win.visible && !root.closing && !win.parte; NumberAnimation { duration: 240 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+
+        Item {
             id: content
-            width: root.sv("width", 680) + root.colonna
-            height: root.sv("fieldHeight", 64) + (root.righe ? root.alta(root.righe) : 0)    // subito, senza aspettare la disposizione
+            x: (parent.width - width) / 2
+            width: win.piena
+            height: root.sv("fieldHeight", 64) + (root.righe ? root.alta(root.righe) : 0)
 
             Item {
                 width: root.colonna; height: parent.height; clip: true
@@ -327,6 +367,7 @@ PlasmoidItem {
                     spacing: 14
                     QQC2.TextField {
                         id: field
+                        enabled: !root.closing
                         Layout.fillWidth: true
                         background: null
                         color: root.fg
@@ -352,9 +393,9 @@ PlasmoidItem {
                     }
                     PC3.BusyIndicator {
                         Layout.preferredWidth: 22; Layout.preferredHeight: 22
-                        running: root.lenta && runnerModel.querying && !root.attesa
+                        running: root.lenta && runnerModel.querying
                         opacity: running ? 0.6 : 0
-                        Behavior on opacity { enabled: !root.attesa; NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
+                        Behavior on opacity { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
                     }
                     Item {             // microfono: dettatura
                         Layout.preferredWidth: 34; Layout.preferredHeight: 34
@@ -419,16 +460,14 @@ PlasmoidItem {
                         boundsBehavior: Flickable.StopAtBounds
                         highlightMoveDuration: 140
                         highlightResizeDuration: 0
-                        // risultati nuovi: entrano scalati di poco, uno dopo l'altro
-                        populate: Transition { id: pop
-                            SequentialAnimation {
-                                PropertyAction { property: "opacity"; value: 0 }
-                                PauseAnimation { duration: Math.min(pop.ViewTransition.index, 8) * 22 }
-                                ParallelAnimation {
-                                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 180 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic }
-                                    NumberAnimation { property: "y"; from: pop.ViewTransition.destination.y + 8; to: pop.ViewTransition.destination.y; duration: 240 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } } } }
-                        displaced: Transition { NumberAnimation { properties: "y"; duration: 180 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
-                        QQC2.ScrollBar.vertical: PC3.ScrollBar {}
+                        // niente animazioni sulle singole righe: i risultati cambiano a ogni tasto e quelle interrotte a metà
+                        // restavano sovrapposte in cima all'elenco
+                        QQC2.ScrollBar.vertical: QQC2.ScrollBar {       // sottile e di lato: non copre il risultato scelto
+                            parent: resultsBox; x: parent.width - 7; width: 4; height: list.height; padding: 0
+                            policy: list.contentHeight > list.height + 1 ? QQC2.ScrollBar.AlwaysOn : QQC2.ScrollBar.AlwaysOff
+                            contentItem: Rectangle { radius: 2; color: Qt.alpha(root.fg, 0.3) }
+                            background: null
+                        }
                         highlight: Rectangle {
                             visible: root.aiQ === ""         // sopra c'è la risposta di Mocha AI
                             readonly property string st: root.sv("selStyle", "fill")
@@ -451,7 +490,7 @@ PlasmoidItem {
                         delegate: Item {
                             id: row
                             width: list.width; visible: root.aiQ === ""
-                            height: index === 0 ? root.primaH : root.rowH
+                            height: root.rowH
                             readonly property bool current: ListView.isCurrentItem
                             readonly property bool piena: current && root.sv("selStyle", "fill") === "fill"
                             readonly property color tinta: piena ? "#11111b" : root.fg
@@ -502,7 +541,13 @@ PlasmoidItem {
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 property bool ignora: false       // il clic che chiude il menu non apre anche il risultato sotto
                                 onPressed: ignora = menuRisultato.visible || Date.now() - root.menuChiuso < 50
-                                onEntered: { list.mossa = true; list.currentIndex = index }
+                                // solo se il mouse si muove davvero: da fermo, le righe che gli arrivavano sotto si prendevano la scelta
+                                onPositionChanged: mouse => {
+                                    const p = mapToItem(null, mouse.x, mouse.y), prima = root.mouseEra
+                                    root.mouseEra = p
+                                    if (!prima || Math.abs(p.x - prima.x) + Math.abs(p.y - prima.y) < 2) return
+                                    list.mossa = true; list.currentIndex = index
+                                }
                                 onClicked: mouse => {
                                     if (ignora && mouse.button !== Qt.RightButton) return
                                     if (mouse.button !== Qt.RightButton) { root.launch(index); return }
@@ -530,6 +575,7 @@ PlasmoidItem {
                             delegate: QQC2.MenuItem {
                                 id: voce
                                 implicitHeight: visible ? 38 : 0
+                                leftPadding: 12; rightPadding: 12
                                 contentItem: RowLayout {
                                     spacing: 10
                                     Kirigami.Icon { Layout.preferredWidth: 18; Layout.preferredHeight: 18; source: voce.icon.name; color: root.fg; isMask: true }
@@ -601,6 +647,7 @@ PlasmoidItem {
                     }
                 }
             }
+        }
         }
     }
 }

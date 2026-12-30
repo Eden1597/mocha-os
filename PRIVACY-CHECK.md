@@ -157,7 +157,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `plasma/plasmoids/org.cristiano.mgweather/contents/ui/common/Card.qml` (righe 32)
 - `plasma/plasmoids/org.cristiano.mgweather/contents/ui/main.qml` (righe 24)
 - `plasma/plasmoids/org.cristiano.mgweather/metadata.json` (righe 7)
-- `plasma/plasmoids/org.cristiano.mochahover/contents/ui/main.qml` (righe 119)
+- `plasma/plasmoids/org.cristiano.mochahover/contents/ui/main.qml` (righe 101)
 - `plasma/plasmoids/org.cristiano.mochahover/metadata.json` (righe 7)
 - `plasma/plasmoids/org.cristiano.mochamenu/contents/ui/main.qml` (righe 134, 155)
 - `plasma/plasmoids/org.cristiano.mochamenu/metadata.json` (righe 7)
