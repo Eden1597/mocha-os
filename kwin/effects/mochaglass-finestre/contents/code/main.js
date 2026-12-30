@@ -142,6 +142,40 @@ effects.windowDataChanged.connect(function (w, role) {
     }
 });
 
+// ------------------------------------------------------------------ sblocco continuo
+// La schermata di blocco consegna l'orologio all'isola; qui le finestre risalgono e pannelli e pillole entrano dal
+// loro lato. L'isola non si muove: e' gia' dove l'orologio si e' fermato. Come sopra, tutto finisce insieme.
+function risali() {
+    if (!state.anima || effects.hasActiveFullScreenEffect) return;
+    const d = animationTime(420);
+    if (d < 20) return;
+    const pile = effects.stackingOrder.filter(w => w.visible && !w.minimized && !w.deleted && w.onCurrentDesktop && !w.lockScreen);
+    for (const w of pile) {
+        const g = w.geometry, s = w.screen ? w.screen.geometry : null;
+        if (!g || !s || w.fullScreen) continue;
+        let da = null, scala = 1;
+        if (w.dock) {
+            const cx = g.x + g.width / 2 - s.x;
+            if (g.width < s.width * 0.4 && cx < s.width * 0.35) da = { value1: -g.width * 0.5, value2: 0 };
+            else if (g.width < s.width * 0.4 && cx > s.width * 0.65) da = { value1: g.width * 0.5, value2: 0 };
+            else da = { value1: 0, value2: (g.y + g.height / 2 < s.y + s.height / 2 ? -1 : 1) * Math.min(80, g.height) };
+        } else if (animWindow(w) && (w.caption || "") !== "") {
+            da = { value1: 0, value2: Math.min(160, g.height * 0.2) };
+            scala = 0.94;
+        }
+        if (!da) continue;
+        w.setData(Effect.WindowForceBlurRole, true);
+        w.setData(Effect.WindowForceBackgroundContrastRole, true);
+        const anims = [
+            { type: Effect.Opacity, from: 0, to: 1, curve: QEasingCurve.OutExpo },
+            { type: Effect.Translation, from: da, to: { value1: 0, value2: 0 }, curve: QEasingCurve.OutCubic },
+        ];
+        if (scala !== 1) anims.push({ type: Effect.Scale, from: scala, to: 1, curve: QEasingCurve.OutCubic });
+        if (w.mochaIn) cancel(w.mochaIn);
+        w.mochaIn = animate({ window: w, duration: d, animations: anims });
+    }
+}
+
 // ------------------------------------------------------------------ vetro appannato
 function frostable(w) {
     return w.normalWindow && w.managed && w.visible && !w.minimized && !w.deleted && !w.fullScreen
@@ -253,6 +287,7 @@ sig("windowAdded", function (w) { selfAnimated(w); watch(w); opened(w); later();
 sig("windowClosed", function (w) { closed(w); later(); });
 sig("windowActivated", later);
 sig("desktopChanged", later);
+sig("screenLockingChanged", function (bloccato) { if (!bloccato) risali(); });
 sig("stackingOrderChanged", later);
 sig("windowMinimized", function (w) { forget(w); later(); });      // versioni di KWin con segnali globali
 sig("windowUnminimized", later);

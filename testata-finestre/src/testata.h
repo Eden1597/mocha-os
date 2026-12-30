@@ -32,6 +32,7 @@ private:
     void misura(); // bordi, angoli, sfocatura, ombra
     void sfocatura();
     void ombra();
+    Q_INVOKABLE void spostata(); // la finestra si è mossa: la luce arriva da un'altra parte
     void disponi(); // posto dei pulsanti
     void separaTitolo();
     bool pieno() const; // a tutto schermo: niente angoli
@@ -41,6 +42,7 @@ private:
     QList<Pulsante *> m_sinistra, m_destra; // i gruppi di KDecoration allineano in alto: qui si centra
     QVariantAnimation m_anima;
     qreal m_attiva = 1;
+    QString m_ombra; // quale ombra ha adesso
     QString m_nome, m_titolo;
 };
 

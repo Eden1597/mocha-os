@@ -66,7 +66,15 @@ ColumnLayout {
     onEnterFxChanged: playEnter()
     Component.onCompleted: playEnter()
     NumberAnimation { id: enterAnim; target: clock; property: "enterK"; from: 0; to: 1; duration: 900 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic }
+    // verso l'isola (Continuo.qml): 0 al suo posto, 1 grande quanto l'ora dell'isola e al suo posto, in alto al centro
+    property real verso: 0
+    property real versoX: 0
+    property real versoY: 0
+    readonly property real mezzoY: transformOrigin === Item.Bottom ? height - height * scale / 2 : height / 2
     transform: [
+        Scale { origin.x: clock.width / 2; origin.y: clock.mezzoY
+                xScale: clock.verso > 0 ? Math.pow(17 / Math.max(17, clock.v("clock_size", 196) * clock.scale), clock.verso) : 1; yScale: xScale },
+        Translate { x: clock.verso * (clock.versoX - clock.x - clock.width / 2); y: clock.verso * (clock.versoY - clock.y - clock.mezzoY) },
         Translate { y: clock.enterFx === "slide" ? (1 - clock.enterK) * 70 : 0 },
         Scale { origin.x: clock.width / 2; origin.y: clock.height / 2
                 xScale: clock.enterFx === "zoom" ? 0.8 + 0.2 * clock.enterK : 1; yScale: xScale }

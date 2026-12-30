@@ -86,6 +86,8 @@ if [ -n "$LOCKPRE" ]; then
   fi
 # i widget Mocha (toggle, menu, Hover) leggono questo file: subito
 echo "$HEX" > "$D/current"
+# da che parte arriva la luce dello sfondo: le ombre delle finestre la seguono
+nice python3 "$D/luce.py" >/dev/null 2>&1 &
 # le icone richiedono un secondo o due: si preparano intanto che cambiano i colori
 ICONE=
 if [ "$MG_ICONS" = 1 ]; then python3 "$D/icons.py" "$HEX" >/dev/null 2>&1 & ICONE=$!

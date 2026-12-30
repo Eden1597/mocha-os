@@ -1821,6 +1821,21 @@ def main(cmd, args):
             """Monitor dell'isola: quello scelto (clic destro sull'isola), altrimenti il principale di KDE."""
             return core.load_json(os.path.join(core.CONF, "isola.json"), {}).get("monitor") or self.primaryScreen()
 
+        @Slot(str, str)
+        def segnaBlocco(self, monitor, stile):
+            """Dice alla schermata di blocco dove sta l'isola: sbloccando, il suo orologio viene a finire qui (Continuo.qml)."""
+            p = os.path.expanduser("~/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MochaIsola.js")
+            nuovo = ".pragma library\nvar monitor = %s, stile = %s;\n" % (json.dumps(monitor), json.dumps(stile))
+            try:
+                with open(p) as f:              # se non c'e', la schermata di blocco e' quella di KDE: niente da dire
+                    if f.read() == nuovo:
+                        return
+                with open(p + ".tmp", "w") as f:
+                    f.write(nuovo)
+                os.replace(p + ".tmp", p)
+            except OSError:
+                pass
+
         @Slot(str)
         def setIslandScreen(self, name):
             path = os.path.join(core.CONF, "isola.json")

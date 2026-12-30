@@ -325,6 +325,7 @@ QtObject {
             root.open = false
             placeOn(next)
             api.setIslandScreen(next)
+            segnaBlocco()
             updateMask()
         }
         // il monitor scelto, se c'e'; altrimenti il principale; altrimenti il primo acceso
@@ -335,8 +336,13 @@ QtObject {
             placeOn(target, true)
             win.visible = true
             console.log("isola sul monitor", win.screen.name)
+            segnaBlocco()
             updateMask()
         }
+        // la schermata di blocco sa dove finisce il suo orologio quando sblocchi
+        readonly property string stileRiposo: root.rest.stile || ""
+        onStileRiposoChanged: segnaBlocco()
+        function segnaBlocco() { if (win.screen) api.segnaBlocco(win.screen.name, stileRiposo) }
         Component.onCompleted: relocate()
         // monitor spento o staccato (la finestra layer-shell sparisce con lui) e poi riacceso
         property Connections _screens: Connections { target: Qt.application

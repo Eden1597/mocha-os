@@ -6,10 +6,18 @@
 #include <KService>
 #include <KSharedConfig>
 #include <QFontDatabase>
+#include <QFile>
+#include <QFileSystemWatcher>
 #include <QFontMetricsF>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QMetaMethod>
 #include <QPainter>
 #include <QPainterPath>
+#include <QStandardPaths>
 #include <cmath>
+#include <deque>
 #include <map>
 
 using namespace KDecoration3;
@@ -40,6 +48,67 @@ static Stile &stile()
     }();
     return s;
 }
+
+// Luce vera: dove cade la luce dello sfondo, in coordinate del desktop. La trova luce.py quando cambia lo sfondo.
+// Senza file, o con uno sfondo che non ha una luce sola, l'ombra resta quella di sempre.
+class Luce : public QObject
+{
+    Q_OBJECT
+public:
+    struct Punto {
+        QRectF schermo;
+        QPointF dove;
+        QColor colore;
+    };
+    QList<Punto> punti;
+    static Luce &una()
+    {
+        static Luce *l = new Luce; // mai distrutta: KWin può chiudere le finestre dopo le variabili statiche
+        return *l;
+    }
+    const Punto *per(const QPointF &p) const
+    {
+        for (const Punto &x : punti) {
+            if (x.schermo.contains(p)) {
+                return &x;
+            }
+        }
+        return nullptr;
+    }
+Q_SIGNALS:
+    void cambiata();
+
+private:
+    Luce()
+        : m_cartella(QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + QStringLiteral("/mochaglass-luce"))
+    {
+        leggi();
+        m_guardia.addPath(m_cartella);
+        connect(&m_guardia, &QFileSystemWatcher::directoryChanged, this, [this] {
+            leggi();
+            Q_EMIT cambiata();
+        });
+    }
+    void leggi()
+    {
+        punti.clear();
+        QFile f(m_cartella + QStringLiteral("/luce.json"));
+        if (!f.open(QIODevice::ReadOnly) || f.size() > 65536) {
+            return;
+        }
+        const auto lista = QJsonDocument::fromJson(f.readAll()).object().value(QLatin1String("schermi")).toArray();
+        for (const auto &v : lista) {
+            const auto o = v.toObject();
+            const auto s = o.value(QLatin1String("schermo")).toArray(), d = o.value(QLatin1String("luce")).toArray();
+            const QColor c(o.value(QLatin1String("colore")).toString());
+            if (s.size() == 4 && d.size() == 2 && c.isValid()) {
+                punti << Punto{QRectF(s[0].toDouble(), s[1].toDouble(), s[2].toDouble(), s[3].toDouble()), QPointF(d[0].toDouble(), d[1].toDouble()), c};
+            }
+        }
+    }
+    QString m_cartella;
+    QFileSystemWatcher m_guardia;
+};
 
 QColor Testata::accento() { return stile().accento; }
 int Testata::durata(int ms) { return qRound(ms * stile().passo); }
@@ -114,6 +183,18 @@ bool Testata::init()
         setBlurRegion(QRegion());
         sfocatura();
     }, Qt::QueuedConnection);
+    // KDecoration3 non dice dove sta la finestra; la finestra di KWin è il genitore della decorazione e lo sa
+    if (auto f = parent()) {
+        const auto mia = metaObject()->method(metaObject()->indexOfMethod("spostata()"));
+        for (int i = 0; i < f->metaObject()->methodCount(); ++i) {
+            const auto m = f->metaObject()->method(i);
+            if (m.methodType() == QMetaMethod::Signal && m.name() == "frameGeometryChanged") {
+                connect(f, m, this, mia);
+                break;
+            }
+        }
+    }
+    connect(&Luce::una(), &Luce::cambiata, this, &Testata::spostata);
     separaTitolo();
     misura();
     return true;
@@ -371,52 +452,112 @@ static void sfoca(std::vector<float> &v, int w, int h, int raggio)
     }
 }
 
+void Testata::spostata()
+{
+    if (!m_ombra.isEmpty()) { // vuota: la finestra è a tutto schermo e non ha ombra
+        ombra();
+    }
+}
+
 void Testata::ombra()
 {
     if (pieno()) {
+        m_ombra.clear();
         setShadow(nullptr);
         return;
     }
+    constexpr int Giro = 60, Giu = 10, Meta = int(Angolo) + 40, Lato = 2 * Meta + 1, Tot = Lato + 2 * Giro;
     const BorderRadius a = angoli();
     const bool att = window()->isActive();
-    const int chiave = (a.topLeft() > 0) | (a.topRight() > 0) << 1 | (a.bottomRight() > 0) << 2 | (a.bottomLeft() > 0) << 3 | att << 4;
-    static std::map<int, std::shared_ptr<DecorationShadow>> pronte; // una per forma, condivisa fra le finestre
-    auto &s = pronte[chiave];
+    const int forma = (a.topLeft() > 0) | (a.topRight() > 0) << 1 | (a.bottomRight() > 0) << 2 | (a.bottomLeft() > 0) << 3;
+
+    // Da che parte va l'ombra: dalla parte opposta alla luce, più lunga se è lontana. Passi interi, così si rifà di rado.
+    QPoint via(0, Giu);
+    int lume = 0; // quanto è acceso il filo di luce, 0-4
+    QColor colore;
+    const QVariant x = parent() ? parent()->property("x") : QVariant(), y = parent() ? parent()->property("y") : QVariant();
+    if (x.isValid() && y.isValid()) {
+        const QPointF mezzo = QPointF(x.toReal(), y.toReal()) + QPointF(size().width(), size().height()) / 2;
+        if (auto l = Luce::una().per(mezzo)) {
+            const QPointF v = mezzo - l->dove;
+            const qreal d = std::hypot(v.x(), v.y()), lungo = std::min(24.0, d / 24);
+            via = d < 1 ? QPoint() : QPoint(qRound(v.x() / d * lungo), qRound(v.y() / d * lungo));
+            lume = std::clamp(qRound(4.6 - d / 700), 2, 4);
+            colore = l->colore;
+        }
+    }
+    const QString chiave = QStringLiteral("%1 %2 %3 %4 %5 %6").arg(forma).arg(att).arg(via.x()).arg(via.y()).arg(lume).arg(lume ? colore.rgb() : 0);
+    if (chiave == m_ombra) {
+        return;
+    }
+    m_ombra = chiave;
+    // condivise fra le finestre; oltre a quelle in uso si tengono solo le ultime
+    static std::map<QString, std::weak_ptr<DecorationShadow>> pronte;
+    static std::deque<std::shared_ptr<DecorationShadow>> ultime;
+    auto s = pronte[chiave].lock();
     if (!s) {
-        constexpr int Giro = 48, Giu = 10, Meta = int(Angolo) + 40, Lato = 2 * Meta + 1, Tot = Lato + 2 * Giro;
         const QRectF box(Giro, Giro, Lato, Lato);
-        const QPainterPath forma = sagoma(box, a, true);
-        QImage nero(Tot, Tot, QImage::Format_ARGB32_Premultiplied);
-        nero.fill(Qt::transparent);
-        QPainter p(&nero);
-        p.setRenderHint(QPainter::Antialiasing);
-        p.fillPath(forma.translated(0, Giu), Qt::black);
-        p.end();
-        std::vector<float> v(Tot * Tot);
-        for (int y = 0; y < Tot; ++y) {
-            for (int x = 0; x < Tot; ++x) {
-                v[y * Tot + x] = qAlpha(reinterpret_cast<const QRgb *>(nero.constScanLine(y))[x]) / 255.0f;
+        const QPainterPath contorno = sagoma(box, a, true);
+        static std::map<int, std::vector<float>> sfocate; // la parte lenta si fa una volta per forma, poi si sposta soltanto
+        auto &v = sfocate[forma];
+        if (v.empty()) {
+            QImage nero(Tot, Tot, QImage::Format_ARGB32_Premultiplied);
+            nero.fill(Qt::transparent);
+            QPainter p(&nero);
+            p.setRenderHint(QPainter::Antialiasing);
+            p.fillPath(contorno, Qt::black);
+            p.end();
+            v.resize(Tot * Tot);
+            for (int j = 0; j < Tot; ++j) {
+                for (int i = 0; i < Tot; ++i) {
+                    v[j * Tot + i] = qAlpha(reinterpret_cast<const QRgb *>(nero.constScanLine(j))[i]) / 255.0f;
+                }
             }
+            sfoca(v, Tot, Tot, 11);
         }
-        sfoca(v, Tot, Tot, 11);
+        QImage img(Tot, Tot, QImage::Format_ARGB32_Premultiplied);
         const float forza = att ? 0.55f : 0.36f;
-        for (int y = 0; y < Tot; ++y) {
-            auto riga = reinterpret_cast<QRgb *>(nero.scanLine(y));
-            for (int x = 0; x < Tot; ++x) {
-                riga[x] = qRgba(0, 0, 0, qRound(v[y * Tot + x] * forza * 255));
+        for (int j = 0; j < Tot; ++j) {
+            auto riga = reinterpret_cast<QRgb *>(img.scanLine(j));
+            const int sj = j - via.y();
+            for (int i = 0; i < Tot; ++i) {
+                const int si = i - via.x();
+                riga[i] = si < 0 || sj < 0 || si >= Tot || sj >= Tot ? 0 : qRgba(0, 0, 0, qRound(v[sj * Tot + si] * forza * 255));
             }
         }
-        QPainter q(&nero); // sotto la finestra niente ombra: il vetro è trasparente
+        QPainter q(&img);
         q.setRenderHint(QPainter::Antialiasing);
-        q.setCompositionMode(QPainter::CompositionMode_DestinationOut);
-        q.fillPath(forma, Qt::black);
+        if (lume) { // il filo di luce, sul lato che la guarda: sta appena fuori dal bordo, quindi non costa niente alla finestra
+            const qreal lungo = std::hypot(via.x(), via.y()), verso = std::min(1.0, lungo / 8), k = lume / 4.0 * (att ? 1 : 0.6);
+            const QPointF n = lungo > 0 ? QPointF(via) / lungo : QPointF();
+            const QPointF c = box.center();
+            QColor si = colore, no = colore;
+            si.setAlphaF(k * (0.45 + 0.35 * verso));
+            no.setAlphaF(k * 0.45 * (1 - verso));
+            QLinearGradient g(c - n * Meta * 1.1, c + n * Meta * 0.35);
+            g.setColorAt(0, si);
+            g.setColorAt(1, no);
+            q.setPen(QPen(lungo > 0 ? QBrush(g) : QBrush(si), 3)); // metà della penna finisce sotto la finestra e si toglie qui sotto
+            q.setBrush(Qt::NoBrush);
+            q.drawPath(contorno);
+            q.setPen(Qt::NoPen);
+        }
+        q.setCompositionMode(QPainter::CompositionMode_DestinationOut); // sotto la finestra niente ombra: il vetro è trasparente
+        q.fillPath(contorno, Qt::black);
         q.end();
         s = std::make_shared<DecorationShadow>();
         s->setPadding(QMarginsF(Giro, Giro, Giro, Giro));
         s->setInnerShadowRect(QRectF(Giro + Meta, Giro + Meta, 1, 1));
-        s->setShadow(nero);
+        s->setShadow(img);
+        std::erase_if(pronte, [](const auto &e) { return e.second.expired(); });
+        pronte[chiave] = s;
+        ultime.push_back(s);
+        if (ultime.size() > 12) {
+            ultime.pop_front();
+        }
     }
     setShadow(s);
 }
-}
+} // namespace Mocha
+
 #include "testata.moc"

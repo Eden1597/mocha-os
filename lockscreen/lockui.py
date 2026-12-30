@@ -120,5 +120,36 @@ if all(s.count(a) == 1 for a, _ in cambi):
 else:
     print("lockscreen: attesa della password non applicabile", [s.count(a) for a, _ in cambi])
 
+# Sblocco continuo: a password accettata l'orologio va al posto dell'isola, poi si sblocca. (facoltativo, o tutto o niente)
+# Lo sblocco lo fa il timer, che parte per primo e non dipende da nessuna animazione: se qualcosa va storto si entra lo stesso.
+cambi = [
+    ("            if (!lockScreenUi.expectingPrompt) {\n                Qt.quit()\n            }\n",
+     "            if (!lockScreenUi.expectingPrompt) {\n                lockScreenUi.esci();\n                return;\n            }\n"),
+    ("            if (authenticator.hadPrompt) {\n                Qt.quit();\n", "            if (authenticator.hadPrompt) {\n                lockScreenUi.esci();\n"),
+    ("    property string pendingPassword\n", """    property string pendingPassword
+    function esci() {
+        if (Kirigami.Units.longDuration <= 1) { Qt.quit(); return; }
+        fine.start();
+        mainBlock.enabled = false;
+        if (!continuo.esci()) sfumaOrologio.start();
+        sfuma.start();
+    }
+    Timer { id: fine; interval: continuo.tempo + 20; onTriggered: Qt.quit() }
+    NumberAnimation { id: sfuma; targets: [sfondoSfocato, aurora, velo, ambient, mainStack, footer]; property: "opacity"; to: 0; duration: continuo.tempo; easing.type: Easing.OutCubic }
+    NumberAnimation { id: sfumaOrologio; target: clock; property: "opacity"; to: 0; duration: continuo.tempo; easing.type: Easing.OutCubic }
+"""),
+    ("        WallpaperFader {\n", "        WallpaperFader {\n            id: sfondoSfocato\n"),
+    ("        Aurora {\n", "        Aurora {\n            id: aurora\n"),
+    ('        Rectangle {\n            anchors.fill: parent\n            color: "black"\n', '        Rectangle {\n            id: velo\n            anchors.fill: parent\n            color: "black"\n'),
+    ("config.alwaysShowClock && clock.visible && MS", "config.alwaysShowClock && clock.visible && clock.verso === 0 && MS"),
+    ("            anchors.fill: clock\n            source: clock\n", "            anchors.fill: clock\n            source: clock\n            scale: clock.scale\n            transformOrigin: clock.transformOrigin\n"),
+    ("        ListModel {\n            id: users\n", "        Continuo {\n            id: continuo\n            anchors.fill: parent\n            clock: clock\n        }\n\n        ListModel {\n            id: users\n"),
+]
+if all(s.count(a) == 1 for a, _ in cambi) and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(f)), "Continuo.qml")):
+    for a, b in cambi:
+        s = s.replace(a, b)
+else:
+    print("lockscreen: sblocco continuo non applicabile", [s.count(a) for a, _ in cambi])
+
 open(f, "w").write(s)
 print("lockscreen Mocha OS applicata")

@@ -4,7 +4,7 @@
 %global __requires_exclude ^libkdecorations.*$
 %global debug_package %{nil}
 Name:           mocha-testata
-Version:        1.0
+Version:        1.1
 Release:        1%{?dist}
 Summary:        Testata di Mocha OS per le finestre delle app
 License:        GPL-3.0-or-later

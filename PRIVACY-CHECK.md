@@ -91,7 +91,7 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 
 ## Nome utente (249)
 
-- `accent/accent.sh` (righe 102)
+- `accent/accent.sh` (righe 104)
 - `accent/vivi.py` (righe 2, 13)
 - `accent/wallpapers.py` (righe 63, 122)
 - `applications/mochaos-scorciatoie.desktop` (righe 6)
