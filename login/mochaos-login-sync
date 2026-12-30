@@ -105,8 +105,9 @@ def colori():
     if os.stat(cfg).st_uid != g.pw_uid:
         os.chown(cfg, g.pw_uid, g.pw_gid)
     dst = os.path.join(cfg, "kdeglobals")
+    # con il nome di uno schema installato nel sistema varrebbero i colori di quello, non l'accento scelto: un nome che non esiste
     with open(src, "rb") as fh:
-        if scrivi(dst, fh.read()):
+        if scrivi(dst, re.sub(rb"^ColorScheme=.*$", b"ColorScheme=MochaAccesso", fh.read(), flags=re.M)):
             os.chown(dst, g.pw_uid, g.pw_gid)
             print("colori aggiornati")
 

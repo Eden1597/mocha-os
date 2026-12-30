@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Promemoria del calendario
+Icon=appointment-reminder
+Exec=sh -c "cd; until [ -e .config/mochaglass/promemoria ] || [ -e .cache/KDE/merkuro.calendar ]; do sleep 60; done; touch .config/mochaglass/promemoria; exec kalendarac"
+X-KDE-autostart-phase=2
+NoDisplay=true

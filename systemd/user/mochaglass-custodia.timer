@@ -1,4 +1,6 @@
 [Unit]
+# non nella sessione di prova della chiavetta
+ConditionKernelCommandLine=!rd.live.image
 Description=Mocha OS: una copia al giorno se il disco di Custodia resta collegato
 
 [Timer]

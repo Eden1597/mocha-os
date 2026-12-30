@@ -577,6 +577,42 @@ def pannelli(attesa=90, calmo=30):
         print("Impostazioni dei widget rimesse a posto: %d" % len(volte))
 
 
+CONTATTI_JS = """
+var p = panels();
+for (var i = 0; i < p.length; i++) {
+    var v = p[i].widgets("org.kde.plasma.systemtray");
+    for (var j = 0; j < v.length; j++) {
+        v[j].currentConfigGroup = ["General"];
+        var prima = v[j].readConfig("extraItems", "").toString().split(",");
+        var poi = prima.filter(function (x) { return x && x != "org.kde.merkuro.contact.applet"; });
+        if (poi.length < prima.length) { v[j].writeConfig("extraItems", poi); v[j].reloadConfig(); print("tolto"); }
+    }
+}
+"""
+
+
+def senza_posta():
+    """Solo al primo accesso: KDE mette da solo «Contatti» di Merkuro nel vassoio, e quello tiene acceso tutto il motore di
+    posta e calendario (circa 120 MB) anche a chi non lo usa. Lo toglie e lo spegne; Merkuro lo riaccende quando serve."""
+    segno = os.path.join(HOME, ".config/mochaglass/promemoria")
+    if os.path.exists(segno) or os.path.exists(os.path.join(HOME, ".cache/KDE/merkuro.calendar")):
+        return False
+    posta = os.path.join(HOME, ".local/share/akonadi")
+    if os.path.isdir(posta):
+        try:
+            nata = int(subprocess.run(["stat", "-c", "%W", posta], capture_output=True, text=True, check=True).stdout)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            nata = 0
+        if time.time() - nata > 900:                        # c'era già prima di Mocha OS: è di chi usa il PC, non si tocca
+            os.makedirs(os.path.dirname(segno), exist_ok=True)
+            open(segno, "w").close()
+            return False
+    sh("busctl", "--user", "call", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript", "s", CONTATTI_JS)
+    time.sleep(2)
+    sh("akonadictl", "stop")
+    return True
+
+
 def dopo(prima_volta, ver, vecchia, cambiati, arrivati=()):
     if prima_volta:                                         # griglia dei widget, prima che Plasma parta
         subprocess.run([sys.executable, os.path.join(HOME, ".local/share/mochaglass-widgets/desktopgrid/grid.py"), "apply"],
@@ -634,6 +670,7 @@ def main():
     if "--avvia-servizi" in a:
         sh("systemctl", "--user", "start", "--no-block", *da_attivare())
         pannelli()
+        senza_posta()
         return 0
     if "--passaggio" in a:
         return passaggio()

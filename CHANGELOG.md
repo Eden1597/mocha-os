@@ -22,7 +22,9 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 - **La chiavetta si avvia prima:** non rifà più a ogni avvio un lavoro che lasciava lo schermo nero per 22 secondi.
 - **I PC con 3 GB di memoria** si possono installare davvero: prima l'installatore li rifiutava pur dicendo che bastavano.
-- **Nel dock l'installatore ha un'icona sola,** e la prima schermata di accesso è già color pesca.
+- **Nel dock l'installatore ha un'icona sola,** e mentre installi non compare più il consiglio sui driver.
+- **La schermata di accesso** segue sempre il tuo colore: a volte restava lilla, anche appena installato Mocha OS.
+- **Chi installa Mocha OS e non usa il calendario** ha circa 120 MB di memoria liberi in più: posta e promemoria si accendono da soli la prima volta che apri Merkuro.
 - **Chi aggiorna dalla 1.0** trova le pillole che si ritirano e nessun resto dei servizi tolti.
 
 ## 0.10 — 29 dicembre 2026

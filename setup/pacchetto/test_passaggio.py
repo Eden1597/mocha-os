@@ -6,7 +6,9 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
 _l = importlib.machinery.SourceFileLoader("agg", os.path.join(os.path.dirname(os.path.abspath(__file__)), "mochaos-aggiorna"))
@@ -55,6 +57,28 @@ class Passaggio(unittest.TestCase):
         esito, (sopra, sotto) = self.gira(96)
         self.assertLess(esito["dock"], 0)
         self.assertEqual((sopra[0], sotto[0], sotto[1][1]["iconSizePx"]), (36, 96, "84"))
+
+    def test_contatti_via_dal_vassoio(self):
+        js = """var c = {extraItems: ["org.kde.kscreen", "org.kde.merkuro.contact.applet", "org.kde.plasma.volume"]}, letti = 0, uscita = [];
+        function print(x) { uscita.push(x); }
+        var w = {readConfig: function (k) { return c[k]; }, writeConfig: function (k, v) { c[k] = v; }, reloadConfig: function () { letti++; }};
+        function panels() { return [{widgets: function () { return [w]; }}]; }
+        """ + agg.CONTATTI_JS * 2 + "console.log(JSON.stringify([c.extraItems, letti]))"
+        r = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(r.stdout), [["org.kde.kscreen", "org.kde.plasma.volume"], 1])
+
+    def test_posta_gia_usata_non_si_tocca(self):
+        with tempfile.TemporaryDirectory() as casa, mock.patch.object(agg, "HOME", casa), mock.patch.object(agg, "sh") as sh, \
+                mock.patch.object(agg.time, "sleep"):
+            os.makedirs(os.path.join(casa, ".local/share/akonadi"))
+            with mock.patch.object(agg.time, "time", return_value=agg.time.time() + 3600):      # nata un'ora fa: c'era già
+                self.assertFalse(agg.senza_posta())
+            sh.assert_not_called()
+            segno = os.path.join(casa, ".config/mochaglass/promemoria")
+            self.assertTrue(os.path.exists(segno))
+            os.remove(segno)
+            self.assertTrue(agg.senza_posta())                                                    # appena nata: si spegne
+            self.assertEqual(sh.call_args_list[-1].args, ("akonadictl", "stop"))
 
 
 if __name__ == "__main__":

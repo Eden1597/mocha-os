@@ -29,7 +29,8 @@ fi
 
 # 2. colori (accento) e cursore
 mkdir -p "$GH/.config" "$GH/.local/share/icons"
-asuser cat "$UH/.config/kdeglobals" > "$GH/.config/kdeglobals.tmp" 2>/dev/null && [ -s "$GH/.config/kdeglobals.tmp" ] \
+# (il nome dello schema diventa uno che non esiste: con quello di uno installato varrebbero i suoi colori, non l'accento)
+asuser cat "$UH/.config/kdeglobals" 2>/dev/null | sed 's/^ColorScheme=.*/ColorScheme=MochaAccesso/' > "$GH/.config/kdeglobals.tmp" && [ -s "$GH/.config/kdeglobals.tmp" ] \
   && mv "$GH/.config/kdeglobals.tmp" "$GH/.config/kdeglobals" || rm -f "$GH/.config/kdeglobals.tmp"
 asuser cat "$UH/.config/kcminputrc" > "$GH/.config/kcminputrc.tmp" 2>/dev/null && [ -s "$GH/.config/kcminputrc.tmp" ] \
   && mv "$GH/.config/kcminputrc.tmp" "$GH/.config/kcminputrc" || rm -f "$GH/.config/kcminputrc.tmp"

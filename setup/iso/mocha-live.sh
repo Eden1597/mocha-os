@@ -1,8 +1,8 @@
 #!/bin/bash
 # Mocha OS, solo sessione live: apre la scelta «Prova o Installa», mette «Installa Mocha OS» nel dock e non mostra il Benvenuto.
-# stesso nome della finestra dell'installatore: così nel dock resta un'icona sola
+# il nome è quello che dà alla finestra l’installatore (io.calamares.calamares): così nel dock resta un'icona sola
 mkdir -p /usr/local/share/applications
-cat > /usr/local/share/applications/calamares.desktop <<'DESK'
+cat > /usr/local/share/applications/io.calamares.calamares.desktop <<'DESK'
 [Desktop Entry]
 Type=Application
 Name=Installa Mocha OS
@@ -19,7 +19,7 @@ chmod 440 /etc/sudoers.d/mocha-live
 casa=$(getent passwd liveuser | cut -d: -f6)
 [ -n "$casa" ] && [ -d "$casa" ] || exit 0
 install -d -o liveuser -g liveuser "$casa/.config" "$casa/.config/mochaglass" "$casa/.config/autostart"
-sed -i 's/"launchers": "/&applications:calamares.desktop,/' /usr/share/plasma/look-and-feel/org.cristiano.mochaglass/contents/layouts/org.kde.plasma.desktop-layout.js \
+sed -i 's/"launchers": "/&applications:io.calamares.calamares.desktop,/' /usr/share/plasma/look-and-feel/org.cristiano.mochaglass/contents/layouts/org.kde.plasma.desktop-layout.js \
     /usr/share/mochaos/payload/.local/share/plasma/look-and-feel/org.cristiano.mochaglass/contents/layouts/org.kde.plasma.desktop-layout.js
 # lo script di Fedora sostituisce kwinrc con uno quasi vuoto: rimette quello di Mocha OS e tiene la sua riga (tastiera dell'installatore)
 if [ -f /etc/skel/.config/kwinrc ]; then

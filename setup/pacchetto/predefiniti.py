@@ -202,6 +202,12 @@ theme=Darkly
     c["kitty/kitty.conf"] = k.replace(m.group(1), ACCENTO) if m else k
     # gli aggiornamenti li segnala Mocha Store: l'avviso di Discover sarebbe un doppione
     c["autostart/org.kde.discover.notifier.desktop"] = "[Desktop Entry]\nType=Application\nName=Discover\nHidden=true\n"
+    # i promemoria di Merkuro svegliano tutto il motore di posta e calendario: partono da quando qualcuno lo usa davvero
+    c["autostart/org.kde.kalendarac.desktop"] = (
+        "[Desktop Entry]\nType=Application\nName=Promemoria del calendario\nIcon=appointment-reminder\n"
+        'Exec=sh -c "cd; until [ -e .config/mochaglass/promemoria ] || [ -e .cache/KDE/merkuro.calendar ]; do sleep 60; done; '
+        'touch .config/mochaglass/promemoria; exec kalendarac"\n'
+        "X-KDE-autostart-phase=2\nNoDisplay=true\n")
     c["autostart/mochaglass-benvenuto.desktop"] = (
         "[Desktop Entry]\nType=Application\nName=Benvenuto in Mocha OS\nIcon=mochaglass-benvenuto\n"
         "Exec=/usr/bin/mochaos benvenuto primo\nX-KDE-autostart-phase=2\nNoDisplay=true\nX-MochaGlass=true\n")

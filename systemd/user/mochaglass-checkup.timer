@@ -1,4 +1,6 @@
 [Unit]
+# non nella sessione di prova della chiavetta
+ConditionKernelCommandLine=!rd.live.image
 Description=Check-up di Mocha Glass dopo l'accesso
 
 [Timer]

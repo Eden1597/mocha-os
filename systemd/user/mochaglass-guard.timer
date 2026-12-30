@@ -1,4 +1,6 @@
 [Unit]
+# non nella sessione di prova della chiavetta
+ConditionKernelCommandLine=!rd.live.image
 Description=Mocha Glass: controllo delle personalizzazioni a ogni accesso
 
 [Timer]
