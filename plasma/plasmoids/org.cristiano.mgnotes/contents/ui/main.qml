@@ -87,7 +87,7 @@ PlasmoidItem {
                           topPadding: 4; bottomPadding: 4 }
                 }
                 Txt { anchors.centerIn: parent; width: parent.width; visible: root.notes.length === 0
-                      horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 12; alpha: 0.55
+                      horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 12; alpha: 0.6
                       text: "Scrivi qui sopra, oppure in Hover: «nota …»" }
             }
         }

@@ -231,7 +231,7 @@ PlasmoidItem {
                             model: [day.from, Math.round((day.from + day.to) / 2), day.to - 1]
                             Txt { required property var modelData; required property int index
                                   x: index === 0 ? 0 : index === 2 ? parent.width - width : (parent.width - width) / 2
-                                  text: modelData + ":00"; size: 12 * bigView.s; alpha: 0.5 }
+                                  text: modelData + ":00"; size: 12 * bigView.s; alpha: 0.6 }
                         }
                     }
                 }

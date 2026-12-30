@@ -102,7 +102,7 @@ PlasmoidItem {
                     Layout.fillWidth: true
                     Txt { text: "Scorciatoie da tastiera"; display: true; size: 26; font.weight: Font.DemiBold }
                     Item { Layout.fillWidth: true }
-                    Txt { text: "Premi un tasto qualsiasi per chiudere"; size: 12; alpha: 0.5 }
+                    Txt { text: "Premi un tasto qualsiasi per chiudere"; size: 12; alpha: 0.6 }
                 }
                 // conflitti
                 Rectangle {

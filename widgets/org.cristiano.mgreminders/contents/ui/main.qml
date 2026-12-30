@@ -141,7 +141,7 @@ PlasmoidItem {
                     Glyph { Layout.alignment: Qt.AlignHCenter; name: "checkmark"; tint: acc.color
                             implicitWidth: 30 * card.s; implicitHeight: implicitWidth; opacity: 0.8 }
                     Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "Niente da ricordare"; size: 14 * card.s; font.weight: Font.DemiBold }
-                    Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 12 * card.s; alpha: 0.55
+                    Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 12 * card.s; alpha: 0.6
                           text: "Scrivi qui sopra, oppure in Hover" }
                 }
             }

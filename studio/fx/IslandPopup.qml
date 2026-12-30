@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.kirigami as Kirigami
 import QtQuick.Window
 import org.kde.layershell as LayerShell
 
@@ -19,13 +20,14 @@ Window {
     property real capsulaH: 34        // altezza della capsula del pannello (Studio › Pannelli › Altezza)
     property color fill: Qt.rgba(0.024, 0.024, 0.039, 0.97)
     property color edge: Qt.rgba(1, 1, 1, 0.12)
+    property bool cresce: false        // il contenuto può allungarsi mentre è aperto: la finestra è alta quanto lo schermo
     property bool hold: false          // solo per le prove: non si chiude se perde il fuoco
     default property alias content: holder.data
     signal closed()
     property real closedAt: 0
     onClosed: closedAt = Date.now()    // per non riaprirlo col clic che lo ha appena chiuso
 
-    // capsula, in coordinate di questa finestra (che copre tutto lo schermo del pannello)
+    // capsula, in coordinate di questa finestra
     property real cx: 0
     property real cy: 0
     property real cw: 120
@@ -39,8 +41,12 @@ Window {
     visible: false
     LayerShell.Window.scope: "mochaglass-popup"
     LayerShell.Window.layer: LayerShell.Window.LayerOverlay
-    LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
-                               | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
+    // la finestra copre solo la zona del menu (prima: tutto lo schermo, 2560x1440 da preparare a ogni
+    // apertura = fino a ~400 ms di ritardo). Il clic fuori chiude comunque: la finestra perde il fuoco.
+    LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorLeft
+    LayerShell.Window.margins.left: pop.ox
+    LayerShell.Window.margins.top: 0
+    property real ox: 0
     LayerShell.Window.exclusionZone: -1
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityOnDemand
     LayerShell.Window.activateOnShow: true
@@ -54,13 +60,18 @@ Window {
         if (!scr) return false
         const g = { x: anchorItem.Screen.virtualX, y: anchorItem.Screen.virtualY }
         pop.screen = scr
-        pop.x = scr.virtualX; pop.y = scr.virtualY   // altrimenti Qt la riporta sullo schermo che contiene 0,0
-        pop.width = scr.width; pop.height = scr.height
         m = Math.max(0, Math.round((w.height - capsulaH) / 2))
-        cx = w.x + m - g.x
+        const sx = w.x + m - g.x                      // capsula, in coordinate dello schermo
         cy = w.y + m - g.y
         cw = Math.max(capsulaH, w.width - 2 * m)
         ch = Math.min(capsulaH, w.height)
+        const pad = 12
+        const W = Math.max(fullW, cw) + 2 * pad
+        ox = Math.max(0, Math.min(scr.width - W, fromRight ? sx + cw + pad - W : sx - pad))
+        cx = sx - ox                                   // da qui in poi: coordinate di questa finestra
+        pop.x = scr.virtualX + ox; pop.y = scr.virtualY
+        pop.width = W
+        pop.height = cresce ? scr.height : Math.min(scr.height, cy + Math.max(fullH, ch) + pad)
         return true
     }
     property bool _avviato: false
@@ -88,7 +99,7 @@ Window {
             else attesa.restart()
         } else if (visible) { grow.stop(); shrink.restart() }
     }
-    onVisibleChanged: if (!visible && open) closed()   // chi lo usa rimette open a false
+    onVisibleChanged: if (!visible && open) closed()
     onActiveChanged: if (!active && visible && open && !hold && Date.now() - shownAt > 400) closed()
     Timer { id: attesa; interval: 90; onTriggered: pop.avvia() }
     function fotografa(eApri) {
@@ -140,24 +151,24 @@ Window {
     // apertura: stessi tempi dell'isola, senza rimbalzo
     ParallelAnimation {
         id: grow
-        NumberAnimation { target: shape; property: "width"; to: pop.fullW; duration: 460; easing.type: Easing.OutQuint }
-        NumberAnimation { target: shape; property: "height"; to: pop.fullH; duration: 420; easing.type: Easing.OutQuint }
-        NumberAnimation { target: foto; property: "opacity"; to: 0; duration: 140; easing.type: Easing.OutQuad }
+        NumberAnimation { target: shape; property: "width"; to: pop.fullW; duration: 460 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutQuint }
+        NumberAnimation { target: shape; property: "height"; to: pop.fullH; duration: 420 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutQuint }
+        NumberAnimation { target: foto; property: "opacity"; to: 0; duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutQuad }
         SequentialAnimation {
-            PauseAnimation { duration: 120 }
-            NumberAnimation { target: holder; property: "opacity"; to: 1; duration: 220; easing.type: Easing.OutCubic }
+            PauseAnimation { duration: 120 * Kirigami.Units.longDuration / 250 }
+            NumberAnimation { target: holder; property: "opacity"; to: 1; duration: 240 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic }
         }
     }
     // chiusura: il contenuto sparisce, la forma torna capsula (con le sue icone) e poi si nasconde
     SequentialAnimation {
         id: shrink
-        NumberAnimation { target: holder; property: "opacity"; to: 0; duration: 90 }
+        NumberAnimation { target: holder; property: "opacity"; to: 0; duration: 120 * Kirigami.Units.longDuration / 250 }
         ParallelAnimation {
-            NumberAnimation { target: shape; property: "width"; to: pop.cw; duration: 280; easing.type: Easing.InOutCubic }
-            NumberAnimation { target: shape; property: "height"; to: pop.ch; duration: 260; easing.type: Easing.InOutCubic }
+            NumberAnimation { target: shape; property: "width"; to: pop.cw; duration: 300 * Kirigami.Units.longDuration / 250; easing.type: Easing.InOutCubic }
+            NumberAnimation { target: shape; property: "height"; to: pop.ch; duration: 240 * Kirigami.Units.longDuration / 250; easing.type: Easing.InOutCubic }
             SequentialAnimation {
-                PauseAnimation { duration: 160 }
-                NumberAnimation { target: foto; property: "opacity"; to: 1; duration: 120 }
+                PauseAnimation { duration: 160 * Kirigami.Units.longDuration / 250 }
+                NumberAnimation { target: foto; property: "opacity"; to: 1; duration: 120 * Kirigami.Units.longDuration / 250 }
             }
         }
         ScriptAction { script: { pop.visible = false; rifoto.restart() } }

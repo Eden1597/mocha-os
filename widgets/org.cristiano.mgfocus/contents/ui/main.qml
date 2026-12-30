@@ -90,7 +90,7 @@ PlasmoidItem {
                 anchors.centerIn: parent; spacing: 0
                 Txt { Layout.alignment: Qt.AlignHCenter; text: root.going ? root.mmss(root.secs) : root.choice + ":00"
                       size: dial.width * 0.22; display: true; font.weight: Font.Bold; font.features: { "tnum": 1 } }
-                Txt { Layout.alignment: Qt.AlignHCenter; text: root.going ? "rimasti" : "minuti"; size: 12 * card.s; alpha: 0.55
+                Txt { Layout.alignment: Qt.AlignHCenter; text: root.going ? "rimasti" : "minuti"; size: 12 * card.s; alpha: 0.6
                       visible: parent.parent.width >= 80 }       // nell'anello piccolo resta solo il tempo
             }
         }

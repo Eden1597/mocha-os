@@ -20,13 +20,14 @@ Window {
     property real capsulaH: 34        // altezza della capsula del pannello (Studio › Pannelli › Altezza)
     property color fill: Qt.rgba(0.024, 0.024, 0.039, 0.97)
     property color edge: Qt.rgba(1, 1, 1, 0.12)
+    property bool cresce: false        // il contenuto può allungarsi mentre è aperto: la finestra è alta quanto lo schermo
     property bool hold: false          // solo per le prove: non si chiude se perde il fuoco
     default property alias content: holder.data
     signal closed()
     property real closedAt: 0
     onClosed: closedAt = Date.now()    // per non riaprirlo col clic che lo ha appena chiuso
 
-    // capsula, in coordinate di questa finestra (che copre tutto lo schermo del pannello)
+    // capsula, in coordinate di questa finestra
     property real cx: 0
     property real cy: 0
     property real cw: 120
@@ -70,7 +71,7 @@ Window {
         cx = sx - ox                                   // da qui in poi: coordinate di questa finestra
         pop.x = scr.virtualX + ox; pop.y = scr.virtualY
         pop.width = W
-        pop.height = Math.min(scr.height, cy + Math.max(fullH, ch) + pad)
+        pop.height = cresce ? scr.height : Math.min(scr.height, cy + Math.max(fullH, ch) + pad)
         return true
     }
     property bool _avviato: false
@@ -154,7 +155,7 @@ Window {
         NumberAnimation { target: shape; property: "height"; to: pop.fullH; duration: 420 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutQuint }
         NumberAnimation { target: foto; property: "opacity"; to: 0; duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutQuad }
         SequentialAnimation {
-            PauseAnimation { duration: 120 }
+            PauseAnimation { duration: 120 * Kirigami.Units.longDuration / 250 }
             NumberAnimation { target: holder; property: "opacity"; to: 1; duration: 240 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic }
         }
     }
@@ -166,7 +167,7 @@ Window {
             NumberAnimation { target: shape; property: "width"; to: pop.cw; duration: 300 * Kirigami.Units.longDuration / 250; easing.type: Easing.InOutCubic }
             NumberAnimation { target: shape; property: "height"; to: pop.ch; duration: 240 * Kirigami.Units.longDuration / 250; easing.type: Easing.InOutCubic }
             SequentialAnimation {
-                PauseAnimation { duration: 160 }
+                PauseAnimation { duration: 160 * Kirigami.Units.longDuration / 250 }
                 NumberAnimation { target: foto; property: "opacity"; to: 1; duration: 120 * Kirigami.Units.longDuration / 250 }
             }
         }

@@ -144,7 +144,7 @@ PlasmoidItem {
             }
             Txt { visible: root.games.length === 0; Layout.fillWidth: true; Layout.fillHeight: true
                   horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; wrapMode: Text.WordWrap
-                  text: "Nessun gioco Steam ancora: apri Steam e installane uno."; size: 12.5 * card.s; alpha: 0.55 }
+                  text: "Nessun gioco Steam ancora: apri Steam e installane uno."; size: 12.5 * card.s; alpha: 0.6 }
         }
     }
 }

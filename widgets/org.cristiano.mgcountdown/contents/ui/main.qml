@@ -111,7 +111,7 @@ PlasmoidItem {
                           size: 12 * card.s; alpha: 0.6 } }
                 ColumnLayout { Layout.fillWidth: true; spacing: 2 * card.s
                     Txt { Layout.fillWidth: true; text: root.prima ? root.prima.nome : ""; size: 18 * card.s; font.weight: Font.DemiBold }
-                    Txt { Layout.fillWidth: true; text: root.prima ? root.prima.settimana + " " + root.prima.data : ""; size: 12 * card.s; alpha: 0.55 }
+                    Txt { Layout.fillWidth: true; text: root.prima ? root.prima.settimana + " " + root.prima.data : ""; size: 12 * card.s; alpha: 0.6 }
                     // quanto manca, rispetto a un mese: si riempie avvicinandosi
                     Rectangle { Layout.fillWidth: true; Layout.topMargin: 6 * card.s; implicitHeight: 6 * card.s; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.1)
                         Rectangle { height: parent.height; radius: height / 2; color: acc.color
@@ -130,7 +130,7 @@ PlasmoidItem {
                         Txt { anchors.centerIn: parent; text: modelData.giorni; size: 14 * card.s; font.weight: Font.DemiBold } }
                     ColumnLayout { Layout.fillWidth: true; spacing: 0
                         Txt { Layout.fillWidth: true; text: modelData.nome; size: 13 * card.s; font.weight: Font.Medium }
-                        Txt { text: modelData.settimana + " " + modelData.data; size: 12 * card.s; alpha: 0.5 } }
+                        Txt { text: modelData.settimana + " " + modelData.data; size: 12 * card.s; alpha: 0.6 } }
                     Txt { visible: modelData.mia; text: "×"; size: 15 * card.s; alpha: tma.containsMouse ? 1 : 0.72
                           MouseArea { id: tma; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                       onClicked: root.togli(modelData.id) } }

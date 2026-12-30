@@ -236,6 +236,7 @@ PlasmoidItem {
         anchorItem: root.pillItem
         edge: Qt.alpha(Kirigami.Theme.highlightColor, 0.35)
         fromRight: true
+        cresce: true
         open: root.aperto
         onClosed: root.aperto = false
         fullW: fullLoader.item ? fullLoader.item.Layout.preferredWidth : 420

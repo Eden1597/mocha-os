@@ -47,6 +47,25 @@ Il ricevitore è [UxPlay](https://github.com/FDH2/UxPlay), che arriva da Fedora 
 
 Per vedere il video serve un decodificatore H.264. Fedora KDE installa da sé quello di Cisco; se manca, la finestra lo dice e il Benvenuto propone quelli di RPM Fusion.
 
+### Se non si avvia dopo uno spegnimento improvviso
+
+Capita di rado: va via la corrente mentre un programma scrive, e all'accensione compare «emergency mode» con una riga
+rossa «log replay failed». I file sono al loro posto: è un difetto del kernel nel recuperare gli ultimi secondi.
+Vale per chi ha installato Mocha OS dalla chiavetta.
+
+1. Avvia il PC dalla chiavetta di Mocha OS e apri il terminale con Ctrl+Alt+T.
+2. Incolla queste righe. Se il disco è cifrato chiedono la sua password.
+
+```bash
+C=$(lsblk -rno PATH,FSTYPE | awk '$2=="crypto_LUKS"{print $1; exit}')
+[ -n "$C" ] && sudo cryptsetup open "$C" mocha-disco
+sudo btrfs rescue zero-log /dev/disk/by-label/mocha
+```
+
+3. Togli la chiavetta e riavvia. Si perde al massimo quello che era stato scritto negli ultimi 30 secondi circa.
+
+Se la riga rossa è diversa non usare questo rimedio.
+
 ### Disinstallare
 
 `sudo dnf remove mocha-os mocha-os-login` toglie la parte di sistema. I file nella home restano: sono dell'utente.

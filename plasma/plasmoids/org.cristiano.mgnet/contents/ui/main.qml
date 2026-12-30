@@ -123,8 +123,8 @@ PlasmoidItem {
                 Glyph { name: root.icona; tint: acc.color; implicitWidth: 18 * card.s; implicitHeight: implicitWidth }
                 Txt { Layout.fillWidth: true; size: 13 * card.s; alpha: 0.7; font.weight: Font.Medium
                       text: root.info.tipo === "nessuna" ? "Non connesso" : root.info.nome || "Rete" }
-                Txt { visible: root.info.tipo === "wifi" && root.info.segnale >= 0; text: root.info.segnale + "%"; size: 12 * card.s; alpha: 0.55 }
-                Txt { visible: root.info.tipo === "cavo"; text: "cavo"; size: 12 * card.s; alpha: 0.55 }
+                Txt { visible: root.info.tipo === "wifi" && root.info.segnale >= 0; text: root.info.segnale + "%"; size: 12 * card.s; alpha: 0.6 }
+                Txt { visible: root.info.tipo === "cavo"; text: "cavo"; size: 12 * card.s; alpha: 0.6 }
             }
             RowLayout {
                 Layout.fillWidth: true; spacing: 18 * card.s
@@ -136,13 +136,13 @@ PlasmoidItem {
                         Row { spacing: 4 * card.s
                             Txt { text: modelData[0]; size: 20 * card.s; color: modelData[3] === 1 ? acc.color : Qt.rgba(1, 1, 1, 0.7); anchors.baseline: num.baseline }
                             Txt { id: num; text: root.velocita(modelData[1])[0]; size: (modelData[3] === 1 ? 34 : 24) * card.s; display: true; font.weight: Font.DemiBold }
-                            Txt { text: root.velocita(modelData[1])[1]; size: 12 * card.s; alpha: 0.55; anchors.baseline: num.baseline } }
-                        Txt { text: modelData[2]; size: 12 * card.s; alpha: 0.5 }
+                            Txt { text: root.velocita(modelData[1])[1]; size: 12 * card.s; alpha: 0.6; anchors.baseline: num.baseline } }
+                        Txt { text: modelData[2]; size: 12 * card.s; alpha: 0.6 }
                     }
                 }
                 Item { Layout.fillWidth: true }
             }
-            Txt { visible: card.big && root.info.ip !== ""; text: "Questo PC in casa: " + root.info.ip; size: 12 * card.s; alpha: 0.5 }
+            Txt { visible: card.big && root.info.ip !== ""; text: "Questo PC in casa: " + root.info.ip; size: 12 * card.s; alpha: 0.6 }
             Item { Layout.fillHeight: true }
         }
         // clic: quale programma sta usando la rete

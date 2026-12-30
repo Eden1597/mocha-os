@@ -181,7 +181,7 @@ PlasmoidItem {
                 anchors.left: day.right; anchors.leftMargin: 18 * card.s; anchors.right: parent.right; anchors.top: parent.top
                 anchors.topMargin: 4 * card.s
                 spacing: 6 * card.s
-                Txt { visible: root.events.length === 0; width: parent.width; wrapMode: Text.WordWrap; size: 12.5 * card.s; alpha: 0.55
+                Txt { visible: root.events.length === 0; width: parent.width; wrapMode: Text.WordWrap; size: 12.5 * card.s; alpha: 0.6
                       text: root.selected ? "Niente in programma" : "Nessun impegno in arrivo" }
                 Repeater {
                     model: root.events
@@ -280,7 +280,7 @@ PlasmoidItem {
                 anchors.fill: parent; anchors.margins: 14 * card.s; spacing: 8 * card.s
                 Txt { text: root.selected ? root.selected.toLocaleDateString(Qt.locale(), "dddd d MMMM") : "Prossimi impegni"
                       size: 13 * card.s; font.weight: Font.DemiBold; font.capitalization: root.selected ? Font.Capitalize : Font.MixedCase }
-                Txt { visible: root.events.length === 0; width: parent.width; wrapMode: Text.WordWrap; size: 12.5 * card.s; alpha: 0.55
+                Txt { visible: root.events.length === 0; width: parent.width; wrapMode: Text.WordWrap; size: 12.5 * card.s; alpha: 0.6
                       text: root.selected ? "Niente in programma" : "Nessun impegno nel prossimo mese" }
                 Repeater {
                     model: root.events

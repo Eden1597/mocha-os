@@ -14,12 +14,15 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **A monitor spenti lavora quasi niente:** l'orologio della schermata di blocco si ferma, l'isola controlla più di rado e le impostazioni rapide aspettano che torni.
 - **Isola e automatismi** pesano da tre a quattro volte meno anche mentre usi il PC: non rileggono più tutti i programmi aperti ogni pochi secondi.
 - **KDE Connect** non tiene più il Bluetooth in ricerca continua: usa il Wi-Fi.
+- **Le impostazioni rapide** si aprono in modo più fluido, come il menu.
 
 ### Strumenti più chiari
 
 - **«Testo rapido» ora si chiama «Frasi pronte»,** «Mixer delle app» è «Mixer audio» e le scorciatoie dicono «Windows» invece di «Meta». I nomi vecchi funzionano ancora nella ricerca.
 - **Impostazioni:** «Sottotitoli dal vivo» è in Suono; «Trasmetti alla TV», «Cattura» e «Cattura lunga» sono in Schermi.
 - **Menu più corto:** fuori le voci tecniche in inglese come Btrfs Assistant. Restano installate.
+
+- **Widget:** le scritte secondarie più tenui ora si leggono meglio.
 
 ### Installazione
 
@@ -28,6 +31,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Nel dock l'installatore ha un'icona sola,** e mentre installi non compare più il consiglio sui driver.
 - **La schermata di accesso** segue sempre il tuo colore: a volte restava lilla, anche appena installato Mocha OS.
 - **Chi installa Mocha OS e non usa il calendario** ha circa 120 MB di memoria liberi in più: posta e promemoria si accendono da soli la prima volta che apri Merkuro.
+- **Se dopo un'interruzione di corrente non si avvia,** la guida di installazione spiega come rimediare: i file restano al loro posto.
 - **Chi aggiorna dalla 1.0** trova le pillole che si ritirano e nessun resto dei servizi tolti.
 
 ## 0.10 — 29 dicembre 2026
