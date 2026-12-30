@@ -112,7 +112,8 @@ def main():
 
     # nome del sistema e menu di avvio, che stanno fuori dal pacchetto
     installa(os.path.join(radice, "usr/libexec/mochaos-sistema"), os.path.join(QUI, "mochaos-sistema"), 0o755)
-    copia_albero(os.path.join(QUI, "avvio-1.0"), os.path.join(base, "avvio-1.0"))
+    for v in ("avvio-1.0", "avvio-1.3"):
+        copia_albero(os.path.join(QUI, v), os.path.join(base, v))
 
     # 3. schermata di accesso (sottopacchetto mocha-os-login)
     g = os.path.join(repo, "login/greeter")

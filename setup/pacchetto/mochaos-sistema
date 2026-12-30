@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mocha OS: dopo un aggiornamento del pacchetto, le due cose del sistema che l'installatore ha scritto fuori dal pacchetto.
+# Mocha OS: dopo un aggiornamento del pacchetto, le cose del sistema che l'installatore ha scritto fuori dal pacchetto.
 # Tocca solo i PC installati dalla ISO e solo i file ancora com'erano.
 V=$(cat /usr/share/mochaos/VERSION) || exit 0
 
@@ -16,5 +16,16 @@ if [ "$(sha256sum "$T/theme.txt" 2>/dev/null | cut -d' ' -f1)" = 3c70abc8f9bbfe8
     # le immagini prima, theme.txt per ultimo: se si ferma a metà il menu resta quello di prima
     cp "$N"/*.png "$T/" && cp "$N/theme.txt" "$T/theme.txt.nuovo" && mv -f "$T/theme.txt.nuovo" "$T/theme.txt"
     restorecon -R "$T" 2>/dev/null
+fi
+
+# una volta sola, dalla 1.3: accensione e spegnimento rifiniti, due servizi che non servono a nessuno, voci tecniche fuori dal menu
+S=/var/lib/mochaos/sistema-1.3
+if [ -f /usr/libexec/mocha-nome ] && [ ! -e "$S" ]; then
+    mkdir -p "${S%/*}"
+    bash /usr/share/mochaos/avvio-1.3/avvio-rifinito.sh
+    [ ! -d /var/log/journal ] || systemctl disable --now rsyslog.service      # i registri li tiene già journald
+    [ -n "$(atq 2>/dev/null)" ] || systemctl disable --now atd.service        # nessun comando programmato con «at»
+    MOCHA_APPLICAZIONI=/usr/local/share/applications bash /usr/share/mochaos/payload/.local/share/mochaglass-fixes/app-nascoste.sh
+    touch "$S"
 fi
 exit 0

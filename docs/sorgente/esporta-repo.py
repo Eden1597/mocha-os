@@ -298,6 +298,13 @@ def main():
             elif not os.path.islink(p) and not scarta(n):
                 os.makedirs(os.path.join(repo, verso), exist_ok=True)
                 shutil.copy2(p, os.path.join(repo, verso))
+    # quello che serve ad «avvio-rifinito» per ritoccare avvio e spegnimento di chi aggiorna: stessi file, nessuna copia a mano
+    da, a = os.path.join(SH, "mochaglass-fixes"), os.path.join(repo, "setup/pacchetto/avvio-1.3")
+    if os.path.isdir(os.path.dirname(a)):
+        for f in ["avvio-rifinito.sh", "boot/mochaglass.script"] + sorted(
+                os.path.relpath(p, da) for p in glob.glob(os.path.join(da, "iso/avvio/grub/mochaglass/terminal_box_*.png"))):
+            os.makedirs(os.path.dirname(os.path.join(a, f)), exist_ok=True)
+            shutil.copy2(os.path.join(da, f), os.path.join(a, f))
     sfondi(repo)
     vetro(repo)
     icone(repo)

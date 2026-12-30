@@ -37,7 +37,10 @@ PlasmoidItem {
         }
     }
     readonly property color accent: mgAccent !== "" ? mgAccent : Kirigami.Theme.highlightColor
-    readonly property color fg: Kirigami.Theme.textColor
+    // il colore del testo a finestra attiva, sempre: Kirigami.Theme seguirebbe la finestra che ospita il widget e, con
+    // quella non attiva, i testi uscivano spenti
+    SystemPalette { id: tavolozza; colorGroup: SystemPalette.Active }
+    readonly property color fg: tavolozza.windowText
     // ---- colonna dei filtri: sta a sinistra, con la lente in cima; i filtri si vedono quando c'è un elenco
     readonly property int colonna: 64
     property string filtro: "tutto"

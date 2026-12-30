@@ -20,7 +20,7 @@ Nella home resta l'elenco di quello che è stato installato: ~/.local/state/moch
   mochaos-aggiorna --prova    dice cosa farebbe, senza toccare nulla
   mochaos-aggiorna --stato    versione installata nel sistema e nella home
   mochaos-aggiorna --ripara   rimette a posto TUTTO il codice di Mocha (anche se la versione è la stessa) e i servizi
-  mochaos-aggiorna --passaggio  porta alle misure nuove barra, dock e Hover di chi arriva dalla 1.0 (lo fa da solo, una volta)
+  mochaos-aggiorna --passaggio  porta alle misure nuove barra, dock e Hover di chi arriva da una versione prima (lo fa da solo, una volta)
   mochaos-aggiorna --inizio   riporta aspetto e scrivania al primo avvio (prima ne salva una copia)
 
 Chi sviluppa Mocha direttamente nella home crea ~/.config/mochaos/sviluppo: allora non tocca nulla.
@@ -250,9 +250,11 @@ def _aggiorna(prova=False):
     with open(tmp, "w") as f:
         json.dump({"versione": ver, "aggiornato": time.strftime("%Y-%m-%d %H:%M:%S"), "file": nuovi}, f, indent=0)
     os.replace(tmp, STATO)
-    if stato["versione"] == "1.0" and ver != "1.0":
+    vecchia = stato["versione"]
+    if (vecchia == "1.0" and ver != "1.0" or vecchia in ("1.1", "1.2") and ver not in ("1.0", "1.1", "1.2")) \
+            and not os.path.exists(da_passare()):       # uno già in attesa parte da più indietro: resta quello
         with open(da_passare(), "w") as f:
-            f.write(ver + "\n")
+            f.write("%s\n%s\n" % (ver, vecchia))
 
     dopo(prima_volta, ver, stato["versione"], cambiati + predefiniti, fatti["copiati"])
     if cambiati or predefiniti:
@@ -338,6 +340,9 @@ def inizio():
             p = os.path.join(os.path.dirname(STATO_DIR), f)
             if os.path.isfile(p):
                 os.remove(p)
+        if os.path.exists(os.path.join(STATO_DIR, "testata")):       # la barra delle finestre di partenza è la testata di Mocha OS
+            os.remove(os.path.join(STATO_DIR, "testata"))
+        testata()
         try:                                             # l'accento si ricalcola sul nuovo sfondo
             os.remove(os.path.join(HOME, ".local/share/mochaglass-accent/.stamp"))
         except OSError:
@@ -353,7 +358,7 @@ def inizio():
     return 0
 
 
-# ------------------------------------------------------------------ dalla 1.0 alla 1.1: le misure nuove
+# ------------------------------------------------------------------ dalla 1.0, 1.1 e 1.2: le misure nuove
 # Un gruppo cambia solo se è ancora tutto com'era nella 1.0: chi ha ritoccato la barra o il dock li ritrova uguali.
 # (posto, widget, chiave, percorso nel JSON, prima, dopo); le chiavi «altezza» e «nascondi» sono quelle del pannello. In «prima» un elenco
 # sono i valori possibili (un tema applicato da Studio ne scriveva altri), None vuol dire che non conta.
@@ -442,11 +447,20 @@ def da_passare():
     return os.path.join(STATO_DIR, "passaggio-1.1")
 
 
+def gruppi_da_passare(segno):
+    """Chi arriva dalla 1.1 o dalla 1.2 ha già le misure nuove: gli mancano solo le pillole che si ritirano."""
+    vecchia = segno.split()[1:2]
+    return PASSAGGIO if vecchia in ([], ["1.0"]) else {"pillole": PASSAGGIO["pillole"]}
+
+
 def passaggio(attesa=90):
-    """Una volta sola, al primo accesso dopo l'aggiornamento dalla 1.0, a scrivania pronta."""
+    """Una volta sola, al primo accesso dopo l'aggiornamento, a scrivania pronta."""
     if not os.path.exists(da_passare()) or os.path.exists(SVILUPPO):
         return 0
-    copia = os.path.join(STATO_DIR, "aspetto-precedente", "prima-della-1.1")
+    with open(da_passare()) as f:
+        segno = f.read()
+    gruppi = gruppi_da_passare(segno)
+    copia = os.path.join(STATO_DIR, "aspetto-precedente", "prima-della-" + (segno.split() or ["1.1"])[0])
     if not os.path.isdir(copia):
         for rel in ASPETTO:
             copia_di_sicurezza(rel, copia)
@@ -454,7 +468,7 @@ def passaggio(attesa=90):
     while esito is None and time.monotonic() < fine:
         r = subprocess.run(["busctl", "--user", "--json=short", "call", "org.kde.plasmashell", "/PlasmaShell",
                             "org.kde.PlasmaShell", "evaluateScript", "s",
-                            PASSAGGIO_JS.replace("DATI", json.dumps(PASSAGGIO), 1)], capture_output=True, text=True, check=False)
+                            PASSAGGIO_JS.replace("DATI", json.dumps(gruppi), 1)], capture_output=True, text=True, check=False)
         try:
             esito = json.loads(json.loads(r.stdout)["data"][0])
             if not any(esito.values()):                 # i pannelli non ci sono ancora
@@ -481,8 +495,11 @@ def passaggio(attesa=90):
         os.replace(studio + ".nuovo", studio)
     except (OSError, ValueError, AttributeError):
         pass
+    quando = os.path.getmtime(da_passare())
     os.remove(da_passare())
-    print("Misure della 1.1: " + ", ".join("%s: %s" % (g, "a posto" if n > 0 else "lasciato com'era") for g, n in esito.items()))
+    print("Misure nuove: " + ", ".join("%s: %s" % (g, "a posto" if n > 0 else "lasciato com'era") for g, n in esito.items()))
+    time.sleep(20)                                       # il tempo che KDE metta «Contatti» nel vassoio, se Merkuro è nuovo
+    senza_posta(quando)
     return 0
 
 
@@ -591,9 +608,10 @@ for (var i = 0; i < p.length; i++) {
 """
 
 
-def senza_posta():
+def senza_posta(adesso=None):
     """Solo al primo accesso: KDE mette da solo «Contatti» di Merkuro nel vassoio, e quello tiene acceso tutto il motore di
-    posta e calendario (circa 120 MB) anche a chi non lo usa. Lo toglie e lo spegne; Merkuro lo riaccende quando serve."""
+    posta e calendario (circa 120 MB) anche a chi non lo usa. Lo toglie e lo spegne; Merkuro lo riaccende quando serve.
+    A chi aggiorna, «adesso» è il momento dell'aggiornamento: quello che è nato dopo non è suo."""
     segno = os.path.join(HOME, ".config/mochaglass/promemoria")
     if os.path.exists(segno) or os.path.exists(os.path.join(HOME, ".cache/KDE/merkuro.calendar")):
         return False
@@ -603,7 +621,7 @@ def senza_posta():
             nata = int(subprocess.run(["stat", "-c", "%W", posta], capture_output=True, text=True, check=True).stdout)
         except (OSError, ValueError, subprocess.SubprocessError):
             nata = 0
-        if time.time() - nata > 900:                        # c'era già prima di Mocha OS: è di chi usa il PC, non si tocca
+        if (adesso or time.time()) - nata > 900:                        # c'era già prima di Mocha OS: è di chi usa il PC, non si tocca
             os.makedirs(os.path.dirname(segno), exist_ok=True)
             open(segno, "w").close()
             return False
@@ -644,6 +662,29 @@ def kdeconnect_solo_wifi():
     return True
 
 
+TESTATA = "/usr/lib64/qt6/plugins/org.kde.kdecoration3/org.mochaos.testata.so"
+
+
+def testata():
+    """Una volta sola, prima che parta KWin: accende la testata di Mocha OS a chi ha ancora la barra delle finestre di
+    partenza. Se KWin non la carica, «mocha-barra controlla» rimette quella di prima a scrivania pronta."""
+    segno = os.path.join(STATO_DIR, "testata")
+    if os.path.exists(segno) or not os.path.exists(TESTATA):
+        return False
+    os.makedirs(STATO_DIR, exist_ok=True)
+    open(segno, "w").close()
+    gruppo = ["--file", "kwinrc", "--group", "org.kde.kdecoration2", "--key"]
+    try:
+        ora = subprocess.run(["kreadconfig6", *gruppo, "library"], capture_output=True, text=True, timeout=20, check=False).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return False
+    if ora not in ("", "org.kde.darkly"):
+        return False
+    sh("kwriteconfig6", *gruppo, "library", "org.mochaos.testata")
+    sh("kwriteconfig6", *gruppo, "theme", "Mocha OS")
+    return True
+
+
 def dopo(prima_volta, ver, vecchia, cambiati, arrivati=()):
     if prima_volta:                                         # griglia dei widget, prima che Plasma parta
         subprocess.run([sys.executable, os.path.join(HOME, ".local/share/mochaglass-widgets/desktopgrid/grid.py"), "apply"],
@@ -657,6 +698,8 @@ def dopo(prima_volta, ver, vecchia, cambiati, arrivati=()):
             pass
     if os.environ.get("MOCHAOS_NIENTE_SERVIZI") == "1":     # prove: non toccare la sessione vera
         return
+    if os.environ.get("MOCHAOS_DA_ACCESSO") == "1":
+        testata()
     if os.environ.get("MOCHAOS_DA_ACCESSO") == "1" and os.path.exists(da_passare()):
         sh("systemctl", "--user", "start", "--no-block", "mochaos-passaggio.service")
     unita = [r for r in cambiati if r.startswith(".config/systemd/user/")]

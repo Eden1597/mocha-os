@@ -58,6 +58,23 @@ class Passaggio(unittest.TestCase):
         self.assertLess(esito["dock"], 0)
         self.assertEqual((sopra[0], sotto[0], sotto[1][1]["iconSizePx"]), (36, 96, "84"))
 
+    def test_dalla_11_solo_le_pillole(self):
+        self.assertEqual(list(agg.gruppi_da_passare("1.3\n1.2\n")), ["pillole"])
+        for segno in ("1.3\n1.0\n", "1.1\n"):                    # il secondo è un segnaposto lasciato dalla 1.1
+            self.assertEqual(agg.gruppi_da_passare(segno), agg.PASSAGGIO)
+
+    def test_testata_una_volta_sola(self):
+        for ora, accesa in (("org.kde.darkly", True), ("", True), ("org.kde.breeze", False)):
+            with tempfile.TemporaryDirectory() as casa, mock.patch.object(agg, "STATO_DIR", casa), mock.patch.object(agg, "sh") as sh, \
+                    mock.patch.object(agg, "TESTATA", __file__), \
+                    mock.patch.object(agg.subprocess, "run", return_value=mock.Mock(stdout=ora + "\n")):
+                self.assertEqual(agg.testata(), accesa)
+                self.assertEqual(sh.call_count, 2 if accesa else 0)
+                self.assertFalse(agg.testata())                    # chi poi torna alla barra di prima se la tiene
+        with tempfile.TemporaryDirectory() as casa, mock.patch.object(agg, "STATO_DIR", casa), mock.patch.object(agg, "TESTATA", "/non-c-e"):
+            self.assertFalse(agg.testata())
+            self.assertEqual(os.listdir(casa), [])                 # senza il pacchetto si riprova al prossimo accesso
+
     def test_contatti_via_dal_vassoio(self):
         js = """var c = {extraItems: ["org.kde.kscreen", "org.kde.merkuro.contact.applet", "org.kde.plasma.volume"]}, letti = 0, uscita = [];
         function print(x) { uscita.push(x); }
@@ -73,6 +90,7 @@ class Passaggio(unittest.TestCase):
             os.makedirs(os.path.join(casa, ".local/share/akonadi"))
             with mock.patch.object(agg.time, "time", return_value=agg.time.time() + 3600):      # nata un'ora fa: c'era già
                 self.assertFalse(agg.senza_posta())
+            self.assertFalse(agg.senza_posta(agg.time.time() + 3600))
             sh.assert_not_called()
             segno = os.path.join(casa, ".config/mochaglass/promemoria")
             self.assertTrue(os.path.exists(segno))

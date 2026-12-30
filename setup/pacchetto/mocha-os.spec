@@ -94,6 +94,8 @@ Recommends:     plasma-panel-colorizer
 Recommends:     python3-anthropic
 Recommends:     polkit-kde
 Recommends:     mocha-os-login
+# la barra in alto delle app: pacchetto a parte perché è compilato
+Recommends:     mocha-testata
 %{?systemd_requires}
 
 %description
@@ -175,6 +177,7 @@ fi
 %{_datadir}/mochaos/payload
 %{_datadir}/mochaos/config-predefinita
 %{_datadir}/mochaos/avvio-1.0
+%{_datadir}/mochaos/avvio-1.3
 %{_libexecdir}/mochaos-sistema
 %{_userunitdir}/mochaos-passaggio.service
 %{_userunitdir}/mochaos-aggiorna.service

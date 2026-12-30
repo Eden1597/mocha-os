@@ -2,7 +2,16 @@
 
 Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una versione.
 
-## 1.2 — 30 dicembre 2026
+## 1.3 — 30 dicembre 2026
+
+### Una sola forma per tutto
+
+- **Gli strumenti si aprono in una finestra sola,** con la stessa disposizione delle Impostazioni. Se chiudi mentre uno sta lavorando, finisce e ti avvisa.
+- **Menu, Hover, Impostazioni rapide, isola, Store, Studio e Benvenuto** seguono la stessa disposizione.
+- **Hover ha la forma del menu** e si apre senza lampo. Le righe dei risultati non si sovrappongono più.
+- **Luce vera:** con gli sfondi che hanno una luce, le ombre delle finestre cadono dalla parte giusta.
+- **Sblocco continuo:** l'orologio della schermata di blocco diventa quello dell'isola e le finestre tornano al loro posto.
+- **Tolte da Studio** tre regolazioni che non facevano più niente: pulsanti di accensione del menu, opacità delle schede, opacità della selezione di Hover.
 
 ### Meno lavoro per il PC
 
@@ -35,7 +44,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Se dopo un'interruzione di corrente non si avvia,** la guida di installazione spiega come rimediare: i file restano al loro posto.
 - **Chi aggiorna dalla 1.0** trova le pillole che si ritirano e nessun resto dei servizi tolti.
 
-## 0.10 — 29 dicembre 2026
+## 0.11 — 29 dicembre 2026
 
 ### Tutto lo schermo alle app
 
@@ -48,6 +57,37 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Spotify suona subito:** scegli un brano, un album o un artista dalla ricerca e parte in sottofondo, senza aprire la finestra. Prima mostrava solo la sua ricerca. Se il brano non si trova, si apre la ricerca di Spotify come prima.
 - **La ricerca resta anche mentre suona:** nel widget grande c'è una lente nell'angolo in alto a destra. Prima spariva appena partiva la musica.
 - **Per trovarlo** il widget manda titolo e artista a ListenBrainz e, se serve, a Deezer, Spotify e MusicBrainz. Non serve collegare l'account.
+
+## 0.10 — 25 dicembre 2026
+
+### Strumenti nuovi
+
+- **Giornata** prende il posto di «Oggi»: impegni, note, tempo d'uso e «Riprendi» in un posto solo.
+- **Salute** riunisce controlli, driver, punti di ripristino e copie. **«Perché non si apre»** cerca il motivo quando un'app non parte.
+- **Cattura** (Windows + Alt + C): foto, video, testo, pagina intera e colore. **Appunti:** quello che hai copiato e le frasi pronte. **Schermi** ha una finestra sua.
+- **Detta ovunque** (Windows + Alt + D): parli e il testo compare dove stai scrivendo.
+- **Telefono:** ci trascini i file, li mandi anche dal tasto destro e lo usi come webcam con lo sfondo sfocato. Il driver della webcam si installa solo se lo vuoi.
+- **Il tuo Mocha in un file:** salvi aspetto e scrivania, e li riprendi su un altro PC.
+- **Menu più corto:** gli altri strumenti si trovano dentro questi e con Hover.
+
+### Finestre e scrivania
+
+- **Testata delle finestre:** icona, nome dell'app e tre pulsanti tondi, con lo stesso vetro del resto. Per la barra di prima: `mocha-barra darkly`.
+- **Apertura e chiusura delle finestre:** niente lampo e niente finestra che ricompare.
+- **Tutto si usa anche da tastiera** e le scritte seguono la grandezza del testo scelta in Impostazioni.
+- **Calendario:** Merkuro. **Promemoria** che si ripetono.
+- **Uscita, riavvio e spegnimento** durano circa 5 secondi in meno. Se lo spegnimento è lento, una frase dice cosa succede.
+- **Con il disco pieno** si riesce comunque a entrare, e un avviso arriva prima.
+
+### Correzioni
+
+- **La schermata di accesso** non mette più nella password lo spazio che la sveglia. La password scritta subito dopo il risveglio non va persa.
+- **Dopo il primo accesso** Alt+Spazio e le altre scorciatoie continuano a funzionare.
+- **Senza Internet** il meteo non fa più aspettare.
+- **Sfondi con #, ? o % nel nome** funzionano.
+- **Il volume** non compare più due volte e **il Contagocce** legge il colore giusto.
+- **La Custodia** funziona anche sui PC appena installati.
+- **Quando lo schermo si blocca** il risparmio energetico si accende da solo soltanto a batteria.
 
 ## 0.9 — 24 dicembre 2026
 
@@ -111,7 +151,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 
 ### Aggiornarsi senza reinstallare
 
-- **Un file e un comando:** chi ha già Mocha OS 1.0 o 1.1 passa alla 1.2 e ritrova documenti, tema, sfondo, dock e widget. Le misure nuove di barra, dock e Hover arrivano da sole, tranne dove le hai cambiate tu.
+- **Un file e un comando:** chi ha già Mocha OS 1.0, 1.1 o 1.2 passa alla 1.3 e ritrova documenti, tema, sfondo, dock e widget. Le misure nuove di barra, dock e Hover arrivano da sole, tranne dove le hai cambiate tu.
 
 ### Correzioni
 
