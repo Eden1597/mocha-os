@@ -80,6 +80,23 @@ class Passaggio(unittest.TestCase):
             self.assertTrue(agg.senza_posta())                                                    # appena nata: si spegne
             self.assertEqual(sh.call_args_list[-1].args, ("akonadictl", "stop"))
 
+    def test_kdeconnect_solo_wifi(self):
+        with tempfile.TemporaryDirectory() as casa, mock.patch.object(agg, "HOME", casa), \
+                mock.patch.object(agg, "STATO_DIR", os.path.join(casa, "stato")):
+            conf = os.path.join(casa, ".config/kdeconnect/config")
+            os.makedirs(os.path.dirname(conf))
+            with open(conf, "w") as f:
+                f.write("[General]\ndisabled_providers_v2=loopback\nname=pc\n")
+            self.assertTrue(agg.kdeconnect_solo_wifi())
+            with open(conf) as f:
+                self.assertEqual(f.read(), "[General]\ndisabled_providers_v2=loopback, bluetooth\nname=pc\n")
+            with open(conf, "w") as f:                       # riacceso da chi usa il PC: non si tocca più
+                f.write("[General]\ndisabled_providers_v2=loopback\n")
+            self.assertFalse(agg.kdeconnect_solo_wifi())
+            os.remove(conf)
+            os.remove(os.path.join(casa, "stato/kdeconnect-wifi"))
+            self.assertTrue(agg.kdeconnect_solo_wifi())      # mai usato: parte già solo col Wi-Fi
+
 
 if __name__ == "__main__":
     unittest.main()

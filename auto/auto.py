@@ -153,17 +153,29 @@ def app_info(app):
 
 
 # ------------------------------------------------------------------ sistema
+_visti = {}         # pid -> [righe lette, comando]: un programma si rilegge solo appena nato, poi non cambia più
+_giri = 0
+
+
 def cmdlines():
-    out = []
-    for pid in os.listdir("/proc"):
-        if not pid.isdigit():
+    global _giri
+    _giri += 1
+    if _giri % 12 == 0:                 # per sicurezza, una volta al minuto si rileggono tutti
+        for pid, (_, c) in _visti.items():
+            _visti[pid] = (2, c)
+    vivi = {pid for pid in os.listdir("/proc") if pid.isdigit()}
+    for pid in _visti.keys() - vivi:
+        del _visti[pid]
+    for pid in vivi:
+        volte, _ = _visti.get(pid, (0, ""))
+        if volte > 2:                   # un guscio può diventare un altro programma nei primi secondi, non dopo
             continue
         try:
             with open("/proc/%s/cmdline" % pid, "rb") as fh:
-                out.append(fh.read().replace(b"\0", b" ").decode(errors="ignore"))
+                _visti[pid] = (volte + 1, fh.read().replace(b"\0", b" ").decode(errors="ignore"))
         except OSError:
-            pass
-    return out
+            _visti.pop(pid, None)
+    return [c for _, c in _visti.values()]
 
 
 def mode_status():

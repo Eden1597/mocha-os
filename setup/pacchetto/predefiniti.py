@@ -202,6 +202,8 @@ theme=Darkly
     c["kitty/kitty.conf"] = k.replace(m.group(1), ACCENTO) if m else k
     # gli aggiornamenti li segnala Mocha Store: l'avviso di Discover sarebbe un doppione
     c["autostart/org.kde.discover.notifier.desktop"] = "[Desktop Entry]\nType=Application\nName=Discover\nHidden=true\n"
+    # il collegamento Bluetooth «beta» di KDE Connect cerca dispositivi senza sosta e disturba cuffie e telefono: resta il Wi-Fi
+    c["kdeconnect/config"] = "[General]\ndisabled_providers_v2=loopback, bluetooth\n"
     # i promemoria di Merkuro svegliano tutto il motore di posta e calendario: partono da quando qualcuno lo usa davvero
     c["autostart/org.kde.kalendarac.desktop"] = (
         "[Desktop Entry]\nType=Application\nName=Promemoria del calendario\nIcon=appointment-reminder\n"

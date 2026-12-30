@@ -11,6 +11,9 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Posta e calendario** usano meno memoria: tolti quattro account vuoti mai configurati.
 - **L'isola** carica il calendario solo quando lo apri o se mostra il prossimo impegno, e non si blocca più se il desktop è fermo.
 - **Il widget Musica** non dà più errori quando un brano non ha il testo.
+- **A monitor spenti lavora quasi niente:** l'orologio della schermata di blocco si ferma, l'isola controlla più di rado e le impostazioni rapide aspettano che torni.
+- **Isola e automatismi** pesano da tre a quattro volte meno anche mentre usi il PC: non rileggono più tutti i programmi aperti ogni pochi secondi.
+- **KDE Connect** non tiene più il Bluetooth in ricerca continua: usa il Wi-Fi.
 
 ### Strumenti più chiari
 

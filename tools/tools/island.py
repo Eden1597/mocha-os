@@ -1352,6 +1352,9 @@ def main(cmd, args):
 
         # --- ciclo
         def poll(self):
+            passo = 4000 if schermi_spenti() else 1000        # nessuno la vede: basta un giro ogni 4 secondi
+            if self.t.interval() != passo:
+                self.t.setInterval(passo)
             self.n += 1
             st = {"accent": core.accent(heat=True), "music": self.music(), "download": None, "done": None,
                   "shutdown": None, "isola": self.prefs(), "scosta": scelgo_zona()}

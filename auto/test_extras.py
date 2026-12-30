@@ -115,6 +115,21 @@ def test_disco_quasi_pieno():
     assert x.quanto_pieno(40 * g, 3 * g) == 0 and x.quanto_pieno(40 * g, 1.5 * g) == 1              # dischi piccoli
 
 
+def test_webcam_libera(tmp_path):
+    import os
+    v = tmp_path / "class/video4linux"
+    v.mkdir(parents=True)
+    vero, modulo = tmp_path / "devices/pci/video0", tmp_path / "module/uvcvideo"
+    for d in (vero / "device/driver", modulo):
+        d.mkdir(parents=True)
+    os.symlink(modulo, vero / "device/driver/module")
+    os.symlink(vero, v / "video0")
+    for uso, libera in (("0", True), ("1", False), ("", False)):
+        (modulo / "refcnt").write_text(uso)
+        assert x.webcam_libera(str(tmp_path)) is libera, uso
+    assert x.webcam_libera(str(tmp_path / "manca")) is False
+
+
 if __name__ == "__main__":
     import inspect
     import pathlib

@@ -164,11 +164,31 @@ def mic_users(source_outputs):
     return names
 
 
+def webcam_libera(sys="/sys"):
+    """True se nessuno tiene aperta una webcam: lo dice il driver, senza guardare tutti i programmi. Nel dubbio False."""
+    try:
+        for v in os.listdir(os.path.join(sys, "class/video4linux")):
+            base = os.path.realpath(os.path.join(sys, "class/video4linux", v))
+            modulo = os.path.join(base, "device/driver/module")
+            if not os.path.exists(modulo):
+                if "/devices/virtual/" not in base:
+                    return False
+                modulo = os.path.join(sys, "module/v4l2loopback")
+            with open(os.path.join(modulo, "refcnt")) as fh:
+                if int(fh.read()) != 0:
+                    return False
+        return True
+    except (OSError, ValueError):
+        return False
+
+
 def camera_users(proc="/proc"):
     """App che hanno aperto la webcam (/dev/video*), solo dei processi dell'utente."""
     uid, names = os.getuid(), []
     if proc == "/proc" and not any(x.startswith("video") for x in os.listdir("/dev")):
         return names                          # nessuna webcam: inutile guardare tutti i programmi
+    if proc == "/proc" and webcam_libera():
+        return names
     for pid in os.listdir(proc):
         if not pid.isdigit():
             continue

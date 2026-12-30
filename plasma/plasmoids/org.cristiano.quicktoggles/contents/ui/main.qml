@@ -206,7 +206,16 @@ PlasmoidItem {
 
     Timer { id: refreshSoon; interval: 400; onTriggered: root.refresh() }
     Component.onCompleted: root.refresh(true)
-    Timer { interval: root.aperto ? 2500 : 6000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
+    // nessuno davanti al PC (lo scrive mochaglass-auto, con l'ora: un segno vecchio non vale): niente da aggiornare finché non si torna
+    function assente() {
+        const x = new XMLHttpRequest()
+        try {
+            x.open("GET", StandardPaths.writableLocation(StandardPaths.HomeLocation) + "/.cache/mochaglass-assente", false); x.send()
+            const da = parseInt(x.responseText) || 0
+            return da > 0 && Date.now() / 1000 - da < 300
+        } catch (e) { return false }
+    }
+    Timer { interval: root.aperto ? 2500 : 6000; running: true; repeat: true; triggeredOnStart: true; onTriggered: if (root.aperto || !root.assente()) root.refresh() }
 
     // ================= apertura come l'isola =================
     // il riquadro standard di Plasma non si usa: si apre IslandPopup (la forma nasce dal pulsante)

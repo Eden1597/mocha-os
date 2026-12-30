@@ -1,0 +1,2 @@
+[General]
+disabled_providers_v2=loopback, bluetooth

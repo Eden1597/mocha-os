@@ -613,10 +613,43 @@ def senza_posta():
     return True
 
 
+def kdeconnect_solo_wifi():
+    """Una volta sola, a chi aggiorna: spegne il collegamento Bluetooth «beta» di KDE Connect, che cerca dispositivi senza
+    sosta e disturba cuffie e telefono. Chi lo riaccende dopo se lo tiene."""
+    segno, conf = os.path.join(STATO_DIR, "kdeconnect-wifi"), os.path.join(HOME, ".config/kdeconnect/config")
+    if os.path.exists(segno):
+        return False
+    os.makedirs(STATO_DIR, exist_ok=True)
+    open(segno, "w").close()
+    try:
+        with open(conf, encoding="utf-8") as f:
+            righe = f.read().splitlines()
+    except OSError:
+        righe = ["[General]"]
+    i = next((n for n, r in enumerate(righe) if r.startswith("disabled_providers_v2=")), None)
+    spenti = [x.strip() for x in righe[i].split("=", 1)[1].split(",") if x.strip()] if i is not None else ["loopback"]
+    if "bluetooth" in spenti:
+        return False
+    nuova = "disabled_providers_v2=" + ", ".join(spenti + ["bluetooth"])
+    if i is not None:
+        righe[i] = nuova
+    elif "[General]" in righe:
+        righe.insert(righe.index("[General]") + 1, nuova)
+    else:
+        righe += ["[General]", nuova]
+    os.makedirs(os.path.dirname(conf), exist_ok=True)
+    with open(conf + ".nuovo", "w", encoding="utf-8") as f:
+        f.write("\n".join(righe) + "\n")
+    os.replace(conf + ".nuovo", conf)
+    return True
+
+
 def dopo(prima_volta, ver, vecchia, cambiati, arrivati=()):
     if prima_volta:                                         # griglia dei widget, prima che Plasma parta
         subprocess.run([sys.executable, os.path.join(HOME, ".local/share/mochaglass-widgets/desktopgrid/grid.py"), "apply"],
                        env=dict(os.environ, MOCHAOS_DA_ACCESSO="1"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    if not prima_volta:
+        kdeconnect_solo_wifi()
     if not prima_volta and cambiati:                        # icone e disegni nuovi arrivano nel colore di partenza:
         try:                                                # si rimette quello di chi usa il PC
             os.remove(os.path.join(HOME, ".local/share/mochaglass-accent/.stamp"))

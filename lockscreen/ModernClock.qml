@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import org.kde.kirigami as Kirigami
@@ -16,7 +17,26 @@ ColumnLayout {
     function v(k, d) { const x = st ? st[k] : undefined; return (x === undefined || x === null) ? d : x }
 
     property date now: new Date()
-    Timer { interval: 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: clock.now = new Date() }
+    // A schermo spento non arrivano più fotogrammi: niente animazioni e un passo ogni 15 secondi. Il primo che torna lo risveglia.
+    property bool acceso: true
+    property bool fotogramma: true
+    Timer { interval: clock.acceso ? 1000 : 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: clock.now = new Date() }
+    Timer {
+        interval: 5000; repeat: true; running: clock.acceso && clock.Window.window !== null
+        onRunningChanged: clock.fotogramma = true
+        onTriggered: {
+            clock.acceso = clock.fotogramma
+            clock.fotogramma = false
+            clock.Window.window.update()              // anche se non cambia niente, un fotogramma da aspettare c'è
+        }
+    }
+    Connections {
+        target: clock.Window.window
+        function onFrameSwapped() {
+            clock.fotogramma = true
+            if (!clock.acceso) { clock.acceso = true; clock.now = new Date() }
+        }
+    }
 
     readonly property color accent: accentOverride.a > 0 ? accentOverride : Kirigami.Theme.focusColor
     readonly property color hoursColor: v("clock_hoursColor", "#cdd6f4")
@@ -150,13 +170,13 @@ ColumnLayout {
         readonly property string anim: clock.v("clock_anim", "none")
         transform: Translate { id: floatT; y: 0 }
         SequentialAnimation on opacity {
-            running: timeBox.anim === "breathe"; loops: Animation.Infinite
+            running: timeBox.anim === "breathe" && clock.acceso; loops: Animation.Infinite
             onRunningChanged: if (!running) timeBox.opacity = 1
             NumberAnimation { from: 1; to: 0.78; duration: 3200; easing.type: Easing.InOutSine }
             NumberAnimation { from: 0.78; to: 1; duration: 3200; easing.type: Easing.InOutSine }
         }
         SequentialAnimation {
-            running: timeBox.anim === "float"; loops: Animation.Infinite
+            running: timeBox.anim === "float" && clock.acceso; loops: Animation.Infinite
             onRunningChanged: if (!running) floatT.y = 0
             NumberAnimation { target: floatT; property: "y"; from: 0; to: -10; duration: 3600; easing.type: Easing.InOutSine }
             NumberAnimation { target: floatT; property: "y"; from: -10; to: 0; duration: 3600; easing.type: Easing.InOutSine }
@@ -194,9 +214,9 @@ ColumnLayout {
                 width: style === "none" ? 0 : style === "colon" ? colon.implicitWidth : style === "bar" ? sz * 0.5 : sz
                 height: hoursItem.height
                 opacity: blink === "none" ? 1 : blink === "breathe" ? breath : (clock.now.getSeconds() % 2 ? dim : 1)
-                Behavior on opacity { enabled: sep.blink === "pulse"; NumberAnimation { duration: 450; easing.type: Easing.InOutSine } }
+                Behavior on opacity { enabled: sep.blink === "pulse" && clock.acceso; NumberAnimation { duration: 450; easing.type: Easing.InOutSine } }
                 SequentialAnimation on breath {
-                    running: sep.blink === "breathe"; loops: Animation.Infinite
+                    running: sep.blink === "breathe" && clock.acceso; loops: Animation.Infinite
                     NumberAnimation { to: sep.dim; duration: 1800; easing.type: Easing.InOutSine }
                     NumberAnimation { to: 1; duration: 1800; easing.type: Easing.InOutSine }
                 }
@@ -263,7 +283,7 @@ ColumnLayout {
                 height: parent.height; radius: height / 2
                 width: Math.max(height, parent.width * secs.s / 59)
                 color: secs.col
-                Behavior on width { enabled: clock.v("sec_smooth", true) && secs.s !== 0; NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+                Behavior on width { enabled: secs.style === "bar" && clock.acceso && clock.v("sec_smooth", true) && secs.s !== 0; NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
             }
         }
         Row {
@@ -275,7 +295,7 @@ ColumnLayout {
                 Rectangle {
                     width: secs.th * 2; height: width; radius: width / 2
                     color: index <= Math.floor(secs.s / 5) ? secs.col : Qt.rgba(1, 1, 1, clock.v("sec_track", 0.12))
-                    Behavior on color { ColorAnimation { duration: 300 * Kirigami.Units.longDuration / 250 } }
+                    Behavior on color { enabled: secs.style === "dots" && clock.acceso; ColorAnimation { duration: 300 * Kirigami.Units.longDuration / 250 } }
                 }
             }
         }
