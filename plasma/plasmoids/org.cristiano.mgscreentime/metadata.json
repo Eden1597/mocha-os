@@ -1,6 +1,6 @@
 {
   "KPlugin": {
-    "Authors": [{ "Name": "Cristiano" }],
+    "Authors": [{ "Name": "Cristiano Fareri" }],
     "Category": "System Information",
     "Description": "Quanto usi ogni app oggi, ad anello, a vetro",
     "Icon": "preferences-system-time",

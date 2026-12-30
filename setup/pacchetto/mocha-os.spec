@@ -1,4 +1,5 @@
 # Mocha OS: pacchetto RPM.
+# Copyright (C) 2026 Cristiano Fareri, creatore del progetto.
 # Non si costruisce a mano: lo prepara setup/pacchetto/costruisci-rpm.sh, che scrive versione e data.
 #
 # Come funziona: il codice di Mocha vive nella home di ogni utente (~/.local/share/mochaglass-*),
@@ -105,6 +106,9 @@ dinamica, menu «Momenti», centro di controllo, widget che danno consigli, stru
 
 Dopo l'installazione, a ogni accesso «mochaos-aggiorna» porta la versione nuova nella home:
 i file modificati dall'utente restano suoi.
+
+Mocha OS è un progetto creato da Cristiano Fareri. Copyright (C) 2026 Cristiano Fareri.
+I componenti di altri autori restano loro: l'elenco è in CREDITI.md.
 
 %package login
 Summary:        Schermata di accesso di Mocha OS, uguale alla schermata di blocco

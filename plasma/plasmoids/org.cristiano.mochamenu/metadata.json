@@ -1,6 +1,6 @@
 {
   "KPlugin": {
-    "Authors": [{ "Name": "Cristiano" }],
+    "Authors": [{ "Name": "Cristiano Fareri" }],
     "Category": "Application Launchers",
     "Description": "Menu start in vetro: ricerca, app fissate, recenti",
     "Icon": "view-app-grid-symbolic",

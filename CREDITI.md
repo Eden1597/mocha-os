@@ -1,5 +1,7 @@
 # Crediti
 
+**Mocha OS è un progetto creato da Cristiano Fareri.** Copyright © 2026 Cristiano Fareri.
+
 Mocha OS è GPL-3.0-or-later. Usa e ridistribuisce anche lavoro di altri, ognuno con la sua licenza.
 
 | Cosa | Di chi | Licenza |

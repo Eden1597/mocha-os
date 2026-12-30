@@ -1,6 +1,6 @@
 {
   "KPlugin": {
-    "Authors": [{ "Name": "Cristiano" }],
+    "Authors": [{ "Name": "Cristiano Fareri" }],
     "Category": "Multimedia",
     "Description": "Lettore a vetro: copertina, titolo e comandi; si colora con la copertina",
     "Icon": "media-album-cover",

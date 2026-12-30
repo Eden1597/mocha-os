@@ -1,6 +1,6 @@
 {
   "KPlugin": {
-    "Authors": [{ "Name": "Cristiano" }],
+    "Authors": [{ "Name": "Cristiano Fareri" }],
     "Category": "System Information",
     "Description": "Velocità della connessione in tempo reale, rete e segnale",
     "Icon": "network-wireless",

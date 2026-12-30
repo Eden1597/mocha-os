@@ -1,6 +1,6 @@
 {
   "KPlugin": {
-    "Authors": [{ "Name": "Cristiano" }],
+    "Authors": [{ "Name": "Cristiano Fareri" }],
     "Category": "System Information",
     "Description": "Mostra gli aggiornamenti disponibili e apre Mocha Store",
     "Icon": "mochaglass-store",

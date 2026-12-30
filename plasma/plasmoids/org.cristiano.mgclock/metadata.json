@@ -1,6 +1,6 @@
 {
   "KPlugin": {
-    "Authors": [{ "Name": "Cristiano" }],
+    "Authors": [{ "Name": "Cristiano Fareri" }],
     "Category": "Date and Time",
     "Description": "L'ora grande sulla scrivania, con il giorno (come nella presentazione di Mocha OS)",
     "Icon": "preferences-system-time",

@@ -14,6 +14,8 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **La schermata di accesso è uguale a quella di blocco.** Dopo la password l'orologio va verso l'isola, senza più la scritta «Mocha OS».
 - **Anello vivo:** le icone degli utenti hanno la forma scelta per le icone delle app e un filo di luce che si allunga a ogni lettera della password. Se è sbagliata il filo diventa rosso, torna all'inizio e riprende il suo colore.
 - **Senza foto ci sono le iniziali,** al posto dell'omino grigio.
+- **Dopo una password sbagliata** il primo Invio con quella giusta funziona sempre, anche su un PC lento.
+- **In Impostazioni, Sistema** c'è scritto chi ha creato Mocha OS: Cristiano Fareri.
 
 ### Una sola forma per tutto
 

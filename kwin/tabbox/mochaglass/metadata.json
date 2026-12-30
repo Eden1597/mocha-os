@@ -1,7 +1,7 @@
 {
     "KPackageStructure": "KWin/WindowSwitcher",
     "KPlugin": {
-        "Authors": [{ "Name": "Cristiano" }],
+        "Authors": [{ "Name": "Cristiano Fareri" }],
         "Description": "Miniature in vetro, selezione color accento",
         "Icon": "preferences-system-windows-switcher-thumbnail-grid",
         "Id": "mochaglass",

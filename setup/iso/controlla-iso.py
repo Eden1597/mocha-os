@@ -31,6 +31,10 @@ BROWSER = re.compile(r"(?i)(cookies(-journal)?|login data.*|web data.*|history(-
 errori, avvisi = [], []
 
 
+# chi ha creato Mocha OS vuole essere citato (31/12/2026): solo questa forma, mai email o nome utente
+CREDITO = "Cristiano Fareri"
+
+
 def sh(*c, **k):
     return subprocess.run(c, capture_output=True, text=True, **k)
 
@@ -128,7 +132,7 @@ def main():
                 if not os.path.islink(p):
                     with open(p, "rb") as h:
                         b = h.read()
-                    if b.startswith(b"SQLite format 3") or any(x in b for x in parole_b):
+                    if b.startswith(b"SQLite format 3") or any(x in b.replace(CREDITO.encode(), b"") for x in parole_b):
                         navigazione.append(os.path.relpath(p, base))
                 if not os.path.islink(p) and os.path.getsize(p) < 3 << 20:
                     s = leggi(p)
@@ -137,7 +141,7 @@ def main():
 
         print("Dati personali")
         parole, citta = dati_personali()
-        esito(sorted("%s contiene un dato personale" % f for f, s in testi.items() if any(x in s for x in parole)), "nessun percorso, nome o email")
+        esito(sorted("%s contiene un dato personale" % f for f, s in testi.items() if any(x in s.replace(CREDITO, "") for x in parole)), "nessun percorso, nome o email")
         cp = [f for f, s in testi.items() if f.startswith("config-predefinita") and any(c in s for c in citta)]
         esito(["%s contiene la tua città" % f for f in cp], "impostazioni iniziali senza città")
         chiavi = re.compile(r"sk-ant-[\w-]{20,}|gh[pousr]_\w{30,}|AIza[\w-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY|eyJhbGciOi[\w.-]{40,}")

@@ -87,6 +87,15 @@ FocusScope {
 
     signal userSelected()
 
+    // KWin a volte perde il rilascio dell'Invio che ha mandato la password sbagliata: per lui il tasto resta premuto, e del
+    // prossimo Invio arriva qui solo il rilascio. Con una password scritta e non ancora mandata, quel rilascio vale come Invio.
+    property bool invioArrivato: false
+    Keys.onReleased: event => {
+        if ((event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter) || event.isAutoRepeat || invioArrivato) return
+        const campo = root.mainPasswordBox
+        if (campo && campo.activeFocus && campo.text.length > 0 && root.loginScreenUiVisible) campo.accepted()
+    }
+
     // ---- Mocha OS: campo password e pulsante d'accesso come nella lockscreen.
     // Il greeter li crea dentro questo schermo: qui si cambia solo il loro aspetto.
     Component {
@@ -142,6 +151,10 @@ FocusScope {
                 // activeFocus: con due monitor l'altra copia riceve il testo già scritto qui e non deve toccarlo
                 if (c.echoMode !== TextInput.Normal)
                     c.textChanged.connect(() => { if (c.text === " " && c.activeFocus && root.loginScreenUiVisible === false) c.clear() })
+                if (c.echoMode !== TextInput.Normal) {
+                    c.textChanged.connect(() => { root.invioArrivato = false })
+                    c.accepted.connect(() => { root.invioArrivato = true })
+                }
                 if (c.placeholderTextColor !== undefined) c.placeholderTextColor = Qt.rgba(0.80, 0.84, 0.96, 0.5)
             } else if (isGo && !(c.background && c.background.mgMocha)) {
                 c.background = mgBtnBg.createObject(c, { b: c })

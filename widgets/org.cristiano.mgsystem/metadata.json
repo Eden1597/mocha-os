@@ -1,6 +1,6 @@
 {
   "KPlugin": {
-    "Authors": [{ "Name": "Cristiano" }],
+    "Authors": [{ "Name": "Cristiano Fareri" }],
     "Category": "System Information",
     "Description": "Processore, memoria, disco, temperatura e rete a vetro",
     "Icon": "utilities-system-monitor",

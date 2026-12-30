@@ -1,6 +1,6 @@
 {
   "KPlugin": {
-    "Authors": [{ "Name": "Cristiano" }],
+    "Authors": [{ "Name": "Cristiano Fareri" }],
     "Category": "Date and Time",
     "Description": "Meteo a vetro: ora, prossime ore e giorni (Open-Meteo)",
     "Icon": "weather-few-clouds",

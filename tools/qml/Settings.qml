@@ -690,6 +690,8 @@ Window {
                                     Txt { text: modelData[1]; size: 12; alpha: 0.6 }
                                     Txt { Layout.fillWidth: true; text: modelData[2] || "—"; size: 14; font.weight: Font.DemiBold } } }
                         } } }
+                Txt { Layout.fillWidth: true; size: 14; wrapMode: Text.WordWrap
+                      text: "Mocha OS è un progetto creato da Cristiano Fareri. © 2026 Cristiano Fareri, licenza GPL 3 o successiva." }
                 // avviso chiesto da Fedora a chi distribuisce un sistema derivato
                 Txt { Layout.fillWidth: true; size: 12; wrapMode: Text.WordWrap; color: Theme.subtext; textFormat: Text.StyledText; linkColor: Theme.accent
                       text: "Mocha OS non è fornito né assistito dal Progetto Fedora. Fedora originale: <a href='https://fedoraproject.org/'>fedoraproject.org</a>"

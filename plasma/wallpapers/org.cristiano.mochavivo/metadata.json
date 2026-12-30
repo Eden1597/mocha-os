@@ -1,7 +1,7 @@
 {
     "KPackageStructure": "Plasma/Wallpaper",
     "KPlugin": {
-        "Authors": [{ "Name": "Cristiano" }],
+        "Authors": [{ "Name": "Cristiano Fareri" }],
         "Description": "Lo sfondo di sempre, ma vivo: si muove piano e segue il meteo (Mocha OS)",
         "Icon": "preferences-desktop-wallpaper",
         "Id": "org.cristiano.mochavivo",

@@ -1,6 +1,6 @@
 {
   "KPlugin": {
-    "Authors": [{ "Name": "Cristiano" }],
+    "Authors": [{ "Name": "Cristiano Fareri" }],
     "Category": "Plasma Theme",
     "Description": "Vetro Catppuccin con angoli arrotondati, abbinato a Darkly",
     "EnabledByDefault": true,

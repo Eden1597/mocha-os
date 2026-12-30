@@ -1,6 +1,6 @@
 {
   "KPlugin": {
-    "Authors": [{ "Name": "Cristiano" }],
+    "Authors": [{ "Name": "Cristiano Fareri" }],
     "Category": "Date and Time",
     "Description": "Quanti giorni mancano alle date che contano: feste, compleanni, vacanze",
     "Icon": "chronometer",

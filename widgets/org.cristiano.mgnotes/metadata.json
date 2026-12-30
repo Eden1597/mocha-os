@@ -1,6 +1,6 @@
 {
   "KPlugin": {
-    "Authors": [{ "Name": "Cristiano" }],
+    "Authors": [{ "Name": "Cristiano Fareri" }],
     "Category": "Utilities",
     "Description": "Post-it a vetro con le note veloci e le spunte",
     "Icon": "knotes",

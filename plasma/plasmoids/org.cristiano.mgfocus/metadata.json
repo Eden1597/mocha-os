@@ -1,6 +1,6 @@
 {
   "KPlugin": {
-    "Authors": [{ "Name": "Cristiano" }],
+    "Authors": [{ "Name": "Cristiano Fareri" }],
     "Category": "Utilities",
     "Description": "Timer delle sessioni di lavoro: accende la modalità Concentrazione",
     "Icon": "chronometer",
