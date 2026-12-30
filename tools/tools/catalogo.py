@@ -4,12 +4,14 @@ Niente siti pirata: solo il catalogo di TMDB (titolo, trama, locandina) e i serv
 disponibile (abbonamento, gratis, noleggio, acquisto). La chiave TMDB è dell'utente:
 ~/.config/mochaglass/tmdb.key (permessi 600). Va bene sia la «chiave API» (v3) sia il «token di lettura» (v4).
 """
+import base64
 import concurrent.futures
 import html
 import http.client
 import json
 import os
 import re
+import sys
 import urllib.parse
 import urllib.request
 
@@ -187,7 +189,7 @@ def _stesso_sito(a, b):
     return bool(a) and a.split(".")[-2:] == b.split(".")[-2:]
 
 
-def sistema_link(url, paga=False):
+def sistema_link(url, paga=False, serie=False):
     """Il collegamento pulito -> (indirizzo, pezzo che riconosce il titolo) oppure None."""
     for _ in range(2):                                      # i rimandi pubblicitari portano l'indirizzo vero in «u»
         u = _parametri(url).get("u", [""])[0]
@@ -199,8 +201,8 @@ def sistema_link(url, paga=False):
         return None
     q = _parametri(url)
     m = re.search(r"/title/(\d+)", via)
-    if host.endswith("netflix.com") and m:                  # «watch» parte da solo e riprende da dove eri
-        return "https://www.netflix.com/watch/" + m[1], m[1]
+    if host.endswith("netflix.com") and m:                  # un film con «watch» parte da solo e riprende; una serie si
+        return "https://www.netflix.com/%s/%s" % ("title" if serie else "watch", m[1]), m[1]    # riprende dalla sua pagina
     if host.endswith("primevideo.com") and q.get("gti"):
         return "https://app.primevideo.com/detail?gti=" + urllib.parse.quote(q["gti"][0]), q["gti"][0]
     m = re.search(r"/(show|movie)/([0-9a-f-]{36})", via)
@@ -208,35 +210,90 @@ def sistema_link(url, paga=False):
         return "https://play.hbomax.com/%s/%s" % (m[1], m[2]), m[2]
     if host.endswith("nowtv.it"):
         via = re.sub(r"/seasons/.*", "", via)
-    auto = "?autoplay=true" if host.endswith("timvision.it") and not paga else ""
+    auto = "?autoplay=true" if host.endswith("timvision.it") and not paga and not serie else ""
     return "https://" + host + via + auto, via.rsplit("/", 1)[-1]
 
 
-def parse_vie(pagina):
-    """HTML di «dove guardarlo» -> {(guarda|noleggia|acquista, nome del servizio): (indirizzo, chiave)}"""
+def _contesto(cx):
+    """JustWatch mette servizio e tipo (abbonamento, noleggio...) in chiaro dentro «cx» -> (nome, tipo) o ("", "")"""
+    try:
+        for d in json.loads(base64.urlsafe_b64decode(cx + "=" * (-len(cx) % 4)))["data"]:
+            if d["data"].get("monetizationType"):
+                return str(d["data"].get("provider") or ""), str(d["data"]["monetizationType"])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return "", ""
+
+
+def parse_vie(pagina, serie=False):
+    """HTML di «dove guardarlo» -> {(guarda|noleggia|acquista, nome del servizio): (indirizzo, chiave)}
+
+    Il servizio e il tipo si leggono dal dato di JustWatch; la scritta («Guarda X su Y»: era in title, dal 12/2026 in
+    aria-label) serve di riserva. Se i due non sono d'accordo vince quello a pagamento: non parte da solo."""
     out = {}
     for a in re.findall(r"<a\s[^>]*>", pagina):
-        h, t = re.search(r'href="(https://[^"]+)"', a), re.search(r'title="([^"]*)"', a)
-        if not h or not t:
-            continue
-        m = re.match(r"(Guarda|Noleggia|Acquista) .* su (.+)$", html.unescape(t[1]))
-        vero = _parametri(html.unescape(h[1])).get("r", [""])[0]
+        h = re.search(r'\shref="(https://[^"]+)"', a)
         try:
-            v = m and vero and sistema_link(vero, paga=m[1] != "Guarda")
+            q = _parametri(html.unescape(h[1])) if h else {}
         except ValueError:                                  # un indirizzo scritto male non toglie gli altri
             continue
-        if v:
-            out.setdefault((m[1].lower(), m[2].strip().lower()), v)
+        vero = q.get("r", [""])[0]
+        if not vero:
+            continue
+        m = None
+        for t in re.findall(r'\s(?:aria-label|title)="([^"]*)"', a):
+            m = m or re.match(r"(Guarda|Noleggia|Acquista) .* su (.+)$", html.unescape(t))
+        nome, tipo = _contesto(q.get("cx", [""])[0])
+        modi = {x for x in (GENERI.get(tipo), m and m[1].lower()) if x}
+        nome = nome or (m[2] if m else "")
+        if not nome or not modi or (tipo and tipo not in GENERI):
+            continue
+        modo = "guarda" if modi == {"guarda"} else sorted(modi - {"guarda"})[0]
+        try:
+            v = sistema_link(vero, paga=modo != "guarda", serie=serie)
+        except ValueError:
+            continue
+        for n in {nome, m[2] if m else nome} if v else ():  # l'API può usare l'uno o l'altro nome
+            out.setdefault((modo, n.strip().lower()), v)
     return out
 
 
+# seconda fonte, se la pagina di TMDB non dà più niente: i codici dei servizi su Wikidata (fatti per essere letti così)
+CODICI = {"P1874": ("netflix", "https://www.netflix.com/title/%s", r"\d+"),
+          "P13902": ("disney plus", "https://www.disneyplus.com/it-it/browse/%s", r"entity-[0-9a-f-]{36}"),
+          "P8298": ("hbo max", "https://play.hbomax.com/%s", r"(show|movie)/[0-9a-f-]{36}")}
+
+
+def parse_codici(data):
+    trovati = {}
+    for r in data["results"]["bindings"]:
+        p, v = r["p"]["value"].rsplit("/", 1)[-1], r["v"]["value"]
+        if p in CODICI and re.fullmatch(CODICI[p][2], v):
+            trovati.setdefault(p, set()).add(v)
+    # due codici per lo stesso titolo: non si sa qual è quello giusto, meglio la ricerca
+    return {("guarda", CODICI[p][0]): sistema_link(CODICI[p][1] % v.pop(), serie=True) for p, v in trovati.items() if len(v) == 1}
+
+
 def vie(kind, ident):
-    req = urllib.request.Request("https://www.themoviedb.org/%s/%d/watch?locale=IT" % (kind, int(ident)),
-                                 headers={"User-Agent": "MochaTV/1.0", "Accept-Language": "it-IT"})
+    ident, serie = int(ident), kind == "tv"
+    testa = {"User-Agent": "MochaTV/1.0", "Accept-Language": "it-IT"}
     try:
-        with urllib.request.urlopen(req, timeout=6) as r:
-            return parse_vie(r.read(3_000_000).decode("utf-8", "replace"))
-    except (OSError, ValueError, http.client.HTTPException):  # senza, si apre il servizio e si cerca
+        with urllib.request.urlopen(urllib.request.Request("https://www.themoviedb.org/%s/%d/watch?locale=IT" % (kind, ident), headers=testa),
+                                    timeout=6) as r:
+            pagina = r.read(3_000_000).decode("utf-8", "replace")
+        v = parse_vie(pagina, serie)
+        if v or "ott_provider" not in pagina and "themoviedb" in pagina and "justwatch" in pagina.lower():
+            return v                                        # la pagina è quella di sempre, il titolo non è su nessun servizio
+        print("tv: la pagina di TMDB è cambiata, collegamenti non riconosciuti", file=sys.stderr, flush=True)
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        print("tv: pagina di TMDB non letta:", type(e).__name__, file=sys.stderr, flush=True)
+    try:
+        q = "SELECT ?p ?v WHERE { ?i wdt:%s \"%d\" ; ?p ?v . VALUES ?p { %s } }" % (
+            "P4983" if serie else "P4947", ident, " ".join("wdt:" + p for p in CODICI))
+        req = urllib.request.Request("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q), headers=testa)
+        with urllib.request.urlopen(req, timeout=3) as r:
+            return parse_codici(json.loads(r.read(1_000_000)))
+    except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):   # senza, si apre il servizio e si cerca
         return {}
 
 

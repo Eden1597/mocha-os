@@ -342,7 +342,7 @@ Window {
                 inVolo = 1
                 const n = giro
                 web.runJavaScript("window.__mochaAvvia ? window.__mochaAvvia.guarda(" + JSON.stringify({
-                    titoli: [film.name || "", film.originale || ""], chiave: p.chiave, premuti: premuti, premi: !!p.parte && !detto && premuti < 2 }) + ") : ''", r => { if (n !== avvio.giro) return; avvio.inVolo = 0; if (avvio.running) avvio.esito(r) })
+                    titoli: [film.name || "", film.originale || ""], chiave: p.chiave, serie: film.kind === "tv", premuti: premuti, premi: !!p.parte && !detto && premuti < 2 }) + ") : ''", r => { if (n !== avvio.giro) return; avvio.inVolo = 0; if (avvio.running) avvio.esito(r) })
             }
             function esito(r) {
                 if (r === "parte") return stop()

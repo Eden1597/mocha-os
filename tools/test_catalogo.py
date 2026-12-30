@@ -83,6 +83,36 @@ class Catalogo(unittest.TestCase):
         self.assertEqual(v[("noleggia", "timvision")][0], "https://www.timvision.it/h/TVOD1")       # un noleggio non parte mai da solo
         self.assertEqual(len(v), 4)
 
+    def test_vie_nuovo_formato(self):
+        """Dal 12/2026 TMDB scrive il testo in aria-label: il servizio si legge dal dato di JustWatch."""
+        import base64
+        import urllib.parse
+
+        def a(prov, tipo, url, testo=""):
+            cx = base64.urlsafe_b64encode(json.dumps({"data": [{"data": {"provider": prov, "monetizationType": tipo}}]}).encode()).decode().rstrip("=")
+            return '<a class="relative" href="https://click.justwatch.com/a?cx=%s&r=%s&uct_country=it" aria-label="%s" rel="noopener">' % (
+                cx, urllib.parse.quote(url, safe=""), testo)
+        p = (a("Netflix", "flatrate", "https://www.netflix.com/title/81040344", "Guarda Squid Game su Netflix")
+             + a("Rai Play", "ads", "https://www.raiplay.it/programmi/x") + a("Amazon Video", "rent", "https://app.primevideo.com/detail?gti=z", "Noleggia X su Amazon Video")
+             + a("Furbo", "flatrate", "https://furbo.example/x", "Noleggia X su Furbo") + a("Cinema", "cinema", "https://c.example/x", "Guarda X su Cinema"))
+        v = C.parse_vie(p, serie=True)
+        self.assertEqual(v[("guarda", "netflix")], ("https://www.netflix.com/title/81040344", "81040344"))      # la serie: dalla sua pagina
+        self.assertEqual(C.parse_vie(p)[("guarda", "netflix")][0], "https://www.netflix.com/watch/81040344")
+        self.assertIn(("guarda", "rai play"), v)                # basta il dato, anche senza scritta
+        self.assertIn(("noleggia", "amazon video"), v)
+        self.assertIn(("noleggia", "furbo"), v)                 # in disaccordo vince quello a pagamento
+        self.assertEqual(len(v), 4)
+
+    def test_indirizzo_rotto(self):
+        v = C.parse_vie('<a href="https://[x">' + self._pagina(("Guarda Dark su Netflix", "https://www.netflix.com/title/80100172")))
+        self.assertEqual(len(v), 1)
+
+    def test_codici_di_riserva(self):
+        r = lambda p, v: {"p": {"value": "http://www.wikidata.org/prop/direct/" + p}, "v": {"value": v}}
+        e = "entity-0c520152-b81f-4c20-9310-003debd1947"
+        v = C.parse_codici({"results": {"bindings": [r("P1874", "70080038"), r("P13902", e + "e"), r("P13902", e + "f"), r("P8298", "../x")]}})
+        self.assertEqual(v, {("guarda", "netflix"): ("https://www.netflix.com/title/70080038", "70080038")})    # doppi e strani: via
+
     def test_noleggi_non_partono(self):
         data = {"results": {"IT": {"link": "https://t/", "flatrate": [{"provider_name": "Disney Plus"}, {"provider_name": "Netflix"}],
                                    "rent": [{"provider_name": "Amazon Video"}], "buy": [{"provider_name": "Apple TV Store"}]}}}
@@ -107,7 +137,7 @@ class Catalogo(unittest.TestCase):
         self.assertFalse(r.isError(), r.toString())
         f = lambda t: e.evaluate("window.__mochaAvvia.buono(%s,['iron man'])" % json.dumps(t)).toBool()
         for t in ("Riproduci", "RIPRODUCI", "Guarda ora", "Play", "Riprendi", "Resume", "Continua a guardare", "Riproduci Iron Man", "Play S1 E1",
-                  "Riprendi Stagione 2 Episodio 3", "Episodio 1\nGuarda ora", "Guarda il film", "Riproduci con pubblicità"):
+                  "Riprendi Stagione 2 Episodio 3", "Episodio 1\nGuarda ora", "Guarda il film", "Riproduci con pubblicità", "Riprendi la visione", "Riprendi S2:E3", "Continua a guardare S1 E4", "Riprendi 23 min rimanenti"):
             self.assertTrue(f(t), t)
         for t in ("", "Guarda il trailer", "Watch Anywhere", "Subscribe Watch with HBO Max Start your subscription", "Noleggia", "Guarda a 3,99 €",
                   "Guarda ora 3.99 €", "Acquista", "Abbonati ora", "Prova gratis", "Riproduci dall'inizio", "Riproduci Iron Man 3 The Avengers", "Guarda con Prime",

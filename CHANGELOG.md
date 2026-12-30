@@ -13,6 +13,11 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Sblocco continuo:** l'orologio della schermata di blocco diventa quello dell'isola e le finestre tornano al loro posto.
 - **Tolte da Studio** tre regolazioni che non facevano più niente: pulsanti di accensione del menu, opacità delle schede, opacità della selezione di Hover.
 
+### Mocha TV
+
+- **Il film scelto riparte da solo:** TMDB aveva cambiato la sua pagina e si apriva sempre la ricerca. Ora c'è anche una seconda fonte.
+- **Le serie ripartono da dove eri:** si apre la pagina della serie e si preme «Riprendi», mai il primo episodio dell'elenco.
+
 ### Meno lavoro per il PC
 
 - **Lo sfondo vivo pesa circa la metà, o meno:** con la pioggia da 76% a 40% di un core, con la neve da 88% a 29%, con le nuvole da 25% a 15%. Anche la scheda grafica lavora molto meno.

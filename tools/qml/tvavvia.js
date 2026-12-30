@@ -3,9 +3,10 @@
 // d'altro (noleggio, acquisto, abbonamento, prova, trailer); mai toccare accessi, profili e PIN, né leggerne i campi.
 (function () {
     if (window.__mochaAvvia) return;
-    const VERBO = /(^|\s)(riproduci|riprendi|guarda|continua a guardare|continua|inizia a guardare|play|resume|continue watching|continue|start watching|watch)(?=\s|$)/;
+    const VERBO = /(^|\s)(riproduci|riprendi a guardare|riprendi|guarda|continua a guardare|continua|inizia a guardare|play|resume|continue watching|continue|start watching|watch)(?=\s|$)/;
     const EPISODIO = /(^|\s)(s ?\d+ e ?\d+|s ?\d+|e ?\d+|st ?\d+|ep ?\d+|stagione \d+|season \d+|episodio \d+|episode \d+|puntata \d+)(?=\s|$)/g;
-    const INNOCUE = /(^|\s)(ora|adesso|subito|now|il|la|lo|the|film|movie|serie|series|show|con pubblicita|with ads)(?=\s|$)/g;
+    const INNOCUE = /(^|\s)(ora|adesso|subito|now|il|la|lo|the|film|movie|serie|series|show|visione|con pubblicita|with ads|\d+ (min|minuti|minutes)( rimanenti| rimasti| left| remaining)?)(?=\s|$)/g;
+    const RIPRENDI = /^(riprendi|continua|resume|continue)(?=\s|$)/;
     const VIETATE = /noleg|rent\b|acquis|compra|buy\b|purchase|abbon|iscriv|subscri|sign ?up|prova|trial|gratis|trailer|anteprim|preview|teaser|clip|extra|inizio|beginning|start over|lista|list\b|party|anywhere|ovunque|scaric|download|\bcon\b|\bwith\b|\bsu\b|\bon\b|eur|usd/;
     // interi pezzi dell'indirizzo, non parole dentro il nome di un film
     const ACCESSO = /^(login|log-in|signin|sign-in|accedi|accesso|auth|oauth2?|sso|identity|select-profile|profiles?|profiles?gate|switchprofile|whos-watching|chi-guarda|mfa|otp|pin|enter-pin|ap)$/i;
@@ -35,6 +36,7 @@
     }
     // la pagina di quel titolo, non di un seguito: il codice nel percorso, oppure il titolo e nient'altro
     function giusta(o, titoli) {
+        if (o.chiave && new URLSearchParams(location.search).get("jbv") === o.chiave) return "codice";   // la scheda di Netflix sopra la home
         if (o.chiave && (pezzi(location.pathname, { test: x => decodeURIComponent(x) === o.chiave }) ||
                          new URLSearchParams(location.search).get("gti") === o.chiave)) return "codice";
         const h = piana((document.querySelector("h1") || {}).innerText), n = piana(document.title);
@@ -54,6 +56,18 @@
         for (;;) { const x = d.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!x || x === h) break; h = x; if (!x.shadowRoot) break; d = x.shadowRoot; }
         for (let x = h; x; x = x.parentElement || (x.getRootNode && x.getRootNode().host)) if (x === e) return true;
         return false;
+    }
+    // tra più pulsanti buoni. Via gli elenchi (episodi, file di altri titoli); poi quello principale, cioè il primo.
+    // Una serie riprende da dove eri: se accanto al principale c'è «Riprendi», vale quello. Mai uno più in basso nella pagina
+    function scegli(buoni, serie) {
+        const FILA = '[class*="episode" i], [data-testid*="episode" i], [data-automation-id*="ep-" i], [class*="carousel" i], [class*="slider" i], [class*="swiper" i], [class*="shelf" i]';
+        const lista = e => { for (let x = e; x; x = x.parentElement || (x.getRootNode && x.getRootNode().host))
+            if (x.matches && x.matches('ul, ol, [role="list"]') && buoni.filter(b => b !== e && x.contains(b)).length) return true; return false; };
+        const soli = buoni.filter(e => !sopra(e, FILA) && !lista(e)), primo = soli[0];
+        if (!primo || !serie) return primo;
+        const alto = e => e.getBoundingClientRect().top;
+        // il verbo in testa alla scritta: «La vita continua» è il nome di un episodio
+        return soli.find(e => RIPRENDI.test(piana(e.innerText) || piana(e.getAttribute("aria-label"))) && Math.abs(alto(e) - alto(primo)) < 250) || primo;
     }
     function chiedeChiSei() {
         if (pezzi(location.pathname, ACCESSO) || tutti('input[type="password"], [data-uia*="profile-gate"], .list-profiles, [data-uia*="pin-"], [data-testid*="pin-input"]').some(visto)) return true;
@@ -81,14 +95,18 @@
             if (pezzi(location.pathname, ISCRIZIONE)) return "altro";
             const t = [piana(document.title), piana((document.querySelector("h1") || {}).innerText)];
             if (t.some(x => /^(errore |error )?404( |$)|^(pagina|contenuto) non trovat|(page|content) not found/.test(x)) && !titoli.some(x => t[1] === x)) return "manca";
-            if (CASA.test(location.pathname)) return "casa";
             const g = giusta(o, titoli);
+            if (g !== "codice" && CASA.test(location.pathname)) return "casa";
             if (!g) return "altro";
             if (!o.premi || Date.now() - ultimo < 5000) return "pagina";
-            const b = tutti('a[href], button, [role="button"]').find(e => visto(e) && !sopra(e, "nav, header, footer, form") &&
+            // su Netflix dietro la scheda del titolo c'è la home, con i «Riproduci» di altri: vale solo la scheda
+            const SCHEDA = '[role="dialog"], [aria-modal="true"], [class*="previewModal"]', solo = /(^|\.)netflix\.com$/.test(location.hostname) || /[?&]jbv=/.test(location.search);
+            const buoni = tutti('a[href], button, [role="button"]').filter(e => visto(e) && (!solo || sopra(e, SCHEDA) || titoli.includes(t[1])) && !sopra(e, "nav, header, footer, form") &&
                 daPremere(e.innerText, e.getAttribute("aria-label"), titoli) &&
-                // «Continua» da solo c'è anche nei moduli: vale solo se il codice del titolo è nell'indirizzo
-                (g === "codice" || !/^continu[ae]$/.test(piana(e.innerText || e.getAttribute("aria-label")))));
+                // «Continua» da solo c'è anche in offerte e conferme: vale solo se porta davvero al lettore
+                (!/^continu[ae]$/.test(piana(e.innerText || e.getAttribute("aria-label"))) || (g === "codice" &&
+                    (/\/(watch|play|player|video)\//.test(e.getAttribute("href") || "") || /play/i.test((e.dataset.testid || "") + (e.dataset.uia || ""))))));
+            const b = scegli(buoni, o.serie);
             if (!b || (o.premuti > 0 && !scoperto(b))) return "pagina";       // coperto: sopra c'è già il lettore
             ultimo = Date.now();
             b.click();
