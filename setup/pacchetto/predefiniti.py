@@ -32,7 +32,7 @@ DOCK_STILE = ["badgeColorMode", "badgeCustomColor", "clipIconBackgroundEnabled",
               "indicatorRadius", "indicatorResize", "indicatorShowPlus", "indicatorSize", "indicatorStyle",
               "indicatorsAnimated", "indicatorsEnabled", "middleClickAction", "previewSize", "showBadges",
               "showLivePreview", "showToolTips", "smokeExplosionOnClose", "taskHoverEffect", "taskHoverEffectStyle",
-              "taskSpacingSize"]
+              "taskSpacingSize", "unhideOnAttention"]
 VASSOIO_NASCOSTI = ("org.kde.plasma.networkmanagement,org.kde.plasma.bluetooth,org.kde.plasma.volume,"
                     "org.kde.plasma.brightness,org.kde.kdeconnect,org.kde.plasma.clipboard,org.kde.merkuro.contact.applet")
 
@@ -87,6 +87,7 @@ def layout(a):
     barra["panel"]["normal"]["backgroundColor"]["alpha"] = 0.44
     dock["panel"]["normal"]["backgroundColor"]["alpha"] = 0.32
     d = {k: v for k, v in a["io.github.daydve.fancytasksng"][0][1].items() if k in DOCK_STILE}
+    d["unhideOnAttention"] = "false"      # un'app che chiede attenzione non tiene il dock sopra un'app ingrandita
     d["launchers"] = ",".join("applications:%s.desktop" % x for x in DOCK_APP)
     def pannello(colori):
         return {"globalSettings": json.dumps(colori), "hideWidget": True, "enableDBusService": False,

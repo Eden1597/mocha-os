@@ -382,6 +382,8 @@ PASSAGGIO = {
     "controlli": [("top", "org.cristiano.quicktoggles", "studioStyle", "compactSpacing", 20, 8)],
     # dalla 1.3 le pillole si ritirano davanti a un'app ingrandita
     "pillole": [("top", "", "nascondi", "", "none", "dodgewindows")],
+    # e il dock si ritira anche se un'app chiede attenzione
+    "attenzione": [("bottom", "io.github.daydve.fancytasksng", "unhideOnAttention", "", None, False)],
 }
 # le stesse voci in Mocha Studio, che scrive solo quelle diverse dalla partenza: con le partenze nuove, a chi tiene
 # le sue misure vanno scritte quelle vecchie, altrimenti Studio mostrerebbe valori che non sono quelli sullo schermo
@@ -448,9 +450,9 @@ def da_passare():
 
 
 def gruppi_da_passare(segno):
-    """Chi arriva dalla 1.1 o dalla 1.2 ha già le misure nuove: gli mancano solo le pillole che si ritirano."""
+    """Chi arriva dalla 1.1 o dalla 1.2 ha già le misure nuove: gli mancano solo le pillole e il dock che si ritirano."""
     vecchia = segno.split()[1:2]
-    return PASSAGGIO if vecchia in ([], ["1.0"]) else {"pillole": PASSAGGIO["pillole"]}
+    return PASSAGGIO if vecchia in ([], ["1.0"]) else {g: PASSAGGIO[g] for g in ("pillole", "attenzione")}
 
 
 def passaggio(attesa=90):

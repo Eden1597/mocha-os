@@ -7,6 +7,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 ### Dock e barre
 
 - **La dock e le barre in alto scorrono** verso il bordo quando un'app è ingrandita, e tornano allo stesso modo. Prima sparivano di netto.
+- **La dock si ritira anche se un'app chiede la tua attenzione.** Prima restava sopra l'app ingrandita.
 
 ### Una sola forma per tutto
 

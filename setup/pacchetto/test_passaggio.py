@@ -49,6 +49,7 @@ class Passaggio(unittest.TestCase):
             self.assertEqual((sopra[0], n["backgroundColor"]["enabled"], n["backgroundColor"]["custom"], n["backgroundColor"]["sourceType"]), (36, True, "#06060a", 0))
             self.assertEqual((n["border"]["color"]["systemColor"], n["border"]["color"]["systemColorSet"], n["border"]["width"]), ("highlightColor", "View", 1))
             self.assertEqual(sopra[2], "dodgewindows")
+            self.assertIs(sotto[1][1]["unhideOnAttention"], False)
             self.assertEqual(json.loads(sopra[1][1]["studioStyle"])["fieldHeight"], 64)
             d = json.loads(sotto[1][0]["globalSettings"])["panel"]["normal"]
             self.assertEqual((sotto[0], sotto[1][1]["iconSizePx"], d["backgroundColor"]["alpha"], d["radius"]["corner"]["topLeft"]), (76, 56, 0.22, 23))
@@ -59,7 +60,7 @@ class Passaggio(unittest.TestCase):
         self.assertEqual((sopra[0], sotto[0], sotto[1][1]["iconSizePx"]), (36, 96, "84"))
 
     def test_dalla_11_solo_le_pillole(self):
-        self.assertEqual(list(agg.gruppi_da_passare("1.3\n1.2\n")), ["pillole"])
+        self.assertEqual(list(agg.gruppi_da_passare("1.3\n1.2\n")), ["pillole", "attenzione"])
         for segno in ("1.3\n1.0\n", "1.1\n"):                    # il secondo è un segnaposto lasciato dalla 1.1
             self.assertEqual(agg.gruppi_da_passare(segno), agg.PASSAGGIO)
 
