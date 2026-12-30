@@ -1,9 +1,15 @@
 """Conta gli aggiornamenti disponibili (per il widget del pannello). Stampa JSON.
 
-Uso: cd ~/.local/share/mochaglass-store && python3 -m mochastore.count
+Uso: cd ~/.local/share/mochaglass-store && python3 -m mochastore.count [subito]
+Lo chiedono in tanti (icona, Salute, Giornata, Studio, controllo all'accesso) e costa circa 1,5 s e 440 MB: il risultato
+si ricorda per 20 minuti, e non vale più appena cambia qualcosa fra i programmi installati. «subito» ricontrolla comunque.
 """
+import fcntl
 import json
+import os
 import subprocess
+import sys
+import time
 
 from mochastore.backends import flatpak as FP
 from mochastore.backends import rpm as RP
@@ -30,8 +36,49 @@ def counts(run=_run):
                 error=",".join(errors))
 
 
-def main(run=_run):
-    print(json.dumps(counts(run)))
+DURA = 20 * 60
+SPIE = ("/usr/lib/sysimage/rpm/rpmdb.sqlite", "/var/lib/flatpak/.changed", "~/.local/share/flatpak/.changed",
+        "/var/lib/PackageKit/prepared-update", "/system-update")
+
+
+def segno(spie=SPIE):
+    out = []
+    for p in spie:
+        try:
+            out.append(os.lstat(os.path.expanduser(p)).st_mtime_ns)
+        except OSError:
+            out.append(0)
+    return out
+
+
+def ricordati(run=_run, subito=False, file=None, spie=SPIE, ora=time.time):
+    """Come counts(), ma se un altro l'ha appena fatto usa il suo. Gli errori non si ricordano."""
+    file = file or os.path.join(os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache"), "mochastore-aggiornamenti.json")
+    try:
+        fh = open(file, "a+")
+        fcntl.flock(fh, fcntl.LOCK_EX)          # due insieme: il secondo aspetta e usa il risultato del primo
+    except OSError:
+        return counts(run)
+    with fh:
+        s = segno(spie)
+        if not subito:
+            try:
+                fh.seek(0)
+                d = json.load(fh)
+                if d["segno"] == s and 0 <= ora() - d["quando"] < DURA:
+                    return d["conti"]
+            except (ValueError, KeyError, TypeError):
+                pass
+        c = counts(run)
+        fh.seek(0)
+        fh.truncate()
+        if not c["error"]:
+            json.dump({"segno": s, "quando": ora(), "conti": c}, fh)
+        return c
+
+
+def main(run=_run, **k):
+    print(json.dumps(ricordati(run, "subito" in sys.argv[1:], **k)))
 
 
 if __name__ == "__main__":

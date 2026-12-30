@@ -5,4 +5,4 @@ if grep -q 'rd\.live\.image' "${CMDLINE:-/proc/cmdline}"; then
     echo '{"rpm": 0, "flatpak": 0, "offline": 0, "error": ""}'
     exit
 fi
-cd "$HOME/.local/share/mochaglass-store" && exec python3 -m mochastore.count
+cd "$HOME/.local/share/mochaglass-store" && exec python3 -m mochastore.count "$@"

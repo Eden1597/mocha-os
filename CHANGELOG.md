@@ -13,6 +13,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Il widget Musica** non dà più errori quando un brano non ha il testo.
 - **A monitor spenti lavora quasi niente:** l'orologio della schermata di blocco si ferma, l'isola controlla più di rado e le impostazioni rapide aspettano che torni.
 - **Isola e automatismi** pesano da tre a quattro volte meno anche mentre usi il PC: non rileggono più tutti i programmi aperti ogni pochi secondi.
+- **Il controllo degli aggiornamenti** si fa una volta sola per tutti gli strumenti che lo mostrano: prima ognuno lo ripeteva, con 440 MB di memoria ogni volta. «Controlla ora» ricontrolla sempre.
 - **KDE Connect** non tiene più il Bluetooth in ricerca continua: usa il Wi-Fi.
 - **Le impostazioni rapide** si aprono in modo più fluido, come il menu.
 

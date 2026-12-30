@@ -37,10 +37,10 @@ PlasmoidItem {
           + "\nClic per i dettagli"
 
     function openStore() { root.expanded = false; exec.connectSource("sh '" + codeDir + "open.sh'") }
-    function check() {
+    function check(subito) {
         if (checking) return
         checking = true
-        exec.connectSource("sh '" + codeDir + "check.sh'")
+        exec.connectSource("sh '" + codeDir + "check.sh'" + (subito ? " subito" : ""))
     }
 
     P5Support.DataSource {
@@ -84,7 +84,7 @@ PlasmoidItem {
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         onClicked: mouse => {
-            if (mouse.button === Qt.MiddleButton) { root.check(); return }
+            if (mouse.button === Qt.MiddleButton) { root.check(true); return }
             root.expanded = !root.expanded
         }
         Kirigami.Icon {
@@ -156,7 +156,7 @@ PlasmoidItem {
             RowLayout {
                 Layout.fillWidth: true; Layout.topMargin: 8; spacing: 8
                 Item { Layout.fillWidth: true }
-                Pillola { testo: "Controlla ora"; icona: "view-refresh-symbolic"; enabled: !root.checking; onPremuto: root.check() }
+                Pillola { testo: "Controlla ora"; icona: "view-refresh-symbolic"; enabled: !root.checking; onPremuto: root.check(true) }
                 Pillola { testo: "Apri lo Store"; pieno: root.total > 0; onPremuto: root.openStore() }
             }
         }
