@@ -16,10 +16,12 @@ Item {
     property var vistaScelta
     property bool daCapo: false
     property real vista: 0
-    readonly property real tetto: Math.min(massima, (Screen.height > 0 ? Screen.height : 9999) - 60)     // 60: barra e respiro
+    // dentro la finestra «Strumenti» l'altezza la decide lei: qui conta solo quanto spazio c'è
+    readonly property bool ospitata: !!Window.window && Window.window.cornice === true
+    readonly property real tetto: ospitata ? (parent ? parent.height : 0) + contorno : Math.min(massima, (Screen.height > 0 ? Screen.height : 9999) - 60)     // 60: barra e respiro
     readonly property real alta: (vista > 0 ? Math.min(tetto, vista) : tetto) + ritocco
     property int ritocco: 0
-    onAltaChanged: if (!ritocco) verifica.restart()
+    onAltaChanged: if (!ritocco && !ospitata) verifica.restart()
     // appena aperta, KWin può rispondere con la misura di prima e la finestra resterebbe alta: si ricontrolla e si richiede
     Timer { id: verifica; interval: 250; property int volte: 0
         onTriggered: { const f = m.Window.window

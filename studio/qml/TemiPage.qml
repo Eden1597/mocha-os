@@ -24,7 +24,7 @@ Item {
         id: scorri
         visible: !page.scrivo
         anchors.fill: parent
-        contentWidth: availableWidth
+        contentWidth: availableWidth; rightPadding: 0
         QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
         ColumnLayout {
             width: scorri.availableWidth
@@ -32,15 +32,9 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.margins: 22; Layout.bottomMargin: 0
+                Layout.leftMargin: 22; Layout.rightMargin: 22
                 spacing: 8
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 2
-                    QQC2.Label { text: "Temi"; font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold; color: Theme.text }
-                    Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.75
-                          text: "Sfondo, colore, forma delle icone e suoni, tutti insieme. Di notte lo sfondo è lo stesso, con altri colori." }
-                }
+                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.75; text: "Di notte lo sfondo è lo stesso, con altri colori." }
                 Btn {
                     text: "Crea un tema"; icon: "list-add-symbolic"
                     enabled: !temi.busy; opacity: enabled ? 1 : 0.45

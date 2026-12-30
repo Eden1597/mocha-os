@@ -77,6 +77,18 @@ Icona nell'intestazione 48, in una riga 26, in un pulsante 18. Interruttore semp
 
 Elenco da cui scegliere, cursore e campo di testo: `Scelta`, `Cursore` e `Campo` in `Mocha/`. Una pagina di Impostazioni non si disegna: si scrive in `tools/pagine/` e la disegna `Pagina.qml`.
 
+## Layout unico (approvato da Cristiano il 30/12/2026)
+
+Ogni schermata ha gli stessi cinque posti, sempre nello stesso ordine:
+
+1. **Colonna** a sinistra: 236 px con le voci; 72 px nelle finestre strette; 64 px di sole icone nelle finestre piccole (menu, Hover, impostazioni rapide; 56 nell'isola). Voce scelta: fondo accento al 22%, scritta e icona d'accento. Mai piena.
+2. **Testata:** titolo 28 Bold (20-22 nelle piccole) e una riga sotto; a destra i pulsanti della finestra.
+3. **Protagonista:** un solo riquadro pieno d'accento per vista, con la cosa che serve adesso e i suoi pulsanti.
+4. **Riquadri** tonali per tutto il resto.
+5. **Piede:** azioni della pagina o suggerimenti.
+
+Componenti: `Mocha/Cornice` (colonna, testata, piede), `Mocha/Protagonista`, `Mocha/Strumento` (radice di uno strumento dentro la finestra «Strumenti», vedi `ospite.py`), `MochaStile/Velo`. Nei widget: `fx/Colonnina` e `fx/Protagonista` di Studio, copiati; si cambia l'originale e si ricopia. Il blocco a riposo resta solo orologio.
+
 ## Struttura di una finestra
 
 Altezza: quella del contenuto, con il componente `Altezza` (esempio in `Cleanup.qml`); mai più dello schermo meno 60. Gli elenchi che non ci stanno scorrono.

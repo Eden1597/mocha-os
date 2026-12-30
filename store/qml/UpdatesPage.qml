@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import Mocha as Comune
 import "."
 
 ColumnLayout {
@@ -13,26 +14,19 @@ ColumnLayout {
     readonly property var flat: store.updates.filter(u => u.kind === "flatpak")
     readonly property var rpms: store.updates.filter(u => u.kind === "rpm")
 
-    RowLayout {
-        Layout.topMargin: 24; Layout.leftMargin: 28; Layout.rightMargin: 28
-        SectionTitle {
-            Layout.fillWidth: true
-            title: "Aggiornamenti"
-            subtitle: store.updatesLoading ? "Controllo gli aggiornamenti… puoi continuare a usare lo store."
-                    : store.updatesError !== "" ? store.updatesError
-                    : !store.updatesChecked ? "Premi Controlla per cercare aggiornamenti."
-                    : store.updates.length === 0 ? "Tutto aggiornato." : store.updates.length + " aggiornamenti disponibili."
-        }
-        GlassButton { text: "Controlla"; iconName: "view-refresh"; enabled: !store.updatesLoading; onClicked: store.refreshUpdates() }
-        GlassButton {
-            text: "Al riavvio"; iconName: "system-reboot"
-            visible: page.rpms.length > 0
-            enabled: !store.busy["updates"] && !store.busy["download"] && !store.busy["offline"]
-            QQC2.ToolTip.visible: hovered; QQC2.ToolTip.delay: 500
-            QQC2.ToolTip.text: "Scarica ora i pacchetti di sistema e li installa al prossimo riavvio, a sistema fermo: il modo più sicuro per gli aggiornamenti grossi."
-            onClicked: store.updateOnReboot()
-        }
-        GlassButton { text: "Aggiorna tutto"; primary: true; iconName: "update-none"; enabled: store.updates.length > 0 && !store.busy["updates"]; onClicked: store.updateAll() }
+    Comune.Protagonista {
+        Layout.leftMargin: 28; Layout.rightMargin: 28
+        readonly property int n: store.updates.length
+        titolo: store.updatesLoading ? "Controllo gli aggiornamenti…" : store.updatesError !== "" ? "Non sono riuscito a controllare"
+              : !store.updatesChecked ? "Vediamo se c'è qualcosa di nuovo" : n === 0 ? "Tutto aggiornato" : n === 1 ? "1 aggiornamento pronto" : n + " aggiornamenti pronti"
+        sotto: store.updatesLoading ? "" : store.updatesError !== "" ? store.updatesError : n > 0 ? "Usa una connessione stabile. Se cade a metà te lo dico e puoi riprovare." : ""
+        Comune.Btn { visible: store.updates.length > 0; inverso: true; primary: true; text: "Aggiorna tutto"; enabled: !store.busy["updates"]; opacity: enabled ? 1 : 0.45; onClicked: store.updateAll() }
+        Comune.Btn { id: alRiavvio; visible: page.rpms.length > 0; inverso: true; text: "Al riavvio"; enabled: !store.busy["updates"] && !store.busy["download"] && !store.busy["offline"]; opacity: enabled ? 1 : 0.45
+                     onClicked: store.updateOnReboot()
+                     HoverHandler { id: su }
+                     QQC2.ToolTip.visible: su.hovered; QQC2.ToolTip.delay: 500
+                     QQC2.ToolTip.text: "Scarica ora i pacchetti di sistema e li installa al prossimo riavvio, a sistema fermo: il modo più sicuro per gli aggiornamenti grossi." }
+        Comune.Btn { inverso: true; primary: store.updates.length === 0; text: "Controlla"; enabled: !store.updatesLoading; opacity: enabled ? 1 : 0.45; onClicked: store.refreshUpdates() }
     }
     GlassCard {
         visible: store.offlinePending > 0
@@ -48,29 +42,7 @@ ColumnLayout {
                 text: (store.offlinePending === 1 ? "1 aggiornamento di sistema pronto: si installa" : store.offlinePending + " aggiornamenti di sistema pronti: si installano") + " al prossimo riavvio."
             }
             GlassButton { text: "Annulla"; iconName: "dialog-cancel"; onClicked: store.cancelOffline() }
-            GlassButton { text: "Riavvia ora"; primary: true; iconName: "system-reboot"; onClicked: store.rebootNow() }
-        }
-    }
-    QQC2.Label {
-        Layout.leftMargin: 28; Layout.rightMargin: 28; Layout.fillWidth: true
-        wrapMode: Text.Wrap; font.pointSize: 9
-        color: store.snapshotsReady ? Theme.green : Theme.subtext
-        text: store.snapshotsReady
-              ? "✓ Prima di aggiornare salvo una copia del sistema: se qualcosa va storto, torni indietro da «Ripristina»."
-              : "Prima di aggiornare non posso salvare una copia del sistema: su questo PC non è attiva, o la gestisce chi lo amministra."
-    }
-    GlassCard {
-        Layout.fillWidth: true; Layout.leftMargin: 28; Layout.rightMargin: 28
-        Layout.preferredHeight: 54
-        hoverable: false
-        color: Qt.alpha(Theme.yellow, 0.08); border.color: Qt.alpha(Theme.yellow, 0.3)
-        RowLayout {
-            anchors.fill: parent; anchors.margins: 14
-            Kirigami.Icon { implicitWidth: 18; implicitHeight: 18; source: "network-wireless"; color: Theme.yellow }
-            QQC2.Label {
-                Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.text; font.pointSize: 9
-                text: "Aggiorna con una connessione stabile. Se cade a metà te lo dico e puoi riprovare."
-            }
+            GlassButton { text: "Riavvia ora"; iconName: "system-reboot"; onClicked: store.rebootNow() }
         }
     }
     QQC2.BusyIndicator { Layout.alignment: Qt.AlignHCenter; running: store.updatesLoading; visible: running }

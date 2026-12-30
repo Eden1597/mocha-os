@@ -29,7 +29,7 @@ ColumnLayout {
 
     QQC2.Label {
         id: nome
-        Layout.preferredWidth: win.stretta ? 150 : 230
+        Layout.preferredWidth: win.stretta ? 170 : 260
         Layout.fillWidth: p.type === "bool"      // accanto a un interruttore c'è posto: niente testi tagliati
         Layout.alignment: Qt.AlignVCenter
         text: p.label

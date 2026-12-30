@@ -19,5 +19,5 @@ T.Dialog {
     }
     footer: DialogButtonBox { id: pulsanti; visible: count > 0 }
     onAboutToShow: pulsanti.evidenzia()
-    T.Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.45); Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } } }
+    T.Overlay.modal: Velo { Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } } }
 }

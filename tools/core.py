@@ -200,9 +200,18 @@ def _ritorno(app):
     return Ritorno(app)
 
 
-def run(qml, api=None, layer=False, props=None, web=False):
+def run(qml, api=None, layer=False, props=None, web=False, fine=None, da_sola=False):
     """Mostra qml/<qml>.qml. `api` diventa la proprieta' di contesto `api`.
-    layer=True: finestra layer-shell (sovrapposta, posizionata dal QML)."""
+    layer=True: finestra layer-shell (sovrapposta, posizionata dal QML).
+    Gli strumenti di ospite.PAGINE vanno nella finestra «Strumenti»: se è già aperta qui, si monta e si torna subito;
+    se è aperta in un altro processo, la richiesta passa a quello (da_sola=True: mai). `fine` si fa alla chiusura."""
+    import ospite
+    strumento = qml in ospite.PAGINE
+    if strumento and getattr(run, "ospite", None):
+        return 0 if run.ospite.monta(qml, api, props, fine) else 1
+    prova = bool(os.environ.get("MT_SHOT"))
+    if strumento and not da_sola and not prova and ospite.passa(ospite.PAGINE[qml], sys.argv[2:]):
+        return 0
     if layer:
         os.environ["QT_WAYLAND_SHELL_INTEGRATION"] = "layer-shell"
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Basic")
@@ -305,16 +314,26 @@ def run(qml, api=None, layer=False, props=None, web=False):
     ctx.setContextProperty("mtShot", bool(os.environ.get("MT_SHOT")))   # catture fuori schermo: niente ombre MultiEffect
     ritorno = _ritorno(app)
     ctx.setContextProperty("tornaA", ritorno)
-    if api is not None:
+    if strumento:
+        run.ospite = ospite.crea(app, eng)
+        ctx.setContextProperty("ospite", run.ospite)
+    elif api is not None:
         api.setParent(app)
         ctx.setContextProperty("api", api)
-    for k, v in (props or {}).items():
+    for k, v in ({} if strumento else props or {}).items():
         ctx.setContextProperty(k, v)
     eng.warnings.connect(lambda ws: [print("QML:", w.toString(), file=sys.stderr) for w in ws])
-    eng.load(os.path.join(HERE, "qml", qml + ".qml"))
+    eng.load(os.path.join(HERE, "qml", ("Strumenti" if strumento else qml) + ".qml"))
     if not eng.rootObjects():
         sys.exit(1)
     run.engine = eng
+    if strumento:
+        run.ospite.win = eng.rootObjects()[0]
+        if not run.ospite.monta(qml, api, props, fine):
+            sys.exit(1)
+        run.ospite.mostra_se_vuole()
+        if not prova:
+            run.ospite.ascolta()
     restore_env()       # finestre create: i link e i file aperti dal QML non devono ereditare layer-shell & co.
     shot = os.environ.get("MT_SHOT")         # prova: salva la finestra in un PNG ed esce
     if shot:
@@ -329,7 +348,11 @@ def run(qml, api=None, layer=False, props=None, web=False):
             img.save(shot)
             app.quit()
         QTimer.singleShot(int(os.environ.get("MT_SHOT_MS", "1500")), grab)
-    return app.exec()
+    rc = app.exec()
+    if strumento:
+        for f in run.ospite.fini:
+            f(rc)
+    return rc
 
 
 def aspetta_desktop(limite=20):

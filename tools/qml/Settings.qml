@@ -6,13 +6,14 @@ import Mocha
 // Impostazioni di Mocha OS: categorie semplici a sinistra; a destra comandi rapidi e pagine complete.
 Window {
     id: win
-    width: 1180; height: 780
-    minimumWidth: 860; minimumHeight: 560
+    width: 1120; height: 760
+    minimumWidth: 640; minimumHeight: 480
     visible: true
-    readonly property bool sfocata: vetri.attivo
-    color: sfocata ? Theme.alpha(Theme.crust, 0.76) : Theme.crust     // sfondo sfocato da KWin, come kitty
+    readonly property bool cornice: true
+    color: "transparent"
+    flags: Qt.Window | Qt.FramelessWindowHint
     // sui portatili piccoli nasce più piccola, invece di uscire dallo schermo
-    Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 130) }; if (sfocata) vetri.intera(win); if (mocha.includes(evidenzia)) apriPagina(evidenzia) }
+    Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 60) }; if (mocha.includes(evidenzia)) apriPagina(evidenzia) }
     title: "Impostazioni"
 
     readonly property var cats: JSON.parse(api.categories)
@@ -32,10 +33,10 @@ Window {
         function onVaiPagina(id) { win.apriPagina(id) }
         function onAvviso(testo, bene) { avviso.mostra(testo, bene) }
         function onChiediRitorno(s) { ritorno.resta = s; ritorno.visible = true; vaBene.forceActiveFocus() } }
-    function go(id) { evidenzia = ""; query = ""; search.text = ""; page = id; scroller.contentY = 0; if (pag.id) api.apriPagina("") }
+    function go(id) { evidenzia = ""; query = ""; cn.query = ""; page = id; scroller.contentY = 0; if (pag.id) api.apriPagina("") }
     function apriPagina(id) {
         const c = cats.find(c => c.items.some(i => i.id === id))
-        query = ""; search.text = ""; evidenzia = ""
+        query = ""; cn.query = ""; evidenzia = ""
         if (c) page = c.id
         api.apriPagina(id); scroller.contentY = 0
     }
@@ -43,15 +44,7 @@ Window {
     Timer { interval: 4000; repeat: true; running: win.active && !win.inPagina; onTriggered: api.refresh() }
     Timer { interval: (win.pag.ogni || 60) * 1000; repeat: true; running: win.active && win.inPagina && (win.pag.ogni || 0) > 0 && !foglio.scrive && !ritorno.visible; onTriggered: api.leggiPagina() }
     onActiveChanged: if (active && inPagina && !foglio.scrive && !ritorno.visible) api.leggiPagina()          // forse si è cambiato qualcosa nella pagina di KDE
-    Shortcut { sequence: "Ctrl+F"; onActivated: search.forceActiveFocus() }
-    Shortcut { sequence: "Escape"; enabled: !ritorno.visible; onActivated: { if (win.query !== "") { search.text = "" } else if (win.inPagina) win.indietro(); else if (win.page !== "") win.go("") } }
-
-    // senza la sfocatura di KWin: lo sfondo del desktop, sfocato e scuro. Sopra, un velo d'accento
-    Image { visible: !win.sfocata; anchors.fill: parent; source: win.sfocata ? "" : "image://blur/" + api.backdrop; fillMode: Image.PreserveAspectCrop; opacity: 0.9; asynchronous: true }
-    Rectangle { visible: !win.sfocata; anchors.fill: parent; color: Qt.rgba(0.07, 0.07, 0.11, 0.62) }
-    Rectangle { anchors.fill: parent; opacity: 0.10
-        gradient: Gradient { orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Theme.accent } GradientStop { position: 0.6; color: "transparent" } } }
+    Shortcut { sequence: "Escape"; enabled: !ritorno.visible; onActivated: { if (win.query !== "") { cn.query = "" } else if (win.inPagina) win.indietro(); else if (win.page !== "") win.go("") } }
 
     // ================= componenti =================
     component Chip: Rectangle {            // icona in un quadratino tinto d'accento
@@ -98,7 +91,7 @@ Window {
         default property alias content: cin.data
         property real pad: 18
         radius: 20
-        color: Qt.rgba(0.11, 0.11, 0.17, 0.72)
+        color: Qt.rgba(1, 1, 1, 0.05)
         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.07)
         implicitHeight: cin.childrenRect.height + pad * 2
         Item { id: cin; anchors.fill: parent; anchors.margins: parent.pad }
@@ -148,7 +141,7 @@ Window {
         property var item
         property bool showCat: false
         radius: 16; implicitHeight: 76
-        color: tma.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0.11, 0.11, 0.17, 0.72)
+        color: tma.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.05)
         readonly property bool chiesta: win.evidenzia !== "" && !!item && item.id === win.evidenzia
         border.width: chiesta ? 2 : 1; border.color: chiesta ? Theme.accent : tma.containsMouse ? Theme.alpha(Theme.accent, 0.5) : Qt.rgba(1, 1, 1, 0.07)
         scale: tma.pressed ? 0.98 : 1
@@ -168,103 +161,65 @@ Window {
                     onClicked: tl.item.kind === "page" ? win.go(tl.item.id) : api.open(tl.item.kind, tl.item.id) }
     }
     component SectionTitle: Txt { size: 12; font.weight: Font.Bold; font.letterSpacing: 1.0; color: Qt.lighter(Theme.accent, 1.15) }
-    component Logo: Rectangle {            // la M di Mocha OS
-        property real px: 40
-        width: px; height: px; radius: px * 0.26; color: "transparent"
-        border.width: Math.max(2, px * 0.07); border.color: Theme.accent
-        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: parent.px * 0.03; text: "M"; color: Theme.text
-               font.family: "Comfortaa"; font.bold: true; font.pixelSize: parent.px * 0.55 }
-    }
-
-    // ================= barra laterale =================
-    Rectangle {
-        id: side
-        anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
-        width: 286
-        color: Qt.rgba(0.07, 0.07, 0.11, 0.55)
-        Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Qt.rgba(1, 1, 1, 0.06) }
-        ColumnLayout {
-            anchors.fill: parent; anchors.margins: 18; anchors.topMargin: 22; spacing: 14
-            // intestazione: clic = home
-            Item {
-                Layout.fillWidth: true; implicitHeight: 46
-                RowLayout { anchors.fill: parent; spacing: 12
-                    Logo { px: 42 }
-                    ColumnLayout { Layout.fillWidth: true; Layout.maximumWidth: 9999; spacing: 0
-                        Txt { text: "Impostazioni"; size: 20; display: true; font.weight: Font.DemiBold }
-                        Txt { text: "Mocha OS"; size: 12; alpha: 0.6 } } }
-                Tocca { nome: "Impostazioni, pagina iniziale"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.go("") }
-            }
-            // ricerca
-            Rectangle {
-                Layout.fillWidth: true; implicitHeight: 42; radius: 16
-                color: Qt.rgba(0, 0, 0, 0.25)
-                border.width: search.activeFocus ? 2 : 0; border.color: Theme.accent
-                Ico { id: lens; name: "search"; px: 16; anchors.left: parent.left; anchors.leftMargin: 14; anchors.verticalCenter: parent.verticalCenter; opacity: 0.7 }
-                TextInput {
-                    Destro {}
-                    id: search
-                    anchors.left: lens.right; anchors.leftMargin: 10; anchors.right: parent.right; anchors.rightMargin: 14
-                    height: parent.height; verticalAlignment: TextInput.AlignVCenter
-                    color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo); selectByMouse: true; clip: true
-                    selectionColor: Theme.alpha(Theme.accent, 0.5)
-                    onTextChanged: { win.query = text.trim(); api.find(win.query) }
-                    Keys.onReturnPressed: if (win.results.length) { const r = win.results[0]; r.kind === "page" ? win.go(r.id) : api.open(r.kind, r.id) }
-                    Txt { visible: search.text === ""; text: "Cerca un'impostazione"; size: 14; alpha: 0.6; anchors.verticalCenter: parent.verticalCenter }
-                }
-            }
-            // categorie
-            ListView {
-                id: catList
-                Layout.fillWidth: true; Layout.fillHeight: true
-                clip: true; spacing: 2; boundsBehavior: Flickable.StopAtBounds
-                model: win.cats
-                delegate: Rectangle {
-                    id: row
-                    required property var modelData
-                    readonly property bool sel: win.page === modelData.id && win.query === ""
-                    width: ListView.view.width; height: 46; radius: 16
-                    color: sel ? Theme.alpha(Theme.accent, 0.20) : (rma.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
-                    Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-                    RowLayout {
-                        anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 10; spacing: 12
-                        Rectangle { width: 32; height: 32; radius: 12   // icone monocromatiche, tutte dello stesso stile
-                                    color: row.sel ? Theme.accent : Qt.rgba(1, 1, 1, rma.containsMouse ? 0.11 : 0.07)
-                                    Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-                                    Ico { anchors.centerIn: parent; name: row.modelData.sym || row.modelData.icon; px: 16; tinta: row.sel ? Theme.crust : "transparent"; opacity: row.sel ? 1 : 0.85 } }
-                        Txt { Layout.fillWidth: true; text: row.modelData.title; size: 14; font.weight: row.sel ? Font.DemiBold : Font.Normal }
-                    }
-                    Tocca { id: rma; pieno: row.sel; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.go(row.modelData.id) }
-                }
-            }
-            // le impostazioni KDE di sempre, per tutto il resto
-            Rectangle {
-                Layout.fillWidth: true; implicitHeight: 40; radius: 16
-                color: kma.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.03)
-                RowLayout { anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12; spacing: 10
-                    Ico { name: "preferences-system-symbolic"; px: 16; tinta: Theme.text; opacity: 0.7 }
-                    Txt { Layout.fillWidth: true; text: "Tutte le impostazioni KDE"; size: 13; alpha: 0.7 }
-                    Txt { text: "↗"; size: 13; alpha: 0.6 } }
-                Tocca { id: kma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.open("kde", "") }
-            }
+    // ================= la cosa più importante di ogni categoria =================
+    function eroe(id) {
+        const s = win.st, n = (s.screens || []).length
+        switch (id) {
+        case "rete": return { sopra: s.net === undefined || s.net === "Non connesso" ? "Rete" : "Connesso a", titolo: s.net === undefined ? "Un momento…" : s.net !== "Non connesso" ? s.net : s.wifi ? "Wi-Fi acceso, nessuna rete" : s.wific === false ? "Cavo scollegato" : "Wi-Fi spento", sotto: s.btc === false ? "" : s.bt ? (s.btDevices ? s.btDevices + (s.btDevices === 1 ? " dispositivo Bluetooth connesso" : " dispositivi Bluetooth connessi") : "Bluetooth acceso, nessun dispositivo connesso") : "Bluetooth spento",
+                              tasto: s.wific === false ? "" : s.wifi ? "Spegni il Wi-Fi" : "Accendi il Wi-Fi", fai: () => api.toggle("wifi", !s.wifi) }
+        case "suono": return { sopra: s.output || "", titolo: s.muted ? "Muto" : "Volume " + Math.round(s.volume || 0) + "%", quota: s.muted ? 0 : Math.min(1, (s.volume || 0) / 100), tasto: s.muted ? "Riattiva" : "Silenzia", fai: () => api.toggle("mute", !s.muted) }
+        case "schermi": return { titolo: n === 0 ? "Un momento…" : n === 1 ? s.screens[0].name : n + " schermi collegati", sotto: (s.screens || []).map(x => x.res + " a " + x.hz + " Hz").join(", "), tasto: s.night ? "Spegni la luce notturna" : "Accendi la luce notturna", fai: () => api.toggle("night", !s.night) }
+        case "aspetto": return { sopra: "Colore d'accento", titolo: s.accentMode === "fixed" ? "L'hai scelto tu" : "Lo prendo dallo sfondo", sotto: "Con Mocha Studio cambi sfondi, colori e temi.", tasto: "Apri Mocha Studio", fai: () => api.open("cmd", "studio") }
+        case "notifiche": return { titolo: s.dnd ? "Non disturbare è acceso" : "Le notifiche si vedono subito", sotto: s.dnd ? "Arrivano in silenzio e le ritrovi nel centro notifiche." : "Accendi «Non disturbare» quando vuoi stare tranquillo.", tasto: s.dnd ? "Spegni" : "Non disturbare", fai: () => api.toggle("dnd", !s.dnd) }
+        case "energia": return { sopra: "Prestazioni", titolo: ({ "power-saver": "Silenzioso", balanced: "Bilanciato", performance: "Al massimo" })[s.profile] || (s.net === undefined ? "Un momento…" : "Le decide il PC"), sotto: ({ "power-saver": "Consuma poco, ventole basse.", balanced: "Per tutti i giorni.", performance: "Per giochi e lavori pesanti." })[s.profile] || "" }
+        case "input": return { sopra: "Tutte le scorciatoie", titolo: "Windows + /", sotto: "Le vedi tutte insieme, in qualsiasi momento." }
+        case "app": return { sopra: "Browser predefinito", titolo: s.browser || "Nessuno", sotto: "Le altre app predefinite sono qui sotto." }
+        case "account": return { sopra: "Il tuo account", titolo: s.user || "Il tuo utente", foto: s.face || "", sotto: "Amministratore di questo PC.", tasto: "Modifica", fai: () => api.open("kcm", "kcm_users") }
+        case "sistema": return { sopra: (s.about || {}).host || "", titolo: (s.about || {}).name || "Mocha OS", sotto: (s.about || {}).base || "" }
+        case "ai": return { titolo: "Chiedi a Mocha", sotto: "Risponde e fa cose sul PC. Senza un'IA collegata usa i suoi comandi." }
+        case "accessibilita": return { titolo: "Il PC si adatta a te", sotto: "Testo più grande, contrasto, lettura dello schermo e tasti più facili." }
         }
+        return null
     }
+    readonly property var primo: cat ? eroe(cat.id) : null
 
-    // ================= contenuto =================
+    // ================= la finestra =================
+    Cornice {
+        id: cn
+        anchors.fill: parent
+        nome: "Impostazioni"; cerca: "Cerca un'impostazione"
+        voci: win.cats; scelta: win.query === "" ? win.page : ""
+        fondo: ({ id: "kde", title: "Impostazioni KDE", sym: "preferences-system-symbolic" })
+        onQueryChanged: { win.query = query.trim(); api.find(win.query) }
+        onInvio: if (win.results.length) { const r = win.results[0]; r.kind === "page" ? win.go(r.id) : api.open(r.kind, r.id) }
+        onVai: id => { if (id === "kde") api.open("kde", ""); else win.go(id) }
+        onCasa: win.go("")
+
+    Testata {
+        id: testa
+        anchors { left: parent.left; right: parent.right; top: parent.top }
+        height: 52
+        ritorno: win.inPagina && win.cat ? win.cat.title : ""
+        onIndietro: win.indietro()
+        icona: win.query === "" && !win.cat ? "mochaglass-impostazioni" : ""
+        segno: win.query !== "" ? "search-symbolic" : win.cat ? win.cat.sym || win.cat.icon : ""
+        titolo: win.query !== "" ? (win.results.length ? "Risultati" : "Nessun risultato") : win.inPagina ? win.pag.titolo || "" : win.cat ? win.cat.title : "Impostazioni"
+        sotto: win.query !== "" ? "Per «" + win.query + "»" : win.inPagina ? win.pag.sotto || "" : win.cat ? win.cat.desc : (win.st.about || {}).host ? "Questo PC si chiama " + win.st.about.host : ""
+        onChiudi: win.close()
+    }
     Flickable {
         id: scroller
-        anchors.left: side.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom
-        contentHeight: body.implicitHeight + 64
+        anchors { left: parent.left; right: parent.right; top: testa.bottom; topMargin: 16; bottom: parent.bottom; bottomMargin: -24 }
+        contentHeight: body.implicitHeight + 24
         clip: true; boundsBehavior: Flickable.StopAtBounds
         ColumnLayout {
             id: body
-            x: 40; y: 34; width: scroller.width - 80
-            spacing: 22
+            width: scroller.width
+            spacing: 16
 
             // ---------- risultati della ricerca ----------
             ColumnLayout {
                 visible: win.query !== ""; Layout.fillWidth: true; spacing: 12
-                Txt { Layout.fillWidth: true; text: win.results.length ? "Risultati per «" + win.query + "»" : "Nessun risultato per «" + win.query + "»"; size: 28; display: true; font.weight: Font.Bold }
                 Txt { visible: !win.results.length; text: "Prova con un'altra parola, oppure cerca nelle impostazioni KDE complete."; size: 14; alpha: 0.6 }
                 GridLayout {
                     Layout.fillWidth: true; columns: body.width > 760 ? 2 : 1; rowSpacing: 10; columnSpacing: 10
@@ -275,18 +230,10 @@ Window {
             // ---------- home ----------
             ColumnLayout {
                 visible: win.query === "" && win.page === ""; Layout.fillWidth: true; spacing: 22
-                // eroe: logo, nome, utente
-                Card {
-                    Layout.fillWidth: true; pad: 26
-                    RowLayout {
-                        width: parent.width; spacing: 22
-                        Logo { px: 84 }
-                        ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; spacing: 4
-                            Txt { text: "Ciao" + (win.st.user ? ", " + win.st.user.split(" ")[0] : ""); size: 28; display: true; font.weight: Font.Bold }
-                            Txt { text: ((win.st.about || {}).name || "Mocha OS") + " · " + ((win.st.about || {}).base || ""); size: 14; alpha: 0.65 }
-                            Txt { text: (win.st.about || {}).host ? "Questo PC si chiama " + win.st.about.host : ""; size: 13; alpha: 0.6 } }
-                        Btn { text: "Sfondi e colori"; icon: "applications-graphics-symbolic"; onClicked: win.go("aspetto") }
-                    }
+                Protagonista {
+                    sopra: ((win.st.about || {}).name || "Mocha OS") + ((win.st.about || {}).base ? ", " + win.st.about.base.charAt(0).toLowerCase() + win.st.about.base.slice(1) : "")
+                    titolo: "Ciao" + (win.st.user ? ", " + win.st.user.split(" ")[0] : "")
+                    Btn { inverso: true; primary: true; text: "Sfondi e colori"; onClicked: win.go("aspetto") }
                 }
                 // controlli rapidi
                 SectionTitle { text: "RAPIDI" }
@@ -316,7 +263,7 @@ Window {
                             id: cc
                             required property var modelData
                             Layout.fillWidth: true; implicitHeight: 96; radius: 20
-                            color: cma.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0.11, 0.11, 0.17, 0.72)
+                            color: cma.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.05)
                             border.width: 1; border.color: cma.containsMouse ? Theme.alpha(Theme.accent, 0.5) : Qt.rgba(1, 1, 1, 0.07)
                             Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
                             RowLayout { anchors.fill: parent; anchors.margins: 16; spacing: 14
@@ -336,22 +283,23 @@ Window {
             // ---------- pagina di una categoria ----------
             ColumnLayout {
                 visible: win.query === "" && win.cat !== null && !win.inPagina; Layout.fillWidth: true; spacing: 18
-                RowLayout { spacing: 18
-                    Chip { icon: win.cat ? win.cat.sym || win.cat.icon : ""; px: 28; strong: true }
-                    ColumnLayout { spacing: 2
-                        Txt { text: win.cat ? win.cat.title : ""; size: 28; display: true; font.weight: Font.Bold }
-                        Txt { text: win.cat ? win.cat.desc : ""; size: 14; alpha: 0.6 } } }
-
+                Protagonista {
+                    visible: !!win.primo
+                    foto: win.primo && win.primo.foto || ""
+                    sopra: win.primo && win.primo.sopra || ""; titolo: win.primo ? win.primo.titolo : ""; sotto: win.primo && win.primo.sotto || ""
+                    quota: win.primo && win.primo.quota !== undefined ? win.primo.quota : -1
+                    Btn { visible: !!win.primo && !!win.primo.tasto; inverso: true; primary: true; text: win.primo && win.primo.tasto || ""; onClicked: win.primo.fai() }
+                }
                 // comandi rapidi della categoria
                 Repeater {
-                    model: win.cat ? win.cat.quick : []
+                    model: win.cat ? win.cat.quick.filter(q => !["wifi", "dnd", "user"].includes(q)) : []      // questi li dice già il protagonista
                     Loader {
                         required property string modelData
                         Layout.fillWidth: true
                         visible: modelData === "bright" ? (win.st.bright ?? -1) >= 0 : modelData === "wifi" ? win.st.wific !== false : modelData === "bt" ? win.st.btc !== false : true      // senza schermi regolabili non resta un vuoto
                         sourceComponent: ({ wifi: qWifi, bt: qBt, volume: qVolume, mic: qMic, bright: qBright, night: qNight,
                                             screens: qScreens, accent: qAccent, modes: qModes, dnd: qDnd, profile: qProfile,
-                                            keys: qKeys, browser: qBrowser, user: qUser, about: qAbout, grafica: qGrafica, ai: qAi, vivi: qVivi, profili: qProfili, pronte: qPronte, isola: qIsola })[modelData] || null
+                                            keys: qKeys, browser: qBrowser, about: qAbout, grafica: qGrafica, ai: qAi, vivi: qVivi, profili: qProfili, pronte: qPronte, isola: qIsola })[modelData] || null
                     }
                 }
                 SectionTitle { text: "ALTRE IMPOSTAZIONI"; visible: win.cat && win.cat.items.length; Layout.topMargin: 6 }
@@ -363,6 +311,7 @@ Window {
         }
     }
 
+    }
     // ================= com'è andata =================
     Rectangle {
         id: avviso
@@ -373,7 +322,7 @@ Window {
         Connections { target: api; function onLavoroChanged() { if (api.lavoro !== "") avviso.chiudi() } }
         Connections { target: win; function onPageChanged() { avviso.chiudi() } }
         Timer { id: via; interval: 5000; onTriggered: avviso.su = false }
-        anchors.horizontalCenter: scroller.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: su ? 24 : 8
+        x: parent.width - 36 - scroller.width / 2 - width / 2; anchors.bottom: parent.bottom; anchors.bottomMargin: su ? 36 : 20
         width: Math.min(scroller.width - 80, messaggio.implicitWidth + 74); height: messaggio.implicitHeight + 26; radius: 20
         color: Theme.mantle; border.width: 1; border.color: Theme.alpha(bene ? Theme.green : Theme.peach, 0.5)
         opacity: su ? 1 : 0; visible: opacity > 0
@@ -388,7 +337,7 @@ Window {
     Rectangle {
         id: ritorno
         property int resta: 15
-        visible: false; anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.55)
+        visible: false; anchors.fill: parent; anchors.margins: cn.bordo; radius: cn.piena ? 0 : 32; color: Qt.rgba(0, 0, 0, 0.55)
         function rispondi(v) { visible = false; api.rispondiRitorno(v) }
         MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: w => w.accepted = true }
         Timer { interval: 1000; repeat: true; running: ritorno.visible; onTriggered: if (--ritorno.resta <= 0) { ritorno.visible = false; api.ritornoScaduto(); rileggi.restart() } }
@@ -749,26 +698,11 @@ Window {
                               + "La parte riservata dal BIOS (" + gm.gb(gm.g.riservata || 0) + ") si cambia solo dal BIOS, alla voce «UMA Frame Buffer Size»: "
                               + "su Linux conta poco, perché la grafica usa soprattutto la memoria condivisa." } }
             } } }
-    Component { id: qUser
-        Card {
-            RowLayout { width: parent.width; spacing: 16
-                Rectangle { width: 56; height: 56; radius: 28; color: Theme.alpha(Theme.accent, 0.25); clip: true
-                    Image { anchors.fill: parent; visible: !!win.st.face; source: win.st.face ? "image://round/" + win.st.face : ""; fillMode: Image.PreserveAspectCrop }
-                    Txt { anchors.centerIn: parent; visible: !win.st.face; text: (win.st.user || "?").charAt(0); size: 24; font.weight: Font.DemiBold } }
-                ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; spacing: 2
-                    Txt { text: win.st.user || ""; size: 16; font.weight: Font.DemiBold }
-                    Txt { text: "Amministratore di questo PC"; size: 13; alpha: 0.6 } }
-                Btn { text: "Modifica"; onClicked: api.open("kcm", "kcm_users") } } } }
     Component { id: qAbout
         Card {
             pad: 24
             readonly property var a: win.st.about || {}
             ColumnLayout { width: parent.width; spacing: 18
-                RowLayout { spacing: 18
-                    Logo { px: 64 }
-                    ColumnLayout { spacing: 2
-                        Txt { text: (win.st.about || {}).name || "Mocha OS"; size: 28; display: true; font.weight: Font.Bold }
-                        Txt { text: (win.st.about || {}).base || ""; size: 13; alpha: 0.6 } } }
                 GridLayout {
                     Layout.fillWidth: true; columns: 2; columnSpacing: 12; rowSpacing: 10
                     Repeater {

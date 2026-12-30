@@ -37,17 +37,26 @@ PlasmoidItem {
     }
     readonly property color accent: mgAccent !== "" ? mgAccent : Kirigami.Theme.highlightColor
     readonly property color fg: Kirigami.Theme.textColor
+    // ---- colonna dei filtri: sta a sinistra, con la lente in cima; i filtri si vedono quando c'è un elenco
+    readonly property int colonna: 64
+    property string filtro: "tutto"
+    readonly property var filtri: [{ id: "tutto", nome: "Tutto (Ctrl+1)", icona: "view-grid-symbolic" }, { id: "app", nome: "App (Ctrl+2)", icona: "view-app-grid-symbolic" },
+                                   { id: "file", nome: "File (Ctrl+3)", icona: "folder-symbolic" }, { id: "impostazioni", nome: "Impostazioni (Ctrl+4)", icona: "configure" }]
+    readonly property int primaH: rowH + 26            // il primo risultato è il protagonista: un po' più alto
+    readonly property int piedeH: 30
+    function alta(n) { return n ? primaH + (n - 1) * rowH + 10 + piedeH : 0 }
+    onFiltroChanged: { list.mossa = false; list.currentIndex = 0; if (field.text !== "") rifai.restart() }
     readonly property int rowH: sv("rowHeight", 0) > 0 ? sv("rowHeight", 62) : sv("iconSize", 38) + 24
     readonly property string caratteri: Qt.fontFamilies().indexOf("Inter Display") >= 0 ? "Inter Display" : Kirigami.Theme.defaultFont.family
     // ---- stile da Mocha Studio (chiave studioStyle, JSON); ripieghi = aspetto originale
     readonly property var ms: { try { return JSON.parse(Plasmoid.configuration.studioStyle || "{}") || {} } catch (e) { return {} } }
     function sv(k, d) { const x = ms[k]; return (x === undefined || x === null) ? d : x }
     // quante righe stanno sullo schermo scelto (la finestra parte a 0.24 dell'altezza)
-    readonly property int maxRows: Math.max(3, Math.min(6, Math.floor(((scr ? scr.height : 1080) * 0.7 - sv("fieldHeight", 64)) / rowH)))
+    readonly property int maxRows: Math.max(3, Math.min(6, Math.floor(((scr ? scr.height : 1080) * 0.7 - sv("fieldHeight", 64) - 66) / rowH)))
     // la finestra è alta quanto i risultati. Non segue ogni tasto (il numero si azzera e risale: tremerebbe):
     // si allarga appena servono righe, si accorcia solo quando la ricerca si è fermata
     property int righe: 0
-    readonly property int servono: field.text === "" ? 0 : aiQ !== "" ? maxRows : Math.max(1, Math.min(maxRows, trovati))
+    readonly property int servono: field.text === "" ? 0 : aiQ !== "" ? maxRows : Math.max(3, Math.min(maxRows, trovati))
     readonly property int trovati: results ? results.count : 0
     onServonoChanged: servono === 0 ? (cala.stop(), cresci.stop(), attesa = false, righe = 0)
                     : servono > righe && (trovati > 0 || aiQ !== "") ? (cala.stop(), cresci.running || attesa || cresci.start()) : cala.restart()
@@ -113,11 +122,16 @@ PlasmoidItem {
         id: runnerModel
         appletInterface: root
         mergeResults: true
-        runners: ["mochaglass-modes", "mochaglass-extra", "krunner_services", "krunner_sessions", "krunner_powerdevil",
+        runners: root.filtro === "app" ? ["krunner_services", "windows"]
+               : root.filtro === "file" ? ["baloosearch", "krunner_recentdocuments", "locations", "krunner_placesrunner"]
+               : root.filtro === "impostazioni" ? ["krunner_systemsettings", "mochaglass-modes", "mochaglass-extra", "krunner_powerdevil"]
+               : ["mochaglass-modes", "mochaglass-extra", "krunner_services", "krunner_sessions", "krunner_powerdevil",
                   "baloosearch", "calculator", "unitconverter", "locations", "krunner_recentdocuments",
                   "krunner_shell", "krunner_webshortcuts", "windows", "krunner_placesrunner"]
-        query: root.cercaPronta ? field.text : ""
+        query: root.cercaPronta && !rifai.running ? field.text : ""
     }
+    // cambiato filtro KRunner non rifà la ricerca da solo: la domanda si svuota un istante e torna
+    Timer { id: rifai; interval: 40 }
     readonly property var results: runnerModel.count > 0 ? runnerModel.modelForRow(0) : null
 
     P5Support.DataSource {
@@ -201,6 +215,7 @@ PlasmoidItem {
         for (let i = 0; i < Qt.application.screens.length; i++)
             if (Qt.application.screens[i].name === name) s = Qt.application.screens[i]
         field.text = ""
+        filtro = "tutto"
         list.currentIndex = 0
         closing = false
         root.scr = s
@@ -285,19 +300,29 @@ PlasmoidItem {
 
         mainItem: Item {
             id: content
-            width: root.sv("width", 680)
-            height: root.sv("fieldHeight", 64) + (root.righe ? root.righe * root.rowH + 10 : 0)    // subito, senza aspettare la disposizione
+            width: root.sv("width", 680) + root.colonna
+            height: root.sv("fieldHeight", 64) + (root.righe ? root.alta(root.righe) : 0)    // subito, senza aspettare la disposizione
 
+            Item {
+                width: root.colonna; height: parent.height; clip: true
+                Kirigami.Icon { x: 20; y: (root.sv("fieldHeight", 64) - height) / 2; width: 24; height: 24; source: "search"; isMask: true; color: root.accent }
+                Colonnina {
+                    y: root.sv("fieldHeight", 64) - 12; width: parent.width; height: Math.max(0, parent.height - y)
+                    visible: root.righe > 0; accent: root.accent; fg: root.fg; scelta: root.filtro; voci: root.filtri
+                    onPremuta: id => { root.filtro = id; field.forceActiveFocus() }
+                }
+            }
             ColumnLayout {
                 id: col
-                width: parent.width
+                x: root.colonna
+                width: parent.width - x
                 spacing: 0
 
                 // ---- campo di ricerca grande
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.preferredHeight: root.sv("fieldHeight", 64)
-                    Layout.leftMargin: 20
+                    Layout.leftMargin: 4
                     Layout.rightMargin: 18
                     spacing: 14
                     QQC2.TextField {
@@ -321,7 +346,9 @@ PlasmoidItem {
                         Keys.onDownPressed: { list.mossa = true; list.incrementCurrentIndex() }
                         Keys.onUpPressed: { list.mossa = true; list.decrementCurrentIndex() }
                         Keys.onTabPressed: { list.mossa = true; list.incrementCurrentIndex() }
-                        Keys.onPressed: e => { if (e.key === Qt.Key_D && (e.modifiers & Qt.ControlModifier)) { root.toggleVoice(); e.accepted = true } }
+                        Keys.onPressed: e => { if (!(e.modifiers & Qt.ControlModifier)) return
+                                                 if (e.key === Qt.Key_D) { root.toggleVoice(); e.accepted = true }
+                                                 else if (e.key >= Qt.Key_1 && e.key <= Qt.Key_4) { root.filtro = root.filtri[e.key - Qt.Key_1].id; e.accepted = true } }
                     }
                     PC3.BusyIndicator {
                         Layout.preferredWidth: 22; Layout.preferredHeight: 22
@@ -362,13 +389,18 @@ PlasmoidItem {
                 Item {
                     id: resultsBox
                     Layout.fillWidth: true
-                    Layout.preferredHeight: root.righe ? root.righe * root.rowH + 10 : 0
+                    Layout.preferredHeight: root.righe ? root.alta(root.righe) : 0
                     clip: true
 
+                    PC3.Label {
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 22; rightMargin: 22; bottomMargin: 10 }
+                        visible: root.righe > 0 && root.aiQ === ""; elide: Text.ElideRight; color: root.fg; opacity: 0.6; font.pixelSize: 12
+                        text: "Frecce per scegliere, Invio per aprire" + (list.currentItem && /^file:/.test(list.currentItem.indirizzo) && !list.currentItem.indirizzo.endsWith(".desktop") ? ", Ctrl+Invio per la cartella" : "")
+                    }
                     ListView {
                         id: list
                         anchors.fill: parent
-                        anchors.leftMargin: 10; anchors.rightMargin: 10; anchors.bottomMargin: 10
+                        anchors.leftMargin: 10; anchors.rightMargin: 10; anchors.bottomMargin: 10 + root.piedeH
                         model: root.righe > 0 ? root.results : null      // l'elenco entra a finestra già aperta
                         clip: true
                         currentIndex: 0
@@ -398,9 +430,10 @@ PlasmoidItem {
                         displaced: Transition { NumberAnimation { properties: "y"; duration: 180 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
                         QQC2.ScrollBar.vertical: PC3.ScrollBar {}
                         highlight: Rectangle {
+                            visible: root.aiQ === ""         // sopra c'è la risposta di Mocha AI
                             readonly property string st: root.sv("selStyle", "fill")
                             radius: root.sv("radius", 16)
-                            color: st === "fill" ? Qt.alpha(root.accent, root.sv("selAlpha", 0.20))
+                            color: st === "fill" ? root.accent
                                  : st === "glow" ? Qt.alpha(root.accent, 0.16) : st === "bar" ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
                             border.width: st === "bar" || st === "fill" ? 0 : 2
                             border.color: root.accent
@@ -417,14 +450,16 @@ PlasmoidItem {
                         }
                         delegate: Item {
                             id: row
-                            width: list.width
-                            height: root.rowH
+                            width: list.width; visible: root.aiQ === ""
+                            height: index === 0 ? root.primaH : root.rowH
                             readonly property bool current: ListView.isCurrentItem
+                            readonly property bool piena: current && root.sv("selStyle", "fill") === "fill"
+                            readonly property color tinta: piena ? "#11111b" : root.fg
                             readonly property string indirizzo: model.url ? model.url.toString() : ""
                             RowLayout {
                                 anchors.fill: parent
                                 anchors.leftMargin: 12
-                                anchors.rightMargin: 14
+                                anchors.rightMargin: 22
                                 spacing: 14
                                 Kirigami.Icon {
                                     Layout.preferredWidth: root.sv("iconSize", 38); Layout.preferredHeight: root.sv("iconSize", 38)
@@ -439,9 +474,9 @@ PlasmoidItem {
                                         Layout.fillWidth: true
                                         text: model.display
                                         elide: Text.ElideRight
-                                        color: root.fg
+                                        color: row.tinta
                                         font.family: root.caratteri
-                                        font.pointSize: Kirigami.Theme.defaultFont.pointSize + 3
+                                        font.pointSize: Kirigami.Theme.defaultFont.pointSize + (index === 0 ? 5 : 3)
                                         font.weight: Font.DemiBold
                                     }
                                     PC3.Label {
@@ -449,10 +484,15 @@ PlasmoidItem {
                                         text: model.description || ""
                                         visible: text !== ""
                                         elide: Text.ElideRight
-                                        color: root.fg
+                                        color: row.tinta
                                         font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                                        opacity: 0.72
+                                        opacity: row.piena ? 0.86 : 0.72
                                     }
+                                }
+                                Rectangle {
+                                    visible: row.piena
+                                    implicitWidth: inv.implicitWidth + 24; implicitHeight: 30; radius: 15; color: "#11111b"
+                                    PC3.Label { id: inv; anchors.centerIn: parent; text: root.aiMode ? "Chiedi" : "Apri"; color: root.accent; font.weight: Font.DemiBold; font.pixelSize: 13 }
                                 }
                             }
                             MouseArea {

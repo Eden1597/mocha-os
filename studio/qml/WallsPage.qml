@@ -200,7 +200,7 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            QQC2.Label { Layout.fillWidth: true; text: "Sfondi"; font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold; color: Theme.text }
+            Item { Layout.fillWidth: true }
             QQC2.Button {
                 icon.name: "document-open"; text: "Dal tuo PC…"
                 onClicked: fromPc.open()

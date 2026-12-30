@@ -1,4 +1,4 @@
-// Installatore di Mocha OS: i passi. Fatto = segno di spunta, adesso = pillola d'accento, dopo = più tenue.
+// Installatore di Mocha OS: i passi. Fatto = segno di spunta, adesso = riquadro tenue come nelle altre finestre, dopo = più tenue.
 import io.calamares.ui 1.0
 import io.calamares.core 1.0
 import QtQuick
@@ -31,15 +31,15 @@ Rectangle {
                 readonly property bool ora: index === ViewManager.currentStepIndex
                 readonly property bool fatto: index < ViewManager.currentStepIndex
                 Layout.fillWidth: true
-                implicitHeight: 38; radius: 19
-                color: ora ? lato.accento : "transparent"
+                implicitHeight: 42; radius: 14
+                color: ora ? Qt.alpha(lato.accento, 0.22) : "transparent"
                 Accessible.role: Accessible.StaticText
                 Accessible.name: display + (ora ? ", " + qsTr("current step") : fatto ? ", " + qsTr("done") : "")
                 Item {
                     id: segno
                     anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                     width: 16; height: 16
-                    Rectangle { visible: !passo.fatto; anchors.centerIn: parent; width: passo.ora ? 8 : 6; height: width; radius: width / 2; color: passo.ora ? lato.sopra : Qt.alpha(lato.testo, 0.4) }
+                    Rectangle { visible: !passo.fatto; anchors.centerIn: parent; width: passo.ora ? 8 : 6; height: width; radius: width / 2; color: passo.ora ? lato.accento : Qt.alpha(lato.testo, 0.4) }
                     Shape {
                         visible: passo.fatto; anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
                         ShapePath { strokeWidth: 2; strokeColor: lato.accento; fillColor: "transparent"; capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
@@ -49,7 +49,7 @@ Rectangle {
                 Text {
                     anchors { left: segno.right; leftMargin: 8; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                     text: display; elide: Text.ElideRight
-                    color: passo.ora ? lato.sopra : Qt.alpha(lato.testo, passo.fatto ? 1 : 0.75)
+                    color: passo.ora ? lato.accento : Qt.alpha(lato.testo, passo.fatto ? 1 : 0.75)
                     font.family: "Inter"; font.pixelSize: 14; font.weight: passo.ora ? Font.Bold : Font.Medium
                 }
             }

@@ -73,14 +73,11 @@ Item {
 
     QQC2.ScrollView {
         anchors.fill: parent
-        contentWidth: availableWidth
+        contentWidth: availableWidth; rightPadding: 0
         ColumnLayout {
-            width: Math.min(parent.width - 48, 900)
-            x: 24
+            width: parent.width - 44
+            x: 22
             spacing: 16
-            Item { implicitHeight: 8 }
-            QQC2.Label { text: "Sicurezza e rete"; font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold; color: Theme.text }
-            Note { text: "Le protezioni del PC in un posto solo. Ogni cambio chiede la password di sistema, poi per qualche minuto non la richiede." }
 
             // ---- attivazione (una volta sola)
             Rectangle {

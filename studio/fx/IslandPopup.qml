@@ -97,7 +97,7 @@ Window {
             if (pop.snap.toString() !== "") avvia()   // la foto nuova la scatta rifoto dopo la chiusura, non durante l'animazione
             else if (!fotografa(true)) avvia()
             else attesa.restart()
-        } else if (visible) { grow.stop(); shrink.restart() }
+        } else if (visible) { grow.stop(); segue.stop(); shrink.restart() }
     }
     onVisibleChanged: if (!visible && open) closed()
     onActiveChanged: if (!active && visible && open && !hold && Date.now() - shownAt > 400) closed()
@@ -148,9 +148,14 @@ Window {
         }
     }
 
+    // cambiata pagina il contenuto è più alto o più basso: la forma lo segue
+    onFullHChanged: if (open && visible) { if (!grow.running) { segue.to = fullH; segue.restart() } }
+    NumberAnimation { id: segue; target: shape; property: "height"; duration: 240 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic }
+
     // apertura: stessi tempi dell'isola, senza rimbalzo
     ParallelAnimation {
         id: grow
+        onFinished: if (pop.open && Math.abs(shape.height - pop.fullH) > 1) { segue.to = pop.fullH; segue.restart() }
         NumberAnimation { target: shape; property: "width"; to: pop.fullW; duration: 460 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutQuint }
         NumberAnimation { target: shape; property: "height"; to: pop.fullH; duration: 420 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutQuint }
         NumberAnimation { target: foto; property: "opacity"; to: 0; duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutQuad }

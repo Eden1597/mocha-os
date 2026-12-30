@@ -12,10 +12,6 @@ ColumnLayout {
     function browse() { started = true; store.kdeBrowse(kind, filter.text) }
 
     RowLayout {
-        Layout.topMargin: 24; Layout.leftMargin: 28; Layout.rightMargin: 28
-        SectionTitle { Layout.fillWidth: true; title: "Personalizza"; subtitle: "Widget, temi, icone, colori e cursori dal KDE Store, creati dalla comunità." }
-    }
-    RowLayout {
         Layout.leftMargin: 28; Layout.rightMargin: 28
         spacing: 8
         Repeater {

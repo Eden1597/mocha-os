@@ -12,7 +12,7 @@ Item {
     readonly property color accent: v("useSystemAccent", true) ? win.accentNow : v("accentColor", "#80d7f0")
     readonly property color accentFg: v("accentFg", "#1e1e2e")
     readonly property color text: "#cdd6f4"
-    width: v("width", 420)
+    width: v("width", 420) + 64
     height: col.implicitHeight + 2 * v("margin", 16)
 
     function play() { ofx.play() }
@@ -30,29 +30,50 @@ Item {
             color: Qt.rgba(0.12, 0.12, 0.18, win.v["theme.dialogOpacity"] ?? 0.8)
             border.width: 1; border.color: Qt.rgba(1, 1, 1, win.v["theme.dialogBorder"] ?? 0.1)
         }
+        ColonnaFinta { height: parent.height; accent: qp.accent
+            su: ["configure", "smartphone-symbolic", "notifications-symbolic"]
+            giu: ["draw-brush", "mochaglass-ai-symbolic", "preferences-system-symbolic", "system-lock-screen", "system-shutdown"] }
         ColumnLayout {
             id: col
             anchors.fill: parent
-            anchors.margins: qp.v("margin", 16)
+            anchors.margins: qp.v("margin", 16); anchors.leftMargin: 64 + qp.v("margin", 16)
             spacing: qp.v("spacing", 14)
-            RowLayout {  // ora e data, pulsanti tondi
-                Layout.fillWidth: true
-                spacing: 8
-                Column {
-                    visible: qp.v("showTitle", true)
-                    Text { text: Qt.formatTime(new Date(), "HH:mm"); color: qp.text; font.weight: Font.Light; font.pixelSize: 26 * qp.v("titleScale", 1.15) / 1.15 * 1.15 }
-                    Text { readonly property string dd: new Date().toLocaleDateString(Qt.locale("it_IT"), "dddd d MMMM")
-                           text: dd.charAt(0).toUpperCase() + dd.slice(1); color: qp.text; opacity: 0.7; font.pixelSize: 12 }
+            Column {
+                visible: qp.v("showTitle", true); spacing: 2
+                Text { text: "Impostazioni rapide"; color: qp.text; font.weight: Font.Bold; font.pixelSize: 22 * qp.v("titleScale", 1.15) / 1.15 }
+                Text { readonly property string dd: new Date().toLocaleDateString(Qt.locale("it_IT"), "dddd d MMMM")
+                       text: dd.charAt(0).toUpperCase() + dd.slice(1) + ", " + Qt.formatTime(new Date(), "HH:mm"); color: qp.text; opacity: 0.7; font.pixelSize: 12 }
+            }
+            Rectangle {  // il volume, in evidenza
+                visible: qp.v("showVolume", true)
+                Layout.fillWidth: true; implicitHeight: vc.implicitHeight + 32; radius: 20; color: qp.accent
+                Column { id: vc; x: 16; y: 16; width: parent.width - 32; spacing: 8
+                    Text { text: "Volume"; color: "#11111b"; opacity: 0.82; font.pixelSize: 12 }
+                    Text { text: "62%"; color: "#11111b"; font.pixelSize: 22; font.weight: Font.Bold }
+                    Rectangle { width: parent.width; height: qp.v("sliderHeight", 46); radius: height / 2; color: Qt.rgba(0.07, 0.07, 0.11, 0.18)
+                        Rectangle { width: parent.width * 0.62; height: parent.height; radius: parent.radius; color: "#11111b"
+                            Kirigami.Icon { x: (parent.height - width) / 2; anchors.verticalCenter: parent.verticalCenter; width: qp.v("iconSize", 20); height: width; source: "audio-volume-medium-symbolic"; isMask: true; color: qp.accent } } }
                 }
-                Item { Layout.fillWidth: true }
-                Repeater {
-                    model: ["draw-brush", "configure", "system-lock-screen", "system-shutdown"]
+            }
+            Repeater {  // cursori a pillola
+                model: [["brightness-high-symbolic", 0.7, "showBrightness"]]
+                Rectangle {
+                    id: sr
+                    required property var modelData
+                    visible: qp.v(modelData[2], true)
+                    Layout.fillWidth: true
+                    implicitHeight: qp.v("sliderHeight", 46); radius: height / 2
+                    color: Qt.rgba(1, 1, 1, qp.v("glass", 0.07)); border.width: 1; border.color: Qt.rgba(1, 1, 1, qp.v("border", 0.08))
                     Rectangle {
-                        required property string modelData
-                        width: 34; height: 34; radius: 17; color: Qt.rgba(1, 1, 1, qp.v("glass", 0.07))
-                        border.width: 1; border.color: Qt.rgba(1, 1, 1, qp.v("border", 0.08))
-                        Kirigami.Icon { anchors.centerIn: parent; width: 16; height: 16; source: parent.modelData; isMask: true; color: qp.text }
+                        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+                        width: sr.height + (sr.width - sr.height) * sr.modelData[1]; radius: sr.radius; color: qp.accent
+                        Rectangle { anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                                    width: 4; height: sr.height * 0.42; radius: 2; color: qp.accentFg; opacity: 0.55 }
                     }
+                    Kirigami.Icon { anchors { left: parent.left; leftMargin: (sr.height - width) / 2; verticalCenter: parent.verticalCenter }
+                                    width: qp.v("iconSize", 20); height: width; source: sr.modelData[0]; isMask: true; color: qp.accentFg }
+                    Text { anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                           text: Math.round(sr.modelData[1] * 100) + "%"; color: qp.text; opacity: 0.85; font.weight: Font.DemiBold; font.pixelSize: 12 }
                 }
             }
             GridLayout {
@@ -90,27 +111,6 @@ Item {
                         }
                         Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData[1]; color: qp.text; opacity: 0.75; font.pixelSize: 12; elide: Text.ElideRight }
                     }
-                }
-            }
-            Repeater {  // cursori a pillola
-                model: [["audio-volume-medium-symbolic", 0.3, "showVolume"], ["brightness-high-symbolic", 0.7, "showBrightness"]]
-                Rectangle {
-                    id: sr
-                    required property var modelData
-                    visible: qp.v(modelData[2], true)
-                    Layout.fillWidth: true
-                    implicitHeight: qp.v("sliderHeight", 46); radius: height / 2
-                    color: Qt.rgba(1, 1, 1, qp.v("glass", 0.07)); border.width: 1; border.color: Qt.rgba(1, 1, 1, qp.v("border", 0.08))
-                    Rectangle {
-                        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-                        width: sr.height + (sr.width - sr.height) * sr.modelData[1]; radius: sr.radius; color: qp.accent
-                        Rectangle { anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                                    width: 4; height: sr.height * 0.42; radius: 2; color: qp.accentFg; opacity: 0.55 }
-                    }
-                    Kirigami.Icon { anchors { left: parent.left; leftMargin: (sr.height - width) / 2; verticalCenter: parent.verticalCenter }
-                                    width: qp.v("iconSize", 20); height: width; source: sr.modelData[0]; isMask: true; color: qp.accentFg }
-                    Text { anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                           text: Math.round(sr.modelData[1] * 100) + "%"; color: qp.text; opacity: 0.85; font.weight: Font.DemiBold; font.pixelSize: 12 }
                 }
             }
             RowLayout {  // azioni con etichetta

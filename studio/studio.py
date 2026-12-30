@@ -459,6 +459,7 @@ def main():
     from sfocato import Vetri
     vetri = Vetri(app)                              # sfondo sfocato da KWin, come kitty
     eng.rootContext().setContextProperty("vetri", vetri)
+    eng.rootContext().setContextProperty("iconeSubito", True)         # vedi Ico.qml
     QQuickWindow.setDefaultAlphaBuffer(True)
     wb = WallsBackend(on_rotation=backend.sync_rotation)
     eng.rootContext().setContextProperty("walls", wb)

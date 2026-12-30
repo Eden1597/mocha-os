@@ -221,6 +221,9 @@ def main(cmd, args):
             self.t.start()
             QTimer.singleShot(700, self.tick)
 
+        def smetti(self):                                         # si è passati a un altro strumento
+            self.t.stop()
+
         def tick(self):
             if self.vista == "rete":
                 r = conta.leggi()

@@ -8,6 +8,7 @@ import Mocha
 ColumnLayout {
     id: pv
     property var v: ({})
+    property string parte: ""          // «vetrina»: solo l'anteprima; «scelte»: solo le forme
     property color acc: "#b4befe"
     spacing: 12
     readonly property string forma: v["icone.forma"] === "originale" ? "squircle" : v["icone.forma"]
@@ -17,6 +18,7 @@ ColumnLayout {
     function scegli(f) { studio.set("icone.forma", f); studio.set("icone.adatta", "tutte"); studio.release() }
 
     Rectangle {
+        visible: pv.parte !== "scelte"
         Layout.fillWidth: true
         Layout.preferredHeight: width * 0.42
         radius: 16; color: Theme.crust; clip: true
@@ -49,14 +51,15 @@ ColumnLayout {
     }
 
     Txt {
-        visible: pv.v["icone.adatta"] !== "tutte"
+        visible: pv.parte !== "vetrina" && pv.v["icone.adatta"] !== "tutte"
         Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.75
         text: "Ora la forma vale solo per le app senza un'icona fatta apposta. Scegline una qui sotto per averla su tutte, come nell'anteprima."
     }
 
     GridLayout {
+        visible: pv.parte !== "vetrina"
         Layout.fillWidth: true
-        columns: 5; rowSpacing: 8; columnSpacing: 8
+        columns: Math.max(5, Math.floor(width / 110)); rowSpacing: 8; columnSpacing: 8
         Repeater {
             model: temi.forme
             Rectangle {

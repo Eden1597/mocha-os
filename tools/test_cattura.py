@@ -24,12 +24,12 @@ ponte.chiedi_stato = lambda: {}
 def guasto(*e): sys.__excepthook__(*e); os._exit(1)
 sys.excepthook = guasto
 def prova():
-    w = next(w for w in QGuiApplication.topLevelWindows() if w.title() == "Cattura")
+    w = core.run.ospite.win; pagina = core.run.ospite.pagine["cattura"]["item"]      # dentro la finestra «Strumenti»
     prima = w.isVisible()
-    w.fai(cosa)
+    pagina.fai(cosa)
     durante = w.isVisible()
     def fine():
-        r = w.property("r"); r = r.toVariant() if hasattr(r, "toVariant") else r
+        r = pagina.property("r"); r = r.toVariant() if hasattr(r, "toVariant") else r
         print(json.dumps({"prima": prima, "durante": durante, "dopo": w.isVisible(), "r": r}), flush=True); os._exit(0)
     QTimer.singleShot(2500, fine)
 class Dopo:

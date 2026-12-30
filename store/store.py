@@ -52,6 +52,7 @@ def main():
     from sfocato import Vetri
     vetri = Vetri(app)                              # sfondo sfocato da KWin, come kitty
     engine.rootContext().setContextProperty("vetri", vetri)
+    engine.rootContext().setContextProperty("iconeSubito", True)      # vedi Ico.qml
     QQuickWindow.setDefaultAlphaBuffer(True)
     engine.load(QUrl.fromLocalFile(os.path.join(HERE, "qml", "Main.qml")))
     if not engine.rootObjects():

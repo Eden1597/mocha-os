@@ -1,15 +1,16 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 import Mocha
 
 // «Custodia»: scegli il disco, poi le copie si fanno da sole. Da qui si torna a un giorno passato.
-Window {
+Strumento {
     id: win
-    width: 820; height: misura.alta
-    visible: true
-    color: "transparent"
     title: "Custodia"
-    flags: Qt.Window | Qt.FramelessWindowHint
+    occupato: passo >= 0 || chiave !== "" || impegno
+    attendeTe: chiave !== ""
+    suUnFile: file !== ""
+    property bool impegno: false            // accendo o riprendo: l'esito non deve perdersi
     property var s: ({ accesa: false, dischi: [], cartelle: [], collegato: false, ultima: 0, nome: "", completa: true })
     property string visto: ""
     property bool pronto: false
@@ -26,7 +27,7 @@ Window {
     property bool lette: false
     property string avviso: ""
     property bool bene: false
-    Shortcut { sequence: "Escape"; onActivated: win.chiave ? win.chiave = "" : win.cartella ? win.su() : Qt.quit() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: win.chiave ? win.chiave = "" : win.cartella ? win.su() : Qt.quit() }
     Component.onCompleted: api.leggi()
     Timer { interval: 3000; repeat: true; running: win.pronto && !win.lavora && win.passo < 0 && (!win.s.accesa || !win.s.collegato); onTriggered: api.leggi() }
     Timer { id: pulito; interval: 7000; onTriggered: win.avviso = "" }
@@ -49,8 +50,8 @@ Window {
             else if (!m.accesa) { win.lette = false; win.giorni = []; win.lavora = false }
         }
         function onAvanza(f) { win.passo = f }
-        function onEsito(t, ok) { win.lavora = false; win.tastiera = false; win.di(t, ok) }
-        function onChiave(k) { win.lavora = false; win.chiedi = ""; win.chiave = k }
+        function onEsito(t, ok) { win.lavora = win.impegno = false; win.tastiera = false; win.di(t, ok) }
+        function onChiave(k) { win.lavora = win.impegno = false; win.chiedi = ""; win.chiave = k; if (!win.visible || !win.Window.window.visible) win.raise() }      // va stampata: si fa vedere
         function onGiorni(l) { win.lavora = false; win.giorni = l; if (l.length && !l.some(x => x.id === win.giorno)) { win.giorno = l[0].id; win.cartella = ""; win.voci = [] } }
         function onDentro(c, l) { win.lavora = false; win.cartella = c; win.voci = l
             if (win.tastiera) { win.tastiera = false; Qt.callLater(() => { elencoVoci.forceLayout(); const p = elencoVoci.itemAtIndex(0); if (p) p.prendi() }) } }
@@ -72,27 +73,28 @@ Window {
             ColumnLayout { Layout.fillWidth: true; spacing: 1
                 Txt { Layout.fillWidth: true; elide: Text.ElideMiddle; text: r.titolo; size: 14; font.weight: Font.DemiBold }
                 Txt { visible: r.sotto !== ""; Layout.fillWidth: true; elide: Text.ElideRight; size: 12; alpha: 0.6; text: r.sotto } }
-            Btn { id: azione; visible: r.tasto !== ""; text: r.tasto; size: 13; enabled: !win.lavora; opacity: enabled ? 1 : 0.5; onClicked: r.scelto() } }
+            Btn { id: azione; visible: r.tasto !== ""; text: r.tasto; size: 13; enabled: !win.lavora; opacity: enabled ? 1 : 0.45; onClicked: r.scelto() } }
     }
 
-    Glass {
-        anchors.fill: parent; anchors.margins: 12
-        radius: 32; opacityLevel: 0.95; padding: 26
-        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+    Foglio {
+        anchors.fill: parent
         Altezza { id: misura; massima: 640; minima: !win.s.accesa && !win.s.dischi.length && !win.chiave ? 200 : 420; serve: colonna.implicitHeight; pronta: win.pronto && !win.lavora }
         ColumnLayout {
             id: colonna
             anchors.fill: parent; spacing: 16
             Testata {
                 icona: "mochaglass-custodia"; titolo: win.file ? "Versioni precedenti" : "Custodia"; taglio: Text.ElideMiddle
-                sotto: win.file ? win.file.split("/").pop() : win.s.accesa && win.s.ultima ? "Ultima copia: " + win.quandoE(win.s.ultima) + (win.s.completa ? "" : " · non completa") : "Copie cifrate dei tuoi file su un disco esterno"
+                sotto: win.file ? win.file.split("/").pop() : win.s.accesa ? (win.s.collegato ? "Il disco è collegato" : "Il disco non è collegato") : "Copie cifrate dei tuoi file su un disco esterno"
                 onChiudi: Qt.quit()
-                Btn { visible: win.s.accesa && win.s.collegato && !win.file && !win.chiave; primary: true; enabled: win.passo < 0 && !win.lavora; opacity: enabled ? 1 : 0.6
-                      text: win.passo >= 0 ? "Copio… " + Math.round(win.passo * 100) + "%" : "Copia adesso"; onClicked: win.copia() }
             }
-            Rectangle { Layout.fillWidth: true; height: 5; radius: 3; color: Qt.rgba(1, 1, 1, 0.08); visible: win.passo >= 0
-                Rectangle { height: parent.height; radius: 3; color: Theme.accent; width: parent.width * Math.max(0.02, win.passo)
-                    Behavior on width { NumberAnimation { duration: Theme.ms(250); easing.type: Easing.OutCubic } } } }
+            Protagonista {
+                visible: win.s.accesa && win.s.collegato && !win.file && !win.chiave
+                sopra: win.s.ultima && win.passo < 0 ? "Ultima copia" : ""
+                titolo: win.passo >= 0 ? "Copio… " + Math.round(win.passo * 100) + "%" : win.s.ultima ? win.quandoE(win.s.ultima).replace(/^./, x => x.toUpperCase()) : "Ancora nessuna copia"
+                sotto: win.passo >= 0 ? "Puoi continuare a usare il PC." : win.s.ultima && !win.s.completa ? "Non è completa: premi «Copia adesso»." : "Sul disco «" + win.s.nome + "», cifrata."
+                quota: win.passo >= 0 ? Math.max(0.02, win.passo) : -1
+                Btn { visible: win.passo < 0; inverso: true; primary: true; enabled: !win.lavora; opacity: enabled ? 1 : 0.45; text: "Copia adesso"; onClicked: win.copia() }
+            }
 
             // ---- la chiave, appena creata o rivista
             ColumnLayout {
@@ -123,12 +125,12 @@ Window {
                     delegate: Riga { required property var modelData
                         icona: "drive-harddisk"; titolo: modelData.nome; sotto: modelData.custodia ? modelData.spazio + " · c'è già una Custodia" : modelData.spazio || "Collegato"
                         tasto: modelData.custodia ? "Riapri" : "Usa questo"
-                        onScelto: { if (modelData.custodia) { win.chiedi = modelData.uuid; campo.forceActiveFocus() } else { win.lavora = true; api.accendi(modelData.uuid, "") } } }
+                        onScelto: { if (modelData.custodia) { win.chiedi = modelData.uuid; campo.forceActiveFocus() } else { win.lavora = win.impegno = true; api.accendi(modelData.uuid, "") } } }
                 }
                 RowLayout { visible: win.chiedi !== ""; Layout.fillWidth: true; spacing: 10
                     Rectangle { Layout.fillWidth: true; height: 44; radius: 16; color: Qt.rgba(0, 0, 0, 0.25); border.width: 2; border.color: campo.activeFocus ? Theme.accent : "transparent"
                         TextInput { Destro {} id: campo; selectionColor: Theme.alpha(Theme.accent, 0.5); anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter; color: Theme.text; font.family: "JetBrains Mono"; font.pixelSize: Math.round(14 * Theme.testo); clip: true
-                                    onAccepted: if (text) { win.lavora = true; api.accendi(win.chiedi, text) } }
+                                    onAccepted: if (text) { win.lavora = win.impegno = true; api.accendi(win.chiedi, text) } }
                         Txt { visible: !campo.text; anchors.verticalCenter: parent.verticalCenter; x: 16; size: 14; alpha: 0.6; text: "La chiave del foglio di recupero" } }
                     Btn { text: "Apri"; primary: true; enabled: !win.lavora; onClicked: campo.accepted() } }
             }
@@ -151,7 +153,7 @@ Window {
                 ListView { Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: contentHeight; clip: true; spacing: 8; model: win.versioni; boundsBehavior: Flickable.StopAtBounds
                     delegate: Riga { required property var modelData
                         icona: "text-x-generic"; titolo: "Modificato " + win.quandoE(modelData.quando); sotto: win.peso(modelData.peso); tasto: "Riprendi"
-                        onScelto: { win.lavora = true; api.riprendi(modelData.id, win.file) } } }
+                        onScelto: { win.lavora = win.impegno = true; api.riprendi(modelData.id, win.file) } } }
             }
 
             // ---- giorni e contenuto
@@ -163,10 +165,10 @@ Window {
                     Txt { visible: win.giorni.length === 0; Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6; text: win.passo >= 0 ? "Faccio la prima copia…" : win.lavora ? "Leggo le copie…" : "Ancora nessuna copia. Premi «Copia adesso»." }
                     ListView { Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: contentHeight; clip: true; spacing: 4; model: win.giorni; boundsBehavior: Flickable.StopAtBounds
                         delegate: Rectangle { id: g; required property var modelData; readonly property bool qui: win.giorno === modelData.id
-                            width: ListView.view.width; height: 40; radius: 16; color: qui ? Theme.accent : gm.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                            width: ListView.view.width; height: 40; radius: 16; color: qui ? Theme.alpha(Theme.accent, 0.24) : gm.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
                             Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-                            Txt { anchors.verticalCenter: parent.verticalCenter; x: 14; size: 13; font.weight: Font.DemiBold; text: win.quandoE(g.modelData.quando); color: g.qui ? Theme.crust : Theme.text }
-                            Tocca { id: gm; pieno: g.qui; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.giorno = g.modelData.id; win.cartella = ""; win.voci = [] } } } }
+                            Txt { anchors.verticalCenter: parent.verticalCenter; x: 14; size: 13; font.weight: Font.DemiBold; text: win.quandoE(g.modelData.quando); color: g.qui ? Theme.accent : Theme.text }
+                            Tocca { id: gm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.giorno = g.modelData.id; win.cartella = ""; win.voci = [] } } } }
                 }
                 ColumnLayout { Layout.fillWidth: true; Layout.fillHeight: true; spacing: 10
                     RowLayout { Layout.fillWidth: true; spacing: 10
@@ -177,7 +179,7 @@ Window {
                         delegate: Riga { required property var modelData
                             icona: modelData.cartella ? "folder" : "text-x-generic"; titolo: modelData.nome; apribile: modelData.cartella && !win.lavora
                             sotto: modelData.cartella ? "" : win.peso(modelData.peso) + " · " + win.quandoE(modelData.quando); tasto: "Riprendi"
-                            onAperto: win.entra(modelData.percorso); onScelto: { win.lavora = true; api.riprendi(win.giorno, modelData.percorso) } } }
+                            onAperto: win.entra(modelData.percorso); onScelto: { win.lavora = win.impegno = true; api.riprendi(win.giorno, modelData.percorso) } } }
                 }
             }
             Item { visible: !win.pronto; Layout.fillWidth: true; Layout.fillHeight: true

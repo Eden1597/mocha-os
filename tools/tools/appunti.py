@@ -88,8 +88,10 @@ def main(cmd, args):
         def gestisci(self):
             subprocess.Popen(MT + ["testo"], start_new_session=True)
 
-    rc = core.run("Appunti", Api())
-    if poi:                                      # la finestra di prima è di nuovo attiva
+    def incolla_scelta(_rc):
+        if not poi:
+            return
+        # la finestra di prima è di nuovo attiva
         tipo, n = poi[0]
         if tipo == "copia":
             snippets.paste(copie[n])
@@ -97,4 +99,5 @@ def main(cmd, args):
             snippets.insert(frasi[n]["code"])
         else:
             incolla.incolla_forma(d, n)
-    return rc
+
+    return core.run("Appunti", Api(), fine=incolla_scelta)

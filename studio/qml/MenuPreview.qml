@@ -17,7 +17,7 @@ Item {
         ["org.kde.gwenview", "Gwenview"], ["org.kde.okular", "Okular"], ["org.kde.spectacle", "Spectacle"], ["vlc", "VLC"],
         ["mochaglass-store", "Mocha Store"], ["org.kde.kcalc", "Calcolatrice"], ["org.kde.ark", "Ark"], ["org.kde.elisa", "Elisa"],
         ["utilities-system-monitor", "Monitor"], ["org.kde.konsole", "Terminale"], ["org.kde.dolphin", "Dolphin"]]
-    width: kind === "menu" ? v("width", 640) : v("width", 680)
+    width: kind === "menu" ? v("width", 640) + 64 : v("width", 680) + 64
     height: kind === "menu" ? v("height", 700) : spotCol.implicitHeight + 24
 
     function play() { ofx.play() }
@@ -35,6 +35,7 @@ Item {
     component Sel: Item {
         id: sel
         property bool on
+        property bool piena: false
         property real rad
         property real alphaFill: 0.09
         readonly property string st: mp.v("selStyle", "fill")
@@ -47,7 +48,7 @@ Item {
         Rectangle {
             anchors.fill: parent; radius: sel.rad
             visible: sel.on
-            color: sel.st === "fill" ? (mp.kind === "spot" ? Qt.alpha(mp.accent, sel.alphaFill) : Qt.rgba(1, 1, 1, sel.alphaFill))
+            color: sel.st === "fill" && sel.piena ? mp.accent : sel.st === "fill" ? (mp.kind === "spot" ? Qt.alpha(mp.accent, sel.alphaFill) : Qt.rgba(1, 1, 1, sel.alphaFill))
                  : sel.st === "glow" ? Qt.alpha(mp.accent, 0.16) : sel.st === "bar" ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
             border.width: sel.st === "outline" || sel.st === "glow" ? 2 : 0
             border.color: mp.accent
@@ -72,14 +73,33 @@ Item {
         }
 
         // ---------- menu
+        ColonnaFinta { visible: mp.kind === "menu"; height: parent.height; accent: mp.accent
+            su: ["go-home-symbolic", "view-app-grid-symbolic", "chronometer-symbolic"]; giu: ["configure", "system-shutdown-symbolic"] }
         ColumnLayout {
             visible: mp.kind === "menu"
-            anchors.fill: parent; anchors.margins: 18
+            anchors.fill: parent; anchors.margins: 18; anchors.leftMargin: 64 + 18
             spacing: 14
             RowLayout {
                 Layout.fillWidth: true
                 Text { text: "Buongiorno"; color: mp.text; font.family: "Inter Display"; font.pixelSize: 22; font.weight: Font.DemiBold; Layout.fillWidth: true }
                 Pillola { testo: "Mattina"; viva: true }
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: mp.v("searchHeight", 48); radius: mp.v("searchRadius", 24)
+                color: Qt.rgba(1, 1, 1, mp.v("glass", 0.07)); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.08)
+                Row { anchors.verticalCenter: parent.verticalCenter; x: 16; spacing: 10
+                      Kirigami.Icon { width: 18; height: 18; source: "search"; isMask: true; color: mp.text; opacity: 0.7 }
+                      Text { text: "Scrivi per cercare"; color: mp.text; opacity: 0.55; font.pixelSize: 14 } }
+            }
+            Rectangle {
+                Layout.fillWidth: true; implicitHeight: 124; radius: 20; color: mp.accent
+                Column { x: 16; y: 14; spacing: 3
+                    Text { text: "Riprendi"; color: "#11111b"; opacity: 0.82; font.pixelSize: 12 }
+                    Text { text: "Relazione.odt"; color: "#11111b"; font.pixelSize: 22; font.weight: Font.Bold }
+                    Item { width: 1; height: 8 }
+                    Rectangle { width: apri.implicitWidth + 28; height: 34; radius: 17; color: "#11111b"
+                        Text { id: apri; anchors.centerIn: parent; text: "Apri"; color: mp.accent; font.pixelSize: 13; font.weight: Font.DemiBold } } }
             }
             Text { text: "Per iniziare"; color: mp.text; font.pixelSize: 14; font.weight: Font.DemiBold }
             RowLayout {
@@ -131,40 +151,19 @@ Item {
                 }
             }
             Item { Layout.fillHeight: true }
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: mp.v("searchHeight", 48); radius: mp.v("searchRadius", 24)
-                color: Qt.rgba(1, 1, 1, mp.v("glass", 0.07)); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.08)
-                Row { anchors.verticalCenter: parent.verticalCenter; x: 16; spacing: 10
-                      Kirigami.Icon { width: 18; height: 18; source: "search"; isMask: true; color: mp.text; opacity: 0.7 }
-                      Text { text: "Scrivi per cercare"; color: mp.text; opacity: 0.55; font.pixelSize: 14 } }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
-                Rectangle { implicitWidth: 34; implicitHeight: 34; radius: 17; color: Qt.alpha(mp.accent, 0.25); border.width: 2; border.color: mp.accent }
-                Text { text: "Il tuo nome"; color: mp.text; font.pixelSize: 14; font.weight: Font.DemiBold; Layout.fillWidth: true }
-                Repeater {
-                    model: ["configure", "system-lock-screen", "system-log-out", "system-reboot", "system-shutdown"]
-                    Rectangle {
-                        required property string modelData
-                        implicitWidth: mp.v("buttonSize", 38); implicitHeight: implicitWidth; radius: width / 2
-                        color: Qt.rgba(1, 1, 1, pbm.containsMouse ? mp.v("hover", 0.09) + 0.05 : mp.v("glass", 0.07))
-                        Kirigami.Icon { anchors.centerIn: parent; width: parent.width * 0.47; height: width; source: modelData; isMask: true; color: mp.text }
-                        MouseArea { id: pbm; anchors.fill: parent; hoverEnabled: true }
-                    }
-                }
-            }
         }
 
         // ---------- Hover
+        ColonnaFinta { visible: mp.kind === "spot"; y: mp.v("fieldHeight", 64) - 12; height: parent.height - y; accent: mp.accent
+            su: ["view-grid-symbolic", "view-app-grid-symbolic", "folder-symbolic", "configure"] }
         Column {
             id: spotCol
             visible: mp.kind === "spot"
-            anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 12
+            anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 12; anchors.leftMargin: 64 + 8
             spacing: 8
             Item {
                 width: parent.width; height: mp.v("fieldHeight", 64)
+                Kirigami.Icon { x: -50; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; source: "search"; isMask: true; color: mp.accent }
                 Row { anchors.verticalCenter: parent.verticalCenter; x: 12; spacing: 14
                       Text { text: "fire"; color: mp.text; font.family: "Inter Display"; font.weight: Font.DemiBold; font.pointSize: mp.v("fontSize", 20) } }
             }
@@ -174,18 +173,22 @@ Item {
                     id: row
                     required property var modelData
                     required property int index
+                    readonly property bool piena: index === 0 && mp.v("selStyle", "fill") === "fill"
                     width: spotCol.width
                     height: mp.v("rowHeight", 0) > 0 ? mp.v("rowHeight", 0) : mp.v("iconSize", 38) + 24
-                    Sel { on: row.index === 0 || rma.containsMouse; rad: mp.v("radius", 16); alphaFill: row.index === 0 ? mp.v("selAlpha", 0.2) : 0.08 }
+                    // il primo è più alto
+                    Component.onCompleted: if (index === 0) height = Qt.binding(() => (mp.v("rowHeight", 0) > 0 ? mp.v("rowHeight", 0) : mp.v("iconSize", 38) + 24) + 26)
+                    Sel { piena: row.index === 0; on: row.index === 0 || rma.containsMouse; rad: mp.v("radius", 16); alphaFill: row.index === 0 ? 0.2 : 0.08 }
                     Row {
                         anchors.verticalCenter: parent.verticalCenter; x: 14; spacing: 14
                         Kirigami.Icon { width: mp.v("iconSize", 38); height: width; source: row.modelData[0] }
                         Column { anchors.verticalCenter: parent.verticalCenter
-                                 Text { text: row.modelData[1]; color: mp.text; font.family: "Inter Display"; font.pixelSize: 17; font.weight: Font.DemiBold }
-                                 Text { text: row.modelData[2]; color: mp.text; opacity: 0.72; font.pixelSize: 13 } }
+                                 Text { text: row.modelData[1]; color: row.piena ? "#11111b" : mp.text; font.family: "Inter Display"; font.pixelSize: 17; font.weight: Font.DemiBold }
+                                 Text { text: row.modelData[2]; color: row.piena ? "#11111b" : mp.text; opacity: row.piena ? 0.86 : 0.72; font.pixelSize: 13 } }
                     }
                     MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true }
                 }
+            Text { x: 14; text: "Frecce per scegliere, Invio per aprire"; color: mp.text; opacity: 0.6; font.pixelSize: 12 }
             }
         }
     }

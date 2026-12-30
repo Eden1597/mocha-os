@@ -220,6 +220,8 @@ PlasmoidItem {
     // ================= apertura come l'isola =================
     // il riquadro standard di Plasma non si usa: si apre IslandPopup (la forma nasce dal pulsante)
     property bool aperto: false
+    property string page: "comandi"         // comandi | telefono | notifiche
+    readonly property int colonna: 64
     signal aprendo()
     // scorciatoia (Alt+F1 ecc.): Plasma aprirebbe il suo riquadro; lo richiudo subito e apro quello a isola
     // scorciatoia: Plasma non deve creare il suo riquadro (costava tempo alla prima apertura): la gestiamo noi
@@ -228,7 +230,7 @@ PlasmoidItem {
     Connections { target: Plasmoid; function onActivated() { root.attivatoAt = Date.now(); root.aperto = !root.aperto } }
     // se Plasma espande lo stesso: richiudo il suo riquadro (vuoto) senza contare due volte
     onExpandedChanged: if (root.expanded) { Qt.callLater(() => { root.expanded = false }); if (Date.now() - attivatoAt > 400) aperto = !aperto }
-    onApertoChanged: if (aperto) { aprendo(); refresh() }
+    onApertoChanged: if (aperto) { page = "comandi"; aprendo(); refresh() }
     property Item compactItem: null
     property Item pillItem: null
     IslandPopup {
@@ -365,6 +367,9 @@ PlasmoidItem {
         property string icon
         property int value
         property bool dim: false
+        property bool inverso: false          // dentro il riquadro pieno: scuro sull'accento
+        readonly property color pieno: inverso ? "#11111b" : root.accent
+        readonly property color segno: inverso ? root.accent : root.accentFg
         property int shown: value
         property string nome
         signal moved(int v)
@@ -372,8 +377,8 @@ PlasmoidItem {
         Layout.fillWidth: true
         implicitHeight: root.sv("sliderHeight", 46)
         radius: height / 2
-        color: Qt.rgba(1, 1, 1, sm.containsMouse ? root.sv("hover", 0.13) : root.sv("glass", 0.07))
-        border.width: 1; border.color: Qt.rgba(1, 1, 1, root.sv("border", 0.08))
+        color: inverso ? Qt.rgba(0.067, 0.067, 0.106, sm.containsMouse ? 0.24 : 0.16) : Qt.rgba(1, 1, 1, sm.containsMouse ? root.sv("hover", 0.13) : root.sv("glass", 0.07))
+        border.width: inverso ? 0 : 1; border.color: Qt.rgba(1, 1, 1, root.sv("border", 0.08))
         Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
         Binding on shown { value: sr.value; when: !sm.pressed; restoreMode: Binding.RestoreNone }
         // riempimento: parte sempre da un cerchio pieno attorno all'icona
@@ -382,24 +387,25 @@ PlasmoidItem {
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
             width: sr.height + (sr.width - sr.height) * sr.shown / 100
             radius: sr.radius
-            color: sr.dim ? Qt.rgba(1, 1, 1, 0.22) : root.accent
+            color: sr.dim ? (sr.inverso ? Qt.rgba(0.067, 0.067, 0.106, 0.3) : Qt.rgba(1, 1, 1, 0.22)) : sr.pieno
             Behavior on width { enabled: !sm.pressed; NumberAnimation { duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
             Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
             // manopola sottile, come Material 3
             Rectangle { anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                        width: 4; height: sr.height * 0.42; radius: 2; color: root.accentFg; opacity: sr.dim ? 0 : 0.55 }
+                        width: 4; height: sr.height * 0.42; radius: 2; color: sr.segno; opacity: sr.dim ? 0 : 0.55 }
         }
         Kirigami.Icon {
             anchors { left: parent.left; leftMargin: (sr.height - width) / 2; verticalCenter: parent.verticalCenter }
             width: root.sv("iconSize", 20); height: width; source: sr.icon; isMask: true
-            color: sr.dim ? Kirigami.Theme.textColor : root.accentFg
+            color: sr.dim ? (sr.inverso ? sr.pieno : Kirigami.Theme.textColor) : sr.segno
         }
         PC3.Label {
             // vicino alla fine il numero sta dentro il riempimento, prima della manopola: mai a cavallo del bordo
             readonly property bool dentro: fill.width > sr.width - 60
             anchors { right: parent.right; rightMargin: dentro ? sr.width - fill.width + 18 : 16; verticalCenter: parent.verticalCenter }
             text: sr.shown + "%"; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
-            color: dentro && !sr.dim ? root.accentFg : Kirigami.Theme.textColor; opacity: 0.85
+            visible: !sr.inverso
+            color: dentro && !sr.dim ? sr.segno : Kirigami.Theme.textColor; opacity: 0.85
         }
         MouseArea {
             id: sm
@@ -420,7 +426,7 @@ PlasmoidItem {
                             sr.shown = Math.max(0, Math.min(100, sr.shown + (w.angleDelta.y > 0 ? 5 : -5))); sr.moved(sr.shown) }
         }
         // frecce: 5% alla volta; Invio: come il clic sull'icona
-        Premi { nome: sr.nome; tinta: root.accent; onPremuto: sr.iconClicked()
+        Premi { nome: sr.nome; tinta: sr.inverso ? sr.pieno : root.accent; onPremuto: sr.iconClicked()
                 Accessible.role: Accessible.Slider
                 function sposta(d) { sr.shown = Math.max(0, Math.min(100, sr.shown + d)); sr.moved(sr.shown) }
                 Keys.onLeftPressed: sposta(-5); Keys.onRightPressed: sposta(5) }
@@ -450,51 +456,6 @@ PlasmoidItem {
             Premi { nome: pb.label; tinta: root.accent; enabled: pb.enabled; onPremuto: pb.clicked() }
         }
         PC3.Label { Layout.alignment: Qt.AlignHCenter; text: pb.label; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); opacity: 0.8 }
-    }
-
-    component PillToggle: Rectangle {
-        id: pt
-        property string icon
-        property string label
-        property bool active: false
-        signal clicked()
-        Layout.fillWidth: true
-        implicitHeight: 38; radius: 19
-        color: active ? root.accent : ptm.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.07)
-        border.width: 1
-        border.color: active ? root.accent : Qt.rgba(1, 1, 1, 0.08)
-        scale: ptm.pressed ? 0.97 : 1
-        Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
-        Behavior on scale { NumberAnimation { duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
-        Row {
-            anchors.centerIn: parent
-            spacing: 8
-            Kirigami.Icon { anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; source: pt.icon; isMask: true
-                            color: pt.active ? root.accentFg : Kirigami.Theme.textColor }
-            PC3.Label { anchors.verticalCenter: parent.verticalCenter; text: pt.label; font.weight: Font.DemiBold
-                        color: pt.active ? root.accentFg : Kirigami.Theme.textColor }
-        }
-        MouseArea { id: ptm; anchors.fill: parent; hoverEnabled: true; onClicked: pt.clicked() }
-        Premi { nome: pt.label; tinta: root.accent; onPremuto: pt.clicked() }
-    }
-
-    component CircleButton: Rectangle {
-        id: cb
-        property string icon
-        property string tip
-        signal clicked()
-        implicitWidth: 38; implicitHeight: 38; radius: 19
-        color: cbm.containsMouse ? Qt.rgba(1, 1, 1, root.sv("hover", 0.13) + 0.03) : Qt.rgba(1, 1, 1, root.sv("glass", 0.07))
-        border.width: 1; border.color: Qt.rgba(1, 1, 1, root.sv("border", 0.08))
-        scale: cbm.pressed ? 0.92 : 1
-        Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
-        Behavior on scale { NumberAnimation { duration: 120 * Kirigami.Units.longDuration / 250; easing.type: Easing.OutCubic } }
-        Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: cb.icon; isMask: true; color: Kirigami.Theme.textColor }
-        MouseArea { id: cbm; anchors.fill: parent; hoverEnabled: true; onClicked: cb.clicked() }
-        Premi { nome: cb.tip; tinta: root.accent; onPremuto: cb.clicked() }
-        PC3.ToolTip.text: cb.tip
-        PC3.ToolTip.visible: cbm.containsMouse
-        PC3.ToolTip.delay: 500
     }
 
     component ModeButton: ColumnLayout {
@@ -560,16 +521,18 @@ PlasmoidItem {
         Item { id: inizio }       // a ogni apertura si riparte da qui: nessun pulsante già scelto
         OpenFx { id: ofx; style: root.sv("openFx", "isola") === "isola" ? "none" : root.sv("openFx", "isola"); duration: 260 * Kirigami.Units.longDuration / 250 }
         Connections { target: root; function onAprendo() { inizio.forceActiveFocus(); if (ofx.style !== "none") ofx.play() } }
-        Layout.preferredWidth: root.sv("width", 420)
-        Layout.minimumWidth: root.sv("width", 420)
-        Layout.preferredHeight: col.implicitHeight + 2 * root.sv("margin", 16)
-        Layout.minimumHeight: col.implicitHeight + 2 * root.sv("margin", 16)
+        Layout.preferredWidth: root.sv("width", 420) + root.colonna
+        Layout.minimumWidth: root.sv("width", 420) + root.colonna
+        Layout.preferredHeight: Math.max(420, col.implicitHeight + 2 * root.sv("margin", 16))
+        Layout.minimumHeight: Math.max(420, col.implicitHeight + 2 * root.sv("margin", 16))
 
         Connections {
             target: full.Window.window
             function onActiveFocusItemChanged() {            // col Tab si scorre fino al pulsante scelto
                 const i = full.Window.window ? full.Window.window.activeFocusItem : null
                 if (!i || i.height > scorri.height) return
+                let su = i; while (su && su !== col) su = su.parent
+                if (!su) return                                 // la colonna non scorre
                 const p = i.mapToItem(col, 0, 0), m = root.sv("margin", 16)
                 if (p.y < 0 || p.y > col.height || !scorri.interactive) return
                 if (p.y < scorri.contentY) scorri.contentY = Math.max(0, p.y - m)
@@ -584,9 +547,26 @@ PlasmoidItem {
             height: Math.max(40, (scorri.height - 48) * scorri.visibleArea.heightRatio)
             y: 24 + (scorri.height - 48 - height) * Math.max(0, Math.min(1, scorri.contentY / Math.max(1, scorri.contentHeight - scorri.height)))
         }
+        Colonnina {
+            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+            width: root.colonna; accent: root.accent; scelta: root.page
+            voci: [{ id: "comandi", nome: "Comandi", icona: "configure" }]
+                .concat(root.cfg.showPhone ? [{ id: "telefono", nome: "Telefono", icona: "smartphone-symbolic", conto: root.telNuovi }] : [])
+                .concat([{ id: "notifiche", nome: "Notifiche", icona: "notifications-symbolic", conto: avvisi.count },
+                         { id: "studio", nome: "Mocha Studio", icona: "draw-brush", giu: true, azione: true },
+                         { id: "ai", nome: "Mocha AI (Windows + X)", icona: "mochaglass-ai-symbolic", giu: true, azione: true },
+                         { id: "impostazioni", nome: "Impostazioni (Windows + I)", icona: "preferences-system-symbolic", giu: true, azione: true },
+                         { id: "blocca", nome: "Blocca", icona: "system-lock-screen", giu: true, azione: true },
+                         { id: "spegni", nome: "Spegni o esci", icona: "system-shutdown", giu: true, azione: true }])
+            onPremuta: id => {
+                const fai = { studio: ["studio"], ai: ["mt", "chiedi"], impostazioni: ["mt", "impostazioni"], blocca: ["lock"], spegni: ["power"] }[id]
+                if (!fai) { root.page = id; scorri.contentY = 0; return }
+                root.aperto = false; root.act(...fai)
+            }
+        }
         Flickable {
             id: scorri
-            anchors.fill: parent
+            anchors.fill: parent; anchors.leftMargin: root.colonna
             contentWidth: width; contentHeight: full.Layout.preferredHeight
             interactive: contentHeight > height + 1; clip: interactive
             onInteractiveChanged: root.scorre = interactive
@@ -599,30 +579,40 @@ PlasmoidItem {
             x: root.sv("margin", 16); y: x; width: scorri.width - 2 * x
             spacing: root.sv("spacing", 14)
 
-            // intestazione: ora e data grandi a sinistra, scorciatoie tonde a destra
-            RowLayout {
+            // ---- testata: dove sei e che giorno è
+            ColumnLayout {
                 Layout.fillWidth: true
-                Layout.bottomMargin: 2
-                spacing: 8
-                ColumnLayout {
-                    visible: root.sv("showTitle", true)
-                    spacing: -2
-                    PC3.Label { text: Qt.formatTime(clock.now, "HH:mm"); font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2.1 * root.sv("titleScale", 1.15) / 1.15
-                                font.weight: Font.Light; font.features: { "tnum": 1 } }
-                    PC3.Label { readonly property string d: clock.now.toLocaleDateString(Qt.locale("it_IT"), "dddd d MMMM")
-                                text: d.charAt(0).toUpperCase() + d.slice(1); opacity: 0.7
-                                font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
-                    Timer { id: clock; property date now: new Date(); interval: 1000; running: root.aperto; repeat: true; triggeredOnStart: true; onTriggered: now = new Date() }
-                }
-                Item { Layout.fillWidth: true }
-                CircleButton { icon: "draw-brush"; tip: "Mocha Studio"; onClicked: { root.aperto = false; root.act("studio") } }
-                CircleButton { icon: "mochaglass-ai-symbolic"; tip: "Mocha AI (Windows + X)"; onClicked: { root.aperto = false; root.act("mt", "chiedi") } }
-                CircleButton { icon: "configure"; tip: "Impostazioni (Windows + I)"; onClicked: { root.aperto = false; root.act("mt", "impostazioni") } }
-                CircleButton { icon: "system-lock-screen"; tip: "Blocca"; onClicked: { root.aperto = false; root.act("lock") } }
-                CircleButton { icon: "system-shutdown"; tip: "Spegni / Esci"; onClicked: { root.aperto = false; root.act("power") } }
+                visible: root.sv("showTitle", true)
+                spacing: 0
+                PC3.Label { Layout.fillWidth: true; elide: Text.ElideRight; font.pixelSize: Math.round(24 * root.sv("titleScale", 1.15) / 1.15); font.weight: Font.Bold
+                            text: ({ telefono: "Telefono", notifiche: "Notifiche" })[root.page] || "Impostazioni rapide" }
+                PC3.Label { readonly property string d: clock.now.toLocaleDateString(Qt.locale("it_IT"), "dddd d MMMM")
+                            Layout.fillWidth: true; elide: Text.ElideRight; opacity: 0.7; font.pixelSize: 13; font.features: { "tnum": 1 }
+                            text: root.page === "notifiche" ? (avvisi.count === 0 ? "Nessuna da leggere" : avvisi.count === 1 ? "1 da leggere" : avvisi.count + " da leggere")
+                                : root.page === "telefono" ? (!root.telC ? "Non ancora collegato" : root.telQui ? "Collegato" : "Lontano o con il Bluetooth spento")
+                                : d.charAt(0).toUpperCase() + d.slice(1) + ", " + Qt.formatTime(clock.now, "HH:mm") }
+                Timer { id: clock; property date now: new Date(); interval: 1000; running: root.aperto; repeat: true; triggeredOnStart: true; onTriggered: now = new Date() }
             }
 
+            Protagonista {
+                visible: root.page === "comandi" && root.cfg.showVolume
+                accent: root.accent
+                sopra: "Volume"; titolo: root.volMuted ? "Muto" : volSl.shown + "%"
+                azioni: [{ nome: root.volMuted ? "Riattiva l'audio" : "Muto", fai: () => root.act("mute") },
+                         { nome: "Uscita audio", fai: () => { root.aperto = false; root.act("open", "kcm_pulseaudio") } }]
+                SliderRow { id: volSl; nome: "Volume"; inverso: true; Layout.topMargin: 6
+                            icon: root.volMuted ? "audio-volume-muted" : root.volPct > 66 ? "audio-volume-high" : root.volPct > 33 ? "audio-volume-medium" : "audio-volume-low"
+                            dim: root.volMuted; value: root.volPct
+                            onMoved: v => { root.setLocal("vol", "Volume: " + (v / 100)); volTimer.v = v; volTimer.restart() }
+                            onIconClicked: root.act("mute") }
+            }
+            SliderRow { nome: "Luminosità"; visible: root.page === "comandi" && root.cfg.showBrightness; icon: "brightness-high"; value: root.briPct
+                        onMoved: v => { root.setLocal("bri", String(v * 100)); briTimer.v = v; briTimer.restart() } }
+            Timer { id: volTimer; property int v; interval: 60; onTriggered: root.act("vol", v) }
+            Timer { id: briTimer; property int v; interval: 350; onTriggered: root.act("bri", v) }
+
             GridLayout {
+                visible: root.page === "comandi"
                 Layout.fillWidth: true
                 columns: root.sv("columns", 2)
                 columnSpacing: root.sv("tileGap", 10)
@@ -675,7 +665,7 @@ PlasmoidItem {
             // modalità con un clic (mochaglass-modes): un clic accende, un altro spegne e rimette tutto com'era
             RowLayout {
                 Layout.fillWidth: true
-                visible: root.cfg.showModes !== false
+                visible: root.page === "comandi" && root.cfg.showModes !== false
                 spacing: 4
                 Repeater {
                     // icone simboliche Adwaita per percorso: quelle del tema a questa misura diventano macchie piene
@@ -692,30 +682,14 @@ PlasmoidItem {
                 }
             }
 
-            ColumnLayout { Layout.maximumWidth: 9999;
-                Layout.fillWidth: true
-                visible: root.cfg.showVolume || root.cfg.showBrightness
-                spacing: root.sv("tileGap", 10)
-                SliderRow { nome: "Volume"; visible: root.cfg.showVolume; icon: root.volMuted ? "audio-volume-muted" : root.volPct > 66 ? "audio-volume-high" : root.volPct > 33 ? "audio-volume-medium" : "audio-volume-low"
-                            dim: root.volMuted; value: root.volPct
-                            onMoved: v => { root.setLocal("vol", "Volume: " + (v / 100)); volTimer.v = v; volTimer.restart() }
-                            onIconClicked: root.act("mute") }
-                SliderRow { nome: "Luminosità"; visible: root.cfg.showBrightness; icon: "brightness-high"; value: root.briPct
-                            onMoved: v => { root.setLocal("bri", String(v * 100)); briTimer.v = v; briTimer.restart() } }
-                Timer { id: volTimer; property int v; interval: 60; onTriggered: root.act("vol", v) }
-                Timer { id: briTimer; property int v; interval: 350; onTriggered: root.act("bri", v) }
-            }
-
             // ---- Telefono: la scheda porta alla finestra «Telefono»; i file si trascinano qui
             Rectangle {
                 id: phoneCard
                 Layout.fillWidth: true
-                visible: root.cfg.showPhone
-                implicitHeight: phoneCol.implicitHeight + 24
+                visible: root.page === "telefono"
+                implicitHeight: phoneCol.implicitHeight
                 radius: root.sv("cardRadius", 24)
-                color: drop.containsDrag ? Qt.alpha(root.accent, 0.18) : Qt.rgba(1, 1, 1, root.sv("cardGlass", 0.05))
-                border.width: drop.containsDrag ? 2 : 1
-                border.color: drop.containsDrag ? root.accent : Qt.rgba(1, 1, 1, 0.07)
+                color: drop.containsDrag ? Qt.alpha(root.accent, 0.18) : "transparent"
                 Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
                 DropArea {
                     id: drop
@@ -733,41 +707,16 @@ PlasmoidItem {
 
                 ColumnLayout {
                     id: phoneCol
-                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
+                    anchors { left: parent.left; right: parent.right; top: parent.top }
                     spacing: 12
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 12
-                        Rectangle {
-                            implicitWidth: 40; implicitHeight: 40; radius: 20
-                            color: root.telQui ? root.accent : Qt.rgba(1, 1, 1, 0.08)
-                            Behavior on color { ColorAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
-                            Kirigami.Icon { anchors.centerIn: parent; width: 20; height: 20; source: root.st.kctype === "tablet" ? "tablet" : "smartphone"
-                                            isMask: true; color: root.telQui ? root.accentFg : Kirigami.Theme.textColor }
-                        }
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 0
-                            PC3.Label { Layout.fillWidth: true; text: root.telC ? root.st.telnome : "Telefono"; textFormat: Text.PlainText; font.weight: Font.DemiBold; elide: Text.ElideRight }
-                            PC3.Label {
-                                Layout.fillWidth: true; opacity: 0.75; elide: Text.ElideRight
-                                font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize)
-                                text: drop.containsDrag ? "Rilascia per mandarlo al telefono" : phoneCard.detto !== "" ? phoneCard.detto
-                                     : !root.telC ? "Messaggi, schermo, foto e file" : !root.telQui ? "Lontano o con il Bluetooth spento"
-                                     : (root.telBat >= 0 ? "Batteria " + root.telBat + "%" : "Collegato") + (root.kcOn && root.kcCharging ? " · in carica" : "")
-                            }
-                        }
-                        Rectangle {
-                            visible: root.telQui && root.telBat >= 0
-                            implicitWidth: 34; implicitHeight: 14; radius: 7
-                            color: Qt.rgba(1, 1, 1, 0.12)
-                            Rectangle {
-                                anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 2 }
-                                width: Math.max(radius * 2, (parent.width - 4) * root.telBat / 100)
-                                radius: 5
-                                color: root.telBat <= 20 && !(root.kcOn && root.kcCharging) ? "#f38ba8" : root.accent
-                            }
-                        }
+                    Protagonista {
+                        accent: root.accent; icona: ""
+                        sopra: root.telC ? (root.telQui ? "Collegato" : "Lontano") : "Telefono"
+                        titolo: drop.containsDrag ? "Rilascia per mandarlo" : phoneCard.detto !== "" ? phoneCard.detto
+                              : !root.telC ? "Collega il telefono" : root.telQui && root.telBat >= 0 ? root.st.telnome + ", " + root.telBat + "%" : root.st.telnome
+                        sotto: !root.telC ? "Messaggi, schermo, foto e file sul PC." : !root.telQui ? "Avvicinalo e accendi il Bluetooth."
+                             : root.kcOn && root.kcCharging ? "In carica. Trascina qui un file per mandarlo." : "Trascina qui un file per mandarlo."
+                        azioni: root.telC ? [{ nome: "Apri Telefono", fai: () => root.telefono() }] : [{ nome: "Collega", fai: () => root.telefono("collega") }]
                     }
                     // l'ultimo messaggio: un clic apre la conversazione
                     Rectangle {
@@ -793,22 +742,14 @@ PlasmoidItem {
                         PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; visible: root.kcOn; icon: "find-location-symbolic"; label: "Trova"; onClicked: root.kc("ring") }
                         PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; icon: "go-next-symbolic"; label: "Altro"; onClicked: root.telefono() }
                     }
-                    PillToggle { visible: !root.telC; icon: "smartphone"; label: "Collega il telefono"; onClicked: root.telefono("collega") }
                 }
             }
 
             // Notifiche recenti
             ColumnLayout {
+                visible: root.page === "notifiche"
                 Layout.fillWidth: true
                 spacing: 6
-                RowLayout {
-                    Layout.fillWidth: true
-                    PC3.Label { text: "Notifiche" + (avvisi.count ? "  ·  " + avvisi.count : ""); font.weight: Font.DemiBold; opacity: 0.85; Layout.fillWidth: true }
-                    PC3.ToolButton { visible: avvisi.count > 1; text: "Riassumi"; icon.name: "mochaglass-ai-symbolic"; display: PC3.AbstractButton.TextBesideIcon
-                                     onClicked: root.summarizeNotifications() }
-                    PC3.ToolButton { visible: avvisi.count > 0; text: "Cancella"; icon.name: "edit-clear-history"; display: PC3.AbstractButton.TextBesideIcon
-                                     onClicked: notifModel.clear(NotificationManager.Notifications.ClearExpired) }
-                }
                 PC3.Label { visible: avvisi.count === 0; text: root.dndOn ? "Non disturbare è acceso: le notifiche arrivano in silenzio." : "Nessuna notifica. Tutto tranquillo."
                             opacity: 0.55; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); Layout.fillWidth: true; wrapMode: Text.WordWrap }
                 Repeater {
@@ -817,27 +758,29 @@ PlasmoidItem {
                     delegate: Rectangle {
                         required property int index
                         required property var model
-                        visible: index < 4
+                        visible: index < 8
                         Layout.fillWidth: true
-                        implicitHeight: visible ? nrow.implicitHeight + 16 : 0
-                        radius: 14
-                        color: nma.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.05)
+                        implicitHeight: visible ? nrow.implicitHeight + (prima ? 32 : 16) : 0
+                        radius: prima ? 20 : 14
+                        readonly property bool prima: index === 0      // la più nuova sta nel riquadro pieno
+                        readonly property color tinta: prima ? "#11111b" : Kirigami.Theme.textColor
+                        color: prima ? Qt.lighter(root.accent, nma.containsMouse ? 1.06 : 1) : nma.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.05)
                         RowLayout {
                             id: nrow
-                            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 10; rightMargin: 6 }
+                            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: prima ? 16 : 10; rightMargin: 6 }
                             spacing: 10
-                            Kirigami.Icon { source: model.applicationIconName || model.iconName || "preferences-desktop-notification-bell"
+                            Kirigami.Icon { color: tinta; source: model.applicationIconName || model.iconName || "preferences-desktop-notification-bell"
                                             implicitWidth: 26; implicitHeight: 26; Layout.alignment: Qt.AlignTop }
                             ColumnLayout {
                                 Layout.fillWidth: true; spacing: 0
                                 RowLayout { Layout.fillWidth: true
-                                    PC3.Label { text: model.summary || model.applicationName || ""; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
-                                    PC3.Label { text: root.ago(model.updated || model.created); opacity: 0.5; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) } }
+                                    PC3.Label { text: model.summary || model.applicationName || ""; textFormat: Text.PlainText; color: tinta; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true; font.pixelSize: prima ? 18 : 14 }
+                                    PC3.Label { text: root.ago(model.updated || model.created); color: tinta; opacity: prima ? 0.82 : 0.6; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) } }
                                 PC3.Label { visible: text !== ""; text: (model.body || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ")
-                                            elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.WordWrap; Layout.fillWidth: true
-                                            opacity: 0.7; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
+                                            elide: Text.ElideRight; maximumLineCount: prima ? 4 : 2; wrapMode: Text.WordWrap; Layout.fillWidth: true; color: tinta
+                                            opacity: prima ? 0.86 : 0.7; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
                             }
-                            PC3.ToolButton { icon.name: "window-close"; implicitWidth: 26; implicitHeight: 26; opacity: activeFocus ? 1 : nma.containsMouse ? 0.8 : 0
+                            PC3.ToolButton { icon.name: "window-close"; icon.color: tinta; implicitWidth: 26; implicitHeight: 26; opacity: activeFocus ? 1 : nma.containsMouse ? 0.8 : 0
                                              onClicked: notifModel.close(notifModel.index(index, 0)) }
                         }
                         MouseArea { id: nma; anchors.fill: parent; hoverEnabled: true; z: -1; acceptedButtons: Qt.LeftButton
@@ -846,11 +789,19 @@ PlasmoidItem {
                         Premi { z: -1; activeFocusOnTab: !!model.hasDefaultAction && parent.visible; nome: model.summary || model.applicationName || ""; tinta: root.accent; onPremuto: nma.apri() }
                     }
                 }
-                PC3.Label { visible: avvisi.count > 4; text: "e altre " + (avvisi.count - 4) + "…"; opacity: 0.5; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
+                PC3.Label { visible: avvisi.count > 8; text: "e altre " + (avvisi.count - 8) + "…"; opacity: 0.5; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Item { Layout.fillWidth: true }
+                    PC3.ToolButton { visible: avvisi.count > 1; text: "Riassumi"; icon.name: "mochaglass-ai-symbolic"; display: PC3.AbstractButton.TextBesideIcon
+                                     onClicked: root.summarizeNotifications() }
+                    PC3.ToolButton { visible: avvisi.count > 0; text: "Cancella"; icon.name: "edit-clear-history"; display: PC3.AbstractButton.TextBesideIcon
+                                     onClicked: notifModel.clear(NotificationManager.Notifications.ClearExpired) }
+                }
             }
 
             RowLayout {
-                visible: root.cfg.showActions
+                visible: root.page === "comandi" && root.cfg.showActions
                 Layout.fillWidth: true
                 spacing: root.sv("tileGap", 10)
                 ActionButton { icon: "accessories-screenshot-symbolic"; tip: "Screenshot"; onClicked: { root.aperto = false; root.act("shot") } }

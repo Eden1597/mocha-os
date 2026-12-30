@@ -5,13 +5,9 @@ import Mocha
 
 // «Giornata»: in alto quello che stavi facendo, con «Riprendi»; sotto la giornata di oggi, impegni, cose da fare e musica.
 // Un riquadro senza contenuto non compare. Si apre da sola al primo accesso del mattino.
-Window {
+Strumento {
     id: win
-    width: 820; height: misura.alta
-    visible: true
-    color: "transparent"
     title: "Giornata"
-    flags: Qt.Window | Qt.FramelessWindowHint
     readonly property var head: api.head()
     readonly property var r: api.ripresa()
     readonly property var g: api.giorno()
@@ -25,13 +21,13 @@ Window {
     readonly property real t0: g.segments.length ? g.segments[0].start : 0
     readonly property real t1: g.segments.length ? Math.max(g.segments[g.segments.length - 1].end, t0 + 60) : 1
     function ora(t) { return Qt.formatTime(new Date(t * 1000), "HH:mm") }
-    function apri(cosa) { api.launch(cosa); if (cosa !== "iltuomocha") Qt.quit() }       // «Il tuo Mocha» è a tutto schermo: chiuso quello, si torna qui
+    function apri(cosa) { api.launch(cosa); if (cosa === "dove") Qt.quit() }
     Component.onCompleted: api.load()
     Connections { target: api
         function onWeatherReady(j) { win.w = j }
         function onUpdatesReady(n) { win.updates = n }
         function onMusicReady(m) { win.music = m } }
-    Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: Qt.quit() }
 
     Loader { id: cal; asynchronous: true; active: false; source: "GiornataEventi.qml" }
     Timer { interval: 60; running: true; onTriggered: cal.active = true }      // prima il disegno della finestra
@@ -80,10 +76,8 @@ Window {
         MouseArea { id: vm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: vc.vai() }
     }
 
-    Glass {
-        anchors.fill: parent; anchors.margins: 12
-        radius: 32; opacityLevel: 0.95; padding: 26
-        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+    Foglio {
+        anchors.fill: parent
         Altezza { id: misura; massima: 820; serve: colonna.implicitHeight; vistaScelta: "" + win.todo.length + win.events.length }
         ColumnLayout {
             id: colonna

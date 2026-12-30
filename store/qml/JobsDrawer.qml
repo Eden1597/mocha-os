@@ -7,12 +7,13 @@ import "."
 QQC2.Drawer {
     id: drawer
     edge: Qt.RightEdge
-    width: 420
+    readonly property real bordo: cn.bordo             // sta dentro il vetro della finestra, non nel margine trasparente
+    width: 420 + bordo
     height: parent.height
-    background: Rectangle {
-        color: Theme.mantle
-        Rectangle { width: 1; height: parent.height; color: Theme.line }
-    }
+    topInset: bordo; bottomInset: bordo; rightInset: bordo
+    topPadding: bordo; bottomPadding: bordo; rightPadding: bordo
+    QQC2.Overlay.modal: Item { Rectangle { anchors.fill: parent; anchors.margins: cn.bordo; radius: cn.piena ? 0 : 32; color: Qt.rgba(0, 0, 0, 0.45) } }
+    background: Rectangle { color: Theme.mantle; topRightRadius: cn.piena ? 0 : 32; bottomRightRadius: topRightRadius; topLeftRadius: 20; bottomLeftRadius: 20 }
     ColumnLayout {
         anchors.fill: parent; anchors.margins: 16
         spacing: 10

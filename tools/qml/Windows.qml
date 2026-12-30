@@ -4,13 +4,11 @@ import QtQuick.Controls as QQC2
 import Mocha
 
 // «Programmi Windows»: cosa c'è, aprirlo, toglierlo, vedere la sua cartella; e un posto dove trascinare un exe o un msi.
-Window {
+Strumento {
     id: win
-    width: 820; height: misura.alta
-    visible: true
-    color: "transparent"
     title: "Programmi Windows"
-    flags: Qt.Window | Qt.FramelessWindowHint
+    occupato: lavoro !== "" || attivo
+    puoiChiudere: () => { if (!attivo) return true; esci(); return false }
     property var s: null                    // {wine, programmi, cartelle, aperti}
     property string vista: "elenco"         // elenco | file | togli | cartelle
     property var f: null                    // la scheda del file da aprire
@@ -34,7 +32,7 @@ Window {
     }
     function esci() {
         if (attivo && !avvertito) { avvertito = true; di("Sto ancora installando. Chiudi di nuovo per nascondere la finestra e lasciar finire.", false); return }
-        if (attivo) { win.visible = false; return }          // finisce da sola, poi si chiude
+        if (attivo) { nascondi(); return }          // finisce da sola, poi si chiude
         Qt.quit()
     }
     function indietro() {
@@ -42,7 +40,7 @@ Window {
         else if (vista === "cartelle") vista = "elenco"
         else { vista = "elenco"; f = null; via = null; resti = null }
     }
-    Shortcut { sequence: "Escape"; onActivated: win.indietro() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: win.indietro() }
     Timer { id: pulito; interval: 5000; onTriggered: win.avviso = "" }
     Connections {
         target: api
@@ -80,7 +78,7 @@ Window {
         }
         function onAttivato(ok, t) {
             win.attivo = false; win.lavoro = ""; win.quanto = -1
-            if (!win.visible) { Qt.quit(); return }
+            if (!win.mostrata) { Qt.quit(); return }
             if (ok) win.di("I programmi Windows sono attivi.", true); else win.di(t, false)
         }
         function onEsito(t, ok) { win.di(t, ok) }
@@ -98,10 +96,8 @@ Window {
             Txt { Layout.fillWidth: true; size: 13; alpha: 0.8; wrapMode: Text.WordWrap; lineHeight: 1.2; text: parent.parent.testo } }
     }
 
-    Glass {
-        anchors.fill: parent; anchors.margins: 12
-        radius: 32; opacityLevel: 0.95; padding: 26
-        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+    Foglio {
+        anchors.fill: parent
         Altezza { id: misura; massima: 720; minima: 320; vistaScelta: win.vista + win.wine; serve: colonna.implicitHeight; pronta: !!win.s }
         ColumnLayout {
             id: colonna
@@ -133,6 +129,13 @@ Window {
             ColumnLayout {
                 visible: win.wine && win.vista === "elenco"
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 16
+                Protagonista {
+                    titolo: lascia.containsDrag ? "Lascialo qui" : "Apri un programma"
+                    sotto: "Trascina qui un file .exe, .msi o .zip, da installare o da usare subito."
+                    border.width: lascia.containsDrag ? 4 : 0; border.color: Theme.text
+                    Btn { inverso: true; primary: true; text: "Scegli un file"; enabled: !win.lavoro; opacity: enabled ? 1 : 0.45; onClicked: api.scegli() }
+                }
+                Item { visible: win.programmi.length === 0; Layout.fillHeight: true }
                 ListView {
                     id: lista
                     visible: win.programmi.length > 0
@@ -156,23 +159,6 @@ Window {
                             Btn { visible: r.modelData.tipo !== "voce"; text: r.modelData.tipo === "portatile" && !r.modelData.copia ? "Togli" : "Disinstalla"; size: 13; danger: true
                                   enabled: !win.lavoro; opacity: enabled ? 1 : 0.45; onClicked: win.chiedi(r.modelData) } }
                     }
-                }
-                // dove si lascia un file
-                Rectangle {
-                    Layout.fillWidth: true; Layout.fillHeight: win.programmi.length === 0
-                    implicitHeight: posa.implicitHeight + 40; radius: 20
-                    color: lascia.containsDrag ? Theme.alpha(Theme.accent, 0.16) : Qt.rgba(0, 0, 0, 0.25)
-                    border.width: lascia.containsDrag ? 2 : 1; border.color: lascia.containsDrag ? Theme.accent : Qt.rgba(1, 1, 1, 0.08)
-                    Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
-                    GridLayout { id: posa; anchors.centerIn: parent; width: parent.width - 40; columns: win.programmi.length ? 2 : 1; columnSpacing: 16; rowSpacing: 16
-                        ColumnLayout { Layout.fillWidth: true; spacing: 2
-                            Txt { Layout.fillWidth: true; horizontalAlignment: win.programmi.length ? Text.AlignLeft : Text.AlignHCenter
-                                  size: win.programmi.length ? 16 : 20; display: win.programmi.length === 0; font.weight: Font.Bold
-                                  text: lascia.containsDrag ? "Lascialo qui" : "Trascina qui un programma" }
-                            Txt { Layout.fillWidth: true; horizontalAlignment: win.programmi.length ? Text.AlignLeft : Text.AlignHCenter; size: 13; alpha: 0.72; wrapMode: Text.WordWrap
-                                  text: "Un file .exe, .msi o .zip, da installare o da usare subito." } }
-                        Btn { Layout.alignment: win.programmi.length ? Qt.AlignVCenter : Qt.AlignHCenter; primary: true; text: "Scegli un file"
-                              enabled: !win.lavoro; opacity: enabled ? 1 : 0.45; onClicked: api.scegli() } }
                 }
             }
 

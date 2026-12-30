@@ -25,7 +25,7 @@ QtObject {
         media: ["Media", "media-playback-start"], scorciatoie: ["Scorciatoie", "edit-paste"], comandi: ["Comandi", "configure"] })
     property int hot: 0               // pulsanti sotto il mouse (il clic sull'isola non deve scattare)
     property bool open: false
-    onOpenChanged: if (!open) typing = false
+    onOpenChanged: if (!open) { typing = false; hot = 0 }
     property real now: Date.now() / 1000       // avanza solo quando c'e' un conto alla rovescia da mostrare
     property Timer _tick: Timer { interval: 1000; repeat: true; triggeredOnStart: true
         running: !!(root.st.shutdown || root.st.recStart || (root.st.timers && root.st.timers.length))
@@ -282,7 +282,7 @@ QtObject {
     // ---------------------------------------------------------------- isola
     property Window _win: Window {
         id: win
-        width: 760; height: 526
+        width: 760; height: 660
         color: "transparent"
         title: "Mocha Island"
         visible: false
@@ -356,12 +356,12 @@ QtObject {
         Rectangle {
             id: pill
             readonly property string kind: root.view ? root.view.kind : "clock"
-            readonly property real wantW: root.open ? 600
+            readonly property real wantW: root.open ? 600 + (root.pages.length > 1 ? 56 : 0)
                 : kind === "clock" ? Math.max(140, face.implicitWidth + 44)
                 : kind === "note" ? 520
                 : kind === "music" || kind === "timer" || kind === "fatto" ? face.implicitWidth
                 : Math.max(240, face.implicitWidth + 40)
-            readonly property real wantH: root.open ? Math.max(44, list.implicitHeight + 24)
+            readonly property real wantH: root.open ? Math.max(root.pages.length > 1 ? root.pages.length * 46 + 24 : 44, list.implicitHeight + 24)
                 : kind === "clock" ? 36 : kind === "note" ? face.implicitHeight + 36
                 : kind === "music" ? root.lp(44, 64) : kind === "timer" ? root.lp(44, 52) : kind === "fatto" ? 66 : 50
             x: Math.round((win.width - width) / 2); y: 6 - 16 * root.via
@@ -390,35 +390,47 @@ QtObject {
                 }
             }
 
+            // ---- aperta: la colonna delle schede (solo se ne hai scelte più d'una)
+            Item {
+                width: 56; height: parent.height
+                visible: opacity > 0; opacity: root.open && root.pages.length > 1 ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
+                Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Qt.rgba(1, 1, 1, 0.07) }
+                Column {
+                    anchors { top: parent.top; topMargin: 12; horizontalCenter: parent.horizontalCenter }
+                    spacing: 6
+                    Repeater {
+                        model: root.pages
+                        Rectangle {
+                            required property string modelData
+                            readonly property bool sel: root.curPage === modelData
+                            readonly property var info: root.pageInfo[modelData] || [modelData, ""]
+                            width: 40; height: 40; radius: 12
+                            color: sel ? Theme.alpha(root.acc, 0.22) : tm.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                            Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
+                            Accessible.role: Accessible.PageTab; Accessible.name: info[0]; Accessible.onPressAction: root.page = modelData
+                            Ico { anchors.centerIn: parent; name: parent.info[1]; px: 20; opacity: parent.sel ? 1 : 0.75 }
+                            MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: { root.page = modelData; root.typing = false }
+                                onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) }
+                        }
+                    }
+                }
+            }
+
             // ---- aperta: mese, impegni e tutte le attivita' con i comandi
             ColumnLayout {
                 id: list
                 visible: opacity > 0; opacity: root.open ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
                 anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-                anchors.margins: 14
-                spacing: 8
-                // schede (solo se ne hai scelte piu' d'una)
-                Row {
-                    visible: root.pages.length > 1
-                    Layout.alignment: Qt.AlignHCenter; spacing: 6
-                    Repeater {
-                        model: root.pages
-                        Rectangle {
-                            required property string modelData
-                            readonly property bool sel: root.curPage === modelData
-                            height: 28; width: tl.implicitWidth + 40; radius: 14
-                            color: sel ? Theme.alpha(root.acc, 0.22) : tm.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
-                            border.width: sel ? 1 : 0; border.color: Theme.alpha(root.acc, 0.5)
-                            Row { anchors.centerIn: parent; spacing: 6
-                                Ico { anchors.verticalCenter: parent.verticalCenter; name: (root.pageInfo[modelData] || ["", ""])[1]; px: 14 }
-                                Txt { id: tl; anchors.verticalCenter: parent.verticalCenter; text: (root.pageInfo[modelData] || [modelData])[0]; size: 12
-                                      font.weight: sel ? Font.DemiBold : Font.Normal; color: sel ? root.ink : root.sub } }
-                            MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: { root.page = modelData; root.typing = false }
-                                onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) }
-                        }
-                    }
+                anchors.margins: 14; anchors.leftMargin: root.pages.length > 1 ? 56 + 14 : 14
+                spacing: 10
+                // testata: la scheda che guardi
+                RowLayout {
+                    visible: root.pages.length > 1; Layout.fillWidth: true; spacing: 10
+                    Txt { text: (root.pageInfo[root.curPage] || [""])[0]; size: 20; display: true; font.weight: Font.Bold; color: root.ink }
+                    Txt { Layout.fillWidth: true; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: 2; size: 13; color: root.sub; text: root.maiuscola(root.clock.toLocaleDateString(Qt.locale(), "dddd d MMMM")) }
                 }
                 Agenda { Layout.fillWidth: true; active: root.open && root.curPage === "calendario"; visible: root.curPage === "calendario" }
                 WeatherPage { Layout.fillWidth: true; visible: root.curPage === "meteo" }
@@ -696,7 +708,52 @@ QtObject {
         return cal.item.del(giorno)
     }
 
-    component Agenda: RowLayout {
+    // il riquadro pieno: la cosa che serve adesso, con i suoi pulsanti
+    component Pieno: Rectangle {
+        id: pi
+        property string sopra: ""
+        property string titolo: ""
+        property string sotto: ""
+        property string icona: ""
+        property string immagine: ""
+        property real quota: -1
+        default property alias azioni: riga.data
+        Layout.fillWidth: true
+        implicitHeight: Math.max(corpo.implicitHeight, immagine !== "" ? 72 : 0) + 28; radius: 18; color: root.acc
+        Behavior on color { ColorAnimation { duration: Theme.ms(240) } }
+        Image { id: ima; visible: pi.immagine !== ""; x: 14; y: 14; width: 72; height: 72; asynchronous: true; sourceSize: Qt.size(144, 144)
+                source: visible ? "image://round/" + pi.immagine.replace("file://", "") + "?r=0.18" : "" }
+        Ico { id: ico; visible: pi.icona !== "" && !ima.visible; x: 14; anchors.verticalCenter: parent.verticalCenter; name: pi.icona; px: 48 }
+        RowLayout {
+            id: corpo
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: ima.visible ? 100 : ico.visible ? 76 : 18; rightMargin: 14 }
+            spacing: 10
+            ColumnLayout {
+                Layout.fillWidth: true; spacing: 2
+                Txt { visible: text !== ""; Layout.fillWidth: true; text: pi.sopra; size: 12; color: Theme.alpha(Theme.crust, 0.82); textFormat: Text.PlainText }
+                Txt { Layout.fillWidth: true; text: pi.titolo; size: 20; display: true; font.weight: Font.Bold; color: Theme.crust; textFormat: Text.PlainText; font.features: { "tnum": 1 } }
+                Txt { visible: text !== ""; Layout.fillWidth: true; text: pi.sotto; size: 13; color: Theme.alpha(Theme.crust, 0.86); textFormat: Text.PlainText }
+            }
+            Row { id: riga; spacing: 8 }
+        }
+    }
+    component Tasto: Rectangle {
+        id: ta
+        property string testo: ""
+        property string icona: ""
+        property bool forte: false
+        signal clicked()
+        width: icona !== "" ? 38 : tt.implicitWidth + 28; height: 38; radius: 19
+        color: forte ? Theme.crust : Theme.alpha(Theme.crust, tam.containsMouse ? 0.24 : 0.14)
+        Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
+        Accessible.role: Accessible.Button; Accessible.name: testo; Accessible.onPressAction: clicked()
+        Txt { id: tt; visible: ta.icona === ""; anchors.centerIn: parent; text: ta.testo; size: 13; font.weight: Font.DemiBold; color: ta.forte ? root.acc : Theme.crust }
+        Ico { visible: ta.icona !== ""; anchors.centerIn: parent; name: ta.icona; px: 18; tinta: ta.forte ? root.acc : Theme.crust }
+        MouseArea { id: tam; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ta.clicked()
+            onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) }
+    }
+
+    component Agenda: ColumnLayout {
         id: ag
         property bool active: false
         property int shift: 0                         // mesi avanti/indietro
@@ -705,7 +762,9 @@ QtObject {
         property var scelto: null                     // giorno cliccato (null: oggi e i prossimi)
         readonly property date guarda: scelto || root.clock
         readonly property date month: new Date(root.clock.getFullYear(), root.clock.getMonth() + shift, 1)
-        spacing: 18
+        spacing: 14
+        function quando(e) { return (scelto ? (e.allDay ? "Tutto il giorno" : "") : e.day === 0 ? "Oggi" : e.day === 1 ? "Domani" : root.maiuscola(new Date(e.at).toLocaleDateString(Qt.locale(), "dddd d")))
+                                    + (e.allDay ? "" : (scelto ? "" : " alle ") + Qt.formatTime(new Date(e.at), "HH:mm")) + (e.reminder ? ", promemoria" : "") }
         function key(d) { return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate() }
         function load() {
             if (!active) return
@@ -734,6 +793,14 @@ QtObject {
         onSceltoChanged: Qt.callLater(load)
         Timer { interval: 1500; running: ag.active; repeat: true; onTriggered: ag.load() }   // gli eventi arrivano da Akonadi con calma
 
+        Pieno {
+            readonly property var e: ag.events[0] || null
+            sopra: e ? ag.quando(e) : ag.scelto ? root.maiuscola(ag.guarda.toLocaleDateString(Qt.locale(), "dddd d MMMM")) : "Prossimi giorni"
+            titolo: e ? e.title : ag.scelto ? "Niente in programma" : "Nessun impegno"
+            Tasto { testo: "Apri il calendario"; forte: true; onClicked: { api.openCalendar(""); root.open = false } }
+        }
+        RowLayout {
+        Layout.fillWidth: true; spacing: 18
         // mese
         ColumnLayout {
             Layout.alignment: Qt.AlignTop; Layout.fillWidth: false; Layout.rightMargin: 14; spacing: 6
@@ -776,16 +843,16 @@ QtObject {
         }
         // giorno e prossimi impegni
         ColumnLayout {
-            Layout.fillWidth: true; Layout.alignment: Qt.AlignTop; spacing: 8
+            Layout.fillWidth: true; Layout.fillHeight: true; Layout.alignment: Qt.AlignTop; spacing: 8
             Txt { text: ag.guarda.toLocaleDateString(Qt.locale(), "dddd"); size: 13; color: root.acc; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
             Txt { text: ag.guarda.toLocaleDateString(Qt.locale(), "d MMMM"); size: 26; font.weight: Font.Bold }
-            Txt { visible: ag.events.length === 0; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: ag.scelto ? "Niente in programma" : "Nessun impegno nei prossimi giorni"; size: 12; alpha: 0.6 }
+            Txt { visible: ag.events.length < 2; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: ag.events.length === 1 ? "Poi sei libero" : ""; size: 12; alpha: 0.6 }
             Repeater {
-                model: ag.events
+                model: ag.events.slice(1)
                 RowLayout {
                     required property var modelData
-                    Layout.fillWidth: true; spacing: 10
-                    Rectangle { implicitWidth: 3; Layout.fillHeight: true; radius: 2; color: modelData.color }
+                    Layout.fillWidth: true; Layout.fillHeight: false; spacing: 10
+                    Rectangle { implicitWidth: 3; implicitHeight: 32; radius: 2; color: modelData.color }
                     ColumnLayout { Layout.fillWidth: true; spacing: 0
                         Txt { Layout.fillWidth: true; text: modelData.title; size: 13; font.weight: Font.DemiBold }
                         Txt { size: 12; alpha: 0.6
@@ -794,9 +861,7 @@ QtObject {
                 }
             }
             Item { Layout.fillHeight: true }
-            Txt { text: "Apri il calendario ›"; size: 12; color: root.acc
-                  MouseArea { anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { api.openCalendar(""); root.open = false }
-                      onContainsMouseChanged: root.hot = Math.max(0, root.hot + (containsMouse ? 1 : -1)) } }
+        }
         }
     }
 
@@ -828,16 +893,10 @@ QtObject {
         readonly property var w: (root.st.isola && root.st.isola.meteoPieno) || null
         spacing: 10
         Txt { visible: !parent.w; Layout.alignment: Qt.AlignHCenter; text: "Meteo non ancora disponibile"; size: 13; alpha: 0.6 }
-        RowLayout { visible: !!parent.w; spacing: 14
-            Ico { name: parent.parent.w ? parent.parent.w.icon : ""; px: 54 }
-            ColumnLayout { spacing: 0
-                Txt { text: parent.parent.parent.w ? parent.parent.parent.w.temp + "°" : ""; size: 34; font.weight: Font.Bold }
-                Txt { text: parent.parent.parent.w ? parent.parent.parent.w.text : ""; size: 13; color: root.sub } }
-            Item { Layout.fillWidth: true }
-            ColumnLayout { spacing: 2
-                Txt { text: parent.parent.parent.w ? "Percepita " + parent.parent.parent.w.feels + "°" : ""; size: 12; color: root.sub; Layout.alignment: Qt.AlignRight }
-                Txt { text: parent.parent.parent.w ? "Umidità " + parent.parent.parent.w.humidity + "%" : ""; size: 12; color: root.sub; Layout.alignment: Qt.AlignRight }
-                Txt { text: parent.parent.parent.w ? "Vento " + parent.parent.parent.w.wind + " km/h" : ""; size: 12; color: root.sub; Layout.alignment: Qt.AlignRight } }
+        Pieno {
+            visible: !!wp.w
+            icona: wp.w ? wp.w.icon : ""; sopra: "Adesso"; titolo: wp.w ? wp.w.temp + "°, " + wp.w.text.toLowerCase() : ""
+            sotto: wp.w ? "Percepita " + wp.w.feels + "°, umidità " + wp.w.humidity + "%, vento " + wp.w.wind + " km/h" : ""
         }
         Row { visible: !!parent.w; Layout.alignment: Qt.AlignHCenter; spacing: 4
             Repeater { model: parent.parent.w ? parent.parent.w.hours : []
@@ -870,19 +929,13 @@ QtObject {
         spacing: 12
         Txt { visible: !parent.m; Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 8; Layout.bottomMargin: 8
               text: "Niente in riproduzione"; size: 13; alpha: 0.6 }
-        RowLayout { visible: !!parent.m; spacing: 16
-            Rectangle { implicitWidth: 92; implicitHeight: 92; radius: 18; color: Theme.alpha(root.acc, 0.2); clip: true
-                Ico { anchors.centerIn: parent; name: "media-playback-start"; px: 36; visible: !(parent.parent.parent.m && parent.parent.parent.m.art) }
-                Image { anchors.fill: parent; asynchronous: true; sourceSize.width: 184; sourceSize.height: 184
-                        source: parent.parent.parent.m && parent.parent.parent.m.art ? "image://round/" + parent.parent.parent.m.art.replace("file://", "") + "?r=0.2" : "" } }
-            ColumnLayout { Layout.fillWidth: true; spacing: 4
-                Txt { Layout.fillWidth: true; text: parent.parent.parent.m ? parent.parent.parent.m.title : ""; size: 16; font.weight: Font.Bold; elide: Text.ElideRight }
-                Txt { Layout.fillWidth: true; text: parent.parent.parent.m ? parent.parent.parent.m.artist || "" : ""; size: 13; color: root.sub; elide: Text.ElideRight }
-                Row { Layout.topMargin: 8; spacing: 10
-                    Pill { icon: "media-skip-backward"; onClicked: api.action("Previous", root.st.music.bus) }
-                    Pill { icon: root.st.music && root.st.music.playing ? "media-playback-pause" : "media-playback-start"; strong: true
-                           onClicked: api.action("PlayPause", root.st.music.bus) }
-                    Pill { icon: "media-skip-forward"; onClicked: api.action("Next", root.st.music.bus) } } }
+        Pieno {
+            visible: !!mp.m
+            icona: "media-playback-start"; immagine: mp.m && mp.m.art ? mp.m.art : ""
+            sopra: mp.m && mp.m.playing ? "In riproduzione" : "In pausa"; titolo: mp.m ? mp.m.title : ""; sotto: mp.m ? mp.m.artist || "" : ""
+            Tasto { testo: "Precedente"; icona: "media-skip-backward-symbolic"; onClicked: api.action("Previous", root.st.music.bus) }
+            Tasto { testo: mp.m && mp.m.playing ? "Pausa" : "Riprendi"; forte: true; icona: mp.m && mp.m.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; onClicked: api.action("PlayPause", root.st.music.bus) }
+            Tasto { testo: "Successivo"; icona: "media-skip-forward-symbolic"; onClicked: api.action("Next", root.st.music.bus) }
         }
         RowLayout { visible: !!parent.m && parent.m.length > 0; Layout.fillWidth: true; spacing: 10
             Txt { Layout.preferredWidth: mp.m && mp.m.length >= 3600 ? 54 : 40; horizontalAlignment: Text.AlignRight; text: mp.tempo(mp.pos); size: 12; color: root.sub; font.features: { "tnum": 1 } }

@@ -3,13 +3,10 @@ import QtQuick.Layouts
 import Mocha
 
 // Pulizia intelligente: cosa occupa spazio, quanto si recupera. Niente e' selezionato in partenza: scegli tu.
-Window {
+Strumento {
     id: win
-    width: 820; height: misura.alta
-    visible: true
-    color: "transparent"
     title: "Pulizia"
-    flags: Qt.Window | Qt.FramelessWindowHint
+    occupato: working
     property var info: null
     property string scheda: api.scheda()
     property string casa: ""
@@ -40,12 +37,10 @@ Window {
         }
         function onReady(d) { win.info = d; win.picked = ({}) }
         function onCleaned(n) { win.working = false; win.result = "Recuperati " + n; win.info = null; api.load() } }
-    Shortcut { sequence: "Escape"; onActivated: win.scheda === "mappa" && win.qui !== win.casa ? win.su() : Qt.quit() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: win.scheda === "mappa" && win.qui !== win.casa ? win.su() : Qt.quit() }
 
-    Glass {
-        anchors.fill: parent; anchors.margins: 12
-        radius: 32; opacityLevel: 0.95; padding: 26
-        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+    Foglio {
+        anchors.fill: parent
         // la mappa usa tutto lo spazio che c'è
         Altezza { id: misura; massima: 720; minima: 360; vistaScelta: win.scheda; serve: win.scheda === "mappa" ? 9999 : colonna.implicitHeight; pronta: win.scheda === "mappa" || !!win.info }
         ColumnLayout {
@@ -53,15 +48,26 @@ Window {
             anchors.fill: parent; spacing: 16
             Testata {
                 icona: "mochaglass-pulizia"; titolo: "Pulizia"
-                sotto: win.info ? "Liberi " + win.info.free + " su " + win.info.total + (win.result ? " · " + win.result : "") : "Guardo cosa occupa spazio…"
+                sotto: !win.info ? "Guardo cosa occupa spazio…" : win.result ? win.result : win.scheda === "mappa" ? "Liberi " + win.info.free + " su " + win.info.total : "Cosa si può togliere"
                 onChiudi: Qt.quit()
                 Btn { text: "Elenco"; size: 13; selected: win.scheda === "pulizia"; onClicked: win.scheda = "pulizia" }
                 Btn { text: "Mappa"; size: 13; selected: win.scheda === "mappa"; onClicked: win.scheda = "mappa" }
             }
             Rectangle {   // barra del disco
-                Layout.fillWidth: true; height: 8; radius: 4; color: Qt.rgba(1, 1, 1, 0.08); visible: !!win.info
+                Layout.fillWidth: true; height: 8; radius: 4; color: Qt.rgba(1, 1, 1, 0.08); visible: !!win.info && win.scheda === "mappa"
                 Rectangle { height: parent.height; radius: 4; width: parent.width * (win.info ? win.info.usedPct / 100 : 0)
                             color: win.info && win.info.usedPct > 90 ? Theme.red : Theme.accent }
+            }
+            Protagonista {
+                visible: win.scheda === "pulizia" && !!win.info
+                titolo: win.selected.length ? "Recuperi circa " + win.human(win.selSize) : win.info ? "Liberi " + win.info.free : ""
+                readonly property bool pieno: !!win.info && win.info.usedPct > 90
+                allarme: pieno
+                sopra: pieno ? "Disco quasi pieno" : ""
+                sotto: win.selected.length ? (win.selected.length === 1 ? "Una voce scelta." : win.selected.length + " voci scelte.") : win.info ? "Su " + win.info.total + ". Scegli cosa togliere: niente parte da solo." : ""
+                quota: win.info ? win.info.usedPct / 100 : -1
+                Btn { visible: win.selected.length > 0; inverso: true; primary: true; conferma: win.selected.some(i => i.danger); danger: conferma; text: "Pulisci"
+                      onClicked: if (win.selected.length && !win.working) { win.working = true; api.clean(win.selected.map(i => i.id)); win.info = null } }
             }
             // ---- la mappa: più grande è il riquadro, più spazio occupa
             ColumnLayout {
@@ -149,14 +155,6 @@ Window {
                     }
                     Txt { anchors.centerIn: parent; visible: win.info && win.info.items.length === 0; text: "Tutto in ordine: niente da pulire"; size: 14; alpha: 0.6 }
                 }
-            }
-            RowLayout {
-                visible: win.scheda === "pulizia"
-                Layout.fillWidth: true; spacing: 12
-                Txt { Layout.fillWidth: true; size: 13; alpha: 0.7
-                      text: (win.selected || []).length ? win.selected.length + (win.selected.length === 1 ? " scelto" : " scelti") + " · si recuperano circa " + win.human(win.selSize) : "Scegli cosa togliere: niente parte da solo" }
-                Btn { text: "Pulisci"; primary: true; danger: (win.selected || []).some(i => i.danger); conferma: danger; icon: "edit-clear-all"; opacity: (win.selected || []).length ? 1 : 0.4
-                      onClicked: if (win.selected.length && !win.working) { win.working = true; api.clean(win.selected.map(i => i.id)); win.info = null } }
             }
         }
     }

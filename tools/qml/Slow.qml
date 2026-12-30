@@ -3,13 +3,9 @@ import QtQuick.Layouts
 import Mocha
 
 // «Perché è lento?»: la risposta in una frase, quattro indicatori e chi sta pesando di più.
-Window {
+Strumento {
     id: win
-    width: Math.round(720 * Theme.testo); height: misura.alta
-    visible: true
-    color: "transparent"
     title: "Perché è lento?"
-    flags: Qt.Window | Qt.FramelessWindowHint
     property var info: null
     property string scheda: api.scheda()
     property var r: null
@@ -21,7 +17,7 @@ Window {
     property var asked: ({})            // nome -> "chiudi" in attesa di conferma
     Connections { target: api; function onUpdate(d) { win.fermo(() => win.info = d) }
         function onRete(d) { win.fermo(() => win.r = d) } }
-    Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: Qt.quit() }
     readonly property color tone: !info ? Theme.accent : info.kind === "ok" ? Theme.green : info.kind === "mem" || info.cpu >= 85 ? Theme.red : Theme.peach
 
     component Meter: ColumnLayout { Layout.alignment: Qt.AlignTop
@@ -37,21 +33,23 @@ Window {
         Txt { text: sub; size: 12; alpha: 0.6; visible: !!sub }
     }
 
-    Glass {
-        anchors.fill: parent; anchors.margins: 12
-        radius: 32; opacityLevel: 0.95; padding: 26
-        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+    Foglio {
+        anchors.fill: parent
         Altezza { id: misura; massima: 700; minima: 360; vistaScelta: win.inRete; serve: colonna.implicitHeight; pronta: win.inRete ? !!win.r : !!win.info }
         ColumnLayout {
             id: colonna
             anchors.fill: parent; spacing: 16
             Testata {
-                icona: "mochaglass-lento"; aCapo: true; stato: win.tone; pulsa: !!win.info && win.info.kind !== "ok"
-                titolo: win.inRete ? (win.r ? win.r.frase : "Guardo…") : win.info ? win.info.verdict : "Guardo…"
-                sotto: win.inRete ? (win.r ? "Ricevo " + win.r.giu + " · invio " + win.r.su : "") : "Pausa ferma un programma senza chiuderlo"
+                icona: "mochaglass-lento"; stato: win.tone; pulsa: !!win.info && win.info.kind !== "ok"
+                titolo: "Perché è lento?"
+                sotto: win.inRete ? "Chi sta usando la rete" : "Chi sta lavorando adesso"
                 onChiudi: Qt.quit()
                 Btn { text: "Adesso"; size: 13; selected: !win.inRete; onClicked: win.vai("ora") }
                 Btn { text: "Rete"; size: 13; selected: win.inRete; onClicked: win.vai("rete") }
+            }
+            Protagonista {
+                titolo: win.inRete ? (win.r ? win.r.frase : "Guardo…") : win.info ? win.info.verdict : "Guardo…"
+                sotto: win.inRete ? (win.r ? "Ricevo " + win.r.giu + ", invio " + win.r.su : "") : "Pausa ferma un programma senza chiuderlo."
             }
             RowLayout {
                 Layout.fillWidth: true; spacing: 22; visible: !!win.info && !win.inRete

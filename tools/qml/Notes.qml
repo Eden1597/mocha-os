@@ -4,14 +4,11 @@ import QtQuick.Layouts
 import Mocha
 
 // Note veloci: scrivi e Invio per aggiungere; clic sul cerchio per spuntare.
-ApplicationWindow {
+Strumento {
     id: win
-    width: 440; height: misura.alta
-    visible: true
-    color: "transparent"
     title: "Note veloci"
-    flags: Qt.Window | Qt.FramelessWindowHint
     property var notes: api.notes()
+    readonly property var daFare: notes.filter(n => !n.done)
     property string fuoco            // la nota appena segnata da tastiera: l'elenco si rifà, il punto resta
     function dopo(id) {              // tolta una nota da tastiera si passa alla vicina, o al campo se era l'ultima
         const i = notes.findIndex(n => n.id === id), v = notes[i + 1] || notes[i - 1]
@@ -23,19 +20,22 @@ ApplicationWindow {
         const i = notes.findIndex(x => x.id === fuoco); if (i >= 0) elenco.positionViewAtIndex(i, ListView.Contain)
         Qt.callLater(() => fuoco = "") }
     Timer { interval: 3000; running: true; repeat: true; onTriggered: win.reload() }
-    Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: Qt.quit() }
 
-    Glass {
-        anchors.fill: parent; anchors.margins: 12
-        radius: 32; opacityLevel: 0.95; padding: 26
-        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+    Foglio {
+        anchors.fill: parent
         Altezza { id: misura; massima: 560; serve: colonna.implicitHeight }
         ColumnLayout {
             id: colonna
             anchors.fill: parent; spacing: 16
             Testata {
-                icona: "mochaglass-note"; titolo: "Note"; onChiudi: Qt.quit()
+                icona: "mochaglass-note"; titolo: "Note"; sotto: win.daFare.length === 0 ? "Niente da fare" : win.daFare.length === 1 ? "1 da fare" : win.daFare.length + " da fare"; onChiudi: Qt.quit()
                 Btn { visible: win.notes.some(n => n.done); text: "Togli le fatte"; danger: true; conferma: true; size: 13; onClicked: { api.clean(); win.reload() } }
+            }
+            Protagonista {
+                visible: win.daFare.length > 0
+                sopra: "Adesso"; titolo: win.daFare.length ? win.daFare[0].text : ""
+                Btn { inverso: true; primary: true; text: "Fatto"; onClicked: { api.toggle(win.daFare[0].id); win.reload() } }
             }
             Rectangle {
                 Layout.fillWidth: true; implicitHeight: 46; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)

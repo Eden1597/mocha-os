@@ -10,7 +10,7 @@ Rectangle {
     property string appKey: ""
     property var info: ({})
     property string chosen: ""
-    color: win.sfocata ? "transparent" : Theme.base
+    color: "transparent"
 
     function reload() {
         info = appKey ? store.app(appKey) : ({})
@@ -27,16 +27,10 @@ Rectangle {
     QQC2.ScrollView {
         id: sv
         anchors.fill: parent
-        contentWidth: availableWidth
+        contentWidth: availableWidth; rightPadding: 0
         ColumnLayout {
             width: sv.availableWidth
             spacing: 20
-
-            GlassButton {
-                Layout.topMargin: 18; Layout.leftMargin: 24
-                text: "Indietro"; iconName: "go-previous"
-                onClicked: win.openApp = ""
-            }
 
             QQC2.Label {
                 id: manca
@@ -66,9 +60,7 @@ Rectangle {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 6
-                        QQC2.Label { text: page.info.name || ""; color: Theme.text; font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold; elide: Text.ElideRight; Layout.fillWidth: true }
-                        QQC2.Label { text: page.info.summary || ""; color: Theme.subtext; font.pointSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
-                        QQC2.Label { visible: !!page.info.developer; text: page.info.developer || ""; color: Theme.overlay }
+                        QQC2.Label { text: page.info.summary || ""; color: Theme.text; font.pixelSize: 16; wrapMode: Text.Wrap; Layout.fillWidth: true }
                         RowLayout {
                             Layout.topMargin: 6
                             spacing: 6

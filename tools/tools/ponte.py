@@ -1617,6 +1617,10 @@ def finestra(vista="", segno=""):
     from tools import telefono
     if telefono.gia_aperta(vista, segno):
         return 0
+    # la finestra «Strumenti» è aperta su altro: ci pensa lei. Prima di telefono.crea, che prende il nome sul bus e le farebbe credere che sia già aperto
+    import ospite
+    if not getattr(core.run, "ospite", None) and not os.environ.get("MT_SHOT") and ospite.passa("telefono", sys.argv[2:]):
+        return 0
 
     class Api(QObject):
         arrivo = Signal("QVariantMap")
@@ -1737,10 +1741,12 @@ def finestra(vista="", segno=""):
             subprocess.Popen(["xdg-open", cartella()], start_new_session=True)
 
     tel = telefono.crea(vista, segno)
-    esito = core.run("Telefono", Api(), props={"tel": tel})
-    tel.chiudi()
-    sys.stdout.flush()
-    os._exit(esito or 0)                                     # un lavoro rimasto a metà non deve tenere viva una finestra che non si vede più
+
+    def fine(esito):
+        tel.chiudi()
+        sys.stdout.flush()
+        os._exit(esito or 0)                                  # un lavoro rimasto a metà non deve tenere viva una finestra che non si vede più
+    return core.run("Telefono", Api(), props={"tel": tel}, fine=fine)
 
 
 def chiedi_stato():

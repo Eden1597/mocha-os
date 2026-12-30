@@ -94,6 +94,7 @@ def acqua_e_pause(conf):
 def main(cmd, args):
     from PySide6.QtCore import QObject, Slot, Signal
     import core
+    import ospite
     from tools import benessere, notes, timeline
 
     class Api(QObject):
@@ -206,7 +207,10 @@ def main(cmd, args):
 
         @Slot(str)
         def launch(self, what):
-            if what in STRUMENTI:                       # al posto di questa finestra; hanno la freccia per tornare
+            if what in ospite.PAGINE.values():          # nella stessa finestra, dalla colonna si torna qui
+                core.run.ospite.vai(what)
+                return
+            if what in STRUMENTI:
                 subprocess.Popen([sys.executable, os.path.join(core.HERE, "mt.py"), what], env=dict(os.environ, MOCHA_DA="oggi"),
                                  start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 return

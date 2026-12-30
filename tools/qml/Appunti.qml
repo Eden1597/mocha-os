@@ -3,29 +3,23 @@ import QtQuick.Layouts
 import Mocha
 
 // «Appunti»: quello che hai copiato e le sue forme, poi copie recenti e frasi pronte in un elenco solo. Si scrive per cercare, Invio incolla.
-Window {
+Strumento {
     id: win
-    width: 640; height: misura.alta
-    visible: true
-    color: "transparent"
     title: "Appunti"
-    flags: Qt.Window | Qt.FramelessWindowHint
     readonly property var d: api.dati()
     property var righe: api.cerca("")
     property int sel: 0
     property bool tutte: false             // tutte le forme, non solo le prime
     readonly property bool pieno: d.tipo !== "vuoto" && d.tipo !== "segreto"
     readonly property bool vecchie: d.tipo === "vuoto" && righe.some(r => r.tipo === "copia")
-    function forma(i) { if (api.forma(i)) Qt.quit(); else visible = false }
+    function forma(i) { if (api.forma(i)) Qt.quit(); else nascondi() }
     function scegli(i) { const r = righe[i]; if (!r) return; api.scegli(r.tipo, r.n); Qt.quit() }
     function muovi(n) { sel = Math.max(0, Math.min(righe.length - 1, sel + n)); lista.positionViewAtIndex(sel, ListView.Contain) }
     Component.onCompleted: q.prendiFuoco()
-    Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: Qt.quit() }
 
-    Glass {
-        anchors.fill: parent; anchors.margins: 12
-        radius: 32; opacityLevel: 0.95; padding: 26
-        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+    Foglio {
+        anchors.fill: parent
         Altezza { id: misura; massima: 780; serve: colonna.implicitHeight; vistaScelta: win.tutte }
         ColumnLayout {
             id: colonna

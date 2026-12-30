@@ -3,11 +3,10 @@ import QtQuick.Layouts
 import Mocha
 
 // Ripristina Mocha OS: tre schede, dalla più leggera alla più profonda. Prima di agire chiede conferma.
-Window {
+Strumento {
     id: win
-    width: 820; height: 684; visible: true; color: "transparent"
     title: "Ripristina Mocha OS"
-    flags: Qt.Window | Qt.FramelessWindowHint
+    occupato: incorso !== ""
     property string conferma: ""            // "ripara" | "inizio" | "riprendi" | "torna"
     onConfermaChanged: if (conferma !== "") annulla.forceActiveFocus()
     property string incorso: ""
@@ -18,7 +17,7 @@ Window {
     property var punti: []
     property bool letti: false
     Component.onCompleted: api.leggi()
-    Shortcut { sequence: "Escape"; onActivated: win.conferma !== "" ? win.conferma = "" : Qt.quit() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: win.conferma !== "" ? win.conferma = "" : Qt.quit() }
     Connections { target: api
         function onFatto(cosa, ok, testo) { win.incorso = ""; win.esitoOk = ok; win.esito = testo }
         function onScelto(p, quando) { win.file = p; win.fileData = quando; win.esito = ""; win.conferma = "riprendi" }
@@ -42,8 +41,8 @@ Window {
         }
     }
 
-    Glass { id: vetro; anchors.fill: parent; anchors.margins: 12; radius: 32; opacityLevel: 0.95; padding: 26
-        DragHandler { target: null; onActiveChanged: if (active) win.startSystemMove() }
+    Foglio { id: vetro;
+        anchors.fill: parent
         ColumnLayout { anchors.fill: parent; spacing: 16
             Testata {
                 icona: "mochaglass-ripristina"; titolo: "Ripristina Mocha OS"; sotto: "I tuoi file e le tue app non vengono toccati."

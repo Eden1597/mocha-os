@@ -6,10 +6,6 @@ import "."
 
 ColumnLayout {
     spacing: 14
-    SectionTitle {
-        Layout.topMargin: 24; Layout.leftMargin: 28; Layout.rightMargin: 28
-        title: "Esplora"; subtitle: "Le app di tutte le sorgenti attive, per categoria."
-    }
     Flow {
         Layout.fillWidth: true; Layout.leftMargin: 28; Layout.rightMargin: 28
         spacing: 8

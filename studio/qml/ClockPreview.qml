@@ -10,6 +10,7 @@ import "../../mochaglass-widgets/org.cristiano.mgclock/contents/ui/modelli.js" a
 ColumnLayout {
     id: pv
     property var v: ({})
+    property string parte: ""          // «vetrina»: solo l'anteprima; «scelte»: solo i modelli
     property color acc: "#b4befe"
     spacing: 12
     readonly property real ritmo: Kirigami.Units.longDuration < 10 ? 0 : Kirigami.Units.longDuration / 250
@@ -27,10 +28,13 @@ ColumnLayout {
     property date now: new Date()
     function segna() { pv.now = new Date(Date.now() + pv.avanti * 60000) }
     onAvantiChanged: segna()
+    signal provato()
+    function prova() { avanti += 1; torna.restart(); provato() }
     Timer { interval: 1000; running: pv.visible; repeat: true; triggeredOnStart: true; onTriggered: pv.segna() }
     Timer { id: torna; interval: 5000; onTriggered: pv.avanti = 0 }
 
     Rectangle {
+        visible: pv.parte !== "scelte"
         Layout.fillWidth: true
         Layout.preferredHeight: width * 0.5
         radius: 16; clip: true; color: Theme.crust
@@ -46,6 +50,7 @@ ColumnLayout {
     }
 
     RowLayout {
+        visible: pv.parte !== "vetrina"
         Layout.fillWidth: true
         spacing: 8
         Repeater {
@@ -55,7 +60,7 @@ ColumnLayout {
                 text: modelData[1]
                 selected: pv.tipo === modelData[0]
                 // l'accento della bozza, come le anteprime
-                color: selected ? pv.acc : Qt.rgba(1, 1, 1, sopra.hovered || activeFocus ? 0.12 : 0.06)
+                color: selected ? Qt.alpha(pv.acc, 0.24) : Qt.rgba(1, 1, 1, sopra.hovered || activeFocus ? 0.12 : 0.06)
                 HoverHandler { id: sopra }
                 activeFocusOnTab: true
                 Accessible.role: Accessible.RadioButton
@@ -72,13 +77,14 @@ ColumnLayout {
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: "Prova il cambio"
-            onClicked: { pv.avanti += 1; torna.restart() }
+            onClicked: pv.prova()
         }
     }
 
     GridLayout {
+        visible: pv.parte !== "vetrina"
         Layout.fillWidth: true
-        columns: 3; rowSpacing: 8; columnSpacing: 8
+        columns: Math.max(3, Math.floor(width / 190)); rowSpacing: 8; columnSpacing: 8
         Repeater {
             model: Modelli.elenco(pv.tipo)
             Rectangle {

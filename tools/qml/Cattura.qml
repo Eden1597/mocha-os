@@ -5,13 +5,9 @@ import QtQuick.Shapes
 import Mocha
 
 // «Cattura»: sei cose da prendere dallo schermo. La finestra sparisce mentre scegli la zona, poi torna e chiede cosa farne.
-Window {
+Strumento {
     id: win
-    width: Math.round(640 * Theme.testo); height: misura.alta
-    visible: false
-    color: "transparent"
     title: "Cattura"
-    flags: Qt.Window | Qt.FramelessWindowHint
     property string scelta: "foto"         // l'ultima usata: Invio la ripete
     property string parte: "zona"
     property var r: ({ cosa: "" })         // cosa è uscito: foto, testo, colore, male; vuoto: si sceglie
@@ -26,17 +22,16 @@ Window {
         { id: "pagina", nome: "Pagina", sotto: "Intera, scorre da sola", segno: "M6 3.5 H18 M6 3.5 V20.5 M18 3.5 V20.5 M12 7.5 V16.5 M8.8 13.5 L12 16.7 L15.2 13.5" },
         { id: "colore", nome: "Colore", sotto: "Di un punto qualsiasi", segno: "M12 3.8 C12 3.8 6 10.3 6 14.4 A6 6 0 0 0 18 14.4 C18 10.3 12 3.8 12 3.8 Z M9 14.8 A3 3 0 0 0 12 17.6" },
         { id: "chiedi", nome: "Chiedi", sotto: "Con Mocha Lens", segno: "M16.5 10.5 A6 6 0 1 1 4.5 10.5 A6 6 0 1 1 16.5 10.5 M15 15 L20 20" }]
-    function fai(cosa) { scelta = cosa; avviso = ""; tel = {}; api.resta(true); visible = false; api.fai(cosa, parte) }
+    function fai(cosa) { scelta = cosa; avviso = ""; tel = {}; api.resta(true); nascondi(); api.fai(cosa, parte) }
     function ancora() { fai(r.cosa === "male" ? scelta : r.cosa) }
     function torna() { r = { cosa: "" }; avviso = ""; Qt.callLater(fuoco) }
     function fuoco() { for (let i = 0; i < griglia.children.length; i++) if (griglia.children[i].d && griglia.children[i].d.id === scelta) griglia.children[i].forceActiveFocus() }
     function di(t, ok) { avviso = t; bene = ok; if (ok) pulito.restart(); else pulito.stop() }
-    function mostra() { visible = true; raise(); requestActivate() }
     Component.onCompleted: {
         const i = api.inizio(); scelta = i.scelta; parte = i.parte
         if (i.subito) fai(i.subito); else { mostra(); fuoco() }
     }
-    Shortcut { sequence: "Escape"; onActivated: win.esito ? win.torna() : Qt.quit() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: win.esito ? win.torna() : Qt.quit() }
     Timer { id: pulito; interval: 5000; onTriggered: win.avviso = "" }
     Connections { target: api
         function onEsito(m) {
@@ -73,15 +68,12 @@ Window {
         MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ts.vai() }
     }
 
-    Glass {
-        anchors.fill: parent; anchors.margins: 12
-        radius: 32; opacityLevel: 0.95; padding: 26
-        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+    Foglio {
+        anchors.fill: parent
         Altezza { id: misura; massima: 720; serve: colonna.implicitHeight; vistaScelta: win.r.cosa }
         ColumnLayout {
             id: colonna
-            anchors { left: parent.left; right: parent.right; top: parent.top }
-            spacing: 16
+            anchors.fill: parent; spacing: 16
             Testata {
                 icona: "mochaglass-cattura"; titolo: "Cattura"
                 sotto: win.r.cosa === "foto" ? "Cosa ne faccio?" : win.esito ? "" : "Cosa prendi dallo schermo?"
@@ -118,12 +110,6 @@ Window {
                 }
             }
             // ---- la foto
-            Rectangle {
-                visible: win.r.cosa === "foto"
-                Layout.fillWidth: true; implicitHeight: 240; radius: 20; color: Qt.rgba(0, 0, 0, 0.25)
-                Image { anchors.fill: parent; anchors.margins: 12; fillMode: Image.PreserveAspectFit; asynchronous: true; cache: false; sourceSize.width: 1100
-                        source: win.r.cosa === "foto" ? "file://" + win.r.file.split("/").map(encodeURIComponent).join("/") : "" }
-            }
             Protagonista {
                 visible: win.r.cosa === "foto"
                 titolo: "Schermata pronta"
@@ -132,6 +118,12 @@ Window {
                 Btn { inverso: true; text: "Disegna"; onClicked: { api.poi("disegna"); Qt.quit() } }
                 Btn { inverso: true; visible: win.tel.id !== undefined; text: "Al telefono"; onClicked: api.poi("telefono") }
                 Btn { inverso: true; text: "Cartella"; onClicked: { api.poi("cartella"); Qt.quit() } }
+            }
+            Rectangle {
+                visible: win.r.cosa === "foto"
+                Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: 240; radius: 20; color: Qt.rgba(0, 0, 0, 0.25)
+                Image { anchors.fill: parent; anchors.margins: 12; fillMode: Image.PreserveAspectFit; asynchronous: true; cache: false; sourceSize.width: 1100
+                        source: win.r.cosa === "foto" ? "file://" + win.r.file.split("/").map(encodeURIComponent).join("/") : "" }
             }
             // ---- il testo
             Protagonista {
@@ -177,6 +169,7 @@ Window {
                 visible: win.r.cosa === "male"
                 titolo: "Non ci sono riuscito"; sotto: win.r.frase || ""
             }
+            Item { visible: win.r.cosa !== "foto"; Layout.fillHeight: true }
             RowLayout {
                 visible: win.esito; spacing: 8
                 Btn { text: win.r.cosa === "male" ? "Riprova" : win.r.cosa === "foto" ? "Un'altra foto" : win.r.cosa === "testo" ? "Un altro testo" : "Un altro colore"; onClicked: win.ancora() }

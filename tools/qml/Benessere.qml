@@ -3,13 +3,9 @@ import QtQuick.Layouts
 import Mocha
 
 // «Acqua e pause»: due promemoria, ognuno col suo interruttore. I tempi compaiono solo quando è acceso.
-Window {
+Strumento {
     id: win
-    width: 620; height: misura.alta
-    visible: true
-    color: "transparent"
     title: "Acqua e pause"
-    flags: Qt.Window | Qt.FramelessWindowHint
     property var c: api.conf()
     property var st: ({})
     property bool attesa: false        // appena acceso: il servizio sta partendo
@@ -22,7 +18,7 @@ Window {
         function onStato(s) { if (s.attesa) { win.attesa = true; return } win.attesa = false; win.st = s }
         function onEsito(t) { win.esito = t } }
     Timer { interval: win.attesa ? 700 : 5000; repeat: true; running: win.visible; onTriggered: api.leggi() }
-    Shortcut { sequence: "Escape"; onActivated: win.fonti ? win.fonti = false : Qt.quit() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: win.fonti ? win.fonti = false : Qt.quit() }
 
     component Tondo: Rectangle {
         id: t
@@ -102,10 +98,8 @@ Window {
         }
     }
 
-    Glass {
-        anchors.fill: parent; anchors.margins: 12
-        radius: 32; opacityLevel: 0.95; padding: 26
-        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+    Foglio {
+        anchors.fill: parent
         Altezza { id: misura; massima: 880; minima: 320; serve: colonna.implicitHeight
                   vistaScelta: [win.fonti, win.c.acqua.attivo, win.c.pausa.attivo].join() }
         Flickable {
@@ -114,14 +108,21 @@ Window {
             onContentHeightChanged: if (win.fonti) contentY = Math.max(0, contentHeight - height)
             onHeightChanged: contentY = win.fonti ? Math.max(0, contentHeight - height) : Math.min(contentY, Math.max(0, contentHeight - height))
             anchors.fill: parent; clip: contentHeight > height; interactive: contentHeight > height
-            contentHeight: colonna.implicitHeight; boundsBehavior: Flickable.StopAtBounds
+            contentHeight: colonna.height; boundsBehavior: Flickable.StopAtBounds
             ColumnLayout {
                 id: colonna
-                width: parent.width; spacing: 16
+                width: parent.width; height: Math.max(implicitHeight, scorri.height); spacing: 16
                 Testata {
                     icona: "mochaglass-benessere"; titolo: "Acqua e pause"
                     sotto: win.accesi === 0 ? "Spenti. Accendi quello che ti serve." : win.accesi === 1 ? "Un promemoria acceso" : "Due promemoria accesi"
                     onChiudi: Qt.quit()
+                }
+                Protagonista {
+                    readonly property string chi: win.c.acqua.attivo ? "acqua" : "pausa"
+                    sopra: win.accesi === 0 ? "" : chi === "acqua" ? "Un bicchiere d'acqua" : "Una pausa in piedi"
+                    titolo: win.accesi === 0 ? "Bevi e alzati ogni tanto" : win.attesa || !win.st[chi] ? "Parto…" : win.st[chi]
+                    sotto: win.accesi === 0 ? "Due promemoria gentili, che aspettano se stai guardando un film o presentando." : ""
+                    Btn { visible: win.accesi > 0; inverso: true; primary: true; text: parent.parent.parent.chi === "acqua" ? "Ho bevuto" : "L'ho fatta"; onClicked: { win.esito = ""; api.fatto(parent.parent.parent.chi) } }
                 }
                 Scheda {
                     tipo: "acqua"; icona: "mochaglass-acqua-symbolic"; titolo: "Un bicchiere d'acqua"
@@ -147,6 +148,7 @@ Window {
                 Txt { Layout.fillWidth: true; visible: win.fonti; size: 13; alpha: 0.75; wrapMode: Text.WordWrap; elide: Text.ElideNone
                       textFormat: Text.StyledText; linkColor: Theme.accent; onLinkActivated: l => Qt.openUrlExternally(l)
                       text: "<b>Acqua.</b> Il <a href='https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/'>servizio sanitario inglese</a> consiglia 6-8 bicchieri di liquidi al giorno, tè e caffè compresi. L'intervallo l'ho ricavato io: 12 ore diviso 8 fa 90 minuti.<br><br><b>Pausa.</b> L'<a href='https://www.hse.gov.uk/msd/dse/work-routine.htm'>ente inglese per la sicurezza sul lavoro</a> dice che 5-10 minuti ogni ora sono meglio di 20 ogni due.<br><br>Sono indicazioni generali, non un consiglio medico: cambia i tempi come ti trovi meglio." }
+                Item { Layout.fillHeight: true }
                 RowLayout {
                     Layout.fillWidth: true; Layout.preferredHeight: 40; spacing: 8
                     Interruttore { visible: win.accesi > 0; on: win.c.suono; nome: "Suono"; onToggled: v => win.metti("", "suono", v) }

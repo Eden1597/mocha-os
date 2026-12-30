@@ -4,13 +4,10 @@ import QtQuick.Controls as QQC2
 import Mocha
 
 // Driver: i dispositivi collegati e cosa serve loro; oppure descrivi un dispositivo e cerco nelle fonti.
-Window {
+Strumento {
     id: win
-    width: 900; height: misura.alta
-    visible: true
-    color: "transparent"
     title: "Driver"
-    flags: Qt.Window | Qt.FramelessWindowHint
+    occupato: inCorso !== ""
     property var dispositivi: null
     property var ricerca: null          // {gruppi, dispositivi}
     property string domanda: ""
@@ -37,7 +34,7 @@ Window {
         function onRiga(l) { const r = win.righe.slice(-5); r.push(l); win.righe = r }
         function onFinito(ok, msg) { win.inCorso = ""; win.esito = msg; win.esitoOk = ok; win.dispositivi = null; api.carica()
                                      if (win.domanda !== "") api.cerca(win.domanda) } }
-    Shortcut { sequence: "Escape"; onActivated: campo.text !== "" ? win.pulisci() : Qt.quit() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: campo.text !== "" ? win.pulisci() : Qt.quit() }
     function cerca() { const t = campo.text.trim(); if (!t) { pulisci(); return }
                        domanda = t; cercando = true; ricerca = null; api.cerca(t) }
     function pulisci() { campo.text = ""; domanda = ""; ricerca = null; cercando = false }
@@ -83,25 +80,30 @@ Window {
                   Tocca { nome: "Pagina di " + (pr.v.titolo || "questo driver"); anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: api.apri(pr.v.link) } }
             Btn { visible: !pr.v.installato && pr.v.disponibile !== false && pr.v.tipo !== "funziona"
                   text: win.inCorso === pr.v.id ? "Installo…" : win.confermare[pr.v.id] ? "Conferma" : pr.v.fw ? "Aggiorna" : "Installa"
-                  primary: !!win.confermare[pr.v.id] || pr.v.tipo !== "comunita"; icon: pr.v.fw ? "update-none" : "download"
+                  primary: !!win.confermare[pr.v.id] || (win.domanda !== "" && pr.v.tipo !== "comunita"); icon: pr.v.fw ? "update-none" : "download"
                   opacity: win.inCorso === "" || win.inCorso === pr.v.id ? 1 : 0.4
                   onClicked: win.installa(pr.v) }
         }
     }
 
-    Glass {
-        anchors.fill: parent; anchors.margins: 12
-        radius: 32; opacityLevel: 0.95; padding: 26
-        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+    Foglio {
+        anchors.fill: parent
         Altezza { id: misura; massima: 780; serve: 9999 }
         ColumnLayout {
             anchors.fill: parent; spacing: 16
             Testata {
                 icona: "mochaglass-driver"; titolo: "Driver"
                 sotto: win.domanda !== "" ? "Risultati per «" + win.domanda + "»"
-                    : win.dispositivi ? win.dispositivi.length + " dispositivi collegati · " + win.dispositivi.filter(d => !d.funziona).length + " senza driver"
+                    : win.dispositivi ? win.dispositivi.length + " dispositivi collegati"
                     : "Guardo cosa c'è collegato…"
                 onChiudi: Qt.quit()
+            }
+            Protagonista {
+                readonly property var senza: (win.dispositivi || []).filter(d => !d.funziona)
+                visible: win.domanda === "" && !!win.dispositivi && win.inCorso === ""
+                titolo: senza.length === 0 ? "Funziona tutto" : senza.length === 1 ? "A un dispositivo manca il driver" : "A " + senza.length + " dispositivi manca il driver"
+                sotto: senza.length ? senza.map(d => d.nome).join(", ") : "Se ne colleghi uno nuovo, lo trovi qui."
+                Btn { visible: parent.parent.parent.senza.length > 0; inverso: true; primary: true; text: "Mostra"; onClicked: lista.positionViewAtIndex(win.dispositivi.findIndex(d => !d.funziona), ListView.Beginning) }
             }
             // campo di ricerca
             Rectangle {

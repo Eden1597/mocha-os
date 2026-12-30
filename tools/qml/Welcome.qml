@@ -6,12 +6,14 @@ import Mocha
 // Benvenuto in Mocha OS: intro animata, poi le prime scelte. Tutto si applica subito e si può saltare.
 Window {
     id: win
-    width: 980; height: 640
+    width: 1080; height: 660
     visible: true
     color: "transparent"
     title: "Benvenuto in Mocha OS"
     flags: Qt.Window | Qt.FramelessWindowHint
     property int page: 0
+    readonly property var passi: ["Ciao", "Sfondo", "Scrivania", "Funzioni", "Programmi", "Altre app", "Scorciatoie", "Fatto"]
+    readonly property bool conColonna: page > 0 && page < pages - 1       // saluto e fine restano a tutto campo
     readonly property int pages: 8
     // sfondo
     property var sfondi: []
@@ -180,7 +182,7 @@ Window {
         property string title
         property string sub
         spacing: 6
-        Txt { text: parent.title; size: 32; display: true; font.weight: Font.DemiBold }
+        Txt { text: parent.title; size: 28; display: true; font.weight: Font.Bold }
         Txt { Layout.fillWidth: true; visible: text !== ""; text: parent.sub; size: 14.5; alpha: 0.7; wrapMode: Text.WordWrap }
     }
     component Alone: Canvas {                // due luci d'accento che si spostano con le pagine, dentro gli angoli tondi
@@ -209,10 +211,40 @@ Window {
         Alone { anchors.fill: parent; anchors.margins: 1 }
         DragHandler { target: null; onActiveChanged: if (active) win.startSystemMove() }
 
+        // la colonna dei passi: a che punto sei, e un clic per tornarci
+        Rectangle {
+            id: colonna
+            x: 1; y: 1; width: 236; height: parent.height - 2; topLeftRadius: 27; bottomLeftRadius: 27
+            color: Theme.alpha(Theme.crust, 0.38)
+            opacity: win.conColonna ? 1 : 0; visible: opacity > 0; enabled: win.conColonna
+            Behavior on opacity { NumberAnimation { duration: Theme.ms(300) } }
+            RowLayout { x: 20; y: 26; width: parent.width - 40; spacing: 12
+                Ico { name: "mochaglass-benvenuto"; px: 38 }
+                ColumnLayout { Layout.fillWidth: true; spacing: 0
+                    Txt { text: "Benvenuto"; size: 15; font.weight: Font.Bold }
+                    Txt { text: "Primo avvio"; size: 12; alpha: 0.65 } } }
+            Column { x: 14; y: 88; width: parent.width - 28; spacing: 4
+                Repeater { model: win.passi
+                    Rectangle {
+                        id: ps
+                        required property string modelData
+                        required property int index
+                        readonly property bool qui: index === win.page
+                        width: parent.width; height: 42; radius: 14
+                        color: qui ? Theme.alpha(Theme.accent, 0.22) : pm.containsMouse ? Theme.alpha(Theme.text, 0.07) : "transparent"
+                        Behavior on color { ColorAnimation { duration: Theme.ms(180) } }
+                        Rectangle { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; radius: 11
+                            color: ps.index < win.page ? Theme.alpha(Theme.accent, 0.28) : "transparent"; border.width: ps.index < win.page ? 0 : 2; border.color: ps.qui ? Theme.accent : Theme.alpha(Theme.text, 0.3)
+                            Txt { anchors.centerIn: parent; text: ps.index < win.page ? "✓" : ps.index + 1; size: 12; font.weight: Font.Bold; color: ps.index <= win.page ? Theme.accent : Theme.text; alpha: ps.index <= win.page ? 1 : 0.65 } }
+                        Txt { x: 46; anchors.verticalCenter: parent.verticalCenter; text: ps.modelData; size: 14; font.weight: ps.qui ? Font.DemiBold : Font.Medium; color: ps.qui ? Theme.accent : Theme.text }
+                        Tocca { id: pm; nome: ps.modelData; raggio: 14; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.go(ps.index) }
+                    } } }
+        }
+
         // pagine
         Item {
             id: viewport
-            anchors.fill: parent; anchors.margins: 52; anchors.topMargin: 46; anchors.bottomMargin: 92
+            anchors.fill: parent; anchors.margins: 36; anchors.topMargin: 36; anchors.bottomMargin: 88; anchors.leftMargin: win.conColonna ? 236 + 36 : 36
             Item {
                 id: strip
                 width: parent.width; height: parent.height
@@ -250,8 +282,19 @@ Window {
                             }
                         }
                         Blocco { viva: pSfondo.viva; n: 1; Layout.fillWidth: true
+                            Rectangle { Layout.fillWidth: true; implicitHeight: 168; radius: 24; color: Theme.accent
+                                Behavior on color { ColorAnimation { duration: Theme.ms(500) } }
+                                readonly property var s: win.sfondi.find(x => x.file === win.sfondo) || null
+                                id: gs
+                                ColumnLayout { anchors { left: parent.left; right: fs.left; verticalCenter: parent.verticalCenter; margins: 22 } spacing: 4
+                                    Txt { visible: !!gs.s; text: "Scelto"; size: 13; color: Theme.alpha(Theme.crust, 0.82) }
+                                    Txt { Layout.fillWidth: true; text: gs.s ? gs.s.nome : "Scegline uno"; size: 26; display: true; font.weight: Font.Bold; color: Theme.crust }
+                                    Txt { Layout.fillWidth: true; visible: win.estendibile; wrapMode: Text.WordWrap; text: "I colori del sistema cambiano insieme allo sfondo."; size: 14; color: Theme.alpha(Theme.crust, 0.86) } }
+                                Image { id: fs; anchors { right: parent.right; top: parent.top; bottom: parent.bottom; margins: 12 } width: 256; asynchronous: true; sourceSize: Qt.size(512, 288)
+                                        source: gs.s && gs.s.mini ? "image://round/" + gs.s.mini + "?r=0.07" : "" } } }
+                        Blocco { viva: pSfondo.viva; n: 2; Layout.fillWidth: true
                             GridLayout {
-                                Layout.fillWidth: true; columns: 4; columnSpacing: 14; rowSpacing: 14
+                                Layout.fillWidth: true; columns: 6; columnSpacing: 12; rowSpacing: 14
                                 Repeater {
                                     model: win.sfondi
                                     ColumnLayout {
@@ -261,10 +304,10 @@ Window {
                                         readonly property bool largo: win.esteso && modelData.larga !== ""
                                         Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: 5
                                         Item {
-                                            Layout.fillWidth: true; Layout.preferredHeight: 88
+                                            Layout.fillWidth: true; Layout.preferredHeight: 60
                                             scale: sm.pressed ? 0.96 : sm.containsMouse ? 1.04 : 1
                                             Behavior on scale { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutBack } }
-                                            Image { anchors.fill: parent; asynchronous: true; sourceSize.width: 206; sourceSize.height: 88
+                                            Image { anchors.fill: parent; asynchronous: true; sourceSize.width: 240; sourceSize.height: 120
                                                     source: sf.modelData.mini ? "image://round/" + (sf.largo ? sf.modelData.larga : sf.modelData.mini) + "?r=0.07" : "" }
                                             Repeater { model: sf.largo ? win.schermi - 1 : 0        // il bordo fra un monitor e l'altro
                                                 Rectangle { required property int index; x: parent.width * (index + 1) / win.schermi - 2; width: 4; height: parent.height; color: win.fondo } }
@@ -284,9 +327,11 @@ Window {
                 Pagina { id: pScriv; i: 2
                     ColumnLayout {
                         anchors.fill: parent; spacing: 20
-                        Blocco { viva: pScriv.viva; Layout.fillWidth: true; Head { Layout.fillWidth: true; title: "Scrivania" } }
+                        Blocco { viva: pScriv.viva; Layout.fillWidth: true; Head { Layout.fillWidth: true; title: "Scrivania"; sub: "Dock e widget. Puoi cambiarli quando vuoi." } }
                         Blocco { viva: pScriv.viva; n: 1; Layout.fillWidth: true
-                            Txt { text: "Dock"; size: 14; font.weight: Font.DemiBold; color: Theme.accent }
+                            Protagonista { Layout.fillWidth: true; sopra: "Dock"
+                                titolo: ({ evita: "Si fa da parte", sempre: "Sempre visibile" })[win.dock] || "Appare quando serve"
+                                sotto: ({ evita: "Sta in basso e si nasconde sotto le finestre.", sempre: "Resta in basso, con le app che usi." })[win.dock] || "Porta il mouse in basso per vederlo." }
                             RowLayout {
                                 Layout.fillWidth: true; spacing: 12
                                 Repeater {
@@ -505,28 +550,13 @@ Window {
         RowLayout {
             id: piede; spacing: 8
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-            anchors.margins: 30; anchors.leftMargin: 52; anchors.rightMargin: 52
+            anchors.margins: 28; anchors.leftMargin: viewport.anchors.leftMargin; anchors.rightMargin: 36
             Txt { text: "Salta"; size: 13.5; alpha: 0.6; opacity: win.page < win.pages - 1 ? 1 : 0
                   Tocca { anchors.fill: parent; anchors.margins: -8; enabled: parent.opacity > 0; cursorShape: Qt.PointingHandCursor; onClicked: win.done() } }
             Item { Layout.fillWidth: true }
             Btn { visible: win.page > 0; text: "Indietro"; onClicked: win.go(win.page - 1) }
             Btn { primary: true; text: win.page === 0 ? "Inizia" : win.page === win.pages - 1 ? "Chiudi" : "Avanti"
                   onClicked: win.page === win.pages - 1 ? win.done() : win.go(win.page + 1) }
-        }
-        // i pallini stanno al centro della finestra, anche quando a destra compare «Indietro»
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: piede.verticalCenter; spacing: 8
-            Repeater {
-                model: win.pages
-                Rectangle {
-                    required property int index
-                    width: index === win.page ? 26 : 8; height: 8; radius: 4
-                    color: index <= win.page ? Theme.accent : Theme.alpha(Theme.text, 0.28)
-                    Behavior on width { NumberAnimation { duration: Theme.ms(300); easing.type: Easing.OutBack } }
-                    Behavior on color { ColorAnimation { duration: Theme.ms(240) } }
-                    MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: win.go(index) }
-                }
-            }
         }
     }
 }

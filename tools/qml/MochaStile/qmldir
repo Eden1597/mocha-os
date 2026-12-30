@@ -1,5 +1,6 @@
 module MochaStile
 import org.kde.desktop auto
+Velo 1.0 Velo.qml
 Icona 1.0 Icona.qml
 Button 1.0 Button.qml
 ToolButton 1.0 ToolButton.qml

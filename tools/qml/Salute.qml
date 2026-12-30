@@ -3,13 +3,10 @@ import QtQuick.Layouts
 import Mocha
 
 // «Salute»: una frase su come sta il PC, il rimedio, e sotto i riquadri che aprono Pulizia, Perché è lento?, Custodia, Driver e Ripristina.
-Window {
+Strumento {
     id: win
-    width: 820; height: misura.alta
-    visible: true
-    color: "transparent"
     title: "Salute"
-    flags: Qt.Window | Qt.FramelessWindowHint
+    occupato: lavoro
     property var v: ({})
     property var g: ({ titolo: "Controllo il PC…", sotto: "Ci vuole qualche secondo.", passi: [], auto: 0, primo: null, bene: false })
     property string ora: ""                // quando ha finito di controllare
@@ -22,10 +19,10 @@ Window {
     // gli altri controlli: una riga sola se vanno bene, una riga per ognuno che no
     readonly property var altri: ["disk", "services", "mocha", "firewall", "scrub"].map(k => v[k]).filter(x => !!x)
     readonly property var guasti: altri.filter(x => x.stato === "bad" || x.stato === "warn")
-    function apri(cosa) { if (!cosa) return; api.apri(cosa); if (cosa !== "store") Qt.quit() }
+    function apri(cosa) { if (!cosa) return; api.apri(cosa) }
     function ricontrolla() { ora = ""; avviso = ""; passi = false; api.carica() }
     Component.onCompleted: api.carica()
-    Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: Qt.quit() }
     Timer { id: pulito; interval: 5000; onTriggered: win.avviso = "" }
     Connections { target: api
         function onVoci(v, g) { win.v = v; win.g = g; if (g.titolo !== "Controllo il PC…" && !win.pronto) win.ora = new Date().toLocaleTimeString(Qt.locale("it_IT"), "HH:mm") }
@@ -64,10 +61,8 @@ Window {
                 Txt { Layout.fillWidth: true; visible: text !== ""; text: rg.sotto; size: 12; alpha: 0.75; textFormat: Text.PlainText } } }
     }
 
-    Glass {
-        anchors.fill: parent; anchors.margins: 12
-        radius: 32; opacityLevel: 0.95; padding: 26
-        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+    Foglio {
+        anchors.fill: parent
         Altezza { id: misura; massima: 780; serve: colonna.implicitHeight; vistaScelta: "" + win.passi + win.lavoro }
         ColumnLayout {
             id: colonna

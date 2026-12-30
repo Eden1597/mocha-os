@@ -42,7 +42,7 @@ PlasmoidItem {
     readonly property var ms: { try { return JSON.parse(Plasmoid.configuration.studioStyle || "{}") || {} } catch (e) { return {} } }
     function sv(k, d) { const x = ms[k]; return (x === undefined || x === null) ? d : x }
     readonly property color fg: Kirigami.Theme.textColor
-    property string page: "home"            // home | all
+    property string page: "home"            // home | all | recenti | spegni
     readonly property bool searching: query.length > 0
     property string query: ""
     property int scelta: -1                 // app scelta con le frecce, -1 = nessuna
@@ -94,7 +94,7 @@ PlasmoidItem {
         fromRight: false
         open: root.aperto
         onClosed: root.aperto = false
-        fullW: root.sv("width", 640)
+        fullW: root.sv("width", 640) + 64      // la colonna di icone
         fullH: root.sv("height", 700)
         Loader { anchors.fill: parent; sourceComponent: root.pannello }
     }
@@ -163,6 +163,25 @@ PlasmoidItem {
                   "baloosearch", "calculator", "unitconverter", "locations", "krunner_recentdocuments"]
         query: root.cercaPronta ? root.query : ""
     }
+    // cosa riprendere: ultimo documento, ultimo gioco, ultima musica
+    readonly property var riprendi: {
+        const o = [], d = documento.item, g = mom.gioco, m = mom.musica
+        if (d) o.push({ tipo: "Documento", titolo: d.nome, sotto: d.dove, icona: d.icona, verbo: "Apri" })
+        if (g) o.push({ tipo: "Gioco · " + g.quando, titolo: g.nome, sotto: "Steam, " + g.quando, icona: "steam", immagine: g.img ? "file://" + g.img : "", verbo: "Gioca", appid: g.appid })
+        if (m) o.push({ tipo: "Musica · " + m.quando, titolo: m.titolo, sotto: m.artista, icona: "media-playback-start", immagine: m.art || "", verbo: "Ascolta" })
+        return o
+    }
+    Instantiator { id: documenti; model: recentDocs; active: root.aperto || count > 0
+        delegate: QtObject { required property int index; required property var model
+            readonly property string nome: model.display || ""; readonly property string dove: model.description || ""; readonly property var icona: model.decoration } 
+        onObjectAdded: documento.leggi(); onObjectRemoved: Qt.callLater(documento.leggi) }
+    QtObject { id: documento; property var item: null; function leggi() { item = documenti.count > 0 ? documenti.objectAt(0) : null } }
+    function riprendiOra(r) {
+        if (r.tipo === "Documento") { launch(recentDocs, 0); return }
+        if (r.appid) sh("xdg-open steam://rungameid/" + r.appid)
+        else sh("python3 " + StandardPaths.writableLocation(StandardPaths.HomeLocation).toString().replace("file://", "") + "/.local/share/mochaglass-widgets/code/musica_app.py avvia")
+        aperto = false
+    }
     readonly property var results: runnerModel.count > 0 ? runnerModel.modelForRow(0) : null
 
     Kicker.RecentUsageModel {
@@ -180,6 +199,10 @@ PlasmoidItem {
         onNewData: source => disconnectSource(source)
     }
     function sh(cmd) { exec.connectSource(cmd) }
+    function sessione(cosa) {
+        aperto = false
+        sh(cosa === "" ? "loginctl lock-session" : "busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt " + cosa)
+    }
     function launch(model, index) {
         model.trigger(index, "", null)
         root.aperto = false
@@ -363,6 +386,7 @@ PlasmoidItem {
         property string sub
         property var icon
         property string image: ""
+        property bool compatto: false
         signal clicked()
         radius: 16
         color: moMa.containsMouse ? Qt.rgba(1, 1, 1, moMa.pressed ? 0.14 : 0.10) : Qt.rgba(1, 1, 1, 0.055)
@@ -374,7 +398,7 @@ PlasmoidItem {
         RowLayout {
             anchors.fill: parent; anchors.margins: 10; spacing: 10
             Item {
-                Layout.preferredWidth: mo.image !== "" ? 84 : 40; Layout.preferredHeight: mo.image !== "" ? 54 : 40
+                Layout.preferredWidth: mo.image !== "" ? (mo.compatto ? 60 : 84) : 40; Layout.preferredHeight: mo.compatto ? 40 : mo.image !== "" ? 54 : 40
                 Image { id: moImg; anchors.fill: parent; source: mo.image; fillMode: Image.PreserveAspectCrop; asynchronous: true; visible: false
                         sourceSize.width: 200 }
                 Kirigami.ShadowedTexture { anchors.fill: parent; radius: 10; source: moImg; visible: mo.image !== "" && moImg.status === Image.Ready }
@@ -416,22 +440,6 @@ PlasmoidItem {
         }
     }
 
-    component RoundButton: Rectangle {
-        id: rb
-        property string icon
-        property string tip
-        property bool danger: false
-        signal clicked()
-        implicitWidth: root.sv("buttonSize", 38); implicitHeight: implicitWidth; radius: implicitWidth / 2
-        color: rbMa.containsMouse ? (danger ? Qt.rgba(0.95, 0.55, 0.66, 0.28) : Qt.rgba(1, 1, 1, 0.15)) : Qt.rgba(1, 1, 1, 0.07)
-        border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.07)
-        Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
-        Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: rb.icon; isMask: true; color: root.fg }
-        MouseArea { id: rbMa; anchors.fill: parent; hoverEnabled: true; onClicked: rb.clicked() }
-        Premi { nome: rb.tip || "Indietro"; tinta: root.accent; onPremuto: rb.clicked() }
-        PC3.ToolTip { text: rb.tip; visible: rbMa.containsMouse && rb.tip !== ""; delay: 500 }
-    }
-
     // ================= menu =================
     fullRepresentation: Item { implicitWidth: 1; implicitHeight: 1 }
     // contenuto del pannello a isola (non è il fullRepresentation di Plasma: niente doppione nascosto)
@@ -456,11 +464,27 @@ PlasmoidItem {
         Keys.onShortcutOverride: e => e.accepted = e.key === Qt.Key_Escape && root.page !== "home"
         Keys.onEscapePressed: { if (root.page !== "home") root.page = "home"; else root.aperto = false }
 
+        // ---- colonna: le pagine in alto, impostazioni e spegnimento in fondo
+        Colonnina {
+            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+            accent: root.accent; fg: root.fg; scelta: root.searching ? "" : root.page
+            voci: [{ id: "home", nome: "Inizio", icona: "go-home-symbolic" },
+                   { id: "all", nome: "Tutte le app", icona: "view-app-grid-symbolic" },
+                   { id: "recenti", nome: "Recenti", icona: "chronometer-symbolic" },
+                   { id: "impostazioni", nome: "Impostazioni", icona: "configure", giu: true, azione: true },
+                   { id: "spegni", nome: "Blocca o spegni", icona: "system-shutdown-symbolic", giu: true }]
+            onPremuta: id => {
+                if (id === "impostazioni") { root.sh("setsid -f python3 \"$HOME/.local/share/mochaglass-tools/mt.py\" impostazioni"); root.aperto = false; return }
+                search.text = ""; root.page = id
+            }
+        }
+
         ColumnLayout {
             id: body
             anchors.fill: parent
             anchors.margins: 18
-            spacing: 16
+            anchors.leftMargin: 64 + 18
+            spacing: 12
             // apertura: con "slide" (predefinito) è l'animazione originale; le altre vengono da OpenFx
             readonly property string openFx: root.sv("openFx", "isola")
             transform: [Scale { origin.x: 0; xScale: ofx.sx; yScale: ofx.sy }, Translate { id: shift; y: body.openFx === "slide" ? 0 : ofx.dy }]
@@ -479,6 +503,133 @@ PlasmoidItem {
                 NumberAnimation { target: body; property: "opacity"; from: 0; to: 1; duration: Math.max(1, (root.sv("anim", 220) * Kirigami.Units.longDuration / 250) * 0.8); easing.type: Easing.OutCubic }
             }
 
+            // ---- testata: chi sei o dove sei, e a destra il momento della giornata
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 12
+            Rectangle {
+                visible: root.page === "home" && !root.searching
+                implicitWidth: 44; implicitHeight: 44; radius: 22
+                color: Qt.alpha(root.accent, 0.25)
+                border.width: 2; border.color: root.accent
+                clip: true
+                Image {
+                    id: face
+                    anchors.fill: parent; anchors.margins: 2
+                    source: kuser.faceIconUrl
+                    sourceSize: Qt.size(width * 2, height * 2)
+                    fillMode: Image.PreserveAspectCrop
+                    visible: false
+                }
+                Kirigami.ShadowedTexture {
+                    anchors.fill: parent; anchors.margins: 2
+                    radius: width / 2
+                    source: face
+                    visible: face.status === Image.Ready
+                }
+                PC3.Label {
+                    anchors.centerIn: parent
+                    visible: face.status !== Image.Ready
+                    text: (kuser.fullName || kuser.loginName).charAt(0).toUpperCase()
+                    font.weight: Font.Bold; color: root.fg
+                }
+                MouseArea { anchors.fill: parent; onClicked: { root.sh("setsid -f systemsettings kcm_users"); root.aperto = false } }
+                Premi { nome: "Il tuo account"; tinta: root.accent; onPremuto: { root.sh("setsid -f systemsettings kcm_users"); root.aperto = false } }
+            }
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 0
+                    PC3.Label {
+                        Layout.fillWidth: true; elide: Text.ElideRight; color: root.fg; font.pixelSize: 24; font.weight: Font.Bold
+                        text: root.searching ? "Cerca" : root.page === "all" ? "Tutte le app" : root.page === "recenti" ? "Recenti" : root.page === "spegni" ? "Blocca o spegni"
+                            : (root.mom.saluto || "Ciao") + ", " + ((kuser.fullName || kuser.loginName).split(" ")[0])
+                    }
+                    PC3.Label {
+                        Layout.fillWidth: true; elide: Text.ElideRight; color: root.fg; opacity: 0.7; font.pixelSize: 13
+                        text: root.searching ? (resultList.count === 1 ? "1 risultato" : resultList.count > 0 ? resultList.count + " risultati" : runnerModel.querying ? "Cerco…" : "Nessun risultato")
+                            : root.page === "all" ? allGrid.count + " installate" : root.page === "recenti" ? "Gli ultimi file che hai aperto"
+                            : root.page === "spegni" ? "Per spegnere ti chiedo conferma" : oggi()
+                        function oggi() { root.aperto; const d = new Date().toLocaleDateString(Qt.locale("it_IT"), "dddd d MMMM"); return d.charAt(0).toUpperCase() + d.slice(1) }
+                    }
+                }
+                Rectangle {
+                    visible: root.page === "home" && !root.searching && momLbl.text !== ""
+                    implicitWidth: momLbl.implicitWidth + 22; implicitHeight: 28; radius: 14
+                    color: Qt.alpha(root.accent, 0.18); border.width: 1; border.color: Qt.alpha(root.accent, 0.4)
+                    PC3.Label { id: momLbl; anchors.centerIn: parent; color: root.fg; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize)
+                                text: (root.mom.momento || "") + (root.mom.modo ? " · " + root.mom.modo : "") }
+                }
+            }
+
+            // ---- ricerca
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: root.sv("searchHeight", 48)
+                radius: Math.min(height / 2, root.sv("searchRadius", 24))
+                color: Qt.rgba(1, 1, 1, search.activeFocus ? root.sv("glass", 0.07) + 0.03 : root.sv("glass", 0.07))
+                border.width: 1.5
+                border.color: search.activeFocus ? Qt.alpha(root.accent, 0.75) : Qt.rgba(1, 1, 1, 0.08)
+                Behavior on border.color { ColorAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 16
+                    anchors.rightMargin: 12
+                    spacing: 10
+                    Kirigami.Icon { implicitWidth: 18; implicitHeight: 18; source: "search"; isMask: true; color: search.activeFocus ? root.accent : root.fg; opacity: 0.9 }
+                    QQC2.TextField {
+                        id: search
+                        Layout.fillWidth: true
+                        background: null
+                        color: root.fg
+                        placeholderText: (elenco ? "Scrivi per cercare" : "Scrivi per cercare · Tab per tutte le app")
+                        placeholderTextColor: Qt.alpha(root.fg, 0.5)
+                        font.pointSize: Kirigami.Theme.defaultFont.pointSize + 1.5
+                        selectByMouse: true
+                        onTextChanged: { resultList.mossa = false; root.query = text }
+                        Keys.onEscapePressed: event => {
+                            if (text !== "") text = ""
+                            else if (root.page !== "home") root.page = "home"
+                            else root.aperto = false
+                        }
+                        Keys.onEnterPressed: e => Keys.returnPressed(e)
+                        Keys.onReturnPressed: {
+                            if (root.searching && root.results && root.results.count > 0)
+                                root.launch(root.results, Math.max(0, resultList.currentIndex))
+                            else if (!root.searching && root.scelta >= 0)
+                                root.launch(root.page === "all" ? root.allApps : root.favorites, root.scelta)
+                        }
+                        // le frecce girano tra le app senza lasciare la ricerca: appena scrivi, cerchi
+                        function gira(d) {
+                            if (root.page !== "all" && root.page !== "home") return
+                            const g = root.page === "all" ? allGrid : favGrid, col = root.sv("columns", 6)
+                            const n = root.page === "all" ? g.count : Math.min(g.count, 2 * col)      // in casa si vedono due righe
+                            if (n < 1) return
+                            if (root.scelta < 0) root.scelta = 0
+                            else if (root.scelta + d < 0) { if (d < -1) root.scelta = -1 }
+                            else if (root.scelta + d < n) root.scelta += d
+                            else if (d > 1 && Math.floor(root.scelta / col) < Math.floor((n - 1) / col)) root.scelta = n - 1
+                            if (root.page === "all" && root.scelta >= 0) allGrid.positionViewAtIndex(root.scelta, GridView.Contain)
+                        }
+                        Keys.onLeftPressed: e => { if (!root.searching && root.scelta >= 0) gira(-1); else e.accepted = false }
+                        Keys.onRightPressed: e => { if (!root.searching && root.scelta >= 0) gira(1); else e.accepted = false }
+                        Keys.onBacktabPressed: { root.scelta = -1; const p = nextItemInFocusChain(false); if (p) p.forceActiveFocus(Qt.BacktabFocusReason) }
+                        // in «Recenti» e «Blocca o spegni» Tab e Giù entrano nell'elenco
+                        function entra() { const p = nextItemInFocusChain(true); if (p) p.forceActiveFocus(Qt.TabFocusReason) }
+                        readonly property bool elenco: !root.searching && root.page !== "home" && root.page !== "all"
+                        Keys.onTabPressed: if (elenco) entra(); else root.page = root.page === "all" ? "home" : "all"
+                        Keys.onDownPressed: if (root.searching) { resultList.mossa = true; resultList.incrementCurrentIndex() } else if (elenco) entra(); else gira(root.sv("columns", 6))
+                        Keys.onUpPressed: if (root.searching) { resultList.mossa = true; resultList.decrementCurrentIndex() } else if (root.scelta >= 0) gira(-root.sv("columns", 6))
+                    }
+                    Rectangle {
+                        visible: search.text !== ""
+                        implicitWidth: 24; implicitHeight: 24; radius: 12
+                        color: clrMa.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
+                        Kirigami.Icon { anchors.centerIn: parent; width: 14; height: 14; source: "edit-clear-symbolic"; isMask: true; color: root.fg }
+                        MouseArea { id: clrMa; anchors.fill: parent; hoverEnabled: true; onClicked: { search.text = ""; search.forceActiveFocus() } }
+                        Premi { nome: "Cancella la ricerca"; tinta: root.accent; onPremuto: { search.text = ""; search.forceActiveFocus() } }
+                    }
+                }
+            }
+
             // ---- contenuto
             Item {
                 Layout.fillWidth: true
@@ -493,50 +644,31 @@ PlasmoidItem {
                     opacity: !root.searching && root.page === "home" ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
 
+                    // cosa riprendere: la prima nel riquadro pieno, le altre accanto
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: 10
-                        PC3.Label { text: (root.mom.saluto || "Ciao") + ", " + ((kuser.fullName || kuser.loginName).split(" ")[0])
-                                    font.pointSize: Kirigami.Theme.defaultFont.pointSize + 6; font.weight: Font.DemiBold; color: root.fg }
-                        Item { Layout.fillWidth: true }
-                        Rectangle {
-                            implicitWidth: momLbl.implicitWidth + 22; implicitHeight: 28; radius: 14
-                            color: Qt.alpha(root.accent, 0.18); border.width: 1; border.color: Qt.alpha(root.accent, 0.4)
-                            PC3.Label { id: momLbl; anchors.centerIn: parent; color: root.fg; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize)
-                                        text: (root.mom.momento || "") + (root.mom.modo ? " · " + root.mom.modo : "") }
-                        }
-                    }
-
-                    readonly property bool daRiprendere: recentDocs.count > 0 || !!root.mom.gioco || !!root.mom.musica
-                    SectionTitle { visible: parent.daRiprendere; text: "Riprendi"; Layout.topMargin: 4 }
-                    RowLayout {
-                        visible: parent.daRiprendere
-                        Layout.fillWidth: true
+                        visible: root.riprendi.length > 0
+                        Layout.fillHeight: false; Layout.preferredHeight: 132; Layout.maximumHeight: 132
                         spacing: 8
-                        // ultimo documento
-                        Repeater {
-                            model: recentDocs
-                            delegate: Loader {
-                                active: index === 0; visible: active
-                                Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: 76
-                                sourceComponent: Moment { kind: "Documento"; title: model.display; sub: model.description || ""; icon: model.decoration
-                                                          onClicked: root.launch(recentDocs, index) }
+                        Protagonista {
+                            readonly property var r: root.riprendi[0] || ({})
+                            Layout.preferredWidth: 3; Layout.preferredHeight: 132; Layout.fillHeight: true
+                            accent: root.accent
+                            sopra: "Riprendi"; titolo: r.titolo || ""; sotto: r.sotto || ""; icona: r.icona || ""
+                            azioni: [{ nome: r.verbo || "Apri", fai: () => root.riprendiOra(r) }]
+                        }
+                        ColumnLayout {
+                            visible: root.riprendi.length > 1
+                            Layout.fillWidth: true; Layout.preferredWidth: 2; Layout.preferredHeight: 132; spacing: 8
+                            Repeater {
+                                model: root.riprendi.slice(1, 3)
+                                Moment {
+                                    required property var modelData
+                                    Layout.fillWidth: true; Layout.fillHeight: true; compatto: true
+                                    kind: modelData.tipo; title: modelData.titolo; sub: ""; image: modelData.immagine || ""; icon: modelData.icona
+                                    onClicked: root.riprendiOra(modelData)
+                                }
                             }
-                        }
-                        Moment {
-                            visible: !!root.mom.gioco
-                            Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: 76
-                            kind: "Gioco · " + (root.mom.gioco ? root.mom.gioco.quando : ""); title: root.mom.gioco ? root.mom.gioco.nome : ""
-                            sub: "Steam"; image: root.mom.gioco && root.mom.gioco.img ? "file://" + root.mom.gioco.img : ""; icon: "steam"
-                            onClicked: { root.sh("xdg-open steam://rungameid/" + root.mom.gioco.appid); root.aperto = false }
-                        }
-                        Moment {
-                            visible: !!root.mom.musica
-                            Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: 76
-                            kind: "Musica · " + (root.mom.musica ? root.mom.musica.quando : ""); title: root.mom.musica ? root.mom.musica.titolo : ""
-                            sub: root.mom.musica ? root.mom.musica.artista : ""; image: root.mom.musica ? (root.mom.musica.art || "") : ""; icon: "media-playback-start"
-                            onClicked: { root.sh("python3 " + StandardPaths.writableLocation(StandardPaths.HomeLocation).toString().replace("file://", "")
-                                                 + "/.local/share/mochaglass-widgets/code/musica_app.py avvia"); root.aperto = false }
                         }
                     }
 
@@ -608,12 +740,6 @@ PlasmoidItem {
                     visible: opacity > 0
                     opacity: !root.searching && root.page === "all" ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        RoundButton { icon: "go-previous-symbolic"; implicitWidth: 30; implicitHeight: 30; radius: 15; onClicked: root.page = "home" }
-                        PC3.Label { text: "Tutte le app"; font.weight: Font.DemiBold; font.pointSize: Kirigami.Theme.defaultFont.pointSize + 1; color: root.fg; Layout.leftMargin: 6 }
-                        Item { Layout.fillWidth: true }
-                    }
                     GridView {
                         id: allGrid
                         Layout.fillWidth: true
@@ -630,6 +756,72 @@ PlasmoidItem {
                             label: model.display
                             icon: model.decoration
                             favId: model.favoriteId || ""
+                        }
+                    }
+                }
+
+                // RECENTI
+                ListView {
+                    id: recentiList
+                    anchors.fill: parent
+                    visible: opacity > 0
+                    opacity: !root.searching && root.page === "recenti" ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
+                    clip: true; spacing: 2; boundsBehavior: Flickable.StopAtBounds
+                    model: recentDocs
+                    QQC2.ScrollBar.vertical: PC3.ScrollBar {}
+                    delegate: Rectangle {
+                        width: recentiList.width; height: 54; radius: 14
+                        color: reMa.containsMouse ? Qt.rgba(1, 1, 1, reMa.pressed ? 0.14 : 0.08) : "transparent"
+                        Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
+                        RowLayout {
+                            anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12; spacing: 12
+                            Kirigami.Icon { Layout.preferredWidth: 32; Layout.preferredHeight: 32; source: model.decoration }
+                            ColumnLayout {
+                                Layout.fillWidth: true; spacing: 0
+                                PC3.Label { Layout.fillWidth: true; text: model.display; textFormat: Text.PlainText; elide: Text.ElideRight; color: root.fg; font.weight: Font.DemiBold }
+                                PC3.Label { Layout.fillWidth: true; text: model.description || ""; textFormat: Text.PlainText; elide: Text.ElideMiddle; opacity: 0.6; color: root.fg
+                                            font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); visible: text !== "" }
+                            }
+                        }
+                        MouseArea { id: reMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.launch(recentDocs, index) }
+                        Premi { anchors.margins: 3; raggio: 11; nome: model.display || ""; tinta: root.accent; onPremuto: root.launch(recentDocs, index) }
+                    }
+                    PC3.Label { anchors.centerIn: parent; visible: recentiList.count === 0; text: "Nessun file aperto di recente"; opacity: 0.6 }
+                }
+
+                // BLOCCA O SPEGNI
+                ColumnLayout {
+                    anchors { left: parent.left; right: parent.right; top: parent.top }
+                    spacing: 8
+                    visible: opacity > 0
+                    opacity: !root.searching && root.page === "spegni" ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
+                    Protagonista {
+                        accent: root.accent; titolo: "Spegni il PC"; sotto: "Chiudi prima i file che stai scrivendo."
+                        azioni: [{ nome: "Spegni", fai: () => root.sessione("promptShutDown") }]
+                    }
+                    Repeater {
+                        model: [{ nome: "Blocca", sotto: "Le app restano aperte", icona: "system-lock-screen-symbolic", cosa: "" },
+                                { nome: "Riavvia", sotto: "Spegne e riaccende", icona: "system-reboot-symbolic", cosa: "promptReboot" },
+                                { nome: "Esci", sotto: "Torna alla schermata di accesso", icona: "system-log-out-symbolic", cosa: "promptLogout" }]
+                        Rectangle {
+                            id: ses
+                            required property var modelData
+                            Layout.fillWidth: true; implicitHeight: 60; radius: 16
+                            color: Qt.rgba(1, 1, 1, sesMa.pressed ? 0.14 : sesMa.containsMouse ? 0.10 : 0.055); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.07)
+                            Behavior on color { ColorAnimation { duration: 120 * Kirigami.Units.longDuration / 250 } }
+                            RowLayout {
+                                anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; spacing: 14
+                                Kirigami.Icon { implicitWidth: 20; implicitHeight: 20; source: ses.modelData.icona; isMask: true; color: root.fg }
+                                ColumnLayout {
+                                    Layout.fillWidth: true; spacing: 0
+                                    PC3.Label { Layout.fillWidth: true; text: ses.modelData.nome; color: root.fg; font.weight: Font.DemiBold }
+                                    PC3.Label { Layout.fillWidth: true; text: ses.modelData.sotto; color: root.fg; opacity: 0.7; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
+                                }
+                            }
+                            MouseArea { id: sesMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.sessione(ses.modelData.cosa) }
+                            Premi { nome: ses.modelData.nome; tinta: root.accent; onPremuto: root.sessione(ses.modelData.cosa) }
                         }
                     }
                 }
@@ -660,8 +852,10 @@ PlasmoidItem {
                     Connections { target: runnerModel; function onQueryingChanged() { if (!runnerModel.querying) resultList.scegli() } }
                     QQC2.ScrollBar.vertical: PC3.ScrollBar {}
                     highlightMoveDuration: 120
-                    highlight: Rectangle { radius: 14; color: Qt.alpha(root.accent, 0.22); border.width: 1; border.color: Qt.alpha(root.accent, 0.45) }
+                    highlight: Rectangle { radius: 14; color: root.accent }
                     delegate: Item {
+                        readonly property color tinta: ListView.isCurrentItem ? "#11111b" : root.fg
+                        id: riga
                         width: resultList.width
                         height: 54
                         RowLayout {
@@ -671,9 +865,9 @@ PlasmoidItem {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 0
-                                PC3.Label { Layout.fillWidth: true; text: model.display; elide: Text.ElideRight; color: root.fg; font.weight: index === resultList.currentIndex ? Font.DemiBold : Font.Normal }
-                                PC3.Label { Layout.fillWidth: true; text: model.description || ""; elide: Text.ElideRight; opacity: 0.6
-                                            font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); visible: text !== ""; color: root.fg }
+                                PC3.Label { Layout.fillWidth: true; text: model.display; elide: Text.ElideRight; color: riga.tinta; font.weight: index === resultList.currentIndex ? Font.DemiBold : Font.Normal }
+                                PC3.Label { Layout.fillWidth: true; text: model.description || ""; elide: Text.ElideRight; opacity: 0.75
+                                            font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); visible: text !== ""; color: riga.tinta }
                             }
                         }
                         MouseArea {
@@ -691,125 +885,6 @@ PlasmoidItem {
                 }
             }
 
-            // ---- ricerca
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: root.sv("searchHeight", 48)
-                radius: Math.min(height / 2, root.sv("searchRadius", 24))
-                color: Qt.rgba(1, 1, 1, search.activeFocus ? root.sv("glass", 0.07) + 0.03 : root.sv("glass", 0.07))
-                border.width: 1.5
-                border.color: search.activeFocus ? Qt.alpha(root.accent, 0.75) : Qt.rgba(1, 1, 1, 0.08)
-                Behavior on border.color { ColorAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 12
-                    spacing: 10
-                    Kirigami.Icon { implicitWidth: 18; implicitHeight: 18; source: "search"; isMask: true; color: search.activeFocus ? root.accent : root.fg; opacity: 0.9 }
-                    QQC2.TextField {
-                        id: search
-                        Layout.fillWidth: true
-                        background: null
-                        color: root.fg
-                        placeholderText: "Scrivi per cercare · Tab per tutte le app"
-                        placeholderTextColor: Qt.alpha(root.fg, 0.5)
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize + 1.5
-                        selectByMouse: true
-                        onTextChanged: { resultList.mossa = false; root.query = text }
-                        Keys.onEscapePressed: event => {
-                            if (text !== "") text = ""
-                            else if (root.page !== "home") root.page = "home"
-                            else root.aperto = false
-                        }
-                        Keys.onEnterPressed: e => Keys.returnPressed(e)
-                        Keys.onReturnPressed: {
-                            if (root.searching && root.results && root.results.count > 0)
-                                root.launch(root.results, Math.max(0, resultList.currentIndex))
-                            else if (!root.searching && root.scelta >= 0)
-                                root.launch(root.page === "all" ? root.allApps : root.favorites, root.scelta)
-                        }
-                        // le frecce girano tra le app senza lasciare la ricerca: appena scrivi, cerchi
-                        function gira(d) {
-                            const g = root.page === "all" ? allGrid : favGrid, col = root.sv("columns", 6)
-                            const n = root.page === "all" ? g.count : Math.min(g.count, 2 * col)      // in casa si vedono due righe
-                            if (n < 1) return
-                            if (root.scelta < 0) root.scelta = 0
-                            else if (root.scelta + d < 0) { if (d < -1) root.scelta = -1 }
-                            else if (root.scelta + d < n) root.scelta += d
-                            else if (d > 1 && Math.floor(root.scelta / col) < Math.floor((n - 1) / col)) root.scelta = n - 1
-                            if (root.page === "all" && root.scelta >= 0) allGrid.positionViewAtIndex(root.scelta, GridView.Contain)
-                        }
-                        Keys.onLeftPressed: e => { if (!root.searching && root.scelta >= 0) gira(-1); else e.accepted = false }
-                        Keys.onRightPressed: e => { if (!root.searching && root.scelta >= 0) gira(1); else e.accepted = false }
-                        Keys.onBacktabPressed: { root.scelta = -1; const p = nextItemInFocusChain(false); if (p) p.forceActiveFocus(Qt.BacktabFocusReason) }
-                        Keys.onTabPressed: root.page = root.page === "all" ? "home" : "all"
-                        Keys.onDownPressed: if (root.searching) { resultList.mossa = true; resultList.incrementCurrentIndex() } else gira(root.sv("columns", 6))
-                        Keys.onUpPressed: if (root.searching) { resultList.mossa = true; resultList.decrementCurrentIndex() } else if (root.scelta >= 0) gira(-root.sv("columns", 6))
-                    }
-                    Rectangle {
-                        visible: search.text !== ""
-                        implicitWidth: 24; implicitHeight: 24; radius: 12
-                        color: clrMa.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
-                        Kirigami.Icon { anchors.centerIn: parent; width: 14; height: 14; source: "edit-clear-symbolic"; isMask: true; color: root.fg }
-                        MouseArea { id: clrMa; anchors.fill: parent; hoverEnabled: true; onClicked: { search.text = ""; search.forceActiveFocus() } }
-                        Premi { nome: "Cancella la ricerca"; tinta: root.accent; onPremuto: { search.text = ""; search.forceActiveFocus() } }
-                    }
-                }
-            }
-
-            // ---- piede: utente + sessione
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: 60
-                radius: 22
-                color: Qt.rgba(1, 1, 1, 0.06)
-                border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.07)
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 10
-                    Rectangle {
-                        implicitWidth: 40; implicitHeight: 40; radius: 20
-                        color: Qt.alpha(root.accent, 0.25)
-                        border.width: 2; border.color: root.accent
-                        clip: true
-                        Image {
-                            id: face
-                            anchors.fill: parent; anchors.margins: 2
-                            source: kuser.faceIconUrl
-                            sourceSize: Qt.size(width * 2, height * 2)
-                            fillMode: Image.PreserveAspectCrop
-                            visible: false
-                        }
-                        Kirigami.ShadowedTexture {
-                            anchors.fill: parent; anchors.margins: 2
-                            radius: width / 2
-                            source: face
-                            visible: face.status === Image.Ready
-                        }
-                        PC3.Label {
-                            anchors.centerIn: parent
-                            visible: face.status !== Image.Ready
-                            text: (kuser.fullName || kuser.loginName).charAt(0).toUpperCase()
-                            font.weight: Font.Bold; color: root.fg
-                        }
-                        MouseArea { anchors.fill: parent; onClicked: { root.sh("setsid -f systemsettings kcm_users"); root.aperto = false } }
-                        Premi { nome: "Il tuo account"; tinta: root.accent; onPremuto: { root.sh("setsid -f systemsettings kcm_users"); root.aperto = false } }
-                    }
-                    ColumnLayout { Layout.maximumWidth: 9999;
-                        spacing: 0
-                        Layout.fillWidth: true
-                        PC3.Label { text: kuser.fullName || kuser.loginName; font.weight: Font.DemiBold; color: root.fg }
-                        PC3.Label { text: kuser.host || ""; opacity: 0.6; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); color: root.fg; visible: text !== "" }
-                    }
-                    RoundButton { icon: "configure"; tip: "Impostazioni di sistema"; onClicked: { root.sh("setsid -f systemsettings"); root.aperto = false } }
-                    RoundButton { icon: "system-lock-screen"; tip: "Blocca"; onClicked: { root.aperto = false; root.sh("loginctl lock-session") } }
-                    RoundButton { icon: "system-log-out"; tip: "Esci"; onClicked: { root.aperto = false; root.sh("busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptLogout") } }
-                    RoundButton { icon: "system-reboot"; tip: "Riavvia"; onClicked: { root.aperto = false; root.sh("busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptReboot") } }
-                    RoundButton { icon: "system-shutdown"; tip: "Spegni"; danger: true; onClicked: { root.aperto = false; root.sh("busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptShutDown") } }
-                }
-            }
         }
     }
 }

@@ -13,11 +13,6 @@ ColumnLayout {
     Connections { target: win; function onQueryChanged() { if (page.visible) { store.searchCopr(win.query); store.searchGithub(win.query) } } }
     Connections { target: store; function onSourcesChanged() { if (page.visible) store.searchCopr(win.query) } }
 
-    SectionTitle {
-        Layout.topMargin: 24; Layout.leftMargin: 28; Layout.rightMargin: 28
-        title: "Risultati per «" + win.query + "»"
-        subtitle: page.results.length >= 200 ? "Mostro i primi 200: affina la ricerca." : page.results.length + " app"
-    }
     AppGrid {
         id: grid
         Layout.fillWidth: true

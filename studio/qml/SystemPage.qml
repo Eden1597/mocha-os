@@ -47,14 +47,11 @@ Item {
 
     QQC2.ScrollView {
         anchors.fill: parent
-        contentWidth: availableWidth
+        contentWidth: availableWidth; rightPadding: 0
         ColumnLayout {
-            width: Math.min(parent.width - 48, 900)
-            x: 24
+            width: parent.width - 44
+            x: 22
             spacing: 16
-            Item { implicitHeight: 8 }
-            QQC2.Label { text: "Store e avvio"; font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold; color: Theme.text }
-            Note { text: "Aggiornamenti, Mocha Store, snapshot del sistema e aspetto dell'avvio, tutto in un posto." }
 
             // ---- aggiornamenti
             Card {

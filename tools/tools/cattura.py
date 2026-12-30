@@ -185,4 +185,4 @@ def main(cmd, args):
                     self.detto.emit("Il telefono non risponde" if male else "Pronta: apri Mocha sul telefono", not male)
                 threading.Thread(target=manda, daemon=True).start()
 
-    return core.run("Cattura", Api())
+    return core.run("Cattura", Api(), da_sola=bool(subito))       # col tasto Stamp non si tocca quello che stai facendo in «Strumenti»

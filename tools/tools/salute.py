@@ -256,10 +256,9 @@ def main(cmd, args):
 
         @Slot(str)
         def apri(self, cosa):
-            """Apre lo strumento al posto di questa finestra (lo Store invece accanto)."""
+            """Passa allo strumento nella stessa finestra (lo Store invece si apre accanto)."""
             if cosa in STRUMENTI:
-                subprocess.Popen([sys.executable, os.path.join(core.HERE, "mt.py"), cosa], env=dict(os.environ, MOCHA_DA="salute"), start_new_session=True,
-                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                core.run.ospite.vai(cosa)
             elif cosa == "store":
                 subprocess.Popen([sys.executable, STORE], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 

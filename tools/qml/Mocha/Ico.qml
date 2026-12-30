@@ -17,7 +17,9 @@ Item {
         visible: !i.tinta_; layer.enabled: i.tinta_
         sourceSize.width: i.px * 2; sourceSize.height: i.px * 2
         source: i.name === "" ? "" : "image://icon/" + i.name
-        smooth: true; asynchronous: true
+        smooth: true
+        // Store e Studio usano anche le icone di Kirigami, e KIconLoader non regge due fili insieme: lì si leggono nel filo della finestra
+        asynchronous: typeof iconeSubito === "undefined"
     }
     Loader {
         anchors.fill: parent; active: i.tinta_

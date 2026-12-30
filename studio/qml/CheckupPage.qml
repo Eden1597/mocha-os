@@ -32,51 +32,16 @@ Item {
 
     QQC2.ScrollView {
         anchors.fill: parent
-        contentWidth: availableWidth
+        contentWidth: availableWidth; rightPadding: 0
         ColumnLayout {
-            width: Math.min(parent.width - 48, 900)
-            x: 24
+            width: parent.width - 44
+            x: 22
             spacing: 16
-            Item { implicitHeight: 8 }
-
-            // ---- riepilogo
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: head.implicitHeight + 40
-                radius: 20
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: Qt.alpha(page.stateColor[page.sum.state] || page.accent, 0.22) }
-                    GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.04) }
-                }
-                border.color: Qt.rgba(1, 1, 1, 0.08)
-                RowLayout {
-                    id: head
-                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 22 }
-                    spacing: 18
-                    Rectangle {
-                        implicitWidth: 56; implicitHeight: 56; radius: 28
-                        color: Qt.alpha(page.stateColor[page.sum.state] || page.accent, 0.25)
-                        Kirigami.Icon {
-                            id: statoIco
-                            anchors.centerIn: parent; implicitWidth: 28; implicitHeight: 28; isMask: true
-                            color: page.stateColor[page.sum.state] || page.accent
-                            source: chk.busy ? "view-refresh-symbolic" : (page.stateIcon[page.sum.state] || "system-search-symbolic")
-                            RotationAnimation on rotation { running: chk.busy; onStopped: statoIco.rotation = 0; from: 0; to: 360; duration: 1200; loops: Animation.Infinite }
-                        }
-                    }
-                    ColumnLayout { Layout.maximumWidth: 9999;
-                        Layout.fillWidth: true; spacing: 2
-                        QQC2.Label { font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold; color: Theme.text; text: chk.headline }
-                        QQC2.Label {
-                            opacity: 0.75
-                            text: page.r.checkedAt ? "Controllato alle " + new Date(page.r.checkedAt * 1000).toLocaleTimeString(Qt.locale(), "HH:mm")
-                                                     + (page.r.versions ? "  ·  Fedora " + page.r.versions.fedora + ", Plasma " + page.r.versions.plasma + ", kernel " + page.r.versions.kernel : "")
-                                                   : "Disco, aggiornamenti, snapshot, servizi, firewall e Mocha OS"
-                        }
-                    }
-                    QQC2.Button { text: "Ricontrolla"; icon.name: "view-refresh"; enabled: !chk.busy; onClicked: chk.refresh() }
-                }
+            Protagonista {
+                sopra: page.r.checkedAt ? "Controllato alle " + new Date(page.r.checkedAt * 1000).toLocaleTimeString(Qt.locale(), "HH:mm") : ""
+                titolo: chk.headline
+                sotto: page.r.versions ? "Fedora " + page.r.versions.fedora + ", Plasma " + page.r.versions.plasma + ", kernel " + page.r.versions.kernel : ""
+                Btn { inverso: true; primary: true; text: chk.busy ? "Controllo…" : "Ricontrolla"; enabled: !chk.busy; opacity: enabled ? 1 : 0.45; onClicked: chk.refresh() }
             }
 
             // ---- cosa e' cambiato (dopo un aggiornamento grosso)

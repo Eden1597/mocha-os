@@ -6,17 +6,14 @@ import "."
 
 QQC2.ScrollView {
     id: page
-    contentWidth: availableWidth
+    contentWidth: availableWidth; rightPadding: 0
     property var pending: null
 
     ColumnLayout {
         width: page.availableWidth
         spacing: 14
-        SectionTitle {
-            Layout.topMargin: 24; Layout.leftMargin: 28; Layout.rightMargin: 28
-            title: "Sorgenti"
-            subtitle: "Scegli da dove può arrivare il software. Attivare un repository richiede la tua autorizzazione nel dialogo di sistema."
-        }
+        QQC2.Label { Layout.fillWidth: true; Layout.leftMargin: 28; Layout.rightMargin: 28; wrapMode: Text.Wrap; color: Theme.subtext
+                     text: "Quando attivi un repository, il sistema ti chiede la password." }
         Repeater {
             model: store.sources
             delegate: GlassCard {

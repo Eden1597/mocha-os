@@ -3,45 +3,29 @@ import QtQuick.Layouts
 import Mocha
 
 // Tempo d'uso degli ultimi 7 giorni: barre per giorno, app piu' usate, confronto con la settimana prima.
-Window {
+Strumento {
     id: win
-    width: 760; height: 560
-    visible: true
-    color: "transparent"
     title: d.title
-    flags: Qt.Window | Qt.FramelessWindowHint
     property var d: api.data()
     readonly property int maxDay: Math.max(1, ...d.days.map(x => x.secs))
     function fmt(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60)
                       return h > 0 ? h + " h " + (m < 10 ? "0" : "") + m : m + " min" }
-    Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: Qt.quit() }
 
-    Glass {
-        anchors.fill: parent; anchors.margins: 12
-        radius: 32; opacityLevel: 0.95; padding: 26
-        opacity: 0; Component.onCompleted: opacity = 1
-        Behavior on opacity { NumberAnimation { duration: Theme.ms(240) } }
-        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+    Foglio {
+        anchors.fill: parent
         ColumnLayout {
             anchors.fill: parent; spacing: 16
             Testata { icona: "mochaglass-tempo"; titolo: win.d.title; sotto: "Ultimi 7 giorni"; onChiudi: Qt.quit() }
-            RowLayout {
-                spacing: 34
-                ColumnLayout { spacing: 0
-                    Txt { text: win.fmt(win.d.total); size: 28; display: true; font.weight: Font.DemiBold; color: Theme.accent }
-                    Txt { text: "in totale"; size: 12; alpha: 0.6 } }
-                ColumnLayout { spacing: 0
-                    Txt { text: win.fmt(win.d.avg); size: 28; display: true; font.weight: Font.DemiBold }
-                    Txt { text: "media al giorno"; size: 12; alpha: 0.6 } }
-                ColumnLayout { spacing: 0; visible: win.d.prev > 0
-                    readonly property real diff: (win.d.total - win.d.prev) / Math.max(1, win.d.prev)
-                    Txt { text: (parent.diff >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(parent.diff * 100)) + "%"; size: 28; display: true
-                          font.weight: Font.DemiBold; color: parent.diff > 0 ? Theme.yellow : Theme.green }
-                    Txt { text: "rispetto alla settimana prima"; size: 12; alpha: 0.6 } }
+            Protagonista {
+                readonly property real diff: (win.d.total - win.d.prev) / Math.max(1, win.d.prev)
+                readonly property int punti: Math.abs(Math.round(diff * 100))
+                titolo: win.fmt(win.d.total)
+                sotto: "In media " + win.fmt(win.d.avg) + " al giorno" + (win.d.prev <= 0 ? "." : punti === 0 ? ", come la settimana prima." : ", il " + punti + "% " + (diff > 0 ? "in più" : "in meno") + " della settimana prima.")
             }
             // barre per giorno
             RowLayout {
-                Layout.fillWidth: true; Layout.preferredHeight: 150; spacing: 14
+                Layout.fillWidth: true; Layout.preferredHeight: 190; Layout.maximumHeight: 260; spacing: 14
                 Repeater { model: win.d.days
                     delegate: ColumnLayout { required property var modelData; required property int index
                         Layout.fillWidth: true; Layout.fillHeight: true; spacing: 6

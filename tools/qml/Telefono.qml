@@ -4,13 +4,10 @@ import org.kde.prison as Prison
 import Mocha
 
 // «Telefono»: tutto il telefono in una finestra. Collegarlo (Bluetooth e Wi-Fi), messaggi, schermo e controllo, file, chi può comandare il PC.
-Window {
+Strumento {
     id: win
-    width: 820; height: misura.alta
-    visible: true
-    color: "transparent"
     title: "Telefono"
-    flags: Qt.Window | Qt.FramelessWindowHint
+    puoiChiudere: () => { if (!aMeta || avvisato) return true; esci(); return false }
     property var s: ({ attivo: false, dispositivi: [], reti: [], porta: true, rete: "", scelta: false, qui: false, usa: "", mandati: 0, webcam: { driver: false, puoSfocare: false, attiva: false, da: "", id: "", camera: "posteriore", sfoca: false, errore: "" } })
     property bool pronto: false
     property var t: ({ motore: false, abbinato: false, qui: false, batteria: -1, nome: "iPhone", messaggi: false, contatti: false, permesso: false, audio: "", schermo: false, aperto: false, scrcpy: false, kc: { id: "", nome: "", qui: false, batteria: -1, android: false } })
@@ -84,7 +81,7 @@ Window {
                 Txt { Layout.fillWidth: true; text: rg.titolo; size: 14; font.weight: Font.DemiBold; textFormat: Text.PlainText }
                 Txt { Layout.fillWidth: true; visible: text !== ""; text: rg.sotto; size: 12; alpha: 0.75; textFormat: Text.PlainText } } }
     }
-    Shortcut { sequence: "Escape"; onActivated: win.indietro() }
+    Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: win.indietro() }
     function indietro() {
         if (collega && passo !== "scegli") { if (passo === "android") tel.fermaAndroid(); if (passo === "bt") tel.fermaAbbina(); if (altro && diretto) altro = false; else { passo = "scegli"; if (primaVolta) altro = false } }
         else if (altro) altro = false
@@ -96,7 +93,6 @@ Window {
     readonly property string aMeta: lettura.parte ? "Il messaggio sta ancora partendo" : collega && passo === "bt" && bt.aMeta ? "L'abbinamento non è finito" : collega && passo === "android" && andro.fase === "installo" ? "Sto installando scrcpy" : installa ? "Sto installando la fotocamera" : ""
     onAMetaChanged: { if (avvisato) avviso = ""; avvisato = false }
     function esci() { if (aMeta && !avvisato) { avvisato = true; di(aMeta + ": premi di nuovo per chiudere.", false) } else Qt.quit() }
-    onClosing: e => { if (aMeta && !avvisato) { e.accepted = false; esci() } }
     property string scelto: ""                 // quale telefono sto collegando: iphone o android
     property bool diretto: false               // ci sono arrivato da un pulsante, non dalla scelta del telefono
     function vai(p, d) { diretto = d; passo = p; altro = true; if (p === "bt") bt.passo = { fase: t.abbinato ? "permessi" : "pronto" } }
@@ -153,10 +149,8 @@ Window {
         }
     }
 
-    Glass {
-        anchors.fill: parent; anchors.margins: 12
-        radius: 32; opacityLevel: 0.95; padding: 26
-        MouseArea { anchors.fill: parent; onPressed: win.startSystemMove() }
+    Foglio {
+        anchors.fill: parent
         Altezza { id: misura; massima: 780; serve: colonna.implicitHeight; pronta: win.pronto || win.muto; vistaScelta: win.collega + win.passo + win.pagina + (win.webcam && !!win.cam.attiva) }
         ColumnLayout {
             id: colonna
