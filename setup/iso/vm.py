@@ -21,7 +21,7 @@ QMP, SERIALE, REGISTRO = CASA / "qmp.sock", CASA / "seriale.sock", CASA / "seria
 SEGNI = {"[": "alt_r-bracket_left", "]": "alt_r-bracket_right", " ": "spc", ".": "dot", ",": "comma", "-": "slash", "'": "minus", "+": "bracket_right", "<": "less", "\\": "grave_accent",
          "/": "shift-7", "_": "shift-slash", ":": "shift-dot", ";": "shift-comma", ">": "shift-less", "|": "shift-grave_accent",
          "=": "shift-0", "(": "shift-8", ")": "shift-9", '"': "shift-2", "$": "shift-4", "&": "shift-6", "*": "shift-bracket_right",
-         "!": "shift-1", "%": "shift-5", "?": "shift-minus", "@": "alt_r-semicolon", "#": "alt_r-apostrophe"}
+         "!": "shift-1", "%": "shift-5", "?": "shift-minus", "@": "alt_r-semicolon", "#": "alt_r-apostrophe", "{": "alt_r-shift-bracket_left", "}": "alt_r-shift-bracket_right"}
 FW = Path("/usr/share/edk2/ovmf")
 
 if os.environ.get("MOCHA_TASTIERA") == "us":
