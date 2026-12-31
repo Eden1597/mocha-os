@@ -93,7 +93,7 @@ ColumnLayout {
     Component { id: cScelta
         Scelta {
             property string voluto
-            nome: r.d.titolo; larghezza: 320; opzioni: r.d.opzioni || []; campione: !!r.d.campione
+            nome: r.d.titolo; larghezza: 344; opzioni: r.d.opzioni || []; campione: !!r.d.campione
             valore: r.aspetta ? voluto : r.d.valore === undefined ? "" : String(r.d.valore)
             enabled: r.madre.lavoro === "" || r.aspetta
             onScelto: v => { voluto = v; api.fai(r.d.id, JSON.stringify(v)) }

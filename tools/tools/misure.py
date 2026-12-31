@@ -13,7 +13,7 @@ import urllib.request
 import core
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import migliaia, trad  # noqa: E402
+from lingua import PUNTO, migliaia, trad  # noqa: E402
 
 CAMBI = os.path.join(core.HOME, ".cache", "mochaglass", "cambi.json")
 BCE = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
@@ -25,6 +25,7 @@ U = {}
 def _u(grandezza, fattore, straniera, *nomi):
     for n in nomi:
         U[n] = (grandezza, fattore, straniera, nomi[0])
+    U.setdefault(trad(nomi[0]).lower(), U[nomi[0]])          # «5 Meilen», «5 millas»
 
 
 _u("lunghezza", 0.0254, True, "pollici", "in", "inch", "inches", "pollice", '"', "″")
@@ -59,7 +60,7 @@ _u("temperatura", 0, True, "°F", "f", "fahrenheit", "gradi fahrenheit")
 _u("temperatura", 0, False, "°C", "c", "celsius", "gradi celsius", "gradi")
 _u("temperatura", 0, True, "K", "kelvin")
 # in cosa si converte quando non lo dici: (dalle nostre misure, dalle altre)
-VERSO = {"lunghezza": "miglia", "peso": "libbre", "volume": "galloni", "velocità": "mph", "superficie": "piedi quadrati", "temperatura": "°F"}
+VERSO = dict(zip("lunghezza peso volume velocità superficie temperatura".split(), "miglia,libbre,galloni,mph,piedi quadrati,°F".split(",")))
 
 VAL = {"€": "EUR", "eur": "EUR", "euro": "EUR", "$": "USD", "us$": "USD", "usd": "USD", "dollari": "USD", "dollaro": "USD",
        "dollars": "USD", "dollar": "USD", "£": "GBP", "gbp": "GBP", "sterline": "GBP", "sterlina": "GBP", "chf": "CHF",
@@ -119,7 +120,7 @@ def _bella(v, grandezza, stesso=None):
 
 
 def _in(v, u):
-    return scrivi(v / u[1]) + " " + u[3]
+    return scrivi(v / u[1]) + " " + trad(u[3])
 
 
 def _gradi(x, da, a):
@@ -213,7 +214,7 @@ def converti(testo, chiesto=False, rete=True, adesso=None):
         return None
     t = re.sub(r"^(?:converti|quanto fa(?:nno)?|quanti? (?:sono|è)|trasforma)\s+", "", t, flags=re.I).rstrip("?! ")
     meta, base = None, t
-    m = re.fullmatch(r"(.+?)\s+(?:in|a|to)\s+([^\d]+)", t, re.I)
+    m = re.fullmatch(r"(.+?)\s+(?:in|a|to|en|em)\s+([^\d]+)", t, re.I)
     if m and (_unita(m.group(2)) or m.group(2).strip().lower() in VAL):
         base, meta = m.group(1), m.group(2).strip()
 
@@ -258,10 +259,22 @@ def converti(testo, chiesto=False, rete=True, adesso=None):
         r = _misura(numero(m.group(1)), da, a)
     except ValueError:
         return None
-    return fatto(base, r, da[0].capitalize(), "temperature-normal" if da[0] == "temperatura" else "measure") if r else None
+    return fatto(base, r, trad("Capacità") if da[0] == "volume" else trad(da[0].capitalize()), "temperature-normal" if da[0] == "temperatura" else "measure") if r else None
 
 
 # ------------------------------------------------------------------ conti, senza eval
+def cifre(espr):
+    """I numeri di un conto come li legge Python: «1.234,5» in italiano, «1,234.5» in inglese. Con tutti e due i segni i decimali sono dopo l'ultimo."""
+    def uno(m):
+        n = m.group(0)
+        if "," in n and "." in n:
+            n = n.replace("," if n.rfind(".") > n.rfind(",") else ".", "")
+        elif re.fullmatch(r"[1-9]\d{0,2}(?:%s\d{3})+" % ("," if PUNTO else r"\."), n):
+            n = re.sub("[.,]", "", n)
+        return n.replace(",", ".")
+    return re.sub(r"\d[\d.,]*", uno, re.sub(r"(?<=\d)[\u00a0\u202f](?=\d{3})", "", espr))
+
+
 def calcola(espr):
     """Conto con + - * / ^ % e parentesi. ValueError se non è un conto o se verrebbe un numero enorme."""
     import ast

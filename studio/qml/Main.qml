@@ -343,7 +343,7 @@ QQC2.ApplicationWindow {
             QQC2.Label { visible: !piede.strette; text: Lingua.t("Profilo"); color: Theme.subtext }
             QQC2.ComboBox {
                 id: profileBox
-                Layout.fillWidth: true; Layout.minimumWidth: 110; Layout.preferredWidth: piede.strette ? 180 : 220; Layout.maximumWidth: Layout.preferredWidth
+                Layout.fillWidth: true; Layout.minimumWidth: 110; Layout.preferredWidth: 220; Layout.maximumWidth: Layout.preferredWidth
                 model: studio.profiles
                 currentIndex: studio.profiles.indexOf(studio.activeProfile)
                 displayText: studio.activeProfile ? studio.activeProfile + (studio.dirty ? Lingua.t(" (modificato)") : "") : Lingua.t("Nessun profilo")

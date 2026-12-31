@@ -78,9 +78,9 @@ def classify_clip(text):
         return {"kind": "address", "icon": "mark-location", "label": trad("Indirizzo"), "detail": one,
                 "actions": [{"id": "map", "label": trad("Apri sulla mappa")}]}
     if re.fullmatch(r"[\d\s.,+\-*/x×÷()%^]+", one) and re.search(r"\d\s*[-+*/x×÷^%]\s*\d", one):
-        expr = one.replace("x", "*").replace("×", "*").replace("÷", "/").replace("^", "**").replace(",", ".")
+        expr = one.replace("x", "*").replace("×", "*").replace("÷", "/").replace("^", "**")
         try:
-            res = misure.scrivi(misure.calcola(expr), 10, gruppi=False)
+            res = misure.scrivi(misure.calcola(misure.cifre(expr)), 10, gruppi=False)
         except ValueError:                             # non è un conto, o verrebbe un numero enorme
             return None
         return {"kind": "math", "icon": "accessories-calculator", "label": one + " = " + res, "detail": res,

@@ -40,7 +40,7 @@ SKIN_TONES = set(chr(c) for c in range(0x1F3FB, 0x1F400))
 
 
 def norm(s):
-    s = unicodedata.normalize("NFKD", (s or "").strip().lower())
+    s = unicodedata.normalize("NFKD", (s or "").strip().lower().replace("œ", "oe").replace("æ", "ae").replace("ß", "ss"))
     return "".join(c for c in s if not unicodedata.combining(c))
 
 

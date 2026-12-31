@@ -439,9 +439,10 @@ def conto(e):
     soldi = re.search(r"\beuro\b|€", e)
     e = re.sub(r"\s*(?:\beuro\b|€)", "", e)
     e = re.sub(r"\bil (?=\d)", "", e)
-    for a, b in ((r"\bper ?cento\b", "%"), (r"\b(?:per|x)\b|×", "*"), (r"(?<=\d)x(?=\d)", "*"), (r"\bpiu\b", "+"), (r"\bmeno\b|−|–", "-"), (r"\bdiviso(?: per)?\b|÷|:", "/"),
-                 (r"(?<=\d)\.(?=\d{3}\b)", ""), (r"(?<=\d),(?=\d)", ".")):
+    for a, b in ((r"\bper ?cento\b", "%"), (r"\b(?:per|x)\b|×", "*"), (r"(?<=\d)x(?=\d)", "*"), (r"\bpiu\b", "+"), (r"\bmeno\b|−|–", "-"), (r"\bdiviso(?: per)?\b|÷|:", "/")):
         e = re.sub(a, b, e)
+    mis = _misure()
+    e = mis.cifre(e)
     m = re.fullmatch(r"([\d.]+)\s*%\s*(?:di|del|su)\s*([\d.]+)", e)
     if m:
         e = "%s*%s/100" % m.groups()
@@ -451,9 +452,8 @@ def conto(e):
     e = re.sub(r"([\d.]+)\s*%(?!\s*[\d(])", r"(\1/100)", e).replace("^", "**")
     if not re.fullmatch(r"[\d.+\-*/() ]+", e) or not re.search(r"\d\s*[)]*\s*[+\-*/]", e):
         return None
-    m = _misure()
     try:
-        return m.scrivi(m.calcola(e)) + (" €" if soldi else "")
+        return mis.scrivi(mis.calcola(e)) + (" €" if soldi else "")
     except ZeroDivisionError:
         return trad("Non si può dividere per zero.")
     except (ValueError, SyntaxError, OverflowError, TypeError):

@@ -105,7 +105,7 @@ def frasi_nude():
                 continue
             albero, salta = ast.parse(testo), set()
             for x in ast.walk(albero):
-                if isinstance(x, ast.Call) and getattr(x.func, "id", getattr(x.func, "attr", "")) in ("trad", "plurale", "in_tutte", "di_serie", "run", "cartella", "cartella_mocha", "join", "f", "compile", "match", "search", "fullmatch", "sub", "emit_signal", "signal_subscribe", "chiama", "split"):
+                if isinstance(x, ast.Call) and getattr(x.func, "id", getattr(x.func, "attr", "")) in ("trad", "plurale", "in_tutte", "di_serie", "run", "cartella", "cartella_mocha", "join", "f", "compile", "match", "search", "fullmatch", "sub", "emit_signal", "signal_subscribe", "chiama", "split", "_u"):
                     salta |= {id(a) for a in ast.walk(x) if isinstance(a, ast.Constant)}
                 if isinstance(x, (ast.Compare, ast.Subscript)):
                     salta |= {id(a) for a in ast.walk(x) if isinstance(a, ast.Constant)}
@@ -174,3 +174,22 @@ def test_nessun_numero_scritto_solo_all_italiana():
         testo = open(os.path.join(REPO, f), encoding="utf-8").read()
         fuori += [(f, v) for v in vietati if v in testo]
     assert not fuori
+
+
+def test_conti_e_conversioni_nella_lingua():
+    codice = ("import sys; sys.path[:0] = sys.argv[1:3]; from tools import misure as m; c = m.converti('10 km', chiesto=True, rete=False); "
+              "print(m.calcola(m.cifre(sys.argv[3])), c['a'], c['nota'], sep='|')")
+    for l, conto, atteso in (("it_IT", "1.234,5*2", "2469.0|6,21 miglia|Lunghezza"), ("it_IT", "1.000*2", "2000|6,21 miglia|Lunghezza"),
+                             ("en_US", "1,000*2", "2000|6.21 miles|Length"), ("en_US", "1.125*2", "2.25|6.21 miles|Length"),
+                             ("en_US", "1,234.5*2", "2469.0|6.21 miles|Length"), ("de_DE", "0,5*2", "1.0|6,21 Meilen|Länge")):
+        e = subprocess.run([sys.executable, "-c", codice, os.path.join(REPO, "tools"), os.path.join(REPO, "lingue"), conto],
+                           env=dict(os.environ, LANGUAGE=l, LANG=l + ".UTF-8"), capture_output=True, text=True, encoding="utf-8")
+        assert e.stdout.strip() == atteso, (l, e.stdout, e.stderr)
+
+
+def test_le_copie_nei_widget_sono_uguali():
+    import filecmp
+    import glob
+    diverse = [d for f in glob.glob(REPO + "/widgets/code/*.py")
+               for d in glob.glob(REPO + "/plasma/plasmoids/org.cristiano.*/contents/code/" + os.path.basename(f)) if not filecmp.cmp(f, d, False)]
+    assert not diverse
