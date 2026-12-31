@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mette una versione, con le sue novità, tra le Release dell'archivio PRIVATO.
+# Mette una versione, con le sue novità, tra le Release su GitHub: diventa subito pubblica.
 # Uso: pubblica-versione.sh VERSIONE COMMIT "Titolo" [--prova] FILE...
 # Prima scrivi le novità nelle due lingue:
 #   versioni/VERSIONE.md     con le sezioni Aggiunte, Rimozioni e Correzioni
@@ -16,7 +16,6 @@ for s in Aggiunte Rimozioni Correzioni; do grep -q "^## $s$" "$N" || { echo "In 
 for s in Added Removed Fixed; do grep -q "^## $s$" "$E" || { echo "In $E manca la sezione «$s»."; exit 1; }; done
 [ $# -gt 0 ] || { echo "Manca il file da caricare."; exit 1; }
 for f in "$@"; do [ "$(stat -c %s "$f")" -lt 2147483648 ] || { echo "$f supera i 2 GB di GitHub."; exit 1; }; done
-[ "$(gh repo view "$REPO" --json visibility --jq .visibility)" = PRIVATE ] || { echo "L'archivio non è privato: non carico."; exit 1; }
 C=$(gh api "repos/$REPO/commits/$C" --jq .sha)
 NOTE=$(mktemp); trap 'rm -f "$NOTE"' EXIT
 python3 "$QUI/note_due_lingue.py" "$N" "$E" >"$NOTE"

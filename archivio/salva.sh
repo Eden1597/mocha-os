@@ -1,5 +1,5 @@
 #!/bin/bash
-# Salva Mocha OS nell'archivio privato su GitHub.
+# Salva Mocha OS nell'archivio su GitHub, che è pubblico.
 # Uso: salva.sh ["cosa è cambiato"]
 # Con SOLO_PROVA=1 dice soltanto che cosa cambierebbe.
 # Esporta solo codice e temi, cerca segreti e dati personali, e carica soltanto se non ne trova.
@@ -9,7 +9,7 @@ QUI=$(dirname "$(readlink -f "$0")")
 REPO="$HOME/Progetti/mocha-os"
 SH="$HOME/.local/share"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-for f in README.md README.it.md LICENSE .gitignore INSTALL.md CREDITI.md; do cp "$REPO/$f" "$T/"; done
+for f in README.md README.it.md LICENSE .gitignore INSTALL.md CREDITI.md LICENSES; do cp -r "$REPO/$f" "$T/"; done
 echo "Raccolgo i file…"
 python3 "$SH/mochaglass-docs/esporta-repo.py" "$T" >"$T.log" 2>&1 || { tail -5 "$T.log"; exit 1; }
 rm -f "$T.log"
@@ -18,11 +18,12 @@ mkdir -p "$T/avvio-sorgenti"
 for f in make-boot-theme.py mochaglass.script boot-setup.sh boot-sync.sh menu-avvio.sh menu-mouse.sh refind.conf 99-mochaos.install; do
   cp "$SH/mochaglass-fixes/boot/$f" "$T/avvio-sorgenti/"
 done
-cp -r "$QUI/../Design Mocha" "$T/design"
 cp -r "$QUI" "$T/archivio"
 mkdir -p "$T/docs"; cp -r "$REPO/docs/immagini" "$T/docs/"      # schermate della pagina iniziale
 # la barra delle finestre (componente di KWin): solo i sorgenti, non foto, registri e pacchetti costruiti
 rsync -a --exclude=/build --exclude=/foto --exclude=/rpm --exclude=/prova --exclude=/rotto --exclude='*.log' "$HOME/Progetti/mocha-testata/" "$T/testata-finestre/"
+# file interni, che restano solo sul PC: controllo privacy e script usati una volta
+for f in PRIVACY-CHECK.md setup/{mattina-2212,notte-3012,cleanup-system,cleanup-system-2,giro-prestazioni-utility}.sh; do rm -f "$T/$f"; done
 # lavori ancora a metà: LASCIA_FUORI="percorso percorso" (relativi all'archivio)
 for f in ${LASCIA_FUORI:-}; do rm -rf "${T:?}/$f"; done
 find "$T" -name __pycache__ -type d -prune -exec rm -rf {} +
@@ -40,8 +41,6 @@ if git diff --cached --quiet; then echo "Niente di nuovo da salvare."; else
   git commit -q -m "${1:-Salvataggio del $(date '+%d/%m/%Y, %H:%M')}"
 fi
 if git remote get-url origin >/dev/null 2>&1; then
-  V=$(gh repo view --json visibility --jq .visibility)
-  [ "$V" = PRIVATE ] || { echo "L'archivio non è privato: non carico."; exit 1; }
   git push -q -u origin main && echo "Salvato su GitHub: $(git log -1 --format='%h %s')"
 else
   echo "Salvato sul PC. Manca ancora l'archivio su GitHub."

@@ -164,7 +164,7 @@ if [ $1 -eq 0 ]; then
 fi
 
 %files
-%license LICENSE
+%license LICENSE LICENSES/*
 %doc README.md CHANGELOG.md INSTALL.md CREDITI.md docs/index.html
 %{_bindir}/mochaos
 %{_bindir}/mochaos-aggiorna
