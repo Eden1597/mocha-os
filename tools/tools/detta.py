@@ -14,6 +14,8 @@ import sys
 import threading
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 TERMINALI = ("kitty", "konsole", "yakuake", "alacritty", "foot", "ghostty", "ptyxis", "wezterm", "xterm", "terminal")
 PID = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mocha-detta.pid")
@@ -89,7 +91,8 @@ def main(cmd, args):
                     elif "errore" in d:
                         if not self.annullato:
                             e = str(d["errore"])
-                            self.stato.emit("vuoto" if "sentito niente" in e else "muto" if "segnale" in e else "manca" if "non pronta" in e or "manca il" in e else "errore", e)
+                            self.stato.emit("vuoto" if trad("Non ho sentito niente") in e else "muto" if trad("Il microfono non dà segnale") in e else
+                                            "manca" if trad("Dettatura non pronta: ").strip() in e or trad("manca il modello della voce") in e else "errore", e)
                         return
                     elif "testo" in d:
                         testo = sistema(d["testo"])

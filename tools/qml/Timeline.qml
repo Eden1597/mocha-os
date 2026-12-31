@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // Dove eravamo (Meta+Z): la giornata su una linea del tempo di vetro.
 // Corsie: app usate, file aperti, musica, note. Passa sopra per l'ora; clic su un'ora per vedere quel momento
@@ -10,7 +11,7 @@ Window {
     id: win
     width: Math.min(1480, Screen.width > 0 ? Screen.width - 24 : 1480); height: 640     // sui portatili non esce dallo schermo
     color: "transparent"
-    title: "Dove eravamo"
+    title: Lingua.t("Dove eravamo")
     LayerShell.Window.scope: "mochaglass-timeline"
     LayerShell.Window.wantsToBeOnActiveScreen: true
     LayerShell.Window.layer: LayerShell.Window.LayerOverlay
@@ -58,11 +59,11 @@ Window {
 
             // ---- intestazione
             Testata {
-                icona: "mochaglass-dove"; titolo: "Dove eravamo"
-                sotto: win.d.label + (win.d.total ? " · " + win.d.total + " davanti allo schermo" : "")
+                icona: "mochaglass-dove"; titolo: Lingua.t("Dove eravamo")
+                sotto: win.d.label + (win.d.total ? Lingua.t(" · %1 davanti allo schermo", win.d.total) : "")
                 onChiudi: Qt.quit()
                 Btn { text: "◀"; onClicked: win.go(win.offset + 1); visible: win.offset < 27 }
-                Btn { text: win.offset === 0 ? "Oggi" : "Torna a oggi"; selected: win.offset === 0; onClicked: win.go(0) }
+                Btn { text: win.offset === 0 ? Lingua.t("Oggi") : Lingua.t("Torna a oggi"); selected: win.offset === 0; onClicked: win.go(0) }
                 Btn { text: "▶"; onClicked: win.go(win.offset - 1); visible: win.offset > 0 }
             }
 
@@ -73,7 +74,7 @@ Window {
                     Layout.preferredWidth: 70; Layout.fillHeight: true; spacing: 0
                     Item { Layout.preferredHeight: 26 }
                     Repeater {
-                        model: [["App", 92], ["File", 64], ["Musica", 44], ["Note", 44]]
+                        model: [[Lingua.t("App"), 92], [Lingua.t("File"), 64], [Lingua.t("Musica"), 44], [Lingua.t("Note"), 44]]
                         Txt { Layout.preferredHeight: modelData[1]; verticalAlignment: Text.AlignVCenter
                               text: modelData[0]; size: 12; alpha: 0.6; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
                     }
@@ -129,7 +130,7 @@ Window {
                             }
                         }
                         Txt { anchors.centerIn: parent; visible: win.d.segments.length === 0; size: 13; alpha: 0.6
-                              text: win.d.offset === 0 ? "Da oggi Mocha OS tiene il filo della giornata: torna qui più tardi" : "Nessuna app registrata in questo giorno" }
+                              text: win.d.offset === 0 ? Lingua.t("Da oggi Mocha OS tiene il filo della giornata: torna qui più tardi") : Lingua.t("Nessuna app registrata in questo giorno") }
                     }
                     // corsia file
                     Item {
@@ -211,7 +212,7 @@ Window {
                     ColumnLayout {
                         spacing: 2
                         Txt { text: win.sel ? win.hhmm(win.sel.a) + "–" + win.hhmm(win.sel.b) : ""; size: 16; font.weight: Font.Bold }
-                        Txt { text: win.sel && (win.sel.m.apps.length || win.sel.m.files.length) ? "Stavi usando" : "Niente di registrato"; size: 12; alpha: 0.6 }
+                        Txt { text: win.sel && (win.sel.m.apps.length || win.sel.m.files.length) ? Lingua.t("Stavi usando") : Lingua.t("Niente di registrato"); size: 12; alpha: 0.6 }
                     }
                     Flow {
                         Layout.fillWidth: true; spacing: 8
@@ -234,18 +235,18 @@ Window {
                     }
                     Btn {
                         visible: win.sel && (win.sel.m.apps.length || win.sel.m.files.length)
-                        primary: true; icon: "view-history"; text: "Riapri questo momento"
+                        primary: true; icon: "view-history"; text: Lingua.t("Riapri questo momento")
                         onClicked: { api.reopen(win.offset, win.sel.a, win.sel.b, win.sel.m.apps.map(a => a.app), win.sel.m.files.map(f => f.path)); Qt.quit() }
                     }
                 }
                 Txt { anchors.centerIn: parent; visible: win.sel === null; size: 13; alpha: 0.6
-                      text: "Clic su un'ora per vedere cosa stavi facendo e riaprirlo · ◀ ▶ per gli altri giorni" }
+                      text: Lingua.t("Clic su un'ora per vedere cosa stavi facendo e riaprirlo · ◀ ▶ per gli altri giorni") }
             }
 
             // ---- sessioni con nome
             RowLayout {
                 Layout.fillWidth: true; spacing: 10
-                Txt { text: "Sessioni"; size: 12; alpha: 0.6; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
+                Txt { text: Lingua.t("Sessioni"); size: 12; alpha: 0.6; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
                 Flickable {
                     Layout.fillWidth: true; Layout.preferredHeight: 40
                     contentWidth: sessRow.implicitWidth; interactive: contentWidth > width; clip: interactive      // senza taglio si vede il suggerimento sopra
@@ -267,16 +268,16 @@ Window {
                                 Row { id: sr; anchors.centerIn: parent; spacing: 8
                                     Ico { name: "window-duplicate"; px: 16; anchors.verticalCenter: parent.verticalCenter }
                                     Txt { text: modelData.name; size: 13; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
-                                    Txt { text: ses.sicuro ? "Ancora una volta per eliminarla" : modelData.n + (modelData.n === 1 ? " finestra · " : " finestre · ") + modelData.when; size: 12; alpha: ses.sicuro ? 1 : 0.72; anchors.verticalCenter: parent.verticalCenter } }
-                                Tocca { id: sh; Keys.onDeletePressed: e => { if (!e.isAutoRepeat) ses.elimina() } nome: "Riapri " + modelData.name; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                    Txt { text: ses.sicuro ? Lingua.t("Ancora una volta per eliminarla") : modelData.n + (modelData.n === 1 ? Lingua.t(" finestra · ") : Lingua.t(" finestre · ")) + modelData.when; size: 12; alpha: ses.sicuro ? 1 : 0.72; anchors.verticalCenter: parent.verticalCenter } }
+                                Tocca { id: sh; Keys.onDeletePressed: e => { if (!e.isAutoRepeat) ses.elimina() } nome: Lingua.t("Riapri %1", modelData.name); anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: m => { if (m && m.button === Qt.RightButton) ses.elimina()
                                                       else if (ses.sicuro) ses.sicuro = false      // ci hai ripensato
                                                       else { api.openSession(modelData.key); Qt.quit() } } }
-                                ToolTipGlass { show: sh.acceso && !ses.sicuro; text: "Clic: riapri · tasto destro o Canc: elimina" }
+                                ToolTipGlass { show: sh.acceso && !ses.sicuro; text: Lingua.t("Clic: riapri · tasto destro o Canc: elimina") }
                             }
                         }
-                        Txt { visible: win.sess.length === 0; text: "Nessuna sessione salvata"; size: 13; alpha: 0.6; height: 40; verticalAlignment: Text.AlignVCenter }
+                        Txt { visible: win.sess.length === 0; text: Lingua.t("Nessuna sessione salvata"); size: 13; alpha: 0.6; height: 40; verticalAlignment: Text.AlignVCenter }
                     }
                 }
                 Rectangle {
@@ -292,10 +293,10 @@ Window {
                         Keys.onReturnPressed: save.clicked()
                         Keys.onEscapePressed: { text = ""; keys.forceActiveFocus() }
                         Txt { visible: !nameIn.text && !nameIn.activeFocus; anchors.verticalCenter: parent.verticalCenter
-                              text: "Nome della sessione…"; size: 13; alpha: 0.6 }
+                              text: Lingua.t("Nome della sessione…"); size: 13; alpha: 0.6 }
                     }
                 }
-                Btn { id: save; icon: "document-save"; text: "Salva questo momento"
+                Btn { id: save; icon: "document-save"; text: Lingua.t("Salva questo momento")
                       onClicked: { api.saveSession(nameIn.text); nameIn.text = ""; win.sess = api.sessions(); keys.forceActiveFocus() } }
             }
         }

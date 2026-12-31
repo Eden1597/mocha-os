@@ -1,8 +1,17 @@
 {
     "KPackageStructure": "KWin/WindowSwitcher",
     "KPlugin": {
-        "Authors": [{ "Name": "Cristiano Fareri" }],
-        "Description": "Miniature in vetro, selezione color accento",
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Description": "Glass thumbnails, selection in the accent color",
+        "Description[it]": "Miniature in vetro, selezione color accento",
+        "Description[es]": "Miniaturas de cristal, selección en el color de acento",
+        "Description[de]": "Vorschaubilder aus Glas, Auswahl in der Akzentfarbe",
+        "Description[fr]": "Miniatures de verre, sélection dans la couleur d'accent",
+        "Description[pt_BR]": "Miniaturas de vidro, seleção na cor de destaque",
         "Icon": "preferences-system-windows-switcher-thumbnail-grid",
         "Id": "mochaglass",
         "License": "GPL",

@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Trasmetti alla TV
-Keywords=trasmetti;tv;miracast;smart;view;schermo;proietta;senza;fili;duplica;
-Comment=Lo schermo del PC sulla TV, senza cavo
+Name=Cast to TV
+Name[it]=Trasmetti alla TV
+Name[es]=Enviar a la TV
+Name[de]=Auf den Fernseher übertragen
+Name[fr]=Diffuser sur la TV
+Name[pt_BR]=Transmitir para a TV
+Keywords=cast;tv;miracast;smart view;screen;project;wireless;mirror;
+Keywords[it]=trasmetti;tv;miracast;smart;view;schermo;proietta;senza;fili;duplica;
+Keywords[es]=transmitir;tv;miracast;smart view;pantalla;proyectar;inalámbrico;duplicar;
+Keywords[de]=übertragen;tv;miracast;smart view;bildschirm;projizieren;kabellos;spiegeln;
+Keywords[fr]=diffuser;tv;miracast;smart view;écran;projeter;sans fil;dupliquer;
+Keywords[pt_BR]=transmitir;tv;miracast;smart view;tela;projetar;sem fio;espelhar;
+Comment=The PC's screen on the TV, no cable
+Comment[it]=Lo schermo del PC sulla TV, senza cavo
+Comment[es]=La pantalla del PC en la tele, sin cable
+Comment[de]=Der PC-Bildschirm auf dem Fernseher, ohne Kabel
+Comment[fr]=L’écran du PC sur la télé, sans câble
+Comment[pt_BR]=A tela do PC na TV, sem cabo
 Icon=mochaglass-trasmetti
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py trasmetti
 Categories=Utility;Qt;KDE;

@@ -3,6 +3,9 @@ Scrive accent.env letto da mochaglass-accent/accent.sh e lo rilancia."""
 import os
 
 from .common import H, run, write_atomic
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 ENV = H + "/.config/mochaglass/studio/accent.env"
 SCRIPT = H + "/.local/share/mochaglass-accent/accent.sh"
@@ -21,13 +24,13 @@ def apply(values, runner=run):
     try:
         with open(ENV) as fh:
             if fh.read() == text:
-                return "ok (invariato)"
+                return trad("ok (invariato)")
     except OSError:
         pass
     write_atomic(ENV, text)
     if os.environ.get("MOCHA_SCENA"):
         return "ok"                                       # tema in arrivo: accent.sh lo lancia temi.py, una volta sola
     if not os.path.exists(SCRIPT):
-        return "saltato: script dell'accento non trovato"
+        return trad("saltato: script dell'accento non trovato")
     r = runner("bash", SCRIPT, "--force", timeout=120)
-    return "ok" if r is not None and r.returncode == 0 else "errore nell'applicare l'accento"
+    return "ok" if r is not None and r.returncode == 0 else trad("errore nell'applicare l'accento")

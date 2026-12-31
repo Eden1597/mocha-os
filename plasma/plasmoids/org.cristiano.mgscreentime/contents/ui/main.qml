@@ -6,6 +6,7 @@ import org.kde.plasma.plasma5support as P5Support
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as MgRun
 import "common"
+import "Lingua.js" as Lingua
 
 // Tempo d'uso — anello con le app piu' usate oggi e il totale al centro, elenco a destra.
 // Ingrandito (oltre 300 px di altezza): anello piu' grande, la giornata ora per ora e tutte le app con la loro barra.
@@ -17,7 +18,7 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mgscreentime #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
@@ -63,7 +64,7 @@ PlasmoidItem {
     P5Support.DataSource { id: sh; engine: "executable"; onNewData: (s, d) => disconnectSource(s) }
     function fmt(s) {
         const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60)
-        return h > 0 ? h + " h " + (m < 10 ? "0" : "") + m + " min" : m + " min"
+        return h > 0 ? (m < 10 ? Lingua.t("%1 h 0%2 min", h, m) : Lingua.t("%1 h %2 min", h, m)) : Lingua.t("%1 min", m)
     }
     function shade(i) { return i < 4 ? Qt.alpha(acc.color, root.shades[i]) : Qt.rgba(1, 1, 1, 0.18) }
 
@@ -105,7 +106,7 @@ PlasmoidItem {
             anchors.centerIn: parent; spacing: 0
             Txt { anchors.horizontalCenter: parent.horizontalCenter; text: root.fmt(root.total); display: true
                   size: (root.total >= 3600 ? 17 : 20) * rg.s * rg.width / (128 * rg.s); font.weight: Font.DemiBold }
-            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: "oggi"; size: 12 * rg.s; alpha: 0.6 }
+            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: Lingua.t("oggi"); size: 12 * rg.s; alpha: 0.6 }
         }
     }
     component AppRow: RowLayout {
@@ -160,9 +161,9 @@ PlasmoidItem {
                 anchors.left: ringBox.right; anchors.leftMargin: 18 * card.s
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                 spacing: 9 * card.s
-                Txt { text: "Tempo d'uso"; size: 12 * card.s; alpha: 0.6; font.weight: Font.Medium }
+                Txt { text: Lingua.t("Tempo d'uso"); size: 12 * card.s; alpha: 0.6; font.weight: Font.Medium }
                 Txt { visible: root.apps.length === 0; width: parent.width; wrapMode: Text.WordWrap
-                      text: "Le app che usi oggi compariranno qui."; size: 12 * card.s; alpha: 0.75 }
+                      text: Lingua.t("Le app che usi oggi compariranno qui."); size: 12 * card.s; alpha: 0.75 }
                 Repeater { model: root.apps.slice(0, 3); delegate: AppRow { width: parent.width; s: card.s } }
             }
         }
@@ -184,12 +185,12 @@ PlasmoidItem {
                     y: card.wide ? bigRing.height + 18 * bigView.s : (bigRing.height - height) / 2       // non con gli anchors: cambiandoli restava attaccato sotto
                     anchors.right: parent.right
                     spacing: 6 * bigView.s
-                    Txt { width: parent.width; text: "TEMPO D'USO"; size: 12 * bigView.s; font.weight: Font.Bold; font.letterSpacing: 0.8 * bigView.s; color: Qt.lighter(acc.color, 1.2) }
-                    Txt { width: parent.width; text: root.apps.length ? root.apps.length + (root.apps.length === 1 ? " app usata" : " app usate") : "Nessuna app ancora"
+                    Txt { width: parent.width; text: Lingua.t("TEMPO D'USO"); size: 12 * bigView.s; font.weight: Font.Bold; font.letterSpacing: 0.8 * bigView.s; color: Qt.lighter(acc.color, 1.2) }
+                    Txt { width: parent.width; text: root.apps.length ? root.apps.length + (root.apps.length === 1 ? Lingua.t(" app usata") : Lingua.t(" app usate")) : Lingua.t("Nessuna app ancora")
                           size: 15 * bigView.s; font.weight: Font.DemiBold }
-                    Txt { width: parent.width; visible: root.firstUse >= 0; text: "Primo uso alle " + root.firstUse; size: 12.5 * bigView.s; alpha: 0.7 }
-                    Txt { width: parent.width; visible: root.apps.length > 0; text: "La più usata: " + (root.apps.length ? root.apps[0].name : ""); size: 12.5 * bigView.s; alpha: 0.7 }
-                    Txt { width: parent.width; text: "Clic per la settimana"; size: 12 * bigView.s; alpha: 0.72 }
+                    Txt { width: parent.width; visible: root.firstUse >= 0; text: Lingua.t("Primo uso alle %1", root.firstUse); size: 12.5 * bigView.s; alpha: 0.7 }
+                    Txt { width: parent.width; visible: root.apps.length > 0; text: Lingua.t("La più usata: %1", root.apps.length ? root.apps[0].name : ""); size: 12.5 * bigView.s; alpha: 0.7 }
+                    Txt { width: parent.width; text: Lingua.t("Clic per la settimana"); size: 12 * bigView.s; alpha: 0.72 }
                 }
             }
             ColumnLayout {
@@ -198,7 +199,7 @@ PlasmoidItem {
                 anchors.top: card.wide ? parent.top : summary.bottom; anchors.topMargin: card.wide ? 0 : 18 * bigView.s
                 spacing: 10 * bigView.s
                 // la giornata ora per ora: dall'ora del primo uso (o dalle 6) fino a adesso
-                Txt { text: "Durante la giornata"; size: 12 * bigView.s; alpha: 0.6; font.weight: Font.Medium }
+                Txt { text: Lingua.t("Durante la giornata"); size: 12 * bigView.s; alpha: 0.6; font.weight: Font.Medium }
                 Item {
                     id: day
                     Layout.fillWidth: true; Layout.preferredHeight: 70 * bigView.s
@@ -240,7 +241,7 @@ PlasmoidItem {
                 Column {
                     id: appList
                     Layout.fillWidth: true; Layout.fillHeight: true; spacing: 9 * bigView.s; clip: true
-                    Txt { visible: root.apps.length === 0; text: "Le app che usi oggi compariranno qui."; size: 12.5 * bigView.s; alpha: 0.75 }
+                    Txt { visible: root.apps.length === 0; text: Lingua.t("Le app che usi oggi compariranno qui."); size: 12.5 * bigView.s; alpha: 0.75 }
                     Repeater {
                         model: root.apps.slice(0, Math.max(1, Math.floor((appList.height + 9 * bigView.s) / (40 * bigView.s))))
                         delegate: AppRow { width: appList.width; s: bigView.s; bar: true }

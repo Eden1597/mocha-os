@@ -8,20 +8,24 @@ e' cosi' che il cambio si anima (`mezza`). Disegni originali, ispirati alle form
 e il disegno si fonde con lei, quindi nessun logo viene tagliato dalla forma.
 """
 import math
+import os
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 PUNTI = 360
 # nome -> (etichetta, quanto spazio prende il disegno di un'icona gia' piena)
 FORME = {
-    "squircle":     ("Morbida", 1.00),
-    "quadrato":     ("Quadrato", 1.00),
-    "cerchio":      ("Cerchio", 0.92),
-    "biscotto":     ("Biscotto", 0.90),
-    "quadrifoglio": ("Quadrifoglio", 0.90),
-    "esagono":      ("Esagono", 0.88),
-    "foglia":       ("Foglia", 0.94),
-    "goccia":       ("Goccia", 0.92),
-    "arco":         ("Arco", 0.92),
-    "gemma":        ("Gemma", 0.80),
+    "squircle":     (trad("Morbida"), 1.00),
+    "quadrato":     (trad("Quadrato"), 1.00),
+    "cerchio":      (trad("Cerchio"), 0.92),
+    "biscotto":     (trad("Biscotto"), 0.90),
+    "quadrifoglio": (trad("Quadrifoglio"), 0.90),
+    "esagono":      (trad("Esagono"), 0.88),
+    "foglia":       (trad("Foglia"), 0.94),
+    "goccia":       (trad("Goccia"), 0.92),
+    "arco":         (trad("Arco"), 0.92),
+    "gemma":        (trad("Gemma"), 0.80),
 }
 
 
@@ -75,7 +79,7 @@ def _raggio(nome, t, raggio):
         return _angoli(t, [1.0, 0.36, 0.36, 1.0])
     if nome == "gemma":
         return _super(t, 1.45)
-    raise ValueError("forma sconosciuta: %s" % nome)
+    raise ValueError(trad("forma sconosciuta: %s") % nome)
 
 
 def raggi(nome, raggio=24):

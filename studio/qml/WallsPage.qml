@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtQuick.Dialogs
 import org.kde.kirigami as Kirigami
 import Mocha
+import "Lingua.js" as Lingua
 
 // Pagina Sfondi: tutti i monitor insieme. Uno per monitor, lo stesso ovunque o uno esteso.
 Item {
@@ -36,7 +37,7 @@ Item {
     }
     QQC2.Dialog {
         id: keysDlg
-        title: "Fonti e chiavi"
+        title: Lingua.t("Fonti e chiavi")
         modal: true; anchors.centerIn: parent
         width: Math.min(720, page.width - 40); height: Math.min(page.height - 40, 760)
         standardButtons: QQC2.Dialog.Close
@@ -44,7 +45,7 @@ Item {
             anchors.fill: parent; spacing: 10
             QQC2.Label {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text
-                text: "Queste fonti si attivano con credenziali gratuite: le chiedi tu sul loro sito (il pulsante apre la pagina giusta) e le incolli qui. Non serve mai la tua password. Restano solo su questo PC, leggibili solo da te, e non vengono più mostrate."
+                text: Lingua.t("Queste fonti si attivano con credenziali gratuite: le chiedi tu sul loro sito (il pulsante apre la pagina giusta) e le incolli qui. Non serve mai la tua password. Restano solo su questo PC, leggibili solo da te, e non vengono più mostrate.")
             }
             QQC2.ScrollView {
                 id: keysScroll
@@ -64,9 +65,9 @@ Item {
                             RowLayout {
                                 Layout.fillWidth: true
                                 QQC2.Label { text: srcBlock.modelData.label; font.weight: Font.DemiBold; color: Theme.text }
-                                QQC2.Label { text: srcBlock.on ? "● attiva" : "○ non attiva"; color: srcBlock.on ? page.accent : Theme.text; opacity: srcBlock.on ? 1 : 0.5 }
+                                QQC2.Label { text: srcBlock.on ? Lingua.t("● attiva") : Lingua.t("○ non attiva"); color: srcBlock.on ? page.accent : Theme.text; opacity: srcBlock.on ? 1 : 0.5 }
                                 Item { Layout.fillWidth: true }
-                                QQC2.Button { text: "Ottieni le credenziali"; icon.name: "internet-services"; flat: true; onClicked: walls.openSignup(srcBlock.modelData.id) }
+                                QQC2.Button { text: Lingua.t("Ottieni le credenziali"); icon.name: "internet-services"; flat: true; onClicked: walls.openSignup(srcBlock.modelData.id) }
                             }
                             QQC2.Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: srcBlock.modelData.help; color: Theme.text; opacity: 0.6; font.pointSize: 9 }
                             Repeater {
@@ -83,7 +84,7 @@ Item {
                                             radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
                                             border.width: parent.activeFocus ? 2 : 0; border.color: page.accent
                                         }
-                                        placeholderText: srcBlock.on ? "salvato (scrivi per sostituire)" : (modelData.optional ? "facoltativo" : "incolla qui")
+                                        placeholderText: srcBlock.on ? Lingua.t("salvato (scrivi per sostituire)") : (modelData.optional ? Lingua.t("facoltativo") : Lingua.t("incolla qui"))
                                         onTextChanged: { const v = Object.assign({}, srcBlock.vals); v[modelData.f] = text; srcBlock.vals = v }
                                         Connections { target: walls; function onKeysChanged() { parent.text = "" } }
                                     }
@@ -92,11 +93,11 @@ Item {
                             RowLayout {
                                 Item { Layout.fillWidth: true }
                                 QQC2.Button {
-                                    text: "Salva"; icon.name: "document-save"
+                                    text: Lingua.t("Salva"); icon.name: "document-save"
                                     enabled: Object.keys(srcBlock.vals).some(k => (srcBlock.vals[k] || "").trim() !== "")
                                     onClicked: walls.saveKey(srcBlock.modelData.id, srcBlock.vals)
                                 }
-                                QQC2.Button { id: via; property bool sicuro: false; property double chiesto: 0; highlighted: sicuro; text: sicuro ? "Sicuro?" : "Rimuovi"; icon.name: "edit-delete"; visible: srcBlock.on;
+                                QQC2.Button { id: via; property bool sicuro: false; property double chiesto: 0; highlighted: sicuro; text: sicuro ? Lingua.t("Sicuro?") : Lingua.t("Rimuovi"); icon.name: "edit-delete"; visible: srcBlock.on;
                                               Timer { id: ripensa; interval: 3000; onTriggered: via.sicuro = false }
                                               Component.onCompleted: if ("pericolo" in this) pericolo = true; 
                                               onClicked: { if (sicuro && Date.now() - chiesto < 450) return
@@ -180,8 +181,8 @@ Item {
     // un'immagine qualsiasi dal PC
     FileDialog {
         id: fromPc
-        title: "Scegli uno sfondo dal PC"
-        nameFilters: ["Immagini (*.jpg *.jpeg *.png *.webp *.avif *.jxl *.bmp)"]
+        title: Lingua.t("Scegli uno sfondo dal PC")
+        nameFilters: [Lingua.t("Immagini (*.jpg *.jpeg *.png *.webp *.avif *.jxl *.bmp)")]
         currentFolder: studio.homeUrl + "/Immagini"
         onAccepted: { const f = decodeURIComponent(selectedFile.toString().replace("file://", "")); page.pick({ path: f, file: f }) }
     }
@@ -202,19 +203,19 @@ Item {
             Layout.fillWidth: true
             Item { Layout.fillWidth: true }
             QQC2.Button {
-                icon.name: "document-open"; text: "Dal tuo PC…"
+                icon.name: "document-open"; text: Lingua.t("Dal tuo PC…")
                 onClicked: fromPc.open()
-                QQC2.ToolTip.text: "Usa una tua immagine (va sul monitor scelto)"; QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.text: Lingua.t("Usa una tua immagine (va sul monitor scelto)"); QQC2.ToolTip.visible: hovered
             }
             QQC2.Button {
-                icon.name: "configure"; text: "Fonti e chiavi"
+                icon.name: "configure"; text: Lingua.t("Fonti e chiavi")
                 onClicked: keysDlg.open()
-                QQC2.ToolTip.text: "Attiva le fonti che richiedono una registrazione gratuita"; QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.text: Lingua.t("Attiva le fonti che richiedono una registrazione gratuita"); QQC2.ToolTip.visible: hovered
             }
             QQC2.Button {
-                icon.name: "view-refresh"; text: "Aggiorna"
+                icon.name: "view-refresh"; text: Lingua.t("Aggiorna")
                 onClicked: { page.picks = ({}); walls.refresh() }
-                QQC2.ToolTip.text: "Rilegge monitor e cartelle degli sfondi"; QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.text: Lingua.t("Rilegge monitor e cartelle degli sfondi"); QQC2.ToolTip.visible: hovered
             }
         }
 
@@ -266,7 +267,7 @@ Item {
                         QQC2.Button {
                             visible: !page.shownFor(mon.modelData) && !(page.mode === "span" && page.picks["all"])
                             anchors.centerIn: parent; z: 2
-                            icon.name: "document-open"; text: "Scegli dal PC…"
+                            icon.name: "document-open"; text: Lingua.t("Scegli dal PC…")
                             onClicked: { if (page.mode === "per") page.sel = mon.modelData.id; fromPc.open() }
                         }
                         Rectangle {
@@ -275,7 +276,7 @@ Item {
                             color: Qt.rgba(0.07, 0.07, 0.11, 0.75)
                             QQC2.Label {
                                 id: lbl; anchors.centerIn: parent; color: Theme.text; font.pointSize: 9
-                                text: (mon.modelData.w === page.bw ? "Schermo" : mon.modelData.x === page.bx ? "Sinistra" : mon.modelData.x + mon.modelData.w === page.bx + page.bw ? "Destra" : "Centro") + " · " + mon.modelData.w + "×" + mon.modelData.h
+                                text: (mon.modelData.w === page.bw ? Lingua.t("Schermo") : mon.modelData.x === page.bx ? Lingua.t("Sinistra") : mon.modelData.x + mon.modelData.w === page.bx + page.bw ? Lingua.t("Destra") : Lingua.t("Centro")) + " · " + mon.modelData.w + "×" + mon.modelData.h
                             }
                         }
                         MouseArea {
@@ -293,9 +294,9 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             spacing: 8
             Repeater {
-                model: [{ m: "per", t: "Uno per monitor", i: "view-split-left-right" },
-                        { m: "same", t: "Stesso su tutti", i: "edit-copy" },
-                        { m: "span", t: "Esteso su tutti", i: "zoom-fit-width" }]
+                model: [{ m: "per", t: Lingua.t("Uno per monitor"), i: "view-split-left-right" },
+                        { m: "same", t: Lingua.t("Stesso su tutti"), i: "edit-copy" },
+                        { m: "span", t: Lingua.t("Esteso su tutti"), i: "zoom-fit-width" }]
                 delegate: QQC2.Button {
                     required property var modelData
                     text: modelData.t; icon.name: modelData.i
@@ -307,9 +308,9 @@ Item {
         QQC2.Label {
             Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
             color: Theme.text; opacity: 0.6; font.pointSize: 9
-            text: page.mode === "per" ? "Clicca un monitor, poi scegli il suo sfondo qui sotto."
-                : page.mode === "same" ? "Lo sfondo scelto va su tutti i monitor."
-                : "Un'unica immagine distribuita su tutti i monitor: ritagliata al centro, senza deformarla. Rende meglio con immagini molto larghe."
+            text: page.mode === "per" ? Lingua.t("Clicca un monitor, poi scegli il suo sfondo qui sotto.")
+                : page.mode === "same" ? Lingua.t("Lo sfondo scelto va su tutti i monitor.")
+                : Lingua.t("Un'unica immagine distribuita su tutti i monitor: ritagliata al centro, senza deformarla. Rende meglio con immagini molto larghe.")
         }
 
         // ---- galleria
@@ -321,7 +322,7 @@ Item {
                     model: walls.groups.concat(["online"])
                     delegate: QQC2.TabButton {
                         required property string modelData
-                        text: modelData === "online" ? "Cerca online" : modelData
+                        text: modelData === "online" ? Lingua.t("Cerca online") : modelData
                         icon.name: modelData === "online" ? "search" : ""
                         width: implicitWidth
                         checked: page.group === modelData
@@ -333,8 +334,8 @@ Item {
             QQC2.Label {
                 Layout.maximumWidth: page.width * 0.4; elide: Text.ElideRight
                 color: Theme.text; opacity: 0.6; font.pointSize: 9
-                text: page.onlineTab ? (walls.onlineBusy ? "Cerco…" : walls.onlineInfo)
-                                     : walls.gallery.filter(i => i.group === page.group).length + " immagini"
+                text: page.onlineTab ? (walls.onlineBusy ? Lingua.t("Cerco…") : walls.onlineInfo)
+                                     : Lingua.t("%1 immagini", walls.gallery.filter(i => i.group === page.group).length)
             }
         }
         ColumnLayout {
@@ -346,53 +347,53 @@ Item {
                 Kirigami.SearchField {
                     id: q
                     Layout.fillWidth: true
-                    placeholderText: "Parole chiave in inglese, es. mountains, zelda, cyberpunk city…"
+                    placeholderText: Lingua.t("Parole chiave in inglese, es. mountains, zelda, cyberpunk city…")
                     onAccepted: page.doSearch()
                 }
-                QQC2.Button { text: "Cerca"; icon.name: "search"; highlighted: true; enabled: !walls.onlineBusy; onClicked: page.doSearch() }
+                QQC2.Button { text: Lingua.t("Cerca"); icon.name: "search"; highlighted: true; enabled: !walls.onlineBusy; onClicked: page.doSearch() }
                 QQC2.Button {
-                    icon.name: "list-add"; text: "Altre fonti"
+                    icon.name: "list-add"; text: Lingua.t("Altre fonti")
                     onClicked: keysDlg.open()
-                    QQC2.ToolTip.text: "Unsplash, Pexels, Reddit, Flickr, Europeana, Smithsonian: si attivano con credenziali gratuite"; QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.text: Lingua.t("Unsplash, Pexels, Reddit, Flickr, Europeana, Smithsonian: si attivano con credenziali gratuite"); QQC2.ToolTip.visible: hovered
                 }
             }
             Flow {
                 Layout.fillWidth: true
                 spacing: 8
-                QQC2.Label { text: "Risoluzione"; color: Theme.text; opacity: 0.7; font.pointSize: 9; height: 36; verticalAlignment: Text.AlignVCenter }
+                QQC2.Label { text: Lingua.t("Risoluzione"); color: Theme.text; opacity: 0.7; font.pointSize: 9; height: 36; verticalAlignment: Text.AlignVCenter }
                 QQC2.ComboBox {
                     id: resBox; textRole: "t"
-                    model: [{ t: "Adatta ai monitor", v: "fit" }, { t: "Almeno 1920×1080", v: "1920x1080" },
-                            { t: "Almeno 2560×1440", v: "2560x1440" }, { t: "Almeno 3840×2160 (4K)", v: "3840x2160" },
-                            { t: "Almeno 5120×1440", v: "5120x1440" }, { t: "Qualsiasi", v: "" }]
+                    model: [{ t: Lingua.t("Adatta ai monitor"), v: "fit" }, { t: Lingua.t("Almeno 1920×1080"), v: "1920x1080" },
+                            { t: Lingua.t("Almeno 2560×1440"), v: "2560x1440" }, { t: Lingua.t("Almeno 3840×2160 (4K)"), v: "3840x2160" },
+                            { t: Lingua.t("Almeno 5120×1440"), v: "5120x1440" }, { t: Lingua.t("Qualsiasi"), v: "" }]
                     onActivated: page.doSearch()
                 }
-                QQC2.Label { text: "Proporzioni"; color: Theme.text; opacity: 0.7; font.pointSize: 9; height: 36; verticalAlignment: Text.AlignVCenter }
+                QQC2.Label { text: Lingua.t("Proporzioni"); color: Theme.text; opacity: 0.7; font.pointSize: 9; height: 36; verticalAlignment: Text.AlignVCenter }
                 QQC2.ComboBox {
                     id: ratioBox; textRole: "t"
                     currentIndex: page.mode === "span" ? 1 : 0
                     model: [{ t: "16:9", v: "16x9" }, { t: "Ultrawide 32:9", v: "32x9" }, { t: "21:9", v: "21x9" },
-                            { t: "16:10", v: "16x10" }, { t: "Tutte", v: "" }]
+                            { t: "16:10", v: "16x10" }, { t: Lingua.t("Tutte"), v: "" }]
                     onActivated: page.doSearch()
                 }
-                QQC2.Label { text: "Categoria"; color: Theme.text; opacity: 0.7; font.pointSize: 9; height: 36; verticalAlignment: Text.AlignVCenter }
+                QQC2.Label { text: Lingua.t("Categoria"); color: Theme.text; opacity: 0.7; font.pointSize: 9; height: 36; verticalAlignment: Text.AlignVCenter }
                 QQC2.ComboBox {
                     id: catBox; textRole: "t"
-                    model: [{ t: "Tutte", v: "111" }, { t: "Generale", v: "100" }, { t: "Anime", v: "010" }, { t: "Persone", v: "001" }]
+                    model: [{ t: Lingua.t("Tutte"), v: "111" }, { t: Lingua.t("Generale"), v: "100" }, { t: Lingua.t("Anime"), v: "010" }, { t: Lingua.t("Persone"), v: "001" }]
                     onActivated: page.doSearch()
                 }
-                QQC2.Label { text: "Ordine"; color: Theme.text; opacity: 0.7; font.pointSize: 9; height: 36; verticalAlignment: Text.AlignVCenter }
+                QQC2.Label { text: Lingua.t("Ordine"); color: Theme.text; opacity: 0.7; font.pointSize: 9; height: 36; verticalAlignment: Text.AlignVCenter }
                 QQC2.ComboBox {
                     id: sortBox; textRole: "t"
-                    model: [{ t: "Pertinenza", v: "relevance" }, { t: "I migliori", v: "toplist" }, { t: "Più visti", v: "views" },
-                            { t: "Preferiti", v: "favorites" }, { t: "Più recenti", v: "date_added" }, { t: "Casuale", v: "random" }]
+                    model: [{ t: Lingua.t("Pertinenza"), v: "relevance" }, { t: Lingua.t("I migliori"), v: "toplist" }, { t: Lingua.t("Più visti"), v: "views" },
+                            { t: Lingua.t("Preferiti"), v: "favorites" }, { t: Lingua.t("Più recenti"), v: "date_added" }, { t: Lingua.t("Casuale"), v: "random" }]
                     onActivated: page.doSearch()
                 }
             }
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 5
-                QQC2.Label { text: "Colore"; color: Theme.text; opacity: 0.7; font.pointSize: 9; rightPadding: 4 }
+                QQC2.Label { text: Lingua.t("Colore"); color: Theme.text; opacity: 0.7; font.pointSize: 9; rightPadding: 4 }
                 Repeater {
                     model: ["", "660000", "cc0000", "ea4c88", "993399", "663399", "333399", "0066cc", "0099cc", "66cccc",
                             "77cc33", "336600", "999900", "ffcc33", "ff9900", "ff6600", "996633", "000000", "999999", "ffffff"]
@@ -405,7 +406,7 @@ Item {
                         border.color: on ? page.accent : Qt.rgba(1, 1, 1, 0.35)
                         QQC2.Label { visible: !parent.modelData; anchors.centerIn: parent; text: "✕"; color: Theme.text; font.pointSize: 9 }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { page.color = parent.modelData; page.doSearch() } }
-                        QQC2.ToolTip.text: modelData ? "Colore dominante" : "Qualsiasi colore"
+                        QQC2.ToolTip.text: modelData ? Lingua.t("Colore dominante") : Lingua.t("Qualsiasi colore")
                         QQC2.ToolTip.visible: false
                     }
                 }
@@ -413,8 +414,8 @@ Item {
                     Layout.fillWidth: true; elide: Text.ElideRight
                     color: Theme.text; opacity: 0.5; font.pointSize: 9
                     leftPadding: 12
-                    text: page.onlyWallhaven ? "Colore e categorie Anime/Persone li sa filtrare solo Wallhaven: per ora cerco solo lì"
-                        : "Wallhaven, Wikimedia, KDE Store, Rijksmuseum, Bing, Cleveland Museum, Met Museum, NASA" + walls.keySources.filter(s => walls.keys[s.id]).map(s => ", " + s.label).join("") + " · ogni risultato è misurato: niente sotto la risoluzione scelta · crediti in Immagini/Sfondi/CREDITI.txt"
+                    text: page.onlyWallhaven ? Lingua.t("Colore e categorie Anime/Persone li sa filtrare solo Wallhaven: per ora cerco solo lì")
+                        : Lingua.t("Wallhaven, Wikimedia, KDE Store, Rijksmuseum, Bing, Cleveland Museum, Met Museum, NASA%1 · ogni risultato è misurato: niente sotto la risoluzione scelta · crediti in Immagini/Sfondi/CREDITI.txt", walls.keySources.filter(s => walls.keys[s.id]).map(s => ", " + s.label).join(""))
                 }
             }
         }
@@ -432,7 +433,7 @@ Item {
                 anchors.centerIn: parent
                 visible: page.onlineTab && grid.count === 0 && !walls.onlineBusy
                 color: Theme.text; opacity: 0.55
-                text: walls.onlineInfo === "" ? "Scrivi cosa cerchi e premi Invio" : "Nessun risultato: prova altre parole o meno filtri"
+                text: walls.onlineInfo === "" ? Lingua.t("Scrivi cosa cerchi e premi Invio") : Lingua.t("Nessun risultato: prova altre parole o meno filtri")
             }
             delegate: Item {
                 id: cell
@@ -479,7 +480,7 @@ Item {
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
                     onClicked: mouse => mouse.button === Qt.MiddleButton && page.onlineTab ? walls.openPage(cell.modelData.path) : page.pick(cell.modelData)
                 }
-                QQC2.ToolTip.text: page.onlineTab ? "Clic: scegli · clic centrale: apri la pagina originale" + (cell.modelData.credit ? "\n" + cell.modelData.credit : "") : cell.modelData.path; QQC2.ToolTip.visible: ma.containsMouse; QQC2.ToolTip.delay: 800
+                QQC2.ToolTip.text: page.onlineTab ? (cell.modelData.credit ? Lingua.t("Clic: scegli · clic centrale: apri la pagina originale\n%1", cell.modelData.credit) : Lingua.t("Clic: scegli · clic centrale: apri la pagina originale")) : cell.modelData.path; QQC2.ToolTip.visible: ma.containsMouse; QQC2.ToolTip.delay: 800
             }
         }
 
@@ -492,7 +493,7 @@ Item {
             RowLayout {
                 anchors { fill: parent; leftMargin: 16; rightMargin: 8 }
                 spacing: 8
-                Txt { text: "Colori"; size: 14; font.weight: Font.DemiBold; rightPadding: 4 }
+                Txt { text: Lingua.t("Colori"); size: 14; font.weight: Font.DemiBold; rightPadding: 4 }
                 Repeater {
                     model: temi.colori
                     Rectangle {
@@ -521,11 +522,11 @@ Item {
                 }
                 Txt { Layout.fillWidth: true; size: 13; alpha: 0.75; leftPadding: 4
                       color: page.nonColorato ? Theme.peach : Theme.text
-                      text: page.coloro ? "Coloro lo sfondo…"
-                          : page.nonColorato ? "Colore non riuscito, resta l'originale. Riprova."
+                      text: page.coloro ? Lingua.t("Coloro lo sfondo…")
+                          : page.nonColorato ? Lingua.t("Colore non riuscito, resta l'originale. Riprova.")
                           : (temi.colori.find(c => c.id === (page.scelto && page.scelto.colore || "originale")) || {}).nome || "" }
                 Repeater {
-                    model: [["", "Giorno e notte"], ["giorno", "Solo giorno"], ["notte", "Solo notte"]]
+                    model: [["", Lingua.t("Giorno e notte")], ["giorno", Lingua.t("Solo giorno")], ["notte", Lingua.t("Solo notte")]]
                     Btn {
                         required property var modelData
                         text: modelData[1]
@@ -543,24 +544,23 @@ Item {
             Layout.fillWidth: true
             spacing: 12
             QQC2.Switch {
-                text: "Rotazione automatica ogni " + walls.minutes + " min"
+                text: Lingua.t("Rotazione automatica ogni %1 min", walls.minutes)
                 checked: walls.rotation
                 onToggled: walls.setRotation(checked)
-                QQC2.ToolTip.text: "Cambia da solo gli sfondi pescando da Immagini/Sfondi. Si spegne quando ne applichi uno a mano."
+                QQC2.ToolTip.text: Lingua.t("Cambia da solo gli sfondi pescando da Immagini/Sfondi. Si spegne quando ne applichi uno a mano.")
                 QQC2.ToolTip.visible: hovered
             }
             QQC2.Switch {
-                text: "Segui la giornata"
+                text: Lingua.t("Segui la giornata")
                 checked: walls.dayOn
                 onToggled: walls.setDay(checked)
-                QQC2.ToolTip.text: "All'alba e al tramonto sfondi caldi, di giorno chiari, di notte scuri: le immagini si dividono da sole guardandone i colori. "
-                                   + (walls.dayInfo || "")
+                QQC2.ToolTip.text: Lingua.t("All'alba e al tramonto sfondi caldi, di giorno chiari, di notte scuri: le immagini si dividono da sole guardandone i colori. %1", walls.dayInfo || "")
                 QQC2.ToolTip.visible: hovered
             }
             QQC2.ComboBox {
                 visible: walls.dayOn
-                model: [{t: "Momento: segue l'ora", v: ""}, {t: "Sempre alba", v: "alba"}, {t: "Sempre giorno", v: "giorno"},
-                        {t: "Sempre tramonto", v: "tramonto"}, {t: "Sempre notte", v: "notte"}]
+                model: [{t: Lingua.t("Momento: segue l'ora"), v: ""}, {t: Lingua.t("Sempre alba"), v: "alba"}, {t: Lingua.t("Sempre giorno"), v: "giorno"},
+                        {t: Lingua.t("Sempre tramonto"), v: "tramonto"}, {t: Lingua.t("Sempre notte"), v: "notte"}]
                 textRole: "t"; valueRole: "v"
                 currentIndex: Math.max(0, ["", "alba", "giorno", "tramonto", "notte"].indexOf(walls.dayLock))
                 onActivated: walls.setDayLock(currentValue)
@@ -568,19 +568,19 @@ Item {
             QQC2.CheckBox {
                 height: 36
                 visible: walls.dayOn
-                text: "Anche la luminosità"
+                text: Lingua.t("Anche la luminosità")
                 checked: walls.dayBright
                 onToggled: walls.setDayBright(checked)
-                QQC2.ToolTip.text: "Monitor all'85% di giorno, 60% ad alba e tramonto, 35% di notte. Il vetro segue sempre la giornata: chiaro di giorno, scuro di notte."
+                QQC2.ToolTip.text: Lingua.t("Monitor all'85% di giorno, 60% ad alba e tramonto, 35% di notte. Il vetro segue sempre la giornata: chiaro di giorno, scuro di notte.")
                 QQC2.ToolTip.visible: hovered
             }
             QQC2.ComboBox {
                 visible: !walls.dayOn
-                model: [{t: "Vetro scuro", v: "scuro"}, {t: "Vetro chiaro", v: "chiaro"}]
+                model: [{t: Lingua.t("Vetro scuro"), v: "scuro"}, {t: Lingua.t("Vetro chiaro"), v: "chiaro"}]
                 textRole: "t"; valueRole: "v"
                 currentIndex: walls.dayGlass === "chiaro" ? 1 : 0
                 onActivated: walls.setGlass(currentValue)
-                QQC2.ToolTip.text: "Trasparenza di pannelli, dock e popup quando la giornata è spenta"
+                QQC2.ToolTip.text: Lingua.t("Trasparenza di pannelli, dock e popup quando la giornata è spenta")
                 QQC2.ToolTip.visible: hovered
             }
         }
@@ -592,7 +592,7 @@ Item {
                 text: walls.status; color: Theme.text; opacity: 0.75; font.pointSize: 9
             }
             QQC2.Button {
-                text: walls.busy ? "Applico…" : "Applica"
+                text: walls.busy ? Lingua.t("Applico…") : Lingua.t("Applica")
                 icon.name: "dialog-ok-apply"
                 highlighted: page.ready
                 enabled: page.ready && !walls.busy && !page.coloro

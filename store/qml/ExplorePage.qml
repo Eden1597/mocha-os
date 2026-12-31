@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "."
+import "Lingua.js" as Lingua
 
 ColumnLayout {
     spacing: 14
@@ -31,6 +32,6 @@ ColumnLayout {
         Layout.fillWidth: true; Layout.fillHeight: true
         Layout.leftMargin: 21; Layout.rightMargin: 21
         model: store.loading ? [] : store.byCategory(win.exploreCat)
-        emptyText: store.loading ? "Sto leggendo i cataloghi…" : "Nessuna app in questa categoria."
+        emptyText: store.loading ? Lingua.t("Sto leggendo i cataloghi…") : Lingua.t("Nessuna app in questa categoria.")
     }
 }

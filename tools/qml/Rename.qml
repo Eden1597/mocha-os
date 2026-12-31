@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // Rinomina intelligente: scegli il modo, guarda l'anteprima, applica.
 Window {
@@ -10,7 +11,7 @@ Window {
     visible: true
     color: "transparent"
     flags: Qt.FramelessWindowHint | Qt.Window
-    title: "Rinomina " + fileCount + " file"
+    title: Lingua.t("Rinomina %1 file", fileCount)
 
     property string mode: api.photos() ? "data" : "numera"
     property var rows: []
@@ -26,12 +27,12 @@ Window {
         DragHandler { target: null; onActiveChanged: if (active) win.startSystemMove() }
         ColumnLayout {
             anchors.fill: parent; spacing: 16
-            Testata { icona: "edit-rename"; titolo: "Rinomina " + fileCount + " file"; onChiudi: Qt.quit() }
+            Testata { icona: "edit-rename"; titolo: Lingua.t("Rinomina %1 file", fileCount); onChiudi: Qt.quit() }
             // modi a pillola
             Flow {
                 Layout.fillWidth: true; spacing: 8
                 Repeater {
-                    model: [["data", "Data di scatto"], ["numera", "Numera"], ["pulisci", "Pulisci nomi"], ["sostituisci", "Trova e sostituisci"]]
+                    model: [["data", Lingua.t("Data di scatto")], ["numera", Lingua.t("Numera")], ["pulisci", Lingua.t("Pulisci nomi")], ["sostituisci", Lingua.t("Trova e sostituisci")]]
                     Btn { required property var modelData; text: modelData[1]; selected: win.mode === modelData[0]
                           onClicked: { win.mode = modelData[0]; win.refresh(); win.scrivi() } }
                 }
@@ -49,7 +50,7 @@ Window {
                     onAccepted: win.applica()
                 }
                 Field { id: label; visible: win.mode === "data" || win.mode === "numera"
-                        placeholderText: win.mode === "data" ? "Descrizione facoltativa (es. Natale)" : "Nome di base (es. Vacanze)" }
+                        placeholderText: win.mode === "data" ? Lingua.t("Descrizione facoltativa (es. Natale)") : Lingua.t("Nome di base (es. Vacanze)") }
                 SpinBox { id: start; visible: win.mode === "numera"; from: 0; to: 99999; value: 1; editable: true; onValueChanged: win.refresh()
                     implicitWidth: 136; implicitHeight: 40; leftPadding: 36; rightPadding: 36
                     background: Rectangle { radius: height / 2; color: Qt.rgba(1, 1, 1, 0.07) }
@@ -59,8 +60,8 @@ Window {
                                                 Txt { anchors.centerIn: parent; text: "−"; size: 16 } }
                     up.indicator: Rectangle { x: start.width - 35; y: 5; width: 30; height: 30; radius: 15; color: Qt.rgba(1, 1, 1, start.up.pressed ? 0.2 : start.up.hovered ? 0.13 : 0.06)
                                               Txt { anchors.centerIn: parent; text: "+"; size: 16 } } }
-                Field { id: find; visible: win.mode === "sostituisci"; placeholderText: "Trova" }
-                Field { id: repl; visible: win.mode === "sostituisci"; placeholderText: "Sostituisci con" }
+                Field { id: find; visible: win.mode === "sostituisci"; placeholderText: Lingua.t("Trova") }
+                Field { id: repl; visible: win.mode === "sostituisci"; placeholderText: Lingua.t("Sostituisci con") }
             }
             // anteprima
             Rectangle {
@@ -83,10 +84,10 @@ Window {
             RowLayout {
                 Layout.fillWidth: true
                 Txt { Layout.fillWidth: true; size: 12; alpha: 0.6
-                      text: win.mode === "data" ? "Le foto vengono ordinate per data di scatto (dall'EXIF, altrimenti data di modifica)."
-                          : win.mode === "pulisci" ? "Minuscole, senza accenti, trattini al posto di spazi e simboli." : "" }
-                Btn { text: "Annulla"; onClicked: Qt.quit() }
-                Btn { text: "Rinomina"; primary: true; onClicked: win.applica() }
+                      text: win.mode === "data" ? Lingua.t("Le foto vengono ordinate per data di scatto (dall'EXIF, altrimenti data di modifica).")
+                          : win.mode === "pulisci" ? Lingua.t("Minuscole, senza accenti, trattini al posto di spazi e simboli.") : "" }
+                Btn { text: Lingua.t("Annulla"); onClicked: Qt.quit() }
+                Btn { text: Lingua.t("Rinomina"); primary: true; onClicked: win.applica() }
             }
         }
     }

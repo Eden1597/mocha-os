@@ -23,6 +23,8 @@ import subprocess
 import sys
 import time
 import urllib.request
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import LINGUA, trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 DIR = os.path.join(HOME, ".local/share/mochaglass-ai/voce")
@@ -65,9 +67,9 @@ def lib_path():
 
 def status():
     if not lib_path():
-        return {"pronta": False, "motivo": "manca il motore: sudo dnf install whisper-cpp"}
+        return {"pronta": False, "motivo": trad("manca il motore: sudo dnf install whisper-cpp")}
     if not model_path():
-        return {"pronta": False, "motivo": "manca il modello della voce: python3 ~/.local/share/mochaglass-ai/voce.py scarica"}
+        return {"pronta": False, "motivo": trad("manca il modello della voce") + ": python3 ~/.local/share/mochaglass-ai/voce.py scarica"}
     return {"pronta": True, "motivo": ""}
 
 
@@ -221,12 +223,12 @@ def gpu_ok():
 
 class Motore:
     """Il modello caricato una volta e tenuto pronto (i sottotitoli lo usano di continuo). lang «auto» = la riconosce."""
-    def __init__(self, lang="it"):
+    def __init__(self, lang=LINGUA[:2]):
         self.lib = lib = ctypes.CDLL(lib_path())
         self.ctx = None
         model = model_path()
         if not model:
-            raise RuntimeError("manca il modello della voce")
+            raise RuntimeError(trad("manca il modello della voce"))
         # contesto: use_gpu è il primo campo bool. Con la grafica una frase richiede 1-2 secondi, col solo processore
         # anche un minuto (la libreria di Fedora è compilata senza le istruzioni veloci).
         lib.whisper_context_default_params_by_ref.restype = ctypes.c_void_p
@@ -246,7 +248,7 @@ class Motore:
                            if any(a <= ctypes.c_uint64.from_address(base + off).value < b for a, b in rng)
                            and ctypes.string_at(ctypes.c_uint64.from_address(base + off).value, 3) == b"en\x00"), None)
         if self.campo is None:
-            raise RuntimeError("versione di whisper non riconosciuta (lingua)")
+            raise RuntimeError(trad("versione di whisper non riconosciuta (lingua)"))
         self.lingua(lang)
         lib.whisper_full.argtypes = [ctypes.c_void_p, type(self.params), ctypes.POINTER(ctypes.c_float), ctypes.c_int]
         lib.whisper_full.restype = ctypes.c_int
@@ -265,7 +267,7 @@ class Motore:
             ctypes.memset(ctypes.addressof(cparams), 0, 1)
             self.ctx = lib.whisper_init_from_file_with_params(model.encode(), cparams)
         if not self.ctx:
-            raise RuntimeError("il modello della voce non si apre")
+            raise RuntimeError(trad("il modello della voce non si apre"))
 
     def lingua(self, lang):
         self._lang = ctypes.create_string_buffer(lang.encode())                    # va tenuta viva finché serve
@@ -275,7 +277,7 @@ class Motore:
         """-> (testo, lingua sentita)"""
         samples = (ctypes.c_float * len(pcm))(*[x / 32768.0 for x in pcm])
         if self.lib.whisper_full(self.ctx, self.params, samples, len(pcm)) != 0:
-            raise RuntimeError("trascrizione non riuscita")
+            raise RuntimeError(trad("trascrizione non riuscita"))
         if self.gpu and os.path.exists(GPU_PROVA):
             os.remove(GPU_PROVA)
         text = "".join(self.lib.whisper_full_get_segment_text(self.ctx, i).decode("utf-8", "replace")
@@ -288,7 +290,7 @@ class Motore:
             self.ctx = None
 
 
-def transcribe(pcm, lang="it"):
+def transcribe(pcm, lang=LINGUA[:2]):
     m = Motore(lang)
     try:
         return m.scrivi(pcm)[0]
@@ -309,7 +311,7 @@ def listen(text_only=False):
     if not st["pronta"]:
         if text_only:
             sys.exit(2)
-        out({"errore": "Dettatura non pronta: " + st["motivo"]})
+        out({"errore": trad("Dettatura non pronta: ") + st["motivo"]})
         return
     if not text_only:
         out({"stato": "ascolto"})
@@ -322,7 +324,7 @@ def listen(text_only=False):
     pcm, motivo = record(level, lambda: None if text_only else out({"stato": "abbassato"}))
     if len(pcm) < RATE // 3:
         if not text_only:
-            out({"errore": "Il microfono non dà segnale" if motivo == "muto" else "Non ho sentito niente"})
+            out({"errore": trad("Il microfono non dà segnale") if motivo == "muto" else trad("Non ho sentito niente")})
         return
     if not text_only:
         out({"stato": "trascrivo"})
@@ -330,7 +332,7 @@ def listen(text_only=False):
         t = transcribe(pcm)
     except Exception as e:
         if not text_only:
-            out({"errore": "Dettatura: " + str(e)})
+            out({"errore": trad("Dettatura: ") + str(e)})
         return
     if text_only:
         print(t)
@@ -347,7 +349,7 @@ def download(name="small"):
     os.makedirs(DIR, exist_ok=True)
     dst = os.path.join(DIR, fname)
     tmp = dst + ".part"
-    print("Scarico %s (%s) da huggingface.co/ggerganov/whisper.cpp…" % (fname, size), flush=True)
+    print(trad("Scarico %s (%s) da huggingface.co/ggerganov/whisper.cpp…") % (fname, size), flush=True)
     with urllib.request.urlopen(URL + fname, timeout=60) as r, open(tmp, "wb") as fh:
         total, got, shown = int(r.headers.get("Content-Length") or 0), 0, -1
         while True:
@@ -363,7 +365,7 @@ def download(name="small"):
     with open(tmp, "rb") as fh:
         if fh.read(4) not in (b"lmgg", b"ggml"):
             os.remove(tmp)
-            raise SystemExit("Il file scaricato non è un modello whisper: cancellato.")
+            raise SystemExit(trad("Il file scaricato non è un modello whisper: cancellato."))
     os.replace(tmp, dst)
     print("Fatto:", dst)
 

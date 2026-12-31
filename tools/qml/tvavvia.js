@@ -3,17 +3,17 @@
 // d'altro (noleggio, acquisto, abbonamento, prova, trailer); mai toccare accessi, profili e PIN, né leggerne i campi.
 (function () {
     if (window.__mochaAvvia) return;
-    const VERBO = /(^|\s)(riproduci|riprendi a guardare|riprendi|guarda|continua a guardare|continua|inizia a guardare|play|resume|continue watching|continue|start watching|watch)(?=\s|$)/;
-    const EPISODIO = /(^|\s)(s ?\d+ e ?\d+|s ?\d+|e ?\d+|st ?\d+|ep ?\d+|stagione \d+|season \d+|episodio \d+|episode \d+|puntata \d+)(?=\s|$)/g;
-    const INNOCUE = /(^|\s)(ora|adesso|subito|now|il|la|lo|the|film|movie|serie|series|show|visione|con pubblicita|with ads|\d+ (min|minuti|minutes)( rimanenti| rimasti| left| remaining)?)(?=\s|$)/g;
+    const VERBO = /(^|\s)(riproduci|riprendi a guardare|riprendi|guarda|continua a guardare|continua|inizia a guardare|play|resume|continue watching|continue|start watching|watch|seguir viendo|continuar viendo|reproducir|reproduce|reanudar|ver ahora|ver|jetzt ansehen|weiter ansehen|weiterschauen|ansehen|abspielen|wiedergeben|fortsetzen|reprendre la lecture|reprendre|continuer a regarder|continuer|regarder|lecture|lire|continuar assistindo|continuar|assistir agora|assistir|reproduzir|retomar)(?=\s|$)/;
+    const EPISODIO = /(^|\s)(s ?\d+ e ?\d+|s ?\d+|e ?\d+|st ?\d+|ep ?\d+|stagione \d+|season \d+|episodio \d+|episode \d+|puntata \d+|temporada \d+|staffel \d+|saison \d+|folge \d+|capitulo \d+)(?=\s|$)/g;
+    const INNOCUE = /(^|\s)(ora|adesso|subito|now|il|la|lo|the|film|movie|serie|series|show|visione|con pubblicita|with ads|ahora|jetzt|maintenant|agora|el|los|der|die|das|le|les|o|pelicula|filme|con anuncios|mit werbung|avec publicite|com anuncios|\d+ (min|minuti|minutes|minutos|minuten)( rimanenti| rimasti| left| remaining| restantes?| ubrig| restants?)?)(?=\s|$)/g;
     const RIPRENDI = /^(riprendi|continua|resume|continue)(?=\s|$)/;
     const VIETATE = /noleg|rent\b|acquis|compra|buy\b|purchase|abbon|iscriv|subscri|sign ?up|prova|trial|gratis|trailer|anteprim|preview|teaser|clip|extra|inizio|beginning|start over|lista|list\b|party|anywhere|ovunque|scaric|download|\bcon\b|\bwith\b|\bsu\b|\bon\b|eur|usd/;
     // interi pezzi dell'indirizzo, non parole dentro il nome di un film
     const ACCESSO = /^(login|log-in|signin|sign-in|accedi|accesso|auth|oauth2?|sso|identity|select-profile|profiles?|profiles?gate|switchprofile|whos-watching|chi-guarda|mfa|otp|pin|enter-pin|ap)$/i;
     const ISCRIZIONE = /^(sign-?up|subscribe|subscriptions?|checkout|payments?|plans?|offers?|abbonati|abbonament[oi]|registrazione|registrati|register|join|buy|acquista|noleggia|rent)$/i;
     const CASA = /^\/([a-z]{2}([-_][a-z]{2,3})?\/?){0,2}(home|watch\/home|browse|index\.html|storefront|gp\/video\/storefront)?\/?$/i;
-    const CONTORNO = /(^|\s)(guarda|watch|prime video|streaming|in streaming|online|film|movie|serie|series|su|on|netflix|official site|disney|hbo max|now|timvision|raiplay|stagione \d+|season \d+|(19|20)\d\d)(?=\s|$)/g;
-    const ACCEDI = /^(accedi|entra|log ?in|sign ?in)( |$)/;
+    const CONTORNO = /(^|\s)(guarda|watch|prime video|streaming|in streaming|online|film|movie|serie|series|su|on|netflix|official site|disney|hbo max|now|timvision|raiplay|stagione \d+|season \d+|temporada \d+|staffel \d+|saison \d+|ver|ansehen|regarder|assistir|pelicula|filme|en|auf|sur|em|(19|20)\d\d)(?=\s|$)/g;
+    const ACCEDI = /^(accedi|entra|log ?in|sign ?in|iniciar sesion|inicia sesion|entrar|anmelden|einloggen|se connecter|connexion|fazer login)( |$)/;
     const piana = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9€$£+]+/g, " ").trim();
     const togli = (t, x) => (" " + t + " ").split(" " + x + " ").join(" ").trim();
     const pezzi = (p, re) => String(p).split("/").some(x => re.test(x));

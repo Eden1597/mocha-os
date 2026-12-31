@@ -9,18 +9,18 @@ import subprocess
 import sys
 import threading
 import time
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import scrivi_data, trad  # noqa: E402
 
-GIORNI = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
-MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre",
-        "ottobre", "novembre", "dicembre"]
 
 
 def greeting(hour):
-    return "Buonanotte" if hour < 5 else "Buongiorno" if hour < 13 else "Buon pomeriggio" if hour < 18 else "Buonasera"
+    return trad("Buonanotte") if hour < 5 else trad("Buongiorno") if hour < 13 else trad("Buon pomeriggio") if hour < 18 else trad("Buonasera")
 
 
 def date_text(d):
-    return "%s %d %s" % (GIORNI[d.weekday()].capitalize(), d.day, MESI[d.month - 1])
+    t = scrivi_data(d, giorno_settimana=True)
+    return t[0].upper() + t[1:]
 
 
 def first_name():
@@ -55,7 +55,7 @@ def blocchi(segmenti):
 
 
 def elenco(nomi):
-    return nomi[0] if len(nomi) == 1 else ", ".join(nomi[:-1]) + " e " + nomi[-1] if nomi else ""
+    return nomi[0] if len(nomi) == 1 else ", ".join(nomi[:-1]) + trad(" e ") + nomi[-1] if nomi else ""
 
 
 def ripresa(giorno, offset, adesso):
@@ -71,8 +71,8 @@ def ripresa(giorno, offset, adesso):
             continue
         nomi = [x["name"] for x in app][:3]
         ora = time.strftime("%H:%M", time.localtime(fine))
-        quando = "fino alle " + ora if offset == 0 else "ieri fino alle " + ora if offset == 1 else "%s, fino alle %s" % (giorno["label"].lower(), ora)
-        return {"sopra": "Stavi lavorando a" if file else "Stavi usando", "titolo": os.path.splitext(file[0]["name"])[0] if file else elenco(nomi[:2]),
+        quando = trad("fino alle ") + ora if offset == 0 else trad("ieri fino alle ") + ora if offset == 1 else trad("%s, fino alle %s") % (giorno["label"].lower(), ora)
+        return {"sopra": trad("Stavi lavorando a") if file else trad("Stavi usando"), "titolo": os.path.splitext(file[0]["name"])[0] if file else elenco(nomi[:2]),
                 "sotto": (elenco(nomi) + ", " + quando) if file and nomi else quando[0].upper() + quando[1:],
                 "offset": offset, "a": a, "b": b, "apps": [x["app"] for x in app], "files": [f["path"] for f in file]}
     return {}
@@ -88,7 +88,7 @@ def cerca_ripresa(leggi, adesso, giorni=7):
 
 def acqua_e_pause(conf):
     nomi = [n for k, n in (("acqua", "acqua"), ("pausa", "pause")) if conf.get(k, {}).get("attivo")]
-    return "Accesi: " + elenco(nomi) if len(nomi) > 1 else "Acceso: " + nomi[0] if nomi else "Spenti"
+    return trad("Accesi: ") + elenco(nomi) if len(nomi) > 1 else trad("Acceso: ") + nomi[0] if nomi else trad("Spenti")
 
 
 def main(cmd, args):

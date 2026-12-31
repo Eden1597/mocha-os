@@ -5,9 +5,13 @@ from PySide6.QtCore import QObject, Property, QProcess, QTimer, Signal, Slot
 from PySide6.QtGui import QGuiApplication
 
 import sicurezza as S
+import os
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
-NOMI = {"adblock": "Blocco pubblicità", "consentiti": "Siti consentiti", "firewall": "Firewall", "telefono": "Telefono",
-        "airplay": "AirPlay", "ssh": "Accesso remoto", "aggiornamenti": "Aggiornamenti automatici"}
+NOMI = {"adblock": trad("Blocco pubblicità"), "consentiti": trad("Siti consentiti"), "firewall": trad("Firewall"), "telefono": trad("Telefono"),
+        "airplay": "AirPlay", "ssh": trad("Accesso remoto"), "aggiornamenti": trad("Aggiornamenti automatici")}
 
 
 class SicBackend(QObject):
@@ -31,7 +35,7 @@ class SicBackend(QObject):
         elif key == "fatto":
             ok, msg, nome = val
             self._busy = ""
-            self._msg = (nome + ": fatto.") if ok else (nome + ": " + msg)
+            self._msg = (nome + trad(": fatto.")) if ok else (nome + ": " + msg)
             self.refresh()
         self.changed.emit()
 
@@ -69,7 +73,7 @@ class SicBackend(QObject):
         if self._busy:
             return
         self._busy = args[0]
-        self._msg = "Un momento… (la finestra della password potrebbe comparire)"
+        self._msg = trad("Un momento… (la finestra della password potrebbe comparire)")
         self.changed.emit()
         nome = NOMI.get(args[0], args[0])
         self._bg("fatto", lambda: list(S.cambia(args)) + [nome])
@@ -92,11 +96,11 @@ class SicBackend(QObject):
     @Slot()
     def backupOra(self):
         QProcess.startDetached("deja-dup", ["--backup"])
-        self._msg = "Backup avviato: Déjà Dup mostra l'avanzamento."
+        self._msg = trad("Backup avviato: Déjà Dup mostra l'avanzamento.")
         self.changed.emit()
 
     @Slot(str)
     def copy(self, text):
         QGuiApplication.clipboard().setText(text)
-        self._msg = "Comando copiato: incollalo nel terminale (ti chiederà la password)."
+        self._msg = trad("Comando copiato: incollalo nel terminale (ti chiederà la password).")
         self.changed.emit()

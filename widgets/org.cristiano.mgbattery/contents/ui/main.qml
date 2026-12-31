@@ -5,6 +5,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasma5support as MgRun
 import "common"
+import "Lingua.js" as Lingua
 
 // Batterie: mouse, cuffie, controller (UPower, anche Bluetooth) e telefono (KDE Connect).
 // Piccolo e largo: anelli affiancati. Alto: righe con barra.
@@ -15,7 +16,7 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mgbattery #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
@@ -63,7 +64,7 @@ PlasmoidItem {
             RowLayout {
                 Layout.fillWidth: true; spacing: 8 * card.s
                 Glyph { name: "battery-good"; tint: acc.color; implicitWidth: 18 * card.s; implicitHeight: implicitWidth }
-                Txt { text: "Batterie"; size: 13 * card.s; alpha: 0.7; font.weight: Font.Medium; Layout.fillWidth: true }
+                Txt { text: Lingua.t("Batterie"); size: 13 * card.s; alpha: 0.7; font.weight: Font.Medium; Layout.fillWidth: true }
             }
             // anelli
             RowLayout {
@@ -113,9 +114,9 @@ PlasmoidItem {
                 visible: root.devices.length === 0
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 4 * card.s
                 Item { Layout.fillHeight: true }
-                Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "Nessun dispositivo a batteria"; size: 13.5 * card.s; font.weight: Font.DemiBold }
+                Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: Lingua.t("Nessun dispositivo a batteria"); size: 13.5 * card.s; font.weight: Font.DemiBold }
                 Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 12 * card.s; alpha: 0.6
-                      text: "Collega cuffie o mouse Bluetooth, o il telefono dall'app «Telefono»." }
+                      text: Lingua.t("Collega cuffie o mouse Bluetooth, o il telefono dall'app «Telefono».") }
                 Item { Layout.fillHeight: true }
             }
         }

@@ -54,11 +54,16 @@ def key_text(keys):
     return "+".join(parts + ["Esc" if key == 0x01000000 else chr(key)])
 
 
+def nomi(name):
+    """Le righe Name= in tutte le lingue: il lanciatore resta giusto anche cambiando lingua."""
+    return "\n".join("Name%s=%s" % ("[%s]" % l if l else "", n) for l, n in in_tutte(name).items())
+
+
 def desktop_text(name, icon, cmd, shown, keys=None):
     # X-KDE-Shortcuts: senza questa riga KGlobalAccel registra il tasto ma non lo attiva (nessuna reazione ai tasti)
-    return ("[Desktop Entry]\nType=Application\nName=%s\nIcon=%s\nExec=python3 %s %s\n"
+    return ("[Desktop Entry]\nType=Application\n%s\nIcon=%s\nExec=python3 %s %s\n"
             "Categories=Utility;\nX-MochaGlass=true\n%s%s"
-            % (name, icon, MT, cmd, "X-KDE-Shortcuts=%s\n" % key_text(keys) if keys else "",
+            % (nomi(name), icon, MT, cmd, "X-KDE-Shortcuts=%s\n" % key_text(keys) if keys else "",
                ("" if shown else "NoDisplay=true\n") + ("StartupNotify=false\n" if cmd == "detta" else "")))   # niente icona che salta nel dock
 
 

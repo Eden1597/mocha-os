@@ -2,6 +2,9 @@
 import os, re
 
 from .common import H, accent, rgb, run, write_atomic
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 SCHEME = H + "/.local/share/color-schemes/CatppuccinMochaGlass.colors"
 HELPER = H + "/.local/share/mochaglass-accent/apply-scheme.py"
@@ -50,14 +53,14 @@ def patch_text(text, v):
 
 def apply(values, runner=run):
     if not os.path.exists(SCHEME):
-        return "saltato: schema colori non trovato"
+        return trad("saltato: schema colori non trovato")
     with open(SCHEME) as fh:
         old = fh.read()
     new = patch_text(old, values)
     if new == old:
-        return "ok (invariato)"
+        return trad("ok (invariato)")
     write_atomic(SCHEME, new)
     # accento + cambio di nome dello schema, senza colori intermedi: script comune con
     # mochaglass-accent (Plasma ricarica pannello e menu, Dolphin le cartelle)
     r = runner("python3", HELPER, accent(), timeout=60)
-    return "ok" if r is not None and r.returncode == 0 else "errore nell'applicare i colori"
+    return "ok" if r is not None and r.returncode == 0 else trad("errore nell'applicare i colori")

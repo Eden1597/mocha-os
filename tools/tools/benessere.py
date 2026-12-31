@@ -23,6 +23,8 @@ import sys
 import time
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 CONF = os.path.join(core.CONF, "benessere.json")
 DIR = os.path.join(core.HOME, ".local/state/mochaglass-benessere")
@@ -103,11 +105,11 @@ def inizio_orario(ora, dalle, alle):
 def tra(secondi):
     m = max(1, int(-(-secondi // 60)))
     if m == 1:
-        return "tra un minuto"
+        return trad("tra un minuto")
     if m < 60:
-        return "tra %d minuti" % m
+        return trad("tra %d minuti") % m
     h, r = divmod(m, 60)
-    return "tra " + ("un'ora" if h == 1 else "%d ore" % h) + (" e %d min" % r if r else "")
+    return trad("tra ") + (trad("un'ora") if h == 1 else trad("%d ore") % h) + (trad(" e %d min") % r if r else "")
 
 
 class Motore:
@@ -213,41 +215,41 @@ class Motore:
         """Lo stato di un promemoria, per la finestra."""
         c = self.conf[tipo]
         if not c["attivo"]:
-            return "Spento"
+            return trad("Spento")
         m = self.manca(tipo, ora)
         if m is None:
-            return "Riprende alle %d" % c["dalle"]
+            return trad("Riprende alle %d") % c["dalle"]
         if tipo == "pausa" and not misura:
-            return "Non riesco a misurare il tempo al PC. Esci dalla sessione e rientra."
+            return trad("Non riesco a misurare il tempo al PC. Esci dalla sessione e rientra.")
         if m == 0:
-            return "Aspetto: " + motivo if motivo else "Tra poco"
+            return trad("Aspetto: ") + motivo if motivo else trad("Tra poco")
         if tipo == "pausa" and self.pausa_dopo - ora < c["ogni"] * 60 - self.usati:
-            return "Al PC da %d min. Prossima %s d'uso" % (self.usati // 60, tra(m))
-        return ("Prossima " if tipo == "pausa" else "Prossimo ") + tra(m)
+            return trad("Al PC da %d min. Prossima %s d'uso") % (self.usati // 60, tra(m))
+        return (trad("Prossima ") if tipo == "pausa" else trad("Prossimo ")) + tra(m)
 
     def breve(self, ora):
         """La riga del riquadro nelle Impostazioni rapide."""
         a = accesi(self.conf)
         if not a:
-            return "Spenti"
+            return trad("Spenti")
         vicini = [(self.manca(t, ora), t) for t in a if self.manca(t, ora) is not None]
         if not vicini:
-            return "Fuori orario"
+            return trad("Fuori orario")
         m, t = min(vicini)
-        nome = "Acqua" if t == "acqua" else "Pausa"
-        return nome + " tra poco" if m == 0 else "%s tra %d min" % (nome, -(-m // 60))
+        nome = trad("Acqua") if t == "acqua" else trad("Pausa")
+        return nome + trad(" tra poco") if m == 0 else trad("%s tra %d min") % (nome, -(-m // 60))
 
 
 TESTI = {
-    "acqua": ("Un bicchiere d'acqua?", "Se ti va, è un buon momento."),
-    "pausa": ("Ti alzi un momento?", "Sei al PC da %s. Fai due passi e guarda lontano."),
+    "acqua": (trad("Un bicchiere d'acqua?"), trad("Se ti va, è un buon momento.")),
+    "pausa": (trad("Ti alzi un momento?"), trad("Sei al PC da %s. Fai due passi e guarda lontano.")),
 }
 
 
 def testo_avviso(tipo, usati):
     m = max(1, int(usati // 60))
     t = TESTI[tipo][1]
-    return t % ("un minuto" if m == 1 else "%d minuti" % m) if "%s" in t else t
+    return t % (trad("un minuto") if m == 1 else trad("%d minuti") % m) if "%s" in t else t
 
 
 def scrivi_breve(testo, acceso):
@@ -274,12 +276,12 @@ def applica(conf):
     core.save_json(CONF, conf)
     si = bool(accesi(conf))
     if not si:
-        scrivi_breve("Spenti", False)
+        scrivi_breve(trad("Spenti"), False)
     r = subprocess.run(["systemctl", "--user", "enable" if si else "disable", "--now", UNITA], capture_output=True, text=True)
     if r.returncode:
         print("benessere:", r.stderr.strip(), file=sys.stderr)
-        return "Non riesco ad accendere i promemoria. Esci dalla sessione, rientra e riprova." if si else \
-            "Non riesco a spegnerli. Esci dalla sessione e rientra."
+        return trad("Non riesco ad accendere i promemoria. Esci dalla sessione, rientra e riprova.") if si else \
+            trad("Non riesco a spegnerli. Esci dalla sessione e rientra.")
     return ""
 
 
@@ -346,17 +348,17 @@ def servizio():
         def silenzio(self):
             """Il motivo per aspettare, o "". Lo schermo intero si chiede a parte, perché KWin risponde dopo."""
             if vero("org.freedesktop.ScreenSaver", "/ScreenSaver", "org.freedesktop.ScreenSaver", "GetActive"):
-                return "schermo bloccato"
+                return trad("schermo bloccato")
             if self.fermo_da is not None:
-                return "sei lontano dal PC"
+                return trad("sei lontano dal PC")
             if vero("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.DBus.Properties",
                     "Get", GLib.Variant("(ss)", ("org.freedesktop.Notifications", "Inhibited"))):
-                return "Non disturbare è acceso"
+                return trad("Non disturbare è acceso")
             if self.modo() == "gioco":
-                return "stai giocando"
+                return trad("stai giocando")
             if self.modo() == "presentazione":
-                return "stai presentando"
-            return "c'è un video" if self.video() else ""
+                return trad("stai presentando")
+            return trad("c'è un video") if self.video() else ""
 
         def chiedi_schermo(self):
             p = os.path.join(DIR, "schermo.js")
@@ -367,12 +369,12 @@ def servizio():
                 chiedi(*q, "unloadScript", GLib.Variant("(s)", (UNITA,)))
                 n = chiedi(*q, "loadScript", GLib.Variant("(ss)", (p, UNITA)))[0]
                 if n < 0:
-                    raise OSError("KWin non carica lo script")
+                    raise OSError(trad("KWin non carica lo script"))
                 chiedi("org.kde.KWin", "/Scripting/Script%d" % n, "org.kde.kwin.Script", "run")
             except (GLib.Error, OSError) as e:
                 print("benessere: schermo intero non verificato:", e, file=sys.stderr, flush=True)
                 self.attesa = None
-                self.motivo = "non so se c'è qualcosa a schermo intero"
+                self.motivo = trad("non so se c'è qualcosa a schermo intero")
 
         def togli_script(self):
             try:
@@ -387,7 +389,7 @@ def servizio():
             ora = time.time()
             if t is None:
                 return
-            self.motivo = "c'è qualcosa a schermo intero" if intero else ""
+            self.motivo = trad("c'è qualcosa a schermo intero") if intero else ""
             if not intero and self.m.tocca(ora) == t:
                 self.m.mostrato(t, ora)
                 self.avvisa(t)
@@ -445,7 +447,7 @@ def servizio():
         def avvisa(self, tipo, prova=False):
             titolo, testo = TESTI[tipo][0], testo_avviso(tipo, self.m.usati)
             chi = "prova" if prova else tipo        # i pulsanti di una prova la chiudono soltanto: non contano niente
-            azioni = ["fatto", "Bevuto" if tipo == "acqua" else "Mi alzo", "dopo", "Tra %d minuti" % self.m.conf[tipo]["rimanda"]]
+            azioni = ["fatto", trad("Bevuto") if tipo == "acqua" else trad("Mi alzo"), "dopo", trad("Tra %d minuti") % self.m.conf[tipo]["rimanda"]]
             hints = {"desktop-entry": GLib.Variant("s", "mochaglass-benessere"), "suppress-sound": GLib.Variant("b", True),
                      "x-mocha-segno": GLib.Variant("s", tipo)}      # icona animata dell'isola, se c'è
             r = chiedi("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify",
@@ -492,8 +494,8 @@ def servizio():
                     return inv.return_value(GLib.Variant("(s)", (self.stato(),)))
                 if metodo == "Prova":
                     motivo = self.silenzio() if a[0] in TESTI else ""
-                    if motivo == "Non disturbare è acceso":
-                        return inv.return_value(GLib.Variant("(s)", ("Non disturbare è acceso: spegnilo per vedere l'avviso.",)))
+                    if motivo == trad("Non disturbare è acceso"):
+                        return inv.return_value(GLib.Variant("(s)", (trad("Non disturbare è acceso: spegnilo per vedere l'avviso."),)))
                     if a[0] in TESTI:
                         self.avvisa(a[0], True)
                     return inv.return_value(GLib.Variant("(s)", ("",)))
@@ -557,7 +559,7 @@ def finestra():
             if not accesi(c):
                 s = core.load_json(STATO, {})
                 oggi = s.get("giorno") == time.strftime("%Y-%m-%d")
-                self.stato.emit({"acqua": "Spento", "pausa": "Spento", "bicchieri": s.get("bicchieri", 0) if oggi else 0,
+                self.stato.emit({"acqua": trad("Spento"), "pausa": trad("Spento"), "bicchieri": s.get("bicchieri", 0) if oggi else 0,
                                  "pause": s.get("pause", 0) if oggi else 0})
                 return
             try:
@@ -570,7 +572,7 @@ def finestra():
             try:
                 chiama("Fatto", GLib.Variant("(s)", (tipo,)))
             except GLib.Error:
-                self.esito.emit("Il promemoria non risponde. Spegnilo e riaccendilo.")
+                self.esito.emit(trad("Il promemoria non risponde. Spegnilo e riaccendilo."))
             self.leggi()
 
         @Slot(str)
@@ -578,7 +580,7 @@ def finestra():
             try:
                 self.esito.emit(chiama("Prova", GLib.Variant("(s)", (tipo,)))[0])
             except GLib.Error:
-                self.esito.emit("Il promemoria non risponde. Spegnilo e riaccendilo.")
+                self.esito.emit(trad("Il promemoria non risponde. Spegnilo e riaccendilo."))
 
     return core.run("Benessere", Api())
 
@@ -591,6 +593,6 @@ def main(cmd, args):
         if c is not None:
             e = applica(c)
             if e:
-                core.notify("Acqua e pause", e, "mochaglass-benessere")
+                core.notify(trad("Acqua e pause"), e, "mochaglass-benessere")
             return 0
     return finestra()

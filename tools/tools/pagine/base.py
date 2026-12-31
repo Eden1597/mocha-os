@@ -13,6 +13,9 @@ Le preferenze restano quelle di KDE, negli stessi file: chi apre la pagina di KD
 import os
 import re
 import subprocess
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 PAGINE = {}
 
@@ -53,14 +56,14 @@ class Costruttore:
         """opzioni: [(valore, testo)]. Un valore che non è in elenco si mostra com'è, senza cambiarlo."""
         op = [{"v": str(v), "t": t} for v, t in opzioni]
         if str(valore) not in [o["v"] for o in op]:
-            op.insert(0, {"v": str(valore), "t": k.pop("ignoto", "") or ("Personalizzato (%s)" % valore if str(valore) else "Non scelto")})
+            op.insert(0, {"v": str(valore), "t": k.pop("ignoto", "") or (trad("Personalizzato (%s)") % valore if str(valore) else trad("Non scelto"))})
         k.pop("ignoto", None)
         return self._riga("scelta", ident, titolo, sotto, fai, valore=str(valore), opzioni=op, **k)
 
     def cursore(self, ident, titolo, sotto, valore, minimo, massimo, passo, fai, unita="", **k):
         return self._riga("cursore", ident, titolo, sotto, fai, valore=valore, min=minimo, max=massimo, passo=passo, unita=unita, **k)
 
-    def testo(self, ident, titolo, sotto, valore, fai, esempio="", segreto=False, bottone="Salva", **k):
+    def testo(self, ident, titolo, sotto, valore, fai, esempio="", segreto=False, bottone=trad("Salva"), **k):
         return self._riga("testo", ident, titolo, sotto, fai, valore=valore or "", esempio=esempio, segreto=segreto, bottone=bottone, **k)
 
     def info(self, titolo, valore, sotto="", **k):
@@ -100,7 +103,7 @@ def sh(*cmd, timeout=8, ingresso=None):
         return ""
 
 
-def fai(*cmd, timeout=40, errore="Non ci sono riuscito", ingresso=None):
+def fai(*cmd, timeout=40, errore=trad("Non ci sono riuscito"), ingresso=None):
     """Come sh, ma se il comando non riesce lo dice."""
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, input=ingresso, env=dict(os.environ, LC_ALL="C.UTF-8"))
@@ -108,7 +111,7 @@ def fai(*cmd, timeout=40, errore="Non ci sono riuscito", ingresso=None):
         raise Errore(errore + ".")
     if r.returncode:
         if re.search(r"not authorized|dismissed|Authorization|authentication", r.stderr or "", re.I):
-            raise Errore("Annullato: serviva la password.")
+            raise Errore(trad("Annullato: serviva la password."))
         raise Errore(errore + ".")
     return r.stdout.rstrip("\n")
 
@@ -190,7 +193,7 @@ def scrivi(nome, gruppo, chiave, valore, tipo=None):
         if isinstance(valore, float):
             valore = "%g" % valore
         cmd += (["--type", tipo] if tipo else []) + ["--", str(valore)]
-    fai(*cmd, errore="Non riesco a salvare la preferenza")
+    fai(*cmd, errore=trad("Non riesco a salvare la preferenza"))
 
 
 def kwin():
@@ -210,8 +213,8 @@ def bus(dest, percorso, interfaccia, metodo, firma="", valori=(), sistema=False,
         if risposta:
             t = e.message or ""
             if re.search(r"NotAuthorized|not authorized|PermissionDenied|dismissed|AuthenticationFailed", t):
-                raise Errore("Annullato: serviva la password.")
-            raise Errore(re.sub(r"^GDBus\.Error:[\w.]+: ", "", t) or "Il servizio non risponde.")
+                raise Errore(trad("Annullato: serviva la password."))
+            raise Errore(re.sub(r"^GDBus\.Error:[\w.]+: ", "", t) or trad("Il servizio non risponde."))
         return None
 
 
@@ -238,11 +241,11 @@ def segnale(percorso, interfaccia, nome):
 def minuti(sec):
     sec = int(sec)
     if sec < 60:
-        return "%d secondi" % sec
+        return trad("%d secondi") % sec
     m = sec // 60
     if m < 60:
-        return "1 minuto" if m == 1 else "%d minuti" % m
-    return "1 ora" if m == 60 else ("%d ore" % (m // 60) if m % 60 == 0 else "%d h %02d min" % (m // 60, m % 60))
+        return trad("1 minuto") if m == 1 else trad("%d minuti") % m
+    return "1 ora" if m == 60 else (trad("%d ore") % (m // 60) if m % 60 == 0 else "%d h %02d min" % (m // 60, m % 60))
 
 
 def dimensione(n):

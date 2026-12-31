@@ -7,10 +7,11 @@
 #   mgfile.sh condividi FILE...     invia al telefono (KDE Connect) o a un PC vicino (LocalSend)
 set -u
 act="$1"; shift
+t() { python3 "$HOME/.local/share/mochaglass-lingue/lingua.py" "$@" 2>/dev/null || echo "$1"; }       # il testo nella lingua del PC
 say() { notify-send -a "Mocha OS" -i "$1" "$2" "$3"; }
 chiedi() {       # 1 = annullato; oltre = la scheda non si è aperta, e lo dico
     python3 "$HOME/.local/share/mochaglass-tools/mt.py" domanda "$@" 2>/dev/null; local r=$?
-    [ $r -gt 1 ] && say dialog-warning "Non riesco ad aprire la domanda" "Prova «Ripristina Mocha OS» dal menu delle app." >/dev/null
+    [ $r -gt 1 ] && say dialog-warning "$(t "Non riesco ad aprire la domanda")" "$(t "Prova «Ripristina Mocha OS» dal menu delle app.")" >/dev/null
     return $r
 }
 
@@ -27,43 +28,44 @@ scrivi() {
 case "$act" in
 sfondo)
     python3 "$HOME/.local/share/mochaglass-studio/walls.py" metti "$1" >/dev/null 2>&1 \
-        && say preferences-desktop-wallpaper "Nuovo sfondo" "L'accento si adatta tra un istante." \
-        || say dialog-error "Sfondo non impostato" "$(basename -- "$1") non è un'immagine valida."
+        && say preferences-desktop-wallpaper "$(t "Nuovo sfondo")" "$(t "L'accento si adatta tra un istante.")" \
+        || say dialog-error "$(t "Sfondo non impostato")" "$(t "{0} non è un'immagine valida." "$(basename -- "$1")")"
     ;;
 converti)
-    fmt=$(chiedi --titolo "Converti immagini" --testo "In quale formato? Gli originali restano." --icona image-x-generic --adesso webp webp=WebP jpg=JPG png=PNG avif=AVIF) || exit 0
+    fmt=$(chiedi --titolo "$(t "Converti immagini")" --testo "$(t "In quale formato? Gli originali restano.")" --icona image-x-generic --adesso webp webp=WebP jpg=JPG png=PNG avif=AVIF) || exit 0
     n=0; ko=0
     for f in "$@"; do
         out="${f%.*}.$fmt"; [ "$out" = "$f" ] && continue
-        i=1; while [ -e "$out" ]; do out="${f%.*}-convertita$([ $i -gt 1 ] && echo "-$i").$fmt"; i=$((i + 1)); done
+        i=1; while [ -e "$out" ]; do out="${f%.*}-$(t convertita)$([ $i -gt 1 ] && echo "-$i").$fmt"; i=$((i + 1)); done
         scrivi "$f" "$out" -quality 90 && n=$((n + 1)) || ko=$((ko + 1))
     done
-    [ "$n" = 0 ] && [ "$ko" -gt 0 ] && say dialog-warning "$([ "$ko" = 1 ] && echo "1 file non convertito" || echo "$ko file non convertiti")" "Non sono immagini, oppure nella cartella non si può scrivere."
-    [ "$n" = 0 ] && { [ "$ko" = 0 ] && say dialog-information "Niente da convertire" "I file scelti sono già in ${fmt^^}."; exit 0; }
-    say image-x-generic "Conversione finita" "$([ "$n" = 1 ] && echo "1 immagine" || echo "$n immagini") in ${fmt^^}$([ "$ko" -gt 0 ] && echo ". $([ "$ko" = 1 ] && echo "1 file saltato" || echo "$ko file saltati")")"
+    [ "$n" = 0 ] && [ "$ko" -gt 0 ] && say dialog-warning "$([ "$ko" = 1 ] && t "1 file non convertito" || t "{0} file non convertiti" "$ko")" "$(t "Non sono immagini, oppure nella cartella non si può scrivere.")"
+    [ "$n" = 0 ] && { [ "$ko" = 0 ] && say dialog-information "$(t "Niente da convertire")" "$(t "I file scelti sono già in {0}." "${fmt^^}")"; exit 0; }
+    say image-x-generic "$(t "Conversione finita")" "$([ "$n" = 1 ] && t "1 immagine in {0}" "${fmt^^}" || t "{0} immagini in {1}" "$n" "${fmt^^}")$([ "$ko" -gt 0 ] && echo ". $([ "$ko" = 1 ] && t "1 file saltato" || t "{0} file saltati" "$ko")")"
     ;;
 riduci)
     n=0; ko=0; before=0; after=0
     for f in "$@"; do
         ext="${f##*.}"; case "${ext,,}" in png|webp|avif) ;; *) ext=jpg ;; esac
-        out="${f%.*}-ridotta.$ext"
-        i=2; while [ -e "$out" ]; do out="${f%.*}-ridotta-$i.$ext"; i=$((i + 1)); done
+        out="${f%.*}-$(t ridotta).$ext"
+        i=2; while [ -e "$out" ]; do out="${f%.*}-$(t ridotta)-$i.$ext"; i=$((i + 1)); done
         scrivi "$f" "$out" -auto-orient -resize '1920x1920>' -strip -quality 82 || { ko=$((ko + 1)); continue; }
         before=$((before + $(stat -c %s "$f"))); after=$((after + $(stat -c %s "$out"))); n=$((n + 1))
     done
-    [ "$n" = 0 ] && { say dialog-warning "Nessuna immagine ridotta" "I file scelti non sono immagini, oppure nella cartella non si può scrivere."; exit 1; }
-    say image-x-generic "$([ "$n" = 1 ] && echo "Immagine ridotta" || echo "$n immagini ridotte")" "Da $((before / 1024)) KB a $((after / 1024)) KB$([ "$ko" -gt 0 ] && echo ". $([ "$ko" = 1 ] && echo "1 file saltato" || echo "$ko file saltati")")"
+    [ "$n" = 0 ] && { say dialog-warning "$(t "Nessuna immagine ridotta")" "$(t "I file scelti non sono immagini, oppure nella cartella non si può scrivere.")"; exit 1; }
+    say image-x-generic "$([ "$n" = 1 ] && t "Immagine ridotta" || t "{0} immagini ridotte" "$n")" "$(t "Da {0} KB a {1} KB" "$((before / 1024))" "$((after / 1024))")$([ "$ko" -gt 0 ] && echo ". $([ "$ko" = 1 ] && t "1 file saltato" || t "{0} file saltati" "$ko")")"
     ;;
 testo)
     if ! command -v tesseract >/dev/null; then
-        python3 "$HOME/.local/share/mochaglass-tools/mt.py" installa "Copiare il testo da un'immagine" tesseract tesseract-langpack-ita; exit 1
+        python3 "$HOME/.local/share/mochaglass-tools/mt.py" installa "$(t "Copiare il testo da un'immagine")" tesseract "tesseract-langpack-$(t --ocr)"; exit 1
     fi
-    txt=$(tesseract "$1" - -l ita+eng 2>/dev/null | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
+    lingue="$(t --ocr)+eng"; tesseract --list-langs 2>/dev/null | grep -qx "${lingue%%+*}" || lingue=eng
+    txt=$(tesseract "$1" - -l "$lingue" 2>/dev/null | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
     if [ -n "$(echo "$txt" | tr -d '[:space:]')" ]; then
         printf '%s' "$txt" | wl-copy
-        say edit-paste "Testo copiato" "${txt:0:140}$([ ${#txt} -gt 140 ] && echo …)"
+        say edit-paste "$(t "Testo copiato")" "${txt:0:140}$([ ${#txt} -gt 140 ] && echo …)"
     else
-        say dialog-information "Nessun testo trovato" "$(basename -- "$1")"
+        say dialog-information "$(t "Nessun testo trovato")" "$(basename -- "$1")"
     fi
     ;;
 condividi)
@@ -71,14 +73,14 @@ condividi)
     while IFS= read -r line; do
         id="${line%% *}"; name="${line#* }"; [ -n "$id" ] && items+=("kc:$id=$name")
     done < <(kdeconnect-cli -a --id-name-only 2>/dev/null)
-    flatpak info org.localsend.localsend_app >/dev/null 2>&1 && items+=("ls=PC o telefono vicino (LocalSend)")
-    [ ${#items[@]} -eq 0 ] && { say dialog-warning "Nessun dispositivo" "Collega il telefono dall'app «Telefono», oppure installa LocalSend da Mocha Store."; exit 1; }
-    pick=$(chiedi --titolo "Condividi" --testo "$([ $# = 1 ] && echo "A chi mando «$(basename -- "$1")»?" || echo "A chi mando $# file?")" --icona mochaglass-ponte "${items[@]}") || exit 0
+    flatpak info org.localsend.localsend_app >/dev/null 2>&1 && items+=("ls=$(t "PC o telefono vicino (LocalSend)")")
+    [ ${#items[@]} -eq 0 ] && { say dialog-warning "$(t "Nessun dispositivo")" "$(t "Collega il telefono dall'app «Telefono», oppure installa LocalSend da Mocha Store.")"; exit 1; }
+    pick=$(chiedi --titolo "$(t "Condividi")" --testo "$([ $# = 1 ] && t "A chi mando «{0}»?" "$(basename -- "$1")" || t "A chi mando {0} file?" "$#")" --icona mochaglass-ponte "${items[@]}") || exit 0
     if [ "$pick" = ls ]; then
         flatpak run org.localsend.localsend_app "$@" >/dev/null 2>&1 &
     else
         n=0; for f in "$@"; do kdeconnect-cli -d "${pick#kc:}" --share "$f" >/dev/null 2>&1 && n=$((n + 1)); done
-        [ "$n" = $# ] && say kdeconnect "Inviato" "$n file al telefono" || say dialog-warning "Non tutto è partito" "Inviati $n file su $#. Controlla che il telefono sia vicino e acceso."
+        [ "$n" = $# ] && say kdeconnect "$(t "Inviato")" "$(t "{0} file al telefono" "$n")" || say dialog-warning "$(t "Non tutto è partito")" "$(t "Inviati {0} file su {1}. Controlla che il telefono sia vicino e acceso." "$n" "$#")"
     fi
     ;;
 esac

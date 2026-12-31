@@ -6,6 +6,9 @@ from PySide6.QtCore import QObject, Property, QProcess, QTimer, Signal, Slot
 from PySide6.QtGui import QGuiApplication
 
 import sysmgr as M
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 
 class SysBackend(QObject):
@@ -131,8 +134,8 @@ class SysBackend(QObject):
     @Slot()
     def snapshotNow(self):
         self._busy = "snapshot"
-        self._say("Creo la snapshot…")
-        self._bg("status", lambda: "Snapshot creata." if M.snapshot_now() else "Snapshot non riuscita.")
+        self._say(trad("Creo la snapshot…"))
+        self._bg("status", lambda: trad("Snapshot creata.") if M.snapshot_now() else trad("Snapshot non riuscita."))
 
     @Slot()
     def openSnapshots(self):
@@ -141,14 +144,14 @@ class SysBackend(QObject):
     @Slot()
     def regenerateBoot(self):
         self._busy = "boot"
-        self._say("Ridisegno il tema di avvio con l'accento attuale…")
-        self._bg("status", lambda: ("Tema rigenerato: per installarlo copia il comando e lancialo nel terminale."
-                                    if M.regenerate_boot() else "Rigenerazione non riuscita."))
+        self._say(trad("Ridisegno il tema di avvio con l'accento attuale…"))
+        self._bg("status", lambda: (trad("Tema rigenerato: per installarlo copia il comando e lancialo nel terminale.")
+                                    if M.regenerate_boot() else trad("Rigenerazione non riuscita.")))
 
     @Slot(str)
     def copy(self, text):
         QGuiApplication.clipboard().setText(text)
-        self._say("Comando copiato: incollalo nel terminale (ti chiederà la password).")
+        self._say(trad("Comando copiato: incollalo nel terminale (ti chiederà la password)."))
 
 
 def _env(d):

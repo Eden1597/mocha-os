@@ -9,6 +9,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC3
 import org.kde.kwin as KWin
 import org.kde.kirigami as Kirigami
+import "Lingua.js" as Lingua
 
 KWin.TabBoxSwitcher {
     id: tabBox
@@ -182,7 +183,7 @@ KWin.TabBoxSwitcher {
                     anchors.centerIn: parent
                     width: parent.width - 20
                     icon.source: "edit-none"
-                    text: "Nessuna finestra aperta"
+                    text: Lingua.t("Nessuna finestra aperta")
                     visible: list.count === 0
                 }
 

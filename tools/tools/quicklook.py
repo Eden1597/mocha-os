@@ -1,6 +1,9 @@
 """Anteprima veloce: immagini, PDF, video/audio, testo; per il resto icona e informazioni."""
 import os
 import subprocess
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 TEXT_MAX = 300_000
 IMAGE = {"png", "jpg", "jpeg", "webp", "gif", "bmp", "svg", "avif", "jxl", "tif", "tiff", "ico", "heic"}
@@ -76,7 +79,7 @@ def main(cmd, args):
             st = os.stat(p)
             out = {"path": p, "name": os.path.basename(p), "kind": kind, "mime": mt.comment() or mime,
                    "icon": mt.iconName() if kind != "folder" else "folder", "url": QUrl.fromLocalFile(p).toString(),
-                   "size": human(st.st_size) if kind != "folder" else "%d elementi" % len(os.listdir(p)),
+                   "size": human(st.st_size) if kind != "folder" else trad("%d elementi") % len(os.listdir(p)),
                    "text": ""}
             if kind == "text":
                 with open(p, "rb") as fh:

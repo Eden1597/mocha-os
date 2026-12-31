@@ -17,7 +17,9 @@ import dbus.service
 from gi.repository import GLib
 
 import pwd
-NAME = "PC di " + ((pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].split() or [os.environ.get("USER", "casa")])[0])
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
+NAME = trad("PC di ") + ((pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].split() or [os.environ.get("USER", "casa")])[0])
 RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 SOCK = os.path.join(RUN, "mochaglass-hid.sock")
 STATE = os.path.join(RUN, "mochaglass-hid.state")

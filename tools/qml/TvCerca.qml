@@ -1,5 +1,6 @@
 import QtQuick
 import Mocha
+import "Lingua.js" as Lingua
 
 // Mocha TV › Cerca un film o una serie: catalogo TMDB e i servizi (legali) su cui guardarlo in Italia.
 // Tastiera o controller: scrivi, ↓ ai risultati, frecce per scegliere, Invio = dove guardarlo,
@@ -84,9 +85,9 @@ Item {
         gradient: Gradient { orientation: Gradient.Horizontal
             GradientStop { position: 0; color: Theme.alpha(Theme.notte, 0.95) } GradientStop { position: 0.7; color: Theme.alpha(Theme.notte, 0.6) } GradientStop { position: 1; color: Theme.alpha(Theme.notte, 0.33) } } }
 
-    Txt { x: 96 * u; y: 64 * u; text: "Cerca"; display: true; size: 34 * u; font.weight: Font.Black; color: cf.acc }
+    Txt { x: 96 * u; y: 64 * u; text: Lingua.t("Cerca"); display: true; size: 34 * u; font.weight: Font.Black; color: cf.acc }
     Txt { anchors.right: parent.right; anchors.rightMargin: 96 * u; y: 74 * u
-          text: "Dati di TMDB  ·  Esc o B per tornare"; size: 20 * u; color: Theme.subtext }
+          text: Lingua.t("Dati di TMDB  ·  Esc o B per tornare"); size: 20 * u; color: Theme.subtext }
 
     // ------------------------------------------------ campo di ricerca
     Rectangle {
@@ -96,7 +97,7 @@ Item {
         color: Qt.rgba(1, 1, 1, field.activeFocus ? 0.12 : 0.07)
         border.width: field.activeFocus ? 3 * u : 1; border.color: field.activeFocus ? cf.acc : Qt.rgba(1, 1, 1, 0.12)
         Txt { x: 36 * u; anchors.verticalCenter: parent.verticalCenter; visible: field.text === ""
-              text: "Titolo di un film o di una serie…"; size: 32 * u; color: Theme.alpha(Theme.text, 0.6) }
+              text: Lingua.t("Titolo di un film o di una serie…"); size: 32 * u; color: Theme.alpha(Theme.text, 0.6) }
         TextInput {
             Destro {}
             id: field
@@ -111,7 +112,7 @@ Item {
     Txt {
         visible: cf.fase !== "chiave" && (cf.attesa || cf.errore !== "" || (cf.cercato !== "" && !cf.risultati.length))
         x: 96 * u; y: 260 * u
-        text: cf.attesa ? "Cerco…" : cf.errore !== "" ? cf.errore : "Nessun film o serie con «" + cf.cercato + "»"
+        text: cf.attesa ? Lingua.t("Cerco…") : cf.errore !== "" ? cf.errore : Lingua.t("Nessun film o serie con «%1»", cf.cercato)
         size: 26 * u; color: cf.errore !== "" ? Theme.red : Theme.subtext
     }
 
@@ -170,15 +171,15 @@ Item {
               text: cf.corrente ? [cf.corrente.tipo, cf.corrente.year, cf.corrente.voto > 0 ? "★ " + String(cf.corrente.voto).replace(".", ",") : ""].filter(x => x).join("  ·  ") : ""
               size: 24 * u; color: Theme.subtext }
         Txt { id: dTrama; anchors.top: dSub.bottom; anchors.topMargin: 22 * u; width: parent.width
-              text: cf.corrente ? (cf.corrente.trama || "Nessuna trama in italiano.") : ""; size: 22 * u; color: Theme.text
+              text: cf.corrente ? (cf.corrente.trama || Lingua.t("Nessuna trama in italiano.")) : ""; size: 22 * u; color: Theme.text
               wrapMode: Text.WordWrap; maximumLineCount: cf.fase === "servizi" ? 5 : 9; lineHeight: 1.15 }
         Txt { visible: cf.fase !== "servizi"; anchors.top: dTrama.bottom; anchors.topMargin: 26 * u
-              text: "Invio o A: dove guardarlo"; size: 22 * u; color: cf.acc; font.weight: Font.DemiBold }
+              text: Lingua.t("Invio o A: dove guardarlo"); size: 22 * u; color: cf.acc; font.weight: Font.DemiBold }
 
         // servizi
         Txt { id: dDove; visible: cf.fase === "servizi"; anchors.top: dTrama.bottom; anchors.topMargin: 30 * u; width: parent.width
-              text: cf.attesaDove ? "Cerco dove guardarlo…" : cf.erroreDove !== "" ? cf.erroreDove
-                    : cf.servizi.length ? "Dove guardarlo in Italia" : "Al momento non è disponibile su nessun servizio in Italia"
+              text: cf.attesaDove ? Lingua.t("Cerco dove guardarlo…") : cf.erroreDove !== "" ? cf.erroreDove
+                    : cf.servizi.length ? Lingua.t("Dove guardarlo in Italia") : Lingua.t("Al momento non è disponibile su nessun servizio in Italia")
               size: 26 * u; font.weight: Font.Bold; color: cf.erroreDove !== "" ? Theme.red : "white"; wrapMode: Text.WordWrap }
         ListView {
             id: lista
@@ -202,8 +203,8 @@ Item {
                 Txt { x: 28 * cf.u; anchors.verticalCenter: parent.verticalCenter; text: chip.modelData.name
                       size: 28 * cf.u; font.weight: Font.Bold; color: "white"; width: parent.width * 0.5 }
                 Txt { anchors.right: parent.right; anchors.rightMargin: 28 * cf.u; anchors.verticalCenter: parent.verticalCenter
-                      text: chip.modelData.tipo + (chip.modelData.noto ? "" : "  ·  pagina TMDB"); size: 22 * cf.u
-                      color: chip.modelData.tipo.indexOf("Gratis") === 0 ? Theme.green : Theme.subtext }
+                      text: chip.modelData.tipo + (chip.modelData.noto ? "" : Lingua.t("  ·  pagina TMDB")); size: 22 * cf.u
+                      color: chip.modelData.tipo.indexOf(Lingua.t("Gratis")) === 0 ? Theme.green : Theme.subtext }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                     onClicked: { lista.currentIndex = chip.index; cf.apri(chip.modelData, cf.scelto) } }
             }
@@ -214,31 +215,29 @@ Item {
     Column {
         visible: cf.fase === "chiave"
         x: 96 * u; y: 170 * u; width: Math.min(parent.width - 192 * u, 1200 * u); spacing: 22 * u
-        Txt { text: "Serve una chiave gratuita di TMDB"; display: true; size: 56 * u; font.weight: Font.Black; color: "white" }
+        Txt { text: Lingua.t("Serve una chiave gratuita di TMDB"); display: true; size: 56 * u; font.weight: Font.Black; color: "white" }
         Txt { width: parent.width; wrapMode: Text.WordWrap; size: 26 * u; color: Theme.text; lineHeight: 1.2
-              text: "TMDB è il catalogo da cui Mocha TV prende titoli, trame, locandine e i servizi su cui guardarli. "
-                    + "La chiave si fa una volta sola:" }
+              text: Lingua.t("TMDB è il catalogo da cui Mocha TV prende titoli, trame, locandine e i servizi su cui guardarli. La chiave si fa una volta sola:") }
         Txt { width: parent.width; wrapMode: Text.WordWrap; size: 24 * u; color: Theme.subtext; lineHeight: 1.3
-              text: "1.  Crea un account gratuito su themoviedb.org\n2.  Vai su " + api.keySignup
-                    + " e chiedi una chiave (uso personale)\n3.  Copia la «Chiave API» (o il «Token di lettura») e incollala qui sotto con Ctrl+V" }
+              text: Lingua.t("1.  Crea un account gratuito su themoviedb.org\n2.  Vai su %1 e chiedi una chiave (uso personale)\n3.  Copia la «Chiave API» (o il «Token di lettura») e incollala qui sotto con Ctrl+V", api.keySignup) }
         Rectangle {
             width: parent.width; height: 80 * u; radius: height / 2
             color: Qt.rgba(1, 1, 1, keyField.activeFocus ? 0.12 : 0.07)
             border.width: keyField.activeFocus ? 3 * u : 1; border.color: keyField.activeFocus ? cf.acc : Qt.rgba(1, 1, 1, 0.12)
             Txt { x: 32 * u; anchors.verticalCenter: parent.verticalCenter; visible: keyField.text === ""
-                  text: "Incolla qui la chiave e premi Invio"; size: 26 * u; color: Theme.alpha(Theme.text, 0.6) }
+                  text: Lingua.t("Incolla qui la chiave e premi Invio"); size: 26 * u; color: Theme.alpha(Theme.text, 0.6) }
             TextInput {
                 Destro {}
                 id: keyField
                 x: 32 * u; width: parent.width - 64 * u; height: parent.height; verticalAlignment: TextInput.AlignVCenter
                 font.family: "Inter"; font.pixelSize: 26 * u; color: "white"; selectionColor: cf.acc; clip: true
                 echoMode: TextInput.Password; passwordCharacter: "•"
-                Keys.onReturnPressed: { keyMsg.text = "Provo la chiave…"; keyMsg.color = Theme.subtext; api.salvaChiave(text) }
-                Keys.onEnterPressed: { keyMsg.text = "Provo la chiave…"; keyMsg.color = Theme.subtext; api.salvaChiave(text) }
+                Keys.onReturnPressed: { keyMsg.text = Lingua.t("Provo la chiave…"); keyMsg.color = Theme.subtext; api.salvaChiave(text) }
+                Keys.onEnterPressed: { keyMsg.text = Lingua.t("Provo la chiave…"); keyMsg.color = Theme.subtext; api.salvaChiave(text) }
             }
         }
         Txt { id: keyMsg; text: ""; size: 24 * u; color: Theme.subtext }
-        Txt { text: "La chiave resta solo su questo PC."; size: 20 * u; color: Theme.alpha(Theme.text, 0.6) }
+        Txt { text: Lingua.t("La chiave resta solo su questo PC."); size: 20 * u; color: Theme.alpha(Theme.text, 0.6) }
     }
 
     Keys.onEscapePressed: indietro()

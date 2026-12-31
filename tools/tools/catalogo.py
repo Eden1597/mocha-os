@@ -16,6 +16,8 @@ import urllib.parse
 import urllib.request
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import CODICE, PAESE, trad  # noqa: E402
 
 KEY_FILE = os.path.join(core.CONF, "tmdb.key")
 CACHE = os.path.join(core.HOME, ".cache/mochaglass-tv/tmdb")
@@ -34,7 +36,7 @@ SERVIZI = [
     (r"^mediaset|^infinity", {"name": "Mediaset Infinity", "home": "https://www.mediasetinfinity.mediaset.it"}),
     (r"^youtube", {"name": "YouTube", "home": "https://www.youtube.com/tv", "cerca": "https://www.youtube.com/results?search_query={q}"}),
 ]
-TIPI = [("flatrate", "Abbonamento"), ("free", "Gratis"), ("ads", "Gratis con pubblicità"), ("rent", "Noleggio"), ("buy", "Acquisto")]
+TIPI = [("flatrate", trad("Abbonamento")), ("free", trad("Gratis")), ("ads", trad("Gratis con pubblicità")), ("rent", trad("Noleggio")), ("buy", trad("Acquisto"))]
 
 
 # ------------------------------------------------------------------ chiave
@@ -63,7 +65,7 @@ def valid_shape(key):
 def _get(path, params=None, key=None):
     key = key or read_key()
     if not key:
-        raise PermissionError("manca la chiave")
+        raise PermissionError(trad("manca la chiave"))
     params = dict(params or {})
     headers = {"Accept": "application/json", "User-Agent": "MochaTV/1.0"}
     if key.startswith("eyJ"):
@@ -77,7 +79,7 @@ def _get(path, params=None, key=None):
             return json.load(r)
     except urllib.error.HTTPError as e:
         if e.code == 401:
-            raise PermissionError("chiave non valida")
+            raise PermissionError(trad("chiave non valida"))
         raise
 
 
@@ -109,7 +111,7 @@ def parse_results(data, limit=18):
             "id": int(r["id"]), "kind": kind, "name": title,
             "originale": r.get("original_title") or r.get("original_name") or "",
             "year": _year(r.get("release_date") or r.get("first_air_date")),
-            "tipo": "Film" if kind == "movie" else "Serie TV",
+            "tipo": trad("Film") if kind == "movie" else trad("Serie TV"),
             "trama": (r.get("overview") or "").strip(),
             "voto": round(float(r.get("vote_average") or 0), 1),
             "poster_path": r.get("poster_path") or "", "backdrop_path": r.get("backdrop_path") or "",
@@ -142,7 +144,7 @@ def cerca(testo):
     testo = testo.strip()
     if not testo:
         return []
-    items = parse_results(_get("search/multi", {"query": testo, "language": "it-IT", "region": "IT",
+    items = parse_results(_get("search/multi", {"query": testo, "language": CODICE, "region": PAESE,
                                                 "include_adult": "false"}))
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         covers = list(ex.map(lambda it: _image(it["poster_path"], "w342"), items))
@@ -260,7 +262,7 @@ def parse_vie(pagina, serie=False):
 
 # seconda fonte, se la pagina di TMDB non dà più niente: i codici dei servizi su Wikidata (fatti per essere letti così)
 CODICI = {"P1874": ("netflix", "https://www.netflix.com/title/%s", r"\d+"),
-          "P13902": ("disney plus", "https://www.disneyplus.com/it-it/browse/%s", r"entity-[0-9a-f-]{36}"),
+          "P13902": ("disney plus", "https://www.disneyplus.com/%s/browse/%%s" % CODICE.lower(), r"entity-[0-9a-f-]{36}"),
           "P8298": ("hbo max", "https://play.hbomax.com/%s", r"(show|movie)/[0-9a-f-]{36}")}
 
 
@@ -276,9 +278,9 @@ def parse_codici(data):
 
 def vie(kind, ident):
     ident, serie = int(ident), kind == "tv"
-    testa = {"User-Agent": "MochaTV/1.0", "Accept-Language": "it-IT"}
+    testa = {"User-Agent": "MochaTV/1.0", "Accept-Language": CODICE}
     try:
-        with urllib.request.urlopen(urllib.request.Request("https://www.themoviedb.org/%s/%d/watch?locale=IT" % (kind, ident), headers=testa),
+        with urllib.request.urlopen(urllib.request.Request("https://www.themoviedb.org/%s/%d/watch?locale=%s" % (kind, ident, PAESE), headers=testa),
                                     timeout=6) as r:
             pagina = r.read(3_000_000).decode("utf-8", "replace")
         v = parse_vie(pagina, serie)
@@ -297,7 +299,7 @@ def vie(kind, ident):
         return {}
 
 
-def parse_providers(data, titolo, paese="IT", mie=None, dirette=None):
+def parse_providers(data, titolo, paese=PAESE, mie=None, dirette=None):
     """Risposta di /watch/providers -> [{name, tipo, url, appunti}] (prima abbonamento e gratis)."""
     res = (data.get("results") or {}).get(paese) or {}
     out, visti = [], set()

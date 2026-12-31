@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Acqua e pause
-Keywords=acqua;bere;pausa;promemoria;riposo;alzarsi;salute;
-Comment=Due promemoria gentili: bere un bicchiere e alzarti un momento
+Name=Water and breaks
+Name[it]=Acqua e pause
+Name[es]=Agua y pausas
+Name[de]=Wasser und Pausen
+Name[fr]=Eau et pauses
+Name[pt_BR]=Água e pausas
+Keywords=water;drink;break;reminder;rest;stand up;health;
+Keywords[it]=acqua;bere;pausa;promemoria;riposo;alzarsi;salute;
+Keywords[es]=agua;beber;pausa;recordatorio;descanso;levantarse;salud;
+Keywords[de]=wasser;trinken;pause;erinnerung;ausruhen;aufstehen;gesundheit;
+Keywords[fr]=eau;boire;pause;rappel;repos;se lever;santé;
+Keywords[pt_BR]=água;beber;pausa;lembrete;descanso;levantar;saúde;
+Comment=Two gentle reminders: drink a glass of water and stand up for a moment
+Comment[it]=Due promemoria gentili: bere un bicchiere e alzarti un momento
+Comment[es]=Dos recordatorios amables: beber un vaso y levantarte un momento
+Comment[de]=Zwei sanfte Erinnerungen: ein Glas trinken und kurz aufstehen
+Comment[fr]=Deux rappels en douceur : boire un verre et se lever un instant
+Comment[pt_BR]=Dois lembretes gentis: beber um copo e levantar um momento
 Icon=mochaglass-benessere
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py benessere
 Categories=Utility;Qt;KDE;

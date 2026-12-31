@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Foto dell'iPhone
-Keywords=iphone;foto;importa;telefono;cavo;video;
-Comment=Importa col cavo solo le foto nuove
+Name=iPhone photos
+Name[it]=Foto dell'iPhone
+Name[es]=Fotos del iPhone
+Name[de]=iPhone-Fotos
+Name[fr]=Photos de l'iPhone
+Name[pt_BR]=Fotos do iPhone
+Keywords=iphone;photos;import;phone;cable;video;
+Keywords[it]=iphone;foto;importa;telefono;cavo;video;
+Keywords[es]=iphone;fotos;importar;teléfono;cable;vídeo;
+Keywords[de]=iphone;fotos;importieren;telefon;kabel;video;
+Keywords[fr]=iphone;photos;importer;téléphone;câble;vidéo;
+Keywords[pt_BR]=iphone;fotos;importar;celular;cabo;vídeo;
+Comment=Import only the new photos over the cable
+Comment[it]=Importa col cavo solo le foto nuove
+Comment[es]=Importar solo las fotos nuevas por el cable
+Comment[de]=Nur die neuen Fotos über das Kabel importieren
+Comment[fr]=Importer seulement les nouvelles photos par le câble
+Comment[pt_BR]=Importar só as fotos novas pelo cabo
 Icon=mochaglass-foto-iphone
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py foto-iphone
 Categories=Utility;Qt;KDE;

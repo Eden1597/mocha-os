@@ -17,6 +17,8 @@ import ctypes as C
 import os, select, signal, socket, statistics, struct, subprocess, sys, threading, time
 
 import gi
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 gi.require_version("Gst", "1.0")
 gi.require_version("GstApp", "1.0")
 gi.require_version("GstVideo", "1.0")
@@ -26,7 +28,7 @@ from gi.repository import Gio, GLib, Gst, GstApp, GstVideo, Pango, PangoCairo  #
 import cairo  # noqa: E402
 import math  # noqa: E402
 import pwd  # noqa: E402
-NOME = "PC di " + ((pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].split() or [os.environ.get("USER", "casa")])[0])      # come in hid.py
+NOME = trad("PC di ") + ((pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].split() or [os.environ.get("USER", "casa")])[0])      # come in hid.py
 
 RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 SOCK = os.path.join(RUN, "mochaglass-hid.sock")
@@ -35,10 +37,10 @@ DECODIFICA = os.path.join(RUN, "mochaglass-iphone-video.env")      # letto da mo
 MANCAVA = os.path.join(RUN, "mochaglass-iphone-senza-codec")
 MISURA = os.path.join(RUN, "mochaglass-iphone-misura")      # se esiste: per 80 s alterna sveglia spenta e accesa, per confrontarle
 PORT = 47123          # canale video locale da UxPlay (solo 127.0.0.1)
-AIUTO = "sull'iPhone apri Impostazioni › Accessibilità: accendi Zoom e, in Tocco, spegni AssistiveTouch."
-ABBINA = "sull'iPhone apri Impostazioni › Bluetooth e tocca «%s». Se è già in elenco, spegni e riaccendi il Bluetooth." % NOME
-CODEC = "Il video dell'iPhone usa un formato coperto da brevetti, che si aggiunge a parte."
-SENZA_BT = "Lo schermo si vede, ma da qui non si comanda: il PC non ha un Bluetooth adatto. Basta una chiavetta Bluetooth LE."
+AIUTO = trad("sull'iPhone apri Impostazioni › Accessibilità: accendi Zoom e, in Tocco, spegni AssistiveTouch.")
+ABBINA = trad("sull'iPhone apri Impostazioni › Bluetooth e tocca «%s». Se è già in elenco, spegni e riaccendi il Bluetooth.") % NOME
+CODEC = trad("Il video dell'iPhone usa un formato coperto da brevetti, che si aggiunge a parte.")
+SENZA_BT = trad("Lo schermo si vede, ma da qui non si comanda: il PC non ha un Bluetooth adatto. Basta una chiavetta Bluetooth LE.")
 ACCENT_FILE = os.path.expanduser("~/.local/share/mochaglass-accent/current")
 PAD, TESTA, RAGGIO = 12, 54, 26        # cornice: bordo, intestazione, angolo (come nel video)
 GIRATO = os.environ.get("MOCHA_IPHONE_GIRATO") == "1"    # iPhone in orizzontale col lato alto a destra
@@ -339,16 +341,16 @@ class Window:
     def avviso(self):
         """La scritta sopra lo schermo, o niente."""
         if self.sopra_giro:
-            return "Se i clic cadono dal lato opposto, premi qui"
+            return trad("Se i clic cadono dal lato opposto, premi qui")
         if self.state == "connesso":
-            return "I clic non arrivano? " + AIUTO[0].upper() + AIUTO[1:] if self.muti >= 3 else ""
+            return trad("I clic non arrivano? ") + AIUTO[0].upper() + AIUTO[1:] if self.muti >= 3 else ""
         if self.state == "assente":
             return SENZA_BT if time.monotonic() - self.inizio < 12 else ""        # lo dice all'inizio, poi lascia libero lo schermo
         if self.state != "in attesa":
-            return "Il controllo non risponde: il Bluetooth del PC è spento o bloccato"
+            return trad("Il controllo non risponde: il Bluetooth del PC è spento o bloccato")
         if time.monotonic() - self.cerca_at > 45:
-            return "Il controllo non si collega: " + ABBINA
-        return "Collego il controllo…"
+            return trad("Il controllo non si collega: ") + ABBINA
+        return trad("Collego il controllo…")
 
     # ---- invio verso hid.py
     def send(self, data):
@@ -533,10 +535,10 @@ class Window:
         cx, largo = w / 2, w - 2 * PAD - 48
         x = PAD + 24
         frase = (CODEC if self.senza_codec else
-                 "Il video non partiva e ho cambiato metodo: sull'iPhone rifai «Duplica schermo»." if self.rifai else
-                 {"connesso": "Controllo collegato. Se i clic non arrivano, " + AIUTO,
-                  "assente": SENZA_BT, "in attesa": "Per comandarlo: " + ABBINA
-                  }.get(self.state, "Per comandarlo dal PC accendi il Bluetooth del PC."))
+                 trad("Il video non partiva e ho cambiato metodo: sull'iPhone rifai «Duplica schermo».") if self.rifai else
+                 {"connesso": trad("Controllo collegato. Se i clic non arrivano, ") + AIUTO,
+                  "assente": SENZA_BT, "in attesa": trad("Per comandarlo: ") + ABBINA
+                  }.get(self.state, trad("Per comandarlo dal PC accendi il Bluetooth del PC.")))
         if h - TESTA - PAD < 480:                     # finestra bassa: i passi e, se ci sta, la frase
             resta = h - TESTA - PAD - 168
             self.passi_attesa(c, x, TESTA + max(12, (resta - 60) / 2 if resta > 80 else resta / 2), largo, a)
@@ -558,9 +560,9 @@ class Window:
         self.scritta(c, frase, x, h - PAD - 30, 13, TENUE, 400, largo, True, dal_basso=True)
 
     def passi_attesa(self, c, x, y, largo, a):
-        y += self.scritta(c, "Manca un pezzo per il video" if self.senza_codec else "Mostra qui il tuo iPhone", x, y, 20, (255, 255, 255), 700, largo, True, "Inter Display") + 20
-        passi = (("Apri «Benvenuto in Mocha OS» dal menu", "In Programmi premi «Aggiungi»", "Chiudi e riapri questa finestra") if self.senza_codec else
-                 ("Apri il Centro di Controllo", "Tocca «Duplica schermo»", "Scegli «%s»" % NOME))
+        y += self.scritta(c, trad("Manca un pezzo per il video") if self.senza_codec else trad("Mostra qui il tuo iPhone"), x, y, 20, (255, 255, 255), 700, largo, True, "Inter Display") + 20
+        passi = ((trad("Apri «Benvenuto in Mocha OS» dal menu"), trad("In Programmi premi «Aggiungi»"), trad("Chiudi e riapri questa finestra")) if self.senza_codec else
+                 (trad("Apri il Centro di Controllo"), trad("Tocca «Duplica schermo»"), trad("Scegli «%s»") % NOME))
         for n, riga in enumerate(passi, 1):
             c.arc(x + 14, y + 14, 14, 0, 2 * math.pi)
             c.set_source_rgba(*a, 0.16)
@@ -779,7 +781,7 @@ class Window:
             print("fluidità: %d immagini, %.0f al secondo in movimento, intervallo %.0f ms, 95%% entro %.0f, oltre 50 ms: %d | tocco→immagine %s | rete %s | sveglia %s" % (
                 len(q), 1000 / statistics.mean(d), statistics.median(d), d[int(len(d) * .95)], sum(x > 50 for x in d),
                 "%.0f ms (%d)" % (statistics.median(r), len(r)) if r else "-", "%.0f ms" % statistics.mean(t) if t else "-",
-                "sì" if self.sveglia.acceso else "no"), flush=True)
+                trad("sì") if self.sveglia.acceso else "no"), flush=True)
         self.quadri, self.risposte, self.sveglia.tempi, self.conti_at = q[-1:], [], [], now
 
     def run(self):

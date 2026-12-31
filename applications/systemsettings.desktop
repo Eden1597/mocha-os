@@ -3,40 +3,85 @@
 # Le impostazioni KDE originali restano nell'azione qui sotto e nel pulsante in fondo alla barra laterale.
 # Per tornare a quelle di KDE basta cancellare questo file.
 Type=Application
-Name=Impostazioni
-GenericName=Impostazioni di sistema
-Comment=Rete, suono, schermi, aspetto e tutto il resto
+Name=Settings
+Name[it]=Impostazioni
+Name[es]=Ajustes
+Name[de]=Einstellungen
+Name[fr]=Paramètres
+Name[pt_BR]=Configurações
+GenericName=System settings
+GenericName[it]=Impostazioni di sistema
+GenericName[es]=Ajustes del sistema
+GenericName[de]=Systemeinstellungen
+GenericName[fr]=Réglages du système
+GenericName[pt_BR]=Configurações do sistema
+Comment=Network, sound, screens, appearance and everything else
+Comment[it]=Rete, suono, schermi, aspetto e tutto il resto
+Comment[es]=Red, sonido, pantallas, aspecto y todo lo demás
+Comment[de]=Netzwerk, Ton, Bildschirme, Aussehen und alles andere
+Comment[fr]=Réseau, son, écrans, apparence et tout le reste
+Comment[pt_BR]=Rede, som, telas, aparência e todo o resto
 Icon=mochaglass-impostazioni
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py impostazioni
 StartupNotify=true
 X-KDE-Shortcuts=Meta+I
 OnlyShowIn=KDE;
 Categories=Qt;KDE;Settings;
-Keywords=impostazioni;settings;systemsettings;preferenze;configura;
+Keywords=settings;systemsettings;preferences;configure;
+Keywords[it]=impostazioni;settings;systemsettings;preferenze;configura;
+Keywords[es]=ajustes;configuración;preferencias;settings;
+Keywords[de]=einstellungen;systemeinstellungen;konfigurieren;settings;
+Keywords[fr]=réglages;paramètres;préférences;configurer;settings;
+Keywords[pt_BR]=configurações;ajustes;preferências;configurar;settings;
 X-MochaGlass=true
 Actions=rete;suono;schermi;aspetto;kde;
 
 [Desktop Action rete]
-Name=Rete e Internet
+Name=Network and Internet
+Name[it]=Rete e Internet
+Name[es]=Red e Internet
+Name[de]=Netzwerk und Internet
+Name[fr]=Réseau et Internet
+Name[pt_BR]=Rede e Internet
 Icon=network-wireless
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py impostazioni rete
 
 [Desktop Action suono]
-Name=Suono
+Name=Sound
+Name[it]=Suono
+Name[es]=Sonido
+Name[de]=Ton
+Name[fr]=Son
+Name[pt_BR]=Som
 Icon=audio-volume-high
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py impostazioni suono
 
 [Desktop Action schermi]
-Name=Schermi
+Name=Screens
+Name[it]=Schermi
+Name[es]=Pantallas
+Name[de]=Bildschirme
+Name[fr]=Écrans
+Name[pt_BR]=Telas
 Icon=video-display
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py impostazioni schermi
 
 [Desktop Action aspetto]
-Name=Aspetto
+Name=Appearance
+Name[it]=Aspetto
+Name[es]=Aspecto
+Name[de]=Aussehen
+Name[fr]=Apparence
+Name[pt_BR]=Aparência
 Icon=preferences-desktop-theme
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py impostazioni aspetto
 
 [Desktop Action kde]
-Name=Tutte le impostazioni KDE
+Name=All KDE settings
+Name[it]=Tutte le impostazioni KDE
+Name[es]=Todos los ajustes de KDE
+Name[de]=Alle KDE-Einstellungen
+Name[fr]=Tous les réglages KDE
+Name[pt_BR]=Todas as configurações do KDE
 Icon=preferences-system
 Exec=/usr/bin/systemsettings

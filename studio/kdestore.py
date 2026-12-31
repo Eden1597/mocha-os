@@ -7,6 +7,9 @@ from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
 
 from online import DEST, UA
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 API = "https://api.kde-look.org/ocs/v1/content/data"
 # categorie "wallpapers" del KDE Store: astratti, animali, mare, natura, Plasma, Linux, fantasy, sci-fi
@@ -91,7 +94,7 @@ def refresh(item, opener=urlopen):
 def download(item, dest=DEST, opener=urlopen, refresh=refresh):
     item = refresh(item)
     if not ok_host(item.get("fullUrl")):
-        raise ValueError("indirizzo non del KDE Store")
+        raise ValueError(trad("indirizzo non del KDE Store"))
     stem, ext = os.path.splitext(item.get("fileName") or "sfondo.png")
     stem = re.sub(r"[^A-Za-z0-9]+", "-", stem).strip("-")[:60] or "sfondo"
     ext = ext.lower() if IMG.search(ext) else ".png"
@@ -100,9 +103,9 @@ def download(item, dest=DEST, opener=urlopen, refresh=refresh):
         return out
     data, final = _get(item["fullUrl"], opener, 120)
     if not (ok_host(final) or CDN.fullmatch(urlparse(final).netloc) and final.startswith("https://")):
-        raise ValueError("il download è finito fuori dal KDE Store: %s" % final)
+        raise ValueError(trad("il download è finito fuori dal KDE Store: %s") % final)
     if item.get("md5") and hashlib.md5(data).hexdigest() != item["md5"]:
-        raise ValueError("file scaricato danneggiato (checksum diverso)")
+        raise ValueError(trad("file scaricato danneggiato (checksum diverso)"))
     os.makedirs(dest, exist_ok=True)
     tmp = out + ".part"
     with open(tmp, "wb") as f:

@@ -1,9 +1,24 @@
 [Desktop Entry]
 Type=Application
-Name=Benvenuto in Mocha OS
-Comment=Le scorciatoie, gli strumenti e i widget di Mocha OS in un minuto
+Name=Welcome to Mocha OS
+Name[it]=Benvenuto in Mocha OS
+Name[es]=Te damos la bienvenida a Mocha OS
+Name[de]=Willkommen bei Mocha OS
+Name[fr]=Bienvenue dans Mocha OS
+Name[pt_BR]=Boas-vindas ao Mocha OS
+Comment=Mocha OS shortcuts, tools and widgets in one minute
+Comment[it]=Le scorciatoie, gli strumenti e i widget di Mocha OS in un minuto
+Comment[es]=Los atajos, las herramientas y los widgets de Mocha OS en un minuto
+Comment[de]=Tastenkürzel, Werkzeuge und Widgets von Mocha OS in einer Minute
+Comment[fr]=Les raccourcis, les outils et les widgets de Mocha OS en une minute
+Comment[pt_BR]=Os atalhos, as ferramentas e os widgets do Mocha OS em um minuto
 Icon=mochaglass-benvenuto
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py benvenuto
 Categories=Qt;KDE;System;
-Keywords=benvenuto;guida;aiuto;scorciatoie;mocha;
+Keywords=welcome;guide;help;shortcuts;mocha;
+Keywords[it]=benvenuto;guida;aiuto;scorciatoie;mocha;
+Keywords[es]=bienvenida;guía;ayuda;atajos;mocha;
+Keywords[de]=willkommen;anleitung;hilfe;tastenkürzel;mocha;
+Keywords[fr]=bienvenue;guide;aide;raccourcis;mocha;
+Keywords[pt_BR]=boas-vindas;guia;ajuda;atalhos;mocha;
 X-MochaGlass=true

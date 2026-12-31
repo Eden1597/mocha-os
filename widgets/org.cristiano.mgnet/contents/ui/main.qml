@@ -5,6 +5,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasma5support as MgRun
 import "common"
+import "Lingua.js" as Lingua
 
 // Rete: velocità di download e upload in tempo reale (da /proc/net/dev, ogni secondo, senza programmi esterni),
 // con il grafico dell'ultimo minuto; nome della connessione, segnale Wi-Fi e indirizzo del PC.
@@ -14,7 +15,7 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mgnet #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
@@ -122,14 +123,14 @@ PlasmoidItem {
                 Layout.fillWidth: true; spacing: 8 * card.s
                 Glyph { name: root.icona; tint: acc.color; implicitWidth: 18 * card.s; implicitHeight: implicitWidth }
                 Txt { Layout.fillWidth: true; size: 13 * card.s; alpha: 0.7; font.weight: Font.Medium
-                      text: root.info.tipo === "nessuna" ? "Non connesso" : root.info.nome || "Rete" }
+                      text: root.info.tipo === "nessuna" ? Lingua.t("Non connesso") : root.info.nome || Lingua.t("Rete") }
                 Txt { visible: root.info.tipo === "wifi" && root.info.segnale >= 0; text: root.info.segnale + "%"; size: 12 * card.s; alpha: 0.6 }
-                Txt { visible: root.info.tipo === "cavo"; text: "cavo"; size: 12 * card.s; alpha: 0.6 }
+                Txt { visible: root.info.tipo === "cavo"; text: Lingua.t("cavo"); size: 12 * card.s; alpha: 0.6 }
             }
             RowLayout {
                 Layout.fillWidth: true; spacing: 18 * card.s
                 Repeater {
-                    model: [["↓", root.giu, "Download", 1], ["↑", root.su, "Upload", 0.6]]
+                    model: [["↓", root.giu, Lingua.t("Download"), 1], ["↑", root.su, Lingua.t("Upload"), 0.6]]
                     ColumnLayout {
                         required property var modelData
                         spacing: 0
@@ -142,7 +143,7 @@ PlasmoidItem {
                 }
                 Item { Layout.fillWidth: true }
             }
-            Txt { visible: card.big && root.info.ip !== ""; text: "Questo PC in casa: " + root.info.ip; size: 12 * card.s; alpha: 0.6 }
+            Txt { visible: card.big && root.info.ip !== ""; text: Lingua.t("Questo PC in casa: %1", root.info.ip); size: 12 * card.s; alpha: 0.6 }
             Item { Layout.fillHeight: true }
         }
         // clic: quale programma sta usando la rete

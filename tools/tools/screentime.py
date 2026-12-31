@@ -4,13 +4,15 @@ import os
 
 import core
 from tools import sessions
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import nome_giorno, trad  # noqa: E402
 
 DIR = os.path.join(core.HOME, ".local/state/mochaglass-screentime")
-GG = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"]
 # finestre di sistema che non sono «app usate» (richieste di password, ecc.)
 SKIP = ("polkit",) + sessions.SISTEMA
-SKIP_NAMES = ("Agente di autenticazione di PolicyKit", "PolicyKit")
-RENAME = {"Mocha OS Tools": "Strumenti di Mocha", "Impostazioni di sistema": "Impostazioni KDE"}
+SKIP_NAMES = (trad("Agente di autenticazione di PolicyKit"), "PolicyKit")
+RENAME = {"Mocha OS Tools": trad("Strumenti di Mocha"), "Impostazioni di sistema": trad("Impostazioni KDE")}
 
 
 def day_data(day):
@@ -24,7 +26,7 @@ def summary(today=None, days=7):
         d = today - datetime.timedelta(days=i)
         data = day_data(d)
         tot = sum(a.get("secs", 0) for a in data.values())
-        per_day.append({"label": "Oggi" if i == 0 else GG[d.weekday()], "secs": tot})
+        per_day.append({"label": trad("Oggi") if i == 0 else nome_giorno(d.weekday(), True).capitalize(), "secs": tot})
         for k, a in data.items():
             name = a.get("name", k)
             if any(x in k for x in SKIP) or any(x in name for x in SKIP_NAMES):
@@ -50,7 +52,7 @@ def main(cmd, args):
         @Slot(result="QVariantMap")
         def data(self):
             s = summary()
-            s["title"] = "La tua settimana" if cmd == "riepilogo" else "Tempo d'uso"
+            s["title"] = trad("La tua settimana") if cmd == "riepilogo" else trad("Tempo d'uso")
             return s
 
     return core.run("Week", Api())

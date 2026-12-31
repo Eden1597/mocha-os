@@ -7,6 +7,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasma5support as MgRun
 import "common"
+import "Lingua.js" as Lingua
 
 // Promemoria da fare: gli stessi di «ricordami …» (Hover e Meta+Alt+R), con la spunta.
 PlasmoidItem {
@@ -16,7 +17,7 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mgreminders #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
@@ -44,11 +45,11 @@ PlasmoidItem {
         const d = new Date(at * 1000), now = new Date()
         const day = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000)
         const hh = Qt.formatTime(d, "HH:mm")
-        if (day < 0) return "ieri " + hh
-        if (day === 0) return d < now ? "in ritardo · " + hh : "oggi " + hh
-        if (day === 1) return "domani " + hh
+        if (day < 0) return Lingua.t("ieri %1", hh)
+        if (day === 0) return d < now ? Lingua.t("in ritardo · %1", hh) : Lingua.t("oggi %1", hh)
+        if (day === 1) return Lingua.t("domani %1", hh)
         if (day < 7) return d.toLocaleDateString(Qt.locale(), "dddd") + " " + hh
-        return d.toLocaleDateString(Qt.locale(), "d MMM") + " " + hh
+        return d.toLocaleDateString(Qt.locale(), Lingua.t("d MMM")) + " " + hh
     }
 
     property var opt: ({})                  // opzioni scelte in Mocha Studio (le legge la Card)
@@ -70,7 +71,7 @@ PlasmoidItem {
             RowLayout {
                 Layout.fillWidth: true; spacing: 8 * card.s
                 Glyph { name: "view-task"; tint: acc.color; implicitWidth: 18 * card.s; implicitHeight: implicitWidth }
-                Txt { text: "Promemoria"; size: 13 * card.s; alpha: 0.7; font.weight: Font.Medium; Layout.fillWidth: true }
+                Txt { text: Lingua.t("Promemoria"); size: 13 * card.s; alpha: 0.7; font.weight: Font.Medium; Layout.fillWidth: true }
                 Txt { visible: card.shown.length > 0; text: card.shown.length; size: 13 * card.s; color: acc.color; font.weight: Font.DemiBold }
             }
             Rectangle {
@@ -79,7 +80,7 @@ PlasmoidItem {
                 TextField {
                     id: field
                     anchors.fill: parent; anchors.leftMargin: 14 * card.s; anchors.rightMargin: 14 * card.s
-                    placeholderText: "Ricordami… domani alle 9 chiama il medico"
+                    placeholderText: Lingua.t("Ricordami… domani alle 9 chiama il medico")
                     color: "#cdd6f4"; placeholderTextColor: "#7f849c"
                     font.family: "Inter"; font.pixelSize: 13 * card.s * card.testo; background: null
                     onAccepted: { if (text.trim() !== "") { root.run("ricordami " + root.q(text)); text = "" } }
@@ -127,7 +128,7 @@ PlasmoidItem {
                             id: ferma
                             property double chiesto: 0          // come nelle Note: non basta un clic solo
                             visible: !!row.modelData.ogni && (sopra.hovered || chiesto > 0); Layout.rightMargin: 14 * card.s
-                            text: chiesto ? "Sicuro?" : "Non ripetere"; size: 12 * card.s; color: chiesto ? "#f38ba8" : acc.color; font.weight: Font.DemiBold
+                            text: chiesto ? Lingua.t("Sicuro?") : Lingua.t("Non ripetere"); size: 12 * card.s; color: chiesto ? "#f38ba8" : acc.color; font.weight: Font.DemiBold
                             Timer { id: ripensa; interval: 3000; onTriggered: ferma.chiesto = 0 }
                             Press { anchors.fill: parent; anchors.margins: -8; radius: height / 2
                                     onClicked: { if (!ferma.chiesto) { ferma.chiesto = Date.now(); ripensa.restart() }
@@ -140,9 +141,9 @@ PlasmoidItem {
                     visible: card.shown.length === 0
                     Glyph { Layout.alignment: Qt.AlignHCenter; name: "checkmark"; tint: acc.color
                             implicitWidth: 30 * card.s; implicitHeight: implicitWidth; opacity: 0.8 }
-                    Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "Niente da ricordare"; size: 14 * card.s; font.weight: Font.DemiBold }
+                    Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: Lingua.t("Niente da ricordare"); size: 14 * card.s; font.weight: Font.DemiBold }
                     Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 12 * card.s; alpha: 0.6
-                          text: "Scrivi qui sopra, oppure in Hover" }
+                          text: Lingua.t("Scrivi qui sopra, oppure in Hover") }
                 }
             }
         }

@@ -5,14 +5,17 @@ riempie l'area complessiva senza deformarsi (ritaglio centrale) e viene tagliata
 monitor, salvato in ~/.local/share/mochaglass-accent/span. Si applica tutto con un solo script
 Plasma; accento e lockscreen seguono da soli (segnale wallpaperChanged)."""
 import hashlib, importlib.util, json, os, re, subprocess
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import cartella_sfondi, trad  # noqa: E402
 
 H = os.path.expanduser("~")
 ACC = os.path.join(H, ".local/share/mochaglass-accent")
 SPAN_DIR = os.path.join(ACC, "span")
 GALLERY_DIRS = [("Mocha OS", os.path.join(H, ".local/share/mochaglass-sfondi")),
-                ("Immagini/Sfondi", os.path.join(H, "Immagini/Sfondi")),
-                ("I miei sfondi", os.path.join(H, ".local/share/wallpapers")),
-                ("Sfondi KDE", "/usr/share/wallpapers")]
+                ("Immagini/Sfondi", cartella_sfondi()),
+                (trad("I miei sfondi"), os.path.join(H, ".local/share/wallpapers")),
+                (trad("Sfondi KDE"), "/usr/share/wallpapers")]
 EXT = (".jpg", ".jpeg", ".png", ".webp", ".avif", ".jxl")
 
 SCREENS_JS = (
@@ -144,7 +147,7 @@ def small_warning(img, mode, scr):
     else:
         nw, nh = max(s["w"] for s in scr), max(s["h"] for s in scr)
     if w < nw * 0.75 or h < nh * 0.75:
-        return "%s è %d×%d, più piccola dello schermo (%d×%d): può apparire sgranata" % (
+        return trad("%s è %d×%d, più piccola dello schermo (%d×%d): può apparire sgranata") % (
             os.path.basename(img), w, h, nw, nh)
     return ""
 
@@ -229,7 +232,7 @@ def rotation():
     except (OSError, ValueError):
         cfg = {}
     return {"enabled": bool(cfg.get("enabled", False)), "minutes": int(cfg.get("minutes", 60)),
-            "folder": cfg.get("folder", os.path.join(H, "Immagini/Sfondi"))}
+            "folder": cfg.get("folder", cartella_sfondi())}
 
 
 def parse_day(out):

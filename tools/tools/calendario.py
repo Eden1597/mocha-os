@@ -5,6 +5,8 @@ import subprocess
 import sys
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 APP = ("merkuro-calendar", "korganizer", "gnome-calendar")
 
@@ -31,8 +33,8 @@ def main(cmd, args):
     if d and shutil.which("kstart"):
         _parti(["kstart", "--application", d])
         return 0
-    scelta = core.notify("Non c'è un'app calendario", "I promemoria funzionano lo stesso. Per gli appuntamenti puoi sceglierne una.",
-                         "view-calendar-day", {"store": "Cerca nel Mocha Store"}, wait=True)
+    scelta = core.notify(trad("Non c'è un'app calendario"), trad("I promemoria funzionano lo stesso. Per gli appuntamenti puoi sceglierne una."),
+                         "view-calendar-day", {"store": trad("Cerca nel Mocha Store")}, wait=True)
     if scelta == "store":
         subprocess.Popen([sys.executable, os.path.join(core.HOME, ".local/share/mochaglass-store/store.py")], start_new_session=True,
                          env=dict(os.environ, MOCHASTORE_QUERY="calendario"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

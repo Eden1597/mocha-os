@@ -26,8 +26,16 @@ cat > /usr/share/polkit-1/actions/org.mochaos.sicurezza.policy <<'X'
   <action id="org.mochaos.sicurezza">
     <description>Change the security and network settings of Mocha OS</description>
     <description xml:lang="it">Cambiare le impostazioni di sicurezza e rete di Mocha OS</description>
+    <description xml:lang="es">Cambiar los ajustes de seguridad y red de Mocha OS</description>
+    <description xml:lang="de">Sicherheits- und Netzwerkeinstellungen von Mocha OS ändern</description>
+    <description xml:lang="fr">Modifier les réglages de sécurité et de réseau de Mocha OS</description>
+    <description xml:lang="pt_BR">Mudar as configurações de segurança e rede do Mocha OS</description>
     <message>Authentication is required to change security and network settings</message>
     <message xml:lang="it">Mocha Studio vuole cambiare un'impostazione di sicurezza: serve la password</message>
+    <message xml:lang="es">Mocha Studio quiere cambiar un ajuste de seguridad: hace falta la contraseña</message>
+    <message xml:lang="de">Mocha Studio möchte eine Sicherheitseinstellung ändern: Dafür ist das Passwort nötig</message>
+    <message xml:lang="fr">Mocha Studio veut modifier un réglage de sécurité : il faut le mot de passe</message>
+    <message xml:lang="pt_BR">O Mocha Studio quer mudar uma configuração de segurança: é preciso a senha</message>
     <icon_name>security-high</icon_name>
     <defaults>
       <allow_any>no</allow_any>

@@ -6,6 +6,8 @@
   mgstudio.py reset [ID ...] | undo | redo | restore-original | schema | status
 """
 import json, os, shutil, sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -81,7 +83,7 @@ def main(a):
     elif cmd == "schema":
         json.dump({"params": schema.list}, sys.stdout, ensure_ascii=False)
     else:
-        print("profilo:", st.active_profile, "| modifiche non salvate" if st.dirty else "")
+        print("profilo:", st.active_profile, trad("| modifiche non salvate") if st.dirty else "")
         print("valori diversi dal predefinito:", len(st.overrides()))
     return 0
 
@@ -89,7 +91,7 @@ def main(a):
 def apply_now(st, targets):
     """Applica al desktop e segna come applicati i valori delle destinazioni riuscite."""
     res = engine.apply(st.values(), targets)
-    ok = {t for t, r in res.items() if not r.startswith("errore")}
+    ok = {t for t, r in res.items() if not engine.fallito(r)}
     st.mark_applied([pid for pid, p in st.schema.params.items() if p["target"] in ok])
     show(res)
 

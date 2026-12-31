@@ -32,6 +32,8 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,7 +54,7 @@ VALORI = ("accent.mode", "accent.color", "icone.adatta", "icone.forma", "icone.r
 
 def pronti():
     with open(os.path.join(HERE, "temi.json")) as fh:
-        return json.load(fh)["temi"]
+        return [dict(t, nome=trad(t["nome"]), frase=trad(t["frase"])) for t in json.load(fh)["temi"]]
 
 
 def temi():
@@ -420,14 +422,14 @@ def _cambia(scena, sfondi, schermi, salva, valori, suoni, lucchetto, colore="", 
 def applica(ident, dillo=print):
     t = next((x for x in temi() if x["id"] == ident), None)
     if not t:
-        raise ValueError("tema sconosciuto: " + ident)
+        raise ValueError(trad("tema sconosciuto: ") + ident)
     w = _walls()
-    with uno_alla_volta(), contextlib.closing(Scena("Preparo il tema «%s»…" % t["nome"])) as scena, _accento_libero() as lucchetto:
+    with uno_alla_volta(), contextlib.closing(Scena(trad("Preparo il tema «%s»…") % t["nome"])) as scena, _accento_libero() as lucchetto:
         st = leggi()
         schermi = w.screens()
         if not schermi:
-            raise RuntimeError("Plasma non dice quali schermi ci sono")
-        dillo("Preparo lo sfondo di giorno e di notte…")
+            raise RuntimeError(trad("Plasma non dice quali schermi ci sono"))
+        dillo(trad("Preparo lo sfondo di giorno e di notte…"))
         nuovi = {"icone.adatta": "tutte", "icone.forma": t["forma"], "accent.mode": "auto"}
         if t.get("fisso"):                                # un tema tuo con un accento scelto, non preso dallo sfondo
             nuovi.update({"accent.mode": "fixed", "accent.color": t["fisso"]})
@@ -446,7 +448,7 @@ def applica(ident, dillo=print):
         dc, cfg, fase = _giornata()
         m = momento(cfg, fase)
         nuovo = {"tema": ident, "momento": m, "sfondi": sfondi, "barra": barra, "schermi": misure(schermi), "prima": prima}
-        dillo("Applico il tema «%s»…" % t["nome"])
+        dillo(trad("Applico il tema «%s»…") % t["nome"])
         try:
             _cambia(scena, sfondi[m], schermi, lambda: scrivi(nuovo), lambda: {**nuovi, **_vetro(prima.get("valori", {}))}, tema_suoni(t["suoni"]), lucchetto, colore, icone)
         except Exception:                                 # Plasma non risponde: resta valido quello che c'era
@@ -459,7 +461,7 @@ def applica(ident, dillo=print):
         _butta_coppia()
         if t.get("mio"):
             _vecchie(ident)
-    dillo("Tema «%s» applicato" % t["nome"])
+    dillo(trad("Tema «%s» applicato") % t["nome"])
 
 
 def togli(dillo=print):
@@ -467,9 +469,9 @@ def togli(dillo=print):
     with uno_alla_volta():
         st = leggi()
     if not st:
-        dillo("Nessun tema da togliere")
+        dillo(trad("Nessun tema da togliere"))
         return False
-    with uno_alla_volta(), contextlib.closing(Scena("Rimetto tutto com'era…")) as scena, _accento_libero() as lucchetto:
+    with uno_alla_volta(), contextlib.closing(Scena(trad("Rimetto tutto com'era…"))) as scena, _accento_libero() as lucchetto:
         p, schermi, assegna = st["prima"], w.screens(), {}
         attuali = {str(s["id"]): s["image"] for s in schermi}
         if not cambiato_a_mano(st, attuali):              # uno sfondo scelto dopo il tema resta
@@ -500,7 +502,7 @@ def togli(dillo=print):
             raise
         if p.get("rotazione"):
             w.set_rotation(True)
-    dillo("Tutto come prima, tranne lo sfondo: l'immagine di prima non c'è più" if persi else "Tutto come prima del tema")
+    dillo(trad("Tutto come prima, tranne lo sfondo: l'immagine di prima non c'è più") if persi else trad("Tutto come prima del tema"))
     return True
 
 
@@ -539,7 +541,7 @@ def coppia(mode, scelta):
     with uno_alla_volta():
         schermi = w.screens()
         if not schermi:
-            raise RuntimeError("Plasma non dice quali schermi ci sono")
+            raise RuntimeError(trad("Plasma non dice quali schermi ci sono"))
         if mode == "per":                                 # gli schermi non toccati tengono il loro sfondo, e la loro coppia
             vecchia = leggi_coppia()
             tieni = vecchia.get("scelta", {}) if vecchia.get("mode") == "per" else {}
@@ -729,7 +731,7 @@ def bozza(d):
                                                     capture_output=True, text=True, timeout=120), MOMENTI))
     file = [r.stdout.strip() for r in fatti]
     if not all(map(os.path.isfile, file)):
-        raise RuntimeError("una delle immagini non si apre")
+        raise RuntimeError(trad("una delle immagini non si apre"))
     print(json.dumps(dict(zip(MOMENTI, file), accento=temi_miei.accento(t, *file)), ensure_ascii=False), flush=True)
 
 
@@ -740,7 +742,7 @@ def salva(d):
 def elimina(ident):
     with uno_alla_volta():
         if _in_uso(os.path.join(IMMAGINI, ident or "-")):  # anche su un monitor solo
-            raise ValueError("il suo sfondo è ancora su uno schermo: applica prima un altro tema")
+            raise ValueError(trad("il suo sfondo è ancora su uno schermo: applica prima un altro tema"))
         temi_miei.elimina(ident, ANTEPRIME)
         shutil.rmtree(os.path.join(IMMAGINI, ident), ignore_errors=True)
 
@@ -800,10 +802,10 @@ def main(a):
             print(__doc__)
             return 2
     except (OSError, subprocess.SubprocessError) as e:    # il perche' tecnico resta per chi legge i registri
-        print("%s\nNon riesco: i file non si leggono o non si scrivono, controlla lo spazio libero" % e, file=sys.stderr)
+        print(trad("%s\nNon riesco: i file non si leggono o non si scrivono, controlla lo spazio libero") % e, file=sys.stderr)
         return 1
     except (ValueError, RuntimeError) as e:
-        print("Non riesco: %s" % e, file=sys.stderr)
+        print(trad("Non riesco: %s") % e, file=sys.stderr)
         return 1
     return 0
 

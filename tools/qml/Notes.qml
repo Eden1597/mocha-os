@@ -2,11 +2,12 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // Note veloci: scrivi e Invio per aggiungere; clic sul cerchio per spuntare.
 Strumento {
     id: win
-    title: "Note veloci"
+    title: Lingua.t("Note veloci")
     property var notes: api.notes()
     readonly property var daFare: notes.filter(n => !n.done)
     property string fuoco            // la nota appena segnata da tastiera: l'elenco si rifà, il punto resta
@@ -29,13 +30,13 @@ Strumento {
             id: colonna
             anchors.fill: parent; spacing: 16
             Testata {
-                icona: "mochaglass-note"; titolo: "Note"; sotto: win.daFare.length === 0 ? "Niente da fare" : win.daFare.length === 1 ? "1 da fare" : win.daFare.length + " da fare"; onChiudi: Qt.quit()
-                Btn { visible: win.notes.some(n => n.done); text: "Togli le fatte"; danger: true; conferma: true; size: 13; onClicked: { api.clean(); win.reload() } }
+                icona: "mochaglass-note"; titolo: Lingua.t("Note"); sotto: win.daFare.length === 0 ? Lingua.t("Niente da fare") : win.daFare.length === 1 ? Lingua.t("1 da fare") : Lingua.t("%1 da fare", win.daFare.length); onChiudi: Qt.quit()
+                Btn { visible: win.notes.some(n => n.done); text: Lingua.t("Togli le fatte"); danger: true; conferma: true; size: 13; onClicked: { api.clean(); win.reload() } }
             }
             Protagonista {
                 visible: win.daFare.length > 0
-                sopra: "Adesso"; titolo: win.daFare.length ? win.daFare[0].text : ""
-                Btn { inverso: true; primary: true; text: "Fatto"; onClicked: { api.toggle(win.daFare[0].id); win.reload() } }
+                sopra: Lingua.t("Adesso"); titolo: win.daFare.length ? win.daFare[0].text : ""
+                Btn { inverso: true; primary: true; text: Lingua.t("Fatto"); onClicked: { api.toggle(win.daFare[0].id); win.reload() } }
             }
             Rectangle {
                 Layout.fillWidth: true; implicitHeight: 46; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
@@ -43,7 +44,7 @@ Strumento {
                 TextField {
                     id: input
                     anchors.fill: parent; anchors.leftMargin: 18; anchors.rightMargin: 18
-                    placeholderText: "Scrivi una nota e premi Invio"
+                    placeholderText: Lingua.t("Scrivi una nota e premi Invio")
                     placeholderTextColor: Theme.alpha(Theme.text, 0.6)
                     color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo)
                     background: null; focus: true; selectionColor: Theme.alpha(Theme.accent, 0.5); ContextMenu.menu: MenuTesto { campo: input }
@@ -68,21 +69,21 @@ Strumento {
                             color: modelData.done ? Theme.accent : "transparent"
                             border.width: 2; border.color: modelData.done ? Theme.accent : Theme.overlay
                             Txt { anchors.centerIn: parent; visible: modelData.done; text: "✓"; size: 13; color: Theme.crust; font.weight: Font.Bold }
-                            Tocca { id: fatta; hoverEnabled: false; nome: (modelData.done ? "Da rifare: " : "Fatta: ") + modelData.text; raggio: 17; Component.onCompleted: if (win.fuoco === modelData.id) { win.fuoco = ""; Qt.callLater(() => fatta.forceActiveFocus()) } anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
+                            Tocca { id: fatta; hoverEnabled: false; nome: (modelData.done ? Lingua.t("Da rifare: ") : Lingua.t("Fatta: ")) + modelData.text; raggio: 17; Component.onCompleted: if (win.fuoco === modelData.id) { win.fuoco = ""; Qt.callLater(() => fatta.forceActiveFocus()) } anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
                                         onClicked: { if (activeFocus) win.fuoco = modelData.id; api.toggle(modelData.id); win.reload() } }
                         }
                         Txt { id: t; Layout.fillWidth: true; text: modelData.text; size: 14; wrapMode: Text.WordWrap
                               alpha: modelData.done ? 0.6 : 1; font.strikeout: modelData.done }
-                        Txt { id: via; visible: ma.containsMouse || sicura || fatta.activeFocus || togli.activeFocus; text: sicura ? "Sicuro?" : "✕"; size: 13; alpha: sicura ? 1 : 0.6; color: sicura ? Theme.red : Theme.text
+                        Txt { id: via; visible: ma.containsMouse || sicura || fatta.activeFocus || togli.activeFocus; text: sicura ? Lingua.t("Sicuro?") : "✕"; size: 13; alpha: sicura ? 1 : 0.6; color: sicura ? Theme.red : Theme.text
                               property bool sicura: false; property double chiesto: 0      // una nota non ancora fatta non si perde con un clic solo
                               Timer { id: ripensa; interval: 3000; onTriggered: via.sicura = false }
-                              Tocca { id: togli; hoverEnabled: false; nome: "Togli: " + modelData.text; anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
+                              Tocca { id: togli; hoverEnabled: false; nome: Lingua.t("Togli: %1", modelData.text); anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
                                           onClicked: m => { if ((!modelData.done || !m) && !via.sicura) { via.sicura = true; via.chiesto = Date.now(); ripensa.restart() }
                                                        else if (Date.now() - via.chiesto > 450) { if (activeFocus) win.dopo(modelData.id); api.remove(modelData.id); win.reload() } } } }
                     }
                 }
                 Txt { anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 16); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter; visible: win.notes.length === 0; size: 13; alpha: 0.6
-                      text: "Nessuna nota. Anche da Hover: «nota comprare il latte»" }
+                      text: Lingua.t("Nessuna nota. Anche da Hover: «nota comprare il latte»") }
             }
         }
     }

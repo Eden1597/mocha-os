@@ -12,6 +12,9 @@ import subprocess
 import time
 
 import core
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 FILE = os.path.join(core.HOME, ".local/state/mochaglass-tools/perche.json")
 FALLITA = "d9b373ed55a64feb8242e02dbe79a49c"      # systemd: «Failed with result …»
@@ -33,37 +36,37 @@ def diagnosi(nome, esito, stato, righe):
     def r(motivo, aiuto="", ripara="", dato="", tecnico=""):
         return {"motivo": motivo, "aiuto": aiuto, "ripara": ripara, "dato": dato, "tecnico": tecnico}
     if esito == "oom-kill":
-        return r("La memoria era piena", "Il sistema ha chiuso %s per non bloccarsi. Chiudi qualcosa e riprova." % nome)
+        return r(trad("La memoria era piena"), trad("Il sistema ha chiuso %s per non bloccarsi. Chiudi qualcosa e riprova.") % nome)
     if re.search(r"No space left on device|Disk quota exceeded", testo, re.I):
-        return r("Il disco è pieno", "Libera un po' di spazio e riprova.", "spazio")
+        return r(trad("Il disco è pieno"), trad("Libera un po' di spazio e riprova."), "spazio")
     m = re.search(r"([\w.+-]+\.so[\w.]*): cannot open shared object file", testo)
     if m:
         if m.group(1).startswith("libfuse.so.2"):
-            return r("Manca un pezzo", "Serve alle app in un file solo, le AppImage. Posso installarlo da Fedora e riaprire %s. Ti chiederò la password." % nome,
-                     "libreria", m.group(1), "Manca FUSE (%s)" % m.group(1))
-        return r("Manca un pezzo", "Posso installarlo e riaprire %s. Ti chiederò la password." % nome, "libreria", m.group(1), "Manca la libreria " + m.group(1))
+            return r(trad("Manca un pezzo"), trad("Serve alle app in un file solo, le AppImage. Posso installarlo da Fedora e riaprire %s. Ti chiederò la password.") % nome,
+                     "libreria", m.group(1), trad("Manca FUSE (%s)") % m.group(1))
+        return r(trad("Manca un pezzo"), trad("Posso installarlo e riaprire %s. Ti chiederò la password.") % nome, "libreria", m.group(1), trad("Manca la libreria ") + m.group(1))
     m = re.search(r"(?:runtime/|runtime )([\w.-]+)[^\n]*not installed", testo)
     if m:
-        return r("Manca un pezzo", "È la base su cui gira %s. Posso scaricarla di nuovo e riaprire tutto." % nome, "flatpak", tecnico="Manca la base Flatpak " + m.group(1))
+        return r(trad("Manca un pezzo"), trad("È la base su cui gira %s. Posso scaricarla di nuovo e riaprire tutto.") % nome, "flatpak", tecnico=trad("Manca la base Flatpak ") + m.group(1))
     m = re.search(r"(?:undefined symbol|version [`'][^']+' not found)", testo)
     if m:
-        return r("Un aggiornamento è rimasto a metà", "Le parti di %s non vanno d'accordo. Aggiorna tutto e riavvia." % nome, tecnico="Versioni diverse fra programma e librerie")
+        return r(trad("Un aggiornamento è rimasto a metà"), trad("Le parti di %s non vanno d'accordo. Aggiorna tutto e riavvia.") % nome, tecnico=trad("Versioni diverse fra programma e librerie"))
     m = re.search(r"(?:ModuleNotFoundError|ImportError): No module named '([^']+)'", testo)
     if m:
-        return r("Manca un pezzo", "Questo non so ancora aggiungerlo da solo: puoi chiedere a Mocha AI come fare.", tecnico="Manca il modulo Python " + m.group(1))
+        return r(trad("Manca un pezzo"), trad("Questo non so ancora aggiungerlo da solo: puoi chiedere a Mocha AI come fare."), tecnico=trad("Manca il modulo Python ") + m.group(1))
     if re.search(r"VK_ERROR_|Failed to create (?:GL|OpenGL|EGL|Vulkan)|eglInitialize.*fail|no (?:suitable )?vulkan|failed to load driver", testo, re.I):
-        return r("Non riesce a usare la scheda video", "Di solito è il driver: lo controllo in Driver.", "driver")
+        return r(trad("Non riesce a usare la scheda video"), trad("Di solito è il driver: lo controllo in Driver."), "driver")
     if str(stato) == "203":
-        return r("Il programma non c'è più", "L'icona è rimasta, ma il file che apre è stato tolto o spostato.")
+        return r(trad("Il programma non c'è più"), trad("L'icona è rimasta, ma il file che apre è stato tolto o spostato."))
     if re.search(r"could not connect to display|Could not load the Qt platform plugin|cannot open display", testo, re.I):
-        return r("Non riesce ad aprire la finestra", "Non trova lo schermo. Spesso basta uscire e rientrare.")
+        return r(trad("Non riesce ad aprire la finestra"), trad("Non trova lo schermo. Spesso basta uscire e rientrare."))
     if re.search(r"Address already in use|already running|SingletonLock|database is locked", testo, re.I):
-        return r("Risulta già aperta", "Forse è rimasta una copia nascosta. Chiudila da «Perché è lento?».")
+        return r(trad("Risulta già aperta"), trad("Forse è rimasta una copia nascosta. Chiudila da «Perché è lento?»."))
     if re.search(r"Permission denied", testo):
-        return r("Non ha il permesso di aprire un suo file", "Nei dettagli c'è quale.")
+        return r(trad("Non ha il permesso di aprire un suo file"), trad("Nei dettagli c'è quale."))
     if esito in ("core-dump", "signal"):
-        return r("Si è bloccata mentre partiva", "È un errore del programma. Riprova, o guarda i dettagli.")
-    return r("Si è chiusa con un errore", "Nei dettagli c'è quello che ha scritto prima di chiudersi.")
+        return r(trad("Si è bloccata mentre partiva"), trad("È un errore del programma. Riprova, o guarda i dettagli."))
+    return r(trad("Si è chiusa con un errore"), trad("Nei dettagli c'è quello che ha scritto prima di chiudersi."))
 
 
 def da_segnalare(app, esito, stato, durata, altre, ultime, adesso):
@@ -148,14 +151,14 @@ def segui(quando_succede):
         time.sleep(5)
 
 
-ETICHETTE = {"libreria": "Ripara e riapri", "flatpak": "Ripara e riapri", "spazio": "Fai spazio", "driver": "Apri Driver"}
+ETICHETTE = {"libreria": trad("Ripara e riapri"), "flatpak": trad("Ripara e riapri"), "spazio": trad("Fai spazio"), "driver": trad("Apri Driver")}
 
 
 def scheda(s):
     """La scheda per l'isola."""
-    az = [{"id": "perche-ripara", "label": ETICHETTE[s["ripara"]]}] if s["ripara"] else [{"id": "perche-riprova", "label": "Riprova"}]
-    return {"kind": "perche", "icon": s["icona"], "color": "", "label": s["nome"] + " non si apre", "sub": s["motivo"],
-            "detail": s["app"], "durata": 14000, "sempre": True, "actions": az + [{"id": "perche-dettagli", "label": "Dettagli"}]}
+    az = [{"id": "perche-ripara", "label": ETICHETTE[s["ripara"]]}] if s["ripara"] else [{"id": "perche-riprova", "label": trad("Riprova")}]
+    return {"kind": "perche", "icon": s["icona"], "color": "", "label": s["nome"] + trad(" non si apre"), "sub": s["motivo"],
+            "detail": s["app"], "durata": 14000, "sempre": True, "actions": az + [{"id": "perche-dettagli", "label": trad("Dettagli")}]}
 
 
 def comando_ripara(s):
@@ -175,14 +178,14 @@ def ripara(s):
         return True, ""
     cmd = comando_ripara(s)
     if not cmd:
-        return False, "Qui non so riparare da solo"
+        return False, trad("Qui non so riparare da solo")
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
     if r.returncode in (126, 127) and cmd[0] == "pkexec":
-        return False, "Riparazione annullata"
+        return False, trad("Riparazione annullata")
     if r.returncode:
-        return False, "Non trovo il pezzo che manca" if s["ripara"] == "libreria" else "Riparazione non riuscita"
+        return False, trad("Non trovo il pezzo che manca") if s["ripara"] == "libreria" else trad("Riparazione non riuscita")
     riprova(s)
-    return True, "Ho riparato: riapro " + s["nome"]
+    return True, trad("Ho riparato: riapro ") + s["nome"]
 
 
 def riprova(s):
@@ -197,7 +200,7 @@ def main(cmd, args):
     from PySide6.QtCore import QObject, Signal, Slot
     s = ultima()
     if not s:
-        core.osd("Nessuna app con problemi", "emblem-ok-symbolic")
+        core.osd(trad("Nessuna app con problemi"), "emblem-ok-symbolic")
         return 0
 
     class Api(QObject):
@@ -223,8 +226,8 @@ def main(cmd, args):
 
         @Slot()
         def chiedi(self):
-            subprocess.Popen(["python3", os.path.join(core.HERE, "mt.py"), "chiedi", "%s non si apre su Fedora con KDE. %s. Il suo registro dice:\n%s\n\n"
-                              "Spiegami in parole semplici cosa succede e come risolvo. Non eseguire comandi."
+            subprocess.Popen(["python3", os.path.join(core.HERE, "mt.py"), "chiedi", trad("%s non si apre su Fedora con KDE. %s. Il suo registro dice:\n%s\n\n"
+                              "Spiegami in parole semplici cosa succede e come risolvo. Non eseguire comandi.")
                               % (s["nome"], s.get("tecnico") or s["motivo"], "\n".join(s["registro"][-20:])[-2500:])], start_new_session=True)
 
     return core.run("Perche", Api())

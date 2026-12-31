@@ -1,14 +1,23 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "Application Launchers",
-    "Description": "Ricerca globale in vetro al centro dello schermo (Alt+Spazio)",
-    "Icon": "search",
-    "Id": "org.cristiano.mochahover",
-    "Name": "Mocha Hover",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later"
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "Application Launchers",
+        "Description": "Global search in glass at the center of the screen (Alt+Space)",
+        "Description[it]": "Ricerca globale in vetro al centro dello schermo (Alt+Spazio)",
+        "Description[es]": "Búsqueda global de cristal en el centro de la pantalla (Alt+Espacio)",
+        "Description[de]": "Globale Suche aus Glas in der Bildschirmmitte (Alt+Leertaste)",
+        "Description[fr]": "Recherche globale en verre au centre de l'écran (Alt+Espace)",
+        "Description[pt_BR]": "Busca global em vidro no centro da tela (Alt+Espaço)",
+        "Icon": "search",
+        "Id": "org.cristiano.mochahover",
+        "Name": "Mocha Hover",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

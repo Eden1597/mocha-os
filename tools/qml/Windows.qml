@@ -2,11 +2,12 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import Mocha
+import "Lingua.js" as Lingua
 
 // «Programmi Windows»: cosa c'è, aprirlo, toglierlo, vedere la sua cartella; e un posto dove trascinare un exe o un msi.
 Strumento {
     id: win
-    title: "Programmi Windows"
+    title: Lingua.t("Programmi Windows")
     occupato: lavoro !== "" || attivo
     puoiChiudere: () => { if (!attivo) return true; esci(); return false }
     property var s: null                    // {wine, programmi, cartelle, aperti}
@@ -27,11 +28,11 @@ Strumento {
     Component.onCompleted: { api.carica(); if (api.fileIniziale()) api.guarda(api.fileIniziale()) }
     function di(t, ok) { avviso = t; bene = ok; if (ok) pulito.restart(); else pulito.stop() }
     function chiedi(p) {
-        if (p.tipo === "voce") { di("«" + p.nome + "» non ha un programma per disinstallarlo. Apri la sua cartella e sposta tutto nel Cestino.", false); return }
+        if (p.tipo === "voce") { di(Lingua.t("«%1» non ha un programma per disinstallarlo. Apri la sua cartella e sposta tutto nel Cestino.", p.nome), false); return }
         via = p; resti = null; vista = "togli"; annulla.forceActiveFocus()
     }
     function esci() {
-        if (attivo && !avvertito) { avvertito = true; di("Sto ancora installando. Chiudi di nuovo per nascondere la finestra e lasciar finire.", false); return }
+        if (attivo && !avvertito) { avvertito = true; di(Lingua.t("Sto ancora installando. Chiudi di nuovo per nascondere la finestra e lasciar finire."), false); return }
         if (attivo) { nascondi(); return }          // finisce da sola, poi si chiude
         Qt.quit()
     }
@@ -53,33 +54,33 @@ Strumento {
             lista.contentY = Math.max(0, Math.min(y2, lista.contentHeight - lista.height))
             win.cambiate = m.aperti > 0 && (win.cambiate || !!m.cambiate)
             if (!prima && api.daTogliere()) { const p = m.programmi.find(x => x.id === api.daTogliere() || x.voci.indexOf(api.daTogliere()) >= 0)
-                if (p) win.chiedi(p); else win.di("Questo programma non è più installato.", false) }
+                if (p) win.chiedi(p); else win.di(Lingua.t("Questo programma non è più installato."), false) }
         }
         function onScheda(m) { win.avviso = ""; win.f = m; win.vista = "file" }
         function onPasso(t, q) {
             win.quanto = q
-            win.lavoro = t === "aperto" ? (win.f ? "«" + win.f.nome + "»" : "Il programma") + " è aperto. Segui la sua finestra: quando hai finito aggiorno l'elenco."
-                : t === "segui" ? "Segui la finestra di disinstallazione di «" + (win.via ? win.via.nome : "") + "»." : t }
+            win.lavoro = t === "aperto" ? (win.f ? Lingua.t("«%1» è aperto. Segui la sua finestra: quando hai finito aggiorno l'elenco.", win.f.nome) : Lingua.t("Il programma è aperto. Segui la sua finestra: quando hai finito aggiorno l'elenco."))
+                : t === "segui" ? Lingua.t("Segui la finestra di disinstallazione di «%1».", win.via ? win.via.nome : "") : t }
         function onAperto(m) {
             const installava = !!win.f && win.f.installa
             win.lavoro = ""; win.f = null; win.vista = "elenco"
             if (m.errore) win.di(m.errore, false)
-            else if (m.nuovi.length === 1) win.di("«" + m.nuovi[0] + "» è installato: lo trovi qui e nel menu.", true)
-            else if (m.nuovi.length) win.di(m.nuovi.length + " programmi installati: li trovi qui e nel menu.", true)
-            else if (installava) win.di("Non risulta installato: forse hai annullato. Puoi riprovare.", false)
-            else win.di("Il programma si è chiuso. Non ha installato niente di nuovo.", true)
+            else if (m.nuovi.length === 1) win.di(Lingua.t("«%1» è installato: lo trovi qui e nel menu.", m.nuovi[0]), true)
+            else if (m.nuovi.length) win.di(Lingua.t("%1 programmi installati: li trovi qui e nel menu.", m.nuovi.length), true)
+            else if (installava) win.di(Lingua.t("Non risulta installato: forse hai annullato. Puoi riprovare."), false)
+            else win.di(Lingua.t("Il programma si è chiuso. Non ha installato niente di nuovo."), true)
         }
         function onTolto(m) {
             win.lavoro = ""
             if (m.errore) { win.di(m.errore, false); win.vista = "elenco"; return }
-            if (!m.tolto) { win.di("«" + m.nome + "» c'è ancora: forse hai annullato. Puoi riprovare.", false); win.vista = "elenco"; return }
+            if (!m.tolto) { win.di(Lingua.t("«%1» c'è ancora: forse hai annullato. Puoi riprovare.", m.nome), false); win.vista = "elenco"; return }
             if (m.resti) { win.resti = m; return }
-            win.via = null; win.vista = "elenco"; win.di("«" + m.nome + "» non c'è più." + (m.cestino ? " I suoi file sono nel Cestino." : ""), true)
+            win.via = null; win.vista = "elenco"; win.di((m.cestino ? Lingua.t("«%1» non c'è più. I suoi file sono nel Cestino.", m.nome) : Lingua.t("«%1» non c'è più.", m.nome)), true)
         }
         function onAttivato(ok, t) {
             win.attivo = false; win.lavoro = ""; win.quanto = -1
             if (!win.mostrata) { Qt.quit(); return }
-            if (ok) win.di("I programmi Windows sono attivi.", true); else win.di(t, false)
+            if (ok) win.di(Lingua.t("I programmi Windows sono attivi."), true); else win.di(t, false)
         }
         function onEsito(t, ok) { win.di(t, ok) }
     }
@@ -103,12 +104,12 @@ Strumento {
             id: colonna
             anchors.fill: parent; spacing: 16
             Testata {
-                icona: "mochaglass-windows"; titolo: "Programmi Windows"
-                sotto: !win.s ? "Guardo cosa c'è…" : !win.wine ? "Non ancora attivi su questo PC"
-                     : win.programmi.length === 0 ? "Ancora nessuno installato" : win.programmi.length === 1 ? "1 programma" : win.programmi.length + " programmi"
+                icona: "mochaglass-windows"; titolo: Lingua.t("Programmi Windows")
+                sotto: !win.s ? Lingua.t("Guardo cosa c'è…") : !win.wine ? Lingua.t("Non ancora attivi su questo PC")
+                     : win.programmi.length === 0 ? Lingua.t("Ancora nessuno installato") : win.programmi.length === 1 ? Lingua.t("1 programma") : Lingua.t("%1 programmi", win.programmi.length)
                 onChiudi: win.esci()
-                Btn { visible: win.wine && win.vista !== "elenco" && (!win.lavoro || win.vista === "cartelle"); text: "Indietro"; size: 13; onClicked: win.indietro() }
-                Btn { visible: win.wine && win.vista === "elenco"; text: "Cartelle permesse"; size: 13; onClicked: win.vista = "cartelle" }
+                Btn { visible: win.wine && win.vista !== "elenco" && (!win.lavoro || win.vista === "cartelle"); text: Lingua.t("Indietro"); size: 13; onClicked: win.indietro() }
+                Btn { visible: win.wine && win.vista === "elenco"; text: Lingua.t("Cartelle permesse"); size: 13; onClicked: win.vista = "cartelle" }
             }
 
             // ---- Wine non c'è ancora
@@ -116,11 +117,11 @@ Strumento {
                 visible: !!win.s && !win.wine
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 12
                 Item { Layout.fillHeight: true }
-                Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; size: 20; display: true; font.weight: Font.Bold; text: "Attiva i programmi Windows" }
+                Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; size: 20; display: true; font.weight: Font.Bold; text: Lingua.t("Attiva i programmi Windows") }
                 Testo { horizontalAlignment: Text.AlignHCenter; Layout.maximumWidth: 560; Layout.alignment: Qt.AlignHCenter
-                    text: "Per aprire i file .exe e .msi serve Wine, un programma libero che si scarica da Fedora: meno di 1 GB, una volta sola. Ti chiedo la password del PC." }
-                Testo { visible: !!win.f; horizontalAlignment: Text.AlignHCenter; text: win.f ? "Poi torno a «" + win.f.file + "»." : "" }
-                Btn { Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 4; text: win.attivo ? "Attendi…" : "Attiva"; primary: true; enabled: !win.attivo; opacity: enabled ? 1 : 0.45
+                    text: Lingua.t("Per aprire i file .exe e .msi serve Wine, un programma libero che si scarica da Fedora: meno di 1 GB, una volta sola. Ti chiedo la password del PC.") }
+                Testo { visible: !!win.f; horizontalAlignment: Text.AlignHCenter; text: win.f ? Lingua.t("Poi torno a «%1».", win.f.file) : "" }
+                Btn { Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 4; text: win.attivo ? Lingua.t("Attendi…") : Lingua.t("Attiva"); primary: true; enabled: !win.attivo; opacity: enabled ? 1 : 0.45
                       onClicked: { win.attivo = true; win.avvertito = false; win.avviso = ""; api.attiva() } }
                 Item { Layout.fillHeight: true }
             }
@@ -130,10 +131,10 @@ Strumento {
                 visible: win.wine && win.vista === "elenco"
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 16
                 Protagonista {
-                    titolo: lascia.containsDrag ? "Lascialo qui" : "Apri un programma"
-                    sotto: "Trascina qui un file .exe, .msi o .zip, da installare o da usare subito."
+                    titolo: lascia.containsDrag ? Lingua.t("Lascialo qui") : Lingua.t("Apri un programma")
+                    sotto: Lingua.t("Trascina qui un file .exe, .msi o .zip, da installare o da usare subito.")
                     border.width: lascia.containsDrag ? 4 : 0; border.color: Theme.text
-                    Btn { inverso: true; primary: true; text: "Scegli un file"; enabled: !win.lavoro; opacity: enabled ? 1 : 0.45; onClicked: api.scegli() }
+                    Btn { inverso: true; primary: true; text: Lingua.t("Scegli un file"); enabled: !win.lavoro; opacity: enabled ? 1 : 0.45; onClicked: api.scegli() }
                 }
                 Item { visible: win.programmi.length === 0; Layout.fillHeight: true }
                 ListView {
@@ -154,9 +155,9 @@ Strumento {
                             ColumnLayout { Layout.fillWidth: true; spacing: 2
                                 Txt { Layout.fillWidth: true; elide: Text.ElideRight; size: 14; font.weight: Font.DemiBold; text: r.modelData.nome }
                                 Txt { Layout.fillWidth: true; elide: Text.ElideRight; size: 12; alpha: 0.6; text: r.modelData.dettaglio } }
-                            Btn { visible: !r.modelData.manca; text: "Apri"; size: 13; onClicked: api.avvia(r.modelData.id) }
-                            Btn { visible: r.modelData.cartella !== "" && !r.modelData.manca; text: "Apri cartella"; size: 13; onClicked: api.cartella(r.modelData.cartella) }
-                            Btn { visible: r.modelData.tipo !== "voce"; text: r.modelData.tipo === "portatile" && !r.modelData.copia ? "Togli" : "Disinstalla"; size: 13; danger: true
+                            Btn { visible: !r.modelData.manca; text: Lingua.t("Apri"); size: 13; onClicked: api.avvia(r.modelData.id) }
+                            Btn { visible: r.modelData.cartella !== "" && !r.modelData.manca; text: Lingua.t("Apri cartella"); size: 13; onClicked: api.cartella(r.modelData.cartella) }
+                            Btn { visible: r.modelData.tipo !== "voce"; text: r.modelData.tipo === "portatile" && !r.modelData.copia ? Lingua.t("Togli") : Lingua.t("Disinstalla"); size: 13; danger: true
                                   enabled: !win.lavoro; opacity: enabled ? 1 : 0.45; onClicked: win.chiedi(r.modelData) } }
                     }
                 }
@@ -166,36 +167,35 @@ Strumento {
             ColumnLayout {
                 visible: win.wine && win.vista === "file" && !!win.f
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 12
-                Titolino { elide: Text.ElideMiddle; text: win.f ? (win.f.errore ? "Non posso aprire «" + win.f.file + "»" : (win.f.installa ? "Installo" : "Apro") + " «" + win.f.nome + "»?") : "" }
+                Titolino { elide: Text.ElideMiddle; text: win.f ? (win.f.errore ? Lingua.t("Non posso aprire «%1»", win.f.file) : (win.f.installa ? Lingua.t("Installo «%1»?", win.f.nome) : Lingua.t("Apro «%1»?", win.f.nome))) : "" }
                 Testo { visible: !!win.f && !!win.f.errore; text: win.f && win.f.errore || "" }
                 Rectangle { visible: !!win.f && !win.f.errore; Layout.fillWidth: true; implicitHeight: dati.implicitHeight + 28; radius: 20; color: Qt.rgba(1, 1, 1, 0.05)
                     GridLayout { id: dati; anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 14 } columns: 2; columnSpacing: 16; rowSpacing: 8
-                        Txt { text: "File"; size: 13; alpha: 0.72 }
+                        Txt { text: Lingua.t("File"); size: 13; alpha: 0.72 }
                         Txt { Layout.fillWidth: true; elide: Text.ElideMiddle; size: 13; text: win.f ? win.f.file + (win.f.pesoTesto ? " · " + win.f.pesoTesto : "") : "" }
-                        Txt { text: "Scaricato da"; size: 13; alpha: 0.72 }
-                        Txt { Layout.fillWidth: true; elide: Text.ElideMiddle; size: 13; text: win.f && win.f.da || "Non si sa" }
-                        Txt { text: "Dice di essere di"; size: 13; alpha: 0.72 }
-                        Txt { Layout.fillWidth: true; elide: Text.ElideRight; size: 13; textFormat: Text.PlainText; text: win.f && win.f.dice || "Non lo dice" } } }
+                        Txt { text: Lingua.t("Scaricato da"); size: 13; alpha: 0.72 }
+                        Txt { Layout.fillWidth: true; elide: Text.ElideMiddle; size: 13; text: win.f && win.f.da || Lingua.t("Non si sa") }
+                        Txt { text: Lingua.t("Dice di essere di"); size: 13; alpha: 0.72 }
+                        Txt { Layout.fillWidth: true; elide: Text.ElideRight; size: 13; textFormat: Text.PlainText; text: win.f && win.f.dice || Lingua.t("Non lo dice") } } }
                 Nota { visible: !!win.f && !win.f.errore && !!win.f.sconsigliato; icona: "dialog-warning-symbolic"; tinta: Theme.peach; testo: win.f && win.f.sconsigliato || "" }
                 Nota { visible: !!win.f && !win.f.errore && !!win.f.alternativa; icona: "help-hint-symbolic"; tinta: Theme.accent; testo: win.f && win.f.alternativa || "" }
                 Nota { visible: !!win.f && !win.f.errore && !win.f.visibile; testo: !win.f ? "" : win.f.vicini
-                        ? "Sta in una cartella che i programmi Windows non vedono, e accanto ha altri file che gli servono. "
-                          + (win.f.permessa ? "Permetti la cartella, poi aprilo." + (win.f.aperti ? " I programmi Windows aperti si chiudono." : "") : "Sposta la sua cartella in Documenti, poi aprilo da lì.")
-                        : "Sta in una cartella che i programmi Windows non vedono: ne apro una copia." + (win.f.permessa && win.f.aperti ? " Se permetti la cartella, i programmi Windows aperti si chiudono." : "") }
+                        ? (win.f.permessa ? (win.f.aperti ? Lingua.t("Sta in una cartella che i programmi Windows non vedono, e accanto ha altri file che gli servono. Permetti la cartella, poi aprilo. I programmi Windows aperti si chiudono.") : Lingua.t("Sta in una cartella che i programmi Windows non vedono, e accanto ha altri file che gli servono. Permetti la cartella, poi aprilo.")) : Lingua.t("Sta in una cartella che i programmi Windows non vedono, e accanto ha altri file che gli servono. Sposta la sua cartella in Documenti, poi aprilo da lì."))
+                        : (win.f.permessa && win.f.aperti ? Lingua.t("Sta in una cartella che i programmi Windows non vedono: ne apro una copia. Se permetti la cartella, i programmi Windows aperti si chiudono.") : Lingua.t("Sta in una cartella che i programmi Windows non vedono: ne apro una copia.")) }
                 Testo { visible: !!win.f && !win.f.errore; size: 13
-                    text: "Aprilo solo se sai da dove viene. Vede le cartelle permesse e lì può cambiare o cancellare file. Il resto della tua cartella personale non lo vede." }
+                    text: Lingua.t("Aprilo solo se sai da dove viene. Vede le cartelle permesse e lì può cambiare o cancellare file. Il resto della tua cartella personale non lo vede.") }
                 Item { Layout.fillHeight: true }
                 RowLayout { Layout.fillWidth: true; spacing: 12
-                    Btn { visible: !!win.f && !win.f.errore && !win.f.visibile && !!win.f.permessa; text: "Permetti la cartella"; primary: win.primaPermetti; conferma: !!win.f && win.f.aperti > 0
+                    Btn { visible: !!win.f && !win.f.errore && !win.f.visibile && !!win.f.permessa; text: Lingua.t("Permetti la cartella"); primary: win.primaPermetti; conferma: !!win.f && win.f.aperti > 0
                           onClicked: api.permetti(win.f.percorso) }
-                    Btn { visible: !!win.f && !win.f.errore && !!win.f.alternativa && win.f.alternativa.indexOf("Mocha Store") >= 0; text: "Apri Mocha Store"; onClicked: api.store() }
+                    Btn { visible: !!win.f && !win.f.errore && !!win.f.alternativa && win.f.alternativa.indexOf("Mocha Store") >= 0; text: Lingua.t("Apri Mocha Store"); onClicked: api.store() }
                     Item { Layout.fillWidth: true }
-                    Btn { visible: !!win.f && !win.f.errore && !win.f.installa && win.f.visibile && win.f.tipo === "exe"; text: "Tieni nell'elenco"
+                    Btn { visible: !!win.f && !win.f.errore && !win.f.installa && win.f.visibile && win.f.tipo === "exe"; text: Lingua.t("Tieni nell'elenco")
                           onClicked: { api.tieni(win.f.percorso); win.vista = "elenco"; win.f = null } }
-                    Btn { visible: !!win.f && !win.f.errore; primary: !win.primaPermetti; text: win.f && win.f.installa ? "Installa" : "Apri"; enabled: !win.lavoro; opacity: enabled ? 1 : 0.45
+                    Btn { visible: !!win.f && !win.f.errore; primary: !win.primaPermetti; text: win.f && win.f.installa ? Lingua.t("Installa") : Lingua.t("Apri"); enabled: !win.lavoro; opacity: enabled ? 1 : 0.45
                           onClicked: {
                               if (!win.f.installa && win.f.visibile && api.avviaEChiudi(win.f.percorso)) { Qt.quit(); return }
-                              win.lavoro = win.f.tipo === "zip" ? "Apro l'archivio…" : "Apro «" + win.f.nome + "»…"; api.apri(win.f.percorso); win.vista = "elenco" } } }
+                              win.lavoro = win.f.tipo === "zip" ? Lingua.t("Apro l'archivio…") : Lingua.t("Apro «%1»…", win.f.nome); api.apri(win.f.percorso); win.vista = "elenco" } } }
             }
 
             // ---- disinstallare
@@ -204,18 +204,18 @@ Strumento {
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 12
                 RowLayout { Layout.fillWidth: true; spacing: 12
                     Ico { name: win.via && win.via.icona || "mochaglass-windows"; px: 26 }
-                    Titolino { elide: Text.ElideRight; text: !win.via ? "" : win.resti ? "«" + win.via.nome + "» non c'è più" : win.via.tipo === "portatile" && !win.via.copia ? "Tolgo «" + win.via.nome + "» dall'elenco?" : "Disinstallo «" + win.via.nome + "»?" } }
-                Testo { text: !win.via ? "" : win.resti ? "È rimasta la sua cartella" + (win.resti.pesoTesto ? " (" + win.resti.pesoTesto + ")" : "") + ". Di solito contiene impostazioni o file creati dal programma."
-                    : win.via.tipo === "portatile" ? (win.via.copia ? "I suoi file vanno nel Cestino." : "Il file resta dov'è. Sparisce solo da qui e dal menu.")
-                    : "Parte il suo programma di disinstallazione: può chiederti una conferma. I tuoi documenti restano al loro posto." }
+                    Titolino { elide: Text.ElideRight; text: !win.via ? "" : win.resti ? Lingua.t("«%1» non c'è più", win.via.nome) : win.via.tipo === "portatile" && !win.via.copia ? Lingua.t("Tolgo «%1» dall'elenco?", win.via.nome) : Lingua.t("Disinstallo «%1»?", win.via.nome) } }
+                Testo { text: !win.via ? "" : win.resti ? (win.resti.pesoTesto ? Lingua.t("È rimasta la sua cartella (%1). Di solito contiene impostazioni o file creati dal programma.", win.resti.pesoTesto) : Lingua.t("È rimasta la sua cartella. Di solito contiene impostazioni o file creati dal programma."))
+                    : win.via.tipo === "portatile" ? (win.via.copia ? Lingua.t("I suoi file vanno nel Cestino.") : Lingua.t("Il file resta dov'è. Sparisce solo da qui e dal menu."))
+                    : Lingua.t("Parte il suo programma di disinstallazione: può chiederti una conferma. I tuoi documenti restano al loro posto.") }
                 Item { Layout.fillHeight: true }
                 RowLayout { visible: !win.lavoro; Layout.fillWidth: true; spacing: 12
-                    Btn { visible: !!win.resti; text: "Apri cartella"; onClicked: api.cartella(win.resti.resti) }
+                    Btn { visible: !!win.resti; text: Lingua.t("Apri cartella"); onClicked: api.cartella(win.resti.resti) }
                     Item { Layout.fillWidth: true }
-                    Btn { id: annulla; text: win.resti ? "Lasciala" : "Annulla"; onClicked: win.indietro() }
-                    Btn { visible: !win.resti; primary: true; danger: true; text: win.via && win.via.tipo === "portatile" && !win.via.copia ? "Togli" : "Disinstalla"
-                          onClicked: { win.avviso = ""; win.lavoro = "Disinstallo «" + win.via.nome + "»…"; api.disinstalla(win.via.id) } }
-                    Btn { visible: !!win.resti; primary: true; text: "Sposta nel Cestino"
+                    Btn { id: annulla; text: win.resti ? Lingua.t("Lasciala") : Lingua.t("Annulla"); onClicked: win.indietro() }
+                    Btn { visible: !win.resti; primary: true; danger: true; text: win.via && win.via.tipo === "portatile" && !win.via.copia ? Lingua.t("Togli") : Lingua.t("Disinstalla")
+                          onClicked: { win.avviso = ""; win.lavoro = Lingua.t("Disinstallo «%1»…", win.via.nome); api.disinstalla(win.via.id) } }
+                    Btn { visible: !!win.resti; primary: true; text: Lingua.t("Sposta nel Cestino")
                           onClicked: { api.cestina(win.resti.resti); win.resti = null; win.via = null; win.vista = "elenco" } } }
             }
 
@@ -223,8 +223,8 @@ Strumento {
             ColumnLayout {
                 visible: win.wine && win.vista === "cartelle"
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 12
-                Titolino { text: "Cosa vedono i programmi Windows" }
-                Testo { text: "Solo queste cartelle, e lì possono anche cambiare e cancellare file. Il resto della tua cartella personale e gli altri dischi per loro non esistono." }
+                Titolino { text: Lingua.t("Cosa vedono i programmi Windows") }
+                Testo { text: Lingua.t("Solo queste cartelle, e lì possono anche cambiare e cancellare file. Il resto della tua cartella personale e gli altri dischi per loro non esistono.") }
                 ListView {
                     id: cc
                     Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: contentHeight; clip: true; spacing: 8; boundsBehavior: Flickable.StopAtBounds
@@ -238,21 +238,21 @@ Strumento {
                             Ico { name: c.modelData.icona; px: 26 }
                             ColumnLayout { Layout.fillWidth: true; spacing: 2
                                 Txt { Layout.fillWidth: true; elide: Text.ElideRight; size: 14; font.weight: Font.DemiBold; text: c.modelData.nome }
-                                Txt { visible: c.modelData.mia; Layout.fillWidth: true; elide: Text.ElideMiddle; size: 12; alpha: 0.6; text: c.modelData.manca ? "Adesso non c'è: forse il disco è scollegato" : c.modelData.percorso } }
-                            Btn { visible: c.modelData.mia; text: "Togli"; size: 13; onClicked: api.dimentica(c.modelData.id) }
+                                Txt { visible: c.modelData.mia; Layout.fillWidth: true; elide: Text.ElideMiddle; size: 12; alpha: 0.6; text: c.modelData.manca ? Lingua.t("Adesso non c'è: forse il disco è scollegato") : c.modelData.percorso } }
+                            Btn { visible: c.modelData.mia; text: Lingua.t("Togli"); size: 13; onClicked: api.dimentica(c.modelData.id) }
                             Interruttore { on: c.modelData.accesa; nome: c.modelData.nome; onToggled: v => api.cambia(c.modelData.id, v) } }
                     }
                 }
-                Testo { size: 13; text: "Non è una protezione completa: possono usare Internet e vedere le finestre di alcune app meno recenti. Installa solo programmi di cui ti fidi." }
+                Testo { size: 13; text: Lingua.t("Non è una protezione completa: possono usare Internet e vedere le finestre di alcune app meno recenti. Installa solo programmi di cui ti fidi.") }
                 RowLayout { Layout.fillWidth: true; spacing: 12
-                    Txt { visible: win.cambiate; Layout.fillWidth: true; size: 13; wrapMode: Text.WordWrap; color: Theme.peach; text: "I programmi già aperti vedono ancora le cartelle di prima." }
+                    Txt { visible: win.cambiate; Layout.fillWidth: true; size: 13; wrapMode: Text.WordWrap; color: Theme.peach; text: Lingua.t("I programmi già aperti vedono ancora le cartelle di prima.") }
                     Item { visible: !win.cambiate; Layout.fillWidth: true }
-                    Btn { visible: win.cambiate; text: "Chiudili adesso"; danger: true; conferma: true; onClicked: { win.cambiate = false; api.chiudiTutto() } }
-                    Btn { icon: "folder-new"; text: "Aggiungi una cartella"; onClicked: api.scegliCartella() } }
+                    Btn { visible: win.cambiate; text: Lingua.t("Chiudili adesso"); danger: true; conferma: true; onClicked: { win.cambiate = false; api.chiudiTutto() } }
+                    Btn { icon: "folder-new"; text: Lingua.t("Aggiungi una cartella"); onClicked: api.scegliCartella() } }
             }
 
             Item { visible: !win.s; Layout.fillWidth: true; Layout.fillHeight: true
-                Txt { anchors.centerIn: parent; text: "Guardo cosa c'è…"; size: 14; alpha: 0.72 } }
+                Txt { anchors.centerIn: parent; text: Lingua.t("Guardo cosa c'è…"); size: 14; alpha: 0.72 } }
 
             // ---- lavoro in corso, esito, azioni secondarie
             Rectangle { visible: win.lavoro !== "" && win.quanto >= 0; Layout.fillWidth: true; height: 5; radius: 3; color: Qt.rgba(1, 1, 1, 0.08)
@@ -261,8 +261,8 @@ Strumento {
             RowLayout { visible: riga.text !== "" || (win.wine && win.vista === "elenco"); Layout.fillWidth: true; Layout.minimumHeight: 40; spacing: 12
                 Txt { id: riga; Layout.fillWidth: true; size: 13; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
                       alpha: win.avviso ? 1 : 0.75; color: win.avviso ? (win.bene ? Theme.green : Theme.peach) : Theme.text; text: win.avviso || win.lavoro }
-                Btn { visible: win.wine && win.vista === "elenco"; text: "Impostazioni di Wine"; size: 13; onClicked: api.configura() }
-                Btn { visible: win.wine && win.vista === "elenco"; icon: "folder-open"; text: "Cartella dei programmi"; size: 13; onClicked: api.tutte() } }
+                Btn { visible: win.wine && win.vista === "elenco"; text: Lingua.t("Impostazioni di Wine"); size: 13; onClicked: api.configura() }
+                Btn { visible: win.wine && win.vista === "elenco"; icon: "folder-open"; text: Lingua.t("Cartella dei programmi"); size: 13; onClicked: api.tutte() } }
         }
         DropArea { id: lascia; anchors.fill: parent; enabled: win.wine && !win.lavoro; onDropped: d => { if (d.hasUrls) { d.accept(Qt.CopyAction); api.guarda(d.urls[0].toString()) } } }
     }

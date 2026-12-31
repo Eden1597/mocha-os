@@ -8,6 +8,8 @@ import os
 import subprocess
 import sys
 import unicodedata
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -23,6 +25,12 @@ KEYWORDS = {
 }
 ALL = ["modalita", "modalità", "modes"]
 IDLE_EXIT_MS = 5 * 60 * 1000
+
+
+for _id, _parole in (("concentrazione", trad("concentrazione focus lavoro studio silenzio")), ("gioco", trad("gioco giochi giocare")),
+                     ("presentazione", trad("presentazione proiettore riunione videochiamata")), ("relax", trad("relax riposo sera rilassati"))):
+    KEYWORDS[_id] += [p for p in trad(_parole).split() if p not in KEYWORDS[_id]]
+ALL += trad("modalita modi").split()
 
 
 def norm(s):
@@ -44,8 +52,8 @@ def matches(query, current):
         on = current == mid
         out.append({
             "id": mid,
-            "text": ("Spegni" if on else "Accendi") + " la modalità " + m["title"],
-            "subtext": "Rimette tutto com'era" if on else m["what"],
+            "text": (trad("Spegni la modalità %s") if on else trad("Accendi la modalità %s")) % m["title"],
+            "subtext": trad("Rimette tutto com'era") if on else m["what"],
             "icon": m["icon"],
             "relevance": 1.0 if exact else 0.8 if not every else 0.7,
             "exact": exact,

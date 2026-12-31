@@ -5,6 +5,8 @@ import subprocess
 import sys
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 FLAG = os.path.join(core.CONF, "accento-musica")
 
@@ -19,7 +21,7 @@ def breathe(args):
             os.remove(off)
     else:
         open(off, "w").close()
-    core.osd("Accento che respira: " + ("acceso" if want else "spento"), "temperature-warm")
+    core.osd(trad("Accento che respira: ") + (trad("acceso") if want else trad("spento")), "temperature-warm")
     return 0
 
 
@@ -30,7 +32,7 @@ def main(cmd, args):
     os.makedirs(core.CONF, exist_ok=True)
     if want:
         open(FLAG, "w").close()
-        core.osd("Accento dalla musica: acceso", "media-album-cover")
+        core.osd(trad("Accento dalla musica: acceso"), "media-album-cover")
     else:
         if os.path.exists(FLAG):
             os.remove(FLAG)
@@ -40,5 +42,5 @@ def main(cmd, args):
             cur = open(os.path.join(core.ACCENT_DIR, "current")).read().strip()
             subprocess.run([sys.executable, os.path.join(core.ACCENT_DIR, "apply-scheme.py"), cur], capture_output=True)
             subprocess.run([sys.executable, os.path.join(core.ACCENT_DIR, "notify-colors.py")], capture_output=True)
-        core.osd("Accento dalla musica: spento", "media-album-cover")
+        core.osd(trad("Accento dalla musica: spento"), "media-album-cover")
     return 0

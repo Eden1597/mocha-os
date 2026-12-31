@@ -38,6 +38,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import LINGUA, trad  # noqa: E402
 
 PORTA = 47811
 CONF = os.path.join(core.CONF, "ponte.json")
@@ -73,7 +75,7 @@ def impacca(testa, corpo=b""):
 def spacca(b):
     n = int.from_bytes(b[:4], "little")
     if n > len(b) - 4:
-        raise ValueError("messaggio corto")
+        raise ValueError(trad("messaggio corto"))
     return json.loads(b[4:4 + n]), b[4 + n:]
 
 
@@ -184,7 +186,7 @@ def nome_telefono(ua):
     for r, n in ((r"iPhone", "iPhone"), (r"iPad", "iPad"), (r"Android", "Android")):
         if re.search(r, ua or ""):
             return n
-    return "Telefono"
+    return trad("Telefono")
 
 
 def host_ammesso(host, indirizzi, nome):
@@ -317,11 +319,11 @@ def apri_porta(r=None):
     """La chiama la finestra o Mocha TV, mai il servizio. -> (riuscito, frase)"""
     r = r or next(iter(reti()), None)
     if not r:
-        return False, "Nessuna rete collegata"
+        return False, trad("Nessuna rete collegata")
     p = subprocess.run(comando_porta(r, _zona(r["dev"])), capture_output=True, text=True, timeout=300)
     if p.returncode in (126, 127):
-        return False, "Porta non aperta: serve la password"
-    return (True, "") if p.returncode == 0 else (False, "Il firewall non ha accettato la regola")
+        return False, trad("Porta non aperta: serve la password")
+    return (True, "") if p.returncode == 0 else (False, trad("Il firewall non ha accettato la regola"))
 
 
 # ------------------------------------------------------------------ appunti
@@ -637,7 +639,7 @@ class Ponte:
         if op == "prendi":
             p = self.scarichi.get(t.get("file"))
             if not p or not os.path.isfile(p):
-                return {"errore": "Il file non c'è più"}
+                return {"errore": trad("Il file non c'è più")}
             da = max(0, int(t.get("da", 0)))
             with open(p, "rb") as fh:
                 fh.seek(da)
@@ -980,7 +982,7 @@ class Ponte:
                 with open(p, "wb") as fh:
                     os.fchmod(fh.fileno(), 0o600)
                     fh.write(a["dati"])
-                r["file"] = [dict(file(p), nome="Immagine copiata.png")]
+                r["file"] = [dict(file(p), nome=trad("Immagine copiata.png"))]
             elif a["tipo"] == "file":
                 r["file"] = [file(p) for p in a["file"][:30]]
             from tools import island
@@ -996,13 +998,13 @@ class Ponte:
             self.vecchi_carichi()
             os.makedirs(cartella(), exist_ok=True)
             if shutil.disk_usage(cartella()).free < tot + 512 * 1024 ** 2:
-                return {"errore": "Sul PC non c'è abbastanza spazio"}
+                return {"errore": trad("Sul PC non c'è abbastanza spazio")}
             fd, p = tempfile.mkstemp(prefix=".in-arrivo-", dir=cartella())
             os.close(fd)
             self.carichi[k] = {"p": p, "ha": 0, "tot": tot, "nome": str(t.get("nome", "")), "quando": time.time()}
         c = self.carichi.get(k)
         if not c or c["ha"] != da or c["tot"] != tot:
-            return {"errore": "Il trasferimento si è interrotto: riprova"}
+            return {"errore": trad("Il trasferimento si è interrotto: riprova")}
         with open(c["p"], "ab") as fh:
             fh.write(dati)
         c["ha"] += len(dati)
@@ -1191,7 +1193,7 @@ class Ponte:
                 "telecomando": bool(self.conf.get("telecomando")), "chiede": self.chiedendo, "usa": self.mani.chi if self.mani else "", "mandati": len(self.mandati),
                 "webcam": self.webcam_stato(),
                 "porta": porta_aperta(r) if r else True, "indirizzo": self.nome or (r["ip"] if r else ""),
-                "dispositivi": [{"id": d["id"], "nome": d["nome"], "quando": time.strftime("%d/%m", time.localtime(d["quando"])),
+                "dispositivi": [{"id": d["id"], "nome": d["nome"], "quando": time.strftime(trad("%d/%m"), time.localtime(d["quando"])),
                                  "condividi": bool(d.get("segreto")), "comanda": bool(d.get("comanda", True) and self.conf.get("telecomando")),
                                  "fermo": bool(d.get("fermo")), "mandati": len(self.per(d)), "qui": time.time() - self.visti.get(d["id"], 0) < 30} for d in self.conf["dispositivi"]]}
 
@@ -1353,6 +1355,30 @@ PAGINA = {"/": ("pagina.html", "text/html; charset=utf-8"), "/ponte.js": ("ponte
           "/cifra.js": ("cifra.js", "text/javascript; charset=utf-8"), "/ponte.css": ("ponte.css", "text/css; charset=utf-8"), "/icona.png": ("icona.png", "image/png")}
 
 
+def pagina(via):
+    """Il file da mandare al telefono, con i testi nella lingua di questo PC (elenco in lingue/telefono.json)."""
+    with open(os.path.join(PAGINE, PAGINA[via][0]), "rb") as fh:
+        b = fh.read()
+    if LINGUA == "it" or not PAGINA[via][0].endswith((".html", ".js")) or via == "/cifra.js":
+        return b
+    return in_lingua(b.decode()).encode()
+
+
+def in_lingua(s, lingua=None):
+    """Cambia solo i testi interi, tra virgolette o tra due etichette: il resto della pagina non si tocca."""
+    lingua = lingua or LINGUA
+    testi = core.load_json(os.path.join(os.path.dirname(sys.modules["lingua"].__file__), "telefono.json"), {})
+    def scambia(m):
+        nuovo = testi.get(m.group(2), {}).get(lingua) or testi.get(m.group(2), {}).get("en")
+        return m.group(0) if not nuovo else m.group(1) + (nuovo.replace('"', '\\"') if m.group(1) == '"' else nuovo) + m.group(3)
+    s = re.sub('(")([^"\\n]*)(")', scambia, s)
+    for it in sorted((k for k in testi if ">" + k + "<" in s or "/svg>" + k in s), key=len, reverse=True):
+        nuovo = testi[it].get(lingua) or testi[it]["en"]
+        s = s.replace(">" + it + "<", ">" + nuovo + "<").replace("/svg>" + it + "\n", "/svg>" + nuovo + "\n")
+    codice = lingua.replace("_", "-")
+    return s.replace('<html lang="it">', '<html lang="%s">' % codice).replace('toLocaleString("it"', 'toLocaleString("%s"' % codice).replace('Segmenter("it"', 'Segmenter("%s"' % codice)
+
+
 class Richiesta(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version, sys_version = "Mocha", ""
@@ -1393,8 +1419,7 @@ class Richiesta(BaseHTTPRequestHandler):
         via = self.path.split("?")[0]
         if via in PAGINA:
             try:
-                with open(os.path.join(PAGINE, PAGINA[via][0]), "rb") as fh:
-                    self.fuori(200, fh.read(), PAGINA[via][1])
+                self.fuori(200, pagina(via), PAGINA[via][1])
             except OSError:
                 self.fuori(404)
             return
@@ -1419,7 +1444,7 @@ class Richiesta(BaseHTTPRequestHandler):
                 self.fuori(200, fh.read(), mimetypes.guess_type(f)[0] or "application/octet-stream",
                            [("Content-Disposition", "attachment; filename*=UTF-8''" + quote(os.path.basename(f)))])
         else:
-            self.fuori(200, ("Sul PC è copiata una password: quella non la mando." if a["tipo"] == "segreto" else "Sul PC non c'è niente di copiato.").encode())
+            self.fuori(200, (trad("Sul PC è copiata una password: quella non la mando.") if a["tipo"] == "segreto" else trad("Sul PC non c'è niente di copiato.")).encode())
 
     def corpo(self, scrivi, massimo):
         """Legge il corpo, con lunghezza dichiarata o a pezzi. -> byte letti"""
@@ -1481,7 +1506,7 @@ class Richiesta(BaseHTTPRequestHandler):
             finally:
                 if os.path.exists(tmp):
                     os.remove(tmp)
-            self.fuori(200, "Arrivato sul PC".encode() if ok else "Non c'era niente da mandare".encode())
+            self.fuori(200, trad("Arrivato sul PC").encode() if ok else trad("Non c'era niente da mandare").encode())
         except Exception as e:                                         # richiesta storta: si chiude senza dare spiegazioni
             self.close_connection = True
             if not isinstance(e, (Rifiuto, OSError)):
@@ -1580,35 +1605,35 @@ def scheda(ev):
     da = ev.get("da") or "telefono"
     base = {"kind": "ponte", "color": "", "sempre": True, "durata": 9000}
     if ev["tipo"] == "abbinato":
-        return dict(base, icon="smartphone", label=da + " collegato", sub="Ora può mandarti foto, link e testo", detail="", actions=[], durata=5000)
+        return dict(base, icon="smartphone", label=da + " collegato", sub=trad("Ora può mandarti foto, link e testo"), detail="", actions=[], durata=5000)
     if ev["tipo"] == "telecomando":
-        return dict(base, icon="smartphone", label=da + " comanda il PC", sub="Mouse, tastiera e volume", detail="",
-                    actions=[{"id": "ponte-scollega", "label": "Scollega"}], durata=8000)
+        return dict(base, icon="smartphone", label=da + trad(" comanda il PC"), sub=trad("Mouse, tastiera e volume"), detail="",
+                    actions=[{"id": "ponte-scollega", "label": trad("Scollega")}], durata=8000)
     if ev["tipo"] == "webcam":
-        return dict(base, icon="camera-web", label=da + " fa da webcam", sub="Le videochiamate vedono «Fotocamera di Mocha»", detail="",
-                    actions=[{"id": "ponte-webcam", "label": "Ferma"}], durata=8000)
+        return dict(base, icon="camera-web", label=da + trad(" fa da webcam"), sub=trad("Le videochiamate vedono «Fotocamera di Mocha»"), detail="",
+                    actions=[{"id": "ponte-webcam", "label": trad("Ferma")}], durata=8000)
     if ev["tipo"] == "consenti" and ev.get("icona"):
-        return dict(base, icon="smartphone", label=da + " vuole ricollegarsi", sub="Dall'icona sulla schermata Home", detail="",
-                    actions=[{"id": "ponte-consenti:" + ev["id"], "label": "Consenti"}], durata=15000)
+        return dict(base, icon="smartphone", label=da + trad(" vuole ricollegarsi"), sub=trad("Dall'icona sulla schermata Home"), detail="",
+                    actions=[{"id": "ponte-consenti:" + ev["id"], "label": trad("Consenti")}], durata=15000)
     if ev["tipo"] == "consenti":
-        return dict(base, icon="smartphone", label=da + " vuole comandare il PC", sub="L'avevi scollegato", detail="",
-                    actions=[{"id": "ponte-consenti:" + ev["id"], "label": "Consenti"}], durata=15000)
+        return dict(base, icon="smartphone", label=da + trad(" vuole comandare il PC"), sub=trad("L'avevi scollegato"), detail="",
+                    actions=[{"id": "ponte-consenti:" + ev["id"], "label": trad("Consenti")}], durata=15000)
     if ev["tipo"] == "link":
-        return dict(base, icon="internet-services", label="Link da " + da, sub=re.sub(r"^https?://(www\.)?", "", ev["testo"])[:60], detail=ev["testo"],
-                    actions=[{"id": "open", "label": "Apri"}])
+        return dict(base, icon="internet-services", label=trad("Link da ") + da, sub=re.sub(r"^https?://(www\.)?", "", ev["testo"])[:60], detail=ev["testo"],
+                    actions=[{"id": "open", "label": trad("Apri")}])
     if ev["tipo"] == "testo":
         c = island.classify_clip(ev["testo"]) or {}
         una = " ".join(ev["testo"].split())
-        return dict(base, icon="edit-paste", label="Testo da " + da, sub="Copiato  ·  " + una[:50] + ("…" if len(una) > 50 else ""),
+        return dict(base, icon="edit-paste", label=trad("Testo da ") + da, sub=trad("Copiato  ·  ") + una[:50] + ("…" if len(una) > 50 else ""),
                     detail=c.get("detail", ev["testo"]), result=c.get("result", ""), actions=c.get("actions", []))
     f = [x for x in ev["file"] if os.path.exists(x)]
     if not f:
         return None
     peso = island.peso(sum(os.path.getsize(x) for x in f))
     conv = [a for a in (island.classify_files(f) or {}).get("actions", []) if a["id"] in ("conv:jpg", "conv:unico", "conv:leggero")][:1]
-    az = ([{"id": "open", "label": "Apri"}] if len(f) == 1 else []) + [{"id": "show", "label": "Mostra"}] + conv + [{"id": "shelf-add", "label": "Scaffale"}]
-    return dict(base, icon=island.file_icon(f[0]), label=os.path.basename(f[0]) if len(f) == 1 else "%d file da %s" % (len(f), da),
-                sub=(("Da %s  ·  " % da) if len(f) == 1 else "") + peso, detail="\n".join(f), actions=az, durata=12000)
+    az = ([{"id": "open", "label": trad("Apri")}] if len(f) == 1 else []) + [{"id": "show", "label": trad("Mostra")}] + conv + [{"id": "shelf-add", "label": trad("Scaffale")}]
+    return dict(base, icon=island.file_icon(f[0]), label=os.path.basename(f[0]) if len(f) == 1 else trad("%d file da %s") % (len(f), da),
+                sub=((trad("Da %s  ·  ") % da) if len(f) == 1 else "") + peso, detail="\n".join(f), actions=az, durata=12000)
 
 
 # ------------------------------------------------------------------ la finestra
@@ -1686,7 +1711,7 @@ def finestra(vista="", segno=""):
         def scegli(self, a):
             """I file da mandare a quel telefono («»: il primo che apre Mocha)."""
             def giro():
-                r = subprocess.run(["kdialog", "--title", "Manda al telefono", "--multiple", "--separate-output", "--getopenfilename", core.HOME],
+                r = subprocess.run(["kdialog", "--title", trad("Manda al telefono"), "--multiple", "--separate-output", "--getopenfilename", core.HOME],
                                    capture_output=True, text=True)
                 f = [x for x in r.stdout.splitlines() if x]
                 if f:
@@ -1723,8 +1748,8 @@ def finestra(vista="", segno=""):
                 fine = (r.stdout.strip().splitlines() or [""])[-1][:160]
                 if r.returncode == 0:
                     self.filo.manda({"op": "webcam"})            # toglie «mancano dei pezzi»
-                self.arrivo.emit({"op": "webcam-installata", "ok": r.returncode == 0 and fine.startswith("Pronto"), "frase":
-                                  "Installazione annullata" if r.returncode in (126, 127) else fine if fine.endswith(".") else "Non è stata installata: riprova"})
+                self.arrivo.emit({"op": "webcam-installata", "ok": r.returncode == 0 and fine.startswith(trad("Pronto")), "frase":
+                                  trad("Installazione annullata") if r.returncode in (126, 127) else fine if fine.endswith(".") else trad("Non è stata installata: riprova")})
             threading.Thread(target=giro, daemon=True).start()
 
         @Slot(str, bool)
@@ -1783,7 +1808,7 @@ def scegli_telefono(s):
     d = [x for x in s.get("dispositivi") or [] if not x.get("fermo")]
     if len(d) < 2:
         return d[0]["id"] if d else ""
-    r = subprocess.run([sys.executable, os.path.join(core.HERE, "mt.py"), "domanda", "--titolo", "Manda al telefono", "--testo", "A quale?",
+    r = subprocess.run([sys.executable, os.path.join(core.HERE, "mt.py"), "domanda", "--titolo", trad("Manda al telefono"), "--testo", trad("A quale?"),
                         "--icona", "mochaglass-ponte"] + ["%s=%s" % (x["id"], x["nome"]) for x in d], capture_output=True, text=True)
     k = r.stdout.strip()
     return k if k in [x["id"] for x in d] else None
@@ -1793,7 +1818,7 @@ def manda_file(f):
     """File da Dolphin o dalle Impostazioni rapide. Dice com'è andata: «pronti» solo se il telefono li può davvero prendere."""
     f = [x for x in f if os.path.isfile(x)]
     if not f:
-        subprocess.run(["notify-send", "-a", "Telefono", "-i", "mochaglass-ponte", "File non mandati", "Posso mandare solo file, non cartelle."])
+        subprocess.run(["notify-send", "-a", trad("Telefono"), "-i", "mochaglass-ponte", trad("File non mandati"), trad("Posso mandare solo file, non cartelle.")])
         return 1
     s = chiedi_stato()
     puo = bool(s.get("attivo") and s.get("qui") and s.get("porta") and s.get("dispositivi"))
@@ -1801,15 +1826,15 @@ def manda_file(f):
     if a is None:
         return 0
     e = ordina({"op": "offri", "file": f, "a": a}) if puo else 1
-    subprocess.run(["notify-send", "-a", "Telefono", "-i", "mochaglass-ponte", "File non mandati" if e else "File pronti" if len(f) > 1 else "File pronto",
-                    "Apri Mocha sul telefono." if not e else "Accendi «File e telecomando» nella finestra «Telefono» e riprova." if s.get("dispositivi") else
-                    "Prima collega il telefono dalla finestra «Telefono»."])
+    subprocess.run(["notify-send", "-a", trad("Telefono"), "-i", "mochaglass-ponte", trad("File non mandati") if e else trad("File pronti") if len(f) > 1 else trad("File pronto"),
+                    trad("Apri Mocha sul telefono.") if not e else trad("Accendi «File e telecomando» nella finestra «Telefono» e riprova.") if s.get("dispositivi") else
+                    trad("Prima collega il telefono dalla finestra «Telefono».")])
     return e
 
 
 def manda_scelti():
     """«Manda file» dalle Impostazioni rapide: scegli i file, poi aspettano il telefono."""
-    r = subprocess.run(["kdialog", "--title", "Manda al telefono", "--multiple", "--separate-output", "--getopenfilename", core.HOME], capture_output=True, text=True)
+    r = subprocess.run(["kdialog", "--title", trad("Manda al telefono"), "--multiple", "--separate-output", "--getopenfilename", core.HOME], capture_output=True, text=True)
     f = [x for x in r.stdout.splitlines() if x]
     return manda_file(f) if f else 0
 

@@ -1,6 +1,7 @@
 import QtQuick
 import org.kde.prison as Prison
 import Mocha
+import "Lingua.js" as Lingua
 
 // «Usa il telefono»: un codice da inquadrare, e il telefono fa da telecomando e tastiera finché Mocha TV è aperta.
 Item {
@@ -26,7 +27,7 @@ Item {
         target: api
         function onTelefono(m) {
             if (!t.aperta) return
-            if (m.op === "codice") { t.url = m.url; t.porta = m.porta; t.rete = m.rete; if (!m.url) t.avviso = "Collega il PC a una rete per usare il telefono" }
+            if (m.op === "codice") { t.url = m.url; t.porta = m.porta; t.rete = m.rete; if (!m.url) t.avviso = Lingua.t("Collega il PC a una rete per usare il telefono") }
             else if (m.op === "abbinato" && m.ospite) { t.collegato = true; via.restart() }
             else if (m.op === "porta") { t.avviso = m.frase; if (m.ok) { t.porta = true; api.telCodice() } }
         }
@@ -52,16 +53,16 @@ Item {
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter; spacing: 22 * t.u; width: 760 * t.u
-            Txt { width: parent.width; text: t.collegato ? "Telefono collegato" : "Inquadra col telefono"; display: true; size: 60 * t.u; font.weight: Font.Black; color: "white" }
+            Txt { width: parent.width; text: t.collegato ? Lingua.t("Telefono collegato") : Lingua.t("Inquadra col telefono"); display: true; size: 60 * t.u; font.weight: Font.Black; color: "white" }
             Txt { width: parent.width; wrapMode: Text.WordWrap; size: 26 * t.u; lineHeight: 1.25; color: Theme.subtext
-                  text: t.collegato ? "Ora fa da telecomando e da tastiera." : "Apri la fotocamera e tocca il link. Il telefono diventa telecomando e tastiera, anche per le password. Non serve un'app." }
+                  text: t.collegato ? Lingua.t("Ora fa da telecomando e da tastiera.") : Lingua.t("Apri la fotocamera e tocca il link. Il telefono diventa telecomando e tastiera, anche per le password. Non serve un'app.") }
             Txt { width: parent.width; wrapMode: Text.WordWrap; visible: !t.collegato && t.rete !== ""; size: 22 * t.u; color: Theme.subtext
-                  text: "Il telefono deve essere nella rete «" + t.rete + "». Vale finché Mocha TV resta aperta." }
+                  text: Lingua.t("Il telefono deve essere nella rete «%1». Vale finché Mocha TV resta aperta.", t.rete) }
             Txt { width: parent.width; wrapMode: Text.WordWrap; visible: text !== ""; size: 22 * t.u; color: Theme.peach
-                  text: t.avviso || (!t.porta ? "Il firewall di questo PC blocca il telefono. Va aperta una porta, solo per la rete di casa. Chiede la password una volta sola." : "") }
+                  text: t.avviso || (!t.porta ? Lingua.t("Il firewall di questo PC blocca il telefono. Va aperta una porta, solo per la rete di casa. Chiede la password una volta sola.") : "") }
             Rectangle {
                 width: pt.implicitWidth + 80 * t.u; height: 80 * t.u; radius: height / 2; color: t.acc
-                Txt { id: pt; anchors.centerIn: parent; text: t.porta ? "Chiudi" : "Apri la porta"; size: 26 * t.u; font.weight: Font.Bold; color: Theme.crust }
+                Txt { id: pt; anchors.centerIn: parent; text: t.porta ? Lingua.t("Chiudi") : Lingua.t("Apri la porta"); size: 26 * t.u; font.weight: Font.Bold; color: Theme.crust }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: t.porta ? t.chiudi() : api.telPorta() }
             }
         }

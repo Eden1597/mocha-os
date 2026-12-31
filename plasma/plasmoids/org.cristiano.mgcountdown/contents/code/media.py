@@ -14,6 +14,8 @@ import re
 import sys
 import urllib.parse
 import urllib.request
+sys.path.append(os.path.expanduser("~/.local/share/mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 CACHE = os.path.expanduser("~/.cache/mochaglass-widgets/lyrics")
 VIDEO_EXT = {".mkv", ".mp4", ".webm", ".avi", ".mov", ".m4v", ".wmv", ".flv", ".mpg", ".mpeg", ".ts", ".ogv"}
@@ -147,7 +149,7 @@ def lyrics(artist, title, duration, fetch_json=fetch_json):
         if not res:
             res = fetch_json("https://lrclib.net/api/search?" + urllib.parse.urlencode({"q": artist + " " + title}))
     except Exception:
-        return {"synced": False, "lines": [], "error": "Testi non raggiungibili"}
+        return {"synced": False, "lines": [], "error": trad("Testi non raggiungibili")}
     best = pick(res if isinstance(res, list) else [], duration)
     out = lyrics_from(best)
     out.update(artist=artist, title=title, duration=(best or {}).get("duration"))

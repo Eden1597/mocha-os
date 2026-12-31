@@ -6,11 +6,21 @@ X-KDE-Priority=TopLevel
 Icon=preferences-desktop-theme
 
 [Desktop Action anteprima]
-Name=Anteprima veloce
+Name=Quick look
+Name[it]=Anteprima veloce
+Name[es]=Vista rápida
+Name[de]=Schnellvorschau
+Name[fr]=Aperçu rapide
+Name[pt_BR]=Visualização rápida
 Icon=document-preview
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py anteprima %F
 
 [Desktop Action rinomina]
-Name=Rinomina intelligente…
+Name=Smart rename…
+Name[it]=Rinomina intelligente…
+Name[es]=Renombrado inteligente…
+Name[de]=Intelligent umbenennen…
+Name[fr]=Renommage intelligent…
+Name[pt_BR]=Renomear de forma inteligente…
 Icon=edit-rename
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py rinomina %F

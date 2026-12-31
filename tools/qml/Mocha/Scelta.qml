@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as C
+import "Lingua.js" as Lingua
 
 // Scelta da un elenco: una pillola con il valore di adesso; clic e si apre l'elenco, con la ricerca se è lungo.
 // opzioni: [{ v: valore, t: testo }]. `campione`: ogni voce è scritta con il carattere che nomina.
@@ -59,7 +60,7 @@ Rectangle {
                     Keys.onDownPressed: lista.incrementCurrentIndex()
                     Keys.onUpPressed: lista.decrementCurrentIndex()
                     Keys.onReturnPressed: elenco.prendi(lista.currentIndex)
-                    Txt { visible: cerca.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "Cerca"; size: 14; alpha: 0.6 }
+                    Txt { visible: cerca.text === ""; anchors.verticalCenter: parent.verticalCenter; text: Lingua.t("Cerca"); size: 14; alpha: 0.6 }
                 }
             }
             ListView {
@@ -81,7 +82,7 @@ Rectangle {
                     MouseArea { id: vma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: elenco.prendi(v.index) }
                 }
             }
-            Txt { visible: !elenco.voci.length; anchors.centerIn: parent; anchors.verticalCenterOffset: 20; text: "Nessun risultato"; size: 13; alpha: 0.6 }
+            Txt { visible: !elenco.voci.length; anchors.centerIn: parent; anchors.verticalCenterOffset: 20; text: Lingua.t("Nessun risultato"); size: 13; alpha: 0.6 }
         }
     }
 }

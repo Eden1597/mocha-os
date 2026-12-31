@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // Scaffale: trascina file sul bordo destro dello schermo principale e restano li', in una pila di vetro.
 // Poi li trascini dove servono (anche tutti insieme). Vuoto, e' solo una striscia invisibile di 6 px.
@@ -9,7 +10,7 @@ Window {
     id: shelf
     width: 300; height: 560
     color: "transparent"
-    title: "Mocha scaffale"
+    title: Lingua.t("Mocha scaffale")
     visible: true
     LayerShell.Window.scope: "mochaglass-shelf"
     LayerShell.Window.layer: LayerShell.Window.LayerTop
@@ -79,8 +80,8 @@ Window {
             anchors.fill: parent; spacing: 10
             RowLayout {
                 Layout.fillWidth: true
-                Txt { text: "Scaffale"; size: 16; font.weight: Font.Bold; Layout.fillWidth: true }
-                Txt { id: svuota; visible: shelf.items.length > 0; text: sicuro ? "Sicuro?" : "Svuota"; size: 12; color: sicuro ? Theme.red : Theme.accent
+                Txt { text: Lingua.t("Scaffale"); size: 16; font.weight: Font.Bold; Layout.fillWidth: true }
+                Txt { id: svuota; visible: shelf.items.length > 0; text: sicuro ? Lingua.t("Sicuro?") : Lingua.t("Svuota"); size: 12; color: sicuro ? Theme.red : Theme.accent
                       property bool sicuro: false; property double chiesto: 0
                       Timer { id: ripensa; interval: 3000; onTriggered: svuota.sicuro = false }
                       MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor
@@ -94,7 +95,7 @@ Window {
                 border.width: 2; border.color: Theme.alpha(Theme.accent, shelf.dragIn ? 0.8 : 0.3)
                 ColumnLayout { anchors.centerIn: parent; spacing: 6
                     Ico { Layout.alignment: Qt.AlignHCenter; name: "go-down"; px: 26 }
-                    Txt { Layout.alignment: Qt.AlignHCenter; text: "Lascia qui i file"; size: 13; alpha: 0.7 } }
+                    Txt { Layout.alignment: Qt.AlignHCenter; text: Lingua.t("Lascia qui i file"); size: 13; alpha: 0.7 } }
             }
             ListView {
                 id: list
@@ -139,7 +140,7 @@ Window {
                 Layout.fillWidth: true; Layout.preferredHeight: 40; radius: 20
                 color: Theme.alpha(Theme.accent, allH.hovered ? 0.35 : 0.2)
                 HoverHandler { id: allH }
-                Txt { anchors.centerIn: parent; text: "Trascina tutti (" + shelf.items.length + ")"; size: 13; font.weight: Font.DemiBold }
+                Txt { anchors.centerIn: parent; text: Lingua.t("Trascina tutti (%1)", shelf.items.length); size: 13; font.weight: Font.DemiBold }
                 Item {
                     anchors.fill: parent
                     Drag.active: allDrag.active

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import org.kde.kirigami as Kirigami
 import "../fx"
+import "Lingua.js" as Lingua
 
 // Imitazione del menu applicazioni (kind: "menu") o di Hover (kind: "spot").
 Item {
@@ -12,11 +13,11 @@ Item {
     function v(k, def) { const x = d[kind + "." + k]; return (x === undefined || x === null) ? def : x }
     readonly property color accent: win.accentNow
     readonly property color text: "#cdd6f4"
-    readonly property var apps: [["system-file-manager", "File"], ["utilities-terminal", "Konsole"], ["firefox", "Firefox"],
-        ["steam", "Steam"], ["org.telegram.desktop", "Telegram"], ["systemsettings", "Impostazioni"], ["org.kde.kate", "Kate"],
+    readonly property var apps: [["system-file-manager", Lingua.t("File")], ["utilities-terminal", "Konsole"], ["firefox", "Firefox"],
+        ["steam", "Steam"], ["org.telegram.desktop", "Telegram"], ["systemsettings", Lingua.t("Impostazioni")], ["org.kde.kate", "Kate"],
         ["org.kde.gwenview", "Gwenview"], ["org.kde.okular", "Okular"], ["org.kde.spectacle", "Spectacle"], ["vlc", "VLC"],
-        ["mochaglass-store", "Mocha Store"], ["org.kde.kcalc", "Calcolatrice"], ["org.kde.ark", "Ark"], ["org.kde.elisa", "Elisa"],
-        ["utilities-system-monitor", "Monitor"], ["org.kde.konsole", "Terminale"], ["org.kde.dolphin", "Dolphin"]]
+        ["mochaglass-store", "Mocha Store"], ["org.kde.kcalc", Lingua.t("Calcolatrice")], ["org.kde.ark", "Ark"], ["org.kde.elisa", "Elisa"],
+        ["utilities-system-monitor", Lingua.t("Monitor")], ["org.kde.konsole", Lingua.t("Terminale")], ["org.kde.dolphin", "Dolphin"]]
     width: kind === "menu" ? v("width", 640) + 64 : v("width", 680) + 64
     height: kind === "menu" ? v("height", 700) : spotCol.implicitHeight + 24
 
@@ -81,8 +82,8 @@ Item {
             spacing: 14
             RowLayout {
                 Layout.fillWidth: true
-                Text { text: "Buongiorno"; color: mp.text; font.family: "Inter Display"; font.pixelSize: 22; font.weight: Font.DemiBold; Layout.fillWidth: true }
-                Pillola { testo: "Mattina"; viva: true }
+                Text { text: Lingua.t("Buongiorno"); color: mp.text; font.family: "Inter Display"; font.pixelSize: 22; font.weight: Font.DemiBold; Layout.fillWidth: true }
+                Pillola { testo: Lingua.t("Mattina"); viva: true }
             }
             Rectangle {
                 Layout.fillWidth: true
@@ -90,18 +91,18 @@ Item {
                 color: Qt.rgba(1, 1, 1, mp.v("glass", 0.07)); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.08)
                 Row { anchors.verticalCenter: parent.verticalCenter; x: 16; spacing: 10
                       Kirigami.Icon { width: 18; height: 18; source: "search"; isMask: true; color: mp.text; opacity: 0.7 }
-                      Text { text: "Scrivi per cercare"; color: mp.text; opacity: 0.55; font.pixelSize: 14 } }
+                      Text { text: Lingua.t("Scrivi per cercare"); color: mp.text; opacity: 0.55; font.pixelSize: 14 } }
             }
             Rectangle {
                 Layout.fillWidth: true; implicitHeight: 124; radius: 20; color: mp.accent
                 Column { x: 16; y: 14; spacing: 3
-                    Text { text: "Riprendi"; color: "#11111b"; opacity: 0.82; font.pixelSize: 12 }
+                    Text { text: Lingua.t("Riprendi"); color: "#11111b"; opacity: 0.82; font.pixelSize: 12 }
                     Text { text: "Relazione.odt"; color: "#11111b"; font.pixelSize: 22; font.weight: Font.Bold }
                     Item { width: 1; height: 8 }
                     Rectangle { width: apri.implicitWidth + 28; height: 34; radius: 17; color: "#11111b"
-                        Text { id: apri; anchors.centerIn: parent; text: "Apri"; color: mp.accent; font.pixelSize: 13; font.weight: Font.DemiBold } } }
+                        Text { id: apri; anchors.centerIn: parent; text: Lingua.t("Apri"); color: mp.accent; font.pixelSize: 13; font.weight: Font.DemiBold } } }
             }
-            Text { text: "Per iniziare"; color: mp.text; font.pixelSize: 14; font.weight: Font.DemiBold }
+            Text { text: Lingua.t("Per iniziare"); color: mp.text; font.pixelSize: 14; font.weight: Font.DemiBold }
             RowLayout {
                 Layout.fillWidth: true; spacing: 0
                 Repeater {
@@ -117,8 +118,8 @@ Item {
             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.rgba(1, 1, 1, 0.08) }
             RowLayout {
                 Layout.fillWidth: true
-                Text { text: "Fissate"; color: mp.text; font.pixelSize: 14; font.weight: Font.DemiBold; Layout.fillWidth: true }
-                Pillola { testo: "Tutte le app  ›" }
+                Text { text: Lingua.t("Fissate"); color: mp.text; font.pixelSize: 14; font.weight: Font.DemiBold; Layout.fillWidth: true }
+                Pillola { testo: Lingua.t("Tutte le app  ›") }
             }
             GridLayout {
                 Layout.fillWidth: true; Layout.alignment: Qt.AlignTop
@@ -168,7 +169,7 @@ Item {
                       Text { text: "fire"; color: mp.text; font.family: "Inter Display"; font.weight: Font.DemiBold; font.pointSize: mp.v("fontSize", 20) } }
             }
             Repeater {
-                model: [["firefox", "Firefox", "Browser web"], ["org.kde.dolphin", "Firefox (cartella)", "~/Scaricati"], ["systemsettings", "Firewall", "Impostazioni"]]
+                model: [["firefox", "Firefox", Lingua.t("Browser web")], ["org.kde.dolphin", Lingua.t("Firefox (cartella)"), "~/Scaricati"], ["systemsettings", Lingua.t("Firewall"), Lingua.t("Impostazioni")]]
                 Item {
                     id: row
                     required property var modelData
@@ -188,7 +189,7 @@ Item {
                     }
                     MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true }
                 }
-            Text { x: 14; text: "Frecce per scegliere, Invio per aprire"; color: mp.text; opacity: 0.6; font.pixelSize: 12 }
+            Text { x: 14; text: Lingua.t("Frecce per scegliere, Invio per aprire"); color: mp.text; opacity: 0.6; font.pixelSize: 12 }
             }
         }
     }

@@ -1,11 +1,12 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import "."
+import "Lingua.js" as Lingua
 
 // Griglia adattiva di AppCard.
 GridView {
     id: grid
-    property string emptyText: "Nessuna app trovata."
+    property string emptyText: Lingua.t("Nessuna app trovata.")
     readonly property int cols: Math.max(1, Math.floor(width / 320))
     cellWidth: Math.floor(width / cols)
     cellHeight: 118

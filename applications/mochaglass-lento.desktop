@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Perché è lento?
-Keywords=lento;processi;cpu;memoria;ram;blocca;task manager;prestazioni;
-Comment=Cosa rallenta il PC adesso, e come rimediare
+Name=Why is it slow?
+Name[it]=Perché è lento?
+Name[es]=¿Por qué va lento?
+Name[de]=Warum langsam?
+Name[fr]=Pourquoi si lent ?
+Name[pt_BR]=Por que está lento?
+Keywords=slow;processes;cpu;memory;ram;freeze;task manager;performance;
+Keywords[it]=lento;processi;cpu;memoria;ram;blocca;task manager;prestazioni;
+Keywords[es]=lento;procesos;cpu;memoria;ram;bloqueo;administrador de tareas;rendimiento;
+Keywords[de]=langsam;prozesse;cpu;speicher;ram;hängt;task-manager;leistung;
+Keywords[fr]=lent;processus;cpu;mémoire;ram;bloqué;gestionnaire de tâches;performances;
+Keywords[pt_BR]=lento;processos;cpu;memória;ram;trava;gerenciador de tarefas;desempenho;
+Comment=What's slowing the PC down right now, and how to fix it
+Comment[it]=Cosa rallenta il PC adesso, e come rimediare
+Comment[es]=Qué ralentiza el PC ahora y cómo remediarlo
+Comment[de]=Was den PC gerade bremst und was dagegen hilft
+Comment[fr]=Ce qui ralentit le PC en ce moment, et comment y remédier
+Comment[pt_BR]=O que está deixando o PC lento agora e como resolver
 Icon=mochaglass-lento
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py lento
 Categories=System;Monitor;Qt;KDE;

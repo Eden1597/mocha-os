@@ -11,6 +11,9 @@ import time
 import urllib.request
 
 import core
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 CAMBI = os.path.join(core.HOME, ".cache", "mochaglass", "cambi.json")
 BCE = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
@@ -143,7 +146,7 @@ def leggi_bce(xml):
     r = {c: float(v) for c, v in re.findall(r"currency=['\"]([A-Z]{3})['\"]\s+rate=['\"]([\d.]+)['\"]", xml)}
     g = re.search(r"time=['\"](\d{4}-\d\d-\d\d)['\"]", xml)
     if len(r) < 15 or not g:
-        raise ValueError("tabella dei cambi non riconosciuta")
+        raise ValueError(trad("tabella dei cambi non riconosciuta"))
     r["EUR"] = 1.0
     return {"giorno": g.group(1), "cambi": r}
 
@@ -178,7 +181,7 @@ def _soldi(x, da, a, rete):
     v = x / d["cambi"][da] * d["cambi"][a]
     t = "{:,.2f}".format(v).replace(",", "\u0000").replace(".", ",").replace("\u0000", ".")
     g = datetime.date.fromisoformat(d["giorno"])
-    return t + (" €" if a == "EUR" else " " + a), "Cambio BCE del %d/%d" % (g.day, g.month)
+    return t + (" €" if a == "EUR" else " " + a), trad("Cambio BCE del %d/%d") % (g.day, g.month)
 
 
 # ------------------------------------------------------------------ orari
@@ -195,7 +198,7 @@ def _ora(m, adesso=None):
     qui = adesso.astimezone(tz).replace(hour=h, minute=mi, second=0, microsecond=0)
     loc = qui.astimezone(adesso.tzinfo) if adesso.tzinfo and not isinstance(adesso.tzinfo, datetime.timezone) else qui.astimezone()
     salto = (loc.date() - qui.date()).days
-    return loc.strftime("%H:%M") + (" del giorno dopo" if salto > 0 else " del giorno prima" if salto < 0 else "")
+    return loc.strftime("%H:%M") + (trad(" del giorno dopo") if salto > 0 else trad(" del giorno prima") if salto < 0 else "")
 
 
 # ------------------------------------------------------------------ ingresso unico
@@ -222,12 +225,12 @@ def converti(testo, chiesto=False, rete=True, adesso=None):
     m = re.fullmatch(r"(\d{1,2})(?:[:.](\d\d))?\s*([ap]\.?m\.?)?\s*(%s)" % z, base, re.I)
     if m and not meta and (m.group(2) or m.group(3)):
         o = _ora(m, adesso)
-        return fatto(base, o, "Ora italiana" if time.tzname[0] == "CET" else "Ora di qui", "preferences-system-time") if o else None
+        return fatto(base, o, trad("Ora italiana") if time.tzname[0] == "CET" else trad("Ora di qui"), "preferences-system-time") if o else None
     # piedi e pollici: 5'11"
     m = re.fullmatch(r"(\d{1,2})\s*(?:'|′|ft|feet)\s*(\d{1,2}(?:[.,]\d)?)\s*(?:\"|″|''|in|inches)?", base, re.I)
     if m and not meta:
         v = int(m.group(1)) * 0.3048 + numero(m.group(2)) * 0.0254
-        return fatto(base, scrivi(v) + " m", "Lunghezza", "measure")
+        return fatto(base, scrivi(v) + " m", trad("Lunghezza"), "measure")
     # valute: simbolo prima o dopo
     v = "|".join(sorted(map(re.escape, VAL), key=len, reverse=True))
     m = re.fullmatch(r"(?:(%s)\s*(%s)|(%s)\s*(%s))" % (v, NUM, NUM, v), base, re.I)
@@ -265,7 +268,7 @@ def calcola(espr):
     import operator as op
     ops = {ast.Add: op.add, ast.Sub: op.sub, ast.Mult: op.mul, ast.Div: op.truediv, ast.Mod: op.mod}
     if len(espr) > 160:
-        raise ValueError("troppo lungo")
+        raise ValueError(trad("troppo lungo"))
 
     def v(n):
         if isinstance(n, ast.Expression):
@@ -278,16 +281,16 @@ def calcola(espr):
             a, b = v(n.left), v(n.right)
             if isinstance(n.op, ast.Pow):
                 if abs(b) > 64 or abs(a) > 1e9:
-                    raise ValueError("numero enorme")
+                    raise ValueError(trad("numero enorme"))
                 r = a ** b
             elif type(n.op) in ops:
                 r = ops[type(n.op)](a, b)
             else:
                 raise ValueError("operazione")
             if isinstance(r, complex) or abs(r) > 1e30:
-                raise ValueError("numero enorme")
+                raise ValueError(trad("numero enorme"))
             return r
-        raise ValueError("non è un conto")
+        raise ValueError(trad("non è un conto"))
     try:
         return v(ast.parse(espr.strip(), mode="eval"))
     except (SyntaxError, ZeroDivisionError, OverflowError, RecursionError) as e:

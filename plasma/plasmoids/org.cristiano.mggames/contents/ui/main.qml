@@ -7,6 +7,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasma5support as MgRun
 import "common"
+import "Lingua.js" as Lingua
 
 // Giochi recenti: le copertine Steam, dal piu' recente. Un clic e il gioco parte.
 // Piccolo: una fila di copertine. Grande: il gioco di ieri sera in evidenza e una griglia sotto.
@@ -17,7 +18,7 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mggames #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
@@ -34,9 +35,9 @@ PlasmoidItem {
     P5Support.DataSource { id: sh; engine: "executable"; onNewData: (s, d) => disconnectSource(s) }
     function play(g) { sh.connectSource("xdg-open steam://rungameid/" + g.appid) }
     function ago(ts) {
-        if (!ts) return "mai giocato"
+        if (!ts) return Lingua.t("mai giocato")
         const d = Math.floor((Date.now() / 1000 - ts) / 86400)
-        return d <= 0 ? "giocato oggi" : d === 1 ? "giocato ieri" : d < 30 ? "giocato " + d + " giorni fa" : "giocato a " + Qt.formatDate(new Date(ts * 1000), "MMMM")
+        return d <= 0 ? Lingua.t("giocato oggi") : d === 1 ? Lingua.t("giocato ieri") : d < 30 ? Lingua.t("giocato %1 giorni fa", d) : Lingua.t("giocato a %1", Qt.formatDate(new Date(ts * 1000), "MMMM"))
     }
 
     // copertina verticale (o il titolo su un fondo d'accento se Steam non l'ha scaricata)
@@ -96,7 +97,7 @@ PlasmoidItem {
             RowLayout {
                 Layout.fillWidth: true; spacing: 8 * card.s
                 Glyph { name: "input-gaming"; tint: acc.color; implicitWidth: 18 * card.s; implicitHeight: implicitWidth }
-                Txt { text: "Giochi"; size: 13 * card.s; alpha: 0.7; font.weight: Font.Medium; Layout.fillWidth: true }
+                Txt { text: Lingua.t("Giochi"); size: 13 * card.s; alpha: 0.7; font.weight: Font.Medium; Layout.fillWidth: true }
                 Txt { text: "Steam"; size: 12 * card.s; color: acc.color
                       Press { anchors.fill: parent; anchors.margins: -6; radius: 8; onClicked: sh.connectSource("xdg-open steam://open/games") } }
             }
@@ -120,7 +121,7 @@ PlasmoidItem {
                 Rectangle {
                     anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 14 * card.s
                     width: playT.implicitWidth + 30 * card.s; height: 34 * card.s; radius: height / 2; color: acc.color
-                    Txt { id: playT; anchors.centerIn: parent; text: "▶  Gioca"; size: 13 * card.s; color: "#11111b"; font.weight: Font.Bold }
+                    Txt { id: playT; anchors.centerIn: parent; text: Lingua.t("▶  Gioca"); size: 13 * card.s; color: "#11111b"; font.weight: Font.Bold }
                     Press { anchors.fill: parent; radius: parent.radius; pad: 0; onClicked: root.play(card.first) }
                 }
             }
@@ -144,7 +145,7 @@ PlasmoidItem {
             }
             Txt { visible: root.games.length === 0; Layout.fillWidth: true; Layout.fillHeight: true
                   horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; wrapMode: Text.WordWrap
-                  text: "Nessun gioco Steam ancora: apri Steam e installane uno."; size: 12.5 * card.s; alpha: 0.6 }
+                  text: Lingua.t("Nessun gioco Steam ancora: apri Steam e installane uno."); size: 12.5 * card.s; alpha: 0.6 }
         }
     }
 }

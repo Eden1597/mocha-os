@@ -20,6 +20,8 @@ import re
 import shutil
 import subprocess
 import sys
+sys.path.append(os.path.expanduser("~/.local/share/mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 VERSION = 4
 CELL = 64
@@ -76,7 +78,7 @@ def patch(text, cell=CELL):
 
 VOCE = """            onTriggered: Plasmoid.containment.configureRequested(Plasmoid)
 """
-VOCE_MOCHA = """            text: "Sfondo e aspetto…"
+VOCE_MOCHA = """            text: """+ trad("Sfondo e aspetto…").join('""') + """
             icon.name: "preferences-desktop-wallpaper-symbolic"
             shortcut: "Ctrl+Shift+D"
             // Mocha OS: Mocha Studio al posto della finestra di Plasma. MochaMenu

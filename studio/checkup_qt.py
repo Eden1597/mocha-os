@@ -4,6 +4,10 @@ import threading
 from PySide6.QtCore import QObject, Property, Signal, Slot
 
 import checkup_bridge as B
+import os
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 
 class CheckBackend(QObject):
@@ -37,7 +41,7 @@ class CheckBackend(QObject):
 
     @Property(str, notify=changed)
     def headline(self):
-        return "Controllo in corso…" if self._busy and not self._r["items"] else B.headline(self._r.get("summary", {}))
+        return trad("Controllo in corso…") if self._busy and not self._r["items"] else B.headline(self._r.get("summary", {}))
 
     @Slot()
     def refresh(self):

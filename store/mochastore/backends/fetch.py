@@ -14,6 +14,8 @@ import tempfile
 import urllib.parse
 import urllib.request
 import zipfile
+sys.path.append(os.path.abspath(__file__ + "/../../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 UA = {"User-Agent": "MochaStore/1.0"}
 
@@ -28,7 +30,7 @@ def check_url(url, allow_http=False):
         return
     if scheme == "file" and os.environ.get("MOCHASTORE_ALLOW_FILE") == "1":  # solo test
         return
-    raise ValueError("indirizzo di download non sicuro: " + url)
+    raise ValueError(trad("indirizzo di download non sicuro: ") + url)
 
 
 def download(url, dest, allow_http=False):
@@ -60,7 +62,7 @@ def safe_extract(archive, dest):
             for m in z.namelist():
                 target = os.path.realpath(os.path.join(dest, m))
                 if not target.startswith(os.path.realpath(dest) + os.sep):
-                    raise ValueError("percorso non sicuro nell'archivio: " + m)
+                    raise ValueError(trad("percorso non sicuro nell'archivio: ") + m)
             z.extractall(dest)
     else:
         with tarfile.open(archive) as t:
@@ -70,7 +72,7 @@ def safe_extract(archive, dest):
 def install_kde(kind, url, filename):
     from mochastore.backends.kdestore import CATEGORIES
     if kind not in CATEGORIES:
-        raise ValueError("tipo sconosciuto: " + kind)
+        raise ValueError(trad("tipo sconosciuto: ") + kind)
     tmp = tempfile.mkdtemp(prefix="mochastore-")
     try:
         f = os.path.join(tmp, os.path.basename(filename) or "download")
@@ -93,7 +95,7 @@ def install_kde(kind, url, filename):
                     for n in files:
                         if n.endswith(".colors"):
                             shutil.copy(os.path.join(root, n), dest)
-        print("Installato: " + filename, flush=True)
+        print(trad("Installato: ") + filename, flush=True)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -105,7 +107,7 @@ def install_appimage(repo, name, icon, cats):
         rel = json.load(r)
     asset = A.pick_asset(rel.get("assets") or [])
     if not asset:
-        raise SystemExit("Nessun file AppImage per x86_64 nell'ultima versione di " + repo)
+        raise SystemExit(trad("Nessun file AppImage per x86_64 nell'ultima versione di ") + repo)
     path, desktop = A.paths(name)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     download(asset["browser_download_url"], path + ".part")
@@ -122,7 +124,7 @@ def install_appimage(repo, name, icon, cats):
     os.makedirs(os.path.dirname(desktop), exist_ok=True)
     with open(desktop, "w") as f:
         f.write(A.desktop_entry(name, path, icon_path, [c for c in cats.split(",") if c]))
-    print("Installato: " + path, flush=True)
+    print(trad("Installato: ") + path, flush=True)
 
 
 def remove_appimage(name):
@@ -130,7 +132,7 @@ def remove_appimage(name):
     for p in A.paths(name) + (os.path.join(data_home(), "icons", "appimage-%s.png" % A.slug(name)),):
         if os.path.exists(p):
             os.remove(p)
-    print("Rimosso: " + name, flush=True)
+    print(trad("Rimosso: ") + name, flush=True)
 
 
 def install_github(repo):
@@ -143,10 +145,10 @@ def install_github(repo):
         asset = G.pick_windows(rel.get("assets") or [])
         kind = "windows" if asset else None
     if not kind:
-        raise SystemExit("%s non pubblica file pronti per Linux: aprilo su GitHub per le istruzioni." % repo)
+        raise SystemExit(trad("%s non pubblica file pronti per Linux: aprilo su GitHub per le istruzioni.") % repo)
     name = repo.split("/")[1]
     version = rel.get("tag_name") or ""
-    print("Scarico %s %s (%s)" % (asset["name"], version, G.KIND_LABEL[kind]), flush=True)
+    print(trad("Scarico %s %s (%s)") % (asset["name"], version, G.KIND_LABEL[kind]), flush=True)
     cache = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "mochastore", "github")
     os.makedirs(cache, exist_ok=True)
     f = os.path.join(cache, os.path.basename(asset["name"]))
@@ -160,7 +162,7 @@ def install_github(repo):
         with open(desktop, "w") as fh:
             fh.write(A.desktop_entry(name, path, "", []))
         G.save_manifest(repo, {"kind": kind, "version": version, "files": [path, desktop]})
-        print("Installato: " + path, flush=True)
+        print(trad("Installato: ") + path, flush=True)
         return
     download(asset["browser_download_url"], f)
     try:
@@ -168,13 +170,13 @@ def install_github(repo):
             # programma Windows: lo installa Mocha Windows (Wine) nel suo ambiente; il menu si aggiorna da solo
             r = subprocess.run([sys.executable, G.WIN_RUNNER, "install", f, "--name", name])
             if r.returncode:
-                raise SystemExit("Installazione Windows non riuscita (%d)" % r.returncode)
+                raise SystemExit(trad("Installazione Windows non riuscita (%d)") % r.returncode)
             G.save_manifest(repo, {"kind": kind, "version": version, "windows": name})
         elif kind == "rpm":
             # il pacchetto passa dal gestore di sistema (chiede la password): cosi' si aggiorna e si rimuove come gli altri
             r = subprocess.run(["pkexec", "dnf5", "-y", "install", f])
             if r.returncode:
-                raise SystemExit("Installazione annullata o non riuscita (%d)" % r.returncode)
+                raise SystemExit(trad("Installazione annullata o non riuscita (%d)") % r.returncode)
             pkg = subprocess.run(["rpm", "-qp", "--qf", "%{NAME}", f], capture_output=True, text=True).stdout.strip()
             G.save_manifest(repo, {"kind": kind, "version": version, "package": pkg})
         elif kind == "flatpak":
@@ -187,7 +189,7 @@ def install_github(repo):
             safe_extract(f, ex)
             exe = G.executables(ex)
             if not exe:
-                raise SystemExit("Nell'archivio di %s non c'è un programma da avviare." % repo)
+                raise SystemExit(trad("Nell'archivio di %s non c'è un programma da avviare.") % repo)
             os.makedirs(G.BIN_DIR, exist_ok=True)
             done = []
             for p in exe[:6]:
@@ -197,31 +199,31 @@ def install_github(repo):
                 done.append(dest)
             shutil.rmtree(ex, ignore_errors=True)
             G.save_manifest(repo, {"kind": kind, "version": version, "files": done})
-            print("Comandi installati in ~/.local/bin: " + ", ".join(os.path.basename(d) for d in done), flush=True)
+            print(trad("Comandi installati in ~/.local/bin: ") + ", ".join(os.path.basename(d) for d in done), flush=True)
     finally:
         if os.path.exists(f):
             os.remove(f)
-    print("Installato: %s %s" % (repo, version), flush=True)
+    print(trad("Installato: %s %s") % (repo, version), flush=True)
 
 
 def remove_github(repo):
     from mochastore.backends import github as G
     m = G.load_manifest(repo)
     if not m:
-        raise SystemExit("Non risulta installato da Mocha Store: " + repo)
+        raise SystemExit(trad("Non risulta installato da Mocha Store: ") + repo)
     if m["kind"] == "rpm" and m.get("package"):
         if subprocess.run(["pkexec", "dnf5", "-y", "remove", m["package"]]).returncode:
-            raise SystemExit("Rimozione annullata")
+            raise SystemExit(trad("Rimozione annullata"))
     elif m["kind"] == "flatpak" and m.get("ref"):
         subprocess.run(["flatpak", "uninstall", "--user", "-y", "--noninteractive", m["ref"]], check=True)
     elif m["kind"] == "windows" and m.get("windows"):
         if subprocess.run([sys.executable, G.WIN_RUNNER, "remove", m["windows"]]).returncode:
-            raise SystemExit("«%s» c'è ancora: forse la disinstallazione è stata annullata." % m["windows"])
+            raise SystemExit(trad("«%s» c'è ancora: forse la disinstallazione è stata annullata.") % m["windows"])
     for p in m.get("files") or []:
         if os.path.exists(p):
             os.remove(p)
     os.remove(G.manifest_path(repo))
-    print("Rimosso: " + repo, flush=True)
+    print(trad("Rimosso: ") + repo, flush=True)
 
 
 def main(argv):
@@ -237,10 +239,10 @@ def main(argv):
         elif argv[0] == "remove-github":
             remove_github(argv[1])
         else:
-            raise SystemExit("comando sconosciuto")
+            raise SystemExit(trad("comando sconosciuto"))
     except (OSError, ValueError, subprocess.CalledProcessError, tarfile.TarError,
             http.client.HTTPException) as e:
-        print("Errore: %s" % e, file=sys.stderr, flush=True)
+        print(trad("Errore: %s") % e, file=sys.stderr, flush=True)
         return 1
     return 0
 

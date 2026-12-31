@@ -7,12 +7,14 @@ import sys
 import threading
 
 from PySide6.QtCore import QObject, Property, QTimer, QUrl, Signal, Slot
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 ACC = os.path.expanduser("~/.local/share/mochaglass-accent")
 MOTORE = os.path.join(ACC, "temi.py")
 SUONI = [os.path.expanduser("~/.local/share/sounds"), "/usr/share/sounds"]
-NOMI_SUONI = {"vetro": "Vetro", "ceramica": "Ceramica", "gocce": "Gocce", "legno": "Legno", "onda": "Onda",
-              "carillon": "Carillon", "geometrico": "Geometrico"}
+NOMI_SUONI = {"vetro": trad("Vetro"), "ceramica": trad("Ceramica"), "gocce": trad("Gocce"), "legno": trad("Legno"), "onda": trad("Onda"),
+              "carillon": trad("Carillon"), "geometrico": trad("Geometrico")}
 if ACC not in sys.path:
     sys.path.append(ACC)
 import colorazioni  # noqa: E402
@@ -118,8 +120,8 @@ class TemiBackend(QObject):
     def attesa(self):
         """Che cosa dire al posto delle miniature che mancano."""
         if self._foto_fallite:
-            return "Miniatura non riuscita. Premi «Riprova» in basso."
-        return "Preparo la miniatura…"
+            return trad("Miniatura non riuscita. Premi «Riprova» in basso.")
+        return trad("Preparo la miniatura…")
 
     @Property(bool, notify=cambiato)
     def fallite(self):
@@ -189,7 +191,7 @@ class TemiBackend(QObject):
             return
         self._busy, self._su, self._errore = True, su, False
         self._zitto.stop()
-        self._messaggio = "Preparo…" if su else "Rimetto tutto com'era…"
+        self._messaggio = trad("Preparo…") if su else trad("Rimetto tutto com'era…")
         self.cambiato.emit()
 
         def lavoro():
@@ -206,7 +208,7 @@ class TemiBackend(QObject):
         self._stato = motore.leggi()
         if ok:
             self._zitto.start()
-        self._messaggio = riga + "." if ok else "Il tema non è cambiato (%s). Riprova tra poco." % riga
+        self._messaggio = riga + "." if ok else trad("Il tema non è cambiato (%s). Riprova tra poco.") % riga
         if self._studio:
             self._studio.ricarica(list(motore.VALORI))    # valori cambiati dal motore, fuori da questa finestra
         if self._sfondi:
@@ -248,7 +250,7 @@ class TemiBackend(QObject):
     # ---- colorazioni degli sfondi
     @Property("QVariantList", constant=True)
     def colori(self):
-        return [dict(id=k, nome=v[0], tinta=tinta_esempio(k)) for k, v in colorazioni.COLORI.items()]
+        return [dict(id=k, nome=trad(v[0]), tinta=tinta_esempio(k)) for k, v in colorazioni.COLORI.items()]
 
     @Slot(str, result=str)
     def momentoDi(self, path):                            # noqa: N802
@@ -345,9 +347,9 @@ class TemiBackend(QObject):
         """Si parte dal tema in uso, o da Mocha: cambiare una cosa sola deve bastare."""
         tutti = motore.temi()
         t = next((x for x in tutti if x["id"] == self.attivo), None) or motore.pronti()[0]
-        nomi, nome, n = {x["nome"].casefold() for x in tutti}, "Il mio tema", 2
+        nomi, nome, n = {x["nome"].casefold() for x in tutti}, trad("Il mio tema"), 2
         while nome.casefold() in nomi:
-            nome, n = "Il mio tema %d" % n, n + 1
+            nome, n = trad("Il mio tema %d") % n, n + 1
         self._apri(dict(self._campi(t), id="", nome=nome))
 
     @Slot(str)
@@ -436,11 +438,11 @@ class TemiBackend(QObject):
         try:
             r = subprocess.run([sys.executable, MOTORE, *a], capture_output=True, text=True, timeout=180)
         except (OSError, subprocess.SubprocessError):
-            return False, "qualcosa si è fermato: riprova"
+            return False, trad("qualcosa si è fermato: riprova")
         righe = (r.stdout if r.returncode == 0 else r.stderr).strip().splitlines()
         riga = righe[-1] if righe else ""
         if r.returncode:                                  # solo le frasi scritte per chi legge, mai un errore di Python
-            riga = riga[len("Non riesco: "):] if riga.startswith("Non riesco: ") else "qualcosa non ha funzionato: riprova"
+            riga = riga[len(trad("Non riesco: ")):] if riga.startswith(trad("Non riesco: ")) else trad("qualcosa non ha funzionato: riprova")
         return r.returncode == 0, riga
 
     def _rifai(self):
@@ -463,7 +465,7 @@ class TemiBackend(QObject):
         if self._bozza and giro != self._giro:
             self._lancia_prova()
         elif self._bozza and isinstance(d, str):
-            self._avviso, self._guasto = "L'anteprima non è riuscita (%s)." % d, True
+            self._avviso, self._guasto = trad("L'anteprima non è riuscita (%s).") % d, True
             self.bozzaCambiata.emit()
         elif self._bozza:
             self._prova = dict(giorno="file://" + d["giorno"], notte="file://" + d["notte"], accento=d["accento"])
@@ -485,7 +487,7 @@ class TemiBackend(QObject):
     def _dopo_salvataggio(self, ok, riga, applica):
         self._salvo = False
         if not ok:
-            self._avviso, self._guasto = "Non ho salvato: " + riga + ".", True
+            self._avviso, self._guasto = trad("Non ho salvato: ") + riga + ".", True
             return self.bozzaCambiata.emit()
         nome = " ".join(self._bozza["nome"].split())
         for m in ("giorno", "notte"):                     # la miniatura c'e' gia': la scheda non resta vuota
@@ -496,7 +498,7 @@ class TemiBackend(QObject):
         if applica:
             self._lancia(riga, "applica", riga)
         else:
-            self._di("Tema «%s» salvato." % nome)
+            self._di(trad("Tema «%s» salvato.") % nome)
         self._rinfresca()
 
     def _rinfresca(self):
@@ -528,8 +530,8 @@ class TemiBackend(QObject):
     def _dopo_eliminazione(self, ok, riga):
         self._salvo = False
         if not ok:
-            self._avviso, self._guasto = "Non l'ho eliminato: " + riga + ".", True
+            self._avviso, self._guasto = trad("Non l'ho eliminato: ") + riga + ".", True
             return self.bozzaCambiata.emit()
         self.chiudi()
         self.salvato.emit()
-        self._di("Tema «%s» eliminato." % riga)
+        self._di(trad("Tema «%s» eliminato.") % riga)

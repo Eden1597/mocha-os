@@ -38,6 +38,8 @@ import sys
 import threading
 import time
 import zipfile
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 QUI = os.path.abspath(__file__)
@@ -89,7 +91,7 @@ def salva(p, d):
 
 def avvisa(titolo, testo, icona="mochaglass-windows"):
     try:
-        subprocess.Popen(["notify-send", "-a", "Programmi Windows", "-i", icona, titolo, testo],
+        subprocess.Popen(["notify-send", "-a", trad("Programmi Windows"), "-i", icona, titolo, testo],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError:
         pass
@@ -121,9 +123,9 @@ def nome_da_file(path):
 
 
 # --------------------------------------------------------------------------- cartelle permesse
-PERSONALI = [("DESKTOP", "Scrivania", "user-desktop"), ("DOWNLOAD", "Scaricati", "folder-download"),
-             ("DOCUMENTS", "Documenti", "folder-documents"), ("PICTURES", "Immagini", "folder-pictures"),
-             ("MUSIC", "Musica", "folder-music"), ("VIDEOS", "Video", "folder-videos")]
+PERSONALI = [("DESKTOP", trad("Scrivania"), "user-desktop"), ("DOWNLOAD", trad("Scaricati"), "folder-download"),
+             ("DOCUMENTS", trad("Documenti"), "folder-documents"), ("PICTURES", trad("Immagini"), "folder-pictures"),
+             ("MUSIC", trad("Musica"), "folder-music"), ("VIDEOS", trad("Video"), "folder-videos")]
 
 
 def personali():
@@ -149,13 +151,13 @@ def vietata(p):
     p = os.path.realpath(p)
     casa = os.path.realpath(HOME)
     if not os.path.isdir(p):
-        return "Questa cartella non c'è."
+        return trad("Questa cartella non c'è.")
     if casa == p or casa.startswith(p.rstrip("/") + "/"):
-        return "Contiene tutta la tua cartella personale: scegline una più piccola."
+        return trad("Contiene tutta la tua cartella personale: scegline una più piccola.")
     if p.startswith(casa + "/") and os.path.relpath(p, casa).startswith("."):
-        return "È una cartella nascosta con impostazioni e password delle app: scegline un'altra."
+        return trad("È una cartella nascosta con impostazioni e password delle app: scegline un'altra.")
     if not p.startswith(casa + "/") and not re.match(r"/(run/media|media|mnt|home|var/home|srv|data|dischi)/.", p):
-        return "È una cartella di sistema: scegline un'altra."
+        return trad("È una cartella di sistema: scegline un'altra.")
     return ""
 
 
@@ -185,8 +187,8 @@ def aggiungi_cartella(p):
         raise Errore(no)
     for x in cartelle():
         if x["accesa"] and dentro(p, x["percorso"]):
-            raise Errore("«%s» si vede già: sta dentro «%s»." % (os.path.basename(p), x["nome"])
-                         if os.path.realpath(p) != os.path.realpath(x["percorso"]) else "«%s» c'è già." % x["nome"])
+            raise Errore(trad("«%s» si vede già: sta dentro «%s».") % (os.path.basename(p), x["nome"])
+                         if os.path.realpath(p) != os.path.realpath(x["percorso"]) else trad("«%s» c'è già.") % x["nome"])
         if os.path.realpath(p) == os.path.realpath(x["percorso"]):
             return cambia_cartella(x["id"], True)
     c = carica(F_CARTELLE, {})
@@ -354,7 +356,7 @@ def _chiedi(r, attesa=None):
         with c.makefile("r") as f:
             t = f.readline()
     if not t:
-        raise ConnectionError("recinto chiuso")
+        raise ConnectionError(trad("recinto chiuso"))
     return json.loads(t)
 
 
@@ -403,9 +405,9 @@ def apri_recinto():
     if aperto():
         return
     if not c_e_wine():
-        raise Errore("I programmi Windows non sono ancora attivi: apri «Programmi Windows» e premi «Attiva».")
+        raise Errore(trad("I programmi Windows non sono ancora attivi: apri «Programmi Windows» e premi «Attiva»."))
     if estranei():
-        raise Errore("C'è un programma Windows aperto prima dell'aggiornamento: chiudilo e riprova.")
+        raise Errore(trad("C'è un programma Windows aperto prima dell'aggiornamento: chiudilo e riprova."))
     for d in (PREFIX, CASA, ARRIVO, PRESA, PORTATILI, VISTA, TUE, ICONE):
         os.makedirs(d, exist_ok=True)
     _collega(TUE, _nomi_cartelle())
@@ -424,7 +426,7 @@ def apri_recinto():
             time.sleep(0.1)
     with open(os.path.join(DATI, "registro.txt")) as f:
         print(f.read()[-600:], file=sys.stderr)
-    raise Errore("L'ambiente Windows non si è aperto. Riavvia il PC e riprova.")
+    raise Errore(trad("L'ambiente Windows non si è aperto. Riavvia il PC e riprova."))
 
 
 def esegui(comando, attendi=False, leggi=False, dove=None, attesa=None):
@@ -435,7 +437,7 @@ def esegui(comando, attendi=False, leggi=False, dove=None, attesa=None):
             return _chiedi({"fai": "esegui", "comando": comando, "attendi": attendi or leggi, "leggi": leggi, "dove": dove}, attesa)
         except (ConnectionError, FileNotFoundError):        # si stava spegnendo proprio adesso
             if giro == 2:
-                raise Errore("L'ambiente Windows si è chiuso. Riprova.")
+                raise Errore(trad("L'ambiente Windows si è chiuso. Riprova."))
             time.sleep(1)
         except TimeoutError:
             return {"codice": 124, "testo": ""}
@@ -465,16 +467,16 @@ def prepara(passo=lambda t: None):
         return
     trasloca()
     if not pronto():
-        passo("Preparo l'ambiente Windows: ci vuole circa un minuto…")
+        passo(trad("Preparo l'ambiente Windows: ci vuole circa un minuto…"))
         r = esegui(["wineboot", "--init"], attendi=True, leggi=True, attesa=600)
         if r["codice"]:
-            raise Errore("L'ambiente Windows non si è creato. Controlla che sul disco ci siano almeno 3 GB liberi e riprova.")
+            raise Errore(trad("L'ambiente Windows non si è creato. Controlla che sul disco ci siano almeno 3 GB liberi e riprova."))
     # nessun tipo di file agganciato ai programmi Windows (oltre alla home finta, che già lo impedisce)
     r = esegui(["wine", "reg", "add", r"HKCU\Software\Wine\FileOpenAssociations", "/v", "Enable", "/d", "N", "/f"], leggi=True, attesa=90)
     esegui(["wineserver", "-w"], leggi=True, attesa=60)
     # nelle finestre Apri e Salva di Windows: D: = le cartelle permesse, P: = i programmi installati
     os.makedirs(os.path.join(PREFIX, "dosdevices"), exist_ok=True)
-    for lettera, dove, nome in (("d:", TUE, "Le tue cartelle"), ("p:", VISTA, "Programmi installati")):
+    for lettera, dove, nome in (("d:", TUE, trad("Le tue cartelle")), ("p:", VISTA, trad("Programmi installati"))):
         p = os.path.join(PREFIX, "dosdevices", lettera)
         if not os.path.lexists(p):
             os.symlink(dove, p)
@@ -710,7 +712,7 @@ def scrivi_voce(dove, ident, nome, commento, icona, classe="", togli=True, extra
     az = "Actions=cartella;%s\n" % ("disinstalla;" if togli else "")
     t = ("[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec=python3 \"%s\" voce %s\nIcon=%s\nCategories=X-MochaWindows;\n"
          "StartupNotify=true\n%sX-Mocha-Windows=%s\n%s%s\n[Desktop Action cartella]\nName=Apri la cartella del programma\nIcon=folder-open-symbolic\n"
-         "Exec=python3 \"%s\" cartella %s\n" % (_q(nome), _q(commento or "Programma Windows"), QUI, ident, icona or "mochaglass-windows",
+         "Exec=python3 \"%s\" cartella %s\n" % (_q(nome), _q(commento or trad("Programma Windows")), QUI, ident, icona or "mochaglass-windows",
                                               "StartupWMClass=%s\n" % _q(classe) if classe else "", ident, extra, az, QUI, ident))
     if togli:
         t += "\n[Desktop Action disinstalla]\nName=Disinstalla\nIcon=edit-delete-symbolic\nExec=python3 \"%s\" disinstalla %s\n" % (QUI, ident)
@@ -789,7 +791,7 @@ def sincronizza(reg=None):
     for p in pp:
         if p["tipo"] == "portatile":
             nuove[p["id"]] = {"comando": ["wine", p["avvio"]], "dove": os.path.dirname(p["avvio"]), "programma": p["id"]}
-            cambiato |= scrivi_voce(APPS, p["id"], p["nome"], "Programma Windows", p["icona"])
+            cambiato |= scrivi_voce(APPS, p["id"], p["nome"], trad("Programma Windows"), p["icona"])
     tieni = {k for k in nuove if k not in vv or not vv[k]["accessoria"]}
     for f in glob.glob(os.path.join(APPS, "mochawin-*.desktop")):
         if os.path.basename(f)[:-8] not in tieni:
@@ -859,7 +861,7 @@ def _vista(pp):
     vuoi = {"Disco C": DISCO_C} if pronto() else {}
     for p in pp:
         if p["cartella"] and os.path.isdir(p["cartella"]):
-            n = p["nome"].replace("/", "-").strip(". ") or "Programma"
+            n = p["nome"].replace("/", "-").strip(". ") or trad("Programma")
             if vuoi.get(n, p["cartella"]) != p["cartella"]:
                 n = p["completo"].replace("/", "-")
             vuoi[n] = p["cartella"]
@@ -929,7 +931,7 @@ def scheda(path):
     out = {"percorso": path, "file": os.path.basename(path), "nome": nome_da_file(path), "peso": 0, "da": "", "dice": "", "tipo": "", "visibile": True, "vicini": False, "sconsigliato": "",
            "alternativa": "", "installa": low.endswith((".msi", ".zip"))}
     if not os.path.isfile(path):
-        out["errore"] = "Questo file non c'è più. Cercalo nella cartella dove l'avevi messo."
+        out["errore"] = trad("Questo file non c'è più. Cercalo nella cartella dove l'avevi messo.")
         return out
     out["peso"] = os.path.getsize(path)
     with open(path, "rb") as f:
@@ -945,11 +947,11 @@ def scheda(path):
         try:
             with zipfile.ZipFile(path) as z:
                 if not _exe_in(z.namelist()):
-                    out["errore"] = "In questo archivio non c'è un programma per Windows. Aprilo da Dolphin per vedere cosa contiene."
+                    out["errore"] = trad("In questo archivio non c'è un programma per Windows. Aprilo da Dolphin per vedere cosa contiene.")
         except (zipfile.BadZipFile, OSError):
-            out["errore"] = "L'archivio è rovinato o incompleto: scaricalo di nuovo."
+            out["errore"] = trad("L'archivio è rovinato o incompleto: scaricalo di nuovo.")
     else:
-        out["errore"] = "Non è un programma per Windows, oppure lo scaricamento non è finito. Prova a scaricarlo di nuovo."
+        out["errore"] = trad("Non è un programma per Windows, oppure lo scaricamento non è finito. Prova a scaricarlo di nuovo.")
         return out
     try:
         u = os.getxattr(path, "user.xdg.origin.url").decode("utf-8", "replace")
@@ -981,24 +983,24 @@ def scheda(path):
 # quello che si sa già che non andrà, e cosa esiste già per Linux
 SCONSIGLIATI = [
     (r"valorant|vanguard|riot ?games|riot ?client|fortnite|faceit|battleye|easyanticheat|roblox",
-     "Quasi certamente non funzionerà: il suo controllo contro i trucchi vuole Windows vero."),
-    (r"office ?(setup|365|20\d\d)|microsoft ?365|officesetup", "Di solito non si installa. Office funziona nel browser, su office.com."),
-    (r"creative ?cloud|photoshop|lightroom|premiere|after ?effects|adobe ?(inc|systems)", "Le versioni recenti di Adobe di solito non funzionano."),
-    (r"driver|geforce|nvidia|realtek|chipset|firmware", "Sembra un driver: su Mocha OS non serve. Guarda in Impostazioni › Driver."),
-    (r"norton|mcafee|avast|avg|kaspersky|bitdefender|malwarebytes", "Un antivirus per Windows qui non può proteggere il PC."),
-    (r"itunes|icloud", "Di solito non vede l'iPhone. Usa «Telefono» di Mocha OS."),
+     trad("Quasi certamente non funzionerà: il suo controllo contro i trucchi vuole Windows vero.")),
+    (r"office ?(setup|365|20\d\d)|microsoft ?365|officesetup", trad("Di solito non si installa. Office funziona nel browser, su office.com.")),
+    (r"creative ?cloud|photoshop|lightroom|premiere|after ?effects|adobe ?(inc|systems)", trad("Le versioni recenti di Adobe di solito non funzionano.")),
+    (r"driver|geforce|nvidia|realtek|chipset|firmware", trad("Sembra un driver: su Mocha OS non serve. Guarda in Impostazioni › Driver.")),
+    (r"norton|mcafee|avast|avg|kaspersky|bitdefender|malwarebytes", trad("Un antivirus per Windows qui non può proteggere il PC.")),
+    (r"itunes|icloud", trad("Di solito non vede l'iPhone. Usa «Telefono» di Mocha OS.")),
 ]
 ALTERNATIVE = [
-    (r"firefox", "Firefox è già installato su Mocha OS."), (r"winrar|7-?zip|winzip|peazip", "Per gli archivi c'è già Ark: basta un doppio clic sul file."),
-    (r"chrome", "Google Chrome esiste per Linux: cercalo in Mocha Store."), (r"notepad\+\+|npp\.", "Kate, già installato, fa le stesse cose."),
-    (r"\bvlc", "VLC esiste per Linux: cercalo in Mocha Store."), (r"spotify", "Spotify esiste per Linux: cercalo in Mocha Store."),
-    (r"discord", "Discord esiste per Linux: cercalo in Mocha Store."), (r"telegram|tsetup", "Telegram esiste per Linux: cercalo in Mocha Store."),
-    (r"steamsetup|valve", "Steam esiste per Linux e fa girare molti giochi Windows: cercalo in Mocha Store."),
-    (r"epicgames|epic games|gog galaxy", "Heroic apre i giochi di Epic e GOG: cercalo in Mocha Store."),
-    (r"\bobs\b|obs-studio", "OBS esiste per Linux: cercalo in Mocha Store."), (r"\bgimp", "GIMP esiste per Linux: cercalo in Mocha Store."),
-    (r"blender", "Blender esiste per Linux: cercalo in Mocha Store."), (r"audacity", "Audacity esiste per Linux: cercalo in Mocha Store."),
-    (r"libreoffice", "LibreOffice è già installato su Mocha OS."), (r"zoom", "Zoom esiste per Linux: cercalo in Mocha Store."),
-    (r"photoshop|lightroom", "Per le foto prova GIMP, Krita o darktable, in Mocha Store."),
+    (r"firefox", trad("Firefox è già installato su Mocha OS.")), (r"winrar|7-?zip|winzip|peazip", trad("Per gli archivi c'è già Ark: basta un doppio clic sul file.")),
+    (r"chrome", trad("Google Chrome esiste per Linux: cercalo in Mocha Store.")), (r"notepad\+\+|npp\.", trad("Kate, già installato, fa le stesse cose.")),
+    (r"\bvlc", trad("VLC esiste per Linux: cercalo in Mocha Store.")), (r"spotify", trad("Spotify esiste per Linux: cercalo in Mocha Store.")),
+    (r"discord", trad("Discord esiste per Linux: cercalo in Mocha Store.")), (r"telegram|tsetup", trad("Telegram esiste per Linux: cercalo in Mocha Store.")),
+    (r"steamsetup|valve", trad("Steam esiste per Linux e fa girare molti giochi Windows: cercalo in Mocha Store.")),
+    (r"epicgames|epic games|gog galaxy", trad("Heroic apre i giochi di Epic e GOG: cercalo in Mocha Store.")),
+    (r"\bobs\b|obs-studio", trad("OBS esiste per Linux: cercalo in Mocha Store.")), (r"\bgimp", trad("GIMP esiste per Linux: cercalo in Mocha Store.")),
+    (r"blender", trad("Blender esiste per Linux: cercalo in Mocha Store.")), (r"audacity", trad("Audacity esiste per Linux: cercalo in Mocha Store.")),
+    (r"libreoffice", trad("LibreOffice è già installato su Mocha OS.")), (r"zoom", trad("Zoom esiste per Linux: cercalo in Mocha Store.")),
+    (r"photoshop|lightroom", trad("Per le foto prova GIMP, Krita o darktable, in Mocha Store.")),
 ]
 
 
@@ -1126,15 +1128,15 @@ def aggiungi_zip(path, nome=None):
     with zipfile.ZipFile(path) as zf:
         tot = sum(i.file_size for i in zf.infolist())
         if tot > shutil.disk_usage(PORTATILI).free - (1 << 30):
-            raise Errore("Non c'è abbastanza spazio sul disco per aprire l'archivio. Libera spazio da «Pulizia» e riprova.")
+            raise Errore(trad("Non c'è abbastanza spazio sul disco per aprire l'archivio. Libera spazio da «Pulizia» e riprova."))
         for m in zf.namelist():
             if not (os.path.realpath(os.path.join(dest, m)) + os.sep).startswith(os.path.realpath(dest) + os.sep):
-                raise Errore("L'archivio contiene percorsi sospetti: non lo apro. Scaricalo di nuovo dal sito di chi lo fa.")
+                raise Errore(trad("L'archivio contiene percorsi sospetti: non lo apro. Scaricalo di nuovo dal sito di chi lo fa."))
         zf.extractall(dest)
         e = _exe_in(zf.namelist())
     if not e:
         shutil.rmtree(dest, ignore_errors=True)
-        raise Errore("In questo archivio non c'è un programma per Windows.")
+        raise Errore(trad("In questo archivio non c'è un programma per Windows."))
     return _registra(ident, nome, os.path.join(dest, e[0]), dest)
 
 
@@ -1142,7 +1144,7 @@ def aggiungi_portatile(path, nome=None):
     """Tiene nell'elenco un programma che non ha bisogno di installarsi. Il file resta dov'è."""
     path = os.path.abspath(path)
     if not visibile(path):
-        raise Errore("Sposta prima il file in una cartella permessa, per esempio Documenti.")
+        raise Errore(trad("Sposta prima il file in una cartella permessa, per esempio Documenti."))
     for k, p in carica(F_STATO, {}).get("portatili", {}).items():
         if p["exe"] == path:
             return next(x for x in programmi({}) if x["id"] == k)
@@ -1220,14 +1222,14 @@ def trova(ident, pp=None):
 def avvia_programma(p):
     prepara()
     if p["tipo"] == "portatile" and not os.path.exists(p["avvio"]):
-        raise Errore("Il file di «%s» non c'è più: era in %s. Rimettilo lì, oppure toglilo dall'elenco." % (p["nome"], os.path.dirname(p["avvio"])))
+        raise Errore(trad("Il file di «%s» non c'è più: era in %s. Rimettilo lì, oppure toglilo dall'elenco.") % (p["nome"], os.path.dirname(p["avvio"])))
     if p["voce"]:
         return avvia_voce(p["voce"])
     if not p["avvio"]:
-        raise Errore("«%s» non dice quale file aprire. Aprilo dalla sua cartella." % p["nome"])
+        raise Errore(trad("«%s» non dice quale file aprire. Aprilo dalla sua cartella.") % p["nome"])
     r = esegui(["wine", p["avvio"]], dove=os.path.dirname(p["avvio"]))
     if r["codice"]:
-        raise Errore("«%s» si è chiuso appena aperto. Riprova; se succede ancora, con Wine non funziona." % p["nome"])
+        raise Errore(trad("«%s» si è chiuso appena aperto. Riprova; se succede ancora, con Wine non funziona.") % p["nome"])
 
 
 def avvia_voce(ident):
@@ -1236,13 +1238,13 @@ def avvia_voce(ident):
         sincronizza()
         v = carica(F_VOCI, {}).get(ident)
         if not v:
-            raise Errore("Questo programma non è più installato.")
+            raise Errore(trad("Questo programma non è più installato."))
     prepara()
     if v.get("dove") and not visibile(v["comando"][-1]):
-        raise Errore("Il programma sta in una cartella non più permessa. Riaccendila in «Programmi Windows» › Cartelle permesse.")
+        raise Errore(trad("Il programma sta in una cartella non più permessa. Riaccendila in «Programmi Windows» › Cartelle permesse."))
     r = esegui(v["comando"], dove=v.get("dove"))
     if r["codice"]:
-        raise Errore("Il programma si è chiuso appena aperto. Riprova; se succede ancora, con Wine non funziona.")
+        raise Errore(trad("Il programma si è chiuso appena aperto. Riprova; se succede ancora, con Wine non funziona."))
 
 
 # --------------------------------------------------------------------------- disinstallare
@@ -1250,7 +1252,7 @@ def disinstalla(ident, passo=lambda t: None):
     """Toglie un programma e controlla che sia sparito davvero. -> {tolto, resti, nome}"""
     p = trova(ident)
     if not p:
-        raise Errore("Questo programma non è più installato.")
+        raise Errore(trad("Questo programma non è più installato."))
     if p["tipo"] == "portatile":
         st = carica(F_STATO, {})
         q = st.get("portatili", {}).pop(ident if ident in st.get("portatili", {}) else p["id"], {})
@@ -1260,7 +1262,7 @@ def disinstalla(ident, passo=lambda t: None):
         sincronizza()
         return {"tolto": True, "resti": "", "nome": p["nome"], "cestino": bool(q.get("cartella"))}
     if p["tipo"] != "installato":
-        raise Errore("«%s» non ha un programma per disinstallarlo. Apri la sua cartella e sposta tutto nel Cestino." % p["nome"])
+        raise Errore(trad("«%s» non ha un programma per disinstallarlo. Apri la sua cartella e sposta tutto nel Cestino.") % p["nome"])
     prepara()
     v = registro().get(p["id"], {})
     chiave = p["id"].split("|", 1)[1]
@@ -1295,10 +1297,10 @@ def disinstalla(ident, passo=lambda t: None):
 def cestina(p):
     """Nel Cestino, mai cancellato. Solo cose dell'ambiente Windows."""
     if not ((dentro(p, DISCO_C) and _sua(p)) or (dentro(p, PORTATILI) and os.path.realpath(p) != os.path.realpath(PORTATILI))):
-        raise Errore("Questa cartella non è di un programma Windows.")
+        raise Errore(trad("Questa cartella non è di un programma Windows."))
     r = subprocess.run(["gio", "trash", "--", p], capture_output=True, text=True)
     if r.returncode or os.path.exists(p):
-        raise Errore("Non sono riuscito a spostarla nel Cestino. Aprila e toglila da lì.")
+        raise Errore(trad("Non sono riuscito a spostarla nel Cestino. Aprila e toglila da lì."))
 
 
 def peso(p):
@@ -1336,12 +1338,12 @@ def installa_store(path, nome):
     nuovi = apri(path)
     ids = [p["id"] for p in nuovi] or sorted(set(registro()) - prima)
     if not ids:
-        avvisa("Non installato", "«%s» non risulta fra i programmi: forse hai annullato." % nome, "dialog-warning")
+        avvisa(trad("Non installato"), trad("«%s» non risulta fra i programmi: forse hai annullato.") % nome, "dialog-warning")
         return 1
     st = carica(F_STATO, {})
     st.setdefault("store", {})[nome] = ids
     salva(F_STATO, st)
-    avvisa("Installato", "«%s» è nel menu." % nome)
+    avvisa(trad("Installato"), trad("«%s» è nel menu.") % nome)
     return 0
 
 
@@ -1354,12 +1356,12 @@ def rimuovi_nome(nome):
     if not ids:
         ids = [p["id"] for p in pp if p["completo"].lower().startswith(nome.lower())][:1]
     if not ids:
-        print("«%s» non risulta installato" % nome, file=sys.stderr)
+        print(trad("«%s» non risulta installato") % nome, file=sys.stderr)
         return 0 if nome in st.get("store", {}) else 1
     for i in ids:
         r = disinstalla(i)
         if not r["tolto"]:
-            avvisa("Non disinstallato", "«%s» c'è ancora: forse hai annullato." % r["nome"], "dialog-warning")
+            avvisa(trad("Non disinstallato"), trad("«%s» c'è ancora: forse hai annullato.") % r["nome"], "dialog-warning")
             return 1
     st = carica(F_STATO, {})
     st.get("store", {}).pop(nome, None)
@@ -1380,19 +1382,19 @@ def figlio(cmd, cosa):
     try:
         if cmd == "_apri":
             nuovi = apri(cosa, lambda t: di(passo=t))
-            detto = "«%s» è nel menu." % nuovi[0]["nome"] if len(nuovi) == 1 else "%d programmi nuovi nel menu." % len(nuovi) if nuovi else ""
+            detto = trad("«%s» è nel menu.") % nuovi[0]["nome"] if len(nuovi) == 1 else trad("%d programmi nuovi nel menu.") % len(nuovi) if nuovi else ""
             di(nuovi=[p["nome"] for p in nuovi])
         else:
             r = disinstalla(cosa, lambda t: di(passo=t))
-            detto = "«%s» non c'è più." % r["nome"] if r["tolto"] else "«%s» c'è ancora: forse hai annullato." % r["nome"]
+            detto = trad("«%s» non c'è più.") % r["nome"] if r["tolto"] else trad("«%s» c'è ancora: forse hai annullato.") % r["nome"]
             di(**r)
         if detto and os.getppid() != padre:
-            avvisa("Programmi Windows", detto)
+            avvisa(trad("Programmi Windows"), detto)
         return 0
     except Errore as e:
         di(errore=str(e))
         if os.getppid() != padre:
-            avvisa("Programmi Windows", str(e), "dialog-warning")
+            avvisa(trad("Programmi Windows"), str(e), "dialog-warning")
         return 1
 
 
@@ -1409,7 +1411,7 @@ def main(a):
                 prepara()
                 r = esegui(_comando(p), dove=os.path.dirname(p))
                 if r["codice"]:
-                    raise Errore("«%s» si è chiuso appena aperto. Riprova; se succede ancora, con Wine non funziona." % nome_da_file(p))
+                    raise Errore(trad("«%s» si è chiuso appena aperto. Riprova; se succede ancora, con Wine non funziona.") % nome_da_file(p))
                 return 0
             return finestra(p)
         if cmd == "install" and len(a) >= 2:
@@ -1420,7 +1422,7 @@ def main(a):
         if cmd == "cartella" and len(a) >= 2:
             p = trova(a[1])
             if not p or not p["cartella"]:
-                raise Errore("Non trovo la cartella di questo programma.")
+                raise Errore(trad("Non trovo la cartella di questo programma."))
             subprocess.Popen(["xdg-open", p["cartella"]], start_new_session=True)
             return 0
         if cmd == "disinstalla" and len(a) >= 2:
@@ -1443,7 +1445,7 @@ def main(a):
             return 0
     except Errore as e:
         print(e, file=sys.stderr)
-        avvisa("Programmi Windows", str(e), "dialog-warning")
+        avvisa(trad("Programmi Windows"), str(e), "dialog-warning")
         return 1
     print("wine=%s\nambiente=%s\nprogrammi=%d" % ("si" if c_e_wine() else "no", "pronto" if pronto() else "da creare", len(programmi()) if pronto() else 0))
     return 0

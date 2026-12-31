@@ -14,6 +14,9 @@ import threading
 import time
 
 import core
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 COL = 40                     # colonne della copia piccola su cui si fanno i confronti
 ALTA = 25000                 # altezza massima dell'immagine finita
@@ -187,15 +190,15 @@ def scorri(scatta, gira, avanza=lambda px: None, fermo=lambda: False, attesa=0.4
     """Il giro completo. -> (immagine, nota)"""
     a = scatta()
     if a.isNull():
-        raise OSError("Non riesco a fotografare la finestra")
+        raise OSError(trad("Non riesco a fotografare la finestra"))
     c, scatti, ferme, perse, nota, uno = Cucito(a), 3, 0, 0, "", 0                 # uno = pixel per scatto
     while not fermo() and c.alta < ALTA:
         if not gira(scatti):
-            raise OSError("Non riesco a far scorrere la pagina")
+            raise OSError(trad("Non riesco a far scorrere la pagina"))
         time.sleep(attesa)
         img = scatta()
         if img.isNull() or img.size() != a.size():
-            nota = "La finestra è cambiata: mi sono fermato lì"
+            nota = trad("La finestra è cambiata: mi sono fermato lì")
             break
         d = c.aggiungi(img, int(uno * scatti))
         if d is None:                                     # sceso troppo o pagina che si muove: un'altra foto, poi basta
@@ -204,7 +207,7 @@ def scorri(scatta, gira, avanza=lambda px: None, fermo=lambda: False, attesa=0.4
                 time.sleep(attesa)
                 d = c.aggiungi(scatta(), int(uno * scatti))
             if not d:
-                nota = "Da un certo punto non riuscivo più a seguire la pagina"
+                nota = trad("Da un certo punto non riuscivo più a seguire la pagina")
                 break
         if d == 0:
             ferme += 1
@@ -218,9 +221,9 @@ def scorri(scatta, gira, avanza=lambda px: None, fermo=lambda: False, attesa=0.4
         uno = max(uno, d / scatti)
         scatti = max(1, min(12, int(z * 0.45 / max(1, uno))))
     if not c.pezzi:
-        raise OSError("La pagina non scorre: metti il puntatore sopra e riprova")
+        raise OSError(trad("La pagina non scorre: metti il puntatore sopra e riprova"))
     if c.alta >= ALTA:
-        nota = "Pagina molto lunga: mi sono fermato a 25.000 punti"
+        nota = trad("Pagina molto lunga: mi sono fermato a 25.000 punti")
     return c.fine(), nota
 
 
@@ -260,10 +263,10 @@ def main(cmd, args):
                     os.makedirs(d, exist_ok=True)
                     self.dest = os.path.join(d, time.strftime("Cattura lunga %Y-%m-%d %H.%M.%S.png"))
                     if not self.img.save(self.dest):
-                        raise OSError("Non riesco a salvare l'immagine")
+                        raise OSError(trad("Non riesco a salvare l'immagine"))
                     self.finito.emit({"ok": True, "file": self.dest, "w": self.img.width(), "h": self.img.height(), "nota": nota})
                 except (OSError, subprocess.SubprocessError) as e:
-                    self.finito.emit({"ok": False, "nota": str(e) if not isinstance(e, subprocess.SubprocessError) else "La cattura non risponde"})
+                    self.finito.emit({"ok": False, "nota": str(e) if not isinstance(e, subprocess.SubprocessError) else trad("La cattura non risponde")})
             threading.Thread(target=lavora, daemon=True).start()
 
         @Slot()
@@ -274,12 +277,12 @@ def main(cmd, args):
         def fai(self, cosa):
             if cosa == "copia":
                 QGuiApplication.clipboard().setImage(self.img)
-                self.detto.emit("Copiata")
+                self.detto.emit(trad("Copiata"))
             elif cosa == "pdf":
                 def lavora():
                     p = re.sub(r"\.png$", ".pdf", self.dest)
                     pdf(self.img, p)
-                    self.detto.emit("PDF salvato accanto all'immagine")
+                    self.detto.emit(trad("PDF salvato accanto all'immagine"))
                 threading.Thread(target=lavora, daemon=True).start()
             elif cosa == "cartella":
                 subprocess.Popen(["dolphin", "--select", self.dest], start_new_session=True)

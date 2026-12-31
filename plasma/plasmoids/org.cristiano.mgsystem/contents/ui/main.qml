@@ -7,6 +7,7 @@ import org.kde.ksysguard.sensors as Sensors
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasma5support as MgRun
 import "common"
+import "Lingua.js" as Lingua
 
 // Sistema — widget medio: quattro valori grandi con una barra sottile ciascuno, rete in basso.
 // Ingrandito (oltre 300 px di altezza): sotto i valori l'andamento degli ultimi 2 minuti e i programmi piu' attivi.
@@ -18,7 +19,7 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mgsystem #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
@@ -38,7 +39,7 @@ PlasmoidItem {
     Sensors.Sensor { id: freq; sensorId: "cpu/all/averageFrequency"; updateRateLimit: 3000 }
     Sensors.Sensor { id: gpuTemp; sensorId: "gpu/gpu0/temperature"; updateRateLimit: 3000 }
 
-    function gb(b) { return (b / 1073741824).toLocaleString(Qt.locale("it_IT"), "f", 1) }
+    function gb(b) { return (b / 1073741824).toLocaleString(Qt.locale(Lingua.regione), "f", 1) }
     P5Support.DataSource { id: launcher; engine: "executable"; onNewData: s => disconnectSource(s) }
     function openMonitor(page) { launcher.connectSource("setsid -f plasma-systemmonitor" + (page ? " --page-name " + page : "") + " # " + Date.now()) }
 
@@ -127,10 +128,10 @@ PlasmoidItem {
     }
     // nomi leggibili per i processi piu' comuni
     readonly property var names: ({ "firefox": "Firefox", "Isolated Web Co": "Firefox", "Web Content": "Firefox", "plasmashell": "Desktop",
-        "kwin_wayland": "Finestre (KWin)", "chrome": "Chrome", "chromium": "Chromium", "code": "VS Code", "steam": "Steam",
-        "Xwayland": "App X11", "pipewire": "Audio", "wireplumber": "Audio", "baloo_file": "Indicizzazione file",
-        "dolphin": "Dolphin", "konsole": "Konsole", "ghostty": "Ghostty", "spotify": "Spotify", "telegram-deskto": "Telegram", "electron": "App Electron",
-        "claude": "Claude", "claude-desktop": "Claude", "python3": "Python", "kded6": "Servizi KDE", "krunner": "KRunner" })
+        "kwin_wayland": Lingua.t("Finestre (KWin)"), "chrome": "Chrome", "chromium": "Chromium", "code": "VS Code", "steam": "Steam",
+        "Xwayland": Lingua.t("App X11"), "pipewire": Lingua.t("Audio"), "wireplumber": Lingua.t("Audio"), "baloo_file": Lingua.t("Indicizzazione file"),
+        "dolphin": "Dolphin", "konsole": "Konsole", "ghostty": "Ghostty", "spotify": "Spotify", "telegram-deskto": "Telegram", "electron": Lingua.t("App Electron"),
+        "claude": "Claude", "claude-desktop": "Claude", "python3": "Python", "kded6": Lingua.t("Servizi KDE"), "krunner": "KRunner" })
     function niceName(cmd, comm) {
         if (cmd.indexOf("mochaglass") >= 0) return "Mocha OS"
         if (cmd.indexOf("claude") >= 0 || cmd.indexOf("Claude") >= 0) return "Claude"
@@ -216,14 +217,14 @@ PlasmoidItem {
             id: stats
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
             spacing: 8 * card.s
-            Stat { s: card.s; icon: "cpu-symbolic"; label: width < 78 * card.s * card.testo ? "CPU" : "Processore"; value: cpu.value || 0; text: Math.round(cpu.value || 0) + "%"
-                   detail: ((freq.value || 0) / 1000).toLocaleString(Qt.locale("it_IT"), "f", 1) + " GHz" }
-            Stat { s: card.s; icon: "memory"; label: "Memoria"; value: mem.value || 0; text: Math.round(mem.value || 0) + "%"
-                   detail: root.gb(memUsed.value || 0) + " di " + Math.round((memTotal.value || 0) / 1073741824) + " GB" }
-            Stat { s: card.s; icon: "drive-harddisk-symbolic"; label: "Disco"; value: disk.value || 0; text: Math.round(disk.value || 0) + "%"
-                   detail: Math.round((diskFree.value || 0) / 1073741824) + " GB liberi" }
-            Stat { s: card.s; icon: "temperature-normal-symbolic"; label: width < 78 * card.s * card.testo ? "Calore" : "Temperatura"; value: temp.value || 0; text: Math.round(temp.value || 0) + "°"; color: root.warm(temp.value || 0)
-                   detail: gpuTemp.value > 0 ? "Grafica " + Math.round(gpuTemp.value) + "°" : "Processore" }
+            Stat { s: card.s; icon: "cpu-symbolic"; label: width < 78 * card.s * card.testo ? "CPU" : Lingua.t("Processore"); value: cpu.value || 0; text: Math.round(cpu.value || 0) + "%"
+                   detail: ((freq.value || 0) / 1000).toLocaleString(Qt.locale(Lingua.regione), "f", 1) + " GHz" }
+            Stat { s: card.s; icon: "memory"; label: Lingua.t("Memoria"); value: mem.value || 0; text: Math.round(mem.value || 0) + "%"
+                   detail: Lingua.t("%1 di %2 GB", root.gb(memUsed.value || 0), Math.round((memTotal.value || 0) / 1073741824)) }
+            Stat { s: card.s; icon: "drive-harddisk-symbolic"; label: Lingua.t("Disco"); value: disk.value || 0; text: Math.round(disk.value || 0) + "%"
+                   detail: Lingua.t("%1 GB liberi", Math.round((diskFree.value || 0) / 1073741824)) }
+            Stat { s: card.s; icon: "temperature-normal-symbolic"; label: width < 78 * card.s * card.testo ? Lingua.t("Calore") : Lingua.t("Temperatura"); value: temp.value || 0; text: Math.round(temp.value || 0) + "°"; color: root.warm(temp.value || 0)
+                   detail: gpuTemp.value > 0 ? Lingua.t("Grafica %1°", Math.round(gpuTemp.value)) : Lingua.t("Processore") }
         }
         Press { anchors.fill: net; radius: 8 * card.s; visible: !card.big; onClicked: root.openMonitor("") }
         Row {
@@ -254,13 +255,13 @@ PlasmoidItem {
             Panel {
                 Layout.fillWidth: true; Layout.fillHeight: card.wide; Layout.preferredWidth: 1; s: card.s
                 Layout.preferredHeight: card.wide ? -1 : Math.min(120 * card.s, (griglia.height - griglia.rowSpacing) / 2)
-                title: "Processore e memoria"; value: Math.round(cpu.value || 0) + "%"; value2: Math.round(mem.value || 0) + "%"
+                title: Lingua.t("Processore e memoria"); value: Math.round(cpu.value || 0) + "%"; value2: Math.round(mem.value || 0) + "%"
                 Spark { anchors.fill: parent; values: root.hCpu; values2: root.hMem; max: 100 }
             }
             Panel {
                 Layout.fillWidth: true; Layout.fillHeight: card.wide; Layout.preferredWidth: 1; s: card.s
                 Layout.preferredHeight: card.wide ? -1 : Math.min(120 * card.s, (griglia.height - griglia.rowSpacing) / 2)
-                title: "Rete"; value: "↓ " + root.speed(down.value); value2: "↑ " + root.speed(up.value); c2: "#a6e3a1"
+                title: Lingua.t("Rete"); value: "↓ " + root.speed(down.value); value2: "↑ " + root.speed(up.value); c2: "#a6e3a1"
                 Spark { anchors.fill: parent; values: root.hDown; values2: root.hUp; color2: "#a6e3a1" }
             }
             Panel {
@@ -268,7 +269,7 @@ PlasmoidItem {
                 visible: card.wide || y0 >= 70 * card.s        // senza posto per almeno un programma non si mostra
                 readonly property real y0: parent.height - 2 * (120 + 10) * card.s
                 Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1; s: card.s
-                title: "Più attivi adesso"
+                title: Lingua.t("Più attivi adesso")
                 Column {
                     anchors.fill: parent; spacing: 2 * card.s
                     Repeater {
@@ -277,7 +278,7 @@ PlasmoidItem {
                             required property var modelData
                             width: parent.width; height: 22 * card.s; spacing: 8 * card.s
                             Txt { Layout.fillWidth: true; text: modelData.name; size: 12.5 * card.s; font.weight: Font.Medium }
-                            Txt { text: (modelData.mem / 1048576).toLocaleString(Qt.locale("it_IT"), "f", 1) + " GB"; size: 12 * card.s; alpha: 0.6
+                            Txt { text: Lingua.t("%1 GB", (modelData.mem / 1048576).toLocaleString(Qt.locale(Lingua.regione), "f", 1)); size: 12 * card.s; alpha: 0.6
                                   visible: modelData.mem > 1048576 / 2 }
                             Txt { Layout.preferredWidth: 44 * card.s; horizontalAlignment: Text.AlignRight
                                   text: Math.round(modelData.cpu) + "%"; size: 12.5 * card.s; font.weight: Font.DemiBold

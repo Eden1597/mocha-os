@@ -5,6 +5,9 @@ vetro, bordo e ombra scelti; campi/selezioni/barre riusano framegen.py. Poi il t
 import glob, importlib.util, os
 
 from .common import H, kwrite, run, write_atomic
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 THEME = H + "/.local/share/plasma/desktoptheme/MochaGlass"
 FRAMEGEN = H + "/.local/share/mochaglass-accent/framegen.py"
@@ -153,6 +156,6 @@ def reload(runner=run):
 
 def apply(values, runner=run):
     if not os.path.isdir(THEME):
-        return "saltato: tema MochaGlass non trovato"
+        return trad("saltato: tema MochaGlass non trovato")
     write_all(values)
-    return "ok" if reload(runner) else "errore nel ricaricare il tema"
+    return "ok" if reload(runner) else trad("errore nel ricaricare il tema")

@@ -1,15 +1,31 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "Utilities",
-    "Description": "Le copertine dei giochi Steam giocati di recente: un clic e parte",
-    "Icon": "input-gaming",
-    "Id": "org.cristiano.mggames",
-    "Name": "Giochi recenti (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later",
-    "FormFactors": ["desktop"]
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "Utilities",
+        "Description": "The covers of your recently played Steam games: one click and it starts",
+        "Description[it]": "Le copertine dei giochi Steam giocati di recente: un clic e parte",
+        "Description[es]": "Las portadas de los juegos de Steam recientes: un clic y arranca",
+        "Description[de]": "Die Cover deiner zuletzt gespielten Steam-Spiele: ein Klick und es startet",
+        "Description[fr]": "Les jaquettes de vos jeux Steam récents : un clic et c'est parti",
+        "Description[pt_BR]": "As capas dos jogos da Steam jogados recentemente: um clique e começa",
+        "Icon": "input-gaming",
+        "Id": "org.cristiano.mggames",
+        "Name": "Recent games (Mocha OS)",
+        "Name[it]": "Giochi recenti (Mocha OS)",
+        "Name[es]": "Juegos recientes (Mocha OS)",
+        "Name[de]": "Letzte Spiele (Mocha OS)",
+        "Name[fr]": "Jeux récents (Mocha OS)",
+        "Name[pt_BR]": "Jogos recentes (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later",
+        "FormFactors": [
+            "desktop"
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

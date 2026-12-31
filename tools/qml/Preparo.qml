@@ -1,6 +1,7 @@
 import QtQuick
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // «Parte il gioco e il PC si prepara da solo»: l'isola dice «Modalità Gioco», accanto entrano una alla volta
 // le cose che sono cambiate. Dopo cinque secondi se ne va. Sta sopra il gioco senza prendere clic né tasti.
@@ -9,7 +10,7 @@ Window {
     readonly property real u: Math.min(height / 1080, width / 1920)          // misure della presentazione, su qualunque schermo
     width: Screen.width; height: Screen.height
     color: "transparent"
-    title: "Modalità Gioco"
+    title: Lingua.t("Modalità Gioco")
     flags: Qt.WindowTransparentForInput | Qt.FramelessWindowHint
     LayerShell.Window.scope: "mochaglass-preparo"
     LayerShell.Window.wantsToBeOnActiveScreen: true
@@ -51,7 +52,7 @@ Window {
         width: 200 + (Math.max(450 * win.u, nome.implicitWidth + 96 * win.u) - 200) * win.isola; height: 46 + (76 * win.u - 46) * win.isola
         radius: Math.min(height / 2, 34 * win.u); opacity: Math.min(1, win.isola * 4)
         color: Qt.rgba(0.024, 0.024, 0.039, 0.97); border.width: 1.2; border.color: Theme.alpha(Theme.accent, 0.4); clip: true
-        Txt { id: nome; anchors.centerIn: parent; text: "Modalità Gioco"; display: true; size: 34 * win.u; font.weight: Font.DemiBold; color: "white"
+        Txt { id: nome; anchors.centerIn: parent; text: Lingua.t("Modalità Gioco"); display: true; size: 34 * win.u; font.weight: Font.DemiBold; color: "white"
               opacity: Math.max(0, win.isola * 2.5 - 1.5) }
     }
 

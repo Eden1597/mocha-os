@@ -1,10 +1,20 @@
 [Desktop Entry]
 Type=Application
 Name=Mocha AI
-Comment=Chiedi qualcosa o dai un comando al PC
+Comment=Ask something or give the PC a command
+Comment[it]=Chiedi qualcosa o dai un comando al PC
+Comment[es]=Pregunta algo o dale una orden al PC
+Comment[de]=Frag etwas oder gib dem PC einen Befehl
+Comment[fr]=Posez une question ou donnez un ordre au PC
+Comment[pt_BR]=Pergunte algo ou dê um comando ao PC
 Icon=mochaglass-ai
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py chiedi
 X-KDE-Shortcuts=Meta+X
 Categories=Qt;KDE;Utility;
-Keywords=assistente;ai;claude;chiedi;domanda;
+Keywords=assistant;ai;claude;ask;question;
+Keywords[it]=assistente;ai;claude;chiedi;domanda;
+Keywords[es]=asistente;ia;claude;preguntar;pregunta;
+Keywords[de]=assistent;ki;claude;fragen;frage;
+Keywords[fr]=assistant;ia;claude;demander;question;
+Keywords[pt_BR]=assistente;ia;claude;perguntar;pergunta;
 X-MochaGlass=true

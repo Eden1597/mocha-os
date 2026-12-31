@@ -18,6 +18,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 CHECKUP = os.path.join(os.path.dirname(core.HERE), "mochaglass-checkup/checkup.py")
 STORE = os.path.join(core.HOME, ".local/share/mochaglass-store/store.py")
@@ -45,42 +47,42 @@ def gb(n):
 
 
 def v_spazio(totale, liberi, stato):
-    return voce("spazio", "Spazio", gb(liberi), "liberi su " + gb(totale), stato, "pulizia", "Il disco è quasi pieno",
-                "Apro Pulizia: scegli tu cosa togliere")
+    return voce("spazio", trad("Spazio"), gb(liberi), trad("liberi su ") + gb(totale), stato, "pulizia", trad("Il disco è quasi pieno"),
+                trad("Apro Pulizia: scegli tu cosa togliere"))
 
 
 def v_velocita(s):
     """Un momento di lavoro intenso è normale: si vede, ma non è un problema da sistemare."""
     app = next((a for a in s.get("apps", []) if not a.get("system")), None)
-    chi = "%s usa il %s" % (app["name"], app["cpuText"]) if app and app.get("cpuText") else ""
-    nome = {"ok": "Va bene", "mem": "Memoria piena", "disk": "Disco al lavoro", "gpu": "Video al massimo"}.get(s["kind"], "Al lavoro")
-    return voce("velocita", "Velocità", nome, chi or ("nessuna app pesa" if s["kind"] == "ok" else "guarda chi pesa"),
+    chi = trad("%s usa il %s") % (app["name"], app["cpuText"]) if app and app.get("cpuText") else ""
+    nome = {"ok": trad("Va bene"), "mem": trad("Memoria piena"), "disk": trad("Disco al lavoro"), "gpu": trad("Video al massimo")}.get(s["kind"], trad("Al lavoro"))
+    return voce("velocita", trad("Velocità"), nome, chi or (trad("nessuna app pesa") if s["kind"] == "ok" else trad("guarda chi pesa")),
                 "ok" if s["kind"] == "ok" else "info", "lento")
 
 
 def v_copia(c, stato, collegato, adesso):
     if not c.get("disco"):
-        return voce("copia", "Copia dei file", "Spenta", "serve un disco esterno", "info", "custodia")
+        return voce("copia", trad("Copia dei file"), trad("Spenta"), trad("serve un disco esterno"), "info", "custodia")
     gg = int((adesso - c["ultima"]) // 86400) if c.get("ultima") else None
-    quando = "Mai fatta" if gg is None else "Oggi" if gg < 1 else "Ieri" if gg == 1 else "%d giorni fa" % gg
+    quando = trad("Mai fatta") if gg is None else trad("Oggi") if gg < 1 else trad("Ieri") if gg == 1 else trad("%d giorni fa") % gg
     if stato == "ok":
-        return voce("copia", "Copia dei file", quando, "sul disco «%s»" % c.get("nome", ""), "ok", "custodia")
+        return voce("copia", trad("Copia dei file"), quando, trad("sul disco «%s»") % c.get("nome", ""), "ok", "custodia")
     vecchia = gg is None or gg > 14
-    return voce("copia", "Copia dei file", quando, ("disco collegato" if collegato else "collega il disco") if vecchia else "manca qualche file", stato, "custodia",
-                "La copia dei file è vecchia" if gg is not None and vecchia else "Manca la copia dei file" if vecchia else "La copia dei file non è completa",
-                "Faccio una copia adesso sul disco collegato" if vecchia and collegato else
-                "Collega il disco «%s»: la copia parte da Custodia" % c.get("nome", "") if vecchia else "Apro Custodia: dice quali file non riesce a leggere", vecchia and collegato)
+    return voce("copia", trad("Copia dei file"), quando, (trad("disco collegato") if collegato else trad("collega il disco")) if vecchia else trad("manca qualche file"), stato, "custodia",
+                trad("La copia dei file è vecchia") if gg is not None and vecchia else trad("Manca la copia dei file") if vecchia else trad("La copia dei file non è completa"),
+                trad("Faccio una copia adesso sul disco collegato") if vecchia and collegato else
+                trad("Collega il disco «%s»: la copia parte da Custodia") % c.get("nome", "") if vecchia else trad("Apro Custodia: dice quali file non riesce a leggere"), vecchia and collegato)
 
 
 def v_driver(d):
     n = [x for x in d if not x.get("funziona")]
     if not n:
-        return voce("driver", "Driver", "Tutti a posto", "1 dispositivo" if len(d) == 1 else "%d dispositivi" % len(d), "ok", "driver")
+        return voce("driver", trad("Driver"), trad("Tutti a posto"), trad("1 dispositivo") if len(d) == 1 else trad("%d dispositivi") % len(d), "ok", "driver")
     # senza una soluzione da proporre resta un'informazione: non c'è niente da sistemare
     pronti = [x for x in n if any(not c.get("installato") for c in x.get("consigli", []))]
-    return voce("driver", "Driver", "1 manca" if len(n) == 1 else "%d mancano" % len(n), n[0]["nome"] if len(n) == 1 else "su %d dispositivi" % len(d),
-                "warn" if pronti else "info", "driver", "Manca un driver" if len(pronti) == 1 else "Mancano %d driver" % len(pronti),
-                "Apro Driver: scegli tu se installare quello che serve")
+    return voce("driver", trad("Driver"), trad("1 manca") if len(n) == 1 else trad("%d mancano") % len(n), n[0]["nome"] if len(n) == 1 else trad("su %d dispositivi") % len(d),
+                "warn" if pronti else "info", "driver", trad("Manca un driver") if len(pronti) == 1 else trad("Mancano %d driver") % len(pronti),
+                trad("Apro Driver: scegli tu se installare quello che serve"))
 
 
 def in_rete():
@@ -95,30 +97,30 @@ def in_rete():
 def v_aggiornamenti(u):
     """Ce n'è quasi ogni giorno: sono da sapere, non un problema."""
     if u.get("error"):
-        return voce("aggiornamenti", "Aggiornamenti", "Non lo so", "controllo non riuscito" if in_rete() else "manca Internet", "info", "store")
+        return voce("aggiornamenti", trad("Aggiornamenti"), trad("Non lo so"), trad("controllo non riuscito") if in_rete() else trad("manca Internet"), "info", "store")
     if u.get("offline"):
-        return voce("aggiornamenti", "Aggiornamenti", "Pronti", "si installano al riavvio", "info", "store")
+        return voce("aggiornamenti", trad("Aggiornamenti"), trad("Pronti"), trad("si installano al riavvio"), "info", "store")
     n = u.get("rpm", 0) + u.get("flatpak", 0)
     if n:
-        return voce("aggiornamenti", "Aggiornamenti", "1 pronto" if n == 1 else "%d pronti" % n, "li trovi nello Store", "info", "store")
-    return voce("aggiornamenti", "Aggiornamenti", "Tutto aggiornato", "niente da fare", "ok", "store")
+        return voce("aggiornamenti", trad("Aggiornamenti"), trad("1 pronto") if n == 1 else trad("%d pronti") % n, trad("li trovi nello Store"), "info", "store")
+    return voce("aggiornamenti", trad("Aggiornamenti"), trad("Tutto aggiornato"), trad("niente da fare"), "ok", "store")
 
 
 def v_ripristino(quando, adesso):
     if not quando:
-        return voce("ripristino", "Ripristino", "Nessun punto", "non si torna indietro", "info", "ripristina")
+        return voce("ripristino", trad("Ripristino"), trad("Nessun punto"), trad("non si torna indietro"), "info", "ripristina")
     if quando < 0:
-        return voce("ripristino", "Ripristino", "Riservato", "lo gestisce chi amministra il PC", "info", "ripristina")
+        return voce("ripristino", trad("Ripristino"), trad("Riservato"), trad("lo gestisce chi amministra il PC"), "info", "ripristina")
     gg = int((adesso - quando) // 86400)
-    return voce("ripristino", "Ripristino", "Oggi" if gg < 1 else "Ieri" if gg == 1 else "%d giorni fa" % gg, "ultimo punto salvato", "ok", "ripristina")
+    return voce("ripristino", trad("Ripristino"), trad("Oggi") if gg < 1 else trad("Ieri") if gg == 1 else trad("%d giorni fa") % gg, trad("ultimo punto salvato"), "ok", "ripristina")
 
 
-ALTRI = {"disk": ("Il disco dà segni di stanchezza", "Copia subito i file importanti su un altro disco", "custodia", False),
-         "services": ("Qualcosa non è partito", "Riavvia il PC. Se resta così, chiedi a Mocha AI", "", False),
-         "mocha": ("Un pezzo di Mocha OS è fermo", "Riavvio i servizi di Mocha OS", "", True),
-         "firewall": ("La protezione di rete è spenta", "Riaccendila dal firewall prima di usare reti pubbliche", "", False),
-         "boot": ("L'avvio è lento", "Non serve fare niente adesso", "", False),
-         "scrub": ("Il controllo del disco ha trovato errori", "Copia subito i file importanti su un altro disco", "custodia", False)}
+ALTRI = {"disk": (trad("Il disco dà segni di stanchezza"), trad("Copia subito i file importanti su un altro disco"), "custodia", False),
+         "services": (trad("Qualcosa non è partito"), trad("Riavvia il PC. Se resta così, chiedi a Mocha AI"), "", False),
+         "mocha": (trad("Un pezzo di Mocha OS è fermo"), trad("Riavvio i servizi di Mocha OS"), "", True),
+         "firewall": (trad("La protezione di rete è spenta"), trad("Riaccendila dal firewall prima di usare reti pubbliche"), "", False),
+         "boot": (trad("L'avvio è lento"), trad("Non serve fare niente adesso"), "", False),
+         "scrub": (trad("Il controllo del disco ha trovato errori"), trad("Copia subito i file importanti su un altro disco"), "custodia", False)}
 
 
 def v_altro(i):
@@ -133,22 +135,22 @@ def giudizio(voci, pronto=True):
     passi = [{"id": v["id"], "testo": v["passo"], "perche": v["problema"], "apre": v["apre"], "auto": v["auto"]} for v in guai]
     base = {"passi": passi, "auto": sum(p["auto"] for p in passi), "primo": next((p for p in passi if p["apre"]), None), "bene": not guai}
     if not pronto:
-        return dict(base, titolo="Controllo il PC…", sotto="Ci vuole qualche secondo.", bene=False, passi=[], auto=0, primo=None)
+        return dict(base, titolo=trad("Controllo il PC…"), sotto=trad("Ci vuole qualche secondo."), bene=False, passi=[], auto=0, primo=None)
     if not guai:
         u = next((v for v in voci if v["id"] == "aggiornamenti"), None)
         n = u["valore"].split()[0] if u and u["valore"].split()[-1] in ("pronto", "pronti") else ""
         c = next((v for v in voci if v["id"] == "copia"), None)
-        return dict(base, titolo="Tutto a posto", sotto="C'è un aggiornamento da installare quando vuoi." if n == "1" else "Ci sono %s aggiornamenti da installare quando vuoi." % n if n
-                    else "Se vuoi stare più tranquillo, accendi la copia dei file." if c and c["valore"] == "Spenta" else "Non c'è niente da fare.")
+        return dict(base, titolo=trad("Tutto a posto"), sotto=trad("C'è un aggiornamento da installare quando vuoi.") if n == "1" else trad("Ci sono %s aggiornamenti da installare quando vuoi.") % n if n
+                    else trad("Se vuoi stare più tranquillo, accendi la copia dei file.") if c and c["valore"] == trad("Spenta") else trad("Non c'è niente da fare."))
     if len(guai) == 1:
         return dict(base, titolo=guai[0]["problema"], sotto=guai[0]["passo"] + ".")
     nomi = [v["problema"][0].lower() + v["problema"][1:] for v in guai]
-    return dict(base, titolo="%s cose da sistemare" % {2: "Due", 3: "Tre", 4: "Quattro", 5: "Cinque"}.get(len(guai), len(guai)),
+    return dict(base, titolo=trad("%s cose da sistemare") % {2: trad("Due"), 3: trad("Tre"), 4: trad("Quattro"), 5: trad("Cinque")}.get(len(guai), len(guai)),
                 sotto=_frase(nomi))
 
 
 def _frase(nomi):
-    f = " e ".join(nomi) if len(nomi) <= 2 else ", ".join(nomi[:2]) + " e altro"
+    f = trad(" e ").join(nomi) if len(nomi) <= 2 else ", ".join(nomi[:2]) + trad(" e altro")
     return f[0].upper() + f[1:] + "."
 
 
@@ -194,7 +196,7 @@ def leggi(quali=None, detto=lambda v: None):
             v = f()
         except Exception as e:
             print("salute:", k, type(e).__name__, e, file=sys.stderr, flush=True)
-            v = voce(k, {"velocita": "Velocità", "copia": "Copia dei file"}.get(k, k.capitalize()), "Non lo so", "controllo non riuscito", "info",
+            v = voce(k, {"velocita": trad("Velocità"), "copia": trad("Copia dei file")}.get(k, k.capitalize()), trad("Non lo so"), trad("controllo non riuscito"), "info",
                      {"spazio": "pulizia", "velocita": "lento", "copia": "custodia", "driver": "driver", "aggiornamenti": "store", "ripristino": "ripristina"}.get(k, ""))
         detto(v)
         return v
@@ -209,7 +211,7 @@ def cambiato():
     """Cosa è cambiato con l'ultimo grande aggiornamento, dal check-up all'accesso: {righe, quando}."""
     st = core.load_json(os.path.join(core.HOME, ".local/state/mochaglass-checkup.json"), {})
     q = st.get("changedAt", 0)
-    return {"righe": st.get("lastChanges", []), "quando": time.strftime("%d/%m", time.localtime(q)) if q else ""}
+    return {"righe": st.get("lastChanges", []), "quando": time.strftime(trad("%d/%m"), time.localtime(q)) if q else ""}
 
 
 # ------------------------------------------------------------------ finestra
@@ -279,7 +281,7 @@ def main(cmd, args):
                     except (OSError, subprocess.SubprocessError):
                         bene = False
                 self._leggi([p["id"] for p in passi])
-                self.fatto.emit("Fatto" if bene else "Un passo non è riuscito: aprilo dal suo riquadro", bene)
+                self.fatto.emit(trad("Fatto") if bene else trad("Un passo non è riuscito: aprilo dal suo riquadro"), bene)
             threading.Thread(target=lavora, daemon=True).start()
 
     return core.run("Salute", Api())

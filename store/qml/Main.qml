@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mocha as Comune
 import "."
+import "Lingua.js" as Lingua
 
 QQC2.ApplicationWindow {
     id: win
@@ -24,12 +25,12 @@ QQC2.ApplicationWindow {
     Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 60) }; if (store.startQuery) { cn.query = store.startQuery; query = store.startQuery }; if (store.startApp) openApp = store.startApp }
 
     readonly property var pages: [
-        { key: "home", label: "Home", icon: "go-home-symbolic", sotto: store.loading ? "Carico i cataloghi…" : store.appCount + " app disponibili" },
-        { key: "explore", label: "Esplora", icon: "view-app-grid-symbolic", sotto: "Le app di tutte le sorgenti attive, per categoria" },
-        { key: "personalize", label: "Personalizza", icon: "draw-brush-symbolic", sotto: "Widget, temi, icone e cursori dal KDE Store, creati dalla comunità" },
-        { key: "installed", label: "Installate", icon: "checkmark-symbolic", sotto: store.installed.length + " app da Fedora, Flathub e dalle altre sorgenti" },
-        { key: "updates", label: "Aggiornamenti", icon: "update-none-symbolic", sotto: store.updatesLoading ? "Controllo, intanto puoi usare lo Store" : store.snapshotsReady ? "Prima salvo una copia: se qualcosa va storto, torni indietro da «Ripristina»" : "Su questo PC non posso salvare una copia del sistema prima di aggiornare" },
-        { key: "sources", label: "Sorgenti", icon: "folder-cloud-symbolic", sotto: "Da dove può arrivare il software" }
+        { key: "home", label: Lingua.t("Home"), icon: "go-home-symbolic", sotto: store.loading ? Lingua.t("Carico i cataloghi…") : Lingua.t("%1 app disponibili", store.appCount) },
+        { key: "explore", label: Lingua.t("Esplora"), icon: "view-app-grid-symbolic", sotto: Lingua.t("Le app di tutte le sorgenti attive, per categoria") },
+        { key: "personalize", label: Lingua.t("Personalizza"), icon: "draw-brush-symbolic", sotto: Lingua.t("Widget, temi, icone e cursori dal KDE Store, creati dalla comunità") },
+        { key: "installed", label: Lingua.t("Installate"), icon: "checkmark-symbolic", sotto: Lingua.t("%1 app da Fedora, Flathub e dalle altre sorgenti", store.installed.length) },
+        { key: "updates", label: Lingua.t("Aggiornamenti"), icon: "update-none-symbolic", sotto: store.updatesLoading ? Lingua.t("Controllo, intanto puoi usare lo Store") : store.snapshotsReady ? Lingua.t("Prima salvo una copia: se qualcosa va storto, torni indietro da «Ripristina»") : Lingua.t("Su questo PC non posso salvare una copia del sistema prima di aggiornare") },
+        { key: "sources", label: Lingua.t("Sorgenti"), icon: "folder-cloud-symbolic", sotto: Lingua.t("Da dove può arrivare il software") }
     ]
     readonly property var pagina: pages.find(p => p.key === page) || pages[0]
     readonly property int trovate: ricerca.results.length
@@ -42,10 +43,10 @@ QQC2.ApplicationWindow {
     Comune.Cornice {
         id: cn
         anchors.fill: parent
-        nome: "Mocha Store"; cerca: "Cerca un'app"
+        nome: "Mocha Store"; cerca: Lingua.t("Cerca un'app")
         voci: win.pages.map(p => ({ id: p.key, title: p.label, sym: p.icon, conto: p.key === "updates" ? store.updates.length : 0 }))
         scelta: win.query === "" && win.openApp === "" ? win.page : ""
-        fondo: ({ id: "operazioni", title: "Operazioni", sym: "view-process-system-symbolic", conto: store.activeJobs })
+        fondo: ({ id: "operazioni", title: Lingua.t("Operazioni"), sym: "view-process-system-symbolic", conto: store.activeJobs })
         onQueryChanged: aspetta.restart()
         onInvio: { aspetta.stop(); win.query = cn.query.trim(); if (win.query) win.openApp = "" }
         onVai: id => { if (id === "operazioni") jobs.open(); else win.vai(id) }
@@ -55,11 +56,11 @@ QQC2.ApplicationWindow {
             id: testa
             anchors { left: parent.left; right: parent.right; top: parent.top }
             height: 52
-            ritorno: win.openApp !== "" ? win.query !== "" ? "Risultati" : win.pagina.label : ""
+            ritorno: win.openApp !== "" ? win.query !== "" ? Lingua.t("Risultati") : win.pagina.label : ""
             onIndietro: win.openApp = ""
             segno: win.openApp !== "" ? "" : win.query !== "" ? "search-symbolic" : win.pagina.icon
-            titolo: win.openApp !== "" ? scheda.info.name || "App" : win.query !== "" ? "Risultati" : win.pagina.label
-            sotto: win.openApp !== "" ? scheda.info.developer || "" : win.query !== "" ? "Per «" + win.query + "»" + (store.loading ? "" : win.trovate >= 200 ? ", i primi 200" : ", " + win.trovate + " app") : win.pagina.sotto
+            titolo: win.openApp !== "" ? scheda.info.name || Lingua.t("App") : win.query !== "" ? Lingua.t("Risultati") : win.pagina.label
+            sotto: win.openApp !== "" ? scheda.info.developer || "" : win.query !== "" ? (store.loading ? Lingua.t("Per «%1»", win.query) : (win.trovate >= 200 ? Lingua.t("Per «%1», i primi 200", win.query) : Lingua.t("Per «%1», %2 app", win.query, win.trovate))) : win.pagina.sotto
             onChiudi: win.close()
         }
         // le pagine hanno già i loro 28 px ai lati: qui se ne tolgono altrettanti, così si allineano alla testata
@@ -78,8 +79,8 @@ QQC2.ApplicationWindow {
                     anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 8
                     Kirigami.Icon { implicitWidth: 18; implicitHeight: 18; source: "dialog-warning"; color: Theme.yellow }
                     QQC2.Label { text: store.banner; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
-                    GlassButton { text: "Operazioni"; onClicked: jobs.open() }
-                    GlassButton { text: "Chiudi"; onClicked: store.dismissBanner() }
+                    GlassButton { text: Lingua.t("Operazioni"); onClicked: jobs.open() }
+                    GlassButton { text: Lingua.t("Chiudi"); onClicked: store.dismissBanner() }
                 }
             }
             Item {

@@ -6,13 +6,14 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as P5Support
+import "Lingua.js" as Lingua
 
 // Aggiornamenti Mocha: icona dello store con un pallino che conta gli aggiornamenti.
 // Clic: apre Mocha Store sulla pagina Aggiornamenti. Controlla ogni 2 ore e a ogni clic col tasto centrale.
 PlasmoidItem {
     id: root
     // clic destro › Personalizza: prende il posto di «Configura…» di Plasma
-    PlasmaCore.Action { id: mochaConfigura; text: "Apri Mocha Store"; icon.name: "configure"; onTriggered: mochaApri.connectSource("python3 \"$HOME/.local/share/mochaglass-store/store.py\" #" + Date.now()) }
+    PlasmaCore.Action { id: mochaConfigura; text: Lingua.t("Apri Mocha Store"); icon.name: "configure"; onTriggered: mochaApri.connectSource("python3 \"$HOME/.local/share/mochaglass-store/store.py\" #" + Date.now()) }
     P5Support.DataSource { id: mochaApri; engine: "executable"; onNewData: (s) => disconnectSource(s) }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mochaConfigura) }
     readonly property string codeDir: Qt.resolvedUrl("../code/").toString().replace("file://", "")
@@ -29,12 +30,11 @@ PlasmoidItem {
     preferredRepresentation: compactRepresentation
     Plasmoid.icon: "mochaglass-store"
     Plasmoid.status: PlasmaCore.Types.ActiveStatus
-    toolTipMainText: "Aggiornamenti"
-    toolTipSubText: (checking || !visto) && total === 0 && error === "" ? "Controllo in corso…"
-        : offline > 0 ? offline + " aggiornamenti pronti: verranno installati al prossimo riavvio"
-        : total === 0 ? (error !== "" ? "Non sono riuscito a controllare (" + error + ")" : "Tutto aggiornato")
-        : [rpm > 0 ? rpm + " di sistema" : "", flatpak > 0 ? flatpak + " app Flatpak" : ""].filter(s => s).join(" · ")
-          + "\nClic per i dettagli"
+    toolTipMainText: Lingua.t("Aggiornamenti")
+    toolTipSubText: (checking || !visto) && total === 0 && error === "" ? Lingua.t("Controllo in corso…")
+        : offline > 0 ? Lingua.t("%1 aggiornamenti pronti: verranno installati al prossimo riavvio", offline)
+        : total === 0 ? (error !== "" ? Lingua.t("Non sono riuscito a controllare (%1)", error) : Lingua.t("Tutto aggiornato"))
+        : Lingua.t("%1\nClic per i dettagli", [rpm > 0 ? Lingua.t("%1 di sistema", rpm) : "", flatpak > 0 ? Lingua.t("%1 app Flatpak", flatpak) : ""].filter(s => s).join(" · "))
 
     function openStore() { root.expanded = false; exec.connectSource("sh '" + codeDir + "open.sh'") }
     function check(subito) {
@@ -54,7 +54,7 @@ PlasmoidItem {
                 const r = JSON.parse((data["stdout"] || "").trim())
                 root.rpm = r.rpm || 0; root.flatpak = r.flatpak || 0
                 root.offline = r.offline || 0; root.error = r.error || ""; root.visto = true
-            } catch (e) { root.error = "risposta non valida" }
+            } catch (e) { root.error = Lingua.t("risposta non valida") }
         }
     }
     // accento esatto di Mocha OS (scritto da accent.sh)
@@ -144,20 +144,20 @@ PlasmoidItem {
         ColumnLayout {
             id: colonna
             anchors.fill: parent; anchors.margins: 14; spacing: 6
-            PC3.Label { text: "Aggiornamenti"; font.pixelSize: 16; font.weight: Font.Bold; Layout.fillWidth: true }
+            PC3.Label { text: Lingua.t("Aggiornamenti"); font.pixelSize: 16; font.weight: Font.Bold; Layout.fillWidth: true }
             PC3.Label {
                 Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.75
-                text: root.checking || (!root.visto && root.error === "") ? "Controllo in corso…"
-                    : root.offline > 0 ? (root.offline === 1 ? "1 aggiornamento di sistema pronto: si installa" : root.offline + " aggiornamenti di sistema pronti: si installano") + " al prossimo riavvio."
-                    : root.total === 0 ? (root.error !== "" ? "Non sono riuscito a controllare (" + root.error + "). Riprova tra poco." : "Tutto aggiornato.")
-                    : "Da installare quando vuoi: " + [root.rpm > 0 ? root.quanti(root.rpm, "pacchetto di sistema", "pacchetti di sistema") : "",
-                                         root.flatpak > 0 ? root.quanti(root.flatpak, "app Flatpak", "app Flatpak") : ""].filter(s => s).join(" e ") + "."
+                text: root.checking || (!root.visto && root.error === "") ? Lingua.t("Controllo in corso…")
+                    : root.offline > 0 ? (root.offline === 1 ? Lingua.t("1 aggiornamento di sistema pronto: si installa al prossimo riavvio.") : Lingua.t("%1 aggiornamenti di sistema pronti: si installano al prossimo riavvio.", root.offline))
+                    : root.total === 0 ? (root.error !== "" ? Lingua.t("Non sono riuscito a controllare (%1). Riprova tra poco.", root.error) : Lingua.t("Tutto aggiornato."))
+                    : Lingua.t("Da installare quando vuoi: %1.", [root.rpm > 0 ? root.quanti(root.rpm, Lingua.t("pacchetto di sistema"), Lingua.t("pacchetti di sistema")) : "",
+                                         root.flatpak > 0 ? root.quanti(root.flatpak, Lingua.t("app Flatpak"), Lingua.t("app Flatpak")) : ""].filter(s => s).join(" e "))
             }
             RowLayout {
                 Layout.fillWidth: true; Layout.topMargin: 8; spacing: 8
                 Item { Layout.fillWidth: true }
-                Pillola { testo: "Controlla ora"; icona: "view-refresh-symbolic"; enabled: !root.checking; onPremuto: root.check(true) }
-                Pillola { testo: "Apri lo Store"; pieno: root.total > 0; onPremuto: root.openStore() }
+                Pillola { testo: Lingua.t("Controlla ora"); icona: "view-refresh-symbolic"; enabled: !root.checking; onPremuto: root.check(true) }
+                Pillola { testo: Lingua.t("Apri lo Store"); pieno: root.total > 0; onPremuto: root.openStore() }
             }
         }
     }

@@ -8,6 +8,7 @@ import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasma5support as MgRun
 import "common"
 import "Consigli.js" as Consigli
+import "Lingua.js" as Lingua
 
 // Meteo — widget medio: luogo, temperatura grande, condizione, massima/minima e prossime 6 ore.
 // Ingrandito (oltre 300 px di altezza) mostra tutto insieme: dettagli, 12 ore con la pioggia e 7 giorni.
@@ -20,7 +21,7 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mgweather #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
@@ -196,7 +197,7 @@ PlasmoidItem {
                     Txt { anchors.right: parent.right; text: root.w.text || ""; size: 12.5 * card.s; font.weight: Font.DemiBold }
                     Txt {
                         anchors.right: parent.right; size: 12 * card.s; alpha: 0.75
-                        text: root.w.days && root.w.days.length ? "Max " + root.w.days[0].max + "°  Min " + root.w.days[0].min + "°" : ""
+                        text: root.w.days && root.w.days.length ? Lingua.t("Max %1°  Min %2°", root.w.days[0].max, root.w.days[0].min) : ""
                     }
                 }
                 Hours { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; s: card.s; count: 6 }
@@ -208,9 +209,9 @@ PlasmoidItem {
                     spacing: 4 * card.s
                     RowLayout {
                         Layout.fillWidth: true
-                        Txt { Layout.fillWidth: true; text: "Prossimi giorni"; size: 13 * card.s; font.weight: Font.DemiBold }
+                        Txt { Layout.fillWidth: true; text: Lingua.t("Prossimi giorni"); size: 13 * card.s; font.weight: Font.DemiBold }
                         Txt { size: 12 * card.s; alpha: 0.75
-                              text: "Percepita " + (root.w.feels ?? "–") + "° · Umidità " + (root.w.humidity ?? "–") + "% · Vento " + (root.w.wind ?? "–") + " km/h" }
+                              text: Lingua.t("Percepita %1° · Umidità %2% · Vento %3 km/h", root.w.feels ?? "–", root.w.humidity ?? "–", root.w.wind ?? "–") }
                     }
                     Days { Layout.fillWidth: true; Layout.fillHeight: true; s: card.s; count: 4 }
                 }
@@ -244,7 +245,7 @@ PlasmoidItem {
                         Txt { anchors.right: parent.right; text: root.w.text || ""; size: 14 * bigView.s; font.weight: Font.DemiBold }
                         Txt {
                             anchors.right: parent.right; size: 12.5 * bigView.s; alpha: 0.75
-                            text: root.w.days && root.w.days.length ? "Max " + root.w.days[0].max + "°  Min " + root.w.days[0].min + "°" : ""
+                            text: root.w.days && root.w.days.length ? Lingua.t("Max %1°  Min %2°", root.w.days[0].max, root.w.days[0].min) : ""
                         }
                     }
                 }
@@ -253,11 +254,11 @@ PlasmoidItem {
                     anchors.left: parent.left; anchors.right: parent.right
                     anchors.top: nowBox.bottom; anchors.topMargin: 14 * bigView.s
                     spacing: 8 * bigView.s
-                    Chip { s: bigView.s; icon: "temperature-normal"; value: (root.w.feels ?? "–") + "°"; label: "Percepita" }
-                    Chip { s: bigView.s; icon: "raindrop"; value: (root.w.humidity ?? "–") + "%"; label: "Umidità" }
-                    Chip { s: bigView.s; icon: "weather-windy"; value: (root.w.wind ?? "–") + " km/h"; label: "Vento" }
-                    Chip { s: bigView.s; visible: !!root.w.sunrise && bigView.alto; icon: "weather-clear"; value: root.w.sunrise || ""; label: "Alba" }
-                    Chip { s: bigView.s; visible: !!root.w.sunset && bigView.alto; icon: "weather-clear-night"; value: root.w.sunset || ""; label: "Tramonto" }
+                    Chip { s: bigView.s; icon: "temperature-normal"; value: (root.w.feels ?? "–") + "°"; label: Lingua.t("Percepita") }
+                    Chip { s: bigView.s; icon: "raindrop"; value: (root.w.humidity ?? "–") + "%"; label: Lingua.t("Umidità") }
+                    Chip { s: bigView.s; icon: "weather-windy"; value: (root.w.wind ?? "–") + " km/h"; label: Lingua.t("Vento") }
+                    Chip { s: bigView.s; visible: !!root.w.sunrise && bigView.alto; icon: "weather-clear"; value: root.w.sunrise || ""; label: Lingua.t("Alba") }
+                    Chip { s: bigView.s; visible: !!root.w.sunset && bigView.alto; icon: "weather-clear-night"; value: root.w.sunset || ""; label: Lingua.t("Tramonto") }
                 }
             }
             // ore e giorni
@@ -365,7 +366,7 @@ PlasmoidItem {
                 text: root.advice.testo || ""; size: 15 * adv.s; font.weight: Font.DemiBold
             }
             Txt { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 22 * card.s
-                  text: "Tocca per i prossimi giorni"; size: 12 * card.s; alpha: 0.6; visible: !card.big }
+                  text: Lingua.t("Tocca per i prossimi giorni"); size: 12 * card.s; alpha: 0.6; visible: !card.big }
         }
     }
 }

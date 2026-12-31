@@ -19,6 +19,8 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 
 import core
 from tools import tuomocha
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 AGGIORNA = shutil.which("mochaos-aggiorna") or "/usr/bin/mochaos-aggiorna"
 SVILUPPO = os.path.join(core.HOME, ".config/mochaos/sviluppo")
@@ -27,9 +29,9 @@ SVILUPPO = os.path.join(core.HOME, ".config/mochaos/sviluppo")
 def pronto():
     """"" se ripara/inizio si possono usare, altrimenti il motivo."""
     if not os.path.exists(AGGIORNA):
-        return "Non disponibile su questo PC"
+        return trad("Non disponibile su questo PC")
     if os.path.exists(SVILUPPO):
-        return "Non disponibile su questo PC"
+        return trad("Non disponibile su questo PC")
     return ""
 
 
@@ -45,7 +47,7 @@ def parse_snapshot(testo):
         righe = json.loads(testo).get("root", [])
     except (ValueError, AttributeError):
         return []
-    out = [{"n": r["number"], "quando": data(r.get("date") or ""), "cosa": r.get("description") or "Punto di ripristino"}
+    out = [{"n": r["number"], "quando": data(r.get("date") or ""), "cosa": r.get("description") or trad("Punto di ripristino")}
            for r in righe if r.get("number") and r.get("date")]
     return sorted(out, key=lambda r: -r["n"])
 
@@ -64,10 +66,10 @@ def esegui(cosa):
         return False, motivo
     r = subprocess.run([AGGIORNA, "--" + cosa], capture_output=True, text=True)
     righe = [x for x in (r.stdout + r.stderr).strip().split("\n") if x]
-    return r.returncode == 0, righe[-1] if righe else ("Fatto" if r.returncode == 0 else "Non riuscito")
+    return r.returncode == 0, righe[-1] if righe else (trad("Fatto") if r.returncode == 0 else trad("Non riuscito"))
 
 
-FILTRO = "Mocha salvato (*.mocha)"
+FILTRO = trad("Mocha salvato (*.mocha)")
 
 
 def umano(b):
@@ -115,7 +117,7 @@ class Api(QObject):
         from PySide6.QtCore import QStandardPaths as Q
         from PySide6.QtWidgets import QFileDialog
         doc = Q.writableLocation(Q.StandardLocation.DocumentsLocation) or core.HOME
-        p, _ = QFileDialog.getSaveFileName(None, "Salva il tuo Mocha", os.path.join(doc, time.strftime("Il mio Mocha %d-%m-%Y.mocha")), FILTRO)
+        p, _ = QFileDialog.getSaveFileName(None, trad("Salva il tuo Mocha"), os.path.join(doc, time.strftime("Il mio Mocha %d-%m-%Y.mocha")), FILTRO)
         if not p:
             self.fatto.emit("", True, "")
             return
@@ -123,15 +125,15 @@ class Api(QObject):
         def run():
             try:
                 r = tuomocha.salva(p)
-                self.fatto.emit("salva", True, "Salvato in «%s» (%s)" % (r["file"].replace(core.HOME + "/", ""), umano(r["peso"])))
+                self.fatto.emit("salva", True, trad("Salvato in «%s» (%s)") % (r["file"].replace(core.HOME + "/", ""), umano(r["peso"])))
             except (tuomocha.Errore, OSError) as e:
-                self.fatto.emit("salva", False, str(e) if isinstance(e, tuomocha.Errore) else "Non riesco a scrivere in quella cartella")
+                self.fatto.emit("salva", False, str(e) if isinstance(e, tuomocha.Errore) else trad("Non riesco a scrivere in quella cartella"))
         threading.Thread(target=run, daemon=True).start()
 
     @Slot()
     def scegliFile(self):
         from PySide6.QtWidgets import QFileDialog
-        p, _ = QFileDialog.getOpenFileName(None, "Riprendi il tuo Mocha", core.HOME, FILTRO)
+        p, _ = QFileDialog.getOpenFileName(None, trad("Riprendi il tuo Mocha"), core.HOME, FILTRO)
         if not p:
             return
         try:
@@ -151,7 +153,7 @@ class Api(QObject):
                 ok, err = r.returncode == 0, r.stderr.strip().split("\n")[-1]
             except OSError as e:
                 ok, err = False, str(e)
-            self.fatto.emit("riprendi", ok, "Ripreso. Per vedere proprio tutto, esci e rientra." if ok else err or "Non riuscito")
+            self.fatto.emit("riprendi", ok, trad("Ripreso. Per vedere proprio tutto, esci e rientra.") if ok else err or trad("Non riuscito"))
         threading.Thread(target=run, daemon=True).start()
 
     @Slot()

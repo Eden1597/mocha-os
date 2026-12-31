@@ -9,11 +9,13 @@ Stampa un JSON con:
   app             le app che usi di più in questa fascia oraria (ultimi 45 giorni) [{id, nome, icona}]
 """
 import configparser, glob, json, os, sqlite3, sys, time
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 sys.path.insert(0, os.path.join(HOME, ".local/share/mochaglass-tools"))
-FASCE = [(5, 12, "Mattina", "Buongiorno"), (12, 18, "Pomeriggio", "Buon pomeriggio"),
-         (18, 23, "Sera", "Buonasera"), (23, 29, "Notte", "Buonanotte")]
+FASCE = [(5, 12, trad("Mattina"), trad("Buongiorno")), (12, 18, trad("Pomeriggio"), trad("Buon pomeriggio")),
+         (18, 23, trad("Sera"), trad("Buonasera")), (23, 29, trad("Notte"), trad("Buonanotte"))]
 DIRS = [os.path.join(HOME, ".local/share/applications"), "/usr/share/applications",      # prima i lanciatori nostri: vincono anche nel menu
         "/var/lib/flatpak/exports/share/applications", os.path.join(HOME, ".local/share/flatpak/exports/share/applications")]
 NASCOSTE = ("org.kde.krunner", "org.kde.plasmashell", "org.kde.kmenuedit", "kcm_", "org.kde.systemsettings")
@@ -31,12 +33,12 @@ def fascia(h=None):
 def quando(t):
     d = time.time() - t
     if d < 3600:
-        return "poco fa"
+        return trad("poco fa")
     if d < 86400:
-        return "oggi" if time.localtime(t).tm_yday == time.localtime().tm_yday else "ieri"
+        return trad("oggi") if time.localtime(t).tm_yday == time.localtime().tm_yday else trad("ieri")
     if d < 2 * 86400:
-        return "ieri"
-    return "%d giorni fa" % int(d // 86400)
+        return trad("ieri")
+    return trad("%d giorni fa") % int(d // 86400)
 
 
 def desktop(did):

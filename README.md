@@ -24,7 +24,7 @@ The everyday operating system, just like coffee.
 
 ## What it is
 
-Mocha OS is an operating system for everyday use. Its interface is in Italian. Underneath is Fedora Linux, with its apps and its updates. On top are a carefully made desktop and a set of tools designed together, which all work the same way.
+Mocha OS is an operating system for everyday use. Its interface speaks English, Italian, Spanish, German, French and Brazilian Portuguese. Underneath is Fedora Linux, with its apps and its updates. On top are a carefully made desktop and a set of tools designed together, which all work the same way.
 
 ## The goal
 

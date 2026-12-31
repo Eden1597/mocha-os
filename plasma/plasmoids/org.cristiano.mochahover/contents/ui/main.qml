@@ -10,11 +10,12 @@ import org.kde.kirigami as Kirigami
 import org.kde.layershell as LayerShell
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.private.kicker as Kicker
+import "Lingua.js" as Lingua
 
 PlasmoidItem {
     id: root
     // clic destro › Personalizza: prende il posto di «Configura…» di Plasma
-    PlasmaCore.Action { id: mochaConfigura; text: "Personalizza…"; icon.name: "configure"; onTriggered: mochaApri.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Menu e Hover\" #" + Date.now()) }
+    PlasmaCore.Action { id: mochaConfigura; text: Lingua.t("Personalizza…"); icon.name: "configure"; onTriggered: mochaApri.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Menu e Hover\" #" + Date.now()) }
     P5Support.DataSource { id: mochaApri; engine: "executable"; onNewData: (s) => disconnectSource(s) }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mochaConfigura) }
 
@@ -44,8 +45,8 @@ PlasmoidItem {
     // ---- colonna dei filtri: sta a sinistra, con la lente in cima; i filtri si vedono quando c'è un elenco
     readonly property int colonna: 64
     property string filtro: "tutto"
-    readonly property var filtri: [{ id: "tutto", nome: "Tutto (Ctrl+1)", icona: "view-grid-symbolic" }, { id: "app", nome: "App (Ctrl+2)", icona: "view-app-grid-symbolic" },
-                                   { id: "file", nome: "File (Ctrl+3)", icona: "folder-symbolic" }, { id: "impostazioni", nome: "Impostazioni (Ctrl+4)", icona: "configure" }]
+    readonly property var filtri: [{ id: "tutto", nome: Lingua.t("Tutto (Ctrl+1)"), icona: "view-grid-symbolic" }, { id: "app", nome: Lingua.t("App (Ctrl+2)"), icona: "view-app-grid-symbolic" },
+                                   { id: "file", nome: Lingua.t("File (Ctrl+3)"), icona: "folder-symbolic" }, { id: "impostazioni", nome: Lingua.t("Impostazioni (Ctrl+4)"), icona: "configure" }]
     // righe tutte alte uguali: con la prima più alta, quando i risultati si riordinavano ListView lasciava righe vecchie sovrapposte
     readonly property int piedeH: 30
     function alta(n) { return n ? n * rowH + 10 + piedeH : 0 }
@@ -73,8 +74,8 @@ PlasmoidItem {
     property bool closing: false
 
     preferredRepresentation: compactRepresentation
-    toolTipMainText: "Cerca"
-    toolTipSubText: "Alt+Spazio"
+    toolTipMainText: Lingua.t("Cerca")
+    toolTipSubText: Lingua.t("Alt+Spazio")
     Plasmoid.icon: "search"
 
     // la scorciatoia globale "espande" il widget: lo intercettiamo e apriamo la finestra centrale
@@ -141,7 +142,7 @@ PlasmoidItem {
         onNewData: (source, data) => {
             disconnectSource(source)
             if (source.indexOf(root.aiTag) < 0) return            // risposta a una domanda vecchia
-            root.aiAnswer = ((data["stdout"] || "").trim() || (data["stderr"] || "").trim() || "Nessuna risposta.")
+            root.aiAnswer = ((data["stdout"] || "").trim() || (data["stderr"] || "").trim() || Lingua.t("Nessuna risposta."))
                 .replace(/^\[[^\]]+\]$/mg, "").trim()
             root.aiBusy = false
         }
@@ -161,8 +162,8 @@ PlasmoidItem {
             if (source.indexOf(root.voiceTag) < 0) return
             root.voiceState = ""
             const t = (data["stdout"] || "").trim()
-            if (data["exit code"] === 2) { root.voiceHint = "Dettatura da attivare: vedi Impostazioni › Mocha AI"; hintTimer.restart(); return }
-            if (!t) { root.voiceHint = "Non ho sentito niente"; hintTimer.restart(); return }
+            if (data["exit code"] === 2) { root.voiceHint = Lingua.t("Dettatura da attivare: vedi Impostazioni › Mocha AI"); hintTimer.restart(); return }
+            if (!t) { root.voiceHint = Lingua.t("Non ho sentito niente"); hintTimer.restart(); return }
             if (/\?$/.test(t)) { field.text = "? " + t; root.askInline() }      // una domanda: risponde Mocha AI
             else field.text = t
             field.forceActiveFocus(); field.cursorPosition = field.text.length
@@ -387,7 +388,7 @@ PlasmoidItem {
                         font.family: root.caratteri
                         font.pointSize: root.sv("fontSize", 20)
                         font.weight: text === "" ? Font.Normal : Font.DemiBold
-                        placeholderText: root.voiceState ? "Ti ascolto… parla pure" : root.voiceHint || "Cerca app, file, risposte…"
+                        placeholderText: root.voiceState ? Lingua.t("Ti ascolto… parla pure") : root.voiceHint || Lingua.t("Cerca app, file, risposte…")
                         placeholderTextColor: Qt.alpha(root.fg, 0.45)
                         selectByMouse: true
                         onTextChanged: { list.mossa = false; list.currentIndex = 0; if (root.aiQ && text.trim().replace(/^\?\s*/, "") !== root.aiQ) { root.aiQ = ""; root.aiAnswer = "" } }
@@ -434,7 +435,7 @@ PlasmoidItem {
                         MouseArea { id: micMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: root.toggleVoice() }
                         QQC2.ToolTip.visible: micMa.containsMouse && !root.voiceState
-                        QQC2.ToolTip.text: "Detta (Ctrl+D)"
+                        QQC2.ToolTip.text: Lingua.t("Detta (Ctrl+D)")
                         QQC2.ToolTip.delay: 600
                     }
                 }
@@ -449,7 +450,7 @@ PlasmoidItem {
                     PC3.Label {
                         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 22; rightMargin: 22; bottomMargin: 10 }
                         visible: root.righe > 0 && root.aiQ === ""; elide: Text.ElideRight; color: root.fg; opacity: 0.6; font.pixelSize: 12
-                        text: "Frecce per scegliere, Invio per aprire" + (list.currentItem && /^file:/.test(list.currentItem.indirizzo) && !list.currentItem.indirizzo.endsWith(".desktop") ? ", Ctrl+Invio per la cartella" : "")
+                        text: (list.currentItem && /^file:/.test(list.currentItem.indirizzo) && !list.currentItem.indirizzo.endsWith(".desktop") ? Lingua.t("Frecce per scegliere, Invio per aprire, Ctrl+Invio per la cartella") : Lingua.t("Frecce per scegliere, Invio per aprire"))
                     }
                     ListView {
                         id: list
@@ -544,7 +545,7 @@ PlasmoidItem {
                                 Rectangle {
                                     visible: row.piena
                                     implicitWidth: inv.implicitWidth + 24; implicitHeight: 30; radius: 15; color: "#11111b"
-                                    PC3.Label { id: inv; anchors.centerIn: parent; text: root.aiMode ? "Chiedi" : "Apri"; color: root.accent; font.weight: Font.DemiBold; font.pixelSize: 13 }
+                                    PC3.Label { id: inv; anchors.centerIn: parent; text: root.aiMode ? Lingua.t("Chiedi") : Lingua.t("Apri"); color: root.accent; font.weight: Font.DemiBold; font.pixelSize: 13 }
                                 }
                             }
                             MouseArea {
@@ -600,11 +601,11 @@ PlasmoidItem {
                                     color: voce.highlighted ? Qt.alpha(root.accent, 0.24) : "transparent"
                                 }
                             }
-                            QQC2.Action { text: "Apri"; icon.name: "document-open-symbolic"; property string tasti: "Invio"
+                            QQC2.Action { text: Lingua.t("Apri"); icon.name: "document-open-symbolic"; property string tasti: Lingua.t("Invio")
                                 onTriggered: root.launch(menuRisultato.riga) }
-                            QQC2.Action { text: "Mostra nella cartella"; icon.name: "folder-open-symbolic"; property string tasti: "Ctrl+Invio"
+                            QQC2.Action { text: Lingua.t("Mostra nella cartella"); icon.name: "folder-open-symbolic"; property string tasti: Lingua.t("Ctrl+Invio")
                                 enabled: menuRisultato.haPercorso; onTriggered: root.mostraInCartella(menuRisultato.riga) }
-                            QQC2.Action { text: "Copia percorso"; icon.name: "edit-copy-symbolic"; property string tasti: ""
+                            QQC2.Action { text: Lingua.t("Copia percorso"); icon.name: "edit-copy-symbolic"; property string tasti: ""
                                 enabled: menuRisultato.haPercorso; onTriggered: root.copiaPercorso(menuRisultato.riga) }
                         }
                         // risposta di Mocha AI al posto dei risultati
@@ -635,7 +636,7 @@ PlasmoidItem {
                                     id: aiText
                                     width: parent.width
                                     wrapMode: Text.WordWrap
-                                    text: root.aiBusy ? "Sto pensando…" : root.aiAnswer
+                                    text: root.aiBusy ? Lingua.t("Sto pensando…") : root.aiAnswer
                                     opacity: root.aiBusy ? 0.6 : 1
                                     color: root.fg
                                     font.pointSize: Kirigami.Theme.defaultFont.pointSize + 3
@@ -645,7 +646,7 @@ PlasmoidItem {
                             PC3.Label {
                                 id: aiFoot
                                 anchors { left: parent.left; bottom: parent.bottom; leftMargin: 18; bottomMargin: 10 }
-                                text: root.aiBusy ? "" : "Invio: continua la conversazione in Mocha AI"
+                                text: root.aiBusy ? "" : Lingua.t("Invio: continua la conversazione in Mocha AI")
                                 opacity: 0.5
                                 color: root.fg
                             }
@@ -653,7 +654,7 @@ PlasmoidItem {
                         PC3.Label {
                             anchors.centerIn: parent
                             visible: field.text !== "" && root.trovati === 0 && root.cercaPronta && !runnerModel.querying
-                            text: "Nessun risultato per «" + field.text + "»"
+                            text: Lingua.t("Nessun risultato per «%1»", field.text)
                             opacity: 0.6
                             color: root.fg
                         }

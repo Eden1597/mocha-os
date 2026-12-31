@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mocha
+import "Lingua.js" as Lingua
 
 // Pagina «Sicurezza e rete»: blocco pubblicità, firewall, accesso remoto; nelle opzioni avanzate
 // aggiornamenti di sicurezza automatici e backup dei file. Ogni cambio chiede la password di sistema
@@ -21,7 +22,7 @@ Item {
     function giorno(iso) {
         if (!iso) return ""
         const d = new Date(iso + "T12:00:00")
-        return d.toLocaleDateString(Qt.locale("it_IT"), "d MMMM")
+        return d.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("d MMMM"))
     }
 
     component Card: Rectangle {
@@ -44,7 +45,7 @@ Item {
                     implicitWidth: stLbl.implicitWidth + 18; implicitHeight: 22; radius: 11
                     color: good ? Qt.alpha(Theme.green, 0.16) : Qt.alpha(Theme.yellow, 0.16)
                     QQC2.Label { id: stLbl; anchors.centerIn: parent; font.pointSize: 9
-                                 text: good ? "Protetto" : "Da guardare"; color: good ? Theme.green : Theme.yellow }
+                                 text: good ? Lingua.t("Protetto") : Lingua.t("Da guardare"); color: good ? Theme.green : Theme.yellow }
                 }
             }
         }
@@ -88,40 +89,40 @@ Item {
                 ColumnLayout {
                     id: actCol
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
-                    Note { text: !sic.amministra ? "Qui vedi lo stato. Per cambiare qualcosa chiedi a chi amministra questo PC." : "Per poter cambiare queste impostazioni da qui, lancia una volta questo comando nel terminale (ti chiederà la password). Intanto vedi già lo stato attuale." }
+                    Note { text: !sic.amministra ? Lingua.t("Qui vedi lo stato. Per cambiare qualcosa chiedi a chi amministra questo PC.") : Lingua.t("Per poter cambiare queste impostazioni da qui, lancia una volta questo comando nel terminale (ti chiederà la password). Intanto vedi già lo stato attuale.") }
                     RowLayout {
                         visible: sic.amministra
                         Layout.fillWidth: true
                         QQC2.TextField { Layout.fillWidth: true; readOnly: true; text: sic.setupCmd; font.family: "JetBrains Mono"; font.pixelSize: 12 }
-                        QQC2.Button { text: "Copia"; icon.name: "edit-copy"; onClicked: sic.copy(sic.setupCmd) }
-                        QQC2.Button { text: "Fatto, ricontrolla"; icon.name: "view-refresh"; onClicked: sic.refresh() }
+                        QQC2.Button { text: Lingua.t("Copia"); icon.name: "edit-copy"; onClicked: sic.copy(sic.setupCmd) }
+                        QQC2.Button { text: Lingua.t("Fatto, ricontrolla"); icon.name: "view-refresh"; onClicked: sic.refresh() }
                     }
                 }
             }
 
             // ---- blocco pubblicita'
             Card {
-                title: "Blocco pubblicità e siti dannosi"; icon: "security-high"
+                title: Lingua.t("Blocco pubblicità e siti dannosi"); icon: "security-high"
                 good: !!(st.adblock && st.adblock.on)
                 Toggle {
-                    label: "Blocca pubblicità, tracciamento e siti pericolosi"
+                    label: Lingua.t("Blocca pubblicità, tracciamento e siti pericolosi")
                     hint: st.adblock && st.adblock.on
-                          ? Number(st.adblock.domini).toLocaleString(Qt.locale("it_IT"), "f", 0) + " siti bloccati in tutto il sistema · elenco del " + page.giorno(st.adblock.data) + ", si aggiorna da solo ogni settimana"
-                          : "Spento: ogni sito si apre, anche quelli di pubblicità e malware."
+                          ? Lingua.t("%1 siti bloccati in tutto il sistema · elenco del %2, si aggiorna da solo ogni settimana", Number(st.adblock.domini).toLocaleString(Qt.locale(Lingua.regione), "f", 0), page.giorno(st.adblock.data))
+                          : Lingua.t("Spento: ogni sito si apre, anche quelli di pubblicità e malware.")
                     value: !!(st.adblock && st.adblock.on); cosa: "adblock"
                 }
                 RowLayout {
                     visible: !!(st.adblock && st.adblock.on)
-                    QQC2.Button { text: "Aggiorna l'elenco ora"; icon.name: "view-refresh"; enabled: page.pronto && page.libero
+                    QQC2.Button { text: Lingua.t("Aggiorna l'elenco ora"); icon.name: "view-refresh"; enabled: page.pronto && page.libero
                                   onClicked: sic.imposta("adblock", "aggiorna") }
-                    QQC2.Button { text: consCol.visible ? "Chiudi siti consentiti" : "Siti consentiti (" + (st.consentiti || []).length + ")"
+                    QQC2.Button { text: consCol.visible ? Lingua.t("Chiudi siti consentiti") : Lingua.t("Siti consentiti (%1)", (st.consentiti || []).length)
                                   icon.name: "list-add"; flat: true; onClicked: consCol.visible = !consCol.visible }
                 }
                 ColumnLayout {
                     id: consCol
                     visible: false
                     Layout.fillWidth: true
-                    Note { text: "Un sito non funziona per colpa del blocco? Scrivilo qui (uno per riga, ad es. esempio.it) e salva."; font.pointSize: 9 }
+                    Note { text: Lingua.t("Un sito non funziona per colpa del blocco? Scrivilo qui (uno per riga, ad es. esempio.it) e salva."); font.pointSize: 9 }
                     QQC2.TextArea {
                         id: consText
                         Layout.fillWidth: true; Layout.preferredHeight: 110
@@ -130,8 +131,8 @@ Item {
                         font.family: "JetBrains Mono"; font.pixelSize: 13
                     }
                     RowLayout {
-                        QQC2.Button { text: "Salva"; icon.name: "document-save"; highlighted: true; enabled: page.pronto && page.libero
-                                      onClicked: { const bad = sic.consenti(consText.text); scarti.text = bad ? "Non validi, scartati: " + bad : "" } }
+                        QQC2.Button { text: Lingua.t("Salva"); icon.name: "document-save"; highlighted: true; enabled: page.pronto && page.libero
+                                      onClicked: { const bad = sic.consenti(consText.text); scarti.text = bad ? Lingua.t("Non validi, scartati: %1", bad) : "" } }
                         QQC2.Label { id: scarti; color: Theme.yellow; Layout.fillWidth: true; wrapMode: Text.Wrap }
                     }
                 }
@@ -139,31 +140,31 @@ Item {
 
             // ---- firewall
             Card {
-                title: "Firewall"; icon: "network-firewall"
+                title: Lingua.t("Firewall"); icon: "network-firewall"
                 good: !!(st.firewall && st.firewall.on)
                 Toggle {
-                    label: "Firewall acceso"
-                    hint: st.firewall && st.firewall.on ? "Dall'esterno si raggiunge solo quello che apri qui sotto." : "Spento: il PC è esposto a chiunque sia sulla tua stessa rete."
+                    label: Lingua.t("Firewall acceso")
+                    hint: st.firewall && st.firewall.on ? Lingua.t("Dall'esterno si raggiunge solo quello che apri qui sotto.") : Lingua.t("Spento: il PC è esposto a chiunque sia sulla tua stessa rete.")
                     value: !!(st.firewall && st.firewall.on); cosa: "firewall"
                 }
                 Toggle {
-                    label: "Telefono"; hint: "Notifiche, file e appunti col telefono."
+                    label: Lingua.t("Telefono"); hint: Lingua.t("Notifiche, file e appunti col telefono.")
                     value: !!(st.firewall && st.firewall.telefono); cosa: "telefono"
                 }
                 Toggle {
-                    label: "AirPlay verso il PC"; hint: "Per mandare video e schermo dall'iPhone al PC."
+                    label: Lingua.t("AirPlay verso il PC"); hint: Lingua.t("Per mandare video e schermo dall'iPhone al PC.")
                     value: !!(st.firewall && st.firewall.airplay); cosa: "airplay"
                 }
             }
 
             // ---- accesso remoto
             Card {
-                title: "Accesso remoto (SSH)"; icon: "network-connect"
+                title: Lingua.t("Accesso remoto (SSH)"); icon: "network-connect"
                 good: !st.ssh
                 Toggle {
-                    label: "Permetti di comandare il PC da un altro computer"
-                    hint: st.ssh ? "Acceso: chi conosce la tua password può entrare dalla rete. Spegnilo quando non serve."
-                                 : "Spento (consigliato se non lo usi)."
+                    label: Lingua.t("Permetti di comandare il PC da un altro computer")
+                    hint: st.ssh ? Lingua.t("Acceso: chi conosce la tua password può entrare dalla rete. Spegnilo quando non serve.")
+                                 : Lingua.t("Spento (consigliato se non lo usi).")
                     value: !!st.ssh; cosa: "ssh"
                 }
             }
@@ -173,42 +174,42 @@ Item {
                 Layout.fillWidth: true
                 QQC2.Button {
                     flat: true; icon.name: page.avanzate ? "go-down" : "go-next"
-                    text: "Opzioni avanzate"; onClicked: page.avanzate = !page.avanzate
+                    text: Lingua.t("Opzioni avanzate"); onClicked: page.avanzate = !page.avanzate
                 }
                 Item { Layout.fillWidth: true }
             }
             Card {
                 visible: page.avanzate
-                title: "Aggiornamenti di sicurezza automatici"; icon: "update-high"
+                title: Lingua.t("Aggiornamenti di sicurezza automatici"); icon: "update-high"
                 good: !!(st.aggiornamenti && st.aggiornamenti.on)
                 Toggle {
-                    label: "Installa da solo gli aggiornamenti di sicurezza"
-                    hint: "Solo le correzioni di sicurezza, ogni giorno in sottofondo. Il PC non si riavvia mai da solo; il resto lo aggiorni tu da Mocha Store."
+                    label: Lingua.t("Installa da solo gli aggiornamenti di sicurezza")
+                    hint: Lingua.t("Solo le correzioni di sicurezza, ogni giorno in sottofondo. Il PC non si riavvia mai da solo; il resto lo aggiorni tu da Mocha Store.")
                     value: !!(st.aggiornamenti && st.aggiornamenti.on); cosa: "aggiornamenti"
                 }
             }
             Card {
                 visible: page.avanzate
-                title: "Backup dei tuoi file"; icon: "folder-sync"
+                title: Lingua.t("Backup dei tuoi file"); icon: "folder-sync"
                 good: !!(st.backup && st.backup.periodico)
                 Note {
-                    text: !(st.backup && st.backup.installato) ? "Déjà Dup non è ancora installato: lo installa il comando di attivazione qui sopra."
-                        : st.backup.periodico ? "Backup automatico acceso" + (st.backup.ultimo ? " · ultimo il " + page.giorno(st.backup.ultimo) : " · nessun backup ancora fatto") + "."
-                        : "Non configurato: se il disco si rompe, foto e documenti sono persi. Bastano un disco esterno o Google Drive."
+                    text: !(st.backup && st.backup.installato) ? Lingua.t("Déjà Dup non è ancora installato: lo installa il comando di attivazione qui sopra.")
+                        : st.backup.periodico ? (st.backup.ultimo ? Lingua.t("Backup automatico acceso · ultimo il %1.", page.giorno(st.backup.ultimo)) : Lingua.t("Backup automatico acceso · nessun backup ancora fatto."))
+                        : Lingua.t("Non configurato: se il disco si rompe, foto e documenti sono persi. Bastano un disco esterno o Google Drive.")
                 }
                 RowLayout {
                     visible: !!(st.backup && st.backup.installato)
-                    QQC2.Button { text: st.backup && st.backup.periodico ? "Impostazioni del backup" : "Configura il backup"
+                    QQC2.Button { text: st.backup && st.backup.periodico ? Lingua.t("Impostazioni del backup") : Lingua.t("Configura il backup")
                                   icon.name: "configure"; highlighted: !(st.backup && st.backup.periodico); onClicked: sic.apriBackup() }
-                    QQC2.Button { visible: !!(st.backup && st.backup.periodico); text: "Fai un backup ora"; icon.name: "document-save-all"
+                    QQC2.Button { visible: !!(st.backup && st.backup.periodico); text: Lingua.t("Fai un backup ora"); icon.name: "document-save-all"
                                   onClicked: sic.backupOra() }
                 }
-                Note { text: "Il backup è dei file della tua cartella personale. Il sistema ha già le sue snapshot (pagina Store e avvio)."; font.pointSize: 9 }
+                Note { text: Lingua.t("Il backup è dei file della tua cartella personale. Il sistema ha già le sue snapshot (pagina Store e avvio)."); font.pointSize: 9 }
             }
             Note {
                 visible: page.avanzate
                 font.pointSize: 9
-                text: "Da sapere: il disco non è cifrato (si sistema reinstallando, con Mocha OS) e Secure Boot è spento (si accende dal BIOS)."
+                text: Lingua.t("Da sapere: il disco non è cifrato (si sistema reinstallando, con Mocha OS) e Secure Boot è spento (si accende dal BIOS).")
             }
 
             QQC2.Label { visible: sic.msg !== ""; text: sic.msg; color: page.accent; Layout.fillWidth: true; wrapMode: Text.Wrap }

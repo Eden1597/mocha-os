@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
 import Mocha
+import "Lingua.js" as Lingua
 
 // Mocha Giochi — a tutto schermo. Frecce/croce: scegli · Invio/A: gioca · Esc/B: esci · scrivi per cercare.
 Window {
@@ -11,7 +12,7 @@ Window {
     visible: true
     visibility: Window.FullScreen
     color: Theme.crust
-    title: "Mocha Giochi"
+    title: Lingua.t("Mocha Giochi")
 
     property var all: api.games()
     property string filter: "recenti"
@@ -49,10 +50,10 @@ Window {
         id: top
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 48 }
         spacing: 10
-        Txt { text: "Giochi"; size: 30; display: true; font.weight: Font.Bold }
+        Txt { text: Lingua.t("Giochi"); size: 30; display: true; font.weight: Font.Bold }
         Item { width: 18 }
         Repeater {
-            model: [["recenti", "Recenti"], ["installati", "Installati"], ["az", "Tutti A–Z"]]
+            model: [["recenti", Lingua.t("Recenti")], ["installati", Lingua.t("Installati")], ["az", Lingua.t("Tutti A–Z")]]
             Btn { required property var modelData; text: modelData[1]; selected: win.filter === modelData[0]
                   onClicked: { win.filter = modelData[0]; list.currentIndex = 0 } }
         }
@@ -60,11 +61,11 @@ Window {
         Rectangle {
             visible: win.query !== ""
             implicitWidth: qt.implicitWidth + 36; implicitHeight: 40; radius: 20; color: Qt.rgba(1, 1, 1, 0.1)
-            Txt { id: qt; anchors.centerIn: parent; text: "Cerca: " + win.query; size: 15 }
+            Txt { id: qt; anchors.centerIn: parent; text: Lingua.t("Cerca: %1", win.query); size: 15 }
         }
         Txt { id: clock; size: 18; alpha: 0.8; text: Qt.formatTime(new Date(), "HH:mm")
               Timer { interval: 10000; running: true; repeat: true; onTriggered: clock.text = Qt.formatTime(new Date(), "HH:mm") } }
-        Btn { text: "Esci"; onClicked: Qt.quit() }
+        Btn { text: Lingua.t("Esci"); onClicked: Qt.quit() }
     }
 
     // scheda del gioco scelto
@@ -83,15 +84,15 @@ Window {
         }
         RowLayout {
             spacing: 22
-            Txt { text: cur ? (cur.installed ? "● Installato" : "○ Non installato") : ""; size: 15; color: cur && cur.installed ? Theme.green : Theme.subtext }
+            Txt { text: cur ? (cur.installed ? Lingua.t("● Installato") : Lingua.t("○ Non installato")) : ""; size: 15; color: cur && cur.installed ? Theme.green : Theme.subtext }
             Txt { text: cur && cur.hours ? "⏱  " + cur.hours : ""; size: 15; alpha: 0.85 }
-            Txt { text: cur ? "Ultima partita: " + cur.ago : ""; size: 15; alpha: 0.85 }
+            Txt { text: cur ? Lingua.t("Ultima partita: %1", cur.ago) : ""; size: 15; alpha: 0.85 }
         }
         RowLayout {
             spacing: 12
-            Btn { id: playBtn; text: cur && cur.installed ? "▶  Gioca" : "Installa"; primary: true; size: 17; implicitHeight: 52; implicitWidth: 180
+            Btn { id: playBtn; text: cur && cur.installed ? Lingua.t("▶  Gioca") : Lingua.t("Installa"); primary: true; size: 17; implicitHeight: 52; implicitWidth: 180
                   onClicked: win.launch() }
-            Btn { text: "Apri in Steam"; implicitHeight: 52; onClicked: { api.store(cur.appid); Qt.quit() } }
+            Btn { text: Lingua.t("Apri in Steam"); implicitHeight: 52; onClicked: { api.store(cur.appid); Qt.quit() } }
         }
     }
     function launch() { if (!cur) return; api.play(cur.appid, cur.installed); Qt.quit() }
@@ -161,16 +162,16 @@ Window {
 
     Txt {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 }
-        text: win.all.length === 0 ? "Invio  apri Mocha Store      Esc  esci" : "←  →  scegli      Invio  gioca      Tab  filtro      scrivi per cercare      Esc  esci"
+        text: win.all.length === 0 ? Lingua.t("Invio  apri Mocha Store      Esc  esci") : Lingua.t("←  →  scegli      Invio  gioca      Tab  filtro      scrivi per cercare      Esc  esci")
         size: 13; alpha: 0.6
     }
     Column {
         anchors.centerIn: parent; spacing: 12; visible: win.shown.length === 0
         Txt { anchors.horizontalCenter: parent.horizontalCenter; size: 22; font.weight: Font.Bold
-              text: win.all.length === 0 ? "Ancora nessun gioco" : win.query !== "" ? "Nessun gioco trovato" : "Qui non c'è niente" }
+              text: win.all.length === 0 ? Lingua.t("Ancora nessun gioco") : win.query !== "" ? Lingua.t("Nessun gioco trovato") : Lingua.t("Qui non c'è niente") }
         Txt { anchors.horizontalCenter: parent.horizontalCenter; size: 15; alpha: 0.72
-              text: win.all.length === 0 ? "Installa Steam e accedi: i tuoi giochi compaiono qui." : win.query !== "" ? "Premi Esc per togliere la ricerca, o Tab per cambiare elenco." : "Premi Tab per cambiare elenco." }
-        Btn { anchors.horizontalCenter: parent.horizontalCenter; visible: win.all.length === 0; primary: true; text: "Apri Mocha Store"
+              text: win.all.length === 0 ? Lingua.t("Installa Steam e accedi: i tuoi giochi compaiono qui.") : win.query !== "" ? Lingua.t("Premi Esc per togliere la ricerca, o Tab per cambiare elenco.") : Lingua.t("Premi Tab per cambiare elenco.") }
+        Btn { anchors.horizontalCenter: parent.horizontalCenter; visible: win.all.length === 0; primary: true; text: Lingua.t("Apri Mocha Store")
               onClicked: win.store() }
     }
 }

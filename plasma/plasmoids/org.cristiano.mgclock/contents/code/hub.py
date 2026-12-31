@@ -15,6 +15,8 @@ import re
 import subprocess
 import sys
 import time
+sys.path.append(os.path.expanduser("~/.local/share/mochaglass-lingue"))
+from lingua import cartella, nome_giorno, nome_mese, scrivi_data, trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 CONF = os.path.join(HOME, ".config/mochaglass")
@@ -58,11 +60,11 @@ def photos(root, limit=120, seed=None, walls=False):
             for p in found[:limit]]
 
 
-KINDS = {"mouse": ("Mouse", "input-mouse"), "keyboard": ("Tastiera", "input-keyboard"),
-         "headset": ("Cuffie", "audio-headset"), "headphones": ("Cuffie", "audio-headphones"),
-         "gaming-input": ("Controller", "input-gaming"), "phone": ("Telefono", "smartphone"),
-         "tablet": ("Tablet", "tablet"), "speakers": ("Cassa", "audio-speakers"), "pen": ("Penna", "input-tablet"),
-         "battery": ("Batteria", "battery"), "touchpad": ("Touchpad", "input-touchpad")}
+KINDS = {"mouse": (trad("Mouse"), "input-mouse"), "keyboard": (trad("Tastiera"), "input-keyboard"),
+         "headset": (trad("Cuffie"), "audio-headset"), "headphones": (trad("Cuffie"), "audio-headphones"),
+         "gaming-input": (trad("Controller"), "input-gaming"), "phone": (trad("Telefono"), "smartphone"),
+         "tablet": ("Tablet", "tablet"), "speakers": (trad("Cassa"), "audio-speakers"), "pen": (trad("Penna"), "input-tablet"),
+         "battery": (trad("Batteria"), "battery"), "touchpad": (trad("Touchpad"), "input-touchpad")}
 
 
 def nome_corto(n):
@@ -82,7 +84,7 @@ def parse_upower(text):
         kind = next((k for k in KINDS if re.search(r"^\s{2}%s\s*$" % re.escape(k), block, re.M)), "")
         model = re.search(r"model:\s*(.+)", block)
         state = re.search(r"state:\s*(\S+)", block)
-        label, icon = KINDS.get(kind, ("Dispositivo", "battery"))
+        label, icon = KINDS.get(kind, (trad("Dispositivo"), "battery"))
         if kind == "battery" and "power supply:         yes" in block:
             continue                                   # batteria del PC (qui e' un fisso: non c'e')
         out.append({"name": nome_corto(model.group(1).strip() if model else "") or label, "kind": label, "icon": icon,
@@ -112,7 +114,7 @@ def games(limit=24):
     out = []
     for g in steamlib.games()[:limit]:
         h = g["minutes"] // 60
-        out.append(dict(g, played=("%d h" % h) if h else ("%d min" % g["minutes"]) if g["minutes"] else ""))
+        out.append(dict(g, played=("%d h" % h) if h else (trad("%d min") % g["minutes"]) if g["minutes"] else ""))
     return out
 
 
@@ -183,8 +185,8 @@ def focus(argv):
         os.environ["MOCHA_QUIET"] = "1"          # un solo suono: quello di fine sessione
         focus_close(True)
         sh("python3", os.path.join(HOME, ".local/share/mochaglass-tools/suoni.py"), "play", "mocha-focus-end")
-        sh("notify-send", "-a", "Concentrazione", "-i", "chronometer", "Sessione finita",
-           "Bel lavoro! Alzati un attimo e bevi un bicchiere d'acqua.")
+        sh("notify-send", "-a", trad("Concentrazione"), "-i", "chronometer", trad("Sessione finita"),
+           trad("Bel lavoro! Alzati un attimo e bevi un bicchiere d'acqua."))
     elif what == "stop":
         sh("systemctl", "--user", "stop", UNIT + ".timer")
         focus_close(False)
@@ -231,11 +233,11 @@ def pasqua(anno):
 
 def feste(anno):
     p = pasqua(anno)
-    fisse = [(1, 1, "Capodanno"), (1, 6, "Epifania"), (2, 14, "San Valentino"), (4, 25, "Festa della Liberazione"),
-             (5, 1, "Festa del lavoro"), (6, 2, "Festa della Repubblica"), (8, 15, "Ferragosto"), (10, 31, "Halloween"),
-             (11, 1, "Ognissanti"), (12, 25, "Natale"), (12, 31, "San Silvestro")]
+    fisse = [(1, 1, trad("Capodanno")), (1, 6, trad("Epifania")), (2, 14, trad("San Valentino")), (4, 25, trad("Festa della Liberazione")),
+             (5, 1, trad("Festa del lavoro")), (6, 2, trad("Festa della Repubblica")), (8, 15, trad("Ferragosto")), (10, 31, "Halloween"),
+             (11, 1, trad("Ognissanti")), (12, 25, trad("Natale")), (12, 31, trad("San Silvestro"))]
     return ([(datetime.date(anno, m, g), n) for m, g, n in fisse]
-            + [(p, "Pasqua"), (p + datetime.timedelta(days=1), "Pasquetta")])
+            + [(p, trad("Pasqua")), (p + datetime.timedelta(days=1), trad("Pasquetta"))])
 
 
 def leggi_data(testo, oggi=None):
@@ -245,10 +247,13 @@ def leggi_data(testo, oggi=None):
     if m:
         g, me, a, nome = int(m.group(1)), int(m.group(2)), m.group(3), m.group(4)
     else:
-        m = re.match(r"^(\d{1,2})\s+(%s)(?:\s+(\d{4}))?\s+(.+)$" % "|".join(MESI), t, re.I)
+        mesi = MESI + [nome_mese(i).lower() for i in range(1, 13)]
+        # «25 dicembre Natale», «25 de diciembre Navidad», «25. Dezember Weihnachten», «December 25 Christmas»
+        t = re.sub(r"(?i)^(%s)\s+(\d{1,2})\b,?" % "|".join(mesi), r"\2 \1", t)
+        m = re.match(r"^(\d{1,2})\.?\s+(?:de\s+)?(%s)(?:(?:\s+de)?\s+(\d{4}))?\s+(.+)$" % "|".join(mesi), t, re.I)
         if not m:
             return None
-        g, me, a, nome = int(m.group(1)), MESI.index(m.group(2).lower()) + 1, m.group(3), m.group(4)
+        g, me, a, nome = int(m.group(1)), mesi.index(m.group(2).lower()) % 12 + 1, m.group(3), m.group(4)
     a = int(a) + (2000 if a and len(a) == 2 else 0) if a else None
     try:
         datetime.date(a or 2028, me, g)          # 2028: bisestile, così il 29/2 è accettato
@@ -288,9 +293,9 @@ def conto(oggi=None, feste_on=True, limite=8):
         visti.add(v["nome"])
         n = (v["data"] - oggi).days
         out.append({"nome": v["nome"], "giorni": n, "mia": v["mia"], "id": v["id"],
-                    "data": "%d %s" % (v["data"].day, MESI[v["data"].month - 1][:3]),
-                    "quando": "Oggi" if n == 0 else "Domani" if n == 1 else "Tra %d giorni" % n,
-                    "settimana": ["lun", "mar", "mer", "gio", "ven", "sab", "dom"][v["data"].weekday()]})
+                    "data": scrivi_data(v["data"], corto=True),
+                    "quando": trad("Oggi") if n == 0 else trad("Domani") if n == 1 else trad("Tra %d giorni") % n,
+                    "settimana": nome_giorno(v["data"].weekday(), True)})
         if len(out) >= limite:
             break
     return out
@@ -300,7 +305,7 @@ def date_cmd(argv):
     if argv and argv[0] == "aggiungi":
         x = leggi_data(" ".join(argv[1:]))
         if not x:
-            return {"errore": "Scrivi la data e il nome, per esempio «12/03 Compleanno di Anna»"}
+            return {"errore": trad("Scrivi la data e il nome, per esempio «12/03 Compleanno di Anna»")}
         g, me, a, nome = x
         items = load(DATE, [])
         items.append({"g": g, "m": me, "a": a, "nome": nome})
@@ -327,7 +332,7 @@ def main(argv):
     elif cmd == "giochi":
         data = games()
     elif cmd == "foto":
-        root = argv[1] if len(argv) > 1 and argv[1] else os.path.join(HOME, "Immagini")
+        root = argv[1] if len(argv) > 1 and argv[1] else cartella("PICTURES", trad("Immagini"))
         data = photos(root) or photos(root, walls=True)
     elif cmd == "concentrazione":
         data = focus(argv[1:])

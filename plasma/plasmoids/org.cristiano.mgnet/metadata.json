@@ -1,15 +1,31 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "System Information",
-    "Description": "Velocità della connessione in tempo reale, rete e segnale",
-    "Icon": "network-wireless",
-    "Id": "org.cristiano.mgnet",
-    "Name": "Rete (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later",
-    "FormFactors": ["desktop"]
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Live connection speed, network and signal",
+        "Description[it]": "Velocità della connessione in tempo reale, rete e segnale",
+        "Description[es]": "Velocidad de la conexión en tiempo real, red y señal",
+        "Description[de]": "Verbindungsgeschwindigkeit in Echtzeit, Netz und Signal",
+        "Description[fr]": "Vitesse de la connexion en temps réel, réseau et signal",
+        "Description[pt_BR]": "Velocidade da conexão em tempo real, rede e sinal",
+        "Icon": "network-wireless",
+        "Id": "org.cristiano.mgnet",
+        "Name": "Network (Mocha OS)",
+        "Name[it]": "Rete (Mocha OS)",
+        "Name[es]": "Red (Mocha OS)",
+        "Name[de]": "Netzwerk (Mocha OS)",
+        "Name[fr]": "Réseau (Mocha OS)",
+        "Name[pt_BR]": "Rede (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later",
+        "FormFactors": [
+            "desktop"
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

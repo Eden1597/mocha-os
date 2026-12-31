@@ -2,6 +2,9 @@
 import json, os, re, time
 
 import schema_def
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 ROOT = os.environ.get("MGSTUDIO_ROOT") or os.path.expanduser("~/.config/mochaglass/studio")
 _COLOR = re.compile(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
@@ -55,7 +58,7 @@ def _load(path):
 
 def _safe_name(name):
     name = re.sub(r"[/\\\x00]", "-", str(name)).strip().strip(".")
-    return name[:80] or "Profilo"
+    return name[:80] or trad("Profilo")
 
 
 def _write_json(path, data):
@@ -237,7 +240,7 @@ class Store:
             return []
 
     def profile_save(self, name=None):
-        name = _safe_name(name or self.active_profile or "Personale")
+        name = _safe_name(name or self.active_profile or trad("Personale"))
         _write_json(self._ppath(name), {"name": name, "version": 1, "values": self._vals})
         self.active_profile = name
         self._saved = dict(self._vals)
@@ -248,9 +251,9 @@ class Store:
         try:
             data = _load(path)
         except (OSError, ValueError) as e:
-            raise ValueError("profilo illeggibile: %s" % e)
+            raise ValueError(trad("profilo illeggibile: %s") % e)
         if not isinstance(data, dict) or not isinstance(data.get("values", {}), dict):
-            raise ValueError("profilo non valido")
+            raise ValueError(trad("profilo non valido"))
         return data
 
     def profile_load(self, name):

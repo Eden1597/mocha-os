@@ -22,6 +22,8 @@ import threading
 import time
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 CONF = os.path.join(core.CONF, "custodia.json")
 ZITTA = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or core.CONF, "mocha-custodia-apre")
@@ -29,11 +31,11 @@ CARTELLA = "Custodia Mocha"                                 # sul disco esterno
 TIENI = ["--keep-last", "5", "--keep-daily", "14", "--keep-weekly", "8", "--keep-monthly", "12"]
 ESCLUDI = ["node_modules", "__pycache__", ".cache", ".Trash-*", "*.part", "*.crdownload", "SteamLibrary", "steamapps"]
 ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"               # senza I, O, 0, 1: si copia da un foglio
-ERRORI = {10: "Sul disco non c'è una Custodia", 11: "Un'altra copia è già in corso", 12: "La chiave non apre questa Custodia",
-          130: "Interrotta"}
+ERRORI = {10: trad("Sul disco non c'è una Custodia"), 11: trad("Un'altra copia è già in corso"), 12: trad("La chiave non apre questa Custodia"),
+          130: trad("Interrotta")}
 
 
-PIENO = "Il disco è pieno"
+PIENO = trad("Il disco è pieno")
 
 
 class Errore(Exception):
@@ -86,7 +88,7 @@ def leggi_dischi(testo):
         chiuso = not any(n.get("mountpoints") or []) and trasporto == "usb" \
             and n.get("fstype") in APRIBILI and n.get("parttype") != EFI
         if esterno and (punti or chiuso) and n.get("uuid") and not n.get("ro"):
-            out.append({"uuid": n["uuid"], "nome": n.get("label") or modello or "Disco esterno", "dove": punti[0] if punti else "",
+            out.append({"uuid": n["uuid"], "nome": n.get("label") or modello or trad("Disco esterno"), "dove": punti[0] if punti else "",
                         "nodo": n.get("path") or "", "libero": int(n.get("fsavail") or 0), "totale": int(n.get("fssize") or 0)})
         for f in n.get("children") or []:
             giro(f, esterno, modello, trasporto)
@@ -122,7 +124,7 @@ def apri_disco(d):
         _udisks("mount", d["nodo"])
         d = next((x for x in dischi() if x["uuid"] == d["uuid"]), d)
         if not d["dove"]:
-            raise Errore("Non riesco ad aprire il disco «%s»" % d["nome"])
+            raise Errore(trad("Non riesco ad aprire il disco «%s»") % d["nome"])
     return d
 
 
@@ -136,7 +138,7 @@ def _xdg(nome, riserva):
 
 
 def cartelle_di_serie():
-    lst = [_xdg("DOCUMENTS", "Documenti"), _xdg("PICTURES", "Immagini"), _xdg("DESKTOP", "Scrivania")]
+    lst = [_xdg("DOCUMENTS", trad("Documenti")), _xdg("PICTURES", trad("Immagini")), _xdg("DESKTOP", trad("Scrivania"))]
     lst += [os.path.join(core.HOME, ".config", x) for x in
             ("mochaglass", "kdeglobals", "kwinrc", "kglobalshortcutsrc", "plasma-org.kde.plasma.desktop-appletsrc", "plasmashellrc")]
     return [p for p in lst if os.path.exists(p)]
@@ -166,7 +168,7 @@ class Deposito:
 
     def crea(self):
         if self.esiste():
-            raise Errore("Su questo disco c'è già una Custodia")
+            raise Errore(trad("Su questo disco c'è già una Custodia"))
         os.makedirs(self.dove, exist_ok=True)
         self._fai("init")
 
@@ -178,7 +180,7 @@ class Deposito:
         """Salva le novità. -> {id, nuovi, cambiati, scritti, saltati}: «saltati» sono file che non si è riusciti a leggere."""
         cartelle = [c for c in cartelle if os.path.exists(c)]
         if not cartelle:
-            raise Errore("Le cartelle da salvare non ci sono più")
+            raise Errore(trad("Le cartelle da salvare non ci sono più"))
         self._fai("unlock")                                  # toglie solo i blocchi rimasti da una copia interrotta
         args = ["backup", "--json", "--exclude-caches", "--tag", "mocha", "--group-by", "tags"]
         for e in ESCLUDI:
@@ -222,7 +224,7 @@ class Deposito:
         try:
             self._fai("check", "--read-data-subset=5%")
         except Errore as e:
-            raise Errore("Alcune copie sul disco sono rovinate: usa un altro disco" if str(e) == "Copia non riuscita" else str(e))
+            raise Errore(trad("Alcune copie sul disco sono rovinate: usa un altro disco") if str(e) == trad("Copia non riuscita") else str(e))
 
     def giorni(self):
         """Le copie, dalla più recente: [{id, quando, cartelle}]."""
@@ -264,7 +266,7 @@ class Deposito:
             if m.get("struct_type") == "node" and m["path"] == percorso:
                 tipo = m["type"]
         if tipo not in ("file", "dir"):
-            raise Errore("In quel giorno non c'era")
+            raise Errore(trad("In quel giorno non c'era"))
         dest = nome_libero(verso, os.path.basename(percorso))
         tmp = tempfile.mkdtemp(prefix=".custodia-", dir=verso)       # stesso disco: lo spostamento finale è istantaneo
         try:
@@ -298,10 +300,10 @@ def frase(codice, testo):
     if "no space left" in t:
         return PIENO
     if "read-only file system" in t:
-        return "Sul disco non si può scrivere"
+        return trad("Sul disco non si può scrivere")
     if "input/output error" in t or "no such device" in t:
-        return "Il disco non risponde: forse è stato scollegato"
-    return ERRORI.get(codice) or "Copia non riuscita"
+        return trad("Il disco non risponde: forse è stato scollegato")
+    return ERRORI.get(codice) or trad("Copia non riuscita")
 
 
 # ---------------------------------------------------------------- insieme
@@ -319,14 +321,14 @@ def collegato(c=None):
 def copia_ora(avanza=lambda f: None):
     c = conf()
     if not c.get("disco"):
-        raise Errore("Custodia non è ancora accesa")
+        raise Errore(trad("Custodia non è ancora accesa"))
     d = collegato(c)
     if not d:
-        raise Errore("Collega il disco «%s»" % c.get("nome", "della Custodia"))
+        raise Errore(trad("Collega il disco «%s»") % c.get("nome", trad("della Custodia")))
     d = apri_disco(d)
     chiave = leggi_chiave(c["disco"])
     if not chiave:
-        raise Errore("Nel portafoglio non c'è la chiave: riscrivila dal foglio di recupero")
+        raise Errore(trad("Nel portafoglio non c'è la chiave: riscrivila dal foglio di recupero"))
     dep = Deposito(os.path.join(d["dove"], CARTELLA), chiave)
     cartelle = c.get("cartelle") or cartelle_di_serie()
     try:
@@ -339,7 +341,7 @@ def copia_ora(avanza=lambda f: None):
             dep._fai("prune")                                # i resti delle copie interrotte: «forget» da solo non li toglie
             r = dep.copia(cartelle, avanza)
         except Errore:
-            raise Errore("Il disco è pieno: libera spazio o usane uno più grande")
+            raise Errore(trad("Il disco è pieno: libera spazio o usane uno più grande"))
     c = conf()
     c.update(ultima=int(time.time()), completa=r["completa"], saltati=r["saltati"])
     core.save_json(CONF, c)
@@ -373,7 +375,7 @@ class Blocco:
             fcntl.flock(self.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             self.f.close()
-            raise Errore("Un'altra copia è già in corso")
+            raise Errore(trad("Un'altra copia è già in corso"))
 
     def __exit__(self, *_a):
         self.f.close()
@@ -424,15 +426,15 @@ def scheda(ev):
     """La copia finita, come scheda dell'isola."""
     from tools import island
     base = {"kind": "custodia", "color": "", "sempre": True, "durata": 7000, "icon": "mochaglass-custodia", "detail": "", "actions": []}
-    apri = [{"id": "custodia-apri", "label": "Apri Custodia"}]
+    apri = [{"id": "custodia-apri", "label": trad("Apri Custodia")}]
     if ev["fase"] == "errore":
-        return dict(base, label="Copia non riuscita", sub=ev["testo"], actions=apri, durata=12000)
+        return dict(base, label=trad("Copia non riuscita"), sub=ev["testo"], actions=apri, durata=12000)
     if ev["fase"] == "fatta":
         n = ev["nuovi"] + ev["cambiati"]
         if not ev["completa"]:
-            return dict(base, label="Copia fatta, ma non tutta", sub="Alcuni file non si possono leggere", actions=apri, durata=12000)
-        return dict(base, label="Copia fatta. Puoi staccare il disco" if ev.get("staccabile") else "Copia fatta",
-                    sub=("%d file  ·  %s" % (n, island.peso(ev["scritti"]))) if n else "Niente di nuovo da salvare")
+            return dict(base, label=trad("Copia fatta, ma non tutta"), sub=trad("Alcuni file non si possono leggere"), actions=apri, durata=12000)
+        return dict(base, label=trad("Copia fatta. Puoi staccare il disco") if ev.get("staccabile") else trad("Copia fatta"),
+                    sub=(trad("%d file  ·  %s") % (n, island.peso(ev["scritti"]))) if n else trad("Niente di nuovo da salvare"))
     return None
 
 
@@ -445,20 +447,20 @@ def foglio(chiave, nome):
         os.remove(p)
     os.close(os.open(p, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
     w = QPdfWriter(p)
-    w.setTitle("Custodia: foglio di recupero")
+    w.setTitle(trad("Custodia: foglio di recupero"))
     w.setResolution(150)
     w.setPageLayout(QPageLayout(QPageSize(QPageSize.A4), QPageLayout.Portrait, QMarginsF(20, 20, 20, 20), QPageLayout.Millimeter))
     q = QPainter(w)
     y, largo = 0, w.width()
     g = chiave.split("-")
     for testo, punti, tipo, peso, dopo in (
-            ("Custodia: foglio di recupero", 22, "Inter", QFont.Bold, 40),
-            ("Disco: %s  ·  %s" % (nome, time.strftime("%d/%m/%Y")), 12, "Inter", QFont.Normal, 60),
+            (trad("Custodia: foglio di recupero"), 22, "Inter", QFont.Bold, 40),
+            (trad("Disco: %s  ·  %s") % (nome, time.strftime(trad("%d/%m/%Y"))), 12, "Inter", QFont.Normal, 60),
             ("-".join(g[:4]) + "-\n" + "-".join(g[4:]), 22, "JetBrains Mono", QFont.Bold, 60),
-            ("Questa chiave apre le tue copie. Senza, i file salvati non si leggono più: non può recuperarla nessuno. "
-             "Tieni il foglio lontano dal disco.", 12, "Inter", QFont.Normal, 30),
-            ("Su un altro PC con Mocha OS: collega il disco, apri Custodia e scrivi la chiave.\n"
-             "Su un PC qualsiasi: programma restic, cartella «%s» del disco." % CARTELLA, 12, "Inter", QFont.Normal, 0)):
+            (trad("Questa chiave apre le tue copie. Senza, i file salvati non si leggono più: non può recuperarla nessuno. "
+             "Tieni il foglio lontano dal disco."), 12, "Inter", QFont.Normal, 30),
+            (trad("Su un altro PC con Mocha OS: collega il disco, apri Custodia e scrivi la chiave.\n"
+             "Su un PC qualsiasi: programma restic, cartella «%s» del disco.") % CARTELLA, 12, "Inter", QFont.Normal, 0)):
         q.setFont(QFont(tipo, punti, peso))
         r = q.drawText(QRectF(0, y, largo, 2000), Qt.TextWordWrap, testo)
         y += r.height() + dopo
@@ -493,18 +495,18 @@ def finestra(percorso=""):
                         self.esito.emit(str(e), False)
                     except Exception as e:
                         print("custodia:", type(e).__name__, e, file=sys.stderr, flush=True)
-                        self.esito.emit("Qualcosa non è andato", False)
+                        self.esito.emit(trad("Qualcosa non è andato"), False)
             threading.Thread(target=giro, daemon=True).start()
 
         def _dep(self):
             c = conf()
             d = collegato(c)
             if not d:
-                raise Errore("Collega il disco «%s»" % c.get("nome", "della Custodia"))
+                raise Errore(trad("Collega il disco «%s»") % c.get("nome", trad("della Custodia")))
             d = apri_disco(d)
             k = leggi_chiave(c["disco"])
             if not k:
-                raise Errore("Nel portafoglio non c'è la chiave: spegni Custodia e riaccendila col foglio di recupero")
+                raise Errore(trad("Nel portafoglio non c'è la chiave: spegni Custodia e riaccendila col foglio di recupero"))
             return Deposito(os.path.join(d["dove"], CARTELLA), k)
 
         def _stato(self):
@@ -512,7 +514,7 @@ def finestra(percorso=""):
             lst = dischi()
             for d in lst:
                 d["custodia"] = bool(d["dove"]) and os.path.isfile(os.path.join(d["dove"], CARTELLA, "config"))
-                d["spazio"] = "" if not d["dove"] else "%d GB liberi" % (d["libero"] // 10**9) if d["libero"] >= 10**9 else "%d MB liberi" % (d["libero"] // 10**6)
+                d["spazio"] = "" if not d["dove"] else trad("%d GB liberi") % (d["libero"] // 10**9) if d["libero"] >= 10**9 else trad("%d MB liberi") % (d["libero"] // 10**6)
             self.stato.emit({"accesa": bool(c.get("disco")), "nome": c.get("nome", ""), "ultima": c.get("ultima", 0) * 1000,
                              "completa": c.get("completa", True), "collegato": any(d["uuid"] == c.get("disco") for d in lst), "dischi": lst,
                              "cartelle": [os.path.basename(x) for x in (c.get("cartelle") or cartelle_di_serie()) if "/.config/" not in x]})
@@ -531,7 +533,7 @@ def finestra(percorso=""):
             def fai():
                 d = next((x for x in dischi() if x["uuid"] == uuid), None)
                 if not d:
-                    raise Errore("Il disco non c'è più")
+                    raise Errore(trad("Il disco non c'è più"))
                 d = apri_disco(d)
                 k = pulisci_chiave(chiave) if chiave else nuova_chiave()
                 dep = Deposito(os.path.join(d["dove"], CARTELLA), k)
@@ -539,14 +541,14 @@ def finestra(percorso=""):
                     dep.giorni()                             # la chiave giusta apre, quella sbagliata lo dice qui
                 elif dep.esiste():
                     self._stato()                            # adesso il disco è aperto: l'elenco mostra «Riapri»
-                    raise Errore("Su questo disco c'è già una Custodia: serve la sua chiave")
+                    raise Errore(trad("Su questo disco c'è già una Custodia: serve la sua chiave"))
                 if not salva_chiave(uuid, k):                # prima la chiave al sicuro, poi il deposito
-                    raise Errore("Il portafoglio non ha salvato la chiave: sbloccalo e riprova")
+                    raise Errore(trad("Il portafoglio non ha salvato la chiave: sbloccalo e riprova"))
                 if not chiave:
                     try:
                         dep.crea()
                     except OSError:
-                        raise Errore("Sul disco non si può scrivere")
+                        raise Errore(trad("Sul disco non si può scrivere"))
                 core.save_json(CONF, {"disco": uuid, "nome": d["nome"], "cartelle": cartelle_di_serie(), "ultima": 0})
                 self._chiave, self._nome = k, d["nome"]
                 if not chiave:
@@ -572,7 +574,7 @@ def finestra(percorso=""):
                 c = conf()
                 self._chiave, self._nome = leggi_chiave(c.get("disco", "")), c.get("nome", "")
                 if not self._chiave:
-                    raise Errore("Nel portafoglio non c'è la chiave")
+                    raise Errore(trad("Nel portafoglio non c'è la chiave"))
                 self.chiave.emit(self._chiave)
             self._in_fondo(fai)
 
@@ -583,7 +585,7 @@ def finestra(percorso=""):
                     r = copia_e_racconta(self.avanza.emit)
                 finally:
                     self.avanza.emit(-1.0)
-                self.esito.emit("Copia fatta" if r["completa"] else "Copia fatta, ma alcuni file non si possono leggere", r["completa"])
+                self.esito.emit(trad("Copia fatta") if r["completa"] else trad("Copia fatta, ma alcuni file non si possono leggere"), r["completa"])
                 self._stato()
                 self.giorni.emit(self._dep().giorni())
             self._in_fondo(fai)
@@ -604,7 +606,7 @@ def finestra(percorso=""):
         def riprendi(self, ident, p):
             def fai():
                 nuovo = self._dep().riprendi(ident, p)
-                self.esito.emit("Ripreso: " + os.path.basename(nuovo), True)
+                self.esito.emit(trad("Ripreso: ") + os.path.basename(nuovo), True)
                 subprocess.Popen(["dolphin", "--select", nuovo], start_new_session=True,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             self._in_fondo(fai)

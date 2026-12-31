@@ -11,6 +11,9 @@ import time
 import uuid
 
 import core
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 FILE = os.path.join(core.HOME, ".local/share/mochaglass-notes/note.json")
 
@@ -47,7 +50,7 @@ def main(cmd, args):
     if cmd == "nota":
         if args:
             save(add(load(), " ".join(args)))
-            core.osd("Nota salvata", "knotes")
+            core.osd(trad("Nota salvata"), "knotes")
             return 0
         cmd = "note"
     if args[:1] == ["spunta"] and len(args) > 1:

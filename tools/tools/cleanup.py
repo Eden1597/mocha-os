@@ -11,20 +11,25 @@ import threading
 import time
 
 import core
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import cartella, trad  # noqa: E402
 
 H = core.HOME
 CACHES = [  # (etichetta, percorso, nota)
-    ("Miniature delle immagini", os.path.join(H, ".cache/thumbnails"), "Si ricreano quando apri le cartelle"),
-    ("Cache di Firefox", os.path.join(H, ".cache/mozilla"), "Pagine e immagini già viste"),
-    ("Cache di Firefox (Flatpak)", os.path.join(H, ".var/app/org.mozilla.firefox/cache"), "Pagine e immagini già viste"),
-    ("Cache di Chrome/Chromium", os.path.join(H, ".cache/google-chrome"), "Pagine e immagini già viste"),
-    ("Cache di Chromium", os.path.join(H, ".cache/chromium"), "Pagine e immagini già viste"),
-    ("Cache di Steam (pagine del negozio)", os.path.join(H, ".steam/steam/appcache/httpcache"), "Si riscarica quando serve"),
-    ("Cache dei pacchetti Python/npm", os.path.join(H, ".cache/pip"), "Si riscarica quando serve"),
-    ("Cache di npm", os.path.join(H, ".npm/_cacache"), "Si riscarica quando serve"),
-    ("Cache di Mocha OS", os.path.join(H, ".cache/mochaglass-tools"), "Sfondi sfocati e anteprime"),
+    (trad("Miniature delle immagini"), os.path.join(H, ".cache/thumbnails"), trad("Si ricreano quando apri le cartelle")),
+    (trad("Cache di Firefox"), os.path.join(H, ".cache/mozilla"), trad("Pagine e immagini già viste")),
+    (trad("Cache di Firefox (Flatpak)"), os.path.join(H, ".var/app/org.mozilla.firefox/cache"), trad("Pagine e immagini già viste")),
+    (trad("Cache di Chrome/Chromium"), os.path.join(H, ".cache/google-chrome"), trad("Pagine e immagini già viste")),
+    (trad("Cache di Chromium"), os.path.join(H, ".cache/chromium"), trad("Pagine e immagini già viste")),
+    (trad("Cache di Steam (pagine del negozio)"), os.path.join(H, ".steam/steam/appcache/httpcache"), trad("Si riscarica quando serve")),
+    (trad("Cache dei pacchetti Python/npm"), os.path.join(H, ".cache/pip"), trad("Si riscarica quando serve")),
+    (trad("Cache di npm"), os.path.join(H, ".npm/_cacache"), trad("Si riscarica quando serve")),
+    (trad("Cache di Mocha OS"), os.path.join(H, ".cache/mochaglass-tools"), trad("Sfondi sfocati e anteprime")),
 ]
-SCAN = ["Scaricati", "Documenti", "Immagini", "Video", "Musica", "Desktop", "Downloads", "Documents", "Pictures"]
+SCAN = [trad("Scaricati"), trad("Documenti"), trad("Immagini"), trad("Video"), trad("Musica"), "Desktop", "Downloads", "Documents", "Pictures"]
+SCAN = list(dict.fromkeys([os.path.relpath(cartella(n, r), H) for n, r in (("DOWNLOAD", trad("Scaricati")), ("DOCUMENTS", trad("Documenti")), ("PICTURES", trad("Immagini")),
+                                                                            ("VIDEOS", trad("Video")), ("MUSIC", trad("Musica")), ("DESKTOP", trad("Scrivania")))] + SCAN))
 
 
 def size_of(path):
@@ -42,7 +47,7 @@ def human(n):
     for unit, div in (("GB", 1e9), ("MB", 1e6), ("KB", 1e3)):
         if n >= div:
             return ("%.1f %s" % (n / div, unit)).replace(".", ",")
-    return "%d byte" % n
+    return trad("%d byte") % n
 
 
 # ------------------------------------------------------------------ logica (testata)
@@ -122,13 +127,13 @@ def analyse():
     trash = os.path.join(H, ".local/share/Trash")
     s = size_of(os.path.join(trash, "files")) if os.path.isdir(trash) else 0
     if s > 0:
-        items.append({"id": "trash", "kind": "trash", "title": "Svuota il Cestino", "detail": "Definitivo: non si torna indietro",
+        items.append({"id": "trash", "kind": "trash", "title": trad("Svuota il Cestino"), "detail": trad("Definitivo: non si torna indietro"),
                       "size": s, "sizeText": human(s), "icon": "user-trash-full", "danger": True})
     if shutil.which("flatpak"):
         r = subprocess.run(["flatpak", "uninstall", "--unused"], input="n\n", capture_output=True, text=True, timeout=60)
         refs = unused_flatpaks(r.stdout)
         if refs:
-            items.append({"id": "flatpak", "kind": "flatpak", "title": "%d componenti Flatpak non più usati" % len(refs),
+            items.append({"id": "flatpak", "kind": "flatpak", "title": trad("%d componenti Flatpak non più usati") % len(refs),
                           "detail": ", ".join(r.split("/")[0] if "/" in r else r.split()[0] for r in refs[:3]) + ("…" if len(refs) > 3 else ""),
                           "size": 0, "sizeText": "", "icon": "flatpak-discover", "danger": False})
     files = home_files()
@@ -137,8 +142,8 @@ def analyse():
     groups = duplicate_groups(cand, sha)[:20]
     for s, same in groups:
         extra = same[1:]
-        items.append({"id": "dup:" + "\n".join(extra), "kind": "dup", "title": "Doppione: " + os.path.basename(same[0]),
-                      "detail": "%s in più · tengo %s" % ("1 copia" if len(extra) == 1 else "%d copie" % len(extra), same[0].replace(H, "~")),
+        items.append({"id": "dup:" + "\n".join(extra), "kind": "dup", "title": trad("Doppione: ") + os.path.basename(same[0]),
+                      "detail": trad("%s in più · tengo %s") % (trad("1 copia") if len(extra) == 1 else trad("%d copie") % len(extra), same[0].replace(H, "~")),
                       "size": s * len(extra), "sizeText": human(s * len(extra)), "icon": "edit-copy", "danger": False,
                       "path": same[0]})
     for p, s in big:
@@ -237,8 +242,8 @@ def main(cmd, args):
                 return {"c": False, "voci": []}
             v = spazio.voci(n)
             if percorso == H:                                    # le cartelle nascoste hanno un nome che si capisce
-                chi = {".local": "Programmi e giochi", ".cache": "File temporanei", ".config": "Impostazioni delle app", ".var": "App Flatpak",
-                       ".wine": "Programmi Windows", ".steam": "Steam", ".mozilla": "Firefox"}
+                chi = {".local": trad("Programmi e giochi"), ".cache": trad("File temporanei"), ".config": trad("Impostazioni delle app"), ".var": trad("App Flatpak"),
+                       ".wine": trad("Programmi Windows"), ".steam": "Steam", ".mozilla": "Firefox"}
                 for x in v:
                     if x["nome"] in chi:
                         x["percorso"], x["nome"] = os.path.join(percorso, x["nome"]), "%s (%s)" % (chi[x["nome"]], x["nome"])

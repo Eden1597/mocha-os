@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtQuick.Dialogs
 import org.kde.kirigami as Kirigami
 import Mocha
+import "Lingua.js" as Lingua
 
 QQC2.ApplicationWindow {
     id: win
@@ -44,7 +45,7 @@ QQC2.ApplicationWindow {
     readonly property var visibleParams: {
         const q = query.trim().toLowerCase()
         return win.allParams.filter(p => q !== ""
-            ? (p.label + " " + p.group + " " + p.section + " " + p.id).toLowerCase().indexOf(q) >= 0
+            ? (p.label + " " + p.group + " " + Lingua.t(p.section) + " " + p.id).toLowerCase().indexOf(q) >= 0
             : p.section === section)
     }
     function idsOf(list) { return list.map(p => p.id) }
@@ -67,8 +68,8 @@ QQC2.ApplicationWindow {
     Cornice {
         id: cn
         anchors.fill: parent
-        nome: "Mocha Studio"; cerca: "Cerca una regolazione"
-        voci: studio.sections.map(s => ({ id: s, title: s === "Orologio della scrivania" ? "Orologio" : s, sym: win.segni[s] || "configure-symbolic", gruppo: win.gruppi[s] || "", conto: studio.changedCounts[s] || 0 }))
+        nome: "Mocha Studio"; cerca: Lingua.t("Cerca una regolazione")
+        voci: studio.sections.map(s => ({ id: s, title: s === "Orologio della scrivania" ? Lingua.t("Orologio") : Lingua.t(s), sym: win.segni[s] || "configure-symbolic", gruppo: Lingua.t(win.gruppi[s] || ""), conto: studio.changedCounts[s] || 0 }))
         scelta: win.query === "" ? win.section : ""
         onQueryChanged: win.query = query
         onVai: id => { query = ""; win.section = id }
@@ -79,15 +80,15 @@ QQC2.ApplicationWindow {
         anchors { left: parent.left; right: parent.right; top: parent.top }
         height: 52
         segno: win.query !== "" ? "search-symbolic" : win.segni[win.section] || "configure-symbolic"
-        titolo: win.query !== "" ? (win.visibleParams.length ? "Risultati" : "Nessun risultato") : win.section
-        sotto: win.query !== "" ? "Per «" + win.query + "»" : win.regolazioni ? studio.status
-             : ({ "Temi": "Sfondo, colore, forma delle icone e suoni, tutti insieme", "Sfondi": "Uno per tutti gli schermi, o uno per ciascuno", "Store e avvio": "Aggiornamenti, copie del sistema e aspetto dell'avvio",
-                  "Sicurezza e rete": "Ogni cambio chiede la password, poi per qualche minuto non la richiede", "Check-up": "Disco, aggiornamenti, servizi, firewall e Mocha OS" })[win.section] || ""
+        titolo: win.query !== "" ? (win.visibleParams.length ? Lingua.t("Risultati") : Lingua.t("Nessun risultato")) : Lingua.t(win.section)
+        sotto: win.query !== "" ? Lingua.t("Per «%1»", win.query) : win.regolazioni ? studio.status
+             : ({ "Temi": Lingua.t("Sfondo, colore, forma delle icone e suoni, tutti insieme"), "Sfondi": Lingua.t("Uno per tutti gli schermi, o uno per ciascuno"), "Store e avvio": Lingua.t("Aggiornamenti, copie del sistema e aspetto dell'avvio"),
+                  "Sicurezza e rete": Lingua.t("Ogni cambio chiede la password, poi per qualche minuto non la richiede"), "Check-up": Lingua.t("Disco, aggiornamenti, servizi, firewall e Mocha OS") })[win.section] || ""
         onChiudi: win.close()
         QQC2.ToolButton { icon.name: "edit-undo"; enabled: studio.canUndo; onClicked: studio.undo()
-                          Accessible.name: "Annulla"; QQC2.ToolTip.text: "Annulla (Ctrl+Z)"; QQC2.ToolTip.visible: hovered }
+                          Accessible.name: Lingua.t("Annulla"); QQC2.ToolTip.text: Lingua.t("Annulla (Ctrl+Z)"); QQC2.ToolTip.visible: hovered }
         QQC2.ToolButton { icon.name: "edit-redo"; enabled: studio.canRedo; onClicked: studio.redo()
-                          Accessible.name: "Ripeti"; QQC2.ToolTip.text: "Ripeti (Ctrl+Shift+Z)"; QQC2.ToolTip.visible: hovered }
+                          Accessible.name: Lingua.t("Ripeti"); QQC2.ToolTip.text: Lingua.t("Ripeti (Ctrl+Shift+Z)"); QQC2.ToolTip.visible: hovered }
     }
 
     // ---- l'anteprima, nel posto del protagonista
@@ -103,31 +104,31 @@ QQC2.ApplicationWindow {
             id: diLato
             anchors { left: parent.left; leftMargin: 22; top: parent.top; topMargin: 20; bottom: parent.bottom; bottomMargin: 20 }
             width: Math.max(230, parent.width * 0.34); spacing: 8
-            Txt { Layout.fillWidth: true; text: "Anteprima"; size: 13; color: Theme.alpha(Theme.crust, 0.82) }
+            Txt { Layout.fillWidth: true; text: Lingua.t("Anteprima"); size: 13; color: Theme.alpha(Theme.crust, 0.82) }
             Txt { Layout.fillWidth: true; wrapMode: Text.Wrap; maximumLineCount: 2; size: 28; display: true; font.weight: Font.Bold; color: Theme.crust
-                  text: studio.busy ? "Applico…" : studio.liveMode ? "Dal vivo" : studio.pendingCount === 0 ? "Tutto applicato" : studio.pendingCount === 1 ? "1 modifica da applicare" : studio.pendingCount + " modifiche da applicare" }
+                  text: studio.busy ? Lingua.t("Applico…") : studio.liveMode ? Lingua.t("Dal vivo") : studio.pendingCount === 0 ? Lingua.t("Tutto applicato") : studio.pendingCount === 1 ? Lingua.t("1 modifica da applicare") : Lingua.t("%1 modifiche da applicare", studio.pendingCount) }
             Txt { Layout.fillWidth: true; Layout.fillHeight: true; verticalAlignment: Text.AlignTop; wrapMode: Text.WordWrap; size: 13; color: Theme.alpha(Theme.crust, 0.86)
                   text: aiuti[anteprima.sec] || ""
                   readonly property var aiuti: ({
-                      "Schermata di blocco": "Orologio, data, secondi e aurora sono disegnati con gli stessi file della schermata di blocco vera. Campo password e avatar sono un'imitazione: per vederli dal vero usa «Prova blocco»: si esce con la tua password.",
-                      "Generale": "Il numero accanto a ogni sezione conta i valori diversi da Mocha OS. L'accento mostrato è quello che otterrai: con l'origine automatica dipende dallo sfondo del momento. Un colore fisso troppo scuro viene schiarito, così le scritte si leggono.",
-                      "Impostazioni rapide": "Puoi passare col mouse e cliccare sui riquadri per provare gli effetti.",
-                      "Menu e Hover": "Passa col mouse sulle icone per provare gli effetti; «Riproduci» mostra l'apertura.",
-                      "Tema e finestre": "I pulsanti della finestra provano gli effetti: − riduce a icona, ✕ chiude, □ riapre. Trascina la barra del titolo per provare la trasparenza durante lo spostamento.",
-                      "Pannelli e dock": "Passa col mouse sulle icone del dock per provare lo zoom.",
-                      "Icone": "Scegli una forma: vale per tutte le app. Nel dock le icone passano da una forma all'altra.",
-                      "Widget del desktop": "Così appariranno i widget sul tuo sfondo. Uno stile scelto in «Un widget diverso dagli altri» vale solo per quel widget.",
-                      "Modalità": "Le modalità si accendono dalle Impostazioni rapide. Le modifiche valgono dalla prossima volta che ne accendi una."
+                      "Schermata di blocco": Lingua.t("Orologio, data, secondi e aurora sono disegnati con gli stessi file della schermata di blocco vera. Campo password e avatar sono un'imitazione: per vederli dal vero usa «Prova blocco»: si esce con la tua password."),
+                      "Generale": Lingua.t("Il numero accanto a ogni sezione conta i valori diversi da Mocha OS. L'accento mostrato è quello che otterrai: con l'origine automatica dipende dallo sfondo del momento. Un colore fisso troppo scuro viene schiarito, così le scritte si leggono."),
+                      "Impostazioni rapide": Lingua.t("Puoi passare col mouse e cliccare sui riquadri per provare gli effetti."),
+                      "Menu e Hover": Lingua.t("Passa col mouse sulle icone per provare gli effetti; «Riproduci» mostra l'apertura."),
+                      "Tema e finestre": Lingua.t("I pulsanti della finestra provano gli effetti: − riduce a icona, ✕ chiude, □ riapre. Trascina la barra del titolo per provare la trasparenza durante lo spostamento."),
+                      "Pannelli e dock": Lingua.t("Passa col mouse sulle icone del dock per provare lo zoom."),
+                      "Icone": Lingua.t("Scegli una forma: vale per tutte le app. Nel dock le icone passano da una forma all'altra."),
+                      "Widget del desktop": Lingua.t("Così appariranno i widget sul tuo sfondo. Uno stile scelto in «Un widget diverso dagli altri» vale solo per quel widget."),
+                      "Modalità": Lingua.t("Le modalità si accendono dalle Impostazioni rapide. Le modifiche valgono dalla prossima volta che ne accendi una.")
                   }) }
             Flow {
                 Layout.fillWidth: true; spacing: 8
-                Btn { visible: !studio.liveMode && studio.pendingCount > 0; inverso: true; primary: true; text: "Applica"; enabled: !studio.busy; opacity: enabled ? 1 : 0.45; onClicked: studio.applyDraft() }
-                Btn { visible: !studio.liveMode && studio.pendingCount > 0; inverso: true; text: "Scarta"; enabled: !studio.busy; opacity: enabled ? 1 : 0.45; onClicked: studio.discardDraft() }
-                Btn { visible: ["Impostazioni rapide", "Menu e Hover", "Tema e finestre"].includes(anteprima.sec); inverso: true; text: "Riproduci"
+                Btn { visible: !studio.liveMode && studio.pendingCount > 0; inverso: true; primary: true; text: Lingua.t("Applica"); enabled: !studio.busy; opacity: enabled ? 1 : 0.45; onClicked: studio.applyDraft() }
+                Btn { visible: !studio.liveMode && studio.pendingCount > 0; inverso: true; text: Lingua.t("Scarta"); enabled: !studio.busy; opacity: enabled ? 1 : 0.45; onClicked: studio.discardDraft() }
+                Btn { visible: ["Impostazioni rapide", "Menu e Hover", "Tema e finestre"].includes(anteprima.sec); inverso: true; text: Lingua.t("Riproduci")
                       onClicked: anteprima.sec === "Tema e finestre" ? winPv.play("open") : anteprima.sec === "Impostazioni rapide" ? qtPv.play() : menuPv.play() }
-                Btn { visible: anteprima.sec === "Menu e Hover"; inverso: true; text: menuTabs.currentIndex === 1 ? "Guarda il menu" : "Guarda Hover"; onClicked: menuTabs.currentIndex = 1 - menuTabs.currentIndex }
-                Btn { visible: anteprima.sec === "Schermata di blocco"; inverso: true; text: awake.checked ? "Guarda a riposo" : "Guarda al risveglio"; onClicked: awake.checked = !awake.checked }
-                Btn { visible: anteprima.sec === "Schermata di blocco"; inverso: true; text: "Prova blocco"; onClicked: studio.testLock() }
+                Btn { visible: anteprima.sec === "Menu e Hover"; inverso: true; text: menuTabs.currentIndex === 1 ? Lingua.t("Guarda il menu") : Lingua.t("Guarda Hover"); onClicked: menuTabs.currentIndex = 1 - menuTabs.currentIndex }
+                Btn { visible: anteprima.sec === "Schermata di blocco"; inverso: true; text: awake.checked ? Lingua.t("Guarda a riposo") : Lingua.t("Guarda al risveglio"); onClicked: awake.checked = !awake.checked }
+                Btn { visible: anteprima.sec === "Schermata di blocco"; inverso: true; text: Lingua.t("Prova blocco"); onClicked: studio.testLock() }
             }
         }
         QtObject { id: menuTabs; property int currentIndex: 0 }
@@ -285,13 +286,13 @@ QQC2.ApplicationWindow {
                                 Layout.bottomMargin: 4
                                 QQC2.Label {
                                     Layout.fillWidth: true
-                                    text: win.query !== "" ? card.modelData : card.modelData.split(" › ")[1]
+                                    text: win.query !== "" ? Lingua.t(card.modelData.split(" › ")[0]) + " › " + card.modelData.split(" › ")[1] : card.modelData.split(" › ")[1]
                                     color: win.accent; font.weight: Font.DemiBold; font.pointSize: 10.5
                                 }
                                 QQC2.ToolButton {
                                     icon.name: "edit-reset"; display: QQC2.AbstractButton.IconOnly
                                     onClicked: studio.reset(win.idsOf(card.items))
-                                    QQC2.ToolTip.text: "Ripristina questo gruppo"; QQC2.ToolTip.visible: hovered
+                                    QQC2.ToolTip.text: Lingua.t("Ripristina questo gruppo"); QQC2.ToolTip.visible: hovered
                                 }
                             }
                             Repeater {
@@ -309,7 +310,7 @@ QQC2.ApplicationWindow {
                                     Kirigami.Icon { implicitWidth: 16; implicitHeight: 16; isMask: true; color: win.accent
                                                     source: card.open ? "arrow-down" : "arrow-right" }
                                     QQC2.Label { Layout.fillWidth: true; color: win.accent; font.pointSize: 9.5
-                                                 text: "Opzioni avanzate (" + card.adv.length + ")" + (card.advChanged ? "  ·  " + card.advChanged + " cambiate" : "") }
+                                                 text: (card.advChanged ? Lingua.t("Opzioni avanzate (%1)  ·  %2 cambiate", card.adv.length, card.advChanged) : Lingua.t("Opzioni avanzate (%1)", card.adv.length)) }
                                 }
                                 MouseArea { id: advMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                             onClicked: card.open = !card.open }
@@ -334,51 +335,51 @@ QQC2.ApplicationWindow {
         visible: win.regolazioni || win.temiMode || studio.pendingCount > 0      // le altre pagine hanno i loro pulsanti
         height: visible ? 40 : 0
         spacing: 8
-            QQC2.Label { text: "Profilo"; color: Theme.subtext }
+            QQC2.Label { text: Lingua.t("Profilo"); color: Theme.subtext }
             QQC2.ComboBox {
                 id: profileBox
                 Layout.preferredWidth: win.stretta ? 180 : 220
                 model: studio.profiles
                 currentIndex: studio.profiles.indexOf(studio.activeProfile)
-                displayText: studio.activeProfile ? studio.activeProfile + (studio.dirty ? " (modificato)" : "") : "Nessun profilo"
+                displayText: studio.activeProfile ? studio.activeProfile + (studio.dirty ? Lingua.t(" (modificato)") : "") : Lingua.t("Nessun profilo")
                 onActivated: i => {
                     const n = studio.profiles[i]
                     if (studio.dirty) { confirmLoad.target = n; confirmLoad.open() } else studio.loadProfile(n)
                 }
             }
-            QQC2.Button { icon.name: "document-save"; text: "Salva"; display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; enabled: studio.dirty || !studio.activeProfile
+            QQC2.Button { icon.name: "document-save"; text: Lingua.t("Salva"); display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; enabled: studio.dirty || !studio.activeProfile
                           onClicked: studio.activeProfile ? studio.saveProfile(studio.activeProfile) : saveAs.open()
-                          QQC2.ToolTip.text: "Salva"; QQC2.ToolTip.visible: hovered && win.stretta }
-            QQC2.Button { icon.name: "document-save-as"; text: "Salva come…"; display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; onClicked: saveAs.open()
-                          QQC2.ToolTip.text: "Salva come…"; QQC2.ToolTip.visible: hovered && win.stretta }
+                          QQC2.ToolTip.text: Lingua.t("Salva"); QQC2.ToolTip.visible: hovered && win.stretta }
+            QQC2.Button { icon.name: "document-save-as"; text: Lingua.t("Salva come…"); display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; onClicked: saveAs.open()
+                          QQC2.ToolTip.text: Lingua.t("Salva come…"); QQC2.ToolTip.visible: hovered && win.stretta }
             QQC2.ToolButton {
                 icon.name: "overflow-menu"; onClicked: profMenu.popup()
-                QQC2.ToolTip.text: "Altre azioni sui profili"; QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.text: Lingua.t("Altre azioni sui profili"); QQC2.ToolTip.visible: hovered
                 QQC2.Menu {
                     id: profMenu
-                    QQC2.MenuItem { text: "Duplica profilo…"; icon.name: "edit-copy"; enabled: !!studio.activeProfile; onTriggered: { nameDlg.mode = "dup"; nameDlg.open() } }
-                    QQC2.MenuItem { text: "Rinomina profilo…"; icon.name: "edit-rename"; enabled: !!studio.activeProfile; onTriggered: { nameDlg.mode = "ren"; nameDlg.open() } }
-                    QQC2.MenuItem { text: "Elimina profilo"; icon.name: "edit-delete"; enabled: !!studio.activeProfile; onTriggered: confirmDelete.open() }
+                    QQC2.MenuItem { text: Lingua.t("Duplica profilo…"); icon.name: "edit-copy"; enabled: !!studio.activeProfile; onTriggered: { nameDlg.mode = "dup"; nameDlg.open() } }
+                    QQC2.MenuItem { text: Lingua.t("Rinomina profilo…"); icon.name: "edit-rename"; enabled: !!studio.activeProfile; onTriggered: { nameDlg.mode = "ren"; nameDlg.open() } }
+                    QQC2.MenuItem { text: Lingua.t("Elimina profilo"); icon.name: "edit-delete"; enabled: !!studio.activeProfile; onTriggered: confirmDelete.open() }
                     QQC2.MenuSeparator {}
-                    QQC2.MenuItem { text: "Esporta profilo…"; icon.name: "document-export"; enabled: !!studio.activeProfile && !studio.dirty; onTriggered: exportDlg.open() }
-                    QQC2.MenuItem { text: "Importa profilo…"; icon.name: "document-import"; onTriggered: importDlg.open() }
+                    QQC2.MenuItem { text: Lingua.t("Esporta profilo…"); icon.name: "document-export"; enabled: !!studio.activeProfile && !studio.dirty; onTriggered: exportDlg.open() }
+                    QQC2.MenuItem { text: Lingua.t("Importa profilo…"); icon.name: "document-import"; onTriggered: importDlg.open() }
                     QQC2.MenuSeparator {}
-                    QQC2.MenuItem { text: "Annulla le modifiche non salvate"; icon.name: "edit-undo"; enabled: studio.dirty; onTriggered: studio.revert([]) }
-                    QQC2.MenuItem { text: "Riapplica tutto"; icon.name: "view-refresh"; onTriggered: studio.applyAll() }
-                    QQC2.MenuItem { text: "Ripristina Mocha OS originale…"; icon.name: "edit-reset"; onTriggered: confirmOriginal.open() }
+                    QQC2.MenuItem { text: Lingua.t("Annulla le modifiche non salvate"); icon.name: "edit-undo"; enabled: studio.dirty; onTriggered: studio.revert([]) }
+                    QQC2.MenuItem { text: Lingua.t("Riapplica tutto"); icon.name: "view-refresh"; onTriggered: studio.applyAll() }
+                    QQC2.MenuItem { text: Lingua.t("Ripristina Mocha OS originale…"); icon.name: "edit-reset"; onTriggered: confirmOriginal.open() }
                 }
             }
             Item { Layout.fillWidth: true }
             QQC2.Switch {
-                text: "Dal vivo"
+                text: Lingua.t("Dal vivo")
                 checked: studio.liveMode
                 onToggled: studio.liveMode = checked
-                QQC2.ToolTip.text: "Acceso: ogni modifica va subito sul desktop (più lento).\nSpento: regoli nell'anteprima e premi Applica."
+                QQC2.ToolTip.text: Lingua.t("Acceso: ogni modifica va subito sul desktop (più lento).\nSpento: regoli nell'anteprima e premi Applica.")
                 QQC2.ToolTip.visible: hovered
             }
-            Btn { visible: win.regolazioni && win.query === ""; text: "Rimetti la sezione"; onClicked: studio.reset(win.idsOf(win.visibleParams)) }
-            Btn { visible: !win.inTesta && !studio.liveMode && studio.pendingCount > 0; text: "Scarta"; enabled: !studio.busy; opacity: enabled ? 1 : 0.45; onClicked: studio.discardDraft() }
-            Btn { visible: !win.inTesta && !studio.liveMode && studio.pendingCount > 0; primary: !win.wallsMode; text: studio.busy ? "Applico…" : "Applica (" + studio.pendingCount + ")"; enabled: !studio.busy; opacity: enabled ? 1 : 0.45; onClicked: studio.applyDraft() }
+            Btn { visible: win.regolazioni && win.query === ""; text: Lingua.t("Rimetti la sezione"); onClicked: studio.reset(win.idsOf(win.visibleParams)) }
+            Btn { visible: !win.inTesta && !studio.liveMode && studio.pendingCount > 0; text: Lingua.t("Scarta"); enabled: !studio.busy; opacity: enabled ? 1 : 0.45; onClicked: studio.discardDraft() }
+            Btn { visible: !win.inTesta && !studio.liveMode && studio.pendingCount > 0; primary: !win.wallsMode; text: studio.busy ? Lingua.t("Applico…") : Lingua.t("Applica (%1)", studio.pendingCount); enabled: !studio.busy; opacity: enabled ? 1 : 0.45; onClicked: studio.applyDraft() }
     }
     }
 
@@ -386,22 +387,22 @@ QQC2.ApplicationWindow {
     function verbo(b, testo, pericolo) { b.text = testo; if ("pericolo" in b) b.pericolo = pericolo }      // con i controlli di KDE «pericolo» non c'è
     QQC2.Dialog {
         id: saveAs
-        title: "Salva come nuovo profilo"
+        title: Lingua.t("Salva come nuovo profilo")
         anchors.centerIn: parent; modal: true
         standardButtons: QQC2.Dialog.Save | QQC2.Dialog.Cancel
-        onOpened: { saveName.text = studio.activeProfile ? studio.activeProfile + " (mio)" : "Il mio profilo"; saveName.selectAll(); saveName.forceActiveFocus() }
+        onOpened: { saveName.text = studio.activeProfile ? Lingua.t("%1 (mio)", studio.activeProfile) : Lingua.t("Il mio profilo"); saveName.selectAll(); saveName.forceActiveFocus() }
         onAccepted: if (saveName.text.trim() !== "") studio.saveProfile(saveName.text.trim())
         QQC2.TextField { id: saveName; implicitWidth: 320; onAccepted: saveAs.accept() }
     }
     QQC2.Dialog {
         id: nameDlg
         property string mode: "dup"
-        title: mode === "dup" ? "Duplica «" + studio.activeProfile + "»" : "Rinomina «" + studio.activeProfile + "»"
+        title: mode === "dup" ? Lingua.t("Duplica «%1»", studio.activeProfile) : Lingua.t("Rinomina «%1»", studio.activeProfile)
         anchors.centerIn: parent; modal: true
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
         // i pulsanti dicono cosa fanno
-        onAboutToShow: standardButton(QQC2.Dialog.Ok).text = mode === "dup" ? "Duplica" : "Rinomina"
-        onOpened: { newName.text = mode === "dup" ? studio.activeProfile + " (copia)" : studio.activeProfile; newName.selectAll(); newName.forceActiveFocus() }
+        onAboutToShow: standardButton(QQC2.Dialog.Ok).text = mode === "dup" ? Lingua.t("Duplica") : Lingua.t("Rinomina")
+        onOpened: { newName.text = mode === "dup" ? Lingua.t("%1 (copia)", studio.activeProfile) : studio.activeProfile; newName.selectAll(); newName.forceActiveFocus() }
         onAccepted: {
             const n = newName.text.trim(); if (n === "") return
             if (mode === "dup") studio.duplicateProfile(studio.activeProfile, n); else studio.renameProfile(studio.activeProfile, n)
@@ -411,26 +412,26 @@ QQC2.ApplicationWindow {
     QQC2.Dialog {
         id: confirmLoad
         property string target
-        title: "Modifiche non salvate"
+        title: Lingua.t("Modifiche non salvate")
         anchors.centerIn: parent; modal: true
         standardButtons: QQC2.Dialog.Yes | QQC2.Dialog.Cancel
         onOpened: standardButton(QQC2.Dialog.Cancel).forceActiveFocus(Qt.TabFocusReason)
-        QQC2.Label { text: "Il profilo «" + studio.activeProfile + "» ha modifiche non salvate.\nCaricando «" + confirmLoad.target + "» andranno perse (puoi sempre annullare con Ctrl+Z)." }
-        Component.onCompleted: win.verbo(standardButton(QQC2.Dialog.Yes), "Carica e perdi le modifiche", true)
+        QQC2.Label { text: Lingua.t("Il profilo «%1» ha modifiche non salvate.\nCaricando «%2» andranno perse (puoi sempre annullare con Ctrl+Z).", studio.activeProfile, confirmLoad.target) }
+        Component.onCompleted: win.verbo(standardButton(QQC2.Dialog.Yes), Lingua.t("Carica e perdi le modifiche"), true)
         onAccepted: studio.loadProfile(target)
         onRejected: profileBox.currentIndex = studio.profiles.indexOf(studio.activeProfile)
     }
     QQC2.Dialog {
         id: confirmClose
-        title: "Modifiche non applicate"
+        title: Lingua.t("Modifiche non applicate")
         anchors.centerIn: parent; modal: true
         standardButtons: QQC2.Dialog.Apply | QQC2.Dialog.Discard | QQC2.Dialog.Cancel
-        QQC2.Label { text: "Ci sono " + studio.pendingCount + " modifiche che non hai ancora applicato al desktop.\nRestano comunque salvate nella bozza e le ritrovi alla prossima apertura." }
+        QQC2.Label { text: Lingua.t("Ci sono %1 modifiche che non hai ancora applicato al desktop.\nRestano comunque salvate nella bozza e le ritrovi alla prossima apertura.", studio.pendingCount) }
         onApplied: { studio.applyDraft(); waitApply.start(); close() }
         onDiscarded: { win.closeOk = true; close(); win.close() }
         Component.onCompleted: {
-            standardButton(QQC2.Dialog.Apply).text = "Applica ed esci"
-            standardButton(QQC2.Dialog.Discard).text = "Esci senza applicare"
+            standardButton(QQC2.Dialog.Apply).text = Lingua.t("Applica ed esci")
+            standardButton(QQC2.Dialog.Discard).text = Lingua.t("Esci senza applicare")
         }
     }
     Timer {  // chiude la finestra quando l'applicazione è finita
@@ -440,35 +441,35 @@ QQC2.ApplicationWindow {
     }
     QQC2.Dialog {
         id: confirmTema
-        title: "Il tema «" + (temi.bozza.nome || "senza nome") + "» non è salvato"
+        title: Lingua.t("Il tema «%1» non è salvato", temi.bozza.nome || Lingua.t("senza nome"))
         anchors.centerIn: parent; modal: true
         standardButtons: QQC2.Dialog.Discard | QQC2.Dialog.Cancel
         onOpened: standardButton(QQC2.Dialog.Cancel).forceActiveFocus(Qt.TabFocusReason)
-        QQC2.Label { text: "Se esci adesso, le scelte fatte vanno perse." }
+        QQC2.Label { text: Lingua.t("Se esci adesso, le scelte fatte vanno perse.") }
         onDiscarded: { close(); temi.chiudi(); win.close() }
         Component.onCompleted: {
-            standardButton(QQC2.Dialog.Discard).text = "Esci senza salvare"
-            standardButton(QQC2.Dialog.Cancel).text = "Torna al tema"
+            standardButton(QQC2.Dialog.Discard).text = Lingua.t("Esci senza salvare")
+            standardButton(QQC2.Dialog.Cancel).text = Lingua.t("Torna al tema")
         }
     }
     QQC2.Dialog {
         id: confirmDelete
-        title: "Eliminare il profilo?"
+        title: Lingua.t("Eliminare il profilo?")
         anchors.centerIn: parent; modal: true
         standardButtons: QQC2.Dialog.Yes | QQC2.Dialog.Cancel
         onOpened: standardButton(QQC2.Dialog.Cancel).forceActiveFocus(Qt.TabFocusReason)
-        Component.onCompleted: win.verbo(standardButton(QQC2.Dialog.Yes), "Elimina", true)
-        QQC2.Label { text: "Il profilo «" + studio.activeProfile + "» verrà eliminato. L'aspetto attuale non cambia." }
+        Component.onCompleted: win.verbo(standardButton(QQC2.Dialog.Yes), Lingua.t("Elimina"), true)
+        QQC2.Label { text: Lingua.t("Il profilo «%1» verrà eliminato. L'aspetto attuale non cambia.", studio.activeProfile) }
         onAccepted: studio.deleteProfile(studio.activeProfile)
     }
     QQC2.Dialog {
         id: confirmOriginal
-        title: "Ripristinare Mocha OS originale?"
+        title: Lingua.t("Ripristinare Mocha OS originale?")
         anchors.centerIn: parent; modal: true
         standardButtons: QQC2.Dialog.Yes | QQC2.Dialog.Cancel
         onOpened: standardButton(QQC2.Dialog.Cancel).forceActiveFocus(Qt.TabFocusReason)
-        Component.onCompleted: win.verbo(standardButton(QQC2.Dialog.Yes), "Ripristina", true)
-        QQC2.Label { text: "Tutti i valori tornano a quelli di partenza e i file di tema, colori ed effetti\nvengono rimessi com'erano al primo avvio dello Studio. I profili salvati restano." }
+        Component.onCompleted: win.verbo(standardButton(QQC2.Dialog.Yes), Lingua.t("Ripristina"), true)
+        QQC2.Label { text: Lingua.t("Tutti i valori tornano a quelli di partenza e i file di tema, colori ed effetti\nvengono rimessi com'erano al primo avvio dello Studio. I profili salvati restano.") }
         onAccepted: studio.restoreOriginal()
     }
     ColorDialog {
@@ -484,17 +485,17 @@ QQC2.ApplicationWindow {
     }
     FileDialog {
         id: exportDlg
-        title: "Esporta profilo"
+        title: Lingua.t("Esporta profilo")
         fileMode: FileDialog.SaveFile
-        nameFilters: ["Profili Mocha OS (*.json)"]
+        nameFilters: [Lingua.t("Profili Mocha OS (*.json)")]
         currentFile: studio.homeUrl + "/" + studio.activeProfile + ".json"
         onAccepted: studio.exportProfile(studio.activeProfile, selectedFile.toString())
     }
     FileDialog {
         id: importDlg
-        title: "Importa profilo"
+        title: Lingua.t("Importa profilo")
         fileMode: FileDialog.OpenFile
-        nameFilters: ["Profili Mocha OS (*.json)"]
+        nameFilters: [Lingua.t("Profili Mocha OS (*.json)")]
         onAccepted: studio.importProfile(selectedFile.toString())
     }
 }

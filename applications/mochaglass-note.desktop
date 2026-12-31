@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Note veloci
-Keywords=note;appunti;promemoria;da fare;lista;todo;
-Comment=Appunti e cose da fare, sempre a portata
+Name=Quick notes
+Name[it]=Note veloci
+Name[es]=Notas rápidas
+Name[de]=Schnellnotizen
+Name[fr]=Notes rapides
+Name[pt_BR]=Notas rápidas
+Keywords=notes;reminders;to do;list;todo;
+Keywords[it]=note;appunti;promemoria;da fare;lista;todo;
+Keywords[es]=notas;recordatorios;tareas;lista;
+Keywords[de]=notizen;erinnerungen;aufgaben;liste;todo;
+Keywords[fr]=notes;rappels;à faire;liste;todo;
+Keywords[pt_BR]=notas;lembretes;tarefas;lista;
+Comment=Notes and things to do, always at hand
+Comment[it]=Appunti e cose da fare, sempre a portata
+Comment[es]=Notas y tareas, siempre a mano
+Comment[de]=Notizen und Aufgaben, immer griffbereit
+Comment[fr]=Notes et choses à faire, toujours à portée
+Comment[pt_BR]=Notas e tarefas, sempre à mão
 Icon=mochaglass-note
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py note
 Categories=Utility;Qt;KDE;

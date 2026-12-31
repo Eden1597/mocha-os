@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Mocha Studio: l'app. Interfaccia QML costruita dallo schema; modifiche applicate dal vivo."""
 import colorsys, json, os, queue, subprocess, sys, threading, warnings
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -56,7 +58,7 @@ class Backend(QObject):
         self.st = Store(self.schema)
         mgstudio.first_run(self.st)
         self.deb = Debouncer(fast_ms=150, heavy_ms=900)
-        self._status = "Pronto"
+        self._status = trad("Pronto")
         self._accent = accent()
         self._busy = 0
         try:
@@ -141,10 +143,10 @@ class Backend(QObject):
     def _on_done(self, res, snap, n):
         res = json.loads(res)
         self._busy = max(0, self._busy - n)
-        ok = {t for t, r in res.items() if not r.startswith("errore")}
+        ok = {t for t, r in res.items() if not engine.fallito(r)}
         self.st.mark_applied([p for p, d in self.schema.params.items() if d["target"] in ok], snap)
         bad = {t: r for t, r in res.items() if not r.startswith("ok")}
-        self._status = ("Applicato: " + ", ".join(engine.LABELS[t] for t in res)) if not bad else \
+        self._status = (trad("Applicato: ") + ", ".join(engine.LABELS[t] for t in res)) if not bad else \
             "; ".join("%s: %s" % (engine.LABELS[t], r) for t, r in bad.items())
         self.statusChanged.emit()
         self.busyChanged.emit()
@@ -327,15 +329,15 @@ class Backend(QObject):
         t = engine.targets_for(self.schema, self.st.pending_ids())
         if t:
             self._enqueue(t)
-            self._say("Applico: " + ", ".join(engine.LABELS[x] for x in engine.ORDER if x in t) + "…")
+            self._say(trad("Applico: ") + ", ".join(engine.LABELS[x] for x in engine.ORDER if x in t) + "…")
         else:
-            self._say("Niente da applicare")
+            self._say(trad("Niente da applicare"))
 
     @Slot()
     def discardDraft(self):
         """Riporta la bozza a ciò che è applicato sul desktop (annullabile)."""
         self._changed(self.st.replace(self.st.applied()))
-        self._say("Modifiche scartate")
+        self._say(trad("Modifiche scartate"))
 
     @Slot("QVariantList")
     def reset(self, ids):
@@ -357,16 +359,16 @@ class Backend(QObject):
     def saveProfile(self, name):
         n = self.st.profile_save(name or None)
         self.profilesChanged.emit()
-        self._say("Profilo salvato: " + n)
+        self._say(trad("Profilo salvato: ") + n)
         return n
 
     @Slot(str)
     def loadProfile(self, name):
         try:
             self._changed(self.st.profile_load(name), now=True)
-            self._say("Profilo caricato: " + name)
+            self._say(trad("Profilo caricato: ") + name)
         except ValueError as e:
-            self._say("Non riesco ad aprire il profilo «%s»: il file sembra rovinato." % name)
+            self._say(trad("Non riesco ad aprire il profilo «%s»: il file sembra rovinato.") % name)
             print(name, e, file=sys.stderr)
 
     @Slot(str)
@@ -390,16 +392,16 @@ class Backend(QObject):
         if not path.endswith(".json"):
             path += ".json"
         self.st.export(name, path)
-        self._say("Esportato in " + path)
+        self._say(trad("Esportato in ") + path)
 
     @Slot(str)
     def importProfile(self, url):
         try:
             n = self.st.import_(QUrl(url).toLocalFile() or url)
             self.profilesChanged.emit()
-            self._say("Importato: " + n)
+            self._say(trad("Importato: ") + n)
         except ValueError as e:
-            self._say("File non valido: %s" % e)
+            self._say(trad("File non valido: %s") % e)
 
     @Slot()
     def restoreOriginal(self):
@@ -407,12 +409,12 @@ class Backend(QObject):
         backup.restore(skip=backup.RESTORE_SKIP)
         self._changed(list(self.schema.params))
         self._enqueue(set(engine.APPLY))
-        self._say("Ripristino di Mocha OS originale in corso…")
+        self._say(trad("Ripristino di Mocha OS originale in corso…"))
 
     @Slot()
     def applyAll(self):
         self._enqueue(set(engine.APPLY))
-        self._say("Applico tutto…")
+        self._say(trad("Applico tutto…"))
 
     @Slot()
     def testLock(self):
@@ -424,7 +426,7 @@ class Backend(QObject):
             self.pendingChanged.emit()
         subprocess.Popen(["/usr/libexec/kscreenlocker_greet", "--testing"], start_new_session=True,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        self._say("Blocco di prova: inserisci la password per uscire")
+        self._say(trad("Blocco di prova: inserisci la password per uscire"))
 
     def _say(self, msg):
         self._status = msg

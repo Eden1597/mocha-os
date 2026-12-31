@@ -2,13 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // Pillola della dettatura: in basso al centro, non prende mai la tastiera, così il testo finisce dove stavi scrivendo.
 Window {
     id: win
     width: 520; height: 96
     color: "transparent"
-    title: "Detta ovunque"
+    title: Lingua.t("Detta ovunque")
     LayerShell.Window.scope: "mochaglass-detta"
     LayerShell.Window.wantsToBeOnActiveScreen: true
     LayerShell.Window.layer: LayerShell.Window.LayerOverlay
@@ -61,16 +62,16 @@ Window {
             }
             ColumnLayout { spacing: 0; Layout.maximumWidth: 330
                 Txt { size: 14; font.weight: Font.DemiBold; Layout.maximumWidth: 330; elide: Text.ElideRight
-                      text: win.st === "ascolto" ? "Parla pure" : win.st === "trascrivo" ? "Scrivo…" : win.st === "scritto" ? "Scritto"
-                          : win.st === "copiato" ? "Copiato: incollalo con Ctrl+V" : win.st === "vuoto" ? "Non ho sentito niente" : win.st === "muto" ? "Il microfono non dà segnale"
-                          : win.st === "manca" ? "La dettatura non è ancora attiva" : win.st === "errore" ? "Non riesco ad ascoltare" : "Un attimo…" }
+                      text: win.st === "ascolto" ? Lingua.t("Parla pure") : win.st === "trascrivo" ? Lingua.t("Scrivo…") : win.st === "scritto" ? Lingua.t("Scritto")
+                          : win.st === "copiato" ? Lingua.t("Copiato: incollalo con Ctrl+V") : win.st === "vuoto" ? Lingua.t("Non ho sentito niente") : win.st === "muto" ? Lingua.t("Il microfono non dà segnale")
+                          : win.st === "manca" ? Lingua.t("La dettatura non è ancora attiva") : win.st === "errore" ? Lingua.t("Non riesco ad ascoltare") : Lingua.t("Un attimo…") }
                 Txt { visible: text !== ""; size: 12; alpha: 0.65; Layout.maximumWidth: 330; elide: Text.ElideRight; textFormat: Text.PlainText
-                      text: win.st === "ascolto" ? (win.abbassato ? "Il microfono era troppo alto: l'ho sistemato" : "Mi fermo da solo quando fai silenzio") : win.st === "vuoto" ? "Avvicinati, o scegli un altro microfono" : win.st === "muto" ? "È spento o scollegato: scegline un altro"
-                          : win.st === "manca" ? "Si scarica una volta sola, poi funziona senza internet" : win.st === "errore" ? (win.dett || "Riprova fra poco") : win.st === "trascrivo" || win.st === "avvio" ? "" : win.dett.replace(/\n+/g, " ") }
+                      text: win.st === "ascolto" ? (win.abbassato ? Lingua.t("Il microfono era troppo alto: l'ho sistemato") : Lingua.t("Mi fermo da solo quando fai silenzio")) : win.st === "vuoto" ? Lingua.t("Avvicinati, o scegli un altro microfono") : win.st === "muto" ? Lingua.t("È spento o scollegato: scegline un altro")
+                          : win.st === "manca" ? Lingua.t("Si scarica una volta sola, poi funziona senza internet") : win.st === "errore" ? (win.dett || Lingua.t("Riprova fra poco")) : win.st === "trascrivo" || win.st === "avvio" ? "" : win.dett.replace(/\n+/g, " ") }
             }
-            Btn { visible: win.st === "ascolto"; text: "Fine"; size: 13; onClicked: api.finito() }
-            Btn { visible: win.st === "manca"; text: "Attiva"; size: 13; primary: true; onClicked: { api.attiva(); lastra.opacity = 0; esci.start() } }
-            Btn { visible: win.sordo; text: "Microfoni"; size: 13; onClicked: { api.microfoni(); lastra.opacity = 0; esci.start() } }
+            Btn { visible: win.st === "ascolto"; text: Lingua.t("Fine"); size: 13; onClicked: api.finito() }
+            Btn { visible: win.st === "manca"; text: Lingua.t("Attiva"); size: 13; primary: true; onClicked: { api.attiva(); lastra.opacity = 0; esci.start() } }
+            Btn { visible: win.sordo; text: Lingua.t("Microfoni"); size: 13; onClicked: { api.microfoni(); lastra.opacity = 0; esci.start() } }
             Chiudi { visible: !win.finale || win.st === "manca" || win.sordo; scale: 0.85; onClicked: { api.annulla(); lastra.opacity = 0; esci.start() } }
         }
     }

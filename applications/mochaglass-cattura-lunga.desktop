@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Cattura lunga
-Keywords=cattura;lunga;schermata;pagina;intera;scorri;screenshot;pdf;
-Comment=Una pagina intera in una sola immagine o in PDF
+Name=Long capture
+Name[it]=Cattura lunga
+Name[es]=Captura larga
+Name[de]=Lange Aufnahme
+Name[fr]=Capture longue
+Name[pt_BR]=Captura longa
+Keywords=capture;long;screen;page;full;scroll;screenshot;pdf;
+Keywords[it]=cattura;lunga;schermata;pagina;intera;scorri;screenshot;pdf;
+Keywords[es]=captura;larga;pantalla;página;completa;desplazar;pdf;
+Keywords[de]=aufnahme;lang;bildschirm;seite;ganz;scrollen;screenshot;pdf;
+Keywords[fr]=capture;longue;écran;page;entière;défiler;pdf;
+Keywords[pt_BR]=captura;longa;tela;página;inteira;rolar;pdf;
+Comment=A whole page in a single image or PDF
+Comment[it]=Una pagina intera in una sola immagine o in PDF
+Comment[es]=Una página entera en una sola imagen o PDF
+Comment[de]=Eine ganze Seite in einem Bild oder PDF
+Comment[fr]=Une page entière en une seule image ou un PDF
+Comment[pt_BR]=Uma página inteira em uma só imagem ou PDF
 Icon=mochaglass-cattura-lunga
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py cattura-lunga
 Categories=Utility;Qt;KDE;

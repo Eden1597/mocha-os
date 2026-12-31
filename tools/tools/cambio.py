@@ -13,6 +13,8 @@ import os
 import sys
 import tempfile
 import threading
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 COPRE, ATTESA = 25, 120
 
@@ -114,7 +116,7 @@ def main(cmd, args):
 
     api = Api()
     try:
-        return core.run("Cambio", api, layer=True, props={"primaScritta": " ".join(args) or "Preparo il tema…",
+        return core.run("Cambio", api, layer=True, props={"primaScritta": " ".join(args) or trad("Preparo il tema…"),
                                                               "rallenta": float(os.environ.get("RALLENTA", 1))})
     finally:
         d.cleanup()

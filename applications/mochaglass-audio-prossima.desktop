@@ -1,6 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Uscita audio successiva
+Name=Next audio output
+Name[it]=Uscita audio successiva
+Name[es]=Siguiente salida de audio
+Name[de]=Nächste Audioausgabe
+Name[fr]=Sortie audio suivante
+Name[pt_BR]=Próxima saída de áudio
 Icon=mochaglass-audio-prossima
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py audio prossima
 Categories=Utility;

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // Mocha AI, col layout unico: nella colonna la conversazione e le azioni pronte per argomento, in basso (il Piede) si scrive.
 // Le azioni pronte funzionano anche senza un'IA: senza, la finestra si apre sul loro elenco; con l'IA si apre con F1, dalla colonna o con «cosa sai fare».
@@ -26,8 +27,8 @@ Window {
         cn.query = ""; vista = id; bozza = true; field.forceActiveFocus()
     }
     readonly property var gruppi: JSON.parse(api.azioni(""))
-    readonly property var segni: ({ "Audio e musica": "audio-volume-high-symbolic", "Schermo": "video-display-symbolic", "Promemoria e tempo": "alarm-symbolic", "Concentrazione": "notifications-disabled-symbolic",
-                                    "File": "folder-symbolic", "App": "view-app-grid-symbolic", "Rete e dispositivi": "network-wireless-symbolic", "Internet": "globe-symbolic", "Conti e misure": "accessories-calculator-symbolic", "Il PC": "computer-symbolic" })
+    readonly property var segni: ({ [Lingua.t("Audio e musica")]: "audio-volume-high-symbolic", [Lingua.t("Schermo")]: "video-display-symbolic", [Lingua.t("Promemoria e tempo")]: "alarm-symbolic", [Lingua.t("Concentrazione")]: "notifications-disabled-symbolic",
+                                    [Lingua.t("File")]: "folder-symbolic", [Lingua.t("App")]: "view-app-grid-symbolic", [Lingua.t("Rete e dispositivi")]: "network-wireless-symbolic", "Internet": "globe-symbolic", [Lingua.t("Conti e misure")]: "accessories-calculator-symbolic", [Lingua.t("Il PC")]: "computer-symbolic" })
     property bool busy: false
     onActiveChanged: if (active && !busy) api.aggiorna()          // forse nel frattempo si è collegata un'IA
     property string image: api.image
@@ -47,7 +48,7 @@ Window {
         else if (cerca) cn.query = ""
         else if (elenco && (chat.count > 0 || ia || image)) mostraElenco(false)
         else if (elenco && vista !== "tutte") mostraElenco(true)
-        else if (!elenco && !busy && u && u.who === "scelta") rispondi(chat.count - 1, JSON.parse(u.dati).id, -1, "Annulla")
+        else if (!elenco && !busy && u && u.who === "scelta") rispondi(chat.count - 1, JSON.parse(u.dati).id, -1, Lingua.t("Annulla"))
         else if (!elenco && !ia && !u && !image) { field.text = ""; mostraElenco(true) }
         else chiudi()
     }
@@ -68,7 +69,7 @@ Window {
             else if (kind === "livello") win.voiceLevel = Number(value)
             else if (kind === "testo") {
                 if (value) { field.text = (field.text.trim() ? field.text.trim() + " " : "") + value; field.cursorPosition = field.text.length; field.forceActiveFocus() }
-                else win.voiceMsg = "Non ho capito: riprova"
+                else win.voiceMsg = Lingua.t("Non ho capito: riprova")
             }
             else if (kind === "errore") win.voiceMsg = value
             else if (kind === "fine") { win.voiceState = ""; win.voiceLevel = 0 }
@@ -111,7 +112,7 @@ Window {
         target: api
         function onScelta(domanda, dati) { win.aggiungi("scelta", domanda, dati) }
         function onNonSo(testo, voci) { win.aggiungi("forse", testo, voci) }
-        function onIaCambiata() { if (chat.count > 0) win.aggiungi("ai", api.ia ? "Da qui risponde " + api.chi + ". Non conosce i messaggi di prima." : "Ora non c'è un'IA collegata. Le azioni pronte funzionano lo stesso.", "pc") }
+        function onIaCambiata() { if (chat.count > 0) win.aggiungi("ai", api.ia ? Lingua.t("Da qui risponde %1. Non conosce i messaggi di prima.", api.chi) : Lingua.t("Ora non c'è un'IA collegata. Le azioni pronte funzionano lo stesso."), "pc") }
         function onApriElenco() { chat.remove(chat.count - 2, 2); win.mostraElenco(true) }
         function onRisposta(t) { win.aggiungi("ai", t, "pc") }          // detta dal PC: testo semplice
         function onDelta(t) {
@@ -180,11 +181,11 @@ Window {
     Cornice {
         id: cn
         anchors.fill: parent
-        nome: "Mocha AI"; cerca: "Cerca un'azione"
-        voci: [{ id: "chat", title: win.image ? "Mocha Lens" : "Conversazione", sym: "dialog-messages-symbolic" }, { id: "tutte", title: "Tutte le azioni", sym: "view-list-symbolic" }]
-              .concat(win.gruppi.map((g, i) => ({ id: g.nome, title: g.nome, sym: win.segni[g.nome] || "system-run-symbolic", gruppo: i === 0 ? "Azioni pronte" : "" })))
+        nome: "Mocha AI"; cerca: Lingua.t("Cerca un'azione")
+        voci: [{ id: "chat", title: win.image ? "Mocha Lens" : Lingua.t("Conversazione"), sym: "dialog-messages-symbolic" }, { id: "tutte", title: Lingua.t("Tutte le azioni"), sym: "view-list-symbolic" }]
+              .concat(win.gruppi.map((g, i) => ({ id: g.nome, title: g.nome, sym: win.segni[g.nome] || "system-run-symbolic", gruppo: i === 0 ? Lingua.t("Azioni pronte") : "" })))
         scelta: win.cerca ? "" : win.vista
-        fondo: ({ id: "impostazioni", title: "Impostazioni", sym: "preferences-system-symbolic" })
+        fondo: ({ id: "impostazioni", title: Lingua.t("Impostazioni"), sym: "preferences-system-symbolic" })
         onVai: id => win.vai(id)
         onCasa: win.vai(win.ia || win.image ? "chat" : "tutte")
         onInvio: {                          // un risultato solo si esegue; altrimenti la frase passa nel campo in basso, e parte da lì
@@ -201,12 +202,12 @@ Window {
                 Layout.preferredHeight: 52
                 icona: win.elenco ? "" : win.image ? "mochaglass-lens" : "mochaglass-ai"
                 segno: win.cerca || (win.elenco && azioniView.filtro.trim() !== "") ? "system-search-symbolic" : !win.elenco ? "" : win.segni[win.vista] || "view-list-symbolic"
-                titolo: win.cerca || (win.elenco && azioniView.filtro.trim() !== "") ? (azioniView.trovati.length ? "Risultati" : "Nessun risultato") : win.vista === "tutte" ? "Tutte le azioni" : win.vista !== "chat" ? win.vista : win.image ? "Mocha Lens" : cn.stretta ? "Mocha AI" : "Conversazione"
-                sotto: win.avvisato ? "Sto ancora lavorando. Premi di nuovo per chiudere." : win.busy ? "Sto lavorando…"
-                     : win.cerca ? "Per «" + cn.query.trim() + "»" : win.elenco ? (azioniView.net ? "Serve Internet. " : "") + "Scegli un'azione o scrivila a parole tue"
-                     : win.image ? (win.ia ? "Cosa vuoi sapere di questa parte dello schermo?" : "Posso copiare il testo di questa parte dello schermo") : "Chiedi o dai un comando"
+                titolo: win.cerca || (win.elenco && azioniView.filtro.trim() !== "") ? (azioniView.trovati.length ? Lingua.t("Risultati") : Lingua.t("Nessun risultato")) : win.vista === "tutte" ? Lingua.t("Tutte le azioni") : win.vista !== "chat" ? win.vista : win.image ? "Mocha Lens" : cn.stretta ? "Mocha AI" : Lingua.t("Conversazione")
+                sotto: win.avvisato ? Lingua.t("Sto ancora lavorando. Premi di nuovo per chiudere.") : win.busy ? Lingua.t("Sto lavorando…")
+                     : win.cerca ? Lingua.t("Per «%1»", cn.query.trim()) : win.elenco ? (azioniView.net ? Lingua.t("Serve Internet. Scegli un'azione o scrivila a parole tue") : Lingua.t("Scegli un'azione o scrivila a parole tue"))
+                     : win.image ? (win.ia ? Lingua.t("Cosa vuoi sapere di questa parte dello schermo?") : Lingua.t("Posso copiare il testo di questa parte dello schermo")) : Lingua.t("Chiedi o dai un comando")
                 onChiudi: win.chiudi()
-                Btn { visible: chat.count > 0 && !win.elenco && !win.busy; text: "Ricomincia"; conferma: true; onClicked: win.nuova() }
+                Btn { visible: chat.count > 0 && !win.elenco && !win.busy; text: Lingua.t("Ricomincia"); conferma: true; onClicked: win.nuova() }
             }
 
             // azioni pronte: mentre scrivi restano quelle che c'entrano
@@ -232,14 +233,14 @@ Window {
                     width: azioniView.width - (azioniView.contentHeight > azioniView.height + 1 ? 12 : 0); spacing: 16
                     Protagonista {
                         visible: win.vista === "tutte" && azioniView.filtro.trim() === ""
-                        titolo: "Dimmi che cosa fare"
-                        sotto: win.ia ? "Queste le fa il PC da solo, subito. Per tutto il resto c'è l'IA collegata." : "Queste le fa il PC da solo, anche senza un'IA. Collegala se vuoi domande libere, riassunti e traduzioni."
-                        Btn { visible: !win.ia; inverso: true; primary: true; text: "Collega un'IA"; onClicked: win.vai("impostazioni") }
+                        titolo: Lingua.t("Dimmi che cosa fare")
+                        sotto: win.ia ? Lingua.t("Queste le fa il PC da solo, subito. Per tutto il resto c'è l'IA collegata.") : Lingua.t("Queste le fa il PC da solo, anche senza un'IA. Collegala se vuoi domande libere, riassunti e traduzioni.")
+                        Btn { visible: !win.ia; inverso: true; primary: true; text: Lingua.t("Collega un'IA"); onClicked: win.vai("impostazioni") }
                     }
                     Rectangle {
                         visible: azioniView.trovati.length === 0; Layout.fillWidth: true; implicitHeight: vuoto.implicitHeight + 36; radius: 20; color: Qt.rgba(1, 1, 1, 0.05)
                         Txt { id: vuoto; x: 18; y: 18; width: parent.width - 36; size: 14; wrapMode: Text.WordWrap
-                              text: !azioniView.visible ? "" : api.capisce(azioniView.filtro) ? "Premi Invio: lo faccio." : win.ia ? "Nessuna azione pronta con queste parole. Premi Invio: ci pensa l'IA." : "Nessuna azione pronta con queste parole. Prova a dirlo in un altro modo." }
+                              text: !azioniView.visible ? "" : api.capisce(azioniView.filtro) ? Lingua.t("Premi Invio: lo faccio.") : win.ia ? Lingua.t("Nessuna azione pronta con queste parole. Premi Invio: ci pensa l'IA.") : Lingua.t("Nessuna azione pronta con queste parole. Prova a dirlo in un altro modo.") }
                     }
                     Repeater {
                         model: azioniView.trovati
@@ -248,7 +249,7 @@ Window {
                             Layout.fillWidth: true; spacing: 10
                             RowLayout { visible: !azioniView.sola; Layout.fillWidth: true; Layout.topMargin: 4; spacing: 12
                                 Sezione { text: modelData.nome }
-                                Txt { visible: !!modelData.net; text: "Serve Internet"; size: 12; alpha: 0.6 } }
+                                Txt { visible: !!modelData.net; text: Lingua.t("Serve Internet"); size: 12; alpha: 0.6 } }
                             Griglia { voci: modelData.voci }
                         }
                     }
@@ -265,12 +266,12 @@ Window {
                 width: parent.width; spacing: 16
                 Protagonista {
                     visible: field.text.trim() === ""
-                    sopra: win.ia ? "IA scelta: " + api.chi : ""
-                    titolo: "Che cosa ti serve?"
-                    sotto: win.ia ? "Fai una domanda, o di' al PC che cosa fare. Puoi anche trascinare qui un file." : "Di' al PC che cosa fare. Puoi anche trascinare qui un file."
-                    Btn { inverso: true; primary: true; text: "Tutte le azioni"; onClicked: win.mostraElenco(true) }
+                    sopra: win.ia ? Lingua.t("IA scelta: %1", api.chi) : ""
+                    titolo: Lingua.t("Che cosa ti serve?")
+                    sotto: win.ia ? Lingua.t("Fai una domanda, o di' al PC che cosa fare. Puoi anche trascinare qui un file.") : Lingua.t("Di' al PC che cosa fare. Puoi anche trascinare qui un file.")
+                    Btn { inverso: true; primary: true; text: Lingua.t("Tutte le azioni"); onClicked: win.mostraElenco(true) }
                 }
-                Sezione { Layout.topMargin: 4; text: "Per cominciare" }
+                Sezione { Layout.topMargin: 4; text: Lingua.t("Per cominciare") }
                 Griglia { voci: api.chips }
                 }
             }
@@ -348,11 +349,11 @@ Window {
                             }
                             RowLayout {
                                 Layout.fillWidth: true; spacing: 8
-                                Btn { visible: row.who === "forse"; text: "Tutte le azioni"; onClicked: win.mostraElenco(true) }
-                                Btn { visible: row.who === "forse"; text: "Collega un'IA"; onClicked: win.vai("impostazioni") }
+                                Btn { visible: row.who === "forse"; text: Lingua.t("Tutte le azioni"); onClicked: win.mostraElenco(true) }
+                                Btn { visible: row.who === "forse"; text: Lingua.t("Collega un'IA"); onClicked: win.vai("impostazioni") }
                                 Btn { visible: domanda.sola; danger: domanda.sola && domanda.voci[0].danger; primary: danger; text: domanda.sola ? domanda.voci[0].testo : ""
                                       onClicked: win.rispondi(row.index, domanda.d.id, 0, domanda.voci[0].testo) }
-                                Btn { visible: row.who === "scelta"; text: "Annulla"; onClicked: win.rispondi(row.index, domanda.d.id, -1, "Annulla")
+                                Btn { visible: row.who === "scelta"; text: Lingua.t("Annulla"); onClicked: win.rispondi(row.index, domanda.d.id, -1, Lingua.t("Annulla"))
                                       Component.onCompleted: if (row.who === "scelta") forceActiveFocus() }
                                 Item { Layout.fillWidth: true }
                             }
@@ -378,8 +379,8 @@ Window {
                         Txt {
                             visible: row.who === "ai" && !win.busy && row.text.length > 0; opacity: bh.hovered || copia.activeFocus ? 1 : 0      // invisibile non prenderebbe il Tab
                             anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
-                            text: "Copia"; size: 12; color: Theme.accent
-                            Tocca { id: copia; nome: "Copia la risposta"; anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: api.copy(row.text) }
+                            text: Lingua.t("Copia"); size: 12; color: Theme.accent
+                            Tocca { id: copia; nome: Lingua.t("Copia la risposta"); anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: api.copy(row.text) }
                         }
                         HoverHandler { id: bh }
                     }
@@ -405,7 +406,7 @@ Window {
                         width: Math.min(an.implicitWidth, 260) + 72; height: 34; radius: 17; color: Theme.alpha(Theme.accent, 0.16)
                         Ico { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "mail-attachment-symbolic"; px: 16; tinta: Theme.text }
                         Txt { id: an; x: 34; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 260); text: modelData; textFormat: Text.PlainText; size: 13; elide: Text.ElideMiddle }
-                        Chiudi { anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; lato: 24; Accessible.name: "Togli " + modelData; onClicked: api.togliAllegato(index) }
+                        Chiudi { anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; lato: 24; Accessible.name: Lingua.t("Togli %1", modelData); onClicked: api.togliAllegato(index) }
                     }
                 }
             }
@@ -428,8 +429,8 @@ Window {
                     Keys.onReturnPressed: e => { if (e.modifiers & Qt.ShiftModifier) e.accepted = false; else win.ask(text) }
                     Keys.onEnterPressed: win.ask(text)
                     Txt { visible: field.text === ""; size: 14; alpha: win.voiceMsg ? 0.75 : 0.6
-                          text: win.voiceState === "ascolto" ? "Ti ascolto… parla pure" : win.voiceState === "trascrivo" ? "Scrivo quello che hai detto…"
-                              : win.voiceMsg ? win.voiceMsg : win.image && win.ia ? "Chiedi di questa immagine…" : !win.ia ? "Scrivi un comando, per esempio «alza il volume»…" : "Scrivi una domanda o un comando…" }
+                          text: win.voiceState === "ascolto" ? Lingua.t("Ti ascolto… parla pure") : win.voiceState === "trascrivo" ? Lingua.t("Scrivo quello che hai detto…")
+                              : win.voiceMsg ? win.voiceMsg : win.image && win.ia ? Lingua.t("Chiedi di questa immagine…") : !win.ia ? Lingua.t("Scrivi un comando, per esempio «alza il volume»…") : Lingua.t("Scrivi una domanda o un comando…") }
                 }
                 Rectangle {        // microfono: dettatura (Ctrl+D)
                     id: mic
@@ -448,14 +449,14 @@ Window {
                         RotationAnimation on rotation { running: win.voiceState === "trascrivo"; from: -8; to: 8; duration: Theme.ms(400); loops: Animation.Infinite; easing.type: Easing.InOutSine
                             onStopped: micIcon.rotation = 0 }
                     }
-                    Tocca { id: micMa; nome: "Parla"; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.toggleVoice() }
+                    Tocca { id: micMa; nome: Lingua.t("Parla"); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.toggleVoice() }
                 }
                 Rectangle {
                     id: send
                     anchors.right: parent.right; anchors.rightMargin: 7; anchors.verticalCenter: parent.verticalCenter
                     width: 36; height: 36; radius: 18; color: field.text.trim() && !win.busy ? Theme.accent : Qt.rgba(1, 1, 1, 0.1)
                     Txt { anchors.centerIn: parent; text: "↑"; size: 17; font.weight: Font.Bold; color: field.text.trim() && !win.busy ? Theme.crust : Theme.text }
-                    Tocca { nome: "Invia"; enabled: field.text.trim() !== "" && !win.busy; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.ask(field.text) }
+                    Tocca { nome: Lingua.t("Invia"); enabled: field.text.trim() !== "" && !win.busy; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.ask(field.text) }
                 }
             }
         }
@@ -465,7 +466,7 @@ Window {
             onDropped: d => { api.allega(d.urls); d.accept(Qt.CopyAction); field.forceActiveFocus() }
             Rectangle { anchors.fill: parent; radius: 20; visible: drop.containsDrag; color: Theme.alpha(Theme.crust, 0.92); border.width: 2; border.color: Theme.accent
                 Rectangle { anchors.fill: parent; radius: 20; color: Theme.alpha(Theme.accent, 0.16) }
-                Txt { anchors.centerIn: parent; text: "Lascia qui il file"; size: 16; font.weight: Font.DemiBold } }
+                Txt { anchors.centerIn: parent; text: Lingua.t("Lascia qui il file"); size: 16; font.weight: Font.DemiBold } }
         }
     }
 }

@@ -9,6 +9,7 @@ import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.private.mpris as Mpris
 import org.kde.plasma.plasma5support as MgRun
 import "common"
+import "Lingua.js" as Lingua
 
 // Musica — si adatta allo spazio che gli dai:
 //  - piccolo (forma classica): copertina, titolo, avanzamento e comandi; clic sulla copertina = testo in un pannello
@@ -21,12 +22,12 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mgmusic #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
     Plasmoid.contextualActions: [
-        PlasmaCore.Action { text: "App per la musica…"; icon.name: "applications-multimedia"; onTriggered: root.scegliApp() }
+        PlasmaCore.Action { text: Lingua.t("App per la musica…"); icon.name: "applications-multimedia"; onTriggered: root.scegliApp() }
     ]
     MgRun.DataSource { id: mgCustomize; engine: "executable"; onNewData: (src) => disconnectSource(src) }
     Accent { id: acc }
@@ -121,7 +122,7 @@ PlasmoidItem {
                 let ok = false
                 try { ok = !!JSON.parse(d["stdout"] || "{}").ok } catch (e) {}
                 if (ok) searchWin.visible = false
-                else root.errore = (root.musicAppName || "L'app") + " non ha risposto: riprova"
+                else root.errore = Lingua.t("%1 non ha risposto: riprova", root.musicAppName || Lingua.t("L'app"))
             }
             disconnectSource(s)
         }
@@ -210,7 +211,7 @@ PlasmoidItem {
         Txt {
             id: appName
             width: parent.width; size: 12 * inf.s; font.weight: Font.Bold; font.letterSpacing: 0.8 * inf.s; horizontalAlignment: inf.align
-            text: (root.has ? (root.player.identity || "In riproduzione") + (root.isVideo ? " · VIDEO" : root.media.video ? " · BRANO" : "") : "Musica").toUpperCase()
+            text: (root.has ? (root.player.identity || Lingua.t("In riproduzione")) + (root.isVideo ? " · VIDEO" : root.media.video ? " · BRANO" : "") : Lingua.t("Musica")).toUpperCase()
             color: Qt.lighter(root.tint, 1.25)
             // clic sul nome dell'app: la porta in primo piano
             Press { width: Math.min(parent.width, appName.contentWidth + 8 * inf.s); height: parent.height
@@ -226,7 +227,7 @@ PlasmoidItem {
             }
         }
         Txt { width: parent.width; size: inf.titleSize * inf.s; font.weight: Font.DemiBold; horizontalAlignment: inf.align
-              text: root.has ? root.player.track : "Niente in riproduzione" }
+              text: root.has ? root.player.track : Lingua.t("Niente in riproduzione") }
         // niente in riproduzione: quale app parte con ▶; un clic per cambiarla
         Item {
             visible: !root.has && !root.starting && root.confMusica !== "?"
@@ -235,14 +236,14 @@ PlasmoidItem {
                 id: appRiga; spacing: 4 * inf.s
                 x: inf.align === Text.AlignHCenter ? (parent.width - width) / 2 : 0
                 Txt { id: appTesto; size: 13 * inf.s; alpha: 0.72; width: Math.min(implicitWidth, inf.width - 20 * inf.s)
-                      text: root.musicAppName ? "App: " + root.musicAppName : "Scegli l'app" }
+                      text: root.musicAppName ? Lingua.t("App: %1", root.musicAppName) : Lingua.t("Scegli l'app") }
                 Glyph { anchors.verticalCenter: parent.verticalCenter; name: "arrow-down"; width: 12 * inf.s; height: width; opacity: 0.72 }
             }
             Press { anchors.fill: appRiga; radius: 5 * inf.s; pad: 3 * inf.s; onClicked: root.scegliApp()
-                    Accessible.role: Accessible.Button; Accessible.name: "Cambia l'app per la musica" }
+                    Accessible.role: Accessible.Button; Accessible.name: Lingua.t("Cambia l'app per la musica") }
         }
         Txt { visible: root.has || root.starting; width: parent.width; size: 13 * inf.s; alpha: 0.65; horizontalAlignment: inf.align
-              text: root.has ? (root.player.artist || "") + (root.player.album && inf.titleSize > 16 ? " — " + root.player.album : "") : root.starting ? "Un attimo…" : "" }
+              text: root.has ? (root.player.artist || "") + (root.player.album && inf.titleSize > 16 ? " — " + root.player.album : "") : root.starting ? Lingua.t("Un attimo…") : "" }
     }
 
     // barra ondulata: la parte gia' ascoltata ondeggia mentre suona, torna dritta in pausa
@@ -329,7 +330,7 @@ PlasmoidItem {
                 anchors.verticalCenter: parent.verticalCenter
                 color: "white"; font.pixelSize: 13 * ctl.s * Math.max(1, Math.min(1.3, Kirigami.Theme.defaultFont.pointSize / 10)); clip: true; selectByMouse: true
                 Txt { anchors.verticalCenter: parent.verticalCenter; visible: !field.text; size: 13 * ctl.s; alpha: 0.6
-                      text: "Cerca un brano, un album…" }
+                      text: Lingua.t("Cerca un brano, un album…") }
                 Keys.onEscapePressed: { text = ""; ctl.searching = false }
                 onAccepted: { if (text.trim()) root.searchApp(text.trim()); text = ""; ctl.searching = false }
                 onActiveFocusChanged: if (!activeFocus && !text) ctl.searching = false
@@ -346,7 +347,7 @@ PlasmoidItem {
         Txt {
             anchors.centerIn: parent; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
             visible: !root.has || !root.lyrics || root.lyrics.lines.length === 0
-            text: !root.has ? "" : !root.lyrics ? "Cerco il testo…" : (root.lyrics.error || "Testo non trovato"); size: 14 * lp.s; alpha: 0.6
+            text: !root.has ? "" : !root.lyrics ? Lingua.t("Cerco il testo…") : (root.lyrics.error || Lingua.t("Testo non trovato")); size: 14 * lp.s; alpha: 0.6
         }
         ListView {
             id: lines
@@ -473,7 +474,7 @@ PlasmoidItem {
                 Cover { width: 84; height: 84; r: 16; hint: "" }
                 Column {
                     width: parent.width - 98; anchors.verticalCenter: parent.verticalCenter; spacing: 3
-                    Txt { width: parent.width; text: "TESTO"; size: 12; font.weight: Font.Bold; font.letterSpacing: 0.8; color: Qt.lighter(root.tint, 1.25) }
+                    Txt { width: parent.width; text: Lingua.t("TESTO"); size: 12; font.weight: Font.Bold; font.letterSpacing: 0.8; color: Qt.lighter(root.tint, 1.25) }
                     Txt { width: parent.width; text: root.has ? root.player.track : ""; size: 16; font.weight: Font.DemiBold; maximumLineCount: 2; wrapMode: Text.Wrap }
                     Txt { width: parent.width; text: root.has ? (root.player.artist || "") : ""; size: 13; alpha: 0.65 }
                     VideoChip { s: 1; onClicked: lyricsWin.visible = false }
@@ -517,7 +518,7 @@ PlasmoidItem {
                     anchors.verticalCenter: parent.verticalCenter
                     color: "white"; font.pixelSize: 15 * Math.max(1, Math.min(1.3, Kirigami.Theme.defaultFont.pointSize / 10)); clip: true; selectByMouse: true; selectionColor: Qt.alpha(root.tint, 0.6)
                     text: root.query
-                    Txt { anchors.verticalCenter: parent.verticalCenter; visible: !sField.text; size: 15; alpha: 0.6; text: "Brani, album, artisti…" }
+                    Txt { anchors.verticalCenter: parent.verticalCenter; visible: !sField.text; size: 15; alpha: 0.6; text: Lingua.t("Brani, album, artisti…") }
                     Keys.onEscapePressed: searchWin.visible = false
                     onAccepted: if (text.trim()) root.searchApp(text.trim())
                 }
@@ -528,7 +529,7 @@ PlasmoidItem {
                 anchors.top: sBox.bottom; anchors.topMargin: 12; anchors.left: parent.left
                 spacing: 6
                 Repeater {
-                    model: [["brani", "Brani"], ["album", "Album"], ["playlist", "Playlist"], ["artisti", "Artisti"]]
+                    model: [["brani", Lingua.t("Brani")], ["album", Lingua.t("Album")], ["playlist", Lingua.t("Playlist")], ["artisti", Lingua.t("Artisti")]]
                     delegate: Item {
                         required property var modelData
                         readonly property bool on: root.tab === modelData[0]
@@ -591,7 +592,7 @@ PlasmoidItem {
             }
             Txt { id: sPiede; anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; size: 12
                   alpha: root.errore ? 1 : 0.5; color: root.errore ? "#f38ba8" : "white"
-                  text: root.errore || (root.dove ? "Si apre in " + root.dove + " · Cambia" : "")
+                  text: root.errore || (root.dove ? Lingua.t("Si apre in %1 · Cambia", root.dove) : "")
                   Press { anchors.fill: parent; radius: 8; pad: 3; enabled: !root.errore && !!root.dove; onClicked: root.scegliApp() } }
             // stato: sta cercando / niente trovato
             Column {
@@ -601,7 +602,7 @@ PlasmoidItem {
                         name: root.cercando ? "view-refresh" : "search"
                         RotationAnimation on rotation { running: root.cercando; from: 0; to: 360; duration: 900; loops: Animation.Infinite } }
                 Txt { anchors.horizontalCenter: parent.horizontalCenter; size: 13; alpha: 0.6
-                      text: root.cercando ? "Cerco «" + root.query + "»…" : "Nessun risultato qui" }
+                      text: root.cercando ? Lingua.t("Cerco «%1»…", root.query) : Lingua.t("Nessun risultato qui") }
             }
         }
     }
@@ -622,16 +623,16 @@ PlasmoidItem {
             Column {
                 id: aTitolo
                 width: parent.width; spacing: 2; leftPadding: 10; rightPadding: 10; topPadding: 4
-                Txt { width: parent.width - 20; text: "App per la musica"; size: 16; font.weight: Font.DemiBold }
-                Txt { width: parent.width - 20; text: "Parte con ▶ quando non suona niente"; size: 13; alpha: 0.72 }
+                Txt { width: parent.width - 20; text: Lingua.t("App per la musica"); size: 16; font.weight: Font.DemiBold }
+                Txt { width: parent.width - 20; text: Lingua.t("Parte con ▶ quando non suona niente"); size: 13; alpha: 0.72 }
             }
             ListView {
                 id: aList
                 anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
                 height: Math.min(contentHeight, 420); clip: true; spacing: 2; boundsBehavior: Flickable.StopAtBounds
                 keyNavigationEnabled: true; onModelChanged: currentIndex = -1
-                model: [{ id: "auto", name: "Automatica", icon: "", sotto: "Sceglie Mocha tra quelle installate" }]
-                       .concat(root.appMusicali, [{ id: "", name: "Nessuna", icon: "", sotto: "Comanda solo quello che già suona" }])
+                model: [{ id: "auto", name: Lingua.t("Automatica"), icon: "", sotto: Lingua.t("Sceglie Mocha tra quelle installate") }]
+                       .concat(root.appMusicali, [{ id: "", name: Lingua.t("Nessuna"), icon: "", sotto: Lingua.t("Comanda solo quello che già suona") }])
                 Keys.onEscapePressed: appsWin.visible = false
                 Keys.onReturnPressed: if (currentIndex >= 0) root.usaApp(model[currentIndex].id)
                 delegate: Item {
@@ -670,7 +671,7 @@ PlasmoidItem {
         Row {
             id: vidRow; anchors.centerIn: parent; spacing: 6 * vc.s
             Glyph { anchors.verticalCenter: parent.verticalCenter; name: "view-fullscreen-symbolic"; width: 14 * vc.s; height: width; tint: "white" }
-            Txt { anchors.verticalCenter: parent.verticalCenter; text: "Guarda il video"; size: 12 * vc.s; font.weight: Font.DemiBold }
+            Txt { anchors.verticalCenter: parent.verticalCenter; text: Lingua.t("Guarda il video"); size: 12 * vc.s; font.weight: Font.DemiBold }
         }
         Press { id: vidPress; anchors.fill: parent; radius: height / 2; pad: 0; onClicked: { vc.clicked(); root.openVideo() } }
     }
@@ -785,7 +786,7 @@ PlasmoidItem {
                 anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom
                 Row {
                     id: wideHead; spacing: 10 * bigWide.s
-                    Txt { anchors.verticalCenter: parent.verticalCenter; text: "TESTO"; size: 12 * bigWide.s; font.weight: Font.Bold
+                    Txt { anchors.verticalCenter: parent.verticalCenter; text: Lingua.t("TESTO"); size: 12 * bigWide.s; font.weight: Font.Bold
                           font.letterSpacing: 0.8 * bigWide.s; color: Qt.lighter(root.tint, 1.25) }
                     VideoChip { s: bigWide.s * 0.9 }
                 }
@@ -806,7 +807,7 @@ PlasmoidItem {
             Rectangle { anchors.fill: parent; radius: width / 2; color: Qt.rgba(0, 0, 0, 0.45) }      // si legge anche sopra la copertina
             Glyph { anchors.centerIn: parent; name: "search"; width: 18 * card.s; height: width; tint: "white" }
             Press { anchors.fill: parent; radius: width / 2; pad: 0; onClicked: { searchWin.visible = true; searchWin.focusField() }
-                    Accessible.role: Accessible.Button; Accessible.name: "Cerca un brano" }
+                    Accessible.role: Accessible.Button; Accessible.name: Lingua.t("Cerca un brano") }
         }
 
         // rotellina sopra il widget: volume del lettore

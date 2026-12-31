@@ -6,6 +6,10 @@ vanno nelle chiavi che il widget aveva già, così la sua finestra di configuraz
 import json
 
 from .common import Skip, js_str, plasma, sub
+import os
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 WIDGETS = {"qt": "org.cristiano.quicktoggles", "menu": "org.cristiano.mochamenu",
            "spot": "org.cristiano.mochahover"}
@@ -29,8 +33,8 @@ def make_apply(kind):
         try:
             n = run(script(kind, values))
         except Skip as e:
-            return "saltato: %s" % e
-        return "ok" if n.strip() not in ("", "0") else "saltato: widget non presente nei pannelli"
+            return trad("saltato: %s") % e
+        return "ok" if n.strip() not in ("", "0") else trad("saltato: widget non presente nei pannelli")
     return apply
 
 

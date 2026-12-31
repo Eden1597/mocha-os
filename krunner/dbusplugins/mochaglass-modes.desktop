@@ -1,6 +1,16 @@
 [Desktop Entry]
-Name=Modalità di Mocha OS
-Comment=Accende e spegne Concentrazione, Gioco, Presentazione e Relax
+Name=Mocha OS modes
+Name[it]=Modalità di Mocha OS
+Name[es]=Modos de Mocha OS
+Name[de]=Modi von Mocha OS
+Name[fr]=Modes de Mocha OS
+Name[pt_BR]=Modos do Mocha OS
+Comment=Turns Focus, Game, Presentation and Relax on and off
+Comment[it]=Accende e spegne Concentrazione, Gioco, Presentazione e Relax
+Comment[es]=Activa y desactiva Concentración, Juego, Presentación y Relax
+Comment[de]=Schaltet Konzentration, Spiel, Präsentation und Entspannung ein und aus
+Comment[fr]=Active et désactive Concentration, Jeu, Présentation et Détente
+Comment[pt_BR]=Liga e desliga Foco, Jogo, Apresentação e Relax
 X-KDE-ServiceTypes=Plasma/Runner
 Type=Service
 Icon=preferences-desktop-effects

@@ -6,6 +6,7 @@ import QtQuick.Shapes
 import QtCore
 import "ColorPresets.js" as CP
 import Mocha
+import "Lingua.js" as Lingua
 
 // Un tema tuo: a sinistra com'è di giorno e di notte, a destra le scelte. Logica in temi_qt.py e temi_miei.py.
 Item {
@@ -38,15 +39,15 @@ Item {
     FileDialog {
         id: scegliFoto
         property string quale: "foto"
-        title: "Scegli una foto"
+        title: Lingua.t("Scegli una foto")
         currentFolder: StandardPaths.standardLocations(StandardPaths.PicturesLocation)[0]
-        nameFilters: ["Foto (*.jpg *.jpeg *.png *.webp *.avif *.jxl *.tif *.tiff *.bmp)"]
+        nameFilters: [Lingua.t("Foto (*.jpg *.jpeg *.png *.webp *.avif *.jxl *.tif *.tiff *.bmp)")]
         onAccepted: temi.usaFoto(selectedFile, quale)
         function apri(q) { quale = q; open() }
     }
     ColorDialog {
         id: scegliColore
-        title: "Scegli l'accento"
+        title: Lingua.t("Scegli l'accento")
         onAccepted: temi.imposta("fisso", String(selectedColor).slice(0, 7))
     }
 
@@ -87,9 +88,9 @@ Item {
             Layout.preferredHeight: width * 9 / 16
             Rectangle { anchors.fill: parent; radius: 20; color: Theme.crust }
             Txt { anchors { fill: parent; margins: 16 } visible: mo.file === ""; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                  wrapMode: Text.WordWrap; size: 13; text: temi.guasto ? "Anteprima non riuscita" : "Preparo l'anteprima…" }
+                  wrapMode: Text.WordWrap; size: 13; text: temi.guasto ? Lingua.t("Anteprima non riuscita") : Lingua.t("Preparo l'anteprima…") }
             Foto { anchors.fill: parent; raggio: 20; source: mo.file; opacity: temi.provaInCorso ? 0.45 : 1 }
-            Txt { anchors.centerIn: parent; visible: temi.provaInCorso && mo.file !== ""; size: 13; font.weight: Font.DemiBold; text: "Aggiorno…" }
+            Txt { anchors.centerIn: parent; visible: temi.provaInCorso && mo.file !== ""; size: 13; font.weight: Font.DemiBold; text: Lingua.t("Aggiorno…") }
             Row {
                 anchors { left: parent.left; bottom: parent.bottom; margins: 12 }
                 spacing: 6
@@ -109,8 +110,8 @@ Item {
             Layout.fillWidth: true; Layout.leftMargin: 8; Layout.rightMargin: 4
             spacing: 8
             Rectangle { width: 12; height: 12; radius: 6; color: ed.accenti[mo.notte ? 1 : 0]; Behavior on color { ColorAnimation { duration: Theme.ms(180) } } }
-            Txt { text: mo.notte ? "Notte" : "Giorno"; size: 14; font.weight: Font.DemiBold }
-            Txt { Layout.fillWidth: true; size: 13; alpha: 0.75; text: !ed.conFoto ? "" : mo.sua ? "la tua foto" : ed.b.altra ? "un'altra foto" : "ricavata dalla foto" }
+            Txt { text: mo.notte ? Lingua.t("Notte") : Lingua.t("Giorno"); size: 14; font.weight: Font.DemiBold }
+            Txt { Layout.fillWidth: true; size: 13; alpha: 0.75; text: !ed.conFoto ? "" : mo.sua ? Lingua.t("la tua foto") : ed.b.altra ? Lingua.t("un'altra foto") : Lingua.t("ricavata dalla foto") }
         }
     }
 
@@ -120,9 +121,9 @@ Item {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 2
-            QQC2.Label { Layout.fillWidth: true; elide: Text.ElideRight; text: ed.mio ? "Modifica il tema" : "Crea un tema"
+            QQC2.Label { Layout.fillWidth: true; elide: Text.ElideRight; text: ed.mio ? Lingua.t("Modifica il tema") : Lingua.t("Crea un tema")
                          font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold; color: Theme.text }
-            Txt { Layout.fillWidth: true; size: 13; alpha: 0.75; text: "Il desktop cambia solo quando lo applichi. I temi pronti restano come sono." }
+            Txt { Layout.fillWidth: true; size: 13; alpha: 0.75; text: Lingua.t("Il desktop cambia solo quando lo applichi. I temi pronti restano come sono.") }
         }
         RowLayout {
             Layout.fillWidth: true; Layout.fillHeight: true
@@ -146,24 +147,24 @@ Item {
                     width: scelte.availableWidth - 12
                     spacing: 12
 
-                    Titolo { text: "Nome"; Layout.topMargin: 0 }
+                    Titolo { text: Lingua.t("Nome"); Layout.topMargin: 0 }
                     Campo {
                         id: nome
                         Layout.fillWidth: true; Layout.maximumWidth: 420
-                        nome: "Nome del tema"; esempio: "Come si chiama?"
+                        nome: Lingua.t("Nome del tema"); esempio: Lingua.t("Come si chiama?")
                         onTextChanged: { if (text.length > 28) text = text.slice(0, 28); else if (text !== ed.mandato) { ed.mandato = text; temi.imposta("nome", text) } }
                     }
 
-                    Titolo { text: "Sfondo" }
-                    Nota { text: "Di notte resta la stessa immagine, con altra luce e altri colori. Con una foto tua puoi anche sceglierne due." }
+                    Titolo { text: Lingua.t("Sfondo") }
+                    Nota { text: Lingua.t("Di notte resta la stessa immagine, con altra luce e altri colori. Con una foto tua puoi anche sceglierne due.") }
                     Flow {                                  // con una foto: da dove viene l'altro momento
-                        readonly property string altro: ed.b.momento === "notte" ? "il giorno" : "la notte"
+                        readonly property string altro: ed.b.momento === "notte" ? Lingua.t("il giorno") : Lingua.t("la notte")
                         visible: ed.conFoto
                         Layout.fillWidth: true
                         spacing: 8
-                        Btn { enabled: !temi.provaInCorso; opacity: enabled ? 1 : 0.45; text: "Un'altra foto per " + parent.altro + "…"; onClicked: scegliFoto.apri("altra") }
-                        Btn { visible: !!ed.b.altra; enabled: !temi.provaInCorso; opacity: enabled ? 1 : 0.45; text: "Ricava " + parent.altro + " dalla prima"; onClicked: temi.ricava() }
-                        Btn { enabled: !temi.provaInCorso; opacity: enabled ? 1 : 0.45; text: "Scambia giorno e notte"; onClicked: temi.scambia() }
+                        Btn { enabled: !temi.provaInCorso; opacity: enabled ? 1 : 0.45; text: Lingua.t("Un'altra foto per %1…", parent.altro); onClicked: scegliFoto.apri("altra") }
+                        Btn { visible: !!ed.b.altra; enabled: !temi.provaInCorso; opacity: enabled ? 1 : 0.45; text: Lingua.t("Ricava %1 dalla prima", parent.altro); onClicked: temi.ricava() }
+                        Btn { enabled: !temi.provaInCorso; opacity: enabled ? 1 : 0.45; text: Lingua.t("Scambia giorno e notte"); onClicked: temi.scambia() }
                     }
                     GridLayout {
                         id: griglia
@@ -177,14 +178,14 @@ Item {
                             color: Qt.rgba(1, 1, 1, tm.containsMouse ? 0.12 : 0.06)
                             border.width: ed.conFoto || activeFocus ? 2 : 0; border.color: activeFocus ? Theme.text : Theme.accent
                             activeFocusOnTab: true
-                            Accessible.role: Accessible.Button; Accessible.name: "Usa una tua foto"; Accessible.onPressAction: scegliFoto.apri("foto")
+                            Accessible.role: Accessible.Button; Accessible.name: Lingua.t("Usa una tua foto"); Accessible.onPressAction: scegliFoto.apri("foto")
                             Keys.onReturnPressed: scegliFoto.apri("foto")
                             Keys.onEnterPressed: scegliFoto.apri("foto")
                             Keys.onSpacePressed: scegliFoto.apri("foto")
                             Column {
                                 anchors.centerIn: parent; spacing: 4
                                 Ico { anchors.horizontalCenter: parent.horizontalCenter; name: "insert-image-symbolic"; px: 22; tinta: Theme.text }
-                                Txt { text: ed.conFoto ? "Cambia foto…" : "Una tua foto…"; size: 12; font.weight: Font.DemiBold }
+                                Txt { text: ed.conFoto ? Lingua.t("Cambia foto…") : Lingua.t("Una tua foto…"); size: 12; font.weight: Font.DemiBold }
                             }
                             MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: scegliFoto.apri("foto") }
                         }
@@ -213,7 +214,7 @@ Item {
                         }
                     }
 
-                    Titolo { text: "Colori dello sfondo" }
+                    Titolo { text: Lingua.t("Colori dello sfondo") }
                     Flow {
                         Layout.fillWidth: true
                         spacing: 4
@@ -232,12 +233,12 @@ Item {
                               text: (temi.colori.find(c => c.id === ed.b.colore) ?? {}).nome ?? "" }
                     }
 
-                    Titolo { text: "Accento" }
-                    Nota { text: "Il colore di pulsanti, cartelle e cursore. Dallo sfondo cambia da solo fra giorno e notte." }
+                    Titolo { text: Lingua.t("Accento") }
+                    Nota { text: Lingua.t("Il colore di pulsanti, cartelle e cursore. Dallo sfondo cambia da solo fra giorno e notte.") }
                     Flow {
                         Layout.fillWidth: true
                         spacing: 4
-                        Scelta1 { text: "Dallo sfondo"; selected: !ed.b.fisso; onClicked: temi.imposta("fisso", "") }
+                        Scelta1 { text: Lingua.t("Dallo sfondo"); selected: !ed.b.fisso; onClicked: temi.imposta("fisso", "") }
                         Item { width: 4; height: 40 }
                         Repeater {
                             model: ed.tinte
@@ -248,13 +249,13 @@ Item {
                                 onPreso: temi.imposta("fisso", modelData[0])
                             }
                         }
-                        Pallino { visible: ed.altroColore; colore: ed.b.fisso || "transparent"; nomeColore: "Il tuo colore"; scelto: visible
+                        Pallino { visible: ed.altroColore; colore: ed.b.fisso || "transparent"; nomeColore: Lingua.t("Il tuo colore"); scelto: visible
                                   onPreso: { scegliColore.selectedColor = ed.b.fisso; scegliColore.open() } }
                         Item { width: 4; height: 40 }
-                        Btn { text: "Un altro colore…"; onClicked: { scegliColore.selectedColor = ed.b.fisso || ed.accenti[0]; scegliColore.open() } }
+                        Btn { text: Lingua.t("Un altro colore…"); onClicked: { scegliColore.selectedColor = ed.b.fisso || ed.accenti[0]; scegliColore.open() } }
                     }
 
-                    Titolo { text: "Forma delle icone" }
+                    Titolo { text: Lingua.t("Forma delle icone") }
                     GridLayout {
                         Layout.fillWidth: true
                         columns: Math.max(5, Math.min(10, Math.floor((width + 8) / 88))); rowSpacing: 8; columnSpacing: 8
@@ -293,8 +294,8 @@ Item {
                         }
                     }
 
-                    Titolo { text: "Suoni" }
-                    Nota { text: "Scegliendoli li ascolti." }
+                    Titolo { text: Lingua.t("Suoni") }
+                    Nota { text: Lingua.t("Scegliendoli li ascolti.") }
                     Flow {
                         Layout.fillWidth: true
                         spacing: 8
@@ -324,16 +325,16 @@ Item {
             Txt {
                 Layout.fillWidth: true; elide: Text.ElideRight; wrapMode: Text.WordWrap; maximumLineCount: 2; size: 14
                 color: temi.guasto ? Theme.peach : Theme.text
-                text: temi.salvo ? "Salvo…" : temi.avviso !== "" ? temi.avviso : (ed.b.nome ?? "").trim() === "" ? "Dai un nome al tema per salvarlo."
-                    : ed.inUso ? "Lo stai usando. Per eliminarlo applica prima un altro tema." : ""
+                text: temi.salvo ? Lingua.t("Salvo…") : temi.avviso !== "" ? temi.avviso : (ed.b.nome ?? "").trim() === "" ? Lingua.t("Dai un nome al tema per salvarlo.")
+                    : ed.inUso ? Lingua.t("Lo stai usando. Per eliminarlo applica prima un altro tema.") : ""
             }
-            Btn { visible: ed.mio && !ed.inUso; enabled: !ed.fermo; opacity: enabled ? 1 : 0.45; text: "Elimina"; icon: "edit-delete-symbolic"; danger: true; conferma: true
-                  Accessible.name: sicuro ? "Sicuro?" : "Elimina il tema " + (ed.b.nome ?? ""); onClicked: temi.elimina() }
-            Btn { id: lascia; enabled: !temi.salvo; opacity: enabled ? 1 : 0.45; text: temi.modificata ? "Lascia perdere" : "Indietro"; conferma: temi.modificata; onClicked: temi.chiudi() }
-            Btn { visible: !ed.inUso; enabled: pronto; opacity: enabled ? 1 : 0.45; text: "Salva"; onClicked: temi.salva(false)
+            Btn { visible: ed.mio && !ed.inUso; enabled: !ed.fermo; opacity: enabled ? 1 : 0.45; text: Lingua.t("Elimina"); icon: "edit-delete-symbolic"; danger: true; conferma: true
+                  Accessible.name: sicuro ? Lingua.t("Sicuro?") : Lingua.t("Elimina il tema %1", ed.b.nome ?? ""); onClicked: temi.elimina() }
+            Btn { id: lascia; enabled: !temi.salvo; opacity: enabled ? 1 : 0.45; text: temi.modificata ? Lingua.t("Lascia perdere") : Lingua.t("Indietro"); conferma: temi.modificata; onClicked: temi.chiudi() }
+            Btn { visible: !ed.inUso; enabled: pronto; opacity: enabled ? 1 : 0.45; text: Lingua.t("Salva"); onClicked: temi.salva(false)
                   readonly property bool pronto: !ed.fermo && !temi.provaInCorso && (ed.b.nome ?? "").trim() !== "" && (temi.modificata || !ed.mio) }
             Btn { readonly property bool pronto: !ed.fermo && !temi.provaInCorso && (ed.b.nome ?? "").trim() !== ""
-                  enabled: pronto; opacity: enabled ? 1 : 0.45; primary: true; text: "Salva e applica"; onClicked: temi.salva(true) }
+                  enabled: pronto; opacity: enabled ? 1 : 0.45; primary: true; text: Lingua.t("Salva e applica"); onClicked: temi.salva(true) }
         }
     }
 }

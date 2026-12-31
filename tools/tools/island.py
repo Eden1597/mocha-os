@@ -16,6 +16,8 @@ import time
 
 import core
 from tools import misure
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import LINGUA, OCR, trad  # noqa: E402
 
 RUNTIME = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 PIDFILE = os.path.join(RUNTIME, "mochaglass-island.pid")
@@ -32,7 +34,7 @@ def misura(text, chiesto=False, rete=True):
     """Misura, valuta o orario di un altro Paese -> scheda con il risultato, oppure None."""
     c = misure.converti(text, chiesto=chiesto, rete=rete)
     return c and {"kind": "misura", "icon": c["icona"], "label": c["a"], "sub": c["da"] + "  ·  " + c["nota"], "detail": c["a"],
-                  "result": c["a"], "actions": [{"id": "copyresult", "label": "Copia"}]}
+                  "result": c["a"], "actions": [{"id": "copyresult", "label": trad("Copia")}]}
 
 
 def classify_clip(text):
@@ -40,41 +42,41 @@ def classify_clip(text):
     t = (text or "").strip()
     # testo lungo (un articolo, una mail): Mocha AI puo' riassumerlo, tradurlo o correggerlo
     if len(t) >= 280 and len(t.split()) >= 40:
-        return {"kind": "text", "icon": "edit-copy", "label": "Testo copiato · %d parole" % len(t.split()),
-                "detail": "Mocha AI può aiutarti", "actions": [{"id": "ai-riassumi", "label": "Riassumi"},
-                                                               {"id": "ai-traduci", "label": "Traduci"},
-                                                               {"id": "ai-correggi", "label": "Correggi"}]}
+        return {"kind": "text", "icon": "edit-copy", "label": trad("Testo copiato · %d parole") % len(t.split()),
+                "detail": trad("Mocha AI può aiutarti"), "actions": [{"id": "ai-riassumi", "label": trad("Riassumi")},
+                                                               {"id": "ai-traduci", "label": trad("Traduci")},
+                                                               {"id": "ai-correggi", "label": trad("Correggi")}]}
     if not t or len(t) > 160 or "\n" in t.strip():
         return None
     one = " ".join(t.split())
     if re.fullmatch(r"[\w.+-]+@[\w-]+(\.[\w-]+)+", one):
-        return {"kind": "email", "icon": "mail-message-new", "label": "Indirizzo email", "detail": one,
-                "actions": [{"id": "mailto", "label": "Scrivi"}]}
+        return {"kind": "email", "icon": "mail-message-new", "label": trad("Indirizzo email"), "detail": one,
+                "actions": [{"id": "mailto", "label": trad("Scrivi")}]}
     if re.fullmatch(r"#?[0-9a-fA-F]{6}", one) and (one.startswith("#") or re.search(r"[a-fA-F]", one)):
         h = "#" + one.lstrip("#").lower()
         r, g, b = (int(h[i:i + 2], 16) for i in (1, 3, 5))
-        return {"kind": "color", "icon": "color-picker", "label": "Colore " + h, "detail": "rgb(%d, %d, %d)" % (r, g, b),
-                "color": h, "actions": [{"id": "copyrgb", "label": "Copia RGB"}]}
+        return {"kind": "color", "icon": "color-picker", "label": trad("Colore ") + h, "detail": "rgb(%d, %d, %d)" % (r, g, b),
+                "color": h, "actions": [{"id": "copyrgb", "label": trad("Copia RGB")}]}
     compact = one.replace(" ", "").upper()
     if re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]{11,30}", compact) and compact[:2] in ("IT", "SM", "DE", "FR", "ES", "AT", "BE", "NL", "CH", "PT", "IE", "LU"):
         return {"kind": "iban", "icon": "wallet-open", "label": "IBAN", "detail": compact,
-                "actions": [{"id": "copyclean", "label": "Copia senza spazi"}]}
+                "actions": [{"id": "copyclean", "label": trad("Copia senza spazi")}]}
     if re.fullmatch(r"1Z[0-9A-Z]{16}|[A-Z]{2}\d{9}[A-Z]{2}|TBA\d{12}|JJD\d{15,20}|[A-Z]{2,4}\d{10,20}", compact) \
             and re.search(r"\d", compact) and re.search(r"[A-Z]", compact):
-        return {"kind": "parcel", "icon": "package-x-generic", "label": "Codice di spedizione", "detail": compact,
-                "actions": [{"id": "track", "label": "Traccia il pacco"}]}
+        return {"kind": "parcel", "icon": "package-x-generic", "label": trad("Codice di spedizione"), "detail": compact,
+                "actions": [{"id": "track", "label": trad("Traccia il pacco")}]}
     c = misura(one, rete=False)
     if c:
         return c
     d = _digits(one)
     if re.fullmatch(r"(\+|00)?[\d\s./-]{8,18}", one) and 9 <= len(d) <= 13 and \
             (one.startswith(("+", "00")) or d.startswith(("3", "0"))):
-        return {"kind": "phone", "icon": "call-start", "label": "Numero di telefono", "detail": one,
-                "actions": [{"id": "call", "label": "Chiama col telefono"}, {"id": "copyclean", "label": "Copia senza spazi"}]}
+        return {"kind": "phone", "icon": "call-start", "label": trad("Numero di telefono"), "detail": one,
+                "actions": [{"id": "call", "label": trad("Chiama col telefono")}, {"id": "copyclean", "label": trad("Copia senza spazi")}]}
     if re.search(r"\b(via|viale|v\.le|piazza|p\.za|corso|c\.so|largo|vicolo|strada|piazzale|lungomare|contrada)\s+\S+", one, re.I) \
             and re.search(r"\d", one) or re.search(r"\b\d{5}\s+[A-Z][a-zà-ù]+", one):
-        return {"kind": "address", "icon": "mark-location", "label": "Indirizzo", "detail": one,
-                "actions": [{"id": "map", "label": "Apri sulla mappa"}]}
+        return {"kind": "address", "icon": "mark-location", "label": trad("Indirizzo"), "detail": one,
+                "actions": [{"id": "map", "label": trad("Apri sulla mappa")}]}
     if re.fullmatch(r"[\d\s.,+\-*/x×÷()%^]+", one) and re.search(r"\d\s*[-+*/x×÷^%]\s*\d", one):
         expr = one.replace("x", "*").replace("×", "*").replace("÷", "/").replace("^", "**").replace(",", ".")
         try:
@@ -82,7 +84,7 @@ def classify_clip(text):
         except ValueError:                             # non è un conto, o verrebbe un numero enorme
             return None
         return {"kind": "math", "icon": "accessories-calculator", "label": one + " = " + res, "detail": res,
-                "result": res, "actions": [{"id": "copyresult", "label": "Copia " + res}]}
+                "result": res, "actions": [{"id": "copyresult", "label": trad("Copia ") + res}]}
     return None
 
 
@@ -95,7 +97,7 @@ CONV_GROUPS = {
     "pdf": ({"pdf"}, ["png", "txt", "leggero"]),
     "documento": ({"doc", "docx", "odt", "rtf", "txt", "ppt", "pptx", "odp", "xls", "xlsx", "ods", "csv"}, ["pdf", "docx", "odt"]),
 }
-ETICHETTE = {"leggero": "Più leggero", "unico": "PDF unico", "txt": "Testo"}
+ETICHETTE = {"leggero": trad("Più leggero"), "unico": trad("PDF unico"), "txt": trad("Testo")}
 
 
 class Annullata(Exception):
@@ -145,7 +147,7 @@ def classify_files(paths):
         targets = ["unico" if t == "pdf" else t for t in targets]        # più foto: un solo documento
     if g == "immagine" and exts == {"svg"}:
         targets.remove("leggero")
-    name = os.path.basename(paths[0]) if len(paths) == 1 else "%d file" % len(paths)
+    name = os.path.basename(paths[0]) if len(paths) == 1 else trad("%d file") % len(paths)
     # l'isola ha posto per quattro pulsanti; «Più leggero» è fra i più chiesti e resta sempre
     if len(targets) > 4:
         targets = targets[:3] + targets[-1:]
@@ -183,7 +185,7 @@ def _esegui(cmd, passo=None, durata=0, lavoro=None):
             raise Annullata()
         if p.returncode:
             err.seek(0)
-            raise RuntimeError(err.read().decode(errors="ignore")[-300:].strip() or "%s: errore %d" % (cmd[0], p.returncode))
+            raise RuntimeError(err.read().decode(errors="ignore")[-300:].strip() or trad("%s: errore %d") % (cmd[0], p.returncode))
 
 
 def _sonda(src):
@@ -303,7 +305,7 @@ def convert_file(src, ext, passo=None, lavoro=None):
             with open(out, encoding="utf-8", errors="ignore") as fh:
                 vuoto = not fh.read().strip()
             if vuoto:
-                raise RuntimeError("questo PDF è fatto di immagini, non contiene testo")
+                raise RuntimeError(trad("questo PDF è fatto di immagini, non contiene testo"))
         elif g == "pdf" and ext == "png":
             n = re.search(r"^Pages:\s*(\d+)", subprocess.run(["pdfinfo", src], capture_output=True, text=True, timeout=30,
                                                               env=dict(os.environ, LC_ALL="C")).stdout, re.M)
@@ -324,14 +326,14 @@ def convert_file(src, ext, passo=None, lavoro=None):
                 _esegui(["libreoffice", "-env:UserInstallation=file://" + d + "/profilo", "--headless", *extra, "--convert-to", ext, "--outdir", d + "/fatto", da], lavoro=lavoro)
                 made = os.listdir(d + "/fatto") if os.path.isdir(d + "/fatto") else []
                 if not made:
-                    raise RuntimeError("LibreOffice non è riuscito ad aprirlo")
+                    raise RuntimeError(trad("LibreOffice non è riuscito ad aprirlo"))
                 shutil.move(os.path.join(d, "fatto", made[0]), out)
         else:
             raise RuntimeError("formato")
         if not os.path.exists(out):
-            raise RuntimeError("nessun risultato")
+            raise RuntimeError(trad("nessun risultato"))
         if leggero and os.path.getsize(out) >= os.path.getsize(src) * 0.95:
-            raise RuntimeError("già leggero")
+            raise RuntimeError(trad("già leggero"))
     except BaseException:
         if os.path.isfile(out):
             os.remove(out)
@@ -356,7 +358,7 @@ def pdf_unico(paths, lavoro=None):
 def leggi_testo(immagine):
     """Testo di un'immagine, con le lingue installate. Le zone piccole si ingrandiscono: tesseract le legge meglio."""
     lingue = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True, timeout=10).stdout.split("\n")[1:]
-    usa = [x for x in ("ita", "eng") if x in lingue] or ["eng"]
+    usa = [x for x in dict.fromkeys((OCR, "eng")) if x in lingue] or ["eng"]
     r = subprocess.run(
         ["bash", "-c", 'magick "$1" -colorspace Gray -resize 200% png:- | tesseract - - -l "$2" 2>/dev/null', "_", immagine, "+".join(usa)],
         capture_output=True, text=True, timeout=60)
@@ -401,7 +403,7 @@ def screencasts(pwcli_text):
     for b in blocks:
         cur = dict(re.findall(r'(\S+) = "([^"]*)"', b))
         if cur.get("media.class") == "Stream/Input/Video":
-            name = cur.get("application.name") or cur.get("node.name") or "Un'app"
+            name = cur.get("application.name") or cur.get("node.name") or trad("Un'app")
             if name.lower() not in ("kwin", "kwin_wayland", "plasmashell") and name not in apps:
                 apps.append(name)
     return apps
@@ -538,7 +540,7 @@ def parse_notify(args, img_dir):
     # risposta veloce (Telegram, KDE Connect, ...): Plasma non permette ad altri programmi di consegnare
     # il testo, quindi "Rispondi" apre la chat nell'app (azione predefinita, o l'app stessa)
     if any(a["key"] == "inline-reply" for a in pairs) and not any(a["label"].strip().lower().startswith("rispond") for a in acts):
-        acts.insert(0, {"key": REPLY, "label": "Rispondi"})
+        acts.insert(0, {"key": REPLY, "label": trad("Rispondi")})
     ours = str(app or "") in OWN_APPS
     acts = acts[:3 if ours else 2]
     inline = any(a["key"] == "inline-reply" for a in pairs)
@@ -571,7 +573,7 @@ def parse_notify(args, img_dir):
         theme_icon, image = image, ""
     title, text = (summary or "").strip(), clean_body(body)
     if not title:
-        title, text = app or "Notifica", text
+        title, text = app or trad("Notifica"), text
     return {"id": int(nid), "app": str(app or ""), "title": title, "body": text, "image": image,
             "inlineReply": inline, "canType": any(a["key"] == REPLY for a in acts),
             "icon": theme_icon, "entry": entry, "actions": acts, "hasDefault": has_default,
@@ -986,7 +988,7 @@ def main(cmd, args):
                     return None
                 if member == "AddNotification":
                     pid, props = body.unpack()
-                    title = str(props.get("title", "") or "Notifica").strip()
+                    title = str(props.get("title", "") or trad("Notifica")).strip()
                     text = clean_body(str(props.get("body", "") or ""))
                     prio = str(props.get("priority", "normal"))
                     nid = (abs(hash(str(pid))) % 900_000) + 100_000
@@ -1080,7 +1082,7 @@ def main(cmd, args):
                 if entry:
                     n["entry"] = entry
                     n["hasDefault"] = True
-                    n["actions"] = [{"key": REPLY, "label": "Rispondi"}]
+                    n["actions"] = [{"key": REPLY, "label": trad("Rispondi")}]
                     n["canType"] = True
                     try:
                         info = Gio.DesktopAppInfo.new(entry + ".desktop")
@@ -1563,7 +1565,7 @@ def main(cmd, args):
                 from urllib.parse import quote
                 subprocess.Popen(["xdg-open", "https://www.openstreetmap.org/search?query=" + quote(arg)], start_new_session=True)
             elif kind == "track":
-                subprocess.Popen(["xdg-open", "https://parcelsapp.com/it/tracking/" + arg.replace(" ", "")], start_new_session=True)
+                subprocess.Popen(["xdg-open", "https://parcelsapp.com/%s/tracking/" % LINGUA[:2] + arg.replace(" ", "")], start_new_session=True)
             elif kind.startswith("ai-"):
                 subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mt.py"),
                                   "chiedi", "--appunti", kind[3:]], start_new_session=True,
@@ -1596,17 +1598,17 @@ def main(cmd, args):
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             elif kind == "shelf-add":
                 self.shelfAdd(arg.split("\n"))
-                self.said.emit("Nello scaffale", True)
+                self.said.emit(trad("Nello scaffale"), True)
             elif kind.startswith("conv:"):
                 self.converti_file(kind[5:], [p for p in arg.split("\n") if p])
 
         def converti_file(self, ext, paths):
             if self.slow.get("conv"):
-                self.said.emit("Finisco prima la conversione in corso", False)
+                self.said.emit(trad("Finisco prima la conversione in corso"), False)
                 return
             nome = ETICHETTE.get(ext, ext.upper())
             lav = self.lavoro = {}
-            stato = {"text": os.path.basename(paths[0]) if len(paths) == 1 else "1 di %d" % len(paths), "sub": nome, "p": 0.0}
+            stato = {"text": os.path.basename(paths[0]) if len(paths) == 1 else trad("1 di %d") % len(paths), "sub": nome, "p": 0.0}
             self.slow["conv"] = stato
 
             def work():
@@ -1617,7 +1619,7 @@ def main(cmd, args):
                     else:
                         for i, p in enumerate(paths):
                             if len(paths) > 1:
-                                stato["text"] = "%d di %d · %s" % (i + 1, len(paths), os.path.basename(p))
+                                stato["text"] = trad("%d di %d · %s") % (i + 1, len(paths), os.path.basename(p))
                             stato["p"] = i / len(paths)
                             try:
                                 done.append(convert_file(p, ext, lambda x, i=i: stato.update(p=round((i + x) / len(paths), 2)), lav))
@@ -1627,7 +1629,7 @@ def main(cmd, args):
                                 print("isola: conversione non riuscita", p, e, file=sys.stderr, flush=True)
                                 errori.append(str(e))
                 except Annullata:
-                    self._said_bg.emit("Conversione annullata", True)
+                    self._said_bg.emit(trad("Conversione annullata"), True)
                     return
                 except Exception as e:
                     print("isola: conversione non riuscita", e, file=sys.stderr, flush=True)
@@ -1637,16 +1639,16 @@ def main(cmd, args):
                 if done:
                     last = done[-1]
                     dopo = sum(os.path.getsize(p) for p in done if os.path.isfile(p))
-                    sub = "%s → %s" % (peso(prima), peso(dopo)) if ext == "leggero" and not errori else "Pronto, accanto all'originale"
+                    sub = "%s → %s" % (peso(prima), peso(dopo)) if ext == "leggero" and not errori else trad("Pronto, accanto all'originale")
                     if errori:
-                        sub = "%d non riusciti" % len(errori) if len(errori) > 1 else "1 non riuscito"
+                        sub = trad("%d non riusciti") % len(errori) if len(errori) > 1 else trad("1 non riuscito")
                     self._converted.emit({"kind": "files", "icon": file_icon(last),
-                                          "label": os.path.basename(last) if len(done) == 1 else "%d file in %s" % (len(done), nome),
-                                          "sub": sub, "detail": last, "actions": [{"id": "open", "label": "Apri"}, {"id": "show", "label": "Mostra"}]})
+                                          "label": os.path.basename(last) if len(done) == 1 else trad("%d file in %s") % (len(done), nome),
+                                          "sub": sub, "detail": last, "actions": [{"id": "open", "label": trad("Apri")}, {"id": "show", "label": trad("Mostra")}]})
                 elif errori:
-                    noto = next((e for e in errori if e in ("già leggero",) or e.startswith("questo PDF")), "")
-                    self._said_bg.emit({"già leggero": "Era già leggero, non cambio nulla"}.get(noto) or
-                                       (noto and noto[0].upper() + noto[1:]) or "Conversione non riuscita", False)
+                    noto = next((e for e in errori if e in (trad("già leggero"),) or e == trad("questo PDF è fatto di immagini, non contiene testo")), "")
+                    self._said_bg.emit({trad("già leggero"): trad("Era già leggero, non cambio nulla")}.get(noto) or
+                                       (noto and noto[0].upper() + noto[1:]) or trad("Conversione non riuscita"), False)
             self.in_fondo(work)
             self.poll()                                  # l'attività compare subito
 
@@ -1658,9 +1660,9 @@ def main(cmd, args):
             if not paths:
                 return
             c = classify_files(paths) or {"kind": "files", "icon": file_icon(paths[0]), "detail": "\n".join(paths), "actions": [],
-                                          "label": os.path.basename(paths[0].rstrip("/")) if len(paths) == 1 else "%d elementi" % len(paths),
-                                          "sub": "Tienilo a portata di mano"}
-            c["actions"] = c["actions"][:4] + [{"id": "shelf-add", "label": "Scaffale"}]
+                                          "label": os.path.basename(paths[0].rstrip("/")) if len(paths) == 1 else trad("%d elementi") % len(paths),
+                                          "sub": trad("Tienilo a portata di mano")}
+            c["actions"] = c["actions"][:4] + [{"id": "shelf-add", "label": trad("Scaffale")}]
             self.clip.emit(c)
 
         def testo_dallo_schermo(self):
@@ -1673,13 +1675,13 @@ def main(cmd, args):
                     return                                # hai premuto Esc
                 testo = leggi_testo(f)
             if not testo:
-                self._said_bg.emit("Qui non trovo testo", False)
+                self._said_bg.emit(trad("Qui non trovo testo"), False)
                 return
             self.last_clip = testo
             subprocess.run(["wl-copy"], input=testo, text=True)
             c = classify_clip(testo) or misura(testo) or {"actions": []}
             una = " ".join(testo.split())
-            self._converted.emit({"kind": "text", "icon": "edit-select-text", "label": "Testo copiato", "color": "",
+            self._converted.emit({"kind": "text", "icon": "edit-select-text", "label": trad("Testo copiato"), "color": "",
                                   "sub": una[:60] + ("…" if len(una) > 60 else ""), "detail": c.get("detail", testo),
                                   "result": c.get("result", ""), "actions": c["actions"]})
 
@@ -1705,7 +1707,7 @@ def main(cmd, args):
                     if c:
                         self.clip.emit(c)
                     else:
-                        self.said.emit("Questi file insieme non si convertono", False)
+                        self.said.emit(trad("Questi file insieme non si convertono"), False)
                     return
                 try:
                     text = subprocess.run(["wl-paste", "--no-newline", "--type", "text"], capture_output=True, text=True,
@@ -1717,7 +1719,7 @@ def main(cmd, args):
                     if c:
                         self._converted.emit(c)
                     else:
-                        self._said_bg.emit("Copia una misura, un prezzo, un colore o un file e riprova", False)
+                        self._said_bg.emit(trad("Copia una misura, un prezzo, un colore o un file e riprova"), False)
                 self.in_fondo(cerca)
             elif kind == "ocr":
                 self.in_fondo(self.testo_dallo_schermo)
@@ -1757,13 +1759,13 @@ def main(cmd, args):
                             # non e' un comando di sistema: la domanda va a Mocha AI
                             subprocess.Popen(mt + ["chiedi", arg], start_new_session=True,
                                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                            self.said.emit("Lo chiedo a Mocha AI…", True)
+                            self.said.emit(trad("Lo chiedo a Mocha AI…"), True)
                             return
                         esiti = comandi.esegui(acts)
                         self.said.emit("  ·  ".join(r.replace("\n", "  ·  ") if a.get("info") else r.split("\n")[0].rstrip(":") for a, _, r in esiti),
                                        all(ok for _, ok, _ in esiti))
                     except Exception as e:
-                        self.said.emit("Non riuscito: %s" % e, False)
+                        self.said.emit(trad("Non riuscito: %s") % e, False)
                 threading.Thread(target=work, daemon=True).start()
 
         @Slot(QObject, int, int, int, int)
@@ -1863,13 +1865,13 @@ def main(cmd, args):
             demo["music"] = {"bus": "x", "title": "Moonlit Harbor", "artist": "Paper Kites Trio",
                              "art": os.environ.get("MT_DEMO_ART", ""), "playing": True, "length": 214, "pos": 83, "seek": True, "track": "/x"}
         if "timer" in what or "tutto" in what or "aperta" in what:
-            demo["timers"] = [{"unit": "x.timer", "label": "Pasta", "end": now + 452, "total": 600}]
+            demo["timers"] = [{"unit": "x.timer", "label": trad("Pasta"), "end": now + 452, "total": 600}]
         if "microfono" in what or "tutto" in what:
             demo["mic"] = ["Firefox"]
         if "download" in what or "tutto" in what:
             demo["download"] = {"name": "fedora-45.iso", "size": "1,2 GB", "count": 1}
         if "spegnimento" in what:
-            demo["shutdown"] = {"verb": "Spegnimento", "end": now + 95}
+            demo["shutdown"] = {"verb": trad("Spegnimento"), "end": now + 95}
         if "conversione" in what:
             demo["conv"] = {"text": "vacanze.mkv", "sub": "MP4", "p": 0.42}
         if "custodia" in what:
@@ -1896,14 +1898,14 @@ def main(cmd, args):
         def later(ms, fn):        # conta dal momento in cui l'interfaccia e' pronta (come la cattura di prova)
             QTimer.singleShot(0, lambda: QTimer.singleShot(ms, fn))
         if "notifica" in what:
-            n = {"id": 7, "app": "Telegram", "title": "Giulia", "body": "Stasera alle 8 al solito posto?", "image": "",
-                 "icon": "", "entry": "", "actions": [{"key": "reply", "label": "Rispondi"}], "hasDefault": True,
+            n = {"id": 7, "app": "Telegram", "title": "Giulia", "body": trad("Stasera alle 8 al solito posto?"), "image": "",
+                 "icon": "", "entry": "", "actions": [{"key": "reply", "label": trad("Rispondi")}], "hasDefault": True,
                  "urgent": False, "timeout": -1, "color": "#89b4fa"}
             later(int(os.environ.get("MT_DEMO_NOTE_MS", "500")), lambda: api.notif.emit(n))
         if "aperta" in what:
             QTimer.singleShot(500, lambda: core.run.engine.rootObjects()[0].setProperty("open", True))
         if "volume" in what:
-            QTimer.singleShot(500, lambda: api.volume.emit(64, False, "Casse Pebble"))
+            QTimer.singleShot(500, lambda: api.volume.emit(64, False, trad("Casse Pebble")))
     else:
         # SIGTERM (logout, systemctl stop): si esce pulendo, cosi' i popup di Plasma tornano come prima
         import signal

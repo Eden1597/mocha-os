@@ -9,6 +9,8 @@ Uso: apps-accent.py "#rrggbb"
   alla prossima apertura.
 """
 import configparser, json, os, re, subprocess, sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 MARK = "/* mochaglass: generato automaticamente da apps-accent.py, non modificare a mano */"
@@ -395,9 +397,9 @@ def notify_telegram(path, runner=None):
     q = shlex.quote(path)
     script = (
         "sleep 20; a=$(notify-send -a 'Mocha OS' -i org.telegram.desktop "
-        "-A copy='Copia percorso' -A open='Apri Telegram' "
-        "'Tema Telegram aggiornato' "
-        "'Il tema Mocha OS ha il nuovo accento. In Telegram: Impostazioni > Impostazioni chat > menu ⋮ > Scegli da file, poi Applica.'); "
+        "-A copy=" + shlex.quote(trad("Copia percorso")) + " -A open=" + shlex.quote(trad("Apri Telegram")) + " "
+        + shlex.quote(trad("Tema Telegram aggiornato")) + " "
+        + shlex.quote(trad("Il tema Mocha OS ha il nuovo accento. In Telegram: Impostazioni > Impostazioni chat > menu ⋮ > Scegli da file, poi Applica.")) + "); "
         "case \"$a\" in copy) printf %s " + q + " | exec wl-copy --foreground;; "
         "open) exec flatpak run org.telegram.desktop >/dev/null 2>&1;; esac")
     runner(["systemctl", "--user", "stop", "mochaglass-telegram-notify-*"])
@@ -821,7 +823,7 @@ def fastfetch(acc, d=FASTFETCH_DIR, base_version=None):
             "break",
             {"type": "title", "color": {"user": a, "at": sub, "host": txt}},
             {"type": "custom", "key": "󰣇 ", "keyColor": a,
-             "format": ("Mocha OS " + mocha_version()).strip() + (" · basato su Fedora %s" % ver if ver else "")},
+             "format": ("Mocha OS " + mocha_version()).strip() + (trad(" · basato su Fedora %s") % ver if ver else "")},
             m("kernel", "\U000f033d "), m("de", "\U000f0379 "), m("wm", "\U000f05af "), m("shell", "\U000f018d "), m("terminal", "\U000f07b7 "),
             m("cpu", "\U000f0ee0 "), m("gpu", "󰍛 "), m("memory", "\U000f061a "), m("disk", "󰋊 "), m("uptime", "󰔟 "),
             "break", {"type": "colors", "symbol": "circle"},
@@ -866,7 +868,7 @@ def about_distro(logo=OS_LOGO, rc=ABOUT_RC, base_version=None):
 def main():
     acc = sys.argv[1].strip()
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", acc):
-        sys.exit("colore non valido: " + acc)
+        sys.exit(trad("colore non valido: ") + acc)
     acc = acc.lower()
     konsole(acc)
     ghostty(acc)

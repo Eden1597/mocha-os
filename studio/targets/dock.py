@@ -3,6 +3,10 @@ import json
 
 import schema_def
 from .common import Skip, js_str, plasma
+import os
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 WIDGET = "io.github.daydve.fancytasksng"
 KEYS = [p["id"] for p in schema_def.build() if p["target"] == "dock"]
@@ -52,5 +56,5 @@ def apply(values, run=plasma):
     try:
         n = run(script(values))
     except Skip as e:
-        return "saltato: %s" % e
-    return "ok" if n.strip() not in ("", "0") else "saltato: dock non trovato"
+        return trad("saltato: %s") % e
+    return "ok" if n.strip() not in ("", "0") else trad("saltato: dock non trovato")

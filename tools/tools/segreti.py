@@ -9,6 +9,8 @@ import json
 import os
 import subprocess
 import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 NM = "org.freedesktop.NetworkManager"
 PERCORSO = "/org/freedesktop/NetworkManager/SecretAgent"
@@ -62,25 +64,25 @@ class AgenteRete:
                 c, percorso, imp, _sugg, flag = params.unpack()
                 rete = nostra(c, imp, flag)
                 if rete is None:
-                    return inv.return_dbus_error(IFACE + ".NoSecrets", "Non è per questa finestra")
+                    return inv.return_dbus_error(IFACE + ".NoSecrets", trad("Non è per questa finestra"))
                 self._chiedi(rete, (percorso, imp), bool(flag & NUOVA), inv, c[imp]["key-mgmt"] == "sae")
             elif metodo == "CancelGetSecrets":
                 a = self.aperte.pop(tuple(params.unpack()), None)
                 if a:
                     a["proc"].terminate()
-                    a["inv"].return_dbus_error(IFACE + ".AgentCanceled", "Annullata")
+                    a["inv"].return_dbus_error(IFACE + ".AgentCanceled", trad("Annullata"))
                 inv.return_value(None)
             elif metodo == "SaveSecrets":   # quelle affidate a un agente (portafoglio, VPN) le deve salvare KDE: un «fatto» qui le perderebbe
-                inv.return_dbus_error(IFACE + ".Failed", "Questo agente non conserva password")
+                inv.return_dbus_error(IFACE + ".Failed", trad("Questo agente non conserva password"))
             else:
                 inv.return_value(None)
         except Exception as e:
             print("rete: %r" % type(e), file=sys.stderr, flush=True)
-            inv.return_dbus_error(IFACE + ".NoSecrets", "Errore interno")
+            inv.return_dbus_error(IFACE + ".NoSecrets", trad("Errore interno"))
 
     def _chiedi(self, rete, chiave, sbagliata, inv, libera=False):
         if chiave in self.aperte:
-            return inv.return_dbus_error(IFACE + ".NoSecrets", "Già aperta")
+            return inv.return_dbus_error(IFACE + ".NoSecrets", trad("Già aperta"))
         p = subprocess.Popen([sys.executable, MT, "portale-ui"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, close_fds=True)
         a = self.aperte[chiave] = {"proc": p, "inv": inv, "buf": b""}
         p.stdin.write((json.dumps({"tipo": "wifi", "rete": rete, "sbagliata": sbagliata, "libera": libera}) + "\n").encode())
@@ -103,10 +105,10 @@ class AgenteRete:
             try:
                 s = json.loads(a["buf"].split(b"\n", 1)[0])
             except ValueError:
-                inv.return_dbus_error(IFACE + ".NoSecrets", "La finestra non ha risposto")      # tocca a quella di KDE
+                inv.return_dbus_error(IFACE + ".NoSecrets", trad("La finestra non ha risposto"))      # tocca a quella di KDE
                 return False
             if s.get("no"):
-                inv.return_dbus_error(IFACE + ".UserCanceled", "Annullata")
+                inv.return_dbus_error(IFACE + ".UserCanceled", trad("Annullata"))
             else:
                 inv.return_value(self.GLib.Variant("(a{sa{sv}})", ({chiave[1]: {"psk": self.GLib.Variant("s", s["password"])}},)))
             return False

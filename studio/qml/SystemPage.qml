@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mocha
+import "Lingua.js" as Lingua
 
 // Pagina "Store e avvio": aggiornamenti e Mocha Store, icona nel pannello, snapshot, avvio.
 Item {
@@ -42,7 +43,7 @@ Item {
             Layout.fillWidth: true; readOnly: true; text: cmd
             font.family: "JetBrains Mono"; font.pixelSize: 12
         }
-        QQC2.Button { text: "Copia"; icon.name: "edit-copy"; onClicked: sysm.copy(cmd) }
+        QQC2.Button { text: Lingua.t("Copia"); icon.name: "edit-copy"; onClicked: sysm.copy(cmd) }
     }
 
     QQC2.ScrollView {
@@ -55,24 +56,24 @@ Item {
 
             // ---- aggiornamenti
             Card {
-                title: "Aggiornamenti"; icon: "mochaglass-store"
+                title: Lingua.t("Aggiornamenti"); icon: "mochaglass-store"
                 Note {
-                    text: sysm.checking ? "Controllo in corso…"
-                        : (page.c.offline || 0) > 0 ? page.c.offline + " aggiornamenti di sistema pronti: verranno installati al prossimo riavvio."
-                        : page.total === 0 ? ((page.c.error || "") !== "" ? "Non sono riuscito a controllare (" + page.c.error + ")." : "Tutto aggiornato.")
-                        : "Disponibili: " + [page.c.rpm > 0 ? page.c.rpm + " pacchetti di sistema" : "",
-                                             page.c.flatpak > 0 ? page.c.flatpak + " app Flatpak" : ""].filter(s => s).join(" e ") + "."
+                    text: sysm.checking ? Lingua.t("Controllo in corso…")
+                        : (page.c.offline || 0) > 0 ? Lingua.t("%1 aggiornamenti di sistema pronti: verranno installati al prossimo riavvio.", page.c.offline)
+                        : page.total === 0 ? ((page.c.error || "") !== "" ? Lingua.t("Non sono riuscito a controllare (%1).", page.c.error) : Lingua.t("Tutto aggiornato."))
+                        : Lingua.t("Disponibili: %1.", [page.c.rpm > 0 ? Lingua.t("%1 pacchetti di sistema", page.c.rpm) : "",
+                                             page.c.flatpak > 0 ? Lingua.t("%1 app Flatpak", page.c.flatpak) : ""].filter(s => s).join(" e "))
                 }
                 RowLayout {
-                    QQC2.Button { text: "Controlla ora"; icon.name: "view-refresh"; enabled: !sysm.checking; onClicked: sysm.checkUpdates() }
-                    QQC2.Button { text: "Apri Mocha Store"; icon.name: "mochaglass-store"; highlighted: true; onClicked: sysm.openStore() }
+                    QQC2.Button { text: Lingua.t("Controlla ora"); icon.name: "view-refresh"; enabled: !sysm.checking; onClicked: sysm.checkUpdates() }
+                    QQC2.Button { text: Lingua.t("Apri Mocha Store"); icon.name: "mochaglass-store"; highlighted: true; onClicked: sysm.openStore() }
                 }
                 RowLayout {
                     Layout.fillWidth: true
                     ColumnLayout { Layout.maximumWidth: 9999;
                         Layout.fillWidth: true; spacing: 2
-                        QQC2.Label { text: "Icona degli aggiornamenti nel pannello" }
-                        Note { text: "Accanto all'area di notifica: un pallino conta gli aggiornamenti, con un clic vedi i dettagli."; font.pointSize: 9 }
+                        QQC2.Label { text: Lingua.t("Icona degli aggiornamenti nel pannello") }
+                        Note { text: Lingua.t("Accanto all'area di notifica: un pallino conta gli aggiornamenti, con un clic vedi i dettagli."); font.pointSize: 9 }
                     }
                     QQC2.Switch { checked: sysm.widgetOn; onToggled: sysm.setWidget(checked) }
                 }
@@ -80,12 +81,12 @@ Item {
 
             // ---- snapshot
             Card {
-                title: "Snapshot del sistema"; icon: "document-save-all"
+                title: Lingua.t("Snapshot del sistema"); icon: "document-save-all"
                 Note {
                     text: sysm.snapsReady
-                        ? "Attive: prima di ogni aggiornamento (dnf o Mocha Store) viene salvata una fotografia del sistema. I tuoi file in /home non vengono toccati da un ripristino."
-                        : sysm.amministra ? "Non attive. Per attivarle lancia questo comando nel terminale (ti chiederà la password):"
-                        : "Le gestisce chi amministra questo PC."
+                        ? Lingua.t("Attive: prima di ogni aggiornamento (dnf o Mocha Store) viene salvata una fotografia del sistema. I tuoi file in /home non vengono toccati da un ripristino.")
+                        : sysm.amministra ? Lingua.t("Non attive. Per attivarle lancia questo comando nel terminale (ti chiederà la password):")
+                        : Lingua.t("Le gestisce chi amministra questo PC.")
                 }
                 CmdRow { visible: !sysm.snapsReady && sysm.amministra; cmd: sysm.snapCmd }
                 Repeater {
@@ -95,42 +96,42 @@ Item {
                         Layout.fillWidth: true
                         QQC2.Label { text: "#" + modelData.number; opacity: 0.6; Layout.preferredWidth: 40 }
                         QQC2.Label { text: modelData.date; opacity: 0.8; Layout.preferredWidth: 160 }
-                        QQC2.Label { text: modelData.description || "(senza descrizione)"; elide: Text.ElideRight; Layout.fillWidth: true }
+                        QQC2.Label { text: modelData.description || Lingua.t("(senza descrizione)"); elide: Text.ElideRight; Layout.fillWidth: true }
                         Kirigami.Icon { visible: modelData.important; source: "emblem-important"; implicitWidth: 16; implicitHeight: 16 }
                     }
                 }
                 RowLayout {
                     visible: sysm.snapsReady
-                    QQC2.Button { text: "Crea snapshot ora"; icon.name: "list-add"; enabled: sysm.busy === ""; onClicked: sysm.snapshotNow() }
-                    QQC2.Button { text: "Ripristina o gestisci…"; icon.name: "btrfs-assistant"; onClicked: sysm.openSnapshots() }
+                    QQC2.Button { text: Lingua.t("Crea snapshot ora"); icon.name: "list-add"; enabled: sysm.busy === ""; onClicked: sysm.snapshotNow() }
+                    QQC2.Button { text: Lingua.t("Ripristina o gestisci…"); icon.name: "btrfs-assistant"; onClicked: sysm.openSnapshots() }
                 }
             }
 
             // ---- avvio
             Card {
-                title: "Avvio"; icon: "system-reboot"
+                title: Lingua.t("Avvio"); icon: "system-reboot"
                 Note {
-                    text: !sysm.boot.installed ? "Menu di avvio e schermata di caricamento sono quelli standard di Fedora."
-                        : sysm.boot.stale ? "Il tema di avvio usa un accento diverso da quello attuale: rigeneralo e reinstallalo."
-                        : "Menu di avvio e schermata di caricamento sono in stile Mocha OS, con l'accento attuale."
+                    text: !sysm.boot.installed ? Lingua.t("Menu di avvio e schermata di caricamento sono quelli standard di Fedora.")
+                        : sysm.boot.stale ? Lingua.t("Il tema di avvio usa un accento diverso da quello attuale: rigeneralo e reinstallalo.")
+                        : Lingua.t("Menu di avvio e schermata di caricamento sono in stile Mocha OS, con l'accento attuale.")
                 }
                 RowLayout {
                     visible: sysm.boot.installed
                     spacing: 8
-                    QQC2.Label { text: "Accento del tema di avvio"; opacity: 0.8 }
+                    QQC2.Label { text: Lingua.t("Accento del tema di avvio"); opacity: 0.8 }
                     Rectangle { width: 18; height: 18; radius: 9; color: sysm.boot.accent || "transparent"; border.color: page.line }
-                    QQC2.Label { text: "attuale"; opacity: 0.8; leftPadding: 8 }
+                    QQC2.Label { text: Lingua.t("attuale"); opacity: 0.8; leftPadding: 8 }
                     Rectangle { width: 18; height: 18; radius: 9; color: sysm.boot.current || "transparent"; border.color: page.line }
                 }
                 RowLayout {
                     QQC2.Button {
-                        text: "Rigenera con l'accento attuale"; icon.name: "color-management"
+                        text: Lingua.t("Rigenera con l'accento attuale"); icon.name: "color-management"
                         enabled: sysm.busy === ""; onClicked: sysm.regenerateBoot()
                     }
                 }
-                Note { text: "Per installarlo (o reinstallarlo dopo averlo rigenerato) lancia nel terminale:"; font.pointSize: 9 }
+                Note { text: Lingua.t("Per installarlo (o reinstallarlo dopo averlo rigenerato) lancia nel terminale:"); font.pointSize: 9 }
                 CmdRow { cmd: sysm.bootCmd }
-                Note { text: "Il menu di avvio compare solo se tieni premuto Shift all'accensione. Per tornare all'avvio standard aggiungi --ripristina al comando."; font.pointSize: 9 }
+                Note { text: Lingua.t("Il menu di avvio compare solo se tieni premuto Shift all'accensione. Per tornare all'avvio standard aggiungi --ripristina al comando."); font.pointSize: 9 }
             }
 
             QQC2.Label { visible: sysm.status !== ""; text: sysm.status; color: page.accent; Layout.fillWidth: true; wrapMode: Text.Wrap }

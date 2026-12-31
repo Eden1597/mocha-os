@@ -1,11 +1,12 @@
 import QtQuick
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // «Appunti»: quello che hai copiato e le sue forme, poi copie recenti e frasi pronte in un elenco solo. Si scrive per cercare, Invio incolla.
 Strumento {
     id: win
-    title: "Appunti"
+    title: Lingua.t("Appunti")
     readonly property var d: api.dati()
     property var righe: api.cerca("")
     property int sel: 0
@@ -25,21 +26,21 @@ Strumento {
             id: colonna
             anchors { left: parent.left; right: parent.right; top: parent.top }
             spacing: 16
-            Testata { id: testa; icona: "mochaglass-appunti"; titolo: "Appunti"; sotto: "Scegli e lo incollo dove stavi scrivendo"; onChiudi: Qt.quit() }
+            Testata { id: testa; icona: "mochaglass-appunti"; titolo: Lingua.t("Appunti"); sotto: Lingua.t("Scegli e lo incollo dove stavi scrivendo"); onChiudi: Qt.quit() }
             Protagonista {
                 id: prot
                 visible: q.text === ""
-                sopra: win.d.tipo === "testo" ? "Hai copiato" : ""
-                titolo: win.vecchie ? "Riprendi una copia" : win.d.titolo
-                sotto: win.vecchie ? "Adesso non c'è niente da incollare, ma le copie recenti sono qui sotto." : win.d.tipo === "vuoto" ? "Copia qualcosa con Ctrl+C e lo trovi qui." : win.d.tipo === "segreto" ? "Non la mostro e non la cambio." : win.d.forme.length ? "Incollalo come:" : "È già nella forma più semplice."
+                sopra: win.d.tipo === "testo" ? Lingua.t("Hai copiato") : ""
+                titolo: win.vecchie ? Lingua.t("Riprendi una copia") : win.d.titolo
+                sotto: win.vecchie ? Lingua.t("Adesso non c'è niente da incollare, ma le copie recenti sono qui sotto.") : win.d.tipo === "vuoto" ? Lingua.t("Copia qualcosa con Ctrl+C e lo trovi qui.") : win.d.tipo === "segreto" ? Lingua.t("Non la mostro e non la cambio.") : win.d.forme.length ? Lingua.t("Incollalo come:") : Lingua.t("È già nella forma più semplice.")
                 Repeater { model: win.tutte ? win.d.forme : win.d.forme.slice(0, 3)
                     Btn { required property var modelData; inverso: true; text: modelData.nome; size: 13; onClicked: win.forma(modelData.i) } }
-                Btn { inverso: true; visible: !win.tutte && win.d.forme.length > 3; text: "Altre " + (win.d.forme.length - 3); size: 13; onClicked: win.tutte = true }
+                Btn { inverso: true; visible: !win.tutte && win.d.forme.length > 3; text: Lingua.t("Altre %1", win.d.forme.length - 3); size: 13; onClicked: win.tutte = true }
             }
             Campo {
                 id: q
                 Layout.fillWidth: true
-                esempio: "Cerca fra copie e frasi pronte"; nome: esempio
+                esempio: Lingua.t("Cerca fra copie e frasi pronte"); nome: esempio
                 onTextChanged: { win.sel = 0; win.righe = api.cerca(text) }
                 onAccettato: win.scegli(win.sel)
                 Keys.onDownPressed: win.muovi(1)
@@ -70,12 +71,12 @@ Strumento {
                     }
                 }
             }
-            Txt { visible: win.righe.length === 0; Layout.fillWidth: true; text: q.text ? "Non trovo niente con «" + q.text + "»." : "Quello che copi compare qui."; size: 14; alpha: 0.75; wrapMode: Text.WordWrap; textFormat: Text.PlainText }
+            Txt { visible: win.righe.length === 0; Layout.fillWidth: true; text: q.text ? Lingua.t("Non trovo niente con «%1».", q.text) : Lingua.t("Quello che copi compare qui."); size: 14; alpha: 0.75; wrapMode: Text.WordWrap; textFormat: Text.PlainText }
             RowLayout {
                 id: coda
                 Layout.fillWidth: true; spacing: 8
-                Txt { Layout.fillWidth: true; text: "Frecce e Invio per incollare"; size: 12; alpha: 0.75 }
-                Btn { text: "Gestisci le frasi"; size: 13; onClicked: { api.gestisci(); Qt.quit() } }
+                Txt { Layout.fillWidth: true; text: Lingua.t("Frecce e Invio per incollare"); size: 12; alpha: 0.75 }
+                Btn { text: Lingua.t("Gestisci le frasi"); size: 13; onClicked: { api.gestisci(); Qt.quit() } }
             }
         }
     }

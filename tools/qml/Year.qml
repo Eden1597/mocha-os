@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // Il tuo Mocha: una scheda per volta, a tutto schermo; ← → (o click) per scorrere, Esc per uscire.
 Window {
@@ -8,7 +9,7 @@ Window {
     visible: true
     visibility: Window.FullScreen
     color: Theme.crust
-    title: "Il tuo Mocha"
+    title: Lingua.t("Il tuo Mocha")
     property int i: 0
     readonly property var cards: api.cards
     readonly property var c: cards[i] || ({})
@@ -100,5 +101,5 @@ Window {
         }
     }
     Txt { anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: 30 }
-          text: win.i < win.cards.length - 1 ? "→ avanti · Esc per uscire" : "Clicca per chiudere"; size: 14; alpha: 0.6 }
+          text: win.i < win.cards.length - 1 ? Lingua.t("→ avanti · Esc per uscire") : Lingua.t("Clicca per chiudere"); size: 14; alpha: 0.6 }
 }

@@ -1,0 +1,1045 @@
+{
+ "Mi collego…": {
+  "en": "Connecting…",
+  "es": "Conectando…",
+  "de": "Verbinde…",
+  "fr": "Connexion…",
+  "pt_BR": "Conectando…"
+ },
+ "Riprova": {
+  "en": "Try again",
+  "es": "Reintentar",
+  "de": "Erneut versuchen",
+  "fr": "Réessayer",
+  "pt_BR": "Tentar de novo"
+ },
+ "Collega": {
+  "en": "Connect",
+  "es": "Conectar",
+  "de": "Verbinden",
+  "fr": "Connecter",
+  "pt_BR": "Conectar"
+ },
+ "Tieni Mocha sulla schermata Home": {
+  "en": "Keep Mocha on your Home Screen",
+  "es": "Ten Mocha en la pantalla de inicio",
+  "de": "Mocha auf dem Home-Bildschirm behalten",
+  "fr": "Gardez Mocha sur l’écran d’accueil",
+  "pt_BR": "Deixe o Mocha na Tela de Início"
+ },
+ "Aggiungi l'icona": {
+  "en": "Add the icon",
+  "es": "Añadir el icono",
+  "de": "Symbol hinzufügen",
+  "fr": "Ajouter l’icône",
+  "pt_BR": "Adicionar o ícone"
+ },
+ "Non ora": {
+  "en": "Not now",
+  "es": "Ahora no",
+  "de": "Jetzt nicht",
+  "fr": "Plus tard",
+  "pt_BR": "Agora não"
+ },
+ "Copia il codice": {
+  "en": "Copy the code",
+  "es": "Copiar el código",
+  "de": "Code kopieren",
+  "fr": "Copier le code",
+  "pt_BR": "Copiar o código"
+ },
+ "Fatto": {
+  "en": "Done",
+  "es": "Listo",
+  "de": "Fertig",
+  "fr": "Terminé",
+  "pt_BR": "Pronto"
+ },
+ "Telecomando": {
+  "en": "Remote",
+  "es": "Mando",
+  "de": "Fernbedienung",
+  "fr": "Télécommande",
+  "pt_BR": "Controle remoto"
+ },
+ "Usa come webcam del PC": {
+  "en": "Use as the PC’s webcam",
+  "es": "Usar como cámara web del PC",
+  "de": "Als Webcam für den PC nutzen",
+  "fr": "Utiliser comme webcam du PC",
+  "pt_BR": "Usar como webcam do PC"
+ },
+ "Manda al PC": {
+  "en": "Send to the PC",
+  "es": "Enviar al PC",
+  "de": "An den PC senden",
+  "fr": "Envoyer au PC",
+  "pt_BR": "Enviar para o PC"
+ },
+ "Manda": {
+  "en": "Send",
+  "es": "Enviar",
+  "de": "Senden",
+  "fr": "Envoyer",
+  "pt_BR": "Enviar"
+ },
+ "Prendi dal PC": {
+  "en": "Get from the PC",
+  "es": "Traer del PC",
+  "de": "Vom PC holen",
+  "fr": "Récupérer du PC",
+  "pt_BR": "Pegar do PC"
+ },
+ "Mostra cosa c'è copiato": {
+  "en": "Show what’s copied",
+  "es": "Ver lo que hay copiado",
+  "de": "Zeigen, was kopiert ist",
+  "fr": "Voir ce qui est copié",
+  "pt_BR": "Mostrar o que está copiado"
+ },
+ "Mandare dal menu Condividi dell'iPhone": {
+  "en": "Send from the iPhone Share menu",
+  "es": "Enviar desde el menú Compartir del iPhone",
+  "de": "Über das Teilen-Menü des iPhone senden",
+  "fr": "Envoyer depuis le menu Partager de l’iPhone",
+  "pt_BR": "Enviar pelo menu Compartilhar do iPhone"
+ },
+ "Aggiungi «Al PC»": {
+  "en": "Add “To PC”",
+  "es": "Añadir «Al PC»",
+  "de": "„An PC“ hinzufügen",
+  "fr": "Ajouter « Vers le PC »",
+  "pt_BR": "Adicionar “Para o PC”"
+ },
+ "Preferisco crearlo a mano": {
+  "en": "I’d rather create it by hand",
+  "es": "Prefiero crearlo a mano",
+  "de": "Ich erstelle ihn lieber selbst",
+  "fr": "Je préfère le créer à la main",
+  "pt_BR": "Prefiro criar à mão"
+ },
+ "Crea il mio indirizzo": {
+  "en": "Create my address",
+  "es": "Crear mi dirección",
+  "de": "Meine Adresse erstellen",
+  "fr": "Créer mon adresse",
+  "pt_BR": "Criar meu endereço"
+ },
+ "Copia": {
+  "en": "Copy",
+  "es": "Copiar",
+  "de": "Kopieren",
+  "fr": "Copier",
+  "pt_BR": "Copiar"
+ },
+ "Scollegato dal PC": {
+  "en": "Disconnected from the PC",
+  "es": "Desconectado del PC",
+  "de": "Vom PC getrennt",
+  "fr": "Déconnecté du PC",
+  "pt_BR": "Desconectado do PC"
+ },
+ "Chiedi di riprendere": {
+  "en": "Ask to resume",
+  "es": "Pedir continuar",
+  "de": "Fortsetzen anfragen",
+  "fr": "Demander à reprendre",
+  "pt_BR": "Pedir para retomar"
+ },
+ "Il Telecomando è spento": {
+  "en": "The Remote is off",
+  "es": "El Mando está apagado",
+  "de": "Die Fernbedienung ist aus",
+  "fr": "La Télécommande est désactivée",
+  "pt_BR": "O Controle remoto está desligado"
+ },
+ "Scorri per muovere, tocca per premere, due dita per scorrere la pagina": {
+  "en": "Swipe to move, tap to click, two fingers to scroll the page",
+  "es": "Desliza para mover, toca para pulsar, dos dedos para desplazar la página",
+  "de": "Wischen zum Bewegen, tippen zum Klicken, mit zwei Fingern scrollen",
+  "fr": "Glissez pour déplacer, touchez pour cliquer, deux doigts pour faire défiler la page",
+  "pt_BR": "Deslize para mover, toque para clicar, dois dedos para rolar a página"
+ },
+ "Clic": {
+  "en": "Click",
+  "es": "Clic",
+  "de": "Klick",
+  "fr": "Clic",
+  "pt_BR": "Clique"
+ },
+ "Clic destro": {
+  "en": "Right click",
+  "es": "Clic derecho",
+  "de": "Rechtsklick",
+  "fr": "Clic droit",
+  "pt_BR": "Clique direito"
+ },
+ "Indietro": {
+  "en": "Back",
+  "es": "Atrás",
+  "de": "Zurück",
+  "fr": "Retour",
+  "pt_BR": "Voltar"
+ },
+ "Inizio": {
+  "en": "Home",
+  "es": "Inicio",
+  "de": "Start",
+  "fr": "Accueil",
+  "pt_BR": "Início"
+ },
+ "Pausa": {
+  "en": "Pause",
+  "es": "Pausa",
+  "de": "Pause",
+  "fr": "Pause",
+  "pt_BR": "Pausa"
+ },
+ "Volume −": {
+  "en": "Volume −",
+  "es": "Volumen −",
+  "de": "Lautstärke −",
+  "fr": "Volume −",
+  "pt_BR": "Volume −"
+ },
+ "Volume +": {
+  "en": "Volume +",
+  "es": "Volumen +",
+  "de": "Lautstärke +",
+  "fr": "Volume +",
+  "pt_BR": "Volume +"
+ },
+ "Puntatore": {
+  "en": "Pointer",
+  "es": "Puntero",
+  "de": "Zeiger",
+  "fr": "Pointeur",
+  "pt_BR": "Ponteiro"
+ },
+ "Nascondi": {
+  "en": "Hide",
+  "es": "Ocultar",
+  "de": "Verbergen",
+  "fr": "Masquer",
+  "pt_BR": "Ocultar"
+ },
+ "Svuota": {
+  "en": "Clear",
+  "es": "Vaciar",
+  "de": "Leeren",
+  "fr": "Vider",
+  "pt_BR": "Limpar"
+ },
+ "Invio": {
+  "en": "Enter",
+  "es": "Intro",
+  "de": "Enter",
+  "fr": "Entrée",
+  "pt_BR": "Enter"
+ },
+ "Si apre come un'app e resta collegata.": {
+  "en": "It opens like an app and stays connected.",
+  "es": "Se abre como una app y sigue conectada.",
+  "de": "Es öffnet sich wie eine App und bleibt verbunden.",
+  "fr": "Elle s’ouvre comme une app et reste connectée.",
+  "pt_BR": "Abre como um app e continua conectado."
+ },
+ "Tocca <b>Condividi</b> <svg class=\"inlinea\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2\"/></svg> in Safari. Se non c'è, tocca prima <b>⋯</b>.": {
+  "en": "Tap <b>Share</b> <svg class=\"inlinea\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2\"/></svg> in Safari. If it isn’t there, tap <b>⋯</b> first.",
+  "es": "Toca <b>Compartir</b> <svg class=\"inlinea\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2\"/></svg> en Safari. Si no está, toca antes <b>⋯</b>.",
+  "de": "Tippe in Safari auf <b>Teilen</b> <svg class=\"inlinea\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2\"/></svg>. Fehlt es, tippe zuerst auf <b>⋯</b>.",
+  "fr": "Touchez <b>Partager</b> <svg class=\"inlinea\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2\"/></svg> dans Safari. S’il n’y est pas, touchez d’abord <b>⋯</b>.",
+  "pt_BR": "Toque em <b>Compartilhar</b> <svg class=\"inlinea\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2\"/></svg> no Safari. Se não aparecer, toque antes em <b>⋯</b>."
+ },
+ "Scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>.": {
+  "en": "Choose <b>Add to Home Screen</b>, then <b>Add</b>.",
+  "es": "Elige <b>Añadir a pantalla de inicio</b> y luego <b>Añadir</b>.",
+  "de": "Wähle <b>Zum Home-Bildschirm</b>, dann <b>Hinzufügen</b>.",
+  "fr": "Choisissez <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.",
+  "pt_BR": "Escolha <b>Adicionar à Tela de Início</b> e depois <b>Adicionar</b>."
+ },
+ "Apri subito l'icona <b>Mocha</b>: il collegamento passa a lei e ci resta. Se ti chiede un codice, copialo da qui sotto.": {
+  "en": "Open the <b>Mocha</b> icon right away: the connection moves there and stays. If it asks for a code, copy it from below.",
+  "es": "Abre enseguida el icono <b>Mocha</b>: la conexión pasa a él y ahí se queda. Si te pide un código, cópialo de aquí abajo.",
+  "de": "Öffne gleich das Symbol <b>Mocha</b>: Die Verbindung wechselt dorthin und bleibt. Fragt es nach einem Code, kopiere ihn hier unten.",
+  "fr": "Ouvrez tout de suite l’icône <b>Mocha</b> : la connexion y passe et y reste. Si elle demande un code, copiez-le ci-dessous.",
+  "pt_BR": "Abra logo o ícone <b>Mocha</b>: a conexão passa para ele e fica lá. Se pedir um código, copie-o daqui de baixo."
+ },
+ "Si prepara una volta sola, con l'app <b>Comandi rapidi</b>. Poi dalle Foto o da Safari basta Condividi › Al PC.": {
+  "en": "You set it up once, with the <b>Shortcuts</b> app. Then from Photos or Safari it’s just Share › To PC.",
+  "es": "Se prepara una sola vez, con la app <b>Atajos</b>. Después, desde Fotos o Safari basta con Compartir › Al PC.",
+  "de": "Einmal einrichten, mit der App <b>Kurzbefehle</b>. Danach reicht in Fotos oder Safari: Teilen › An PC.",
+  "fr": "À préparer une seule fois, avec l’app <b>Raccourcis</b>. Ensuite, dans Photos ou Safari, il suffit de Partager › Vers le PC.",
+  "pt_BR": "Você configura uma vez só, com o app <b>Atalhos</b>. Depois, em Fotos ou no Safari, basta Compartilhar › Para o PC."
+ },
+ "Il tuo indirizzo si copia da solo. In Comandi rapidi tocca <b>Ottieni comando rapido</b> e, quando te lo chiede, incolla l'indirizzo.": {
+  "en": "Your address is copied for you. In Shortcuts tap <b>Get Shortcut</b> and, when asked, paste the address.",
+  "es": "Tu dirección se copia sola. En Atajos toca <b>Obtener atajo</b> y, cuando te la pida, pega la dirección.",
+  "de": "Deine Adresse wird von selbst kopiert. Tippe in Kurzbefehle auf <b>Kurzbefehl laden</b> und füge die Adresse ein, wenn du gefragt wirst.",
+  "fr": "Votre adresse se copie toute seule. Dans Raccourcis, touchez <b>Obtenir le raccourci</b> et, quand il la demande, collez l’adresse.",
+  "pt_BR": "Seu endereço é copiado sozinho. Em Atalhos, toque em <b>Obter Atalho</b> e, quando ele pedir, cole o endereço."
+ },
+ "Questo indirizzo è come una chiave: non darlo a nessuno. Vale solo nella tua rete di casa, e a differenza di questa pagina non viaggia cifrato.": {
+  "en": "This address is like a key: don’t give it to anyone. It only works on your home network and, unlike this page, it isn’t encrypted.",
+  "es": "Esta dirección es como una llave: no se la des a nadie. Solo vale en la red de tu casa y, a diferencia de esta página, no viaja cifrada.",
+  "de": "Diese Adresse ist wie ein Schlüssel: Gib sie niemandem. Sie gilt nur in deinem Heimnetz und ist, anders als diese Seite, nicht verschlüsselt.",
+  "fr": "Cette adresse est comme une clé : ne la donnez à personne. Elle ne vaut que sur votre réseau local et, contrairement à cette page, elle n’est pas chiffrée.",
+  "pt_BR": "Este endereço é como uma chave: não o dê a ninguém. Só vale na sua rede de casa e, ao contrário desta página, não viaja criptografado."
+ },
+ "Apri <b>Comandi rapidi</b>, tocca <b>+</b> e chiama il comando <b>Al PC</b>.": {
+  "en": "Open <b>Shortcuts</b>, tap <b>+</b> and name the shortcut <b>To PC</b>.",
+  "es": "Abre <b>Atajos</b>, toca <b>+</b> y llama al atajo <b>Al PC</b>.",
+  "de": "Öffne <b>Kurzbefehle</b>, tippe auf <b>+</b> und nenne den Kurzbefehl <b>An PC</b>.",
+  "fr": "Ouvrez <b>Raccourcis</b>, touchez <b>+</b> et nommez le raccourci <b>Vers le PC</b>.",
+  "pt_BR": "Abra <b>Atalhos</b>, toque em <b>+</b> e chame o atalho de <b>Para o PC</b>."
+ },
+ "Tocca <b>ⓘ</b> e accendi <b>Mostra nel foglio di condivisione</b>.": {
+  "en": "Tap <b>ⓘ</b> and turn on <b>Show in Share Sheet</b>.",
+  "es": "Toca <b>ⓘ</b> y activa <b>Mostrar en la hoja para compartir</b>.",
+  "de": "Tippe auf <b>ⓘ</b> und aktiviere <b>Im Share-Sheet anzeigen</b>.",
+  "fr": "Touchez <b>ⓘ</b> et activez <b>Dans la feuille de partage</b>.",
+  "pt_BR": "Toque em <b>ⓘ</b> e ative <b>Mostrar na Folha de Compartilhamento</b>."
+ },
+ "Aggiungi <b>Ripeti con ogni elemento</b>, su <b>Input del comando rapido</b>.": {
+  "en": "Add <b>Repeat with Each</b>, on <b>Shortcut Input</b>.",
+  "es": "Añade <b>Repetir con cada</b>, sobre <b>Entrada de atajo</b>.",
+  "de": "Füge <b>Mit jedem wiederholen</b> hinzu, für <b>Kurzbefehleingabe</b>.",
+  "fr": "Ajoutez <b>Répéter avec chacun</b>, sur <b>Entrée de raccourci</b>.",
+  "pt_BR": "Adicione <b>Repetir com Cada</b>, em <b>Entrada do Atalho</b>."
+ },
+ "Dentro la ripetizione aggiungi <b>Ottieni contenuti dell'URL</b> e incolla l'indirizzo.": {
+  "en": "Inside the repeat add <b>Get Contents of URL</b> and paste the address.",
+  "es": "Dentro de la repetición añade <b>Obtener contenido de URL</b> y pega la dirección.",
+  "de": "Füge in der Wiederholung <b>Inhalte von URL abrufen</b> hinzu und setze die Adresse ein.",
+  "fr": "Dans la répétition, ajoutez <b>Obtenir le contenu de l’URL</b> et collez l’adresse.",
+  "pt_BR": "Dentro da repetição, adicione <b>Obter Conteúdo de URL</b> e cole o endereço."
+ },
+ "Tocca la freccia dell'azione. Metodo: <b>POST</b>. Corpo della richiesta: <b>Modulo</b>.": {
+  "en": "Tap the arrow on the action. Method: <b>POST</b>. Request Body: <b>Form</b>.",
+  "es": "Toca la flecha de la acción. Método: <b>POST</b>. Cuerpo de la solicitud: <b>Formulario</b>.",
+  "de": "Tippe auf den Pfeil der Aktion. Methode: <b>POST</b>. Haupttext: <b>Formular</b>.",
+  "fr": "Touchez la flèche de l’action. Méthode : <b>POST</b>. Corps de la requête : <b>Formulaire</b>.",
+  "pt_BR": "Toque na seta da ação. Método: <b>POST</b>. Corpo do pedido: <b>Formulário</b>."
+ },
+ "Aggiungi un campo <b>File</b> chiamato <code>file</code>, con valore <b>Elemento ripetuto</b>.": {
+  "en": "Add a <b>File</b> field called <code>file</code>, with the value <b>Repeat Item</b>.",
+  "es": "Añade un campo <b>Archivo</b> llamado <code>file</code>, con el valor <b>Ítem de repetición</b>.",
+  "de": "Füge ein Feld <b>Datei</b> namens <code>file</code> hinzu, mit dem Wert <b>Wiederholungsobjekt</b>.",
+  "fr": "Ajoutez un champ <b>Fichier</b> nommé <code>file</code>, avec la valeur <b>Élément répété</b>.",
+  "pt_BR": "Adicione um campo <b>Arquivo</b> chamado <code>file</code>, com o valor <b>Item da Repetição</b>."
+ },
+ "Aggiungi un campo <b>Testo</b> chiamato <code>testo</code>, con valore <b>Elemento ripetuto</b>.": {
+  "en": "Add a <b>Text</b> field called <code>testo</code>, with the value <b>Repeat Item</b>.",
+  "es": "Añade un campo <b>Texto</b> llamado <code>testo</code>, con el valor <b>Ítem de repetición</b>.",
+  "de": "Füge ein Feld <b>Text</b> namens <code>testo</code> hinzu, mit dem Wert <b>Wiederholungsobjekt</b>.",
+  "fr": "Ajoutez un champ <b>Texte</b> nommé <code>testo</code>, avec la valeur <b>Élément répété</b>.",
+  "pt_BR": "Adicione um campo <b>Texto</b> chamado <code>testo</code>, com o valor <b>Item da Repetição</b>."
+ },
+ "Per il contrario, un secondo comando <b>Dal PC</b>: <b>Ottieni contenuti dell'URL</b> con lo stesso indirizzo, poi <b>Copia negli appunti</b>.": {
+  "en": "For the other way round, a second shortcut <b>From PC</b>: <b>Get Contents of URL</b> with the same address, then <b>Copy to Clipboard</b>.",
+  "es": "Para lo contrario, un segundo atajo <b>Del PC</b>: <b>Obtener contenido de URL</b> con la misma dirección y luego <b>Copiar al portapapeles</b>.",
+  "de": "Für den umgekehrten Weg ein zweiter Kurzbefehl <b>Vom PC</b>: <b>Inhalte von URL abrufen</b> mit derselben Adresse, dann <b>In Zwischenablage kopieren</b>.",
+  "fr": "Pour l’inverse, un second raccourci <b>Du PC</b> : <b>Obtenir le contenu de l’URL</b> avec la même adresse, puis <b>Copier dans le presse-papiers</b>.",
+  "pt_BR": "Para o contrário, um segundo atalho <b>Do PC</b>: <b>Obter Conteúdo de URL</b> com o mesmo endereço e depois <b>Copiar para a Área de Transferência</b>."
+ },
+ "Per riprendere serve un sì sul PC.": {
+  "en": "To resume, someone has to say yes on the PC.",
+  "es": "Para continuar hace falta un sí en el PC.",
+  "de": "Zum Fortsetzen braucht es ein Ja am PC.",
+  "fr": "Pour reprendre, il faut un oui sur le PC.",
+  "pt_BR": "Para retomar, é preciso um sim no PC."
+ },
+ "Sul PC apri <b>Telefono</b> e accendi <b>Telecomando</b> accanto a questo telefono.<br>Con Mocha TV aperta funziona da solo.": {
+  "en": "On the PC open <b>Phone</b> and turn on <b>Remote</b> next to this phone.<br>With Mocha TV open it works by itself.",
+  "es": "En el PC abre <b>Teléfono</b> y activa <b>Mando</b> junto a este teléfono.<br>Con Mocha TV abierta funciona solo.",
+  "de": "Öffne am PC <b>Telefon</b> und schalte neben diesem Telefon <b>Fernbedienung</b> ein.<br>Bei offenem Mocha TV geht es von selbst.",
+  "fr": "Sur le PC, ouvrez <b>Téléphone</b> et activez <b>Télécommande</b> à côté de ce téléphone.<br>Avec Mocha TV ouverte, elle marche toute seule.",
+  "pt_BR": "No PC, abra <b>Telefone</b> e ligue <b>Controle remoto</b> ao lado deste telefone.<br>Com o Mocha TV aberto, funciona sozinho."
+ },
+ "Scrivi sulla TV": {
+  "en": "Type on the TV",
+  "es": "Escribe en la tele",
+  "de": "Auf dem Fernseher schreiben",
+  "fr": "Écrire sur la télé",
+  "pt_BR": "Escrever na TV"
+ },
+ "Tieni premuto e incolla": {
+  "en": "Press and hold, then paste",
+  "es": "Mantén pulsado y pega",
+  "de": "Gedrückt halten und einsetzen",
+  "fr": "Appuyez longuement et collez",
+  "pt_BR": "Toque sem soltar e cole"
+ },
+ "Codice dell'icona": {
+  "en": "Icon code",
+  "es": "Código del icono",
+  "de": "Code des Symbols",
+  "fr": "Code de l’icône",
+  "pt_BR": "Código do ícone"
+ },
+ "Un testo o un link": {
+  "en": "Some text or a link",
+  "es": "Un texto o un enlace",
+  "de": "Ein Text oder ein Link",
+  "fr": "Un texte ou un lien",
+  "pt_BR": "Um texto ou um link"
+ },
+ "Torna alla pagina principale": {
+  "en": "Back to the main page",
+  "es": "Volver a la página principal",
+  "de": "Zurück zur Hauptseite",
+  "fr": "Retour à la page principale",
+  "pt_BR": "Voltar à página principal"
+ },
+ "Su": {
+  "en": "Up",
+  "es": "Arriba",
+  "de": "Nach oben",
+  "fr": "Haut",
+  "pt_BR": "Para cima"
+ },
+ "Sinistra": {
+  "en": "Left",
+  "es": "Izquierda",
+  "de": "Links",
+  "fr": "Gauche",
+  "pt_BR": "Esquerda"
+ },
+ "Destra": {
+  "en": "Right",
+  "es": "Derecha",
+  "de": "Rechts",
+  "fr": "Droite",
+  "pt_BR": "Direita"
+ },
+ "Giù": {
+  "en": "Down",
+  "es": "Abajo",
+  "de": "Nach unten",
+  "fr": "Bas",
+  "pt_BR": "Para baixo"
+ },
+ "Scrivi qui": {
+  "en": "Type here",
+  "es": "Escribe aquí",
+  "de": "Hier schreiben",
+  "fr": "Écrivez ici",
+  "pt_BR": "Escreva aqui"
+ },
+ "Mostra o nascondi quello che scrivi": {
+  "en": "Show or hide what you type",
+  "es": "Mostrar u ocultar lo que escribes",
+  "de": "Eingabe zeigen oder verbergen",
+  "fr": "Afficher ou masquer la saisie",
+  "pt_BR": "Mostrar ou ocultar o que você escreve"
+ },
+ "Cancella un carattere": {
+  "en": "Delete one character",
+  "es": "Borrar un carácter",
+  "de": "Ein Zeichen löschen",
+  "fr": "Effacer un caractère",
+  "pt_BR": "Apagar um caractere"
+ },
+ "Foto e video": {
+  "en": "Photos and videos",
+  "es": "Fotos y vídeos",
+  "de": "Fotos und Videos",
+  "fr": "Photos et vidéos",
+  "pt_BR": "Fotos e vídeos"
+ },
+ "File": {
+  "en": "Files",
+  "es": "Archivos",
+  "de": "Dateien",
+  "fr": "Fichiers",
+  "pt_BR": "Arquivos"
+ },
+ "In onda": {
+  "en": "Live",
+  "es": "En directo",
+  "de": "Live",
+  "fr": "En direct",
+  "pt_BR": "Ao vivo"
+ },
+ "Pronta": {
+  "en": "Ready",
+  "es": "Lista",
+  "de": "Bereit",
+  "fr": "Prête",
+  "pt_BR": "Pronta"
+ },
+ "Avvia la webcam": {
+  "en": "Start the webcam",
+  "es": "Iniciar la cámara web",
+  "de": "Webcam starten",
+  "fr": "Démarrer la webcam",
+  "pt_BR": "Iniciar a webcam"
+ },
+ "Ferma": {
+  "en": "Stop",
+  "es": "Parar",
+  "de": "Stoppen",
+  "fr": "Arrêter",
+  "pt_BR": "Parar"
+ },
+ "Usa l'anteriore": {
+  "en": "Use front camera",
+  "es": "Usar la frontal",
+  "de": "Frontkamera nutzen",
+  "fr": "Caméra avant",
+  "pt_BR": "Usar a frontal"
+ },
+ "Sfoca lo sfondo": {
+  "en": "Blur the background",
+  "es": "Difuminar el fondo",
+  "de": "Hintergrund unscharf",
+  "fr": "Flouter l’arrière-plan",
+  "pt_BR": "Desfocar o fundo"
+ },
+ "Tieni il telefono in orizzontale e questa pagina aperta.": {
+  "en": "Keep the phone sideways and this page open.",
+  "es": "Ten el teléfono en horizontal y esta página abierta.",
+  "de": "Halte das Telefon quer und lass diese Seite offen.",
+  "fr": "Tenez le téléphone à l’horizontale et gardez cette page ouverte.",
+  "pt_BR": "Deixe o telefone na horizontal e esta página aberta."
+ },
+ "Mocha TV è chiusa": {
+  "en": "Mocha TV is closed",
+  "es": "Mocha TV está cerrada",
+  "de": "Mocha TV ist geschlossen",
+  "fr": "Mocha TV est fermée",
+  "pt_BR": "O Mocha TV está fechado"
+ },
+ "Riaprila e inquadra di nuovo il codice.": {
+  "en": "Open it again and scan the code once more.",
+  "es": "Vuelve a abrirla y escanea otra vez el código.",
+  "de": "Öffne es wieder und scanne den Code erneut.",
+  "fr": "Rouvrez-la et scannez de nouveau le code.",
+  "pt_BR": "Abra de novo e escaneie o código outra vez."
+ },
+ "Collega l'icona": {
+  "en": "Connect the icon",
+  "es": "Conecta el icono",
+  "de": "Symbol verbinden",
+  "fr": "Connectez l’icône",
+  "pt_BR": "Conecte o ícone"
+ },
+ "Apri Mocha in Safari, tocca «Aggiungi l'icona», poi «Copia il codice». Torna qui e incollalo.": {
+  "en": "Open Mocha in Safari, tap “Add the icon”, then “Copy the code”. Come back here and paste it.",
+  "es": "Abre Mocha en Safari, toca «Añadir el icono» y luego «Copiar el código». Vuelve aquí y pégalo.",
+  "de": "Öffne Mocha in Safari, tippe auf „Symbol hinzufügen“, dann auf „Code kopieren“. Komm hierher zurück und füge ihn ein.",
+  "fr": "Ouvrez Mocha dans Safari, touchez « Ajouter l’icône », puis « Copier le code ». Revenez ici et collez-le.",
+  "pt_BR": "Abra o Mocha no Safari, toque em “Adicionar o ícone” e depois em “Copiar o código”. Volte aqui e cole."
+ },
+ "Telefono non collegato": {
+  "en": "Phone not connected",
+  "es": "Teléfono no conectado",
+  "de": "Telefon nicht verbunden",
+  "fr": "Téléphone non connecté",
+  "pt_BR": "Telefone não conectado"
+ },
+ "Sul PC apri Telefono e inquadra il codice con la fotocamera.": {
+  "en": "On the PC open Phone and scan the code with the camera.",
+  "es": "En el PC abre Teléfono y escanea el código con la cámara.",
+  "de": "Öffne am PC Telefon und scanne den Code mit der Kamera.",
+  "fr": "Sur le PC, ouvrez Téléphone et scannez le code avec l’appareil photo.",
+  "pt_BR": "No PC, abra Telefone e escaneie o código com a câmera."
+ },
+ "Copiato: ora incollalo nell'icona": {
+  "en": "Copied: now paste it in the icon",
+  "es": "Copiado: ahora pégalo en el icono",
+  "de": "Kopiert: jetzt im Symbol einsetzen",
+  "fr": "Copié : collez-le maintenant dans l’icône",
+  "pt_BR": "Copiado: agora cole no ícone"
+ },
+ "Non riesco a copiare": {
+  "en": "I can’t copy it",
+  "es": "No consigo copiarlo",
+  "de": "Kopieren klappt nicht",
+  "fr": "Impossible de copier",
+  "pt_BR": "Não consigo copiar"
+ },
+ "Questo non è il codice di Mocha": {
+  "en": "This isn’t the Mocha code",
+  "es": "Este no es el código de Mocha",
+  "de": "Das ist nicht der Mocha-Code",
+  "fr": "Ce n’est pas le code de Mocha",
+  "pt_BR": "Este não é o código do Mocha"
+ },
+ "Il PC non risponde: riprova": {
+  "en": "The PC isn’t answering: try again",
+  "es": "El PC no responde: vuelve a intentarlo",
+  "de": "Der PC antwortet nicht: versuch es noch einmal",
+  "fr": "Le PC ne répond pas : réessayez",
+  "pt_BR": "O PC não responde: tente de novo"
+ },
+ "Non è arrivato": {
+  "en": "It didn’t arrive",
+  "es": "No ha llegado",
+  "de": "Nicht angekommen",
+  "fr": "Ça n’est pas arrivé",
+  "pt_BR": "Não chegou"
+ },
+ "Copiato": {
+  "en": "Copied",
+  "es": "Copiado",
+  "de": "Kopiert",
+  "fr": "Copié",
+  "pt_BR": "Copiado"
+ },
+ "Tieni premuto il testo per copiarlo": {
+  "en": "Press and hold the text to copy it",
+  "es": "Mantén pulsado el texto para copiarlo",
+  "de": "Text gedrückt halten, um ihn zu kopieren",
+  "fr": "Appuyez longuement sur le texte pour le copier",
+  "pt_BR": "Toque sem soltar no texto para copiar"
+ },
+ "Prendi": {
+  "en": "Get",
+  "es": "Traer",
+  "de": "Holen",
+  "fr": "Récupérer",
+  "pt_BR": "Pegar"
+ },
+ "Il file è cambiato: riprova": {
+  "en": "The file has changed: try again",
+  "es": "El archivo ha cambiado: vuelve a intentarlo",
+  "de": "Die Datei hat sich geändert: versuch es noch einmal",
+  "fr": "Le fichier a changé : réessayez",
+  "pt_BR": "O arquivo mudou: tente de novo"
+ },
+ "Tieni premuta l'immagine per salvarla in Foto": {
+  "en": "Press and hold the picture to save it to Photos",
+  "es": "Mantén pulsada la imagen para guardarla en Fotos",
+  "de": "Bild gedrückt halten, um es in Fotos zu sichern",
+  "fr": "Appuyez longuement sur l’image pour l’enregistrer dans Photos",
+  "pt_BR": "Toque sem soltar na imagem para salvar em Fotos"
+ },
+ "Scaricato": {
+  "en": "Downloaded",
+  "es": "Descargado",
+  "de": "Geladen",
+  "fr": "Téléchargé",
+  "pt_BR": "Baixado"
+ },
+ "Scelti per te sul PC": {
+  "en": "Chosen for you on the PC",
+  "es": "Elegidos para ti en el PC",
+  "de": "Am PC für dich ausgewählt",
+  "fr": "Choisis pour vous sur le PC",
+  "pt_BR": "Escolhidos para você no PC"
+ },
+ "Apri": {
+  "en": "Open",
+  "es": "Abrir",
+  "de": "Öffnen",
+  "fr": "Ouvrir",
+  "pt_BR": "Abrir"
+ },
+ "Sul PC non c'è niente di copiato.": {
+  "en": "Nothing is copied on the PC.",
+  "es": "En el PC no hay nada copiado.",
+  "de": "Am PC ist nichts kopiert.",
+  "fr": "Rien n’est copié sur le PC.",
+  "pt_BR": "Não há nada copiado no PC."
+ },
+ "Sul PC è copiata una password: quella non la mando.": {
+  "en": "A password is copied on the PC: I won’t send that.",
+  "es": "En el PC hay copiada una contraseña: esa no la envío.",
+  "de": "Am PC ist ein Passwort kopiert: Das sende ich nicht.",
+  "fr": "Un mot de passe est copié sur le PC : celui-là, je ne l’envoie pas.",
+  "pt_BR": "Há uma senha copiada no PC: essa eu não envio."
+ },
+ "Nello scaffale dell'isola": {
+  "en": "On the island’s shelf",
+  "es": "En el estante de la isla",
+  "de": "In der Ablage der Insel",
+  "fr": "Sur l’étagère de l’île",
+  "pt_BR": "Na prateleira da ilha"
+ },
+ "Il PC non risponde": {
+  "en": "The PC isn’t answering",
+  "es": "El PC no responde",
+  "de": "Der PC antwortet nicht",
+  "fr": "Le PC ne répond pas",
+  "pt_BR": "O PC não responde"
+ },
+ "Un file dal PC": {
+  "en": "A file from the PC",
+  "es": "Un archivo del PC",
+  "de": "Eine Datei vom PC",
+  "fr": "Un fichier du PC",
+  "pt_BR": "Um arquivo do PC"
+ },
+ " file dal PC": {
+  "en": " files from the PC",
+  "es": " archivos del PC",
+  "de": " Dateien vom PC",
+  "fr": " fichiers du PC",
+  "pt_BR": " arquivos do PC"
+ },
+ "Telecomando di Mocha TV": {
+  "en": "Mocha TV remote",
+  "es": "Mando de Mocha TV",
+  "de": "Fernbedienung für Mocha TV",
+  "fr": "Télécommande de Mocha TV",
+  "pt_BR": "Controle do Mocha TV"
+ },
+ "Controlla che il telefono sia nella stessa rete Wi-Fi del PC.": {
+  "en": "Check that the phone is on the same Wi-Fi network as the PC.",
+  "es": "Comprueba que el teléfono esté en la misma red Wi-Fi que el PC.",
+  "de": "Prüfe, ob das Telefon im selben WLAN ist wie der PC.",
+  "fr": "Vérifiez que le téléphone est sur le même réseau Wi-Fi que le PC.",
+  "pt_BR": "Veja se o telefone está na mesma rede Wi-Fi do PC."
+ },
+ "Comandi il PC": {
+  "en": "You’re controlling the PC",
+  "es": "Controlas el PC",
+  "de": "Du steuerst den PC",
+  "fr": "Vous contrôlez le PC",
+  "pt_BR": "Você controla o PC"
+ },
+ "Mocha TV è coperta da un'altra finestra": {
+  "en": "Mocha TV is behind another window",
+  "es": "Mocha TV está tapada por otra ventana",
+  "de": "Mocha TV ist von einem anderen Fenster verdeckt",
+  "fr": "Mocha TV est cachée par une autre fenêtre",
+  "pt_BR": "O Mocha TV está atrás de outra janela"
+ },
+ "Scrivi qui la password": {
+  "en": "Type the password here",
+  "es": "Escribe aquí la contraseña",
+  "de": "Passwort hier eingeben",
+  "fr": "Écrivez le mot de passe ici",
+  "pt_BR": "Escreva a senha aqui"
+ },
+ "Scrivi qui, compare sul PC": {
+  "en": "Type here, it appears on the PC",
+  "es": "Escribe aquí y aparece en el PC",
+  "de": "Hier schreiben, es erscheint am PC",
+  "fr": "Écrivez ici, ça s’affiche sur le PC",
+  "pt_BR": "Escreva aqui, aparece no PC"
+ },
+ "Scrivi qui, compare sulla TV": {
+  "en": "Type here, it appears on the TV",
+  "es": "Escribe aquí y aparece en la tele",
+  "de": "Hier schreiben, es erscheint auf dem Fernseher",
+  "fr": "Écrivez ici, ça s’affiche sur la télé",
+  "pt_BR": "Escreva aqui, aparece na TV"
+ },
+ "Il PC è bloccato: sbloccalo dal PC": {
+  "en": "The PC is locked: unlock it there",
+  "es": "El PC está bloqueado: desbloquéalo allí",
+  "de": "Der PC ist gesperrt: entsperre ihn dort",
+  "fr": "Le PC est verrouillé : déverrouillez-le sur place",
+  "pt_BR": "O PC está bloqueado: desbloqueie por lá"
+ },
+ "Sul PC, KDE chiede il permesso": {
+  "en": "KDE is asking for permission on the PC",
+  "es": "En el PC, KDE pide permiso",
+  "de": "Am PC fragt KDE um Erlaubnis",
+  "fr": "Sur le PC, KDE demande l’autorisation",
+  "pt_BR": "No PC, o KDE pede permissão"
+ },
+ "Accendi il Telecomando in Telefono, sul PC": {
+  "en": "Turn on the Remote in Phone, on the PC",
+  "es": "Activa el Mando en Teléfono, en el PC",
+  "de": "Schalte am PC in Telefon die Fernbedienung ein",
+  "fr": "Activez la Télécommande dans Téléphone, sur le PC",
+  "pt_BR": "Ligue o Controle remoto em Telefone, no PC"
+ },
+ "Scollegato: serve un sì sul PC": {
+  "en": "Disconnected: it needs a yes on the PC",
+  "es": "Desconectado: hace falta un sí en el PC",
+  "de": "Getrennt: Es braucht ein Ja am PC",
+  "fr": "Déconnecté : il faut un oui sur le PC",
+  "pt_BR": "Desconectado: é preciso um sim no PC"
+ },
+ "Ora comandi un'altra cosa: riprova": {
+  "en": "You’re now controlling something else: try again",
+  "es": "Ahora controlas otra cosa: vuelve a intentarlo",
+  "de": "Du steuerst jetzt etwas anderes: versuch es noch einmal",
+  "fr": "Vous contrôlez maintenant autre chose : réessayez",
+  "pt_BR": "Agora você controla outra coisa: tente de novo"
+ },
+ "Il PC non ha potuto farlo": {
+  "en": "The PC couldn’t do it",
+  "es": "El PC no ha podido hacerlo",
+  "de": "Der PC konnte es nicht tun",
+  "fr": "Le PC n’a pas pu le faire",
+  "pt_BR": "O PC não conseguiu"
+ },
+ "Mocha TV non è aperta": {
+  "en": "Mocha TV isn’t open",
+  "es": "Mocha TV no está abierta",
+  "de": "Mocha TV ist nicht geöffnet",
+  "fr": "Mocha TV n’est pas ouverte",
+  "pt_BR": "O Mocha TV não está aberto"
+ },
+ "Frecce": {
+  "en": "Arrows",
+  "es": "Flechas",
+  "de": "Pfeile",
+  "fr": "Flèches",
+  "pt_BR": "Setas"
+ },
+ "Mostra": {
+  "en": "Show",
+  "es": "Mostrar",
+  "de": "Zeigen",
+  "fr": "Afficher",
+  "pt_BR": "Mostrar"
+ },
+ "Prima scegli un campo di testo sulla TV": {
+  "en": "First pick a text field on the TV",
+  "es": "Elige antes un campo de texto en la tele",
+  "de": "Wähle zuerst ein Textfeld auf dem Fernseher",
+  "fr": "Choisissez d’abord un champ de texte sur la télé",
+  "pt_BR": "Primeiro escolha um campo de texto na TV"
+ },
+ "Ora premi «Consenti» sul PC": {
+  "en": "Now press “Allow” on the PC",
+  "es": "Ahora pulsa «Permitir» en el PC",
+  "de": "Drücke jetzt am PC auf „Erlauben“",
+  "fr": "Appuyez maintenant sur « Autoriser » sur le PC",
+  "pt_BR": "Agora aperte “Permitir” no PC"
+ },
+ "Il PC non ha risposto": {
+  "en": "The PC didn’t answer",
+  "es": "El PC no ha respondido",
+  "de": "Der PC hat nicht geantwortet",
+  "fr": "Le PC n’a pas répondu",
+  "pt_BR": "O PC não respondeu"
+ },
+ "Tocca Riprova, poi premi «Consenti» sul PC.": {
+  "en": "Tap Try again, then press “Allow” on the PC.",
+  "es": "Toca Reintentar y luego pulsa «Permitir» en el PC.",
+  "de": "Tippe auf Erneut versuchen, dann am PC auf „Erlauben“.",
+  "fr": "Touchez Réessayer, puis appuyez sur « Autoriser » sur le PC.",
+  "pt_BR": "Toque em Tentar de novo e aperte “Permitir” no PC."
+ },
+ "L'icona chiede di ricollegarsi. È una sicurezza in più.": {
+  "en": "The icon is asking to reconnect. It’s an extra safety step.",
+  "es": "El icono pide volver a conectarse. Es una seguridad más.",
+  "de": "Das Symbol möchte sich neu verbinden. Das ist eine zusätzliche Sicherheit.",
+  "fr": "L’icône demande à se reconnecter. C’est une sécurité de plus.",
+  "pt_BR": "O ícone pede para se reconectar. É uma segurança a mais."
+ },
+ "Codice scaduto": {
+  "en": "The code has expired",
+  "es": "El código ha caducado",
+  "de": "Der Code ist abgelaufen",
+  "fr": "Le code a expiré",
+  "pt_BR": "O código expirou"
+ },
+ "Fanne uno nuovo sullo schermo del PC.": {
+  "en": "Make a new one on the PC’s screen.",
+  "es": "Crea uno nuevo en la pantalla del PC.",
+  "de": "Erstelle einen neuen am PC.",
+  "fr": "Créez-en un nouveau sur l’écran du PC.",
+  "pt_BR": "Crie um novo na tela do PC."
+ },
+ "Non riesco a collegarmi": {
+  "en": "I can’t connect",
+  "es": "No consigo conectarme",
+  "de": "Verbindung klappt nicht",
+  "fr": "Connexion impossible",
+  "pt_BR": "Não consigo conectar"
+ },
+ "Controlla che sia acceso e che il telefono sia nella stessa rete Wi-Fi.": {
+  "en": "Check that it’s on and that the phone is on the same Wi-Fi network.",
+  "es": "Comprueba que esté encendido y que el teléfono esté en la misma red Wi-Fi.",
+  "de": "Prüfe, ob er an ist und das Telefon im selben WLAN ist.",
+  "fr": "Vérifiez qu’il est allumé et que le téléphone est sur le même réseau Wi-Fi.",
+  "pt_BR": "Veja se ele está ligado e se o telefone está na mesma rede Wi-Fi."
+ },
+ "Sul PC apri Telefono, poi «Telefono come webcam», e inquadra il codice.": {
+  "en": "On the PC open Phone, then “Phone as webcam”, and scan the code.",
+  "es": "En el PC abre Teléfono, luego «Teléfono como cámara web», y escanea el código.",
+  "de": "Öffne am PC Telefon, dann „Telefon als Webcam“, und scanne den Code.",
+  "fr": "Sur le PC, ouvrez Téléphone, puis « Téléphone comme webcam », et scannez le code.",
+  "pt_BR": "No PC, abra Telefone, depois “Telefone como webcam”, e escaneie o código."
+ },
+ "Sul PC manca la fotocamera virtuale": {
+  "en": "The virtual camera is missing on the PC",
+  "es": "En el PC falta la cámara virtual",
+  "de": "Am PC fehlt die virtuelle Kamera",
+  "fr": "Il manque la caméra virtuelle sur le PC",
+  "pt_BR": "Falta a câmera virtual no PC"
+ },
+ "Sul PC mancano dei pezzi per il video": {
+  "en": "Some video parts are missing on the PC",
+  "es": "En el PC faltan piezas para el vídeo",
+  "de": "Am PC fehlen Teile für das Video",
+  "fr": "Il manque des éléments vidéo sur le PC",
+  "pt_BR": "Faltam partes de vídeo no PC"
+ },
+ "Il PC non ha accettato il video: riprova": {
+  "en": "The PC didn’t accept the video: try again",
+  "es": "El PC no ha aceptado el vídeo: vuelve a intentarlo",
+  "de": "Der PC hat das Video nicht angenommen: versuch es noch einmal",
+  "fr": "Le PC n’a pas accepté la vidéo : réessayez",
+  "pt_BR": "O PC não aceitou o vídeo: tente de novo"
+ },
+ "Il video si è interrotto: riprova": {
+  "en": "The video stopped: try again",
+  "es": "El vídeo se ha interrumpido: vuelve a intentarlo",
+  "de": "Das Video wurde unterbrochen: versuch es noch einmal",
+  "fr": "La vidéo s’est interrompue : réessayez",
+  "pt_BR": "O vídeo parou: tente de novo"
+ },
+ "La sfocatura non funziona: spegnila e riprova": {
+  "en": "Blur isn’t working: turn it off and try again",
+  "es": "El difuminado no funciona: desactívalo y vuelve a intentarlo",
+  "de": "Die Unschärfe geht nicht: schalte sie aus und versuch es noch einmal",
+  "fr": "Le flou ne marche pas : désactivez-le et réessayez",
+  "pt_BR": "O desfoque não funciona: desligue e tente de novo"
+ },
+ "Al PC non arrivavano più immagini: riavvia la webcam": {
+  "en": "The PC stopped getting pictures: restart the webcam",
+  "es": "Al PC ya no le llegaban imágenes: reinicia la cámara web",
+  "de": "Beim PC kamen keine Bilder mehr an: starte die Webcam neu",
+  "fr": "Le PC ne recevait plus d’images : redémarrez la webcam",
+  "pt_BR": "O PC não recebia mais imagens: reinicie a webcam"
+ },
+ "Annulla": {
+  "en": "Cancel",
+  "es": "Cancelar",
+  "de": "Abbrechen",
+  "fr": "Annuler",
+  "pt_BR": "Cancelar"
+ },
+ "Il PC ti vede": {
+  "en": "The PC can see you",
+  "es": "El PC te ve",
+  "de": "Der PC sieht dich",
+  "fr": "Le PC vous voit",
+  "pt_BR": "O PC está vendo você"
+ },
+ "Nelle videochiamate scegli «Fotocamera di Mocha».": {
+  "en": "In video calls choose “Mocha camera”.",
+  "es": "En las videollamadas elige «Mocha camera».",
+  "de": "Wähle in Videoanrufen „Mocha camera“.",
+  "fr": "Dans les appels vidéo, choisissez « Mocha camera ».",
+  "pt_BR": "Nas chamadas de vídeo, escolha “Mocha camera”."
+ },
+ "Il video va solo a questo PC, cifrato.": {
+  "en": "The video only goes to this PC, encrypted.",
+  "es": "El vídeo va solo a este PC, cifrado.",
+  "de": "Das Video geht nur an diesen PC, verschlüsselt.",
+  "fr": "La vidéo va seulement à ce PC, chiffrée.",
+  "pt_BR": "O vídeo vai só para este PC, criptografado."
+ },
+ "Usa la posteriore": {
+  "en": "Use back camera",
+  "es": "Usar la trasera",
+  "de": "Rückkamera nutzen",
+  "fr": "Caméra arrière",
+  "pt_BR": "Usar a traseira"
+ },
+ "La fotocamera si è spenta": {
+  "en": "The camera has turned off",
+  "es": "La cámara se ha apagado",
+  "de": "Die Kamera hat sich ausgeschaltet",
+  "fr": "La caméra s’est éteinte",
+  "pt_BR": "A câmera desligou"
+ },
+ "Non riesco a cambiare fotocamera": {
+  "en": "I can’t switch cameras",
+  "es": "No consigo cambiar de cámara",
+  "de": "Kamerawechsel klappt nicht",
+  "fr": "Impossible de changer de caméra",
+  "pt_BR": "Não consigo trocar de câmera"
+ },
+ "Il browser non può usare la fotocamera: consentila e riprova": {
+  "en": "The browser can’t use the camera: allow it and try again",
+  "es": "El navegador no puede usar la cámara: permítela y vuelve a intentarlo",
+  "de": "Der Browser darf die Kamera nicht nutzen: erlaube es und versuch es noch einmal",
+  "fr": "Le navigateur ne peut pas utiliser la caméra : autorisez-la et réessayez",
+  "pt_BR": "O navegador não pode usar a câmera: permita e tente de novo"
+ },
+ "La fotocamera non si apre: chiudi le altre app che la usano": {
+  "en": "The camera won’t open: close other apps that use it",
+  "es": "La cámara no se abre: cierra las otras apps que la usan",
+  "de": "Die Kamera öffnet sich nicht: schließe andere Apps, die sie nutzen",
+  "fr": "La caméra ne s’ouvre pas : fermez les autres apps qui l’utilisent",
+  "pt_BR": "A câmera não abre: feche os outros apps que a usam"
+ },
+ "Collegamento perso: riprova": {
+  "en": "Connection lost: try again",
+  "es": "Conexión perdida: vuelve a intentarlo",
+  "de": "Verbindung verloren: versuch es noch einmal",
+  "fr": "Connexion perdue : réessayez",
+  "pt_BR": "Conexão perdida: tente de novo"
+ },
+ "Il PC non ha risposto: riprova": {
+  "en": "The PC didn’t answer: try again",
+  "es": "El PC no ha respondido: vuelve a intentarlo",
+  "de": "Der PC hat nicht geantwortet: versuch es noch einmal",
+  "fr": "Le PC n’a pas répondu : réessayez",
+  "pt_BR": "O PC não respondeu: tente de novo"
+ },
+ "Il video non arriva al PC: controlla che siate nella stessa rete Wi-Fi": {
+  "en": "The video isn’t reaching the PC: check that you’re on the same Wi-Fi network",
+  "es": "El vídeo no llega al PC: comprueba que estéis en la misma red Wi-Fi",
+  "de": "Das Video kommt nicht am PC an: prüfe, ob beide im selben WLAN sind",
+  "fr": "La vidéo n’arrive pas au PC : vérifiez que vous êtes sur le même réseau Wi-Fi",
+  "pt_BR": "O vídeo não chega ao PC: veja se estão na mesma rede Wi-Fi"
+ },
+ "Fermata dal PC": {
+  "en": "Stopped from the PC",
+  "es": "Parada desde el PC",
+  "de": "Vom PC gestoppt",
+  "fr": "Arrêtée depuis le PC",
+  "pt_BR": "Parada pelo PC"
+ },
+ "Qui la fotocamera non funziona": {
+  "en": "The camera doesn’t work here",
+  "es": "Aquí la cámara no funciona",
+  "de": "Hier funktioniert die Kamera nicht",
+  "fr": "La caméra ne marche pas ici",
+  "pt_BR": "A câmera não funciona aqui"
+ },
+ "Apri questa pagina in Safari o Chrome.": {
+  "en": "Open this page in Safari or Chrome.",
+  "es": "Abre esta página en Safari o Chrome.",
+  "de": "Öffne diese Seite in Safari oder Chrome.",
+  "fr": "Ouvrez cette page dans Safari ou Chrome.",
+  "pt_BR": "Abra esta página no Safari ou no Chrome."
+ },
+ "Inquadra quello nuovo sullo schermo del PC.": {
+  "en": "Scan the new one on the PC’s screen.",
+  "es": "Escanea el nuevo en la pantalla del PC.",
+  "de": "Scanne den neuen am PC.",
+  "fr": "Scannez le nouveau sur l’écran du PC.",
+  "pt_BR": "Escaneie o novo na tela do PC."
+ },
+ "Inquadra di nuovo il codice sul PC.": {
+  "en": "Scan the code on the PC again.",
+  "es": "Vuelve a escanear el código del PC.",
+  "de": "Scanne den Code am PC noch einmal.",
+  "fr": "Scannez de nouveau le code sur le PC.",
+  "pt_BR": "Escaneie de novo o código no PC."
+ },
+ "Manca un pezzo sul PC": {
+  "en": "Something is missing on the PC",
+  "es": "Falta una pieza en el PC",
+  "de": "Am PC fehlt etwas",
+  "fr": "Il manque un élément sur le PC",
+  "pt_BR": "Falta uma parte no PC"
+ },
+ "Sul PC apri Telefono, poi «Telefono come webcam»: ti dice cosa fare.": {
+  "en": "On the PC open Phone, then “Phone as webcam”: it tells you what to do.",
+  "es": "En el PC abre Teléfono, luego «Teléfono como cámara web»: te dice qué hacer.",
+  "de": "Öffne am PC Telefon, dann „Telefon als Webcam“: Dort steht, was zu tun ist.",
+  "fr": "Sur le PC, ouvrez Téléphone, puis « Téléphone comme webcam » : il vous dit quoi faire.",
+  "pt_BR": "No PC, abra Telefone, depois “Telefone como webcam”: ele diz o que fazer."
+ },
+ "Aggiorna": {
+  "en": "Refresh",
+  "es": "Actualizar",
+  "de": "Aktualisieren",
+  "fr": "Actualiser",
+  "pt_BR": "Atualizar"
+ }
+}

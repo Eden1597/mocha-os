@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Mocha
+import "Lingua.js" as Lingua
 
 // Impostazioni di Mocha OS: categorie semplici a sinistra; a destra comandi rapidi e pagine complete.
 Window {
@@ -14,7 +15,7 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
     // sui portatili piccoli nasce più piccola, invece di uscire dallo schermo
     Component.onCompleted: { if (Screen.height > 0) { width = Math.min(width, Screen.width - 40); height = Math.min(height, Screen.height - 60) }; if (mocha.includes(evidenzia)) apriPagina(evidenzia) }
-    title: "Impostazioni"
+    title: Lingua.t("Impostazioni")
 
     readonly property var cats: JSON.parse(api.categories)
     property var st: JSON.parse(api.state)
@@ -127,11 +128,11 @@ Window {
             width: parent.width; spacing: 10
             RowLayout { Layout.fillWidth: true; spacing: 14
                 Chip { icon: lc.icon; strong: !lc.muted
-                       Tocca { nome: (lc.muted ? "Riattiva " : "Silenzia ") + lc.title; anchors.fill: parent; enabled: lc.canMute; cursorShape: Qt.PointingHandCursor; onClicked: lc.mute(!lc.muted) } }
+                       Tocca { nome: (lc.muted ? Lingua.t("Riattiva ") : Lingua.t("Silenzia ")) + lc.title; anchors.fill: parent; enabled: lc.canMute; cursorShape: Qt.PointingHandCursor; onClicked: lc.mute(!lc.muted) } }
                 ColumnLayout { Layout.fillWidth: true; spacing: 2
                     Txt { Layout.fillWidth: true; text: lc.title; size: 14; font.weight: Font.DemiBold }
                     Txt { Layout.fillWidth: true; text: lc.status; size: 13; alpha: 0.6 } }
-                Txt { text: lc.muted ? "Muto" : Math.round(lc.value) + "%"; size: 14; font.weight: Font.DemiBold; color: lc.muted ? Theme.red : Theme.text }
+                Txt { text: lc.muted ? Lingua.t("Muto") : Math.round(lc.value) + "%"; size: 14; font.weight: Font.DemiBold; color: lc.muted ? Theme.red : Theme.text }
             }
             Level { Layout.fillWidth: true; nome: lc.title; value: lc.value; max: lc.max; opacity: lc.muted ? 0.4 : 1; onMoved: v => lc.moved(v) }
         }
@@ -165,26 +166,26 @@ Window {
     function eroe(id) {
         const s = win.st, n = (s.screens || []).length
         switch (id) {
-        case "rete": return { sopra: s.net === undefined || s.net === "Non connesso" ? "Rete" : "Connesso a", titolo: s.net === undefined ? "Un momento…" : s.net !== "Non connesso" ? s.net : s.wifi ? "Wi-Fi acceso, nessuna rete" : s.wific === false ? "Cavo scollegato" : "Wi-Fi spento", sotto: s.btc === false ? "" : s.bt ? (s.btDevices ? s.btDevices + (s.btDevices === 1 ? " dispositivo Bluetooth connesso" : " dispositivi Bluetooth connessi") : "Bluetooth acceso, nessun dispositivo connesso") : "Bluetooth spento",
-                              tasto: s.wific === false ? "" : s.wifi ? "Spegni il Wi-Fi" : "Accendi il Wi-Fi", fai: () => api.toggle("wifi", !s.wifi) }
-        case "suono": return { sopra: s.output || "", titolo: s.muted ? "Muto" : "Volume " + Math.round(s.volume || 0) + "%", quota: s.muted ? 0 : Math.min(1, (s.volume || 0) / 100), tasto: s.muted ? "Riattiva" : "Silenzia", fai: () => api.toggle("mute", !s.muted) }
-        case "schermi": return { titolo: n === 0 ? "Un momento…" : n === 1 ? s.screens[0].name : n + " schermi collegati", sotto: (s.screens || []).map(x => x.res + " a " + x.hz + " Hz").join(", "), tasto: s.night ? "Spegni la luce notturna" : "Accendi la luce notturna", fai: () => api.toggle("night", !s.night) }
-        case "aspetto": return { sopra: "Colore d'accento", titolo: s.accentMode === "fixed" ? "L'hai scelto tu" : "Lo prendo dallo sfondo", sotto: "Con Mocha Studio cambi sfondi, colori e temi.", tasto: "Apri Mocha Studio", fai: () => api.open("cmd", "studio") }
-        case "notifiche": return { titolo: s.dnd ? "Non disturbare è acceso" : "Le notifiche si vedono subito", sotto: s.dnd ? "Arrivano in silenzio e le ritrovi nel centro notifiche." : "Accendi «Non disturbare» quando vuoi stare tranquillo.", tasto: s.dnd ? "Spegni" : "Non disturbare", fai: () => api.toggle("dnd", !s.dnd) }
-        case "energia": return { sopra: "Prestazioni", titolo: ({ "power-saver": "Silenzioso", balanced: "Bilanciato", performance: "Al massimo" })[s.profile] || (s.net === undefined ? "Un momento…" : "Le decide il PC"), sotto: ({ "power-saver": "Consuma poco, ventole basse.", balanced: "Per tutti i giorni.", performance: "Per giochi e lavori pesanti." })[s.profile] || "" }
-        case "input": return { sopra: "Tutte le scorciatoie", titolo: "Windows + /", sotto: "Le vedi tutte insieme, in qualsiasi momento." }
-        case "app": return { sopra: "Browser predefinito", titolo: s.browser || "Nessuno", sotto: "Le altre app predefinite sono qui sotto." }
-        case "account": return { sopra: "Il tuo account", titolo: s.user || "Il tuo utente", utente: s.user || "", foto: s.face || "", sotto: "Amministratore di questo PC.", tasto: "Modifica", fai: () => api.open("kcm", "kcm_users") }
+        case "rete": return { sopra: s.net === undefined || s.net === Lingua.t("Non connesso") ? Lingua.t("Rete") : Lingua.t("Connesso a"), titolo: s.net === undefined ? Lingua.t("Un momento…") : s.net !== Lingua.t("Non connesso") ? s.net : s.wifi ? Lingua.t("Wi-Fi acceso, nessuna rete") : s.wific === false ? Lingua.t("Cavo scollegato") : Lingua.t("Wi-Fi spento"), sotto: s.btc === false ? "" : s.bt ? (s.btDevices ? s.btDevices + (s.btDevices === 1 ? Lingua.t(" dispositivo Bluetooth connesso") : Lingua.t(" dispositivi Bluetooth connessi")) : Lingua.t("Bluetooth acceso, nessun dispositivo connesso")) : Lingua.t("Bluetooth spento"),
+                              tasto: s.wific === false ? "" : s.wifi ? Lingua.t("Spegni il Wi-Fi") : Lingua.t("Accendi il Wi-Fi"), fai: () => api.toggle("wifi", !s.wifi) }
+        case "suono": return { sopra: s.output || "", titolo: s.muted ? Lingua.t("Muto") : Lingua.t("Volume %1%", Math.round(s.volume || 0)), quota: s.muted ? 0 : Math.min(1, (s.volume || 0) / 100), tasto: s.muted ? Lingua.t("Riattiva") : Lingua.t("Silenzia"), fai: () => api.toggle("mute", !s.muted) }
+        case "schermi": return { titolo: n === 0 ? Lingua.t("Un momento…") : n === 1 ? s.screens[0].name : Lingua.t("%1 schermi collegati", n), sotto: (s.screens || []).map(x => Lingua.t("%1 a %2 Hz", x.res, x.hz)).join(", "), tasto: s.night ? Lingua.t("Spegni la luce notturna") : Lingua.t("Accendi la luce notturna"), fai: () => api.toggle("night", !s.night) }
+        case "aspetto": return { sopra: Lingua.t("Colore d'accento"), titolo: s.accentMode === "fixed" ? Lingua.t("L'hai scelto tu") : Lingua.t("Lo prendo dallo sfondo"), sotto: Lingua.t("Con Mocha Studio cambi sfondi, colori e temi."), tasto: Lingua.t("Apri Mocha Studio"), fai: () => api.open("cmd", "studio") }
+        case "notifiche": return { titolo: s.dnd ? Lingua.t("Non disturbare è acceso") : Lingua.t("Le notifiche si vedono subito"), sotto: s.dnd ? Lingua.t("Arrivano in silenzio e le ritrovi nel centro notifiche.") : Lingua.t("Accendi «Non disturbare» quando vuoi stare tranquillo."), tasto: s.dnd ? Lingua.t("Spegni") : Lingua.t("Non disturbare"), fai: () => api.toggle("dnd", !s.dnd) }
+        case "energia": return { sopra: Lingua.t("Prestazioni"), titolo: ({ "power-saver": Lingua.t("Silenzioso"), balanced: Lingua.t("Bilanciato"), performance: Lingua.t("Al massimo") })[s.profile] || (s.net === undefined ? Lingua.t("Un momento…") : Lingua.t("Le decide il PC")), sotto: ({ "power-saver": Lingua.t("Consuma poco, ventole basse."), balanced: Lingua.t("Per tutti i giorni."), performance: Lingua.t("Per giochi e lavori pesanti.") })[s.profile] || "" }
+        case "input": return { sopra: Lingua.t("Tutte le scorciatoie"), titolo: "Windows + /", sotto: Lingua.t("Le vedi tutte insieme, in qualsiasi momento.") }
+        case "app": return { sopra: Lingua.t("Browser predefinito"), titolo: s.browser || Lingua.t("Nessuno"), sotto: Lingua.t("Le altre app predefinite sono qui sotto.") }
+        case "account": return { sopra: Lingua.t("Il tuo account"), titolo: s.user || Lingua.t("Il tuo utente"), utente: s.user || "", foto: s.face || "", sotto: Lingua.t("Amministratore di questo PC."), tasto: Lingua.t("Modifica"), fai: () => api.open("kcm", "kcm_users") }
         case "sistema": return { sopra: (s.about || {}).host || "", titolo: (s.about || {}).name || "Mocha OS", sotto: (s.about || {}).base || "" }
         case "ai": {
             const a = s.ai, va = !!a && a.sdk && a.key
-            return { sopra: va ? "IA scelta" : "", titolo: !a ? "Un momento…" : va ? s.aiNome || "Claude" : "Funziona già, senza IA",
-                     sotto: !a ? "" : !va ? "Volume, file, app e promemoria li fa il PC da solo. Un'IA serve per le domande libere, i riassunti e le traduzioni."
-                          : a.backend === "code" ? "Con il tuo abbonamento, tramite Claude Code: niente chiave, conta nei limiti dell'abbonamento."
-                          : a.local ? "Gira su questo PC: le domande non escono da qui." : "Con la tua chiave, salvata solo su questo PC.",
-                     tasto: "Apri Mocha AI", fai: () => api.open("cmd", "chiedi") }
+            return { sopra: va ? Lingua.t("IA scelta") : "", titolo: !a ? Lingua.t("Un momento…") : va ? s.aiNome || "Claude" : Lingua.t("Funziona già, senza IA"),
+                     sotto: !a ? "" : !va ? Lingua.t("Volume, file, app e promemoria li fa il PC da solo. Un'IA serve per le domande libere, i riassunti e le traduzioni.")
+                          : a.backend === "code" ? Lingua.t("Con il tuo abbonamento, tramite Claude Code: niente chiave, conta nei limiti dell'abbonamento.")
+                          : a.local ? Lingua.t("Gira su questo PC: le domande non escono da qui.") : Lingua.t("Con la tua chiave, salvata solo su questo PC."),
+                     tasto: Lingua.t("Apri Mocha AI"), fai: () => api.open("cmd", "chiedi") }
         }
-        case "accessibilita": return { titolo: "Il PC si adatta a te", sotto: "Testo più grande, contrasto, lettura dello schermo e tasti più facili." }
+        case "accessibilita": return { titolo: Lingua.t("Il PC si adatta a te"), sotto: Lingua.t("Testo più grande, contrasto, lettura dello schermo e tasti più facili.") }
         }
         return null
     }
@@ -194,9 +195,9 @@ Window {
     Cornice {
         id: cn
         anchors.fill: parent
-        nome: "Impostazioni"; cerca: "Cerca un'impostazione"
+        nome: Lingua.t("Impostazioni"); cerca: Lingua.t("Cerca un'impostazione")
         voci: win.cats; scelta: win.query === "" ? win.page : ""
-        fondo: ({ id: "kde", title: "Impostazioni KDE", sym: "preferences-system-symbolic" })
+        fondo: ({ id: "kde", title: Lingua.t("Impostazioni KDE"), sym: "preferences-system-symbolic" })
         onQueryChanged: { win.query = query.trim(); api.find(win.query) }
         onInvio: if (win.results.length) { const r = win.results[0]; r.kind === "page" ? win.go(r.id) : api.open(r.kind, r.id) }
         onVai: id => { if (id === "kde") api.open("kde", ""); else win.go(id) }
@@ -210,8 +211,8 @@ Window {
         onIndietro: win.indietro()
         icona: win.query === "" && !win.cat ? "mochaglass-impostazioni" : ""
         segno: win.query !== "" ? "search-symbolic" : win.cat ? win.cat.sym || win.cat.icon : ""
-        titolo: win.query !== "" ? (win.results.length ? "Risultati" : "Nessun risultato") : win.inPagina ? win.pag.titolo || "" : win.cat ? win.cat.title : "Impostazioni"
-        sotto: win.query !== "" ? "Per «" + win.query + "»" : win.inPagina ? win.pag.sotto || "" : win.cat ? win.cat.desc : (win.st.about || {}).host ? "Questo PC si chiama " + win.st.about.host : ""
+        titolo: win.query !== "" ? (win.results.length ? Lingua.t("Risultati") : Lingua.t("Nessun risultato")) : win.inPagina ? win.pag.titolo || "" : win.cat ? win.cat.title : Lingua.t("Impostazioni")
+        sotto: win.query !== "" ? Lingua.t("Per «%1»", win.query) : win.inPagina ? win.pag.sotto || "" : win.cat ? win.cat.desc : (win.st.about || {}).host ? Lingua.t("Questo PC si chiama %1", win.st.about.host) : ""
         onChiudi: win.close()
     }
     Flickable {
@@ -227,7 +228,7 @@ Window {
             // ---------- risultati della ricerca ----------
             ColumnLayout {
                 visible: win.query !== ""; Layout.fillWidth: true; spacing: 12
-                Txt { visible: !win.results.length; text: "Prova con un'altra parola, oppure cerca nelle impostazioni KDE complete."; size: 14; alpha: 0.6 }
+                Txt { visible: !win.results.length; text: Lingua.t("Prova con un'altra parola, oppure cerca nelle impostazioni KDE complete."); size: 14; alpha: 0.6 }
                 GridLayout {
                     Layout.fillWidth: true; columns: body.width > 760 ? 2 : 1; rowSpacing: 10; columnSpacing: 10
                     Repeater { model: win.results; Tile { required property var modelData; item: modelData; showCat: true; Layout.fillWidth: true } }
@@ -239,29 +240,29 @@ Window {
                 visible: win.query === "" && win.page === ""; Layout.fillWidth: true; spacing: 22
                 Protagonista {
                     sopra: ((win.st.about || {}).name || "Mocha OS") + ((win.st.about || {}).base ? ", " + win.st.about.base.charAt(0).toLowerCase() + win.st.about.base.slice(1) : "")
-                    titolo: "Ciao" + (win.st.user ? ", " + win.st.user.split(" ")[0] : "")
-                    Btn { inverso: true; primary: true; text: "Sfondi e colori"; onClicked: win.go("aspetto") }
+                    titolo: (win.st.user ? Lingua.t("Ciao, %1", win.st.user.split(" ")[0]) : Lingua.t("Ciao"))
+                    Btn { inverso: true; primary: true; text: Lingua.t("Sfondi e colori"); onClicked: win.go("aspetto") }
                 }
                 // controlli rapidi
-                SectionTitle { text: "RAPIDI" }
+                SectionTitle { text: Lingua.t("RAPIDI") }
                 GridLayout {
                     id: rapidi
                     readonly property int schede: 2 + (win.st.wific !== false) + (win.st.btc !== false)
                     Layout.fillWidth: true; columns: body.width > 820 ? 3 : 2; rowSpacing: 12; columnSpacing: 12
                     ToggleCard { visible: win.st.wific !== false; Layout.fillWidth: true; icon: "network-wireless-symbolic"; title: "Wi-Fi"; on: !!win.st.wifi
-                                 status: win.st.wifi ? (win.st.net || "") : "Spento"; onToggled: v => api.toggle("wifi", v) }
+                                 status: win.st.wifi ? (win.st.net || "") : Lingua.t("Spento"); onToggled: v => api.toggle("wifi", v) }
                     ToggleCard { visible: win.st.btc !== false; Layout.fillWidth: true; icon: "network-bluetooth-symbolic"; title: "Bluetooth"; on: !!win.st.bt
-                                 status: win.st.bt ? (win.st.btDevices ? win.st.btDevices + (win.st.btDevices === 1 ? " connesso" : " connessi") : "Acceso") : "Spento"; onToggled: v => api.toggle("bt", v) }
-                    ToggleCard { Layout.fillWidth: true; icon: "night-light-symbolic"; title: "Luce notturna"; on: !!win.st.night
-                                 status: win.st.night ? "Colori caldi la sera" : "Spenta"; onToggled: v => api.toggle("night", v) }
-                    ToggleCard { Layout.fillWidth: true; icon: "notifications-disabled-symbolic"; title: "Non disturbare"; on: !!win.st.dnd
-                                 status: win.st.dnd ? "Notifiche in silenzio" : "Spento"; onToggled: v => api.toggle("dnd", v) }
-                    LevelCard { Layout.fillWidth: true; Layout.columnSpan: rapidi.columns - rapidi.schede % rapidi.columns; icon: "audio-volume-high-symbolic"; title: "Volume"
+                                 status: win.st.bt ? (win.st.btDevices ? win.st.btDevices + (win.st.btDevices === 1 ? Lingua.t(" connesso") : Lingua.t(" connessi")) : Lingua.t("Acceso")) : Lingua.t("Spento"); onToggled: v => api.toggle("bt", v) }
+                    ToggleCard { Layout.fillWidth: true; icon: "night-light-symbolic"; title: Lingua.t("Luce notturna"); on: !!win.st.night
+                                 status: win.st.night ? Lingua.t("Colori caldi la sera") : Lingua.t("Spenta"); onToggled: v => api.toggle("night", v) }
+                    ToggleCard { Layout.fillWidth: true; icon: "notifications-disabled-symbolic"; title: Lingua.t("Non disturbare"); on: !!win.st.dnd
+                                 status: win.st.dnd ? Lingua.t("Notifiche in silenzio") : Lingua.t("Spento"); onToggled: v => api.toggle("dnd", v) }
+                    LevelCard { Layout.fillWidth: true; Layout.columnSpan: rapidi.columns - rapidi.schede % rapidi.columns; icon: "audio-volume-high-symbolic"; title: Lingua.t("Volume")
                                 status: win.st.output || ""; value: win.st.volume || 0; muted: !!win.st.muted; canMute: true
                                 onMoved: v => api.setLevel("volume", v); onMute: m => api.toggle("mute", m) }
                 }
                 // categorie a schede
-                SectionTitle { text: "TUTTE LE IMPOSTAZIONI" }
+                SectionTitle { text: Lingua.t("TUTTE LE IMPOSTAZIONI") }
                 GridLayout {
                     Layout.fillWidth: true; columns: body.width > 820 ? 3 : 2; rowSpacing: 12; columnSpacing: 12
                     Repeater {
@@ -309,7 +310,7 @@ Window {
                                             keys: qKeys, browser: qBrowser, about: qAbout, grafica: qGrafica, ai: qAi, vivi: qVivi, profili: qProfili, pronte: qPronte, isola: qIsola })[modelData] || null
                     }
                 }
-                SectionTitle { text: "ALTRE IMPOSTAZIONI"; visible: win.cat && win.cat.items.length; Layout.topMargin: 6 }
+                SectionTitle { text: Lingua.t("ALTRE IMPOSTAZIONI"); visible: win.cat && win.cat.items.length; Layout.topMargin: 6 }
                 GridLayout {
                     Layout.fillWidth: true; columns: body.width > 760 ? 2 : 1; rowSpacing: 10; columnSpacing: 10
                     Repeater { model: win.cat ? win.cat.items.filter(i => i.id !== "chiedi") : []; Tile { required property var modelData; item: modelData; Layout.fillWidth: true } }
@@ -353,44 +354,44 @@ Window {
         Rectangle {
             anchors.centerIn: parent; width: 420; height: dentro.implicitHeight + 48; radius: 24; color: Theme.mantle; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.12)
             ColumnLayout { id: dentro; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.margins: 24; spacing: 8
-                Txt { text: "Va bene così?"; size: 20; display: true; font.weight: Font.DemiBold }
-                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 14; alpha: 0.75; text: "Se non rispondi, fra " + ritorno.resta + (ritorno.resta === 1 ? " secondo" : " secondi") + " lo schermo torna com'era." }
+                Txt { text: Lingua.t("Va bene così?"); size: 20; display: true; font.weight: Font.DemiBold }
+                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 14; alpha: 0.75; text: (ritorno.resta === 1 ? Lingua.t("Se non rispondi, fra %1 secondo lo schermo torna com'era.", ritorno.resta) : Lingua.t("Se non rispondi, fra %1 secondi lo schermo torna com'era.", ritorno.resta)) }
                 RowLayout { Layout.topMargin: 12; Layout.alignment: Qt.AlignRight; spacing: 8
-                    Btn { id: comera; text: "Torna com'era"; activeFocusOnTab: true; KeyNavigation.tab: vaBene; KeyNavigation.backtab: vaBene; onClicked: ritorno.rispondi(false) }
-                    Btn { id: vaBene; text: "Va bene"; primary: true; activeFocusOnTab: true; KeyNavigation.tab: comera; KeyNavigation.backtab: comera; onClicked: ritorno.rispondi(true) } } } }
+                    Btn { id: comera; text: Lingua.t("Torna com'era"); activeFocusOnTab: true; KeyNavigation.tab: vaBene; KeyNavigation.backtab: vaBene; onClicked: ritorno.rispondi(false) }
+                    Btn { id: vaBene; text: Lingua.t("Va bene"); primary: true; activeFocusOnTab: true; KeyNavigation.tab: comera; KeyNavigation.backtab: comera; onClicked: ritorno.rispondi(true) } } } }
     }
 
     // ================= comandi rapidi =================
     Component { id: qWifi
-        ToggleCard { icon: "network-wireless-symbolic"; title: "Wi-Fi"; on: !!win.st.wifi; status: win.st.wifi ? (!win.st.net || win.st.net === "Non connesso" ? "Acceso, nessuna rete" : "Connesso a " + win.st.net) : "Spento"
+        ToggleCard { icon: "network-wireless-symbolic"; title: "Wi-Fi"; on: !!win.st.wifi; status: win.st.wifi ? (!win.st.net || win.st.net === Lingua.t("Non connesso") ? Lingua.t("Acceso, nessuna rete") : Lingua.t("Connesso a %1", win.st.net)) : Lingua.t("Spento")
                      onToggled: v => api.toggle("wifi", v) } }
     Component { id: qBt
         ToggleCard { icon: "network-bluetooth-symbolic"; title: "Bluetooth"; on: !!win.st.bt
-                     status: win.st.bt ? (win.st.btDevices ? (win.st.btDevices === 1 ? "1 dispositivo connesso" : win.st.btDevices + " dispositivi connessi") : "Acceso, nessun dispositivo connesso") : "Spento"
+                     status: win.st.bt ? (win.st.btDevices ? (win.st.btDevices === 1 ? Lingua.t("1 dispositivo connesso") : Lingua.t("%1 dispositivi connessi", win.st.btDevices)) : Lingua.t("Acceso, nessun dispositivo connesso")) : Lingua.t("Spento")
                      onToggled: v => api.toggle("bt", v) } }
     Component { id: qVolume
-        LevelCard { icon: "audio-volume-high-symbolic"; title: "Volume"; status: win.st.output || ""; value: win.st.volume || 0; max: 100
+        LevelCard { icon: "audio-volume-high-symbolic"; title: Lingua.t("Volume"); status: win.st.output || ""; value: win.st.volume || 0; max: 100
                     muted: !!win.st.muted; canMute: true; onMoved: v => api.setLevel("volume", v); onMute: m => api.toggle("mute", m) } }
     Component { id: qMic
-        LevelCard { icon: "audio-input-microphone-symbolic"; title: "Microfono"; status: win.st.micMuted ? "Disattivato" : "Attivo"; value: win.st.mic || 0
+        LevelCard { icon: "audio-input-microphone-symbolic"; title: Lingua.t("Microfono"); status: win.st.micMuted ? Lingua.t("Disattivato") : Lingua.t("Attivo"); value: win.st.mic || 0
                     muted: !!win.st.micMuted; canMute: true; onMoved: v => api.setLevel("mic", v); onMute: m => api.toggle("micMute", m) } }
     Component { id: qBright
-        LevelCard { icon: "display-brightness-symbolic"; title: "Luminosità"; status: "Tutti gli schermi che la supportano"
+        LevelCard { icon: "display-brightness-symbolic"; title: Lingua.t("Luminosità"); status: Lingua.t("Tutti gli schermi che la supportano")
                     value: Math.max(0, win.st.bright ?? 0); onMoved: v => api.setLevel("bright", v) } }
     Component { id: qNight
-        ToggleCard { icon: "night-light-symbolic"; title: "Luce notturna"; on: !!win.st.night; status: win.st.night ? "Colori più caldi la sera" : "Spenta"
+        ToggleCard { icon: "night-light-symbolic"; title: Lingua.t("Luce notturna"); on: !!win.st.night; status: win.st.night ? Lingua.t("Colori più caldi la sera") : Lingua.t("Spenta")
                      onToggled: v => api.toggle("night", v) } }
     Component { id: qDnd
-        ToggleCard { icon: "notifications-disabled-symbolic"; title: "Non disturbare"; on: !!win.st.dnd
-                     status: win.st.dnd ? "Le notifiche arrivano in silenzio" : "Le notifiche si vedono subito"; onToggled: v => api.toggle("dnd", v) } }
+        ToggleCard { icon: "notifications-disabled-symbolic"; title: Lingua.t("Non disturbare"); on: !!win.st.dnd
+                     status: win.st.dnd ? Lingua.t("Le notifiche arrivano in silenzio") : Lingua.t("Le notifiche si vedono subito"); onToggled: v => api.toggle("dnd", v) } }
     Component { id: qIsola
-        ToggleCard { icon: "preferences-desktop-notification-symbolic"; title: "Notifiche nell'isola"; on: win.st.isola !== false
-                     status: win.st.isola !== false ? "Arrivano in Mocha Island, con i loro pulsanti" : "Usano i popup di Plasma"
+        ToggleCard { icon: "preferences-desktop-notification-symbolic"; title: Lingua.t("Notifiche nell'isola"); on: win.st.isola !== false
+                     status: win.st.isola !== false ? Lingua.t("Arrivano in Mocha Island, con i loro pulsanti") : Lingua.t("Usano i popup di Plasma")
                      onToggled: v => api.toggle("isola", v) } }
     Component { id: qScreens
         Card {
             ColumnLayout { width: parent.width; spacing: 12
-                Txt { text: "Schermi collegati"; size: 16; font.weight: Font.DemiBold }
+                Txt { text: Lingua.t("Schermi collegati"); size: 16; font.weight: Font.DemiBold }
                 RowLayout { Layout.fillWidth: true; spacing: 12
                     Repeater { model: win.st.screens || []
                         Rectangle {
@@ -399,7 +400,7 @@ Window {
                             border.width: modelData.primary ? 1.5 : 0; border.color: Theme.accent
                             ColumnLayout { anchors.centerIn: parent; spacing: 3
                                 Ico { name: "video-display-symbolic"; px: 26; tinta: Theme.accent; Layout.alignment: Qt.AlignHCenter }
-                                Txt { Layout.alignment: Qt.AlignHCenter; text: modelData.name + (modelData.primary ? " · principale" : ""); size: 13; font.weight: Font.DemiBold }
+                                Txt { Layout.alignment: Qt.AlignHCenter; text: modelData.name + (modelData.primary ? Lingua.t(" · principale") : ""); size: 13; font.weight: Font.DemiBold }
                                 Txt { Layout.alignment: Qt.AlignHCenter; text: modelData.res + " · " + modelData.hz + " Hz · " + modelData.scale + "%"; size: 12; alpha: 0.6 } }
                         } } } } } }
     Component { id: qAccent
@@ -407,10 +408,10 @@ Window {
             ColumnLayout { width: parent.width; spacing: 14
                 RowLayout { Layout.fillWidth: true; spacing: 16
                     ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; spacing: 2
-                        Txt { text: "Colore d'accento"; size: 16; font.weight: Font.DemiBold }
-                        Txt { text: win.st.accentMode === "fixed" ? "Scelto da te: " + (win.st.accent || "").toUpperCase()
-                                                                  : "Di solito lo prende dallo sfondo. Puoi anche sceglierlo tu."; size: 13; alpha: 0.6 } }
-                    Btn { text: "Sfondi e colori"; icon: "applications-graphics-symbolic"; onClicked: api.open("cmd", "studio") } }
+                        Txt { text: Lingua.t("Colore d'accento"); size: 16; font.weight: Font.DemiBold }
+                        Txt { text: win.st.accentMode === "fixed" ? Lingua.t("Scelto da te: %1", (win.st.accent || "").toUpperCase())
+                                                                  : Lingua.t("Di solito lo prende dallo sfondo. Puoi anche sceglierlo tu."); size: 13; alpha: 0.6 } }
+                    Btn { text: Lingua.t("Sfondi e colori"); icon: "applications-graphics-symbolic"; onClicked: api.open("cmd", "studio") } }
                 // i colori di Mocha, piu' «dallo sfondo»: un clic e cambia tutto il sistema
                 Row { spacing: 12
                     Rectangle {
@@ -421,7 +422,7 @@ Window {
                         border.width: sel ? 3 : 0; border.color: "white"
                         scale: am.containsMouse ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
                         Txt { anchors.centerIn: parent; text: "A"; size: 13; font.weight: Font.Black; color: Theme.crust }
-                        Tocca { id: am; nome: "Accento dallo sfondo"; pieno: true; raggio: 22; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setAccent("auto") } }
+                        Tocca { id: am; nome: Lingua.t("Accento dallo sfondo"); pieno: true; raggio: 22; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setAccent("auto") } }
                     Repeater { model: [Theme.peach, Theme.mauve, Theme.blue, Theme.green, Theme.pink, Theme.yellow].map(String)
                         Rectangle {
                             required property string modelData; required property int index
@@ -429,13 +430,13 @@ Window {
                             width: 34; height: 34; radius: 17; color: modelData
                             border.width: sel ? 3 : 0; border.color: "white"
                             scale: sm.containsMouse ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
-                            Tocca { id: sm; nome: "Accento " + ["pesca", "malva", "azzurro", "verde", "rosa", "giallo"][index]; pieno: true; raggio: 22; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setAccent(modelData) } } } }
+                            Tocca { id: sm; nome: Lingua.t("Accento %1", ["pesca", "malva", "azzurro", "verde", "rosa", "giallo"][index]); pieno: true; raggio: 22; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setAccent(modelData) } } } }
             } } }
     Component { id: qModes
         Card {
             ColumnLayout { width: parent.width; spacing: 12
-                Txt { text: "Modalità"; size: 16; font.weight: Font.DemiBold }
-                Txt { text: "Cambiano insieme notifiche, prestazioni e luci in un clic."; size: 13; alpha: 0.6 }
+                Txt { text: Lingua.t("Modalità"); size: 16; font.weight: Font.DemiBold }
+                Txt { text: Lingua.t("Cambiano insieme notifiche, prestazioni e luci in un clic."); size: 13; alpha: 0.6 }
                 Flow { Layout.fillWidth: true; spacing: 8
                     Repeater { model: win.st.modes || []
                         Btn { required property var modelData; text: modelData.title
@@ -444,10 +445,10 @@ Window {
     Component { id: qProfile
         Card {
             ColumnLayout { width: parent.width; spacing: 12
-                Txt { text: "Prestazioni"; size: 16; font.weight: Font.DemiBold }
+                Txt { text: Lingua.t("Prestazioni"); size: 16; font.weight: Font.DemiBold }
                 RowLayout { Layout.fillWidth: true; spacing: 8
-                    Repeater { model: [["power-saver", "Silenzioso", "Consuma poco, ventole basse"], ["balanced", "Bilanciato", "Per tutti i giorni"],
-                                       ["performance", "Al massimo", "Giochi e lavori pesanti"]]
+                    Repeater { model: [["power-saver", Lingua.t("Silenzioso"), Lingua.t("Consuma poco, ventole basse")], ["balanced", Lingua.t("Bilanciato"), Lingua.t("Per tutti i giorni")],
+                                       ["performance", Lingua.t("Al massimo"), Lingua.t("Giochi e lavori pesanti")]]
                         Rectangle {
                             required property var modelData
                             readonly property bool sel: win.st.profile === modelData[0]
@@ -462,11 +463,11 @@ Window {
     Component { id: qKeys
         Card {
             ColumnLayout { width: parent.width; spacing: 10
-                Txt { text: "Scorciatoie di Mocha OS"; size: 16; font.weight: Font.DemiBold }
+                Txt { text: Lingua.t("Scorciatoie di Mocha OS"); size: 16; font.weight: Font.DemiBold }
                 GridLayout { columns: 2; columnSpacing: 24; rowSpacing: 6
-                    Repeater { model: [["Windows + /", "Tutte le scorciatoie"], ["Alt + Spazio", "Hover"], ["Windows + Z", "Dove eravamo"],
-                                       ["Windows + Alt + T", "Frasi pronte"], ["Windows + Esc", "Perché è lento?"], ["Windows + W", "Panoramica"],
-                                       ["Windows + I", "Impostazioni"], ["Windows + Alt + O", "Oggi"]]
+                    Repeater { model: [["Windows + /", Lingua.t("Tutte le scorciatoie")], ["Alt + Spazio", "Hover"], ["Windows + Z", Lingua.t("Dove eravamo")],
+                                       ["Windows + Alt + T", Lingua.t("Frasi pronte")], ["Windows + Esc", Lingua.t("Perché è lento?")], ["Windows + W", Lingua.t("Panoramica")],
+                                       ["Windows + I", Lingua.t("Impostazioni")], ["Windows + Alt + O", Lingua.t("Oggi")]]
                         RowLayout { required property var modelData; spacing: 10
                             Rectangle { implicitWidth: kt.implicitWidth + 16; implicitHeight: 26; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.08)
                                 Txt { id: kt; anchors.centerIn: parent; text: modelData[0]; size: 12; font.weight: Font.DemiBold; color: Theme.accent } }
@@ -476,9 +477,9 @@ Window {
             pad: 20
             ColumnLayout {
                 width: parent.width; spacing: 10
-                Txt { text: "Profili per app"; size: 16; font.weight: Font.DemiBold }
+                Txt { text: Lingua.t("Profili per app"); size: 16; font.weight: Font.DemiBold }
                 Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6
-                      text: "Quando apri queste app la modalità giusta si accende da sola, e si spegne quando le chiudi. Se hai scelto tu una modalità, resta la tua." }
+                      text: Lingua.t("Quando apri queste app la modalità giusta si accende da sola, e si spegne quando le chiudi. Se hai scelto tu una modalità, resta la tua.") }
                 Repeater {
                     model: win.st.profili || []
                     RowLayout {
@@ -493,12 +494,12 @@ Window {
             }
         } }
     Component { id: qPronte
-        ToggleCard { icon: "system-run-symbolic"; title: "App pronte dopo l'accesso"; on: !!win.st.pronte
-                     status: win.st.pronte ? "Rileggo in anticipo le app della dock, senza avviarle" : "Spento, elenco cancellato"
+        ToggleCard { icon: "system-run-symbolic"; title: Lingua.t("App pronte dopo l'accesso"); on: !!win.st.pronte
+                     status: win.st.pronte ? Lingua.t("Rileggo in anticipo le app della dock, senza avviarle") : Lingua.t("Spento, elenco cancellato")
                      onToggled: v => api.toggle("pronte", v) } }
     Component { id: qVivi
-        ToggleCard { icon: "preferences-desktop-wallpaper-symbolic"; title: "Sfondi vivi"; on: !!win.st.vivi
-                     status: win.st.vivi ? "Lo sfondo respira e segue il meteo (pausa in Gioco)" : "Sfondo fermo"
+        ToggleCard { icon: "preferences-desktop-wallpaper-symbolic"; title: Lingua.t("Sfondi vivi"); on: !!win.st.vivi
+                     status: win.st.vivi ? Lingua.t("Lo sfondo respira e segue il meteo (pausa in Gioco)") : Lingua.t("Sfondo fermo")
                      onToggled: v => api.toggle("vivi", v) } }
     component RigaIa: RowLayout {          // una riga della scheda: che cos'è, come sta, il suo comando
         id: ri
@@ -521,33 +522,33 @@ Window {
             Card {
                 Layout.fillWidth: true
                 ColumnLayout { width: parent.width; spacing: 8
-                    Txt { text: "Intelligenza artificiale"; size: 16; font.weight: Font.Bold }
-                    Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6; text: "Le domande partono solo quando le fai tu. Appunti e schermo si leggono solo se lo chiedi." }
-                    RigaIa { titolo: "Quale IA usare"; sotto: ia.a.backend === "code" && !ia.a.sdk ? "Con l'abbonamento serve Claude Code: installalo o scegli un'altra IA" : "Claude, un'altra IA in rete o una che gira sul PC"
-                        Scelta { nome: "Quale IA usare"; larghezza: 320; valore: ia.a.backend || ""; opzioni: (win.st.aiProviders || []).map(p => ({ v: p.id, t: p.name })); onScelto: v => { chiave.text = ""; api.setAiBackend(v) } } }
-                    RigaIa { visible: ia.a.backend === "api"; titolo: "Libreria di Claude"; sotto: ia.a.sdk ? "Installata" : "Serve per usare la chiave. Si apre un terminale e chiede la password."
-                        Btn { visible: !ia.a.sdk; text: "Installa"; onClicked: api.installAi() } }
-                    RigaIa { visible: ia.a.backend === "custom"; titolo: "Indirizzo"; sotto: "Quello del servizio, di solito finisce con /v1"
-                        Campo { id: base; nome: "Indirizzo"; esempio: "https://…/v1"; Layout.preferredWidth: 280; Layout.fillWidth: true; Layout.maximumWidth: 280
+                    Txt { text: Lingua.t("Intelligenza artificiale"); size: 16; font.weight: Font.Bold }
+                    Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6; text: Lingua.t("Le domande partono solo quando le fai tu. Appunti e schermo si leggono solo se lo chiedi.") }
+                    RigaIa { titolo: Lingua.t("Quale IA usare"); sotto: ia.a.backend === "code" && !ia.a.sdk ? Lingua.t("Con l'abbonamento serve Claude Code: installalo o scegli un'altra IA") : Lingua.t("Claude, un'altra IA in rete o una che gira sul PC")
+                        Scelta { nome: Lingua.t("Quale IA usare"); larghezza: 320; valore: ia.a.backend || ""; opzioni: (win.st.aiProviders || []).map(p => ({ v: p.id, t: p.name })); onScelto: v => { chiave.text = ""; api.setAiBackend(v) } } }
+                    RigaIa { visible: ia.a.backend === "api"; titolo: Lingua.t("Libreria di Claude"); sotto: ia.a.sdk ? Lingua.t("Installata") : Lingua.t("Serve per usare la chiave. Si apre un terminale e chiede la password.")
+                        Btn { visible: !ia.a.sdk; text: Lingua.t("Installa"); onClicked: api.installAi() } }
+                    RigaIa { visible: ia.a.backend === "custom"; titolo: Lingua.t("Indirizzo"); sotto: Lingua.t("Quello del servizio, di solito finisce con /v1")
+                        Campo { id: base; nome: Lingua.t("Indirizzo"); esempio: "https://…/v1"; Layout.preferredWidth: 280; Layout.fillWidth: true; Layout.maximumWidth: 280
                                 readonly property string salvato: ia.a.base || ""
                                 onSalvatoChanged: if (!scrive) text = salvato
                                 Component.onCompleted: text = salvato
                                 onAccettato: api.setAiBase(text) }
-                        Btn { visible: base.text.trim() !== base.salvato; text: "Salva"; onClicked: api.setAiBase(base.text) } }
-                    RigaIa { visible: ia.conChiave; titolo: "Chiave"
-                        sotto: ia.a.fuori ? "La prendo da un altro programma del PC. Se ne incolli una, uso quella." : ia.a.key ? "Salvata su questo PC. Per cambiarla incollane un'altra." : ia.a.backend === "api" ? "La trovi in console.anthropic.com › API Keys" : ia.a.where ? "La trovi in " + ia.a.where : "Te la dà il servizio che usi"
-                        Campo { id: chiave; nome: "Chiave"; segreto: true; esempio: ia.a.key ? "Nuova chiave" : "Incolla qui la chiave"; Layout.preferredWidth: 280; Layout.fillWidth: true; Layout.maximumWidth: 280
+                        Btn { visible: base.text.trim() !== base.salvato; text: Lingua.t("Salva"); onClicked: api.setAiBase(base.text) } }
+                    RigaIa { visible: ia.conChiave; titolo: Lingua.t("Chiave")
+                        sotto: ia.a.fuori ? Lingua.t("La prendo da un altro programma del PC. Se ne incolli una, uso quella.") : ia.a.key ? Lingua.t("Salvata su questo PC. Per cambiarla incollane un'altra.") : ia.a.backend === "api" ? Lingua.t("La trovi in console.anthropic.com › API Keys") : ia.a.where ? Lingua.t("La trovi in %1", ia.a.where) : Lingua.t("Te la dà il servizio che usi")
+                        Campo { id: chiave; nome: Lingua.t("Chiave"); segreto: true; esempio: ia.a.key ? Lingua.t("Nuova chiave") : Lingua.t("Incolla qui la chiave"); Layout.preferredWidth: 280; Layout.fillWidth: true; Layout.maximumWidth: 280
                                 function salva() { if (text.trim().length > 10) { api.saveAiKey(text); text = "" } }
                                 onAccettato: salva() }
-                        Btn { visible: chiave.text !== ""; enabled: chiave.text.trim().length > 10; opacity: enabled ? 1 : 0.45; text: "Salva"; onClicked: chiave.salva() }
-                        Btn { visible: !!ia.a.key && !ia.a.fuori && chiave.text === ""; danger: true; conferma: true; text: "Togli"; onClicked: api.saveAiKey("") } }
-                    RigaIa { visible: !!ia.a.provider && (ia.a.key || ia.a.local); titolo: "Modello"
+                        Btn { visible: chiave.text !== ""; enabled: chiave.text.trim().length > 10; opacity: enabled ? 1 : 0.45; text: Lingua.t("Salva"); onClicked: chiave.salva() }
+                        Btn { visible: !!ia.a.key && !ia.a.fuori && chiave.text === ""; danger: true; conferma: true; text: Lingua.t("Togli"); onClicked: api.saveAiKey("") } }
+                    RigaIa { visible: !!ia.a.provider && (ia.a.key || ia.a.local); titolo: Lingua.t("Modello")
                         readonly property bool niente: !win.st.aiCerca && !ia.modelli.length
                         allarme: niente
-                        sotto: win.st.aiCerca ? "Cerco i modelli…" : !niente ? (ia.a.model ? "L'hai scelto tu" : "Lo sceglie Mocha AI") : ia.a.local ? "Non risponde. Apri " + (win.st.aiNome || "il programma") + " e riprova." : ia.a.backend === "custom" ? "Nessun modello trovato. Controlla indirizzo, chiave e connessione." : "Nessun modello trovato. Controlla la chiave e la connessione."
-                        Btn { visible: parent.niente; text: "Riprova"; onClicked: api.loadAiModels() }
-                        Scelta { visible: !parent.niente && !win.st.aiCerca; nome: "Modello"; larghezza: 320; valore: ia.a.model || ""
-                                 opzioni: [{ v: "", t: "Scelto in automatico" }].concat((ia.a.model && !ia.modelli.includes(ia.a.model) ? [ia.a.model] : []).concat(ia.modelli).map(m => ({ v: m, t: m })))
+                        sotto: win.st.aiCerca ? Lingua.t("Cerco i modelli…") : !niente ? (ia.a.model ? Lingua.t("L'hai scelto tu") : Lingua.t("Lo sceglie Mocha AI")) : ia.a.local ? Lingua.t("Non risponde. Apri %1 e riprova.", win.st.aiNome || Lingua.t("il programma")) : ia.a.backend === "custom" ? Lingua.t("Nessun modello trovato. Controlla indirizzo, chiave e connessione.") : Lingua.t("Nessun modello trovato. Controlla la chiave e la connessione.")
+                        Btn { visible: parent.niente; text: Lingua.t("Riprova"); onClicked: api.loadAiModels() }
+                        Scelta { visible: !parent.niente && !win.st.aiCerca; nome: Lingua.t("Modello"); larghezza: 320; valore: ia.a.model || ""
+                                 opzioni: [{ v: "", t: Lingua.t("Scelto in automatico") }].concat((ia.a.model && !ia.modelli.includes(ia.a.model) ? [ia.a.model] : []).concat(ia.modelli).map(m => ({ v: m, t: m })))
                                  onScelto: v => api.setAiModel(v) } }
                 }
             }
@@ -556,18 +557,18 @@ Window {
                 RowLayout { width: parent.width; spacing: 14
                     Chip { icon: "audio-input-microphone-symbolic"; strong: !!(win.st.voice || {}).pronta }
                     ColumnLayout { Layout.fillWidth: true; spacing: 2
-                        Txt { text: "Dettatura"; size: 14; font.weight: Font.DemiBold }
+                        Txt { text: Lingua.t("Dettatura"); size: 14; font.weight: Font.DemiBold }
                         Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.6
-                              text: (win.st.voice || {}).pronta ? "Pronta, anche senza Internet. La tua voce resta sul PC." : "Parli e Mocha scrive. La tua voce resta sul PC: si scaricano una volta sola circa 500 MB." } }
-                    Btn { visible: !!win.st.voice && !win.st.voice.pronta; text: "Attiva"; onClicked: api.setupVoice() } }
+                              text: (win.st.voice || {}).pronta ? Lingua.t("Pronta, anche senza Internet. La tua voce resta sul PC.") : Lingua.t("Parli e Mocha scrive. La tua voce resta sul PC: si scaricano una volta sola circa 500 MB.") } }
+                    Btn { visible: !!win.st.voice && !win.st.voice.pronta; text: Lingua.t("Attiva"); onClicked: api.setupVoice() } }
             }
             Card {
                 Layout.fillWidth: true
                 ColumnLayout { width: parent.width; spacing: 12
-                    Txt { text: "Scorciatoie"; size: 16; font.weight: Font.Bold }
+                    Txt { text: Lingua.t("Scorciatoie"); size: 16; font.weight: Font.Bold }
                     GridLayout { Layout.fillWidth: true; columns: width > 620 ? 2 : 1; columnSpacing: 24; rowSpacing: 8
-                        Repeater { model: [["Windows + X", "Apri Mocha AI"], ["Windows + Shift + X", "Chiedi di un pezzo di schermo"], ["Windows + Alt + D", "Detta in qualunque app"],
-                                           ["Ctrl + D", "Detta in Mocha AI e in Hover"], ["F1", "Tutte le azioni, in Mocha AI"], ["?", "In Hover, prima di una domanda"]]
+                        Repeater { model: [["Windows + X", Lingua.t("Apri Mocha AI")], ["Windows + Shift + X", Lingua.t("Chiedi di un pezzo di schermo")], ["Windows + Alt + D", Lingua.t("Detta in qualunque app")],
+                                           ["Ctrl + D", Lingua.t("Detta in Mocha AI e in Hover")], ["F1", Lingua.t("Tutte le azioni, in Mocha AI")], ["?", Lingua.t("In Hover, prima di una domanda")]]
                             RowLayout { required property var modelData; Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: 10
                                 Rectangle { implicitWidth: tasti.implicitWidth + 16; implicitHeight: 26; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.08)
                                     Txt { id: tasti; anchors.centerIn: parent; text: modelData[0]; size: 12; font.weight: Font.DemiBold; color: Theme.accent } }
@@ -579,9 +580,9 @@ Window {
             RowLayout { width: parent.width; spacing: 14
                 Chip { icon: "internet-web-browser-symbolic" }
                 ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; spacing: 2
-                    Txt { text: "Browser predefinito"; size: 16; font.weight: Font.DemiBold }
+                    Txt { text: Lingua.t("Browser predefinito"); size: 16; font.weight: Font.DemiBold }
                     Txt { text: win.st.browser || "—"; size: 13; alpha: 0.6 } }
-                Btn { text: "Cambia"; onClicked: api.open("kcm", "kcm_componentchooser") } } } }
+                Btn { text: Lingua.t("Cambia"); onClicked: api.open("kcm", "kcm_componentchooser") } } } }
     Component { id: qGrafica
         Card {
             id: gm
@@ -592,24 +593,24 @@ Window {
             property bool avanzate: false
             property int prova: g.scelto > 0 ? g.scelto : (g.meta || 7)
             property bool lavora: false
-            function gb(b) { return (b / gib).toLocaleString(Qt.locale(), "f", b < 10 * gib ? 1 : 0).replace(/,0$/, "") + " GB" }
+            function gb(b) { return Lingua.t("%1 GB", (b / gib).toLocaleString(Qt.locale(), "f", b < 10 * gib ? 1 : 0).replace(/,0$/, "")) }
             function scegli(n) { lavora = true; api.setGrafica(n) }
             Connections { target: win; function onStChanged() { gm.lavora = false } }
             Timer { interval: 4000; repeat: true; running: !!gm.g.regolabile && !gm.g.attivo; onTriggered: api.rileggiGrafica() }
             readonly property int limite: g.scelto > 0 ? g.scelto : (g.meta || 0)
-            readonly property var scelte: [[0, "Automatica", "Metà della RAM · " + (g.meta || 0) + " GB"],
-                                           [Math.round(((g.meta || 0) + (g.massimo || 0)) / 2), "Più grafica", "Giochi pesanti · " + Math.round(((g.meta || 0) + (g.massimo || 0)) / 2) + " GB"],
-                                           [g.massimo || 0, "Massima", "IA e grafica 3D · " + (g.massimo || 0) + " GB"]]
+            readonly property var scelte: [[0, Lingua.t("Automatica"), Lingua.t("Metà della RAM · %1 GB", g.meta || 0)],
+                                           [Math.round(((g.meta || 0) + (g.massimo || 0)) / 2), Lingua.t("Più grafica"), Lingua.t("Giochi pesanti · %1 GB", Math.round(((g.meta || 0) + (g.massimo || 0)) / 2))],
+                                           [g.massimo || 0, Lingua.t("Massima"), Lingua.t("IA e grafica 3D · %1 GB", g.massimo || 0)]]
             ColumnLayout { width: parent.width; spacing: 14
                 RowLayout { Layout.fillWidth: true; spacing: 14
                     Chip { icon: "video-display-symbolic"; strong: true }
                     ColumnLayout { Layout.fillWidth: true; spacing: 2
-                        Txt { text: "Memoria grafica"; size: 16; font.weight: Font.DemiBold }
+                        Txt { text: Lingua.t("Memoria grafica"); size: 16; font.weight: Font.DemiBold }
                         Txt { Layout.fillWidth: true; size: 13; alpha: 0.6; wrapMode: Text.WordWrap
-                              text: gm.g.tipo === "integrata" ? "La grafica integrata usa la RAM del PC: ora " + gm.gb(gm.g.inUso || 0) + " su " + gm.gb(gm.g.ram || 0)
-                                  : gm.g.tipo === "dedicata" ? (gm.g.nome || "La scheda video") + " ha " + gm.gb(gm.g.riservata || 0) + " di memoria propria"
-                                  : "La grafica Intel usa la RAM quanto le serve" } }
-                    Txt { visible: gm.g.tipo === "integrata"; text: "fino a " + gm.gb(gm.g.condivisa || 0); size: 16; font.weight: Font.DemiBold } }
+                              text: gm.g.tipo === "integrata" ? Lingua.t("La grafica integrata usa la RAM del PC: ora %1 su %2", gm.gb(gm.g.inUso || 0), gm.gb(gm.g.ram || 0))
+                                  : gm.g.tipo === "dedicata" ? Lingua.t("%1 ha %2 di memoria propria", gm.g.nome || Lingua.t("La scheda video"), gm.gb(gm.g.riservata || 0))
+                                  : Lingua.t("La grafica Intel usa la RAM quanto le serve") } }
+                    Txt { visible: gm.g.tipo === "integrata"; text: Lingua.t("fino a %1", gm.gb(gm.g.condivisa || 0)); size: 16; font.weight: Font.DemiBold } }
 
                 // la RAM del PC: riservata dal BIOS, usata ora dalla grafica, quanto può prendere al massimo
                 Item { visible: gm.g.tipo === "integrata"; Layout.fillWidth: true; implicitHeight: 14
@@ -621,14 +622,14 @@ Window {
                     Rectangle { height: parent.height; radius: 7; color: Theme.accent
                                 width: Math.max(10, barraRam.width * (gm.g.riservata / Math.max(1, gm.g.ram))) } }
                 Flow { visible: gm.g.tipo === "integrata"; Layout.fillWidth: true; spacing: 16
-                    Repeater { model: [[1, "Riservata dal BIOS · " + gm.gb(gm.g.riservata || 0)], [0.7, "Usata adesso"], [0.22, "Può prendere quando serve"]]
+                    Repeater { model: [[1, Lingua.t("Riservata dal BIOS · %1", gm.gb(gm.g.riservata || 0))], [0.7, Lingua.t("Usata adesso")], [0.22, Lingua.t("Può prendere quando serve")]]
                         Row { required property var modelData; spacing: 6
                             Rectangle { width: 10; height: 10; radius: 5; anchors.verticalCenter: parent.verticalCenter; color: Theme.alpha(Theme.accent, modelData[0]) }
                             Txt { text: modelData[1]; size: 12; alpha: 0.6 } } } }
 
                 // le tre scelte
                 Txt { visible: !!gm.g.regolabile; Layout.fillWidth: true; Layout.topMargin: 4; size: 13; alpha: 0.75; wrapMode: Text.WordWrap
-                      text: "Quanta RAM può prendere la grafica. Più spazio aiuta giochi pesanti e IA sul PC; la grafica la usa solo quando serve e poi la restituisce." }
+                      text: Lingua.t("Quanta RAM può prendere la grafica. Più spazio aiuta giochi pesanti e IA sul PC; la grafica la usa solo quando serve e poi la restituisce.") }
                 RowLayout { visible: !!gm.g.regolabile; Layout.fillWidth: true; spacing: 8; enabled: !!gm.g.attivo && !gm.lavora; opacity: enabled ? 1 : 0.45
                     Repeater { model: gm.scelte
                         Rectangle {
@@ -646,28 +647,26 @@ Window {
                 // la prima volta: serve installare l'aiutante (password, una volta sola)
                 RowLayout { visible: !!gm.g.regolabile && !gm.g.attivo; Layout.fillWidth: true; spacing: 12
                     Txt { Layout.fillWidth: true; size: 13; color: Theme.yellow; wrapMode: Text.WordWrap
-                          text: "Per cambiarla serve attivare la regolazione, una volta sola, con la password." }
-                    Btn { text: "Attiva"; primary: true; icon: "unlock"; onClicked: api.attivaGrafica() } }
-                Txt { visible: gm.lavora; size: 13; alpha: 0.6; text: "Aspetto la password…" }
+                          text: Lingua.t("Per cambiarla serve attivare la regolazione, una volta sola, con la password.") }
+                    Btn { text: Lingua.t("Attiva"); primary: true; icon: "unlock"; onClicked: api.attivaGrafica() } }
+                Txt { visible: gm.lavora; size: 13; alpha: 0.6; text: Lingua.t("Aspetto la password…") }
                 Txt { visible: !!win.st.graficaErrore; size: 13; color: Theme.red; text: win.st.graficaErrore || "" }
                 RowLayout { visible: !!gm.g.regolabile && !!gm.g.riavvio; Layout.fillWidth: true; spacing: 12
                     Txt { Layout.fillWidth: true; size: 13; color: Theme.yellow; wrapMode: Text.WordWrap
-                          text: "Scelto: " + (gm.g.scelto > 0 ? gm.g.scelto + " GB" : "automatica") + ". Vale dal prossimo riavvio." }
-                    Btn { text: "Riavvia ora"; icon: "system-reboot"; conferma: true; onClicked: api.riavvia() } }
+                          text: (gm.g.scelto > 0 ? Lingua.t("Scelto: %1 GB. Vale dal prossimo riavvio.", gm.g.scelto) : Lingua.t("Scelto: automatica. Vale dal prossimo riavvio.")) }
+                    Btn { text: Lingua.t("Riavvia ora"); icon: "system-reboot"; conferma: true; onClicked: api.riavvia() } }
 
                 // opzioni avanzate: il valore preciso
-                Txt { visible: !!gm.g.regolabile; text: (gm.avanzate ? "▾" : "▸") + "  Opzioni avanzate"; size: 13; color: Theme.accent
+                Txt { visible: !!gm.g.regolabile; text: (gm.avanzate ? Lingua.t("▾  Opzioni avanzate") : Lingua.t("▸  Opzioni avanzate")); size: 13; color: Theme.accent
                       Tocca { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: gm.avanzate = !gm.avanzate } }
                 ColumnLayout { visible: !!gm.g.regolabile && gm.avanzate; Layout.fillWidth: true; spacing: 10
                     RowLayout { Layout.fillWidth: true; spacing: 14
                         Level { Layout.fillWidth: true; max: (gm.g.massimo || 2) - (gm.g.minimo || 2); value: gm.prova - (gm.g.minimo || 2)
                                 enabled: !!gm.g.attivo; onMoved: v => gm.prova = v + (gm.g.minimo || 2) }
-                        Txt { text: gm.prova + " GB"; size: 14; font.weight: Font.DemiBold; Layout.preferredWidth: 56 }
-                        Btn { text: "Applica"; enabled: !!gm.g.attivo && gm.prova !== gm.g.scelto; opacity: enabled ? 1 : 0.4; onClicked: gm.scegli(gm.prova) } }
+                        Txt { text: Lingua.t("%1 GB", gm.prova); size: 14; font.weight: Font.DemiBold; Layout.preferredWidth: 56 }
+                        Btn { text: Lingua.t("Applica"); enabled: !!gm.g.attivo && gm.prova !== gm.g.scelto; opacity: enabled ? 1 : 0.4; onClicked: gm.scegli(gm.prova) } }
                     Txt { Layout.fillWidth: true; size: 12; alpha: 0.6; wrapMode: Text.WordWrap
-                          text: "Da " + (gm.g.minimo || 2) + " a " + (gm.g.massimo || 2) + " GB: almeno 4 GB restano sempre ai programmi. "
-                              + "La parte riservata dal BIOS (" + gm.gb(gm.g.riservata || 0) + ") si cambia solo dal BIOS, alla voce «UMA Frame Buffer Size»: "
-                              + "su Linux conta poco, perché la grafica usa soprattutto la memoria condivisa." } }
+                          text: Lingua.t("Da %1 a %2 GB: almeno 4 GB restano sempre ai programmi. La parte riservata dal BIOS (%3) si cambia solo dal BIOS, alla voce «UMA Frame Buffer Size»: su Linux conta poco, perché la grafica usa soprattutto la memoria condivisa.", gm.g.minimo || 2, gm.g.massimo || 2, gm.gb(gm.g.riservata || 0)) } }
             } } }
     Component { id: qAbout
         Card {
@@ -678,8 +677,8 @@ Window {
                     Layout.fillWidth: true; columns: 2; columnSpacing: 12; rowSpacing: 10
                     Repeater {
                         model: { const a = win.st.about || {}
-                                 return [["cpu-symbolic", "Processore", a.cpu], ["video-display-symbolic", "Grafica", a.gpu], ["media-memory-symbolic", "Memoria", a.ram],
-                                         ["drive-harddisk-symbolic", "Disco", a.disk], ["computer-symbolic", "Nome del PC", a.host], ["chronometer-symbolic", "Acceso da", a.uptime],
+                                 return [["cpu-symbolic", Lingua.t("Processore"), a.cpu], ["video-display-symbolic", Lingua.t("Grafica"), a.gpu], ["media-memory-symbolic", Lingua.t("Memoria"), a.ram],
+                                         ["drive-harddisk-symbolic", Lingua.t("Disco"), a.disk], ["computer-symbolic", Lingua.t("Nome del PC"), a.host], ["chronometer-symbolic", Lingua.t("Acceso da"), a.uptime],
                                          ["user-desktop-symbolic", "Desktop", "KDE Plasma " + (a.plasma || "")], ["system-run-symbolic", "Kernel", "Linux " + (a.kernel || "")]] }
                         Rectangle {
                             required property var modelData
@@ -691,10 +690,10 @@ Window {
                                     Txt { Layout.fillWidth: true; text: modelData[2] || "—"; size: 14; font.weight: Font.DemiBold } } }
                         } } }
                 Txt { Layout.fillWidth: true; size: 14; wrapMode: Text.WordWrap
-                      text: "Mocha OS è un progetto creato da Cristiano Fareri. © 2026 Cristiano Fareri, licenza GPL 3 o successiva." }
+                      text: Lingua.t("Mocha OS è un progetto creato da Cristiano Fareri. © 2026 Cristiano Fareri, licenza GPL 3 o successiva.") }
                 // avviso chiesto da Fedora a chi distribuisce un sistema derivato
                 Txt { Layout.fillWidth: true; size: 12; wrapMode: Text.WordWrap; color: Theme.subtext; textFormat: Text.StyledText; linkColor: Theme.accent
-                      text: "Mocha OS non è fornito né assistito dal Progetto Fedora. Fedora originale: <a href='https://fedoraproject.org/'>fedoraproject.org</a>"
+                      text: Lingua.t("Mocha OS non è fornito né assistito dal Progetto Fedora. Fedora originale: <a href='https://fedoraproject.org/'>fedoraproject.org</a>")
                       onLinkActivated: l => Qt.openUrlExternally(l)
                       HoverHandler { enabled: parent.hoveredLink !== ""; cursorShape: Qt.PointingHandCursor } } } } }
 }

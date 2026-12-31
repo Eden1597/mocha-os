@@ -5,6 +5,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as P5Support
 import "common"
+import "Lingua.js" as Lingua
 
 // Meta+/ — tutte le scorciatoie di questo PC in un pannello di vetro al centro dello schermo.
 // Nel pannello occupa 1px ed e' invisibile (come Mocha Hover): la scorciatoia globale lo "espande".
@@ -24,7 +25,7 @@ PlasmoidItem {
     }
 
     preferredRepresentation: compactRepresentation
-    toolTipMainText: "Scorciatoie"
+    toolTipMainText: Lingua.t("Scorciatoie")
     toolTipSubText: "Windows + /"
     compactRepresentation: Item { Layout.minimumWidth: 1; Layout.preferredWidth: 1; Layout.maximumWidth: 1 }
     fullRepresentation: Item {}
@@ -78,7 +79,7 @@ PlasmoidItem {
 
     PlasmaCore.Dialog {
         id: win
-        title: "Mocha OS: scorciatoie"
+        title: Lingua.t("Mocha OS: scorciatoie")
         location: PlasmaCore.Types.Floating
         type: PlasmaCore.Dialog.Normal
         flags: Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint
@@ -100,9 +101,9 @@ PlasmoidItem {
                 spacing: 18
                 RowLayout {
                     Layout.fillWidth: true
-                    Txt { text: "Scorciatoie da tastiera"; display: true; size: 26; font.weight: Font.DemiBold }
+                    Txt { text: Lingua.t("Scorciatoie da tastiera"); display: true; size: 26; font.weight: Font.DemiBold }
                     Item { Layout.fillWidth: true }
-                    Txt { text: "Premi un tasto qualsiasi per chiudere"; size: 12; alpha: 0.6 }
+                    Txt { text: Lingua.t("Premi un tasto qualsiasi per chiudere"); size: 12; alpha: 0.6 }
                 }
                 // conflitti
                 Rectangle {
@@ -114,7 +115,7 @@ PlasmoidItem {
                         id: conf
                         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
                         spacing: 6
-                        Txt { text: "Combinazioni usate due volte: vince una sola azione"; color: "#fab387"; size: 12.5; font.weight: Font.Bold }
+                        Txt { text: Lingua.t("Combinazioni usate due volte: vince una sola azione"); color: "#fab387"; size: 12.5; font.weight: Font.Bold }
                         Repeater {
                             model: (root.keysInfo.conflicts || [])
                             RowLayout {

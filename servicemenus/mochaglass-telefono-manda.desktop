@@ -6,6 +6,11 @@ X-KDE-Priority=TopLevel
 Icon=mochaglass-ponte
 
 [Desktop Action manda]
-Name=Manda al telefono
+Name=Send to phone
+Name[it]=Manda al telefono
+Name[es]=Enviar al teléfono
+Name[de]=Ans Telefon senden
+Name[fr]=Envoyer au téléphone
+Name[pt_BR]=Enviar para o telefone
 Icon=mochaglass-ponte
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py ponte manda %F

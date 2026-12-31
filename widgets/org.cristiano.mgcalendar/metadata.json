@@ -1,15 +1,31 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "Date and Time",
-    "Description": "Calendario a vetro con i tuoi impegni",
-    "Icon": "view-calendar",
-    "Id": "org.cristiano.mgcalendar",
-    "Name": "Calendario (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later",
-    "FormFactors": ["desktop"]
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "Glass calendar with your events",
+        "Description[it]": "Calendario a vetro con i tuoi impegni",
+        "Description[es]": "Calendario de cristal con tus citas",
+        "Description[de]": "Kalender aus Glas mit deinen Terminen",
+        "Description[fr]": "Calendrier en verre avec vos rendez-vous",
+        "Description[pt_BR]": "Calendário em vidro com seus compromissos",
+        "Icon": "view-calendar",
+        "Id": "org.cristiano.mgcalendar",
+        "Name": "Calendar (Mocha OS)",
+        "Name[it]": "Calendario (Mocha OS)",
+        "Name[es]": "Calendario (Mocha OS)",
+        "Name[de]": "Kalender (Mocha OS)",
+        "Name[fr]": "Calendrier (Mocha OS)",
+        "Name[pt_BR]": "Calendário (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later",
+        "FormFactors": [
+            "desktop"
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

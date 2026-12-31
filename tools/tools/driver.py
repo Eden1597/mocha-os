@@ -22,6 +22,8 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -30,9 +32,9 @@ CACHE = os.path.join(HOME, ".cache/mochaos/driver-pacchetti.json")
 STATO = os.path.join(HOME, ".local/state/mochaos/driver.json")
 RELEASE = subprocess.run(["rpm", "-E", "%fedora"], capture_output=True, text=True).stdout.strip() or "45"
 
-TIPI = [("funziona", "Funziona già"), ("ufficiale", "Driver ufficiali Fedora"), ("rpmfusion", "Driver RPM Fusion"),
-        ("firmware", "Aggiornamenti firmware"), ("comunita", "Driver della comunità (non verificati)"),
-        ("app", "App di configurazione")]
+TIPI = [("funziona", trad("Funziona già")), ("ufficiale", trad("Driver ufficiali Fedora")), ("rpmfusion", trad("Driver RPM Fusion")),
+        ("firmware", trad("Aggiornamenti firmware")), ("comunita", trad("Driver della comunità (non verificati)")),
+        ("app", trad("App di configurazione"))]
 
 # --------------------------------------------------------------------------- fonti
 FONTI = {
@@ -64,81 +66,81 @@ def tipo_da_repo(repo):
 # quando: pci/usb = codice produttore (e facoltativo prodotto o classe), parole = per la ricerca a parole
 # fonte: dove sta il pacchetto se il suo repository non è ancora attivo
 REGOLE = [
-    {"id": "nvidia", "titolo": "Driver ufficiale NVIDIA", "tipo": "rpmfusion", "fonte": "rpmfusion-nonfree",
+    {"id": "nvidia", "titolo": trad("Driver ufficiale NVIDIA"), "tipo": "rpmfusion", "fonte": "rpmfusion-nonfree",
      "pacchetti": ["akmod-nvidia", "xorg-x11-drv-nvidia-cuda"],
      "quando": {"pci": "10de", "classe": "03"}, "parole": ["nvidia", "geforce", "rtx", "gtx", "quadro"],
-     "spiega": "Prestazioni piene nei giochi, meno consumi e CUDA. Il driver libero già incluso funziona, ma è più lento.",
-     "nota": "Dopo l'installazione aspetta 5 minuti (il driver si prepara da solo) e riavvia. Con l'avvio sicuro attivo "
-             "al riavvio compare una schermata blu: scegli «Enroll MOK» e inserisci la password che ti verrà chiesta."},
-    {"id": "nvidia-580", "titolo": "Driver NVIDIA per schede 2014-2018 (serie 900, 10, Titan V)", "tipo": "rpmfusion",
+     "spiega": trad("Prestazioni piene nei giochi, meno consumi e CUDA. Il driver libero già incluso funziona, ma è più lento."),
+     "nota": trad("Dopo l'installazione aspetta 5 minuti (il driver si prepara da solo) e riavvia. Con l'avvio sicuro attivo "
+             "al riavvio compare una schermata blu: scegli «Enroll MOK» e inserisci la password che ti verrà chiesta.")},
+    {"id": "nvidia-580", "titolo": trad("Driver NVIDIA per schede 2014-2018 (serie 900, 10, Titan V)"), "tipo": "rpmfusion",
      "fonte": "rpmfusion-nonfree", "pacchetti": ["akmod-nvidia-580xx", "xorg-x11-drv-nvidia-580xx-cuda"],
      "quando": {"pci": "10de", "classe": "03", "chip": r"^G[MPV]\d"}, "parole": ["gtx 9", "gtx 10", "pascal", "maxwell"],
-     "spiega": "Le schede GeForce GTX 900/1000 non sono più seguite dal driver più recente: questo è il ramo che le supporta.",
+     "spiega": trad("Le schede GeForce GTX 900/1000 non sono più seguite dal driver più recente: questo è il ramo che le supporta."),
      "sostituisce": "nvidia"},
-    {"id": "nvidia-470", "titolo": "Driver NVIDIA per schede 2012-2014 (serie 600 e 700)", "tipo": "rpmfusion",
+    {"id": "nvidia-470", "titolo": trad("Driver NVIDIA per schede 2012-2014 (serie 600 e 700)"), "tipo": "rpmfusion",
      "fonte": "rpmfusion-nonfree", "pacchetti": ["akmod-nvidia-470xx", "xorg-x11-drv-nvidia-470xx-cuda"],
      "quando": {"pci": "10de", "classe": "03", "chip": r"^GK\d"}, "parole": ["gtx 6", "gtx 7", "kepler"],
-     "spiega": "Ramo vecchio per le schede Kepler.", "sostituisce": "nvidia"},
-    {"id": "broadcom-wl", "titolo": "Wi-Fi Broadcom", "tipo": "rpmfusion", "fonte": "rpmfusion-nonfree",
+     "spiega": trad("Ramo vecchio per le schede Kepler."), "sostituisce": "nvidia"},
+    {"id": "broadcom-wl", "titolo": trad("Wi-Fi Broadcom"), "tipo": "rpmfusion", "fonte": "rpmfusion-nonfree",
      "pacchetti": ["broadcom-wl"], "quando": {"pci": "14e4", "classe": "0280", "senza_driver": True},
-     "parole": ["broadcom", "bcm43"], "spiega": "Molte schede Wi-Fi Broadcom funzionano solo con questo driver."},
-    {"id": "video-intel", "titolo": "Video accelerato (Intel)", "tipo": "rpmfusion", "fonte": "rpmfusion-nonfree",
+     "parole": ["broadcom", "bcm43"], "spiega": trad("Molte schede Wi-Fi Broadcom funzionano solo con questo driver.")},
+    {"id": "video-intel", "titolo": trad("Video accelerato (Intel)"), "tipo": "rpmfusion", "fonte": "rpmfusion-nonfree",
      "pacchetti": ["intel-media-driver"], "quando": {"pci": "8086", "classe": "03"}, "parole": ["intel", "iris", "uhd graphics"],
-     "spiega": "La scheda video decodifica i video (YouTube, film) al posto del processore: meno calore e più batteria."},
-    {"id": "video-amd", "titolo": "Video accelerato completo (AMD)", "tipo": "rpmfusion", "fonte": "rpmfusion-free",
+     "spiega": trad("La scheda video decodifica i video (YouTube, film) al posto del processore: meno calore e più batteria.")},
+    {"id": "video-amd", "titolo": trad("Video accelerato completo (AMD)"), "tipo": "rpmfusion", "fonte": "rpmfusion-free",
      "pacchetti": ["mesa-va-drivers-freeworld"], "scambia": "mesa-va-drivers", "quando": {"pci": "1002", "classe": "03"}, "parole": ["radeon", "amd"],
-     "spiega": "Aggiunge la decodifica hardware di H.264 e H.265, esclusa dal Fedora standard per motivi di brevetti."},
-    {"id": "codec", "titolo": "Altri formati video e foto", "tipo": "rpmfusion", "fonte": "rpmfusion-free",
+     "spiega": trad("Aggiunge la decodifica hardware di H.264 e H.265, esclusa dal Fedora standard per motivi di brevetti.")},
+    {"id": "codec", "titolo": trad("Altri formati video e foto"), "tipo": "rpmfusion", "fonte": "rpmfusion-free",
      "pacchetti": ["libavcodec-freeworld", "gstreamer1-plugins-bad-freeworld", "gstreamer1-plugins-ugly", "libheif-freeworld"],
      "quando": {"classe": "03"}, "parole": ["codec", "h264", "h.264", "h265", "h.265", "hevc", "heic", "formati video"],
-     "spiega": "Apre i video H.264 e H.265 e le foto HEIC dell'iPhone. Fedora non li include per via dei brevetti."},
-    {"id": "steam-devices", "titolo": "Controller e visori per Steam", "tipo": "ufficiale", "pacchetti": ["steam-devices"],
+     "spiega": trad("Apre i video H.264 e H.265 e le foto HEIC dell'iPhone. Fedora non li include per via dei brevetti.")},
+    {"id": "steam-devices", "titolo": trad("Controller e visori per Steam"), "tipo": "ufficiale", "pacchetti": ["steam-devices"],
      "quando": {"usb": ["2dc8", "045e", "054c", "057e", "28de", "0f0d", "20d6", "0e6f", "24c6", "1532:0", "2563", "3537"],
-                "categoria": "Controller"},
+                "categoria": trad("Controller")},
      "parole": ["controller", "gamepad", "joypad", "joystick", "8bitdo", "xbox", "dualsense", "dualshock", "playstation", "ps4", "ps5",
                 "switch", "pro controller", "steam controller", "gulikit", "gamesir", "hori", "powera", "pdp"],
-     "spiega": "Regole che permettono a Steam e ai giochi di usare controller e visori senza permessi speciali."},
-    {"id": "xone", "titolo": "Adattatore wireless Xbox (dongle)", "tipo": "comunita", "fonte": "terra",
+     "spiega": trad("Regole che permettono a Steam e ai giochi di usare controller e visori senza permessi speciali.")},
+    {"id": "xone", "titolo": trad("Adattatore wireless Xbox (dongle)"), "tipo": "comunita", "fonte": "terra",
      "pacchetti": ["akmod-xone", "xone-firmware"], "quando": {"usb": ["045e:02e6", "045e:02fe", "045e:02f9", "045e:091e"]},
      "parole": ["xbox wireless adapter", "dongle xbox", "adattatore xbox", "xone"],
-     "spiega": "Il driver per il dongle USB dei controller Xbox, che Linux da solo non riconosce."},
-    {"id": "xpadneo", "titolo": "Controller Xbox via Bluetooth", "tipo": "comunita", "fonte": "terra",
+     "spiega": trad("Il driver per il dongle USB dei controller Xbox, che Linux da solo non riconosce.")},
+    {"id": "xpadneo", "titolo": trad("Controller Xbox via Bluetooth"), "tipo": "comunita", "fonte": "terra",
      "pacchetti": ["akmod-xpadneo"], "quando": {}, "parole": ["xbox bluetooth", "xbox series", "xbox one", "xpadneo"],
-     "spiega": "Vibrazione, batteria e tasti corretti per i controller Xbox collegati in Bluetooth."},
-    {"id": "solaar", "titolo": "Solaar: ricevitori e periferiche Logitech", "tipo": "app", "pacchetti": ["solaar"],
+     "spiega": trad("Vibrazione, batteria e tasti corretti per i controller Xbox collegati in Bluetooth.")},
+    {"id": "solaar", "titolo": trad("Solaar: ricevitori e periferiche Logitech"), "tipo": "app", "pacchetti": ["solaar"],
      "quando": {"usb": ["046d:c52b", "046d:c534", "046d:c539", "046d:c547", "046d:c548", "046d:c53f"]},
      "parole": ["logitech", "unifying", "bolt", "mx master", "mx keys", "lightspeed"],
-     "spiega": "Abbina mouse e tastiere al ricevitore, mostra la batteria e regola i tasti."},
-    {"id": "piper", "titolo": "Piper: mouse da gioco", "tipo": "app", "pacchetti": ["piper"],
+     "spiega": trad("Abbina mouse e tastiere al ricevitore, mostra la batteria e regola i tasti.")},
+    {"id": "piper", "titolo": trad("Piper: mouse da gioco"), "tipo": "app", "pacchetti": ["piper"],
      "quando": {"usb": ["046d:c08", "046d:c09", "1038", "1e7d"]}, "parole": ["mouse gaming", "mouse da gioco", "dpi", "steelseries", "roccat"],
-     "spiega": "DPI, tasti e luci dei mouse da gioco (Logitech G, SteelSeries, Roccat…)."},
-    {"id": "openrazer", "titolo": "OpenRazer: periferiche Razer", "tipo": "comunita", "fonte": "terra",
+     "spiega": trad("DPI, tasti e luci dei mouse da gioco (Logitech G, SteelSeries, Roccat…).")},
+    {"id": "openrazer", "titolo": trad("OpenRazer: periferiche Razer"), "tipo": "comunita", "fonte": "terra",
      "pacchetti": ["openrazer-meta"], "quando": {"usb": ["1532"]}, "parole": ["razer", "chroma", "deathadder", "blackwidow"],
-     "spiega": "Luci, DPI e batteria delle periferiche Razer."},
-    {"id": "openrgb", "titolo": "OpenRGB: luci RGB", "tipo": "app", "pacchetti": ["openrgb"], "quando": {},
-     "parole": ["rgb", "led", "corsair", "aura", "asus rgb", "luci"], "spiega": "Controlla le luci di tastiere, ventole e schede madri."},
-    {"id": "volanti", "titolo": "Volanti Logitech e Thrustmaster", "tipo": "comunita", "fonte": "terra",
+     "spiega": trad("Luci, DPI e batteria delle periferiche Razer.")},
+    {"id": "openrgb", "titolo": trad("OpenRGB: luci RGB"), "tipo": "app", "pacchetti": ["openrgb"], "quando": {},
+     "parole": ["rgb", "led", "corsair", "aura", "asus rgb", "luci"], "spiega": trad("Controlla le luci di tastiere, ventole e schede madri.")},
+    {"id": "volanti", "titolo": trad("Volanti Logitech e Thrustmaster"), "tipo": "comunita", "fonte": "terra",
      "pacchetti": ["oversteer", "akmod-new-lg4ff"], "quando": {"usb": ["046d:c24f", "046d:c260", "046d:c266", "046d:c262", "044f"]},
      "parole": ["volante", "wheel", "g29", "g920", "g923", "thrustmaster", "fanatec", "pedaliera"],
-     "spiega": "Force feedback completo e regolazione di rotazione e pedali."},
-    {"id": "hplip", "titolo": "Stampanti e scanner HP", "tipo": "ufficiale", "pacchetti": ["hplip", "hplip-gui"],
+     "spiega": trad("Force feedback completo e regolazione di rotazione e pedali.")},
+    {"id": "hplip", "titolo": trad("Stampanti e scanner HP"), "tipo": "ufficiale", "pacchetti": ["hplip", "hplip-gui"],
      "quando": {"usb": ["03f0"]}, "parole": ["hp", "deskjet", "laserjet", "officejet", "envy", "stampante hp"],
-     "spiega": "Driver completi e strumenti HP (livelli d'inchiostro, scanner)."},
-    {"id": "brother", "titolo": "Stampanti laser Brother", "tipo": "ufficiale", "pacchetti": ["printer-driver-brlaser"],
-     "quando": {"usb": ["04f9"]}, "parole": ["brother", "hl-", "dcp-", "mfc-"], "spiega": "Driver libero per molte laser Brother."},
-    {"id": "gutenprint", "titolo": "Stampanti Canon, Epson e altre", "tipo": "ufficiale", "pacchetti": ["gutenprint-cups"],
+     "spiega": trad("Driver completi e strumenti HP (livelli d'inchiostro, scanner).")},
+    {"id": "brother", "titolo": trad("Stampanti laser Brother"), "tipo": "ufficiale", "pacchetti": ["printer-driver-brlaser"],
+     "quando": {"usb": ["04f9"]}, "parole": ["brother", "hl-", "dcp-", "mfc-"], "spiega": trad("Driver libero per molte laser Brother.")},
+    {"id": "gutenprint", "titolo": trad("Stampanti Canon, Epson e altre"), "tipo": "ufficiale", "pacchetti": ["gutenprint-cups"],
      "quando": {"usb": ["04a9", "04b8"]}, "parole": ["canon", "epson", "pixma", "ecotank", "stampante", "printer"],
-     "spiega": "Centinaia di stampanti a getto d'inchiostro. Molte stampanti recenti funzionano anche senza driver (IPP Everywhere)."},
-    {"id": "scanner", "titolo": "Scanner", "tipo": "ufficiale", "pacchetti": ["sane-backends", "skanpage"], "quando": {"categoria": "Scanner"},
-     "parole": ["scanner", "scansione", "scansionare"], "spiega": "Driver degli scanner e Skanpage per acquisire documenti."},
-    {"id": "impronte", "titolo": "Lettore di impronte", "tipo": "ufficiale", "pacchetti": ["fprintd", "fprintd-pam"],
+     "spiega": trad("Centinaia di stampanti a getto d'inchiostro. Molte stampanti recenti funzionano anche senza driver (IPP Everywhere).")},
+    {"id": "scanner", "titolo": trad("Scanner"), "tipo": "ufficiale", "pacchetti": ["sane-backends", "skanpage"], "quando": {"categoria": trad("Scanner")},
+     "parole": ["scanner", "scansione", "scansionare"], "spiega": trad("Driver degli scanner e Skanpage per acquisire documenti.")},
+    {"id": "impronte", "titolo": trad("Lettore di impronte"), "tipo": "ufficiale", "pacchetti": ["fprintd", "fprintd-pam"],
      "quando": {"usb": ["06cb", "27c6", "138a", "1c7a", "04f3:0c", "10a5"]}, "parole": ["impronta", "impronte", "fingerprint", "lettore impronte"],
-     "spiega": "Accesso e sblocco con il dito, da Impostazioni › Account e privacy › Utenti."},
-    {"id": "v4l2loopback", "titolo": "Webcam virtuale (OBS, telefono come webcam)", "tipo": "rpmfusion", "fonte": "rpmfusion-free",
+     "spiega": trad("Accesso e sblocco con il dito, da Impostazioni › Account e privacy › Utenti.")},
+    {"id": "v4l2loopback", "titolo": trad("Webcam virtuale (OBS, telefono come webcam)"), "tipo": "rpmfusion", "fonte": "rpmfusion-free",
      "pacchetti": ["akmod-v4l2loopback"], "quando": {}, "parole": ["webcam virtuale", "obs", "virtual camera", "droidcam"],
-     "spiega": "Permette a OBS e alle app del telefono di comparire come webcam."},
-    {"id": "input-remapper", "titolo": "Input Remapper: tasti personalizzati", "tipo": "app", "pacchetti": ["input-remapper"], "quando": {},
-     "parole": ["rimappare", "remap", "macro", "tasti personalizzati"], "spiega": "Cambia la funzione di tasti di mouse, tastiere e controller."},
+     "spiega": trad("Permette a OBS e alle app del telefono di comparire come webcam.")},
+    {"id": "input-remapper", "titolo": trad("Input Remapper: tasti personalizzati"), "tipo": "app", "pacchetti": ["input-remapper"], "quando": {},
+     "parole": ["rimappare", "remap", "macro", "tasti personalizzati"], "spiega": trad("Cambia la funzione di tasti di mouse, tastiere e controller.")},
 ]
 
 GENERICHE = {"usbhid", "hub", "usb", "usbfs", "pcieport", "shpchp"}
@@ -174,10 +176,10 @@ def repo_attivi():
 
 
 # --------------------------------------------------------------------------- rilevamento
-CLASSI_PCI = [("0300", "Scheda video"), ("0302", "Scheda video"), ("0380", "Scheda video"), ("0280", "Wi-Fi"),
-              ("0200", "Rete"), ("0403", "Audio"), ("0401", "Audio"), ("0d11", "Bluetooth"), ("0d", "Wireless"),
-              ("0108", "Archiviazione"), ("0106", "Archiviazione"), ("0c09", "Altro"),
-              ("0780", "Altro"), ("1180", "Sensori")]
+CLASSI_PCI = [("0300", trad("Scheda video")), ("0302", trad("Scheda video")), ("0380", trad("Scheda video")), ("0280", "Wi-Fi"),
+              ("0200", trad("Rete")), ("0403", trad("Audio")), ("0401", trad("Audio")), ("0d11", "Bluetooth"), ("0d", trad("Wireless")),
+              ("0108", trad("Archiviazione")), ("0106", trad("Archiviazione")), ("0c09", trad("Altro")),
+              ("0780", trad("Altro")), ("1180", trad("Sensori"))]
 NASCOSTE_PCI = ("06", "08", "0c03", "0c05", "0c80", "05", "1101", "0c0b", "0700", "10", "13")   # ponti, sistema, crittografia, funzioni fittizie
 PAROLE_CONTROLLER = re.compile(r"controller|gamepad|joy|pad\b|xbox|dualsense|dualshock|8bitdo|wireless receiver.*game", re.I)
 
@@ -188,26 +190,26 @@ def _categoria_usb(dev, nome):
         classi.add(_leggi(os.path.join(itf, "bInterfaceClass")))
     n = nome.lower()
     if PAROLE_CONTROLLER.search(nome) or _leggi(os.path.join(dev, "idVendor")) in ("2dc8", "28de"):
-        return "Controller"
+        return trad("Controller")
     if "e0" in classi:
         return "Bluetooth"
     if "0e" in classi:
         return "Webcam"
     if "07" in classi:
-        return "Stampante"
+        return trad("Stampante")
     if "scan" in n:
-        return "Scanner"
+        return trad("Scanner")
     if "01" in classi:
-        return "Audio"
+        return trad("Audio")
     if "08" in classi:
-        return "Archiviazione"
+        return trad("Archiviazione")
     if "03" in classi:
-        return "Tastiere e mouse" if re.search(r"keyboard|mouse|receiver|tastiera", n) or True else "Altro"
+        return trad("Tastiere e mouse") if re.search(r"keyboard|mouse|receiver|tastiera", n) or True else trad("Altro")
     if "02" in classi or "0a" in classi:
-        return "Rete"
+        return trad("Rete")
     if "fe" in classi or "ff" in classi:
-        return "Altro"
-    return "Altro"
+        return trad("Altro")
+    return trad("Altro")
 
 
 def _nomi_pci():
@@ -228,14 +230,14 @@ def rileva():
         cls = _leggi(os.path.join(dev, "class"))[2:6]
         if not cls or cls.startswith(NASCOSTE_PCI):
             continue
-        cat = next((c for pre, c in CLASSI_PCI if cls.startswith(pre)), "Altro")
+        cat = next((c for pre, c in CLASSI_PCI if cls.startswith(pre)), trad("Altro"))
         ven, prod = _leggi(os.path.join(dev, "vendor"))[2:], _leggi(os.path.join(dev, "device"))[2:]
         slot = os.path.basename(dev)
         produttore, modello = nomi.get(slot, ("", ""))
         drv = os.path.basename(os.path.realpath(os.path.join(dev, "driver"))) if os.path.exists(os.path.join(dev, "driver")) else ""
         tra = re.findall(r"\[([^\]]+)\]", modello)
         chip = modello.split("[")[0].strip()
-        nome = (tra[-1] if tra else modello) or "Dispositivo %s:%s" % (ven, prod)
+        nome = (tra[-1] if tra else modello) or trad("Dispositivo %s:%s") % (ven, prod)
         amd = produttore.startswith("Advanced Micro")
         marca = re.sub(r"(Advanced Micro Devices, Inc\. \[AMD/ATI\]|Advanced Micro Devices, Inc\. \[AMD\]|Corporation|Inc\.|Co\., Ltd\.?|Semiconductor)", "", produttore)
         marca = re.sub(r"\s+", " ", marca).strip(" ,")
@@ -253,7 +255,7 @@ def rileva():
         if not ven:
             continue
         fab, pro = _leggi(os.path.join(dev, "manufacturer")), _leggi(os.path.join(dev, "product"))
-        nome = (" ".join(x for x in (fab, pro) if x) or "Dispositivo USB %s:%s" % (ven, prod)).strip()
+        nome = (" ".join(x for x in (fab, pro) if x) or trad("Dispositivo USB %s:%s") % (ven, prod)).strip()
         drv = sorted({os.path.basename(os.path.realpath(os.path.join(i, "driver")))
                       for i in glob.glob(os.path.join(dev, "*:*")) if os.path.exists(os.path.join(i, "driver"))})
         out.append({"bus": "usb", "id": "%s:%s" % (ven, prod), "classe": "", "categoria": _categoria_usb(dev, nome),
@@ -347,8 +349,8 @@ def panoramica():
         d = dict(d)
         d["consigli"] = [prop[r["id"]] for r in rr]
         out.append(d)
-    ordine = ["Scheda video", "Wi-Fi", "Rete", "Bluetooth", "Audio", "Controller", "Tastiere e mouse", "Webcam",
-              "Fotocamera", "Stampante", "Scanner", "Archiviazione", "Wireless", "Sensori", "Altro"]
+    ordine = [trad("Scheda video"), "Wi-Fi", trad("Rete"), "Bluetooth", trad("Audio"), trad("Controller"), trad("Tastiere e mouse"), "Webcam",
+              trad("Fotocamera"), trad("Stampante"), trad("Scanner"), trad("Archiviazione"), trad("Wireless"), trad("Sensori"), trad("Altro")]
     out.sort(key=lambda d: (ordine.index(d["categoria"]) if d["categoria"] in ordine else 99, d["nome"]))
     return out
 
@@ -402,7 +404,7 @@ def cerca_copr(parola, timeout=20):
             continue
         out.append({"id": "copr:" + nome, "titolo": nome.split("/", 1)[1], "tipo": "comunita",
                     "spiega": re.sub(r"\s+", " ", (i.get("description") or "").strip())[:220],
-                    "nota": "Progetto Copr di %s: nessuno lo controlla per te. Installalo solo se ti fidi." % nome.split("/")[0].lstrip("@"),
+                    "nota": trad("Progetto Copr di %s: nessuno lo controlla per te. Installalo solo se ti fidi.") % nome.split("/")[0].lstrip("@"),
                     "copr": nome, "pacchetti": [], "repo": "copr:" + nome, "attivaFonte": "", "nomeFonte": "",
                     "installato": False, "disponibile": True,
                     "link": "https://copr.fedorainfracloud.org/coprs/%s/" % nome.lstrip("@").replace("@", "g/")})
@@ -453,7 +455,7 @@ def cerca(testo, copr=True):
     for d in disp:
         if d["funziona"]:
             voci.insert(0, {"id": "ok:" + d["id"], "titolo": d["nome"], "tipo": "funziona",
-                            "spiega": "Collegato e già riconosciuto (driver: %s)." % ", ".join(d["driver"]),
+                            "spiega": trad("Collegato e già riconosciuto (driver: %s).") % ", ".join(d["driver"]),
                             "nota": "", "pacchetti": [], "installato": True, "disponibile": False})
     # 3. pacchetti col nome giusto, 4. firmware, 5. Copr
     visti = {p for v in voci for p in v.get("pacchetti", [])}
@@ -490,8 +492,8 @@ def firmware(parole=None):
             continue
         rel = (d.get("Releases") or [{}])[0]
         out.append({"id": "fw:" + (d.get("DeviceId") or nome), "titolo": nome, "tipo": "firmware",
-                    "spiega": "Versione %s → %s. %s" % (d.get("Version", "?"), rel.get("Version", "?"), (rel.get("Summary") or "")),
-                    "nota": "Non scollegare il dispositivo durante l'aggiornamento.", "pacchetti": [], "fw": d.get("DeviceId", ""),
+                    "spiega": trad("Versione %s → %s. %s") % (d.get("Version", "?"), rel.get("Version", "?"), (rel.get("Summary") or "")),
+                    "nota": trad("Non scollegare il dispositivo durante l'aggiornamento."), "pacchetti": [], "fw": d.get("DeviceId", ""),
                     "installato": False, "disponibile": True})
     return out
 
@@ -512,7 +514,7 @@ def comando_installa(voce, codice_mok=""):
         # i nomi dei pacchetti non si sanno prima: si installano quelli del progetto (senza -devel, -debug…)
         passi.append("pk=$(dnf repoquery --quiet --repo %s --qf '%%{name}\\n' | grep -vE -- '-(devel|debuginfo|debugsource|doc|docs|static)$' | sort -u)"
                      % _q(rid))
-        passi.append('[ -n "$pk" ] || { echo "Il progetto non ha pacchetti per questa versione di Fedora"; exit 3; }')
+        passi.append('[ -n "$pk" ] || { echo %s; exit 3; }' % _q(trad("Il progetto non ha pacchetti per questa versione di Fedora")))
         passi.append("dnf install -y $pk")
     if voce.get("scambia") and voce.get("pacchetti"):
         # sostituisce la versione di Fedora (es. mesa-va-drivers → …-freeworld), come indica RPM Fusion
@@ -556,11 +558,11 @@ def controlla():
     nuovi = [c for c in importanti(panoramica()) if c["id"] not in visti]
     if not nuovi:
         return 0
-    titolo = "Driver consigliato" if len(nuovi) == 1 else "%d driver consigliati" % len(nuovi)
+    titolo = trad("Driver consigliato") if len(nuovi) == 1 else trad("%d driver consigliati") % len(nuovi)
     corpo = "; ".join("%s: %s" % (c["dispositivo"], c["titolo"]) for c in nuovi[:3])
     if len(nuovi) == 1:                        # uno solo: prima che cosa, poi per quale dispositivo
-        titolo, corpo = nuovi[0]["titolo"], "Consigliato per " + nuovi[0]["dispositivo"]
-    p = subprocess.Popen(["notify-send", "-a", "Mocha OS", "-i", "mochaglass-driver", "-A", "apri=Apri Driver", titolo, corpo],
+        titolo, corpo = nuovi[0]["titolo"], trad("Consigliato per ") + nuovi[0]["dispositivo"]
+    p = subprocess.Popen(["notify-send", "-a", "Mocha OS", "-i", "mochaglass-driver", "-A", "apri=" + trad("Apri Driver"), titolo, corpo],
                          stdout=subprocess.PIPE, text=True)
     # l'avviso è partito: non lo ripeto ai prossimi accessi (Driver resta nel menu per rivederlo)
     os.makedirs(os.path.dirname(STATO), exist_ok=True)
@@ -582,10 +584,10 @@ def main(cmd, args):
         return controlla()
     if "--elenco" in args:
         for d in panoramica():
-            print("%-16s %-9s %-45s %s" % (d["categoria"], d["id"], d["nome"][:45], ", ".join(d["driver"]) or "SENZA DRIVER"))
+            print("%-16s %-9s %-45s %s" % (d["categoria"], d["id"], d["nome"][:45], ", ".join(d["driver"]) or trad("SENZA DRIVER")))
             for c in d["consigli"]:
-                print("    → [%s] %s %s%s" % (c["tipo"], c["titolo"], "(installato)" if c["installato"] else "",
-                                             " (serve %s)" % c["nomeFonte"] if c["attivaFonte"] else ""))
+                print("    → [%s] %s %s%s" % (c["tipo"], c["titolo"], trad("(installato)") if c["installato"] else "",
+                                             trad(" (serve %s)") % c["nomeFonte"] if c["attivaFonte"] else ""))
         return 0
     if "--cerca" in args:
         r = cerca(" ".join(a for a in args if a != "--cerca"), copr="--senza-copr" not in args)
@@ -639,14 +641,14 @@ def main(cmd, args):
                     ok = False
                     self.riga.emit(str(e))
                 if ok and mok:
-                    msg = ("Installato. Aspetta 5 minuti e riavvia. Al riavvio compare una schermata blu: scegli «Enroll MOK», "
-                           "poi «Continue», «Yes» e scrivi questo codice: %s (segnatelo ora). Infine «Reboot»." % codice)
+                    msg = (trad("Installato. Aspetta 5 minuti e riavvia. Al riavvio compare una schermata blu: scegli «Enroll MOK», "
+                           "poi «Continue», «Yes» e scrivi questo codice: %s (segnatelo ora). Infine «Reboot».") % codice)
                 elif ok:
-                    msg = voce.get("nota") or "Installato. Se il dispositivo non risponde, scollegalo e ricollegalo."
+                    msg = voce.get("nota") or trad("Installato. Se il dispositivo non risponde, scollegalo e ricollegalo.")
                 elif p.returncode in (126, 127):
-                    msg = "Annullato: serve la password."
+                    msg = trad("Annullato: serve la password.")
                 else:
-                    msg = "Non è andata: guarda le righe qui sopra."
+                    msg = trad("Non è andata: guarda le righe qui sopra.")
                 self.finito.emit(ok, msg)
             threading.Thread(target=lavora, daemon=True).start()
 

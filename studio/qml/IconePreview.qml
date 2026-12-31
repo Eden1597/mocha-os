@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 import Mocha
+import "Lingua.js" as Lingua
 
 // Forma delle icone: alcune app vere e lo Store cambiano insieme, come farà il dock.
 ColumnLayout {
@@ -53,7 +54,7 @@ ColumnLayout {
     Txt {
         visible: pv.parte !== "vetrina" && pv.v["icone.adatta"] !== "tutte"
         Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.75
-        text: "Ora la forma vale solo per le app senza un'icona fatta apposta. Scegline una qui sotto per averla su tutte, come nell'anteprima."
+        text: Lingua.t("Ora la forma vale solo per le app senza un'icona fatta apposta. Scegline una qui sotto per averla su tutte, come nell'anteprima.")
     }
 
     GridLayout {

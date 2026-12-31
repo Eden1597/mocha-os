@@ -1,36 +1,76 @@
 [Desktop Entry]
 Type=Application
-Name=Giornata
+Name=My day
+Name[it]=Giornata
+Name[es]=Mi día
+Name[de]=Mein Tag
+Name[fr]=Ma journée
+Name[pt_BR]=Meu dia
 Icon=mochaglass-oggi
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py oggi
 Categories=Utility;Qt;KDE;
 X-MochaGlass=true
 X-KDE-Shortcuts=Meta+Alt+O
-Comment=Riprendi da dove eri, impegni, cose da fare, musica e tempo d'uso
-Keywords=oggi;giornata;dove eravamo;note;tempo d'uso;settimana;il tuo mocha;anno;acqua;pause;impegni;meteo;
+Comment=Pick up where you were, events, to-dos, music and screen time
+Comment[it]=Riprendi da dove eri, impegni, cose da fare, musica e tempo d'uso
+Comment[es]=Retoma donde estabas, citas, tareas, música y tiempo de uso
+Comment[de]=Weitermachen, Termine, Aufgaben, Musik und Nutzungszeit
+Comment[fr]=Reprendre où vous en étiez, rendez-vous, tâches, musique et temps d'utilisation
+Comment[pt_BR]=Volte para onde estava, compromissos, tarefas, música e tempo de uso
+Keywords=today;my day;where was i;notes;screen time;week;your mocha;year;water;breaks;events;weather;
+Keywords[it]=oggi;giornata;dove eravamo;note;tempo d'uso;settimana;il tuo mocha;anno;acqua;pause;impegni;meteo;
+Keywords[es]=hoy;mi día;dónde estaba;notas;tiempo de uso;semana;tu mocha;año;agua;pausas;citas;tiempo;
+Keywords[de]=heute;mein tag;wo war ich;notizen;nutzungszeit;woche;dein mocha;jahr;wasser;pausen;termine;wetter;
+Keywords[fr]=aujourd'hui;ma journée;où en étais-je;notes;temps d'utilisation;semaine;votre mocha;année;eau;pauses;rendez-vous;météo;
+Keywords[pt_BR]=hoje;meu dia;onde eu estava;notas;tempo de uso;semana;seu mocha;ano;água;pausas;compromissos;clima;
 Actions=dove;note;tempo;iltuomocha;benessere;
 
 [Desktop Action dove]
-Name=Dove eravamo
+Name=Where was I
+Name[it]=Dove eravamo
+Name[es]=Dónde lo dejé
+Name[de]=Wo war ich
+Name[fr]=Où en étais-je
+Name[pt_BR]=Onde eu parei
 Icon=mochaglass-dove
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py dove
 
 [Desktop Action note]
-Name=Note veloci
+Name=Quick notes
+Name[it]=Note veloci
+Name[es]=Notas rápidas
+Name[de]=Schnellnotizen
+Name[fr]=Notes rapides
+Name[pt_BR]=Notas rápidas
 Icon=mochaglass-note
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py note
 
 [Desktop Action tempo]
-Name=Tempo d'uso
+Name=Screen time
+Name[it]=Tempo d'uso
+Name[es]=Tiempo de uso
+Name[de]=Bildschirmzeit
+Name[fr]=Temps d'écran
+Name[pt_BR]=Tempo de uso
 Icon=mochaglass-tempo
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py tempo
 
 [Desktop Action iltuomocha]
-Name=Il tuo Mocha
+Name=Your Mocha
+Name[it]=Il tuo Mocha
+Name[es]=Tu Mocha
+Name[de]=Dein Mocha
+Name[fr]=Votre Mocha
+Name[pt_BR]=Seu Mocha
 Icon=mochaglass-iltuomocha
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py iltuomocha
 
 [Desktop Action benessere]
-Name=Acqua e pause
+Name=Water and breaks
+Name[it]=Acqua e pause
+Name[es]=Agua y pausas
+Name[de]=Wasser und Pausen
+Name[fr]=Eau et pauses
+Name[pt_BR]=Água e pausas
 Icon=mochaglass-benessere
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py benessere

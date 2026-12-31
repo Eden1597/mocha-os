@@ -1,5 +1,9 @@
 """Finestre ed effetti: sfocatura, animazioni, effetti di KWin, bordi Darkly, trasparenze, Alt+Tab."""
 from .common import H, kwrite, run
+import os
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 OPEN = {"glide": "glideEnabled"}  # lo "Zoom" lo fa già mochaglass-finestre: vedi scaleEnabled in writes()
 MINI = {"magiclamp": "magiclampEnabled", "squash": "squashEnabled"}
@@ -77,5 +81,5 @@ def apply(values, writer=kwrite, reconf=reconfigure):
     try:
         reconf()
     except Exception as e:  # KWin non raggiungibile: le impostazioni restano scritte
-        return "scritto, KWin non ricaricato (%s)" % e
+        return trad("scritto, KWin non ricaricato (%s)") % e
     return "ok"

@@ -1,15 +1,31 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "Utilities",
-    "Description": "Timer delle sessioni di lavoro: accende la modalità Concentrazione",
-    "Icon": "chronometer",
-    "Id": "org.cristiano.mgfocus",
-    "Name": "Concentrazione (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later",
-    "FormFactors": ["desktop"]
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "Utilities",
+        "Description": "Work session timer: turns on Focus mode",
+        "Description[it]": "Timer delle sessioni di lavoro: accende la modalità Concentrazione",
+        "Description[es]": "Temporizador de sesiones de trabajo: activa el modo Concentración",
+        "Description[de]": "Timer für Arbeitssitzungen: schaltet den Modus Konzentration ein",
+        "Description[fr]": "Minuteur de sessions de travail : active le mode Concentration",
+        "Description[pt_BR]": "Timer de sessões de trabalho: liga o modo Foco",
+        "Icon": "chronometer",
+        "Id": "org.cristiano.mgfocus",
+        "Name": "Focus (Mocha OS)",
+        "Name[it]": "Concentrazione (Mocha OS)",
+        "Name[es]": "Concentración (Mocha OS)",
+        "Name[de]": "Konzentration (Mocha OS)",
+        "Name[fr]": "Concentration (Mocha OS)",
+        "Name[pt_BR]": "Foco (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later",
+        "FormFactors": [
+            "desktop"
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

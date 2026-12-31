@@ -9,6 +9,10 @@ solo mouse e tastiera; con inibitori=True rispetta i video: mentre uno blocca lo
 import ctypes
 import ctypes.util
 import threading
+import os
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 
 class wl_message(ctypes.Structure):
@@ -98,7 +102,7 @@ class IdleWatcher:
 
         disp = lib.wl_display_connect(None)
         if not disp:
-            raise RuntimeError("nessun display Wayland")
+            raise RuntimeError(trad("nessun display Wayland"))
         # wl_display.get_registry (opcode 1)
         args = (wl_argument * 1)()
         args[0].o = None
@@ -118,7 +122,7 @@ class IdleWatcher:
         lib.wl_proxy_add_listener(reg, reg_listener, None)
         lib.wl_display_roundtrip(disp)
         if b"ext_idle_notifier_v1" not in found or b"wl_seat" not in found:
-            raise RuntimeError("il compositor non offre ext-idle-notify")
+            raise RuntimeError(trad("il compositor non offre ext-idle-notify"))
 
         def bind(name, iface, version):
             a = (wl_argument * 4)()

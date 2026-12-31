@@ -1,12 +1,26 @@
 {
     "KPackageStructure": "Plasma/LookAndFeel",
     "KPlugin": {
-        "Authors": [ { "Name": "Mocha OS" } ],
+        "Authors": [
+            {
+                "Name": "Mocha OS"
+            }
+        ],
         "Category": "Global Themes (Plasma 6)",
-        "Description": "Schermata di caricamento Mocha OS (solo avvio del desktop)",
+        "Description": "Mocha OS loading screen (desktop startup only)",
+        "Description[it]": "Schermata di caricamento Mocha OS (solo avvio del desktop)",
+        "Description[es]": "Pantalla de carga de Mocha OS (solo al iniciar el escritorio)",
+        "Description[de]": "Ladebildschirm von Mocha OS (nur beim Start des Schreibtischs)",
+        "Description[fr]": "Écran de chargement de Mocha OS (démarrage du bureau uniquement)",
+        "Description[pt_BR]": "Tela de carregamento do Mocha OS (só ao iniciar a área de trabalho)",
         "Id": "org.cristiano.mochaglass",
         "License": "GPL-2.0-or-later",
-        "Name": "Mocha OS (caricamento)",
+        "Name": "Mocha OS (loading)",
+        "Name[it]": "Mocha OS (caricamento)",
+        "Name[es]": "Mocha OS (carga)",
+        "Name[de]": "Mocha OS (Laden)",
+        "Name[fr]": "Mocha OS (chargement)",
+        "Name[pt_BR]": "Mocha OS (carregamento)",
         "Version": "1.0"
     }
 }

@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Attività
-Keywords=lavoro;studio;serata;concentrazione;modalità;profilo;
-Comment=Prepara il PC in un clic: app giuste, notifiche e luce
+Name=Activities
+Name[it]=Attività
+Name[es]=Actividades
+Name[de]=Aktivitäten
+Name[fr]=Activités
+Name[pt_BR]=Atividades
+Keywords=work;study;evening;focus;mode;profile;
+Keywords[it]=lavoro;studio;serata;concentrazione;modalità;profilo;
+Keywords[es]=trabajo;estudio;noche;concentración;modo;perfil;
+Keywords[de]=arbeit;lernen;abend;konzentration;modus;profil;
+Keywords[fr]=travail;étude;soirée;concentration;mode;profil;
+Keywords[pt_BR]=trabalho;estudo;noite;foco;modo;perfil;
+Comment=Get the PC ready in one click: the right apps, notifications and light
+Comment[it]=Prepara il PC in un clic: app giuste, notifiche e luce
+Comment[es]=Prepara el PC con un clic: las apps adecuadas, notificaciones y luz
+Comment[de]=Macht den PC mit einem Klick bereit: passende Apps, Benachrichtigungen und Licht
+Comment[fr]=Prépare le PC en un clic : les bonnes applis, les notifications et la lumière
+Comment[pt_BR]=Prepara o PC em um clique: apps certos, notificações e luz
 Icon=mochaglass-attivita
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py attivita
 Categories=Utility;Qt;KDE;

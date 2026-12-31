@@ -7,21 +7,41 @@ X-KDE-Priority=TopLevel
 Icon=preferences-desktop-theme
 
 [Desktop Action sfondo]
-Name=Imposta come sfondo
+Name=Set as wallpaper
+Name[it]=Imposta come sfondo
+Name[es]=Poner como fondo
+Name[de]=Als Hintergrund festlegen
+Name[fr]=Définir comme fond d'écran
+Name[pt_BR]=Definir como papel de parede
 Icon=preferences-desktop-wallpaper
 Exec=@MOCHAOS_HOME@/.local/share/mochaglass-dolphin/mgfile.sh sfondo %f
 
 [Desktop Action converti]
-Name=Converti in…
+Name=Convert to…
+Name[it]=Converti in…
+Name[es]=Convertir a…
+Name[de]=Umwandeln in…
+Name[fr]=Convertir en…
+Name[pt_BR]=Converter para…
 Icon=image-x-generic
 Exec=@MOCHAOS_HOME@/.local/share/mochaglass-dolphin/mgfile.sh converti %F
 
 [Desktop Action riduci]
-Name=Riduci peso (copia)
+Name=Reduce size (copy)
+Name[it]=Riduci peso (copia)
+Name[es]=Reducir tamaño (copia)
+Name[de]=Verkleinern (Kopie)
+Name[fr]=Réduire la taille (copie)
+Name[pt_BR]=Reduzir tamanho (cópia)
 Icon=transform-scale
 Exec=@MOCHAOS_HOME@/.local/share/mochaglass-dolphin/mgfile.sh riduci %F
 
 [Desktop Action testo]
-Name=Copia il testo dell'immagine
+Name=Copy the text in the image
+Name[it]=Copia il testo dell'immagine
+Name[es]=Copiar el texto de la imagen
+Name[de]=Text aus dem Bild kopieren
+Name[fr]=Copier le texte de l'image
+Name[pt_BR]=Copiar o texto da imagem
 Icon=edit-paste
 Exec=@MOCHAOS_HOME@/.local/share/mochaglass-dolphin/mgfile.sh testo %f

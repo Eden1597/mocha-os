@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Salute
-Keywords=salute;check-up;controllo;problemi;lento;pulizia;spazio;driver;custodia;backup;copia;ripristina;ripara;aggiornamenti;
-Comment=Come sta il PC e cosa sistemare: spazio, velocità, driver, copie e ripristino
+Name=Health
+Name[it]=Salute
+Name[es]=Salud
+Name[de]=Zustand
+Name[fr]=Santé
+Name[pt_BR]=Saúde
+Keywords=health;check-up;check;problems;slow;cleanup;space;drivers;backup;copy;restore;repair;updates;
+Keywords[it]=salute;check-up;controllo;problemi;lento;pulizia;spazio;driver;custodia;backup;copia;ripristina;ripara;aggiornamenti;
+Keywords[es]=salud;revisión;control;problemas;lento;limpieza;espacio;controladores;copias;restaurar;reparar;actualizaciones;
+Keywords[de]=zustand;check-up;prüfung;probleme;langsam;aufräumen;speicherplatz;treiber;sicherung;kopie;wiederherstellen;reparieren;updates;
+Keywords[fr]=santé;bilan;contrôle;problèmes;lent;nettoyage;espace;pilotes;sauvegarde;copie;restaurer;réparer;mises à jour;
+Keywords[pt_BR]=saúde;check-up;verificação;problemas;lento;limpeza;espaço;drivers;backup;cópia;restaurar;reparar;atualizações;
+Comment=How the PC is doing and what to fix: space, speed, drivers, backups and restore
+Comment[it]=Come sta il PC e cosa sistemare: spazio, velocità, driver, copie e ripristino
+Comment[es]=Cómo está el PC y qué arreglar: espacio, velocidad, controladores, copias y restauración
+Comment[de]=Wie es dem PC geht und was zu tun ist: Platz, Tempo, Treiber, Sicherungen und Wiederherstellung
+Comment[fr]=Comment va le PC et quoi corriger : espace, vitesse, pilotes, sauvegardes et restauration
+Comment[pt_BR]=Como está o PC e o que ajustar: espaço, velocidade, drivers, cópias e restauração
 Icon=mochaglass-salute
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py salute
 Categories=System;Qt;KDE;
@@ -10,26 +25,51 @@ X-MochaGlass=true
 Actions=pulizia;lento;driver;custodia;ripristina;
 
 [Desktop Action pulizia]
-Name=Pulizia
+Name=Cleanup
+Name[it]=Pulizia
+Name[es]=Limpieza
+Name[de]=Aufräumen
+Name[fr]=Nettoyage
+Name[pt_BR]=Limpeza
 Icon=mochaglass-pulizia
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pulizia
 
 [Desktop Action lento]
-Name=Perché è lento?
+Name=Why is it slow?
+Name[it]=Perché è lento?
+Name[es]=¿Por qué va lento?
+Name[de]=Warum langsam?
+Name[fr]=Pourquoi si lent ?
+Name[pt_BR]=Por que está lento?
 Icon=mochaglass-lento
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py lento
 
 [Desktop Action driver]
-Name=Driver
+Name=Drivers
+Name[it]=Driver
+Name[es]=Controladores
+Name[de]=Treiber
+Name[fr]=Pilotes
+Name[pt_BR]=Drivers
 Icon=mochaglass-driver
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py driver
 
 [Desktop Action custodia]
-Name=Custodia
+Name=Backup
+Name[it]=Custodia
+Name[es]=Copias
+Name[de]=Sicherung
+Name[fr]=Sauvegarde
+Name[pt_BR]=Backup
 Icon=mochaglass-custodia
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py custodia
 
 [Desktop Action ripristina]
-Name=Ripristina Mocha OS
+Name=Restore Mocha OS
+Name[it]=Ripristina Mocha OS
+Name[es]=Restaurar Mocha OS
+Name[de]=Mocha OS wiederherstellen
+Name[fr]=Restaurer Mocha OS
+Name[pt_BR]=Restaurar o Mocha OS
 Icon=mochaglass-ripristina
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py ripristina

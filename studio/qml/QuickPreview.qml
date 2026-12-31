@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import org.kde.kirigami as Kirigami
 import "../fx"
+import "Lingua.js" as Lingua
 
 // Imitazione delle Impostazioni rapide, con gli stessi valori ed effetti del widget vero.
 Item {
@@ -40,15 +41,15 @@ Item {
             spacing: qp.v("spacing", 14)
             Column {
                 visible: qp.v("showTitle", true); spacing: 2
-                Text { text: "Impostazioni rapide"; color: qp.text; font.weight: Font.Bold; font.pixelSize: 22 * qp.v("titleScale", 1.15) / 1.15 }
-                Text { readonly property string dd: new Date().toLocaleDateString(Qt.locale("it_IT"), "dddd d MMMM")
+                Text { text: Lingua.t("Impostazioni rapide"); color: qp.text; font.weight: Font.Bold; font.pixelSize: 22 * qp.v("titleScale", 1.15) / 1.15 }
+                Text { readonly property string dd: new Date().toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("dddd d MMMM"))
                        text: dd.charAt(0).toUpperCase() + dd.slice(1) + ", " + Qt.formatTime(new Date(), "HH:mm"); color: qp.text; opacity: 0.7; font.pixelSize: 12 }
             }
             Rectangle {  // il volume, in evidenza
                 visible: qp.v("showVolume", true)
                 Layout.fillWidth: true; implicitHeight: vc.implicitHeight + 32; radius: 20; color: qp.accent
                 Column { id: vc; x: 16; y: 16; width: parent.width - 32; spacing: 8
-                    Text { text: "Volume"; color: "#11111b"; opacity: 0.82; font.pixelSize: 12 }
+                    Text { text: Lingua.t("Volume"); color: "#11111b"; opacity: 0.82; font.pixelSize: 12 }
                     Text { text: "62%"; color: "#11111b"; font.pixelSize: 22; font.weight: Font.Bold }
                     Rectangle { width: parent.width; height: qp.v("sliderHeight", 46); radius: height / 2; color: Qt.rgba(0.07, 0.07, 0.11, 0.18)
                         Rectangle { width: parent.width * 0.62; height: parent.height; radius: parent.radius; color: "#11111b"
@@ -81,14 +82,14 @@ Item {
                 columns: qp.v("columns", 2)
                 columnSpacing: qp.v("tileGap", 10); rowSpacing: qp.v("tileGap", 10)
                 Repeater {
-                    model: [["network-wireless-symbolic", "Wi‑Fi", "Casa", true, "showWifi"],
-                            ["network-bluetooth-symbolic", "Bluetooth", "Acceso", true, "showBluetooth"],
-                            ["notifications-disabled-symbolic", "Non disturbare", "Disattivato", false, "showDnd"],
-                            ["redshift-status-on", "Luce notturna", "Programmata", true, "showNight"],
-                            ["network-vpn-symbolic", "VPN", "Disconnessa", false, "showVpn"],
-                            ["battery-profile-powersave-symbolic", "Energia", "Risparmio", false, "showProfile"],
-                            ["kt-speed-limits", "Caffeina", "Spenta", false, "showCaffeine"],
-                            ["audio-input-microphone-symbolic", "Microfono", "Attivo", true, "showMic"]]
+                    model: [["network-wireless-symbolic", "Wi‑Fi", Lingua.t("Casa"), true, "showWifi"],
+                            ["network-bluetooth-symbolic", "Bluetooth", Lingua.t("Acceso"), true, "showBluetooth"],
+                            ["notifications-disabled-symbolic", Lingua.t("Non disturbare"), Lingua.t("Disattivato"), false, "showDnd"],
+                            ["redshift-status-on", Lingua.t("Luce notturna"), Lingua.t("Programmata"), true, "showNight"],
+                            ["network-vpn-symbolic", "VPN", Lingua.t("Disconnessa"), false, "showVpn"],
+                            ["battery-profile-powersave-symbolic", Lingua.t("Energia"), Lingua.t("Risparmio"), false, "showProfile"],
+                            ["kt-speed-limits", Lingua.t("Caffeina"), Lingua.t("Spenta"), false, "showCaffeine"],
+                            ["audio-input-microphone-symbolic", Lingua.t("Microfono"), Lingua.t("Attivo"), true, "showMic"]]
                     Tile { required property var modelData; visible: qp.v(modelData[4], true)
                            icon: modelData[0]; title: modelData[1]; subtitle: modelData[2]; on: modelData[3] }
                 }
@@ -98,7 +99,7 @@ Item {
                 Layout.fillWidth: true
                 spacing: 4
                 Repeater {
-                    model: [["file:///usr/share/icons/Adwaita/symbolic/actions/view-reveal-symbolic.svg", "Concentrazione", false], ["file:///usr/share/icons/Adwaita/symbolic/devices/input-gaming-symbolic.svg", "Gioco", true], ["file:///usr/share/icons/Adwaita/symbolic/mimetypes/x-office-presentation-symbolic.svg", "Presentazione", false], ["file:///usr/share/icons/Adwaita/symbolic/status/weather-clear-night-symbolic.svg", "Relax", false]]
+                    model: [["file:///usr/share/icons/Adwaita/symbolic/actions/view-reveal-symbolic.svg", Lingua.t("Concentrazione"), false], ["file:///usr/share/icons/Adwaita/symbolic/devices/input-gaming-symbolic.svg", Lingua.t("Gioco"), true], ["file:///usr/share/icons/Adwaita/symbolic/mimetypes/x-office-presentation-symbolic.svg", Lingua.t("Presentazione"), false], ["file:///usr/share/icons/Adwaita/symbolic/status/weather-clear-night-symbolic.svg", Lingua.t("Relax"), false]]
                     Column {
                         required property var modelData
                         Layout.fillWidth: true; Layout.preferredWidth: 1
@@ -118,7 +119,7 @@ Item {
                 Layout.fillWidth: true
                 spacing: qp.v("tileGap", 10)
                 Repeater {
-                    model: [["accessories-screenshot-symbolic", "Screenshot"], ["preferences-desktop-wallpaper-symbolic", "Altro sfondo"], ["view-split-left-right", "Sfondi"]]
+                    model: [["accessories-screenshot-symbolic", Lingua.t("Screenshot")], ["preferences-desktop-wallpaper-symbolic", Lingua.t("Altro sfondo")], ["view-split-left-right", Lingua.t("Sfondi")]]
                     Rectangle {
                         id: ab
                         required property var modelData

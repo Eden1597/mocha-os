@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // «Incolla come…»: accanto al puntatore, le forme utili di quello che hai copiato. Numero, frecce o clic; Esc chiude.
 Window {
     id: win
     color: "transparent"
-    title: "Incolla come"
+    title: Lingua.t("Incolla come")
     LayerShell.Window.scope: "mochaglass-incolla"
     LayerShell.Window.wantsToBeOnActiveScreen: true
     LayerShell.Window.layer: LayerShell.Window.LayerOverlay
@@ -58,7 +59,7 @@ Window {
             width: parent.width; spacing: 4
             ColumnLayout {
                 Layout.fillWidth: true; Layout.leftMargin: 10; Layout.rightMargin: 10; Layout.topMargin: 4; Layout.bottomMargin: 6; spacing: 1
-                Txt { text: "Incolla come…"; size: 16; font.weight: Font.Bold }
+                Txt { text: Lingua.t("Incolla come…"); size: 16; font.weight: Font.Bold }
                 Txt { Layout.fillWidth: true; text: win.d.titolo; size: 12; alpha: 0.6; elide: Text.ElideRight; maximumLineCount: 1 }
             }
             Repeater {
@@ -84,7 +85,7 @@ Window {
                 }
             }
             Txt { visible: !win.d.forme.length; Layout.leftMargin: 10; Layout.bottomMargin: 8; size: 13; alpha: 0.7
-                  text: win.d.tipo === "segreto" ? "Non la mostro e non la cambio." : win.d.tipo === "vuoto" ? "Copia qualcosa e riprova." : "È già nella forma più semplice." }
+                  text: win.d.tipo === "segreto" ? Lingua.t("Non la mostro e non la cambio.") : win.d.tipo === "vuoto" ? Lingua.t("Copia qualcosa e riprova.") : Lingua.t("È già nella forma più semplice.") }
         }
     }
 }

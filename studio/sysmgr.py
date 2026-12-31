@@ -7,6 +7,8 @@ import os
 import re
 import subprocess
 import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 STORE_DIR = os.path.join(HOME, ".local/share/mochaglass-store")
@@ -39,7 +41,7 @@ def update_counts(run=_run):
             return json.loads(out.strip())
     except ValueError:
         pass
-    return dict(rpm=0, flatpak=0, offline=0, error="controllo non riuscito")
+    return dict(rpm=0, flatpak=0, offline=0, error=trad("controllo non riuscito"))
 
 
 # ---------------------------------------------------------------- snapshot
@@ -53,7 +55,7 @@ def snapshots(limit=6):
     return (bool(snaps) or R.snapshots_ready()), snaps[:limit]
 
 
-def snapshot_now(desc="Mocha Studio: snapshot manuale", run=_run):
+def snapshot_now(desc=trad("Mocha Studio: snapshot manuale"), run=_run):
     code, _ = run(["snapper", "-c", "root", "create", "-t", "single", "-c", "number",
                    "-u", "important=yes", "-d", desc])
     return code == 0

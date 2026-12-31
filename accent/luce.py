@@ -7,6 +7,8 @@ Il risultato e' in ~/.local/state/mochaglass-luce/luce.json, la testata lo rileg
 import json, os, re, sys
 from itertools import accumulate
 from statistics import median
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 H = os.path.expanduser("~")
 CARTELLA = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.join(H, ".local/state"), "mochaglass-luce")
@@ -122,7 +124,7 @@ def main(a):
     sys.path.insert(0, os.path.join(H, ".local/share/mochaglass-studio"))
     import walls
     punti = trova(walls.screens()); scrivi(punti)
-    print("Luce trovata: %s" % punti[0]["luce"] if punti else "Questo sfondo non ha una luce sola: ombre di sempre.")
+    print(trad("Luce trovata: %s") % punti[0]["luce"] if punti else trad("Questo sfondo non ha una luce sola: ombre di sempre."))
     return 0
 
 

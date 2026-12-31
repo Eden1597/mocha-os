@@ -12,8 +12,10 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
-NOME = "Fotocamera di Mocha"
+NOME = trad("Fotocamera di Mocha")
 CARTELLA = os.path.expanduser("~/.local/share/mochaglass-fotocamera")
 MODELLO = os.path.join(CARTELLA, "persona.onnx")
 L, A = 1280, 720

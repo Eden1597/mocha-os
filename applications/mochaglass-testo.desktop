@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Frasi pronte
-Keywords=testo;rapido;frasi;snippet;abbreviazioni;firma;incolla;
-Comment=Scrivi un codice breve e incolla il testo intero
+Name=Saved phrases
+Name[it]=Frasi pronte
+Name[es]=Frases guardadas
+Name[de]=Textbausteine
+Name[fr]=Phrases prêtes
+Name[pt_BR]=Frases prontas
+Keywords=text;quick;phrases;snippet;abbreviations;signature;paste;
+Keywords[it]=testo;rapido;frasi;snippet;abbreviazioni;firma;incolla;
+Keywords[es]=texto;rápido;frases;snippet;abreviaturas;firma;pegar;
+Keywords[de]=text;schnell;textbausteine;snippet;abkürzungen;signatur;einfügen;
+Keywords[fr]=texte;rapide;phrases;snippet;abréviations;signature;coller;
+Keywords[pt_BR]=texto;rápido;frases;snippet;abreviações;assinatura;colar;
+Comment=Type a short code and paste the whole text
+Comment[it]=Scrivi un codice breve e incolla il testo intero
+Comment[es]=Escribe un código corto y pega el texto entero
+Comment[de]=Schreib ein kurzes Kürzel und füge den ganzen Text ein
+Comment[fr]=Tapez un code court et collez le texte entier
+Comment[pt_BR]=Digite um código curto e cole o texto inteiro
 Icon=mochaglass-testo
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py testo
 Categories=Utility;Qt;KDE;

@@ -2,13 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // Password di sistema: schermo velato e scheda di vetro al centro. Invio conferma, Esc annulla.
 Window {
     id: win
     visible: false
     color: "transparent"
-    title: "Password di sistema"
+    title: Lingua.t("Password di sistema")
     LayerShell.Window.scope: "mochaos-polkit"
     LayerShell.Window.wantsToBeOnActiveScreen: true
     LayerShell.Window.layer: LayerShell.Window.LayerOverlay
@@ -89,7 +90,7 @@ Window {
             }
             Txt {
                 Layout.alignment: Qt.AlignHCenter
-                text: api.altri ? "Serve la password di " + api.nome.split(" ")[0] : "Serve la tua password"; size: 20; font.weight: Font.Bold
+                text: api.altri ? Lingua.t("Serve la password di %1", api.nome.split(" ")[0]) : Lingua.t("Serve la tua password"); size: 20; font.weight: Font.Bold
             }
             Txt {
                 Layout.fillWidth: true
@@ -130,7 +131,7 @@ Window {
                     Keys.onEnterPressed: win.conferma()
                     Keys.onEscapePressed: win.annulla()
                     Txt { anchors.verticalCenter: parent.verticalCenter; visible: campo.text === ""
-                          text: api.pronto ? api.prompt : "Un attimo…"; alpha: 0.6; size: 14 }
+                          text: api.pronto ? api.prompt : Lingua.t("Un attimo…"); alpha: 0.6; size: 14 }
                 }
                 Rectangle {
                     anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
@@ -153,7 +154,7 @@ Window {
             // dettagli (facoltativi)
             Txt {
                 Layout.alignment: Qt.AlignHCenter
-                text: win.dettagli ? "Nascondi dettagli" : "Dettagli"
+                text: win.dettagli ? Lingua.t("Nascondi dettagli") : Lingua.t("Dettagli")
                 size: 12; alpha: dm.containsMouse ? 0.9 : 0.6
                 Tocca { id: dm; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor; onClicked: win.dettagli = !win.dettagli }
@@ -167,17 +168,17 @@ Window {
                     id: det
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
                     spacing: 4
-                    Txt { visible: api.prog !== ""; Layout.fillWidth: true; text: "Programma: " + api.prog
+                    Txt { visible: api.prog !== ""; Layout.fillWidth: true; text: Lingua.t("Programma: %1", api.prog)
                           size: 12; alpha: 0.7; elide: Text.ElideMiddle }
-                    Txt { Layout.fillWidth: true; text: "Permesso: " + api.azione; size: 12; alpha: 0.7
+                    Txt { Layout.fillWidth: true; text: Lingua.t("Permesso: %1", api.azione); size: 12; alpha: 0.7
                           elide: Text.ElideMiddle }
                 }
             }
 
             RowLayout {
                 Layout.fillWidth: true; Layout.topMargin: 4; spacing: 10
-                Btn { Layout.fillWidth: true; text: "Annulla"; onClicked: win.annulla() }
-                Btn { Layout.fillWidth: true; text: "Autorizza"; primary: true; onClicked: win.conferma() }
+                Btn { Layout.fillWidth: true; text: Lingua.t("Annulla"); onClicked: win.annulla() }
+                Btn { Layout.fillWidth: true; text: Lingua.t("Autorizza"); primary: true; onClicked: win.conferma() }
             }
         }
     }

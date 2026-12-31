@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Contagocce
-Keywords=colore;contagocce;pipetta;hex;rgb;picker;
-Comment=Copia il colore di un punto dello schermo
+Name=Color picker
+Name[it]=Contagocce
+Name[es]=Cuentagotas
+Name[de]=Farbpipette
+Name[fr]=Pipette
+Name[pt_BR]=Conta-gotas
+Keywords=color;eyedropper;picker;hex;rgb;
+Keywords[it]=colore;contagocce;pipetta;hex;rgb;picker;
+Keywords[es]=color;cuentagotas;hex;rgb;
+Keywords[de]=farbe;pipette;hex;rgb;
+Keywords[fr]=couleur;pipette;hex;rgb;
+Keywords[pt_BR]=cor;conta-gotas;hex;rgb;
+Comment=Copy the color of a point on the screen
+Comment[it]=Copia il colore di un punto dello schermo
+Comment[es]=Copia el color de un punto de la pantalla
+Comment[de]=Kopiert die Farbe eines Punkts auf dem Bildschirm
+Comment[fr]=Copie la couleur d'un point de l'écran
+Comment[pt_BR]=Copia a cor de um ponto da tela
 Icon=mochaglass-colore
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py colore
 Categories=Graphics;Qt;KDE;

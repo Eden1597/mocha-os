@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import "."
+import "Lingua.js" as Lingua
 
 // Conferma di ciò che non si annulla: il pulsante rosso dice l'azione, il fuoco parte da «Annulla».
 QQC2.Dialog {
     id: d
     property string testo
-    property string azione: "Rimuovi"
+    property string azione: Lingua.t("Rimuovi")
     parent: QQC2.Overlay.overlay; anchors.centerIn: parent
     modal: true; padding: 20; implicitWidth: 420
     background: Rectangle { radius: 20; color: Theme.mantle; border.width: 1; border.color: Theme.line }
@@ -20,7 +21,7 @@ QQC2.Dialog {
             id: riga
             anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
             spacing: 8
-            GlassButton { id: annulla; text: "Annulla"; onClicked: d.reject(); Keys.onReturnPressed: d.reject() }
+            GlassButton { id: annulla; text: Lingua.t("Annulla"); onClicked: d.reject(); Keys.onReturnPressed: d.reject() }
             GlassButton { text: d.azione; primary: true; danger: true; onClicked: d.accept(); Keys.onReturnPressed: d.accept() }
         }
     }

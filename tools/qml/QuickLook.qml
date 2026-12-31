@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtQuick.Pdf
 import QtMultimedia
 import Mocha
+import "Lingua.js" as Lingua
 
 // Anteprima veloce: finestra di vetro, frecce per i file vicini, Spazio/Esc per chiudere.
 Window {
@@ -13,7 +14,7 @@ Window {
     visible: true
     color: "transparent"
     flags: Qt.FramelessWindowHint | Qt.Window
-    title: cur.name ? cur.name + " — Anteprima" : "Anteprima"
+    title: cur.name ? Lingua.t("%1 — Anteprima", cur.name) : Lingua.t("Anteprima")
 
     property int index: api.start()
     property var cur: api.info(index)
@@ -47,10 +48,10 @@ Window {
                 ColumnLayout {
                     Layout.fillWidth: true; spacing: 1
                     Txt { Layout.fillWidth: true; text: cur.name; size: 16; font.weight: Font.DemiBold }
-                    Txt { Layout.fillWidth: true; text: cur.mime + "  ·  " + cur.size + (api.count() > 1 ? "  ·  " + (win.index + 1) + " di " + api.count() : ""); size: 12; alpha: 0.6 }
+                    Txt { Layout.fillWidth: true; text: (api.count() > 1 ? Lingua.t("%1  ·  %2  ·  %3 di %4", cur.mime, cur.size, win.index + 1, api.count()) : ("" + cur.mime + "  ·  " + cur.size)); size: 12; alpha: 0.6 }
                 }
-                Btn { text: "Apri"; primary: true; onClicked: { api.open(cur.path); Qt.quit() } }
-                Btn { text: "Mostra"; icon: "folder-open"; onClicked: { api.reveal(cur.path); Qt.quit() } }
+                Btn { text: Lingua.t("Apri"); primary: true; onClicked: { api.open(cur.path); Qt.quit() } }
+                Btn { text: Lingua.t("Mostra"); icon: "folder-open"; onClicked: { api.reveal(cur.path); Qt.quit() } }
                 Chiudi { onClicked: Qt.quit() }
             }
         }

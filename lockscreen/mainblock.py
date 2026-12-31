@@ -57,7 +57,7 @@ s = s.replace("            Keys.onPressed: event => {\n                if (event
                 }
                 if (event.key === Qt.Key_Left && !text) {""", 1)
 
-s = s.replace(placeholder, 'placeholderText: (sessionManager.ms.pw_placeholder ?? "") !== "" ? sessionManager.ms.pw_placeholder : i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:placeholder in text field", "Password")', 1)
+s = s.replace(placeholder, 'placeholderText: !["", "Password"].includes(sessionManager.ms.pw_placeholder ?? "") ? sessionManager.ms.pw_placeholder : i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:placeholder in text field", "Password")', 1)
 
 s = s.replace(field_anchor, '''            focus: true
             readonly property var ms: sessionManager.ms

@@ -19,6 +19,8 @@ import subprocess
 import sys
 import threading
 import time
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 MT = os.path.join(HOME, ".local/share/mochaglass-tools/mt.py")
@@ -38,12 +40,12 @@ BREAK_AFTER = 60 * 60          # uso continuo prima della pausa
 AWAY_RESET = 5 * 60            # 5 minuti lontano = pausa gia' fatta
 SORT_AFTER = 60 * 60           # un file si ordina dopo un'ora che non cambia
 KINDS = {
-    "Immagini": "png jpg jpeg webp gif heic heif svg avif bmp tif tiff",
-    "Documenti": "pdf doc docx odt ott txt rtf xls xlsx ods ppt pptx odp csv md epub",
+    trad("Immagini"): "png jpg jpeg webp gif heic heif svg avif bmp tif tiff",
+    trad("Documenti"): "pdf doc docx odt ott txt rtf xls xlsx ods ppt pptx odp csv md epub",
     "Archivi": "zip rar 7z tar gz tgz xz bz2 zst iso",
-    "Video": "mp4 mkv webm mov avi m4v",
-    "Musica": "mp3 flac ogg wav m4a opus aac",
-    "Programmi": "flatpak flatpakref flatpakrepo rpm appimage run deb exe msi",
+    trad("Video"): "mp4 mkv webm mov avi m4v",
+    trad("Musica"): "mp3 flac ogg wav m4a opus aac",
+    trad("Programmi"): "flatpak flatpakref flatpakrepo rpm appimage run deb exe msi",
 }
 EXT_KIND = {e: k for k, exts in KINDS.items() for e in exts.split()}
 PARTIAL = re.compile(r"\.(part|crdownload|download|tmp|!qb|opdownload)$", re.I)
@@ -156,7 +158,7 @@ def mic_users(source_outputs):
             continue
         if so.get("flags", {}) and "PEAK_DETECT" in so.get("flags", []):
             continue
-        app = p.get("application.name") or p.get("application.process.binary") or "Un'app"
+        app = p.get("application.name") or p.get("application.process.binary") or trad("Un'app")
         if app.lower() in ("plasmashell", "kmix", "pavucontrol", "pipewire", "wireplumber"):
             continue
         if app not in names:
@@ -440,8 +442,8 @@ class Extras:
         livello = quanto_pieno(d.total, d.free, getattr(self, "pieno", 0))
         if livello > getattr(self, "pieno", 0):
             liberi = "%.1f GB" % (d.free / 1024 ** 3) if d.free >= 1024 ** 3 else "%d MB" % (d.free // 1024 ** 2)
-            notify_async("Il disco è quasi pieno", "Restano %s." % liberi.replace(".", ","), "drive-harddisk",
-                         {"apri": "Apri Pulizia"}, lambda a: mt("pulizia") if a == "apri" else None, resta=livello == 2)
+            notify_async(trad("Il disco è quasi pieno"), trad("Restano %s.") % liberi.replace(".", ","), "drive-harddisk",
+                         {"apri": trad("Apri Pulizia")}, lambda a: mt("pulizia") if a == "apri" else None, resta=livello == 2)
         self.pieno = livello
 
     def check_reminders(self):
@@ -479,8 +481,8 @@ class Extras:
                         elif a == "dopo":
                             x["at"], x["notified"] = int(time.time()) + 600, 0
                 scrivi_intero(path, data)
-            notify_async("Promemoria", text, "appointment-soon",
-                         dict({"fatto": "Fatto", "dopo": "Tra 10 minuti"}, **({"ferma": "Non ripetere"} if serie else {})), act, resta=True)
+            notify_async(trad("Promemoria"), text, "appointment-soon",
+                         dict({"fatto": trad("Fatto"), "dopo": trad("Tra 10 minuti")}, **({"ferma": trad("Non ripetere")} if serie else {})), act, resta=True)
         if avvisa and not dnd_attivo():
             suono("mocha-reminder")          # uno solo, anche se scadono in più insieme
         if changed:
@@ -541,7 +543,7 @@ class Extras:
                                                    capture_output=True, text=True).stdout or "[]")
                 for si in inputs:
                     subprocess.run(["pactl", "move-sink-input", str(si["index"]), s["name"]], capture_output=True)
-                osd(s.get("description", "Cuffie Bluetooth"), "audio-headphones-bluetooth")
+                osd(s.get("description", trad("Cuffie Bluetooth")), "audio-headphones-bluetooth")
 
     # --- privacy
     def check_camera(self):
@@ -613,9 +615,9 @@ class Extras:
                 self.snooze_until = time.monotonic() + 15 * 60
             elif a == "fatta":
                 self.used_since = time.monotonic()
-        notify_async("Una pausa?", "Sei al computer da %d minuti. Alzati, guarda lontano, bevi un bicchiere d'acqua." % mins,
+        notify_async(trad("Una pausa?"), trad("Sei al computer da %d minuti. Alzati, guarda lontano, bevi un bicchiere d'acqua.") % mins,
                      "preferences-desktop-screensaver",
-                     {"fatta": "Fatto", "dopo": "Tra 15 minuti"}, act)
+                     {"fatta": trad("Fatto"), "dopo": trad("Tra 15 minuti")}, act)
 
     def auto_mode(self):
         r = subprocess.run([sys.executable, os.path.join(HOME, ".local/share/mochaglass-modes/modes.py"), "status"],
@@ -647,9 +649,9 @@ class Extras:
         if moved and not self.st.get("download_spiegato"):
             self.st["download_spiegato"] = True
             self.save()
-            notify_async("Scaricati in ordine", "Ho messo %d file in sottocartelle per tipo (Immagini, Documenti, "
-                         "Archivi…). Da ora lo faccio da solo, un'ora dopo ogni download." % moved, "folder-download",
-                         {"apri": "Apri Scaricati"}, lambda a: subprocess.Popen(["dolphin", d]))
+            notify_async(trad("Scaricati in ordine"), trad("Ho messo %d file in sottocartelle per tipo (Immagini, Documenti, "
+                         "Archivi…). Da ora lo faccio da solo, un'ora dopo ogni download.") % moved, "folder-download",
+                         {"apri": trad("Apri Scaricati")}, lambda a: subprocess.Popen(["dolphin", d]))
 
     def monthly_old_files(self):
         month = time.strftime("%Y-%m")
@@ -672,10 +674,10 @@ class Extras:
                     n, size = n + 1, size + st.st_size
         if n:
             gb = size / 1e9
-            notify_async("Scaricati: %d file non aperti da un mese" % n,
-                         "Occupano %s. Dai un'occhiata e tieni solo quello che ti serve (non cancello nulla da solo)."
+            notify_async(trad("Scaricati: %d file non aperti da un mese") % n,
+                         trad("Occupano %s. Dai un'occhiata e tieni solo quello che ti serve (non cancello nulla da solo).")
                          % (("%.1f GB" % gb).replace(".", ",") if gb >= 1 else "%d MB" % max(1, size // 1e6)), "folder-download",
-                         {"apri": "Apri Scaricati"}, lambda a: subprocess.Popen(["dolphin", d]))
+                         {"apri": trad("Apri Scaricati")}, lambda a: subprocess.Popen(["dolphin", d]))
 
     # --- modalita' a orario
     def check_schedule(self):
@@ -691,7 +693,7 @@ class Extras:
             subprocess.run([sys.executable, os.path.join(HOME, ".local/share/mochaglass-modes/modes.py"), action],
                            timeout=30)
             if action != "off":
-                osd("Modalità %s (a orario)" % action.capitalize(), "preferences-desktop-notification-bell")
+                osd(trad("Modalità %s (a orario)") % action.capitalize(), "preferences-desktop-notification-bell")
 
     # --- riepilogo settimanale e Oggi
     def check_weekly(self):
@@ -711,9 +713,9 @@ class Extras:
         if total < 600:
             return
         top = max(apps, key=apps.get)
-        notify_async("La tua settimana", "%d ore e %d minuti davanti allo schermo. App più usata: %s."
+        notify_async(trad("La tua settimana"), trad("%d ore e %d minuti davanti allo schermo. App più usata: %s.")
                      % (total // 3600, total % 3600 // 60, top), "view-statistics",
-                     {"vedi": "Vedi il riepilogo"}, lambda a: mt("riepilogo"))
+                     {"vedi": trad("Vedi il riepilogo")}, lambda a: mt("riepilogo"))
 
     def maybe_today(self):
         now = datetime.datetime.now()

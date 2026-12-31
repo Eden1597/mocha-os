@@ -12,6 +12,9 @@ from urllib.request import Request, urlopen
 
 import kdestore
 import online
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import CODICE, trad  # noqa: E402
 
 UA = "MochaGlassStudio/1.0 (personal desktop wallpaper app)"
 # Openverse e' stato tolto: troppi link morti e dimensioni dichiarate false
@@ -20,23 +23,23 @@ ALL = ["wallhaven", "unsplash", "pexels", "reddit", "flickr", "commons", "kde", 
 # fonti che si attivano solo con le credenziali gratuite dell'utente (mai la sua password)
 KEY_INFO = [
     {"id": "unsplash", "label": "Unsplash", "url": "https://unsplash.com/oauth/applications",
-     "help": "«New Application» (nome a piacere, es. Mocha OS), poi copia l'«Access Key».",
+     "help": trad("«New Application» (nome a piacere, es. Mocha OS), poi copia l'«Access Key»."),
      "fields": [{"f": "key", "label": "Access Key", "secret": True}]},
     {"id": "pexels", "label": "Pexels", "url": "https://www.pexels.com/api/",
-     "help": "Accedi, poi «Your API Key»: copia la chiave.",
+     "help": trad("Accedi, poi «Your API Key»: copia la chiave."),
      "fields": [{"f": "key", "label": "API Key", "secret": True}]},
     {"id": "reddit", "label": "Reddit", "url": "https://www.reddit.com/prefs/apps",
-     "help": "«Create another app…», tipo «script», redirect uri http://localhost:8080. Copia l'ID (sotto il nome dell'app) e il «secret». La tua password non serve.",
-     "fields": [{"f": "id", "label": "ID dell'app", "secret": False}, {"f": "secret", "label": "Secret", "secret": True},
-                {"f": "user", "label": "Il tuo nome utente (facoltativo)", "secret": False, "optional": True}]},
+     "help": trad("«Create another app…», tipo «script», redirect uri http://localhost:8080. Copia l'ID (sotto il nome dell'app) e il «secret». La tua password non serve."),
+     "fields": [{"f": "id", "label": trad("ID dell'app"), "secret": False}, {"f": "secret", "label": "Secret", "secret": True},
+                {"f": "user", "label": trad("Il tuo nome utente (facoltativo)"), "secret": False, "optional": True}]},
     {"id": "flickr", "label": "Flickr", "url": "https://www.flickr.com/services/apps/create/apply/",
-     "help": "«Apply for a non-commercial key», poi copia la «Key» (il «Secret» non serve).",
+     "help": trad("«Apply for a non-commercial key», poi copia la «Key» (il «Secret» non serve)."),
      "fields": [{"f": "key", "label": "Key", "secret": True}]},
     {"id": "europeana", "label": "Europeana", "url": "https://pro.europeana.eu/page/get-api",
-     "help": "Compila il modulo «Get your API key»: la chiave arriva per email.",
+     "help": trad("Compila il modulo «Get your API key»: la chiave arriva per email."),
      "fields": [{"f": "key", "label": "API key", "secret": True}]},
     {"id": "smithsonian", "label": "Smithsonian", "url": "https://api.data.gov/signup/",
-     "help": "Registrati su api.data.gov: la chiave arriva per email.",
+     "help": trad("Registrati su api.data.gov: la chiave arriva per email."),
      "fields": [{"f": "key", "label": "API key", "secret": True}]},
 ]
 KEYED = {s["id"] for s in KEY_INFO}
@@ -50,7 +53,7 @@ LABEL = {"wallhaven": "Wallhaven", "kde": "KDE Store", "commons": "Wikimedia", "
 PER_SOURCE = 12
 MAX_BYTES = 80 * 1024 * 1024
 LICENSES = {"by": "CC BY", "by-sa": "CC BY-SA", "by-nd": "CC BY-ND", "by-nc": "CC BY-NC", "by-nc-sa": "CC BY-NC-SA",
-            "by-nc-nd": "CC BY-NC-ND", "cc0": "CC0", "pdm": "pubblico dominio"}
+            "by-nc-nd": "CC BY-NC-ND", "cc0": "CC0", "pdm": trad("pubblico dominio")}
 # rapporto larghezza/altezza minimo per le proporzioni richieste (le foto 3:2 si ritagliano bene a 16:9)
 MIN_RATIO = {"16x9": 1.3, "16x10": 1.3, "21x9": 2.0, "32x9": 3.0}
 
@@ -231,7 +234,7 @@ def nasa_parse(text):
         nid = d["nasa_id"]
         items.append(_item("nasa", nid, d.get("title") or nid, it["href"], thumb,
                            page="https://images.nasa.gov/details/" + nid,
-                           credit=" — ".join((d.get("title") or nid, "NASA", "pubblico dominio",
+                           credit=" — ".join((d.get("title") or nid, "NASA", trad("pubblico dominio"),
                                                "https://images.nasa.gov/details/" + nid))))
     return items, any(l.get("rel") == "next" for l in c.get("links", []))
 
@@ -271,7 +274,7 @@ def met_item(o):
     title = (o.get("title") or "").strip()
     return _item("met", o["objectID"], title, o["primaryImage"], o.get("primaryImageSmall") or o["primaryImage"],
                  page=o.get("objectURL", ""),
-                 credit=" — ".join(x for x in (title, o.get("artistDisplayName"), "The Met", "pubblico dominio",
+                 credit=" — ".join(x for x in (title, o.get("artistDisplayName"), "The Met", trad("pubblico dominio"),
                                                o.get("objectURL")) if x))
 
 
@@ -318,7 +321,7 @@ def _bing(query, opener):
     import time
     if time.time() - _BING_CACHE["t"] > 6 * 3600:
         ims = []
-        for mkt in ("it-IT", "en-US"):
+        for mkt in dict.fromkeys((CODICE, "en-US")):
             for idx in (0, 7):
                 try:
                     raw, _u = _get("https://www.bing.com/HPImageArchive.aspx?format=js&idx=%d&n=8&mkt=%s" % (idx, mkt), opener)
@@ -349,7 +352,7 @@ def unsplash_parse(text, page):
         who = (r.get("user") or {}).get("name", "")
         it = _item("unsplash", r["id"], name, u["full"], u.get("small", u["full"]), r.get("width") or 0,
                    r.get("height") or 0, page=(r.get("links") or {}).get("html", ""),
-                   credit="Foto di %s su Unsplash — %s" % (who, (r.get("links") or {}).get("html", "")))
+                   credit=trad("Foto di %s su Unsplash — %s") % (who, (r.get("links") or {}).get("html", "")))
         it["trackUrl"] = (r.get("links") or {}).get("download_location", "")
         items.append(it)
     return items, page < int(d.get("total_pages") or 1)
@@ -368,13 +371,13 @@ def pexels_parse(text):
         items.append(_item("pexels", r["id"], (r.get("alt") or "").strip(), src["original"],
                            src.get("medium", src["original"]), r.get("width") or 0, r.get("height") or 0,
                            page=r.get("url", ""),
-                           credit="Foto di %s su Pexels — %s" % (r.get("photographer", ""), r.get("url", ""))))
+                           credit=trad("Foto di %s su Pexels — %s") % (r.get("photographer", ""), r.get("url", ""))))
     return items, bool(d.get("next_page"))
 
 
 # ---- Flickr (solo foto con licenza libera, originale ad alta risoluzione)
 FLICKR_LIC = {"1": "CC BY-NC-SA", "2": "CC BY-NC", "3": "CC BY-NC-ND", "4": "CC BY", "5": "CC BY-SA", "6": "CC BY-ND",
-              "7": "nessuna restrizione nota", "9": "CC0", "10": "pubblico dominio"}
+              "7": trad("nessuna restrizione nota"), "9": "CC0", "10": trad("pubblico dominio")}
 
 
 def flickr_url(query, key, page):
@@ -391,7 +394,7 @@ def flickr_parse(text):
     except ValueError:
         return [], False
     if d.get("stat") != "ok":
-        raise ValueError(d.get("message", "errore Flickr"))
+        raise ValueError(d.get("message", trad("errore Flickr")))
     ph = d.get("photos", {})
     items = []
     for p in ph.get("photo", []):
@@ -424,7 +427,7 @@ def europeana_parse(text, page):
     except ValueError:
         return [], False
     if not d.get("success", False):
-        raise ValueError(d.get("error", "errore Europeana"))
+        raise ValueError(d.get("error", trad("errore Europeana")))
     items = []
     for r in d.get("items", []):
         full = (r.get("edmIsShownBy") or [""])[0]
@@ -451,7 +454,7 @@ def smithsonian_parse(text, page):
     except ValueError:
         return [], False
     if "error" in d:
-        raise ValueError(d["error"].get("message", "errore Smithsonian"))
+        raise ValueError(d["error"].get("message", trad("errore Smithsonian")))
     resp = d.get("response", {})
     items = []
     for r in resp.get("rows", []):
@@ -487,7 +490,7 @@ def reddit_token(k, opener=urlopen):
     with opener(req, timeout=20) as r:
         d = json.loads(r.read())
     if "access_token" not in d:
-        raise ValueError("credenziali Reddit rifiutate")
+        raise ValueError(trad("credenziali Reddit rifiutate"))
     _REDDIT_TOKEN.update(tok=d["access_token"], t=time.time() + int(d.get("expires_in", 3600)), id=k["id"])
     return d["access_token"]
 
@@ -513,7 +516,7 @@ def reddit_parse(text):
         title = re.sub(r"\s*[\[(][^\])]*[\])]\s*", " ", p.get("title", "")).strip()
         link = "https://www.reddit.com" + p.get("permalink", "")
         items.append(_item("reddit", p["id"], title, url, thumb, w, h, page=link,
-                           credit="%s — u/%s su r/%s — %s" % (title, p.get("author", ""), p.get("subreddit", ""), link)))
+                           credit=trad("%s — u/%s su r/%s — %s") % (title, p.get("author", ""), p.get("subreddit", ""), link)))
     return items, d.get("after")
 
 
@@ -533,7 +536,7 @@ def _rijks_item(obj_id, opener):
     info = json.loads(_get(m.group(1) + "/info.json", opener)[0])
     return _item("rijks", re.sub(r"\D", "", obj_id)[-12:], name, full, m.group(1) + "/full/!500,500/0/default.jpg",
                  int(info.get("width") or 0), int(info.get("height") or 0), page=obj_id,
-                 credit=" — ".join(x for x in (name, "Rijksmuseum", "pubblico dominio", obj_id) if x))
+                 credit=" — ".join(x for x in (name, "Rijksmuseum", trad("pubblico dominio"), obj_id) if x))
 
 
 def rijks_search(query, next_url, opener=urlopen):
@@ -700,15 +703,15 @@ _MAGIC = ((b"\xff\xd8\xff", ".jpg"), (b"\x89PNG", ".png"), (b"RIFF", ".webp"))
 
 def fetch_image(url, dest, stem, opener=urlopen):
     if not str(url).startswith("https://"):
-        raise ValueError("indirizzo non sicuro: %s" % url)
+        raise ValueError(trad("indirizzo non sicuro: %s") % url)
     data, final = _get(url, opener, 120)
     if not str(final or url).startswith("https://"):
-        raise ValueError("il download è finito su un indirizzo non sicuro")
+        raise ValueError(trad("il download è finito su un indirizzo non sicuro"))
     if len(data) > MAX_BYTES:
-        raise ValueError("immagine troppo grande")
+        raise ValueError(trad("immagine troppo grande"))
     ext = next((e for m, e in _MAGIC if data.startswith(m)), None)
     if not ext:
-        raise ValueError("il file scaricato non è un'immagine")
+        raise ValueError(trad("il file scaricato non è un'immagine"))
     stem = re.sub(r"[^A-Za-z0-9._-]+", "-", stem).strip("-")[:80] or "sfondo"
     os.makedirs(dest, exist_ok=True)
     out = os.path.join(dest, stem + ext)
@@ -727,7 +730,7 @@ def _nasa_best(item, opener):
         for u in urls:
             if u.lower().endswith(tag):
                 return u
-    raise ValueError("nessuna immagine scaricabile per %s" % item["id"])
+    raise ValueError(trad("nessuna immagine scaricabile per %s") % item["id"])
 
 
 def add_credit(dest, filename, line):
@@ -766,7 +769,7 @@ def download(item, dest=online.DEST, opener=urlopen):
     elif src == "NASA":
         out = fetch_image(item.get("imageUrl") or _nasa_best(item, opener), dest, "nasa-" + item["id"], opener)
     else:
-        raise ValueError("fonte sconosciuta")
+        raise ValueError(trad("fonte sconosciuta"))
     if item.get("credit"):
         add_credit(dest, os.path.basename(out), item["credit"])
     return out

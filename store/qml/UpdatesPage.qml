@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mocha as Comune
 import "."
+import "Lingua.js" as Lingua
 
 ColumnLayout {
     id: page
@@ -17,16 +18,16 @@ ColumnLayout {
     Comune.Protagonista {
         Layout.leftMargin: 28; Layout.rightMargin: 28
         readonly property int n: store.updates.length
-        titolo: store.updatesLoading ? "Controllo gli aggiornamenti…" : store.updatesError !== "" ? "Non sono riuscito a controllare"
-              : !store.updatesChecked ? "Vediamo se c'è qualcosa di nuovo" : n === 0 ? "Tutto aggiornato" : n === 1 ? "1 aggiornamento pronto" : n + " aggiornamenti pronti"
-        sotto: store.updatesLoading ? "" : store.updatesError !== "" ? store.updatesError : n > 0 ? "Usa una connessione stabile. Se cade a metà te lo dico e puoi riprovare." : ""
-        Comune.Btn { visible: store.updates.length > 0; inverso: true; primary: true; text: "Aggiorna tutto"; enabled: !store.busy["updates"]; opacity: enabled ? 1 : 0.45; onClicked: store.updateAll() }
-        Comune.Btn { id: alRiavvio; visible: page.rpms.length > 0; inverso: true; text: "Al riavvio"; enabled: !store.busy["updates"] && !store.busy["download"] && !store.busy["offline"]; opacity: enabled ? 1 : 0.45
+        titolo: store.updatesLoading ? Lingua.t("Controllo gli aggiornamenti…") : store.updatesError !== "" ? Lingua.t("Non sono riuscito a controllare")
+              : !store.updatesChecked ? Lingua.t("Vediamo se c'è qualcosa di nuovo") : n === 0 ? Lingua.t("Tutto aggiornato") : n === 1 ? Lingua.t("1 aggiornamento pronto") : Lingua.t("%1 aggiornamenti pronti", n)
+        sotto: store.updatesLoading ? "" : store.updatesError !== "" ? store.updatesError : n > 0 ? Lingua.t("Usa una connessione stabile. Se cade a metà te lo dico e puoi riprovare.") : ""
+        Comune.Btn { visible: store.updates.length > 0; inverso: true; primary: true; text: Lingua.t("Aggiorna tutto"); enabled: !store.busy["updates"]; opacity: enabled ? 1 : 0.45; onClicked: store.updateAll() }
+        Comune.Btn { id: alRiavvio; visible: page.rpms.length > 0; inverso: true; text: Lingua.t("Al riavvio"); enabled: !store.busy["updates"] && !store.busy["download"] && !store.busy["offline"]; opacity: enabled ? 1 : 0.45
                      onClicked: store.updateOnReboot()
                      HoverHandler { id: su }
                      QQC2.ToolTip.visible: su.hovered; QQC2.ToolTip.delay: 500
-                     QQC2.ToolTip.text: "Scarica ora i pacchetti di sistema e li installa al prossimo riavvio, a sistema fermo: il modo più sicuro per gli aggiornamenti grossi." }
-        Comune.Btn { inverso: true; primary: store.updates.length === 0; text: "Controlla"; enabled: !store.updatesLoading; opacity: enabled ? 1 : 0.45; onClicked: store.refreshUpdates() }
+                     QQC2.ToolTip.text: Lingua.t("Scarica ora i pacchetti di sistema e li installa al prossimo riavvio, a sistema fermo: il modo più sicuro per gli aggiornamenti grossi.") }
+        Comune.Btn { inverso: true; primary: store.updates.length === 0; text: Lingua.t("Controlla"); enabled: !store.updatesLoading; opacity: enabled ? 1 : 0.45; onClicked: store.refreshUpdates() }
     }
     GlassCard {
         visible: store.offlinePending > 0
@@ -39,10 +40,10 @@ ColumnLayout {
             Kirigami.Icon { implicitWidth: 20; implicitHeight: 20; source: "system-reboot"; color: store.accent }
             QQC2.Label {
                 Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.text; font.pointSize: 9.5
-                text: (store.offlinePending === 1 ? "1 aggiornamento di sistema pronto: si installa" : store.offlinePending + " aggiornamenti di sistema pronti: si installano") + " al prossimo riavvio."
+                text: (store.offlinePending === 1 ? Lingua.t("1 aggiornamento di sistema pronto: si installa al prossimo riavvio.") : Lingua.t("%1 aggiornamenti di sistema pronti: si installano al prossimo riavvio.", store.offlinePending))
             }
-            GlassButton { text: "Annulla"; iconName: "dialog-cancel"; onClicked: store.cancelOffline() }
-            GlassButton { text: "Riavvia ora"; iconName: "system-reboot"; onClicked: store.rebootNow() }
+            GlassButton { text: Lingua.t("Annulla"); iconName: "dialog-cancel"; onClicked: store.cancelOffline() }
+            GlassButton { text: Lingua.t("Riavvia ora"); iconName: "system-reboot"; onClicked: store.rebootNow() }
         }
     }
     QQC2.BusyIndicator { Layout.alignment: Qt.AlignHCenter; running: store.updatesLoading; visible: running }
@@ -54,8 +55,8 @@ ColumnLayout {
             width: parent.width
             spacing: 16
             Repeater {
-                model: [ { title: "App Flatpak", items: page.flat, pill: "flathub" },
-                         { title: "Pacchetti di sistema", items: page.rpms, pill: "fedora" } ]
+                model: [ { title: Lingua.t("App Flatpak"), items: page.flat, pill: "flathub" },
+                         { title: Lingua.t("Pacchetti di sistema"), items: page.rpms, pill: "fedora" } ]
                 delegate: GlassCard {
                     required property var modelData
                     visible: modelData.items.length > 0

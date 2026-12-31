@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "."
+import "Lingua.js" as Lingua
 
 // Scheda dettagliata di un'app.
 Rectangle {
@@ -38,7 +39,7 @@ Rectangle {
                 property bool cercata: false
                 Timer { interval: 5000; running: manca.visible; onTriggered: manca.cercata = true }
                 Layout.fillWidth: true; Layout.topMargin: 60; horizontalAlignment: Text.AlignHCenter
-                text: cercata ? "Non trovo questa app nelle sorgenti attive." : "Cerco l'app…"
+                text: cercata ? Lingua.t("Non trovo questa app nelle sorgenti attive.") : Lingua.t("Cerco l'app…")
                 color: Theme.subtext
             }
 
@@ -64,7 +65,7 @@ Rectangle {
                         RowLayout {
                             Layout.topMargin: 6
                             spacing: 6
-                            QQC2.Label { text: "Installa da:"; color: Theme.subtext }
+                            QQC2.Label { text: Lingua.t("Installa da:"); color: Theme.subtext }
                             Repeater {
                                 model: page.info.offers || []
                                 SourcePill {
@@ -85,32 +86,32 @@ Rectangle {
                             Layout.fillWidth: true
                             visible: !page.offer.installed && !page.job
                             primary: true; iconName: "download"
-                            text: "Installa"
+                            text: Lingua.t("Installa")
                             onClicked: store.install(page.appKey, page.chosen)
                         }
                         GlassButton {
                             Layout.fillWidth: true
                             visible: !!page.offer.installed && !page.job
                             primary: true; iconName: "media-playback-start"
-                            text: "Apri"
+                            text: Lingua.t("Apri")
                             onClicked: store.launch(page.appKey)
                         }
                         GlassButton {
                             Layout.fillWidth: true
                             visible: !!page.offer.installed && !page.job
                             danger: true; iconName: "edit-delete"
-                            text: "Rimuovi"
+                            text: Lingua.t("Rimuovi")
                             onClicked: confirmRemove.open()
                         }
                         ColumnLayout {
                             visible: !!page.job
                             Layout.fillWidth: true
-                            QQC2.Label { text: page.job ? (page.job.state === "queued" ? "In coda…" : "In corso… " + page.job.progress + "%") : ""; color: Theme.text }
+                            QQC2.Label { text: page.job ? (page.job.state === "queued" ? Lingua.t("In coda…") : Lingua.t("In corso… %1%", page.job.progress)) : ""; color: Theme.text }
                             QQC2.ProgressBar { Layout.fillWidth: true; from: 0; to: 100; value: page.job ? page.job.progress : 0; indeterminate: !!page.job && page.job.progress === 0 }
                         }
                         QQC2.Label {
                             Layout.fillWidth: true
-                            text: page.chosen === page.info.recommended && !page.offer.installed ? "Sorgente consigliata" : (page.offer.version ? "Versione " + page.offer.version : "")
+                            text: page.chosen === page.info.recommended && !page.offer.installed ? Lingua.t("Sorgente consigliata") : (page.offer.version ? Lingua.t("Versione %1", page.offer.version) : "")
                             color: Theme.overlay; font.pointSize: 9; horizontalAlignment: Text.AlignHCenter
                         }
                     }
@@ -180,23 +181,23 @@ Rectangle {
                         id: det
                         anchors.fill: parent; anchors.margins: 18
                         spacing: 10
-                        QQC2.Label { text: "Dettagli"; color: Theme.text; font.weight: Font.DemiBold }
+                        QQC2.Label { text: Lingua.t("Dettagli"); color: Theme.text; font.weight: Font.DemiBold }
                         Repeater {
                             model: page.info.offers || []
                             RowLayout {
                                 required property var modelData
                                 SourcePill { source: modelData.source }
                                 QQC2.Label { text: modelData.version || "—"; color: Theme.subtext; Layout.fillWidth: true; elide: Text.ElideRight }
-                                QQC2.Label { visible: modelData.installed; text: "installata"; color: Theme.green; font.pointSize: 9 }
+                                QQC2.Label { visible: modelData.installed; text: Lingua.t("installata"); color: Theme.green; font.pointSize: 9 }
                             }
                         }
-                        QQC2.Label { visible: !!page.info.license; text: "Licenza: " + (page.info.license || ""); color: Theme.subtext; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                        QQC2.Label { visible: !!page.info.license; text: Lingua.t("Licenza: %1", page.info.license || ""); color: Theme.subtext; wrapMode: Text.Wrap; Layout.fillWidth: true }
                         QQC2.Label {
                             Layout.fillWidth: true; wrapMode: Text.Wrap; font.pointSize: 9; color: Theme.overlay
-                            text: page.chosen === "flathub" ? "Flathub: app in sandbox, aggiornata dallo sviluppatore."
-                                : page.chosen === "appimage" ? "AppImage: un solo file in ~/Applications, senza sandbox."
-                                : page.chosen === "terra" || page.chosen === "copr" ? "Sorgente non ufficiale: installa solo se ti fidi."
-                                : "Pacchetto di sistema: integrato con Fedora e aggiornato con il sistema."
+                            text: page.chosen === "flathub" ? Lingua.t("Flathub: app in sandbox, aggiornata dallo sviluppatore.")
+                                : page.chosen === "appimage" ? Lingua.t("AppImage: un solo file in ~/Applications, senza sandbox.")
+                                : page.chosen === "terra" || page.chosen === "copr" ? Lingua.t("Sorgente non ufficiale: installa solo se ti fidi.")
+                                : Lingua.t("Pacchetto di sistema: integrato con Fedora e aggiornato con il sistema.")
                         }
                     }
                 }
@@ -207,8 +208,8 @@ Rectangle {
 
     Conferma {
         id: confirmRemove
-        title: "Rimuovere " + (page.info.name || "") + "?"
-        testo: "L'app installata da " + (Theme.sourceNames[page.chosen] || page.chosen) + " verrà rimossa. I tuoi dati personali restano."
+        title: Lingua.t("Rimuovere %1?", page.info.name || "")
+        testo: Lingua.t("L'app installata da %1 verrà rimossa. I tuoi dati personali restano.", Theme.sourceNames[page.chosen] || page.chosen)
         onAccepted: store.remove(page.appKey, page.chosen)
     }
 }

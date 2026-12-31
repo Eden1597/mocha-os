@@ -4,6 +4,8 @@ Uso: patch.py <cartella contents/logout>. Esce con 1 (senza toccare nulla) se i 
 sono cambiati troppo: in quel caso resta la schermata standard, che funziona sempre.
 """
 import os, re, sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 d = sys.argv[1]
 src = os.path.dirname(os.path.abspath(__file__))
@@ -96,4 +98,4 @@ open(fl, "w").write(L)
 open(fc, "w").write(C)
 import shutil
 shutil.copy(os.path.join(src, "LogoutButton.qml"), os.path.join(d, "LogoutButton.qml"))
-print("logout Mocha OS applicato (%d pulsanti)" % n[0])
+print(trad("logout Mocha OS applicato (%d pulsanti)") % n[0])

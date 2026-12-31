@@ -14,6 +14,8 @@ import sys
 import threading
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 WIN = os.path.join(core.HOME, ".local/share/mochaglass-windows/win.py")
 
@@ -65,7 +67,7 @@ def main(cmd, args):
                     no(str(e))
                 except Exception as e:
                     print("Programmi Windows:", repr(e), file=sys.stderr)
-                    no("Qualcosa non ha funzionato. Chiudi la finestra e riprova.")
+                    no(trad("Qualcosa non ha funzionato. Chiudi la finestra e riprova."))
             threading.Thread(target=lavora, daemon=True).start()
 
         def _stato(self, sinc=False, cambiate=False):
@@ -73,8 +75,8 @@ def main(cmd, args):
             pp = (win.sincronizza() if sinc and wine else win.programmi()) if win.pronto() or win.carica(win.F_STATO, {}).get("portatili") else []
             for p in pp:
                 d = [x for x in (p["versione"], p["editore"], umano(p["peso"])) if x]
-                p["dettaglio"] = "Il file non c'è più: era in %s" % os.path.dirname(p["avvio"]) if p.get("manca") else " · ".join(d) or (
-                    "Portatile, senza installazione" if p["tipo"] == "portatile" else "Programma Windows")
+                p["dettaglio"] = trad("Il file non c'è più: era in %s") % os.path.dirname(p["avvio"]) if p.get("manca") else " · ".join(d) or (
+                    trad("Portatile, senza installazione") if p["tipo"] == "portatile" else trad("Programma Windows"))
             self.stato.emit({"wine": wine, "programmi": pp, "cartelle": win.cartelle(), "aperti": len(win.aperti()), "cambiate": cambiate})
 
         @Slot(result=str)
@@ -105,8 +107,8 @@ def main(cmd, args):
         @Slot()
         def scegli(self):
             from PySide6.QtWidgets import QFileDialog
-            p, _ = QFileDialog.getOpenFileName(None, "Scegli un programma Windows", next((x["percorso"] for x in win.cartelle() if x["id"] == "DOWNLOAD"), core.HOME),
-                                               "Programmi Windows (*.exe *.EXE *.msi *.MSI *.zip *.lnk)")
+            p, _ = QFileDialog.getOpenFileName(None, trad("Scegli un programma Windows"), next((x["percorso"] for x in win.cartelle() if x["id"] == "DOWNLOAD"), core.HOME),
+                                               trad("Programmi Windows (*.exe *.EXE *.msi *.MSI *.zip *.lnk)"))
             if p:
                 self.guarda(p)
 
@@ -122,7 +124,7 @@ def main(cmd, args):
                 if "passo" in ult:
                     self.passo.emit(ult["passo"], -1)
             p.wait()
-            return ult if "passo" not in ult and ult else {"errore": "Qualcosa si è interrotto. Riprova."}
+            return ult if "passo" not in ult and ult else {"errore": trad("Qualcosa si è interrotto. Riprova.")}
 
         @Slot(str)
         def apri(self, p):
@@ -147,7 +149,7 @@ def main(cmd, args):
             def f():
                 x = win.aggiungi_portatile(p)
                 self._stato()
-                self.esito.emit("«%s» è nell'elenco e nel menu." % x["nome"], True)
+                self.esito.emit(trad("«%s» è nell'elenco e nel menu.") % x["nome"], True)
             self._via(f)
 
         @Slot(str)
@@ -155,7 +157,7 @@ def main(cmd, args):
             def f():
                 p = win.trova(ident)
                 if p:
-                    self.esito.emit("Apro «%s»…" % p["nome"], True)
+                    self.esito.emit(trad("Apro «%s»…") % p["nome"], True)
                     win.avvia_programma(p)
                     self._stato()
             self._via(f)
@@ -183,7 +185,7 @@ def main(cmd, args):
         def cestina(self, p):
             def f():
                 win.cestina(p)
-                self.esito.emit("Spostata nel Cestino.", True)
+                self.esito.emit(trad("Spostata nel Cestino."), True)
             self._via(f)
 
         # ---- cartelle
@@ -214,7 +216,7 @@ def main(cmd, args):
         @Slot()
         def scegliCartella(self):
             from PySide6.QtWidgets import QFileDialog
-            p = QFileDialog.getExistingDirectory(None, "Scegli una cartella da mostrare ai programmi Windows", core.HOME)
+            p = QFileDialog.getExistingDirectory(None, trad("Scegli una cartella da mostrare ai programmi Windows"), core.HOME)
             if p:
                 self._cartelle(win.aggiungi_cartella, p)
 
@@ -223,7 +225,7 @@ def main(cmd, args):
             def f():
                 win.chiudi_tutto()
                 self._stato()
-                self.esito.emit("Programmi Windows chiusi. Alla prossima apertura valgono le nuove scelte.", True)
+                self.esito.emit(trad("Programmi Windows chiusi. Alla prossima apertura valgono le nuove scelte."), True)
             self._via(f)
 
         @Slot()
@@ -239,25 +241,25 @@ def main(cmd, args):
         def attiva(self):
             QGuiApplication.setQuitOnLastWindowClosed(False)      # chiusa la finestra, l'installazione va avanti e poi si esce
             def f():
-                self.passo.emit("Aspetto la tua password…", -1)
+                self.passo.emit(trad("Aspetto la tua password…"), -1)
                 try:
                     p = subprocess.Popen(["pkexec", "/bin/bash", "-c", win.ATTIVA], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 except OSError:
-                    return self.attivato.emit(False, "Non trovo il programma che chiede la password. Aggiorna il PC e riprova.")
+                    return self.attivato.emit(False, trad("Non trovo il programma che chiede la password. Aggiorna il PC e riprova."))
                 righe = []
                 for r in p.stdout:
                     righe = (righe + [r.strip()])[-40:]
                     a = avanzamento(r)
-                    self.passo.emit("Scarico e installo…", a[0] / a[1] if a else -1)
+                    self.passo.emit(trad("Scarico e installo…"), a[0] / a[1] if a else -1)
                 c = p.wait()
                 if c in (126, 127):
-                    return self.attivato.emit(False, "Serve la tua password per continuare. Premi di nuovo «Attiva».")
+                    return self.attivato.emit(False, trad("Serve la tua password per continuare. Premi di nuovo «Attiva»."))
                 if c or not win.c_e_wine():
                     print("\n".join(righe), file=sys.stderr)
                     rete = re.search(r"resolve|curl|mirror|connect|timed out|risolvere", " ".join(righe), re.I)
-                    return self.attivato.emit(False, "Il PC non riesce a scaricare. Controlla la rete e riprova." if rete else "L'installazione si è fermata. Aggiorna il PC da Mocha Store e riprova.")
+                    return self.attivato.emit(False, trad("Il PC non riesce a scaricare. Controlla la rete e riprova.") if rete else trad("L'installazione si è fermata. Aggiorna il PC da Mocha Store e riprova."))
                 win.dopo_attivazione()
-                self.passo.emit("Preparo l'ambiente Windows…", -1)
+                self.passo.emit(trad("Preparo l'ambiente Windows…"), -1)
                 try:
                     win.prepara()
                     win.sincronizza()

@@ -2,41 +2,81 @@
 Type=Service
 MimeType=application/pdf;
 Actions=unisci;dividi;estrai;ruota;comprimi;ocr;firma
-X-KDE-Submenu=Strumenti PDF
+X-KDE-Submenu=PDF tools
+X-KDE-Submenu[it]=Strumenti PDF
+X-KDE-Submenu[es]=Herramientas PDF
+X-KDE-Submenu[de]=PDF-Werkzeuge
+X-KDE-Submenu[fr]=Outils PDF
+X-KDE-Submenu[pt_BR]=Ferramentas PDF
 X-KDE-Priority=TopLevel
 Icon=application-pdf
 
 [Desktop Action unisci]
-Name=Unisci i PDF selezionati
+Name=Merge the selected PDFs
+Name[it]=Unisci i PDF selezionati
+Name[es]=Unir los PDF seleccionados
+Name[de]=Ausgewählte PDFs zusammenfügen
+Name[fr]=Fusionner les PDF sélectionnés
+Name[pt_BR]=Unir os PDFs selecionados
 Icon=merge
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf unisci %F
 
 [Desktop Action dividi]
-Name=Dividi in pagine singole
+Name=Split into single pages
+Name[it]=Dividi in pagine singole
+Name[es]=Dividir en páginas sueltas
+Name[de]=In einzelne Seiten teilen
+Name[fr]=Diviser en pages séparées
+Name[pt_BR]=Dividir em páginas separadas
 Icon=split
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf dividi %F
 
 [Desktop Action estrai]
-Name=Estrai pagine…
+Name=Extract pages…
+Name[it]=Estrai pagine…
+Name[es]=Extraer páginas…
+Name[de]=Seiten herauslösen…
+Name[fr]=Extraire des pages…
+Name[pt_BR]=Extrair páginas…
 Icon=document-export
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf estrai %f
 
 [Desktop Action ruota]
-Name=Ruota di 90° (copia)
+Name=Rotate 90° (copy)
+Name[it]=Ruota di 90° (copia)
+Name[es]=Girar 90° (copia)
+Name[de]=Um 90° drehen (Kopie)
+Name[fr]=Pivoter de 90° (copie)
+Name[pt_BR]=Girar 90° (cópia)
 Icon=object-rotate-right
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf ruota %F
 
 [Desktop Action comprimi]
-Name=Riduci peso (copia)
+Name=Reduce size (copy)
+Name[it]=Riduci peso (copia)
+Name[es]=Reducir tamaño (copia)
+Name[de]=Verkleinern (Kopie)
+Name[fr]=Réduire la taille (copie)
+Name[pt_BR]=Reduzir tamanho (cópia)
 Icon=transform-scale
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf comprimi %F
 
 [Desktop Action ocr]
-Name=Rendi ricercabile (OCR)
+Name=Make searchable (OCR)
+Name[it]=Rendi ricercabile (OCR)
+Name[es]=Hacer buscable (OCR)
+Name[de]=Durchsuchbar machen (OCR)
+Name[fr]=Rendre cherchable (OCR)
+Name[pt_BR]=Tornar pesquisável (OCR)
 Icon=edit-find
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf ocr %F
 
 [Desktop Action firma]
-Name=Firma con la mia firma…
+Name=Sign with my signature…
+Name[it]=Firma con la mia firma…
+Name[es]=Firmar con mi firma…
+Name[de]=Mit meiner Unterschrift unterschreiben…
+Name[fr]=Signer avec ma signature…
+Name[pt_BR]=Assinar com minha assinatura…
 Icon=document-sign
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pdf firma %f

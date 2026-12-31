@@ -6,6 +6,11 @@ X-KDE-Priority=TopLevel
 Icon=help-hint
 
 [Desktop Action chiedi]
-Name=Chiedi a Mocha AI
+Name=Ask Mocha AI
+Name[it]=Chiedi a Mocha AI
+Name[es]=Preguntar a Mocha AI
+Name[de]=Mocha AI fragen
+Name[fr]=Demander à Mocha AI
+Name[pt_BR]=Perguntar ao Mocha AI
 Icon=help-hint
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py chiedi --file %f

@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Mocha Giochi
-Keywords=giochi;steam;libreria;controller;giocare;
-Comment=La tua libreria di giochi a tutto schermo, anche col controller
+Name=Mocha Games
+Name[it]=Mocha Giochi
+Name[es]=Mocha Juegos
+Name[de]=Mocha Spiele
+Name[fr]=Mocha Jeux
+Name[pt_BR]=Mocha Jogos
+Keywords=games;steam;library;controller;play;
+Keywords[it]=giochi;steam;libreria;controller;giocare;
+Keywords[es]=juegos;steam;biblioteca;mando;jugar;
+Keywords[de]=spiele;steam;bibliothek;controller;spielen;
+Keywords[fr]=jeux;steam;bibliothèque;manette;jouer;
+Keywords[pt_BR]=jogos;steam;biblioteca;controle;jogar;
+Comment=Your game library in full screen, with the controller too
+Comment[it]=La tua libreria di giochi a tutto schermo, anche col controller
+Comment[es]=Tu biblioteca de juegos a pantalla completa, también con el mando
+Comment[de]=Deine Spielebibliothek im Vollbild, auch mit Controller
+Comment[fr]=Votre bibliothèque de jeux en plein écran, à la manette aussi
+Comment[pt_BR]=Sua biblioteca de jogos em tela cheia, também com o controle
 Icon=mochaglass-giochi
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py giochi
 Categories=Game;Qt;KDE;

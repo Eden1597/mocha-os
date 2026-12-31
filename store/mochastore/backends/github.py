@@ -12,11 +12,13 @@ import subprocess
 import sys
 import urllib.parse
 import urllib.request
+sys.path.append(os.path.abspath(__file__ + "/../../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 API = "https://api.github.com"
 REPO_RE = re.compile(r"^[\w.-]+/[\w.-]+$")
-KIND_LABEL = {"rpm": "Pacchetto RPM", "flatpak": "Flatpak", "appimage": "AppImage", "binary": "Da terminale",
-              "windows": "Programma Windows"}
+KIND_LABEL = {"rpm": trad("Pacchetto RPM"), "flatpak": "Flatpak", "appimage": "AppImage", "binary": trad("Da terminale"),
+              "windows": trad("Programma Windows")}
 CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "mochastore", "github-info")
 CACHE_TTL = 12 * 3600
 WIN_RUNNER = os.path.expanduser("~/.local/share/mochaglass-windows/win.py")
@@ -173,7 +175,7 @@ def inspect(repo, topics=(), now=None):
 def latest_release(repo):
     """Ultima versione stabile con dei file (alcuni progetti non segnano «latest»)."""
     if not REPO_RE.match(repo):
-        raise ValueError("progetto non valido: " + repo)
+        raise ValueError(trad("progetto non valido: ") + repo)
     try:
         rel = get("/repos/%s/releases/latest" % repo)
         if rel.get("assets"):

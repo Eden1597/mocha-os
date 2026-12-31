@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // Prima finestra della sessione live: due scelte e basta.
 Window {
@@ -43,12 +44,12 @@ Window {
                 Text { anchors.centerIn: parent; text: "M"; color: Theme.text; font.family: "Comfortaa"; font.bold: true; font.pixelSize: 42 } }
             Txt { Layout.alignment: Qt.AlignHCenter; Layout.bottomMargin: 14; text: "Mocha OS"; size: 28; display: true; font.weight: Font.DemiBold }
             RowLayout { Layout.fillWidth: true; spacing: 14
-                Scheda { titolo: "Prova"; sotto: "Il PC resta com'è"; onPremuta: Qt.quit() }
-                Scheda { titolo: "Installa"; sotto: "Su questo PC"; pieno: true; onPremuta: { api.installa(); Qt.quit() } } }
+                Scheda { titolo: Lingua.t("Prova"); sotto: Lingua.t("Il PC resta com'è"); onPremuta: Qt.quit() }
+                Scheda { titolo: Lingua.t("Installa"); sotto: Lingua.t("Su questo PC"); pieno: true; onPremuta: { api.installa(); Qt.quit() } } }
             Item { Layout.fillHeight: true }
             // avviso chiesto da Fedora a chi distribuisce un sistema derivato
             Txt { Layout.fillWidth: true; Layout.bottomMargin: -14; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 12; color: Theme.subtext
-                  text: "Basato su Fedora Linux, ma non fornito né assistito dal Progetto Fedora.\nFedora originale: fedoraproject.org" }
+                  text: Lingua.t("Basato su Fedora Linux, ma non fornito né assistito dal Progetto Fedora.\nFedora originale: fedoraproject.org") }
         }
     }
 }

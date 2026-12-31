@@ -1,5 +1,6 @@
 import QtQuick
 import Mocha
+import "Lingua.js" as Lingua
 
 // Tastiera a schermo di Mocha TV, per chi ha in mano solo il controller. Non prende mai il fuoco: scrive nel campo
 // che ce l'ha già (qui o dentro un sito), quindi si può usare insieme a una tastiera vera.
@@ -39,8 +40,8 @@ Item {
         ["«", "»", "“", "”", "‘", "’", "–", "…", "¿", "¡"]]
     // ultima riga: tasti larghi (larghezza in colonne)
     readonly property var comandi: [
-        { id: "maiusc", t: "⇧", w: 1 }, { id: "simboli", t: ["#è&", "<^€", "abc"][simboli], w: 1 }, { id: "incolla", t: "Incolla", w: 2 }, { id: "telefono", t: "Telefono", w: 2 },
-        { id: "spazio", t: "Spazio", w: 2 }, { id: "cancella", t: "⌫", w: 1 }, { id: "invio", t: "Invio", w: 1 }]
+        { id: "maiusc", t: "⇧", w: 1 }, { id: "simboli", t: ["#è&", "<^€", "abc"][simboli], w: 1 }, { id: "incolla", t: Lingua.t("Incolla"), w: 2 }, { id: "telefono", t: Lingua.t("Telefono"), w: 2 },
+        { id: "spazio", t: Lingua.t("Spazio"), w: 2 }, { id: "cancella", t: "⌫", w: 1 }, { id: "invio", t: Lingua.t("Invio"), w: 1 }]
     readonly property var righe: [lettere, segni, rari][simboli]
 
     function isPs(pad) { return !/xbox|nintendo/i.test(pad) && /sony|playstation|dualsense|dualshock|wireless controller/i.test(pad) }
@@ -142,8 +143,7 @@ Item {
         }
         Txt {
             anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 16 * kb.u
-            text: (kb.ps ? "✕ scrive   ·   △ cancella   ·   □ spazio   ·   ○ chiude" : "A scrive   ·   X cancella   ·   Y spazio   ·   B chiude")
-                  + "   ·   Start invio"
+            text: (kb.ps ? Lingua.t("✕ scrive   ·   △ cancella   ·   □ spazio   ·   ○ chiude   ·   Start invio") : Lingua.t("A scrive   ·   X cancella   ·   Y spazio   ·   B chiude   ·   Start invio"))
             size: 18 * kb.u; color: Theme.subtext
         }
     }

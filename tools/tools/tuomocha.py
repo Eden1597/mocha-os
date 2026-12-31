@@ -19,6 +19,8 @@ import time
 import zipfile
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = core.HOME
 CASA = "@MOCHA_CASA@"
@@ -133,7 +135,7 @@ def salva(dest):
         foto.update(sfondi_in(t))
         voci[nome] = t.replace(HOME, CASA).encode()
     if not any(n.startswith("kde/") for n in voci):
-        raise Errore("Non trovo le impostazioni da salvare")
+        raise Errore(trad("Non trovo le impostazioni da salvare"))
     capo = {"formato": FORMATO, "creato": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
             "sfondi": {"sfondi/%d%s" % (i, os.path.splitext(p)[1].lower()): p.replace(HOME, CASA) for i, p in enumerate(sorted(foto))}}
     os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
@@ -157,12 +159,12 @@ def leggi(path):
     try:
         with zipfile.ZipFile(path) as z:
             if sum(i.file_size for i in z.infolist()) > TUTTO_MAX:
-                raise Errore("Il file è troppo grande per essere un Mocha salvato")
+                raise Errore(trad("Il file è troppo grande per essere un Mocha salvato"))
             capo = json.loads(z.read("mocha.json"))
             if not isinstance(capo, dict) or not isinstance(capo.get("formato"), int):
                 raise ValueError
             if capo["formato"] > FORMATO:
-                raise Errore("Il file viene da un Mocha OS più nuovo: aggiorna e riprova")
+                raise Errore(trad("Il file viene da un Mocha OS più nuovo: aggiorna e riprova"))
             voci = {n: z.read(n) for n in z.namelist() if permesso(n)}
             foto = {}
             sf = capo.get("sfondi")
@@ -178,9 +180,9 @@ def leggi(path):
     except Errore:
         raise
     except (OSError, zipfile.BadZipFile, KeyError, ValueError, AttributeError, RuntimeError, NotImplementedError):
-        raise Errore("Questo non è un file di Mocha, oppure è rovinato")
+        raise Errore(trad("Questo non è un file di Mocha, oppure è rovinato"))
     if not any(n.startswith("kde/") for n in voci):
-        raise Errore("Nel file non c'è un Mocha da riprendere")
+        raise Errore(trad("Nel file non c'è un Mocha da riprendere"))
     return capo, voci, foto
 
 
@@ -316,7 +318,7 @@ def riprendi(path, servizi=True):
         except OSError as e:
             _, v2, f2 = leggi(copia)
             metti(v2, f2)
-            raise Errore("Non riesco a scrivere (%s). Ho rimesso com'era." % (e.strerror or "errore"))
+            raise Errore(trad("Non riesco a scrivere (%s). Ho rimesso com'era.") % (e.strerror or trad("errore")))
         nt = 0
         if servizi and "kde/" + TASTI in voci:
             try:
@@ -349,11 +351,11 @@ def main(args):
     try:
         if args[0] == "salva":
             r = salva(os.path.abspath(args[1]))
-            print("Salvato: %s" % r["file"])
+            print(trad("Salvato: %s") % r["file"])
         else:
             r = riprendi(os.path.abspath(args[1]))
-            print("Ripreso. Quello di prima è in %s" % r["copia"])
+            print(trad("Ripreso. Quello di prima è in %s") % r["copia"])
         return 0
     except (Errore, OSError) as e:
-        print(e if isinstance(e, Errore) else "Non riesco a scrivere il file: %s" % (e.strerror or e), file=sys.stderr)
+        print(e if isinstance(e, Errore) else trad("Non riesco a scrivere il file: %s") % (e.strerror or e), file=sys.stderr)
         return 1
