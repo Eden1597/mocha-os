@@ -2,11 +2,11 @@
 // Le traduzioni di questa cartella. Generato da lingue/aggiorna.py: non modificare a mano.
 var nomi = {en: "en_US", es: "es_ES", de: "de_DE", fr: "fr_FR", pt_BR: "pt_BR", it: "it_IT"}
 var cataloghi = {
-    en: "{\"d MMM\":\"MMM d\",\"d MMMM\":\"MMMM d\",\"ddd d MMM\":\"ddd, MMM d\",\"dddd d MMMM\":\"dddd, MMMM d\",\"dddd d MMMM yyyy\":\"dddd, MMMM d, yyyy\"}",
-    es: "{\"d MMMM\":\"d 'de' MMMM\",\"dddd d MMMM\":\"dddd d 'de' MMMM\",\"dddd d MMMM yyyy\":\"dddd d 'de' MMMM 'de' yyyy\"}",
-    de: "{\"d MMM\":\"d. MMM\",\"d MMMM\":\"d. MMMM\",\"ddd d\":\"ddd d.\",\"ddd d MMM\":\"ddd, d. MMM\",\"dddd d MMMM\":\"dddd, d. MMMM\",\"dddd d MMMM yyyy\":\"dddd, d. MMMM yyyy\"}",
-    fr: "{}",
-    pt_BR: "{\"d MMMM\":\"d 'de' MMMM\",\"ddd d MMM\":\"ddd, d MMM\",\"dddd d MMMM\":\"dddd, d 'de' MMMM\",\"dddd d MMMM yyyy\":\"dddd, d 'de' MMMM 'de' yyyy\"}"
+    en: "{\"Accesso non riuscito. Riprova.\":\"Sign-in failed. Try again.\",\"Password sbagliata\":\"Wrong password\",\"d MMM\":\"MMM d\",\"d MMMM\":\"MMMM d\",\"ddd d MMM\":\"ddd, MMM d\",\"dddd d MMMM\":\"dddd, MMMM d\",\"dddd d MMMM yyyy\":\"dddd, MMMM d, yyyy\"}",
+    es: "{\"Accesso non riuscito. Riprova.\":\"No se ha podido iniciar sesión. Inténtalo otra vez.\",\"Password sbagliata\":\"Contraseña incorrecta\",\"d MMMM\":\"d 'de' MMMM\",\"dddd d MMMM\":\"dddd d 'de' MMMM\",\"dddd d MMMM yyyy\":\"dddd d 'de' MMMM 'de' yyyy\"}",
+    de: "{\"Accesso non riuscito. Riprova.\":\"Anmeldung fehlgeschlagen. Versuche es erneut.\",\"Password sbagliata\":\"Falsches Passwort\",\"d MMM\":\"d. MMM\",\"d MMMM\":\"d. MMMM\",\"ddd d\":\"ddd d.\",\"ddd d MMM\":\"ddd, d. MMM\",\"dddd d MMMM\":\"dddd, d. MMMM\",\"dddd d MMMM yyyy\":\"dddd, d. MMMM yyyy\"}",
+    fr: "{\"Accesso non riuscito. Riprova.\":\"Échec de la connexion. Réessayez.\",\"Password sbagliata\":\"Mot de passe incorrect\"}",
+    pt_BR: "{\"Accesso non riuscito. Riprova.\":\"Não foi possível entrar. Tente de novo.\",\"Password sbagliata\":\"Senha incorreta\",\"d MMMM\":\"d 'de' MMMM\",\"ddd d MMM\":\"ddd, d MMM\",\"dddd d MMMM\":\"dddd, d 'de' MMMM\",\"dddd d MMMM yyyy\":\"dddd, d 'de' MMMM 'de' yyyy\"}"
 }
 var _sistema = Qt.locale()
 var _scelta = _scegli()

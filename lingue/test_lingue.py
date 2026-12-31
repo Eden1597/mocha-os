@@ -47,3 +47,10 @@ def test_i_nomi_interni_non_si_traducono():
                 male.append("%s:%d" % (os.path.relpath(p, REPO), n.lineno))
         male += ["%s: %s" % (os.path.relpath(p, REPO), m) for m in re.findall(r'trad\("\w+"\)[^\n]*\+ "\.qml"', testo)]
     assert not male
+
+
+def test_le_scritte_del_blocco_arrivano_al_suo_file():
+    """lockui.py le mette nel QML di KDE: devono stare nel Lingua.js che quel QML importa."""
+    testo = open(os.path.join(REPO, "lockscreen/Lingua.js"), encoding="utf-8").read()
+    for f in ("Password sbagliata", "Accesso non riuscito. Riprova."):
+        assert testo.count(f) == len(LINGUE), f
