@@ -1,5 +1,9 @@
 # Installare Mocha OS
 
+Servono **Fedora 45** e **KDE Plasma 6.8**. Non c'è ancora una ISO da scaricare.
+
+Chi ha già Mocha OS aggiorna con un file e un comando, senza reinstallare: si trovano nella pagina di ogni [versione](https://github.com/Eden1597/mocha-os/releases).
+
 ## Con il pacchetto RPM
 
 I pacchetti non sono ancora pubblicati: prima si [costruiscono](#costruire-i-pacchetti), poi si installano dalla cartella del repository.
@@ -84,3 +88,14 @@ La versione è l'ultima del CHANGELOG. I pacchetti finiscono in `build/RPMS/noar
 Gli script in `setup/` (con `sudo`, da leggere prima) attivano le protezioni di «Sicurezza e rete» e altre regolazioni del sistema.
 
 **Prestazioni** (già incluse nella ISO): `sudo bash ~/.local/share/mochaglass-fixes/sistema/installa-sistema.sh` attiva memoria compressa zram, scheduler dei dischi adatto, NTSYNC e GameMode, e lo scheduler veloce sched_ext usato dalla modalità Gioco.
+
+## Cosa è ancora sperimentale
+
+- **Custodia**: non ancora provata con un disco esterno vero.
+- **Schermo e controllo dell'iPhone**: usati con un iPhone vero, ma su un solo PC con scheda video AMD. Senza un Bluetooth adatto si vede lo schermo e basta.
+- **Telefono**, per file, telecomando e webcam, e **Foto dell'iPhone**: non ancora provati con un telefono vero.
+- **Trasmetti alla TV**: non ancora provato con una TV.
+- **Film e serie** in Mocha TV: l'avvio diretto è stato provato, ma non su tutti i servizi.
+- **Programmi Windows**: mancano prove con molti installatori diversi. Lo spazio separato limita le cartelle, non è una protezione completa.
+- **Luce vera, Sblocco continuo e schermata di accesso**: hanno alle spalle quasi solo prove, non l'uso di tutti i giorni.
+- **Aggiornamenti da una versione all'altra**: provati in macchina virtuale. Mancano altri PC, più schermi e un PC che ha anche Windows.
