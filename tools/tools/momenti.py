@@ -10,7 +10,7 @@ Stampa un JSON con:
 """
 import configparser, glob, json, os, sqlite3, sys, time
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import trad, voce  # noqa: E402
 
 HOME = os.path.expanduser("~")
 sys.path.insert(0, os.path.join(HOME, ".local/share/mochaglass-tools"))
@@ -53,7 +53,7 @@ def desktop(did):
                 return None
             if e.get("NoDisplay", "false") == "true" or e.get("Hidden", "false") == "true":
                 return None
-            return {"id": did, "nome": e.get("Name[it]", e.get("Name", did)), "icona": e.get("Icon", "application-x-executable")}
+            return {"id": did, "nome": voce(e, "Name", did), "icona": e.get("Icon", "application-x-executable")}
     return None
 
 

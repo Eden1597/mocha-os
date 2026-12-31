@@ -7,7 +7,7 @@ import shutil
 from .base import Conf, Errore, bus, cartella_conf, fai, leggi_ini, pagina, scrivi, sh
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../../mochaglass-lingue"))
-from lingua import CODICE, trad  # noqa: E402
+from lingua import CODICE, trad, voce  # noqa: E402
 
 
 # ------------------------------------------------------------------ le app installate
@@ -21,7 +21,7 @@ def cartelle_app():
 
 
 def leggi_desktop(percorso):
-    """Le voci di [Desktop Entry]; il nome in italiano se c'è."""
+    """Le voci di [Desktop Entry]; il nome nella lingua dell'utente se c'è."""
     try:
         with open(percorso, encoding="utf-8", errors="replace") as fh:
             t = fh.read()
@@ -33,7 +33,7 @@ def leggi_desktop(percorso):
         if "=" in r and not r.startswith("#"):
             k, v = r.split("=", 1)
             e.setdefault(k.strip(), v.strip())
-    e["nome"] = e.get("Name[it]") or e.get("Name") or os.path.basename(percorso)[:-8]
+    e["nome"] = voce(e, "Name", os.path.basename(percorso)[:-8])
     return e
 
 
@@ -236,7 +236,7 @@ def avvio(b):
             else:
                 fai("gio", "trash", f, errore=trad("Non riesco a toglierla"))
             return trad("«%s» non parte più da sola.") % nome
-        r = b.interruttore("a" + n, e["nome"], e.get("Comment[it]") or "", on, lambda v, n=n: imposta_avvio(n, v), icona=e.get("Icon") or "application-x-executable")
+        r = b.interruttore("a" + n, trad(e["nome"]), voce(e, "Comment", solo=True), on, lambda v, n=n: imposta_avvio(n, v), icona=e.get("Icon") or "application-x-executable")
         if mia:
             b.az["a" + n + "/via"] = togli
             r["azioni"] = [{"id": "a" + n + "/via", "testo": trad("Togli")}]
@@ -301,11 +301,11 @@ def ricerca(b):
         for f in glob.glob(d + "/*.so"):
             k = QPluginLoader(f).metaData().get("MetaData", {})
             k = k.get("KPlugin", {}) if hasattr(k, "get") else {}
-            voci.append((k.get("Id") or os.path.basename(f)[:-3], k.get("Name[it]") or k.get("Name") or os.path.basename(f)[:-3], k.get("Description[it]") or k.get("Description") or "", k.get("EnabledByDefault", True)))
+            voci.append((k.get("Id") or os.path.basename(f)[:-3], voce(k, "Name", os.path.basename(f)[:-3]), voce(k, "Description"), k.get("EnabledByDefault", True)))
     for d in (os.path.expanduser("~/.local/share/krunner/dbusplugins"), "/usr/share/krunner/dbusplugins"):
         for f in glob.glob(d + "/*.desktop"):
             e = leggi_desktop(f)
-            voci.append((e.get("X-KDE-PluginInfo-Name") or os.path.basename(f)[:-8], e["nome"], e.get("Comment[it]") or e.get("Comment") or "", True))
+            voci.append((e.get("X-KDE-PluginInfo-Name") or os.path.basename(f)[:-8], e["nome"], voce(e, "Comment"), True))
 
     def cambia(i):
         def f(v):
@@ -334,7 +334,7 @@ def web(b):
             if e.get("Hidden", "").lower() == "true":
                 siti.pop(i, None)
             else:
-                siti[i] = (e["nome"], [k for k in (e.get("Keys[it]") or e.get("Keys") or "").split(",") if k])
+                siti[i] = (e["nome"], [k for k in (voce(e, "Keys")).split(",") if k])
 
     def set_(k):
         def f(v):

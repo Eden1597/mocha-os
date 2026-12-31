@@ -54,3 +54,24 @@ def test_le_scritte_del_blocco_arrivano_al_suo_file():
     testo = open(os.path.join(REPO, "lockscreen/Lingua.js"), encoding="utf-8").read()
     for f in ("Password sbagliata", "Accesso non riuscito. Riprova."):
         assert testo.count(f) == len(LINGUE), f
+
+
+def test_frasi_degli_script():
+    """t "…" negli script di shell: ogni frase è nei cataloghi."""
+    noti = json.load(open(os.path.join(QUI, "en.json"), encoding="utf-8"))
+    mancano = []
+    for f in subprocess.run(["git", "-C", REPO, "grep", "-lE", r"^ *t\(\) *\{.*lingua\.py"], capture_output=True, text=True).stdout.split():
+        testo = open(os.path.join(REPO, f), encoding="utf-8").read()
+        mancano += [(f, x) for x in re.findall(r'\$\(t "([^"$]+)"', testo) if not x.startswith("--") and x not in noti]
+    assert not mancano
+
+
+def test_nomi_delle_app_nella_lingua():
+    """Nome e descrizione di app ed effetti: mai fissi all'italiano."""
+    fissi = [p for p in sorgenti() if not p.startswith(QUI) and "/iso/" not in p and re.search(r'\w\[it\]"', open(p, encoding="utf-8").read())]
+    assert not fissi
+    prova = ("import lingua; d = {'Name': 'Files', 'Name[it]': 'File', 'Name[de]': 'Dateien', 'Name[pt]': 'Fich', 'Name[pt_BR]': 'Arquivos'};"
+             "print(lingua.voce(d, 'Name'), lingua.voce({'Name': 'X'}, 'Name', solo=True) or '-')")
+    for lang, atteso in (("it_IT", "File -"), ("en_US", "Files X"), ("de_AT", "Dateien -"), ("pt_BR", "Arquivos -"), ("es_ES", "Files -")):
+        r = subprocess.run([sys.executable, "-c", prova], cwd=QUI, capture_output=True, text=True, env={"PATH": os.environ["PATH"], "LANG": lang + ".UTF-8"})
+        assert r.stdout.strip() == atteso, (lang, r.stdout, r.stderr)

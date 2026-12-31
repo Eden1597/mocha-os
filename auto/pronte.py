@@ -19,6 +19,9 @@ import re
 import subprocess
 import sys
 
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
+
 HOME = os.path.expanduser("~")
 CONF = os.path.join(HOME, ".config/mochaglass/pronte.json")
 ELENCO = os.path.join(HOME, ".local/state/mochaglass-pronte.json")
@@ -41,7 +44,7 @@ def telegram(on):
         return
     os.makedirs(os.path.dirname(TELEGRAM), exist_ok=True)
     with open(TELEGRAM, "w") as fh:
-        fh.write("[Desktop Entry]\nType=Application\nName=Telegram (già pronto)\nIcon=org.telegram.desktop\n"
+        fh.write("[Desktop Entry]\nType=Application\nName=" + trad("Telegram (già pronto)") + "\nIcon=org.telegram.desktop\n"
                  "Exec=flatpak run --command=Telegram org.telegram.desktop -startintray\n")
 
 

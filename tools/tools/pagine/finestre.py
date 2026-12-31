@@ -6,7 +6,7 @@ import os
 from .base import Conf, bus, kwin, pagina, proprieta, scrivi
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import trad, voce  # noqa: E402
 
 
 def _w(gruppo, chiave):
@@ -111,7 +111,7 @@ def bordi(b):
 def _nome_json(f):
     try:
         k = json.load(open(f, encoding="utf-8")).get("KPlugin", {})
-        return k.get("Name[it]") or k.get("Name") or "", k.get("Description[it]") or k.get("Description") or ""
+        return voce(k, "Name"), voce(k, "Description")
     except (OSError, ValueError):
         return "", ""
 

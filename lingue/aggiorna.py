@@ -74,11 +74,12 @@ def cartelle_qml():
             p = os.path.join(radice, nome)
             rel = os.path.relpath(p, REPO)
             # nei .py c'è il QML che un programma scrive nei file di KDE (lockscreen/lockui.py)
-            if nome == "Lingua.js" or not nome.endswith((".qml", ".js", ".py")) or c_e_prova(rel) or any(s in "/" + rel for s in SALTA):
+            if nome == "Lingua.js" or not nome.endswith((".qml", ".js", ".py", ".patch")) or c_e_prova(rel) or any(s in "/" + rel for s in SALTA):
                 continue
             testo = leggi(p)
             if "Lingua.js" in testo and (not nome.endswith(".py") or "Lingua.t(" in testo):
-                trovate.setdefault(os.path.dirname(rel), set()).update(json.loads(x) for x in FRASE.findall(testo))
+                # la patch di KDE prende le frasi dal Lingua.js del blocco schermo
+                trovate.setdefault("lockscreen" if nome.endswith(".patch") else os.path.dirname(rel), set()).update(json.loads(x) for x in FRASE.findall(testo))
     dinamici = json.loads(leggi(os.path.join(QUI, "dinamici.json")))
     for c, frasi in dinamici.items():
         if c in trovate:

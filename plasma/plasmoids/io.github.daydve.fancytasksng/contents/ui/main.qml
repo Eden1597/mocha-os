@@ -45,7 +45,12 @@ import "code/FloatingLogic.js" as FloatingLogic
 PlasmoidItem {
     id: tasks
     // Mocha OS: clic destro › il dock si regola da Mocha Studio
-    PlasmaCore.Action { id: mochaConfigura; text: "Personalizza il dock…"; icon.name: "configure"; onTriggered: mochaApri.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Pannelli e dock\" #" + Date.now()) }
+    function mochaDock() {
+        const t = { it: "Personalizza il dock…", es: "Personalizar el dock…", de: "Dock anpassen…", fr: "Personnaliser le dock…", pt: "Personalizar o dock…", en: "Customize the dock…" }
+        for (const l of Qt.locale().uiLanguages) if (t[l.split(/[-_]/)[0]]) return t[l.split(/[-_]/)[0]]
+        return t.en
+    }
+    PlasmaCore.Action { id: mochaConfigura; text: mochaDock(); icon.name: "configure"; onTriggered: mochaApri.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Pannelli e dock\" #" + Date.now()) }
     P5Support.DataSource { id: mochaApri; engine: "executable"; onNewData: (s) => disconnectSource(s) }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mochaConfigura) }
 

@@ -1,16 +1,17 @@
 diff -ruN a/configuration/AppletConfiguration.qml b/configuration/AppletConfiguration.qml
 --- a/configuration/AppletConfiguration.qml
 +++ b/configuration/AppletConfiguration.qml
-@@ -17,6 +17,8 @@
+@@ -17,6 +17,9 @@
  import org.kde.plasma.configuration
  import org.kde.plasma.plasmoid
  
++import "../lockscreen/Lingua.js" as Lingua
 +// Mocha OS: elenco a righe, pulsanti a pillola e margini della guida; il funzionamento è quello di KDE.
 +
  Rectangle {
      id: root
  
-@@ -224,7 +226,7 @@
+@@ -224,7 +227,7 @@
              top: parent.top
              bottom: parent.bottom
          }
@@ -19,7 +20,7 @@ diff -ruN a/configuration/AppletConfiguration.qml b/configuration/AppletConfigur
          contentWidth: availableWidth
          Kirigami.Theme.colorSet: Kirigami.Theme.View
          Kirigami.Theme.inherit: false
-@@ -283,8 +285,9 @@
+@@ -283,8 +286,9 @@
          ColumnLayout {
              id: categories
  
@@ -31,7 +32,7 @@ diff -ruN a/configuration/AppletConfiguration.qml b/configuration/AppletConfigur
              focus: true
  
              function openCategory(item) {
-@@ -315,6 +318,7 @@
+@@ -315,6 +319,7 @@
                  }
              }
  
@@ -39,7 +40,7 @@ diff -ruN a/configuration/AppletConfiguration.qml b/configuration/AppletConfigur
              Repeater {
                  Layout.fillWidth: true
                  model: root.isContainment ? globalConfigModel : undefined
-@@ -341,24 +345,18 @@
+@@ -341,24 +346,18 @@
                  }
                  delegate: categoryDelegate
              }
@@ -66,7 +67,7 @@ diff -ruN a/configuration/AppletConfiguration.qml b/configuration/AppletConfigur
          z: 1
      }
  
-@@ -403,34 +401,32 @@
+@@ -403,34 +402,32 @@
  
          footer: QQC2.Pane {
  
@@ -88,7 +89,7 @@ diff -ruN a/configuration/AppletConfiguration.qml b/configuration/AppletConfigur
 -                    onClicked: acceptAction.trigger()
 +                PillButton {
 +                    visible: applyButton.enabled && !app.isAboutPage
-+                    text: "Annulla"
++                    text: Lingua.t("Annulla")
 +                    onClicked: cancelAction.trigger()
                  }
 -                QQC2.Button {
@@ -99,7 +100,7 @@ diff -ruN a/configuration/AppletConfiguration.qml b/configuration/AppletConfigur
 -                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Apply")
 -                    visible: !app.isAboutPage && app.pageStack.currentItem
 +                    visible: enabled && !app.isAboutPage
-+                    text: "Prova senza chiudere"
++                    text: Lingua.t("Prova senza chiudere")
                      onClicked: applyAction.trigger()
                  }
 -                QQC2.Button {
@@ -109,7 +110,7 @@ diff -ruN a/configuration/AppletConfiguration.qml b/configuration/AppletConfigur
 -                    visible: !app.isAboutPage
 +                PillButton {
 +                    primary: applyButton.enabled
-+                    text: applyButton.enabled ? "Salva" : "Chiudi"
++                    text: applyButton.enabled ? Lingua.t("Salva") : Lingua.t("Chiudi")
 +                    onClicked: acceptAction.trigger()
                      KeyNavigation.tab: categories
                  }
@@ -195,16 +196,17 @@ diff -ruN a/configuration/panelconfiguration/PanelRepresentation.qml b/configura
 diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfiguration.qml
 --- a/configuration/PanelConfiguration.qml
 +++ b/configuration/PanelConfiguration.qml
-@@ -15,6 +15,8 @@
+@@ -15,6 +15,9 @@
  import org.kde.kquickcontrols
  import "panelconfiguration"
  
++import "../lockscreen/Lingua.js" as Lingua
 +// Mocha OS: titolo grande, testi e pulsanti della guida; il funzionamento è quello di KDE.
 +
  ColumnLayout {
      id: dialogRoot
      spacing: Kirigami.Units.largeSpacing * 2
-@@ -28,8 +30,6 @@
+@@ -28,8 +31,6 @@
  
      property bool vertical: (panel.location === PlasmaCore.Types.LeftEdge || panel.location === PlasmaCore.Types.RightEdge)
  
@@ -213,7 +215,7 @@ diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfigurat
      property Item panelRuler: Ruler {
          id: ruler
  
-@@ -94,9 +94,11 @@
+@@ -94,9 +95,11 @@
              anchors.fill: parent
              spacing: Kirigami.Units.largeSpacing
  
@@ -224,11 +226,11 @@ diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfigurat
 +                Layout.leftMargin: 8
 +                font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold
 +                color: "#cdd6f4"
-+                text: "Pannello"
++                text: Lingua.t("Pannello")
                  textFormat: Text.PlainText
              }
  
-@@ -105,7 +107,7 @@
+@@ -105,7 +108,7 @@
              PC3.ToolButton {
                  id: addNewButton
  
@@ -237,7 +239,7 @@ diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfigurat
                  icon.name: "list-add-symbolic"
                  down: addMenu.opened
                  Accessible.role: Accessible.ButtonMenu
-@@ -124,14 +126,14 @@
+@@ -124,14 +127,14 @@
  
                      PC3.MenuItem {
                          text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:menu add a spacer", "Spacer")
@@ -254,7 +256,7 @@ diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfigurat
  
                          onClicked: configDialog.addPanelMarginsSeparator()
                      }
-@@ -162,10 +164,10 @@
+@@ -162,10 +165,10 @@
  
          ColumnLayout {
              Layout.alignment: Qt.AlignHCenter
@@ -267,7 +269,7 @@ diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfigurat
                  text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group", "Position")
                  textFormat: Text.PlainText
              }
-@@ -217,10 +219,10 @@
+@@ -217,10 +220,10 @@
  
          ColumnLayout {
              Layout.alignment: Qt.AlignHCenter
@@ -280,7 +282,7 @@ diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfigurat
                  text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group", "Alignment")
                  textFormat: Text.PlainText
              }
-@@ -314,9 +316,9 @@
+@@ -314,9 +317,9 @@
  
          ColumnLayout {
              Layout.alignment: Qt.AlignHCenter
@@ -292,7 +294,7 @@ diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfigurat
                  Layout.alignment: Qt.AlignHCenter
                  text: dialogRoot.vertical ? i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group panel height", "Height")
                                            : i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group panel width", "Width")
-@@ -369,10 +371,10 @@
+@@ -369,10 +372,10 @@
  
          ColumnLayout {
              Layout.alignment: Qt.AlignHCenter
@@ -305,7 +307,7 @@ diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfigurat
                  text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group", "Visibility")
                  textFormat: Text.PlainText
              }
-@@ -449,13 +451,13 @@
+@@ -449,13 +452,13 @@
  
          ColumnLayout {
              Layout.alignment: Qt.AlignHCenter
@@ -321,7 +323,7 @@ diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfigurat
                      text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group", "Opacity")
                      textFormat: Text.PlainText
                  }
-@@ -514,9 +516,9 @@
+@@ -514,9 +517,9 @@
  
          ColumnLayout {
              Layout.alignment: Qt.AlignHCenter
@@ -333,7 +335,7 @@ diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfigurat
                  Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
                  text: i18ndc("plasma_shell_org.kde.plasma.desktop","@title:group Degree of floatingness of panel and applets",  "Floating")
                  textFormat: Text.PlainText
-@@ -703,7 +705,7 @@
+@@ -703,7 +706,7 @@
  
              PC3.ToolButton {
                  text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button Delete the panel", "Delete Panel")
@@ -342,7 +344,7 @@ diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfigurat
  
                  PC3.ToolTip.text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:tooltip for button", "Remove this panel; this action can be undone")
                  PC3.ToolTip.delay: Kirigami.Units.toolTipDelay
-@@ -726,14 +728,9 @@
+@@ -726,14 +729,9 @@
  
              Item {Layout.fillWidth: true}
  
@@ -355,7 +357,7 @@ diff -ruN a/configuration/PanelConfiguration.qml b/configuration/PanelConfigurat
 -                PC3.ToolTip.visible: hovered
 -
 +            PillButton {
-+                text: "Fine"
++                text: Lingua.t("Fine")
 +                Accessible.description: i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:tooltip for button", "Close Panel Settings window and exit Edit Mode")
                  onClicked: plasmoid.internalAction("configure").trigger()
              }
@@ -506,10 +508,11 @@ diff -ruN a/explorer/AppletDelegate.qml b/explorer/AppletDelegate.qml
 diff -ruN a/explorer/WidgetExplorer.qml b/explorer/WidgetExplorer.qml
 --- a/explorer/WidgetExplorer.qml
 +++ b/explorer/WidgetExplorer.qml
-@@ -19,15 +19,17 @@
+@@ -19,15 +19,18 @@
  
  import org.kde.plasma.private.shell
  
++import "../lockscreen/Lingua.js" as Lingua
 +// Mocha OS: schede a due colonne, titolo grande; il funzionamento è quello di KDE.
 +
  PC3.Page {
@@ -526,16 +529,16 @@ diff -ruN a/explorer/WidgetExplorer.qml b/explorer/WidgetExplorer.qml
  
      property QtObject containment
  
-@@ -143,7 +145,7 @@
+@@ -143,7 +146,7 @@
          onClicked: model => {
              list.contentX = 0
              list.contentY = 0
 -            categoryButton.text = (model.filterData ? model.display : i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button like listbox, switches category to all widgets", "All Widgets"))
-+            categoryButton.text = (model.filterData ? model.display : "Tutti")
++            categoryButton.text = (model.filterData ? model.display : Lingua.t("Tutti"))
              widgetExplorer.widgetsModel.filterQuery = model.filterData
              widgetExplorer.widgetsModel.filterType = model.filterType
          }
-@@ -169,10 +171,11 @@
+@@ -169,10 +172,11 @@
  
              RowLayout {
                  spacing: Kirigami.Units.smallSpacing
@@ -546,11 +549,11 @@ diff -ruN a/explorer/WidgetExplorer.qml b/explorer/WidgetExplorer.qml
 -                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group for widget grid", "Widgets")
 +                    font.family: "Inter Display"; font.pixelSize: 28; font.weight: Font.Bold
 +                    color: "#cdd6f4"
-+                    text: "Widget"
++                    text: Lingua.t("Widget")
                      textFormat: Text.PlainText
                      elide: Text.ElideRight
  
-@@ -180,9 +183,9 @@
+@@ -180,9 +184,9 @@
                  }
                  PC3.ToolButton {
                      id: getWidgetsButton
@@ -558,12 +561,12 @@ diff -ruN a/explorer/WidgetExplorer.qml b/explorer/WidgetExplorer.qml
 -                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button The word 'new' refers to widgets", "Get New…")
 -                    Accessible.name: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Get New Widgets…")
 +                    icon.name: "download-symbolic"
-+                    text: "Scarica altri…"
-+                    Accessible.name: "Scarica altri widget…"
++                    text: Lingua.t("Scarica altri…")
++                    Accessible.name: Lingua.t("Scarica altri widget…")
  
  
                      KeyNavigation.right: closeButton
-@@ -196,7 +199,7 @@
+@@ -196,7 +200,7 @@
                  PC3.ToolButton {
                      id: closeButton
                      text: i18nc("@action:button accessible for close button", "Close Widget Explorer")
@@ -572,18 +575,18 @@ diff -ruN a/explorer/WidgetExplorer.qml b/explorer/WidgetExplorer.qml
                      display: PC3.AbstractButton.IconOnly
  
                      KeyNavigation.down: categoryButton
-@@ -226,8 +229,8 @@
+@@ -226,8 +230,8 @@
                  }
                  PC3.ToolButton {
                      id: categoryButton
 -                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button like listbox, switches category to all widgets", "All Widgets")
 -                    icon.name: "view-filter"
-+                    text: "Tutti"
++                    text: Lingua.t("Tutti")
 +                    icon.name: "view-filter-symbolic"
  
                      Accessible.role: Accessible.ButtonMenu
                      down: categoriesDialog.status == PlasmaExtras.ModelContextMenu.Open || pressed
-@@ -320,31 +323,10 @@
+@@ -320,31 +324,10 @@
              bottomMargin: main.contentMargins
  
              activeFocusOnTab: true
@@ -620,15 +623,16 @@ diff -ruN a/explorer/WidgetExplorer.qml b/explorer/WidgetExplorer.qml
 diff -ruN a/views/DesktopEditMode.qml b/views/DesktopEditMode.qml
 --- a/views/DesktopEditMode.qml
 +++ b/views/DesktopEditMode.qml
-@@ -14,6 +14,7 @@
+@@ -14,6 +14,8 @@
  import org.kde.kirigami as Kirigami
  
  import org.kde.kcmutils as KCM
 +import "../configuration" as Mocha
++import "../lockscreen/Lingua.js" as Lingua
  
  Item {
      id: editModeItem
-@@ -54,8 +55,8 @@
+@@ -54,8 +56,8 @@
          Kirigami.ShadowedRectangle {
              color: Kirigami.Theme.backgroundColor
              width: Math.round(parent.width)
@@ -639,7 +643,7 @@ diff -ruN a/views/DesktopEditMode.qml b/views/DesktopEditMode.qml
              
              // Needed especially for toolbar since containmentParent MouseArea is not covering it. 
              // Do not fill the parent or it will prevent widget interaction
-@@ -70,7 +71,7 @@
+@@ -70,7 +72,7 @@
                  }
              }
  
@@ -648,7 +652,7 @@ diff -ruN a/views/DesktopEditMode.qml b/views/DesktopEditMode.qml
              Behavior on radius {
                  NumberAnimation {
                      duration: Kirigami.Units.longDuration
-@@ -92,7 +93,7 @@
+@@ -92,7 +94,7 @@
                      left: parent.left
                      top: parent.top
                      right: parent.right
@@ -657,16 +661,16 @@ diff -ruN a/views/DesktopEditMode.qml b/views/DesktopEditMode.qml
                  }
                  Flow {
                      Layout.fillWidth: true
-@@ -101,7 +102,7 @@
+@@ -101,7 +103,7 @@
                      PC.ToolButton {
                          id: addWidgetButton
                          property QtObject qAction: containment?.plasmoid.internalAction("add widgets") || null
 -                        text: qAction?.text
-+                        text: "Aggiungi widget…"
++                        text: Lingua.t("Aggiungi widget…")
                          icon.name: "view-group-symbolic"
                          onClicked: qAction.trigger()
                      }
-@@ -111,7 +112,7 @@
+@@ -111,7 +113,7 @@
                          height: addWidgetButton.height
                          property QtObject qAction: containment?.plasmoid.corona.action("add panel") || null
                          text: qAction?.text
@@ -675,7 +679,7 @@ diff -ruN a/views/DesktopEditMode.qml b/views/DesktopEditMode.qml
                          Accessible.role: Accessible.ButtonMenu
                          onClicked: containment.plasmoid.corona.showAddPanelContextMenu(mapToGlobal(0, height))
                      }
-@@ -131,17 +132,17 @@
+@@ -131,17 +133,17 @@
  
                      visible: Kirigami.Settings.hasTransientTouchInput || Kirigami.Settings.tabletMode
  
@@ -693,11 +697,11 @@ diff -ruN a/views/DesktopEditMode.qml b/views/DesktopEditMode.qml
 -                    icon.name: "dialog-ok-symbolic"
 -                    text: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button", "Exit Edit Mode")
 +                    primary: true
-+                    text: "Fine"
++                    text: Lingua.t("Fine")
                      onClicked: containment.plasmoid.corona.editMode = false
                  }
              }
-@@ -183,7 +184,7 @@
+@@ -183,7 +185,7 @@
                  height: editModeItem.roundedRootHeight
                  color: "transparent"
  
