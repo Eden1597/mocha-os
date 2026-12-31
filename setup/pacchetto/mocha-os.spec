@@ -205,6 +205,7 @@ fi
 %files login
 %{_datadir}/mochaos/greeter-qml
 %{_libexecdir}/mochaos-login-sync
+%{_libexecdir}/mochaos-accesso
 %{_unitdir}/mochaos-login-sync@.service
 %{_unitdir}/mochaos-login-sync@.path
 %dir %{_userunitdir}/plasma-login.service.d

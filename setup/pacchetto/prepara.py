@@ -123,6 +123,7 @@ def main():
     os.symlink(os.path.join(libdir, "qt6/qml/org/kde/breeze/components/libcomponents.so"),
                os.path.join(comp, "libcomponents.so"))
     installa(os.path.join(radice, "usr/libexec/mochaos-login-sync"), os.path.join(repo, "login/mochaos-login-sync"), 0o755)
+    installa(os.path.join(radice, "usr/libexec/mochaos-accesso"), os.path.join(repo, "login/mochaos-accesso"), 0o755)
     for f in ("mochaos-login-sync@.service", "mochaos-login-sync@.path"):
         installa(os.path.join(radice, "usr/lib/systemd/system", f), os.path.join(QUI, "systemd", f))
     installa(os.path.join(radice, "usr/lib/systemd/user/plasma-login.service.d/mochaos.conf"),

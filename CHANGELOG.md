@@ -15,6 +15,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Anello vivo:** le icone degli utenti hanno la forma scelta per le icone delle app e un filo di luce che si allunga a ogni lettera della password. Se è sbagliata il filo diventa rosso, torna all'inizio e riprende il suo colore.
 - **Senza foto ci sono le iniziali,** al posto dell'omino grigio.
 - **Dopo una password sbagliata** il primo Invio con quella giusta funziona sempre, anche su un PC lento.
+- **Se la schermata di accesso ha un guasto** si apre da sola quella normale di KDE. Prima poteva restare solo lo sfondo.
 - **In Impostazioni, Sistema** c'è scritto chi ha creato Mocha OS: Cristiano Fareri.
 
 ### Una sola forma per tutto
@@ -22,7 +23,7 @@ Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una
 - **Gli strumenti si aprono in una finestra sola,** con la stessa disposizione delle Impostazioni. Se chiudi mentre uno sta lavorando, finisce e ti avvisa.
 - **Menu, Hover, Impostazioni rapide, isola, Store, Studio e Benvenuto** seguono la stessa disposizione.
 - **Hover ha la forma del menu** e si apre senza lampo. Le righe dei risultati non si sovrappongono più.
-- **Luce vera:** con gli sfondi che hanno una luce, le ombre delle finestre cadono dalla parte giusta.
+- **Luce vera:** con gli sfondi che hanno una luce, le ombre delle finestre cadono dalla parte giusta. Funziona anche sui PC installati dalla ISO, dove prima non partiva.
 - **Sblocco continuo:** l'orologio della schermata di blocco diventa quello dell'isola e le finestre tornano al loro posto.
 - **Tolte da Studio** tre regolazioni che non facevano più niente: pulsanti di accensione del menu, opacità delle schede, opacità della selezione di Hover.
 

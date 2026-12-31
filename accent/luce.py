@@ -5,6 +5,8 @@
 Uno sfondo senza una luce sola (disegni astratti, sfumature) non ne ha: l'ombra resta quella di sempre.
 Il risultato e' in ~/.local/state/mochaglass-luce/luce.json, la testata lo rilegge da sola."""
 import json, os, re, sys
+from itertools import accumulate
+from statistics import median
 
 H = os.path.expanduser("~")
 CARTELLA = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.join(H, ".local/state"), "mochaglass-luce")
@@ -12,50 +14,55 @@ FILE, SPENTA = os.path.join(CARTELLA, "luce.json"), os.path.join(CARTELLA, "spen
 LATO = 400          # l'immagine si guarda in piccolo: basta e costa pochi centesimi di secondo
 
 
-def _sfoca(a, r):
-    import numpy as np
-    for asse in (0, 1):
-        n = a.shape[asse]
-        for _ in range(3):
-            c = np.cumsum(np.pad(a, [(r + 1, r) if k == asse else (0, 0) for k in (0, 1)], mode="edge"), axis=asse, dtype=float)
-            a = (np.take(c, range(2 * r + 1, 2 * r + 1 + n), asse) - np.take(c, range(0, n), asse)) / (2 * r + 1)
-    return a
+# Niente numpy: non c'e' in un sistema appena installato, e un aggiornamento senza Internet non potrebbe aggiungerlo.
+def _sfoca(righe, r):
+    """Media sfocata: tre passate per verso, sulle righe e poi sulle colonne."""
+    for _ in range(2):
+        fuori = []
+        for riga in righe:
+            for _ in range(3):
+                c = list(accumulate([riga[0]] * (r + 1) + riga + [riga[-1]] * r))
+                riga = [(b - a) / (2 * r + 1) for a, b in zip(c, c[2 * r + 1:])]
+            fuori.append(riga)
+        righe = [list(x) for x in zip(*fuori)]
+    return righe
 
 
-def _macchia(chiaro, j, i):
-    """I punti chiari attaccati a (j, i)."""
-    c = chiaro & False; c[j, i] = True
-    while True:
-        n = c.copy()
-        n[1:] |= c[:-1]; n[:-1] |= c[1:]; n[:, 1:] |= c[:, :-1]; n[:, :-1] |= c[:, 1:]
-        n &= chiaro
-        if (n == c).all():
-            return c
-        c = n
+def _macchia(chiari, punto):
+    """I punti chiari attaccati a questo."""
+    c, da_vedere = {punto}, [punto]
+    while da_vedere:
+        j, i = da_vedere.pop()
+        for p in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)):
+            if p in chiari and p not in c:
+                c.add(p); da_vedere.append(p)
+    return c
 
 
 def cerca(im):
     """(x, y, colore) della luce, con x e y da 0 a 1; None se non ce n'e' una sola e netta."""
-    import numpy as np
     im = im.convert("RGB"); im.thumbnail((LATO, LATO))
-    a = np.asarray(im, float) / 255
-    y = a @ [.2126, .7152, .0722]
-    s = _sfoca(y, 4)
-    m = s - .6 * _sfoca(y, 40)                       # chiaro in se' e piu' chiaro di quello che ha intorno
-    j, i = np.unravel_index(int(np.argmax(m)), m.shape)
-    buio = np.median(y); stacco = s[j, i] - buio
+    larga, alta = im.size; b = im.tobytes()
+    punti = [(.2126 * r + .7152 * g + .0722 * a) / 255 for r, g, a in zip(b[::3], b[1::3], b[2::3])]
+    y = [punti[k:k + larga] for k in range(0, len(punti), larga)]
+    s, largo = _sfoca(y, 4), _sfoca(y, 40)
+    # chiaro in se' e piu' chiaro di quello che ha intorno
+    _, j, i = max((s[j][i] - .6 * largo[j][i], -j, -i) for j in range(alta) for i in range(larga)); j, i = -j, -i
+    buio = median(punti); stacco = s[j][i] - buio
     if stacco < .18:
         return None
-    chiaro = s > buio + .8 * stacco
+    soglia = buio + .8 * stacco
+    chiari = {(jj, ii) for jj, riga in enumerate(s) for ii, v in enumerate(riga) if v > soglia}
     # una luce e' una macchia sola, piccola, staccata dai bordi e piena (la luna, il sole) o ad anello (l'eclissi):
     # cosi' non contano le onde, i disegni e il cielo chiaro attorno a un sole basso
-    c = _macchia(chiaro, j, i); jj, ii = np.nonzero(c); h, w = np.ptp(jj) + 1, np.ptp(ii) + 1
-    piena, tonda = c.sum() / (h * w), min(h, w) / max(h, w)
-    if (chiaro.mean() > .03 or c.sum() < .9 * chiaro.sum() or c[0].any() or c[-1].any() or c[:, 0].any() or c[:, -1].any()
+    c = _macchia(chiari, (j, i)); jj, ii = [p[0] for p in c], [p[1] for p in c]
+    h, w = max(jj) - min(jj) + 1, max(ii) - min(ii) + 1
+    piena, tonda = len(c) / (h * w), min(h, w) / max(h, w)
+    if (len(chiari) > .03 * len(punti) or len(c) < .9 * len(chiari) or min(jj) == 0 or max(jj) == alta - 1 or min(ii) == 0 or max(ii) == larga - 1
             or not (piena >= .52 or tonda >= .85)):
         return None
-    r, g, b = a[max(0, j - 4):j + 5, max(0, i - 4):i + 5].reshape(-1, 3).mean(0)
-    return (i + .5) / im.width, (j + .5) / im.height, "#%02x%02x%02x" % tuple(round(v * 255) for v in (r, g, b))
+    vicini = [im.getpixel((x, z)) for z in range(max(0, j - 4), min(alta, j + 5)) for x in range(max(0, i - 4), min(larga, i + 5))]
+    return (i + .5) / larga, (j + .5) / alta, "#%02x%02x%02x" % tuple(round(sum(v) / len(v)) for v in zip(*vicini))
 
 
 def _riempi(im, w, h):

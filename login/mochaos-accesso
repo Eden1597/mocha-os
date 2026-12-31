@@ -1,0 +1,50 @@
+#!/usr/bin/python3 -I
+"""Mocha OS: apre la schermata di accesso con i componenti Mocha e controlla che si sia caricata davvero.
+
+Se un componente non va (un file rovinato, o un aggiornamento di KDE che lo rende incompatibile) il programma di accesso
+non cade: resta aperto senza il campo della password. Qui lo si riconosce dal messaggio di errore, si chiude e si esce con 1:
+plasma-login.service.d/mochaos.conf apre allora la schermata standard di KDE."""
+import os
+import re
+import signal
+import subprocess
+import sys
+
+PROGRAMMA = "/usr/libexec/plasma-login-greeter"
+MODULI = "/usr/share/mochaos/greeter-qml"
+# Solo gli errori che impediscono alle pagine di KDE di aprirsi: hanno riga e colonna. Gli avvisi durante l'uso non contano.
+GUASTO = re.compile(r"qrc:/qt/qml/org/kde/plasma/login/\w+\.qml:\d+:\d+: "
+                    r"(Type \S+ unavailable|\S+ is not a type|Cannot assign to non-existent property|Cannot assign |Invalid |"
+                    r"module .*(is not installed|cannot be loaded|does not contain)|plugin cannot be loaded|"
+                    r".* is not available|Required property )")
+
+
+def main():
+    # QT_FORCE_STDERR_LOGGING: altrimenti Qt scrive nel registro di sistema e qui non arriva niente
+    env = dict(os.environ, QML_IMPORT_PATH=MODULI, QT_FORCE_STDERR_LOGGING="1")
+    p = subprocess.Popen([PROGRAMMA], env=env, stderr=subprocess.PIPE)
+    chiuso = []
+
+    def chiudi(n, _):
+        chiuso.append(n)
+        p.terminate()
+    signal.signal(signal.SIGTERM, chiudi)
+    signal.signal(signal.SIGINT, chiudi)
+    for riga in p.stderr:
+        sys.stderr.buffer.write(riga)
+        sys.stderr.flush()
+        if GUASTO.search(riga.decode(errors="replace")) and not chiuso:
+            print("Mocha OS: la schermata di accesso non si è caricata, apro quella standard.", file=sys.stderr, flush=True)
+            p.terminate()
+            try:
+                p.wait(5)
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.wait()
+            return 1
+    rc = p.wait()
+    return 143 if chiuso else 128 - rc if rc < 0 else rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())

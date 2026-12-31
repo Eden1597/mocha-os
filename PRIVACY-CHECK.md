@@ -89,10 +89,11 @@ Generato da `esporta-repo.py`. Ogni voce indica file e riga: da guardare prima d
 - `tools/test_portale.py` (righe 33, 33)
 - `tools/tools/perche.py` (righe 24)
 
-## Nome e cognome (49)
+## Nome e cognome (52)
 
-- `CHANGELOG.md` (righe 18)
+- `CHANGELOG.md` (righe 19)
 - `CREDITI.md` (righe 3, 3)
+- `README.md` (righe 13, 228, 228)
 - `docs/index.html` (righe 137, 137, 137)
 - `kwin/tabbox/mochaglass/metadata.json` (righe 4)
 - `plasma/desktoptheme/MochaGlass/metadata.json` (righe 3)
