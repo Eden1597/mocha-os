@@ -51,7 +51,7 @@ PlasmoidItem {
         Component.onCompleted: cal.daysModel.setPluginsManager(plugins)
     }
 
-    readonly property var weekdays: ["L", "M", "M", "G", "V", "S", "D"]
+    readonly property var weekdays: [1, 2, 3, 4, 5, 6, 0].map(g => Qt.locale(Lingua.regione).dayName(g, Locale.NarrowFormat).toUpperCase())
     // celle del mese: null per i giorni fuori mese (restano vuote, come nei widget moderni)
     readonly property var cells: {
         const y = view.getFullYear(), m = view.getMonth()

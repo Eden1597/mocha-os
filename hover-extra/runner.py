@@ -57,6 +57,7 @@ def parse_timer(query):
     if not m:
         return None
     rest = query.strip().split(None, 1)[1] if len(query.strip().split(None, 1)) > 1 else ""
+    rest = re.sub(r"(?i)^d[ia]\s+(?=\d|un|mezz|tre)", "", rest)      # «timer di 5 minuti»: così lo scrive anche frasi.hover() dalle altre lingue
     for p, v in (("un['’]ora e mezza", "1h30"), ("un['’]ora e un quarto", "1h15"), (r"(\d+) ore e mezza", r"\1h30"), ("un['’]ora", "1h"),
                  ("mezz['’]ora", "30 min"), ("un quarto d['’]ora", "15 min"), ("tre quarti d['’]ora", "45 min"), ("un minuto", "1 min")):
         rest = re.sub(r"(?i)\b" + p + r"\b", v, rest, count=1)
@@ -271,7 +272,7 @@ TOOLS = [  # (parole, comando mt, testo, sottotesto, icona)
     (("apri appunti", "cronologia appunti", "frasi pronte"), "appunti", trad("Appunti"),
      trad("Quello che hai copiato, in ogni forma, e le frasi pronte"), "mochaglass-appunti"),
     (("incolla come", "incolla senza formattazione", "incolla speciale"), "incolla", trad("Incolla come…"),
-     trad("Le forme utili di quello che hai copiato · Windows + Shift + V"), "mochaglass-incolla"),
+     trad("Le forme utili di quello che hai copiato · Windows + Maiusc + V"), "mochaglass-incolla"),
     (("custodia", "backup", "copia di sicurezza", "salva i file", "file cancellato"), "custodia", trad("Custodia"),
      trad("Copie cifrate dei tuoi file su un disco esterno"), "mochaglass-custodia"),
     (("foto iphone", "importa foto", "foto dal telefono"), "foto-iphone", trad("Foto dell'iPhone"),

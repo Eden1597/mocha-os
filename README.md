@@ -16,7 +16,7 @@ The everyday operating system, just like coffee.
 
 <br>
 
-<img src="docs/immagini/hover.webp" width="100%" alt="Hover, the Mocha OS search, finds the documents for a trip and then sets a five-minute timer">
+<img src="docs/immagini/hover.en.webp" width="100%" alt="Hover, the Mocha OS search, finds the documents for a trip and then sets a five-minute timer">
 
 </div>
 
@@ -47,7 +47,7 @@ That is where the name comes from: coffee is an everyday thing, and an operating
 
 <br>
 
-<img src="docs/immagini/strumenti.webp" width="100%" alt="The tools window: Health, Cleanup, Notes and others in the same list">
+<img src="docs/immagini/strumenti.en.webp" width="100%" alt="The tools window: Health, Cleanup, Notes and others in the same list">
 
 <br>
 

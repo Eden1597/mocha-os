@@ -817,7 +817,7 @@ QtObject {
             }
             Grid {
                 columns: 7; columnSpacing: 2; rowSpacing: 2
-                Repeater { model: ["L", "M", "M", "G", "V", "S", "D"]
+                Repeater { model: [1, 2, 3, 4, 5, 6, 0].map(g => Qt.locale(Lingua.regione).dayName(g, Locale.NarrowFormat).toUpperCase())
                     Txt { required property string modelData; width: 38; horizontalAlignment: Text.AlignHCenter; text: modelData; size: 12; alpha: 0.6; font.weight: Font.DemiBold } }
                 Repeater {
                     model: 42
@@ -909,7 +909,7 @@ QtObject {
         Rectangle { visible: !!parent.w; Layout.fillWidth: true; implicitHeight: 1; color: Qt.rgba(1, 1, 1, 0.08) }
         Repeater { model: parent.w ? parent.w.days : []
             RowLayout { required property var modelData; Layout.fillWidth: true; spacing: 12
-                Txt { Layout.preferredWidth: 60; text: modelData.name; size: 13 }
+                Txt { Layout.preferredWidth: 72; text: modelData.name; size: 13 }
                 Ico { name: modelData.icon; px: 20 }
                 Txt { Layout.preferredWidth: 40; Layout.leftMargin: 8; horizontalAlignment: Text.AlignRight; text: modelData.min + "°"; size: 13; color: root.sub; font.features: { "tnum": 1 } }
                 Rectangle { Layout.fillWidth: true; implicitHeight: 5; radius: 2.5; color: Qt.rgba(1, 1, 1, 0.08)

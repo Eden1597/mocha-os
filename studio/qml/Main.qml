@@ -88,7 +88,7 @@ QQC2.ApplicationWindow {
         QQC2.ToolButton { icon.name: "edit-undo"; enabled: studio.canUndo; onClicked: studio.undo()
                           Accessible.name: Lingua.t("Annulla"); QQC2.ToolTip.text: Lingua.t("Annulla (Ctrl+Z)"); QQC2.ToolTip.visible: hovered }
         QQC2.ToolButton { icon.name: "edit-redo"; enabled: studio.canRedo; onClicked: studio.redo()
-                          Accessible.name: Lingua.t("Ripeti"); QQC2.ToolTip.text: Lingua.t("Ripeti (Ctrl+Shift+Z)"); QQC2.ToolTip.visible: hovered }
+                          Accessible.name: Lingua.t("Ripeti"); QQC2.ToolTip.text: Lingua.t("Ripeti (Ctrl+Maiusc+Z)"); QQC2.ToolTip.visible: hovered }
     }
 
     // ---- l'anteprima, nel posto del protagonista

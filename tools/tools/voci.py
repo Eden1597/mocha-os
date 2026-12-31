@@ -117,7 +117,7 @@ CATEGORIES = [
     {"id": "ai", "sym": "mochaglass-ai-symbolic", "title": "Mocha AI", "icon": "mochaglass-ai", "desc": trad("L'assistente: Claude, ChatGPT, Gemini, Mistral o un'IA sul PC"),
      "quick": ["ai"],
      "items": [T("chiedi", trad("Apri Mocha AI"), trad("Fai una domanda o dai un comando (Windows + X)"), "mochaglass-ai", trad("assistente intelligenza artificiale claude chiedi")),
-               T("lens", "Mocha Lens", trad("Seleziona un pezzo di schermo e chiedi cosa c'è (Windows + Shift + X)"), "mochaglass-lens", trad("lens schermo immagine traduci spiega"))]},
+               T("lens", "Mocha Lens", trad("Seleziona un pezzo di schermo e chiedi cosa c'è (Windows + Maiusc + X)"), "mochaglass-lens", trad("lens schermo immagine traduci spiega"))]},
     {"id": "accessibilita", "sym": "preferences-desktop-accessibility-symbolic", "title": trad("Accessibilità"), "icon": "preferences-desktop-accessibility", "desc": trad("Vista, udito e movimento"),
      "quick": [],
      "items": [P("kcm_access", trad("Accessibilità"), trad("Tasti permanenti, segnali visivi, lettore"), "preferences-desktop-accessibility-symbolic", trad("accessibilità tasti lettore schermo")),
