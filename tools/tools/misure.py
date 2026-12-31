@@ -256,7 +256,7 @@ def converti(testo, chiesto=False, rete=True, adesso=None):
     if not (chiesto or meta) and m.group(2).strip().lower() in ("in", "c", "f", "k", "m", "l", "g", "'", "ac", "pt", "kt", "mi"):
         return None            # troppo ambiguo per farsi avanti da soli («5 in», «3 f»)
     try:
-        r = _misura(numero(m.group(1)), da, a)
+        r = _misura(numero(m.group(1), soldi=not PUNTO and not da[2]), da, a)      # «1.500 m» sono mille e cinquecento; «1.500 miles» arriva dall'inglese
     except ValueError:
         return None
     return fatto(base, r, trad("Capacità") if da[0] == "volume" else trad(da[0].capitalize()), "temperature-normal" if da[0] == "temperatura" else "measure") if r else None
