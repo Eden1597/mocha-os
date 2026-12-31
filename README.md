@@ -49,10 +49,6 @@ Il nome viene da qui: il caffè è una cosa di tutti i giorni, e anche un sistem
 
 <br>
 
-## A che punto è
-
-Mocha OS è un progetto personale, ancora in lavorazione. Alcune parti, come il collegamento con il telefono e i programmi per Windows, sono sperimentali e provate ancora poco su dispositivi veri. L'elenco è [qui](INSTALL.md#cosa-è-ancora-sperimentale).
-
 ## Per saperne di più
 
 - [Versioni](https://github.com/Eden1597/mocha-os/releases): i file da scaricare e le novità di ognuna
