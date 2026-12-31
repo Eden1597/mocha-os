@@ -271,7 +271,7 @@ TOOLS = [  # (parole, comando mt, testo, sottotesto, icona)
     (("apri appunti", "cronologia appunti", "frasi pronte"), "appunti", trad("Appunti"),
      trad("Quello che hai copiato, in ogni forma, e le frasi pronte"), "mochaglass-appunti"),
     (("incolla come", "incolla senza formattazione", "incolla speciale"), "incolla", trad("Incolla come…"),
-     trad("Le forme utili di quello che hai copiato · Windows + Shift + V"), "mochaglass-incolla"),
+     trad("Le forme utili di quello che hai copiato · Windows + Maiusc + V"), "mochaglass-incolla"),
     (("custodia", "backup", "copia di sicurezza", "salva i file", "file cancellato"), "custodia", trad("Custodia"),
      trad("Copie cifrate dei tuoi file su un disco esterno"), "mochaglass-custodia"),
     (("foto iphone", "importa foto", "foto dal telefono"), "foto-iphone", trad("Foto dell'iPhone"),

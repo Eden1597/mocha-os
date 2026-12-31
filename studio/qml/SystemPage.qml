@@ -131,7 +131,7 @@ Item {
                 }
                 Note { text: Lingua.t("Per installarlo (o reinstallarlo dopo averlo rigenerato) lancia nel terminale:"); font.pointSize: 9 }
                 CmdRow { cmd: sysm.bootCmd }
-                Note { text: Lingua.t("Il menu di avvio compare solo se tieni premuto Shift all'accensione. Per tornare all'avvio standard aggiungi --ripristina al comando."); font.pointSize: 9 }
+                Note { text: Lingua.t("Il menu di avvio compare solo se tieni premuto Maiusc all'accensione. Per tornare all'avvio standard aggiungi --ripristina al comando."); font.pointSize: 9 }
             }
 
             QQC2.Label { visible: sysm.status !== ""; text: sysm.status; color: page.accent; Layout.fillWidth: true; wrapMode: Text.Wrap }

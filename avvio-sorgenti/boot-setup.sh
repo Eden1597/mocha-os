@@ -101,7 +101,7 @@ else
 fi
 echo
 echo "$(t "Fatto. Il menu di avvio resta nascosto se l'avvio precedente è andato bene:")"
-echo "$(t "per vederlo tieni premuto Shift (o premi Esc) appena accendi il PC.")"
+echo "$(t "per vederlo tieni premuto Maiusc (o premi Esc) appena accendi il PC.")"
 echo "$(t "Se cambi sfondo, e quindi colore, l'avvio si ridisegna da solo quando spegni o riavvii")"
 echo "$(t "(in quel caso lo spegnimento dura circa un minuto in più).")"
 echo "$(t "Per tornare indietro: sudo bash {0}" "$0 --ripristina")"
