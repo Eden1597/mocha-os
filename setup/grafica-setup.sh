@@ -3,8 +3,9 @@
 #   sudo bash ~/.local/share/mochaglass-fixes/grafica-setup.sh
 # Installa /usr/local/sbin/mochaos-grafica (accetta solo «limite <GB>» e «predefinito») e una regola polkit:
 # quando cambi il valore dalle Impostazioni compare la finestra della password di Mocha.
+t() { python3 "$(dirname "$(readlink -f "$0")")/../mochaglass-lingue/lingua.py" "$@" 2>/dev/null || echo "$1"; }       # il testo nella lingua del PC
 set -euo pipefail
-[ "$(id -u)" = 0 ] || { echo "Lancialo con sudo."; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "$(t "Lancialo con sudo.")"; exit 1; }
 U=${SUDO_USER:-$(logname)}
 SRC="$(getent passwd "$U" | cut -d: -f6)/.local/share/mochaglass-fixes/grafica"
 install -m 755 -o root -g root "$SRC/mochaos-grafica" /usr/local/sbin/mochaos-grafica
@@ -38,4 +39,4 @@ cat > /usr/share/polkit-1/actions/org.mochaos.grafica.policy <<'X'
   </action>
 </policyconfig>
 X
-echo "Fatto: la memoria grafica si regola da Impostazioni › Sistema."
+echo "$(t "Fatto: la memoria grafica si regola da Impostazioni › Sistema.")"

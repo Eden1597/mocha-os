@@ -387,7 +387,7 @@ Strumento {
                     }
                     RowLayout { visible: win.casa && win.primo.id === "iphone" && win.t.qui && !win.t.permesso; Layout.fillWidth: true; spacing: 12
                         Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; color: Theme.peach; text: Lingua.t("L'iPhone non fa ancora leggere i messaggi al PC.") }
-                        TelTasto { size: 13; text: Lingua.t("Sistema"); onClicked: win.vai("bt", true) } }
+                        TelTasto { size: 13; text: Lingua.t("Ripara"); onClicked: win.vai("bt", true) } }
                     GridLayout {
                         id: griglia                      // non guarda `visible` dei figli: nascosta lei, sarebbero nascosti per sempre
                         readonly property bool conAudio: win.casa && win.primo.id === "iphone" && win.t.qui && win.t.audio !== ""

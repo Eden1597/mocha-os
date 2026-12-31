@@ -1,6 +1,16 @@
 [Sound Theme]
-Name=Mocha OS: Geometrico
-Comment=Timbro «Geometrico», sintetizzato per Mocha OS
+Name=Mocha OS: Geometric
+Name[it]=Mocha OS: Geometrico
+Name[es]=Mocha OS: Geométrico
+Name[de]=Mocha OS: Geometrisch
+Name[fr]=Mocha OS : Géométrique
+Name[pt_BR]=Mocha OS: Geométrico
+Comment=“Geometric” timbre, synthesized for Mocha OS
+Comment[it]=Timbro «Geometrico», sintetizzato per Mocha OS
+Comment[es]=Timbre «Geométrico», sintetizado para Mocha OS
+Comment[de]=Klangfarbe „Geometrisch“, für Mocha OS synthetisiert
+Comment[fr]=Timbre « Géométrique », synthétisé pour Mocha OS
+Comment[pt_BR]=Timbre “Geométrico”, sintetizado para o Mocha OS
 Inherits=ocean,freedesktop
 Directories=stereo
 

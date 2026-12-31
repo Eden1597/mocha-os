@@ -263,7 +263,7 @@ def sessions():
 
 
 def save(name):
-    name = name.strip() or time.strftime("Sessione del %d/%m %H:%M")
+    name = name.strip() or time.strftime(trad("Sessione del %d/%m %H:%M"))
     wins = windows()
     files = [p for p, _, _ in recent_files(time.time() - 2 * 3600, limit=6)]
     data = {"name": name, "saved": int(time.time()), "windows": wins, "files": files, "mode": current_mode()}
@@ -335,6 +335,5 @@ def main(cmd, args):
         return 0 if delete(rest) else 1
     else:
         for s in sessions():
-            print("%s\t%s\t%d finestre" % (s["name"], time.strftime("%d/%m %H:%M", time.localtime(s["saved"])),
-                                           len(s.get("windows", []))))
+            print("\t".join((s["name"], time.strftime(trad("%d/%m %H:%M"), time.localtime(s["saved"])), trad("%d finestre") % len(s.get("windows", [])))))
     return 0

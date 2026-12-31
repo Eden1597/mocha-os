@@ -1,0 +1,466 @@
+{
+ "aree": {
+  "aspetto": "Looks and Studio",
+  "barra": "Bar, menu and island",
+  "widget": "Widgets",
+  "strumenti": "Tools",
+  "ai": "Mocha AI",
+  "auto": "Automation",
+  "giochi": "Games and TV",
+  "file": "Files and documents",
+  "sistema": "System and security",
+  "avvio": "Startup, sign-in and lock"
+ },
+ "funzioni": {
+  "Mocha Studio": {
+   "n": "Mocha Studio",
+   "d": "The control panel for how things look: colors, panels, menu, island, widgets, icons, lock screen, modes. A few essential options with a preview, the rest under “Advanced options”. Profiles you can save and changes shown live.",
+   "c": "Dock › brush, or “Mocha Studio” in the menu"
+  },
+  "Temi pronti": {
+   "n": "Ready-made themes",
+   "d": "Seven themes: Mocha, Coffee, Lake, Forest, Ocean, Cherry and Mosaic. Each one changes wallpaper, color, icon shape and sounds together. Day and night use the same picture in different colors. One button puts everything back. With “Create a theme” you make your own, even from a photo.",
+   "c": "Studio › Themes"
+  },
+  "Colore d'accento": {
+   "n": "Accent color",
+   "d": "One guiding color for everything: folder icons, borders, buttons, terminal, Firefox, Telegram, VS Code, Steam. It can follow the time of day, the cover of the song that is playing or the processor load.",
+   "c": "Studio › General"
+  },
+  "Sfondi Mocha OS": {
+   "n": "Mocha OS wallpapers",
+   "d": "Original wallpapers rendered on the graphics card in high quality, plus the live ones (clouds, stars and sun that move slowly). Each has six colorings, for day and night.",
+   "c": "Studio › Wallpapers"
+  },
+  "Icone uniformi": {
+   "n": "Matching icons",
+   "d": "App icons take a common shape, chosen from ten, and in the dock they morph from one to the other. Mocha's tools have icons of their own, drawn to measure, that follow the accent.",
+   "c": "Studio › Icons"
+  },
+  "Finestre che nascono dal clic": {
+   "n": "Windows born from the click",
+   "d": "Windows open from the point you clicked, and the ones behind frost slightly. Shake a window to minimize the others; Windows + Shift+T keeps it always on top.",
+   "c": "Automatic"
+  },
+  "Alt+Tab di vetro": {
+   "n": "Glass Alt+Tab",
+   "d": "The window switcher with previews on glass, in Mocha's style.",
+   "c": "Alt+Tab"
+  },
+  "Pillola OSD": {
+   "n": "OSD pill",
+   "d": "Volume, brightness and quick notices appear in an elegant pill instead of KDE's box.",
+   "c": "Automatic"
+  },
+  "Suoni Mocha": {
+   "n": "Mocha sounds",
+   "d": "Original, discreet system sounds, with a softer version for the night.",
+   "c": "Settings › Sound"
+  },
+  "Modalità": {
+   "n": "Modes",
+   "d": "Focus, Game, Relax, Presentation: each one changes notifications, power and looks. They can start by themselves by time or by open app.",
+   "c": "Toggle at the top right, or Studio › Mode"
+  },
+  "Angoli attivi": {
+   "n": "Hot corners",
+   "d": "Push the pointer into a corner of the screen: all windows, the desktops, the desktop itself or the lock. You also choose how much new windows may interrupt you.",
+   "c": "Studio › Theme and windows"
+  },
+  "Barra a capsule": {
+   "n": "Capsule bar",
+   "d": "The top bar is made of dark capsules in the style of the island, the same along the whole bar.",
+   "c": "Always visible"
+  },
+  "Menu «Momenti»": {
+   "n": "Moments menu",
+   "d": "The menu opens from the pill at the top left and changes with the time of day: pick up the document, game or music from before, apps suggested for the hour, favorites and search.",
+   "c": "Pill at the top left, or Alt+F1"
+  },
+  "Centro di controllo": {
+   "n": "Control Center",
+   "d": "Wi-Fi, Bluetooth, Do not disturb, night light, modes, volume and brightness, iPhone, notifications, screenshots and screen recording. It grows out of its pill.",
+   "c": "Pill at the top right"
+  },
+  "Apertura come l'isola": {
+   "n": "Opens like the island",
+   "d": "Menu and Control Center are born from their pill and widen without bouncing; now they start at once, with no waiting.",
+   "c": "Automatic"
+  },
+  "Mocha Island": {
+   "n": "Mocha Island",
+   "d": "The pill in the middle: clock always visible, music, timers, recording, downloads, volume, notifications you can reply to, a clipboard that understands emails, colors, IBANs and parcels. Click for month and agenda; cards you can customize. It converts files, measurements, currencies and times, and reads text from the screen.",
+   "c": "In the middle of the bar · Studio › Island"
+  },
+  "Scaffale": {
+   "n": "Shelf",
+   "d": "A ledge on the edge of the island: drag files and text in to find them later, drag them out where you need them.",
+   "c": "Right edge of the island"
+  },
+  "Hover": {
+   "n": "Hover",
+   "d": "Finds apps, files and text inside documents. It understands commands in your own words (“copy the invoice to Downloads”, “close Firefox”, “what's the weather tomorrow”), even without an AI. Then sums, :emoji, timers, “note …”, “remind me tomorrow at 9 to …”, “turn off in 30 min”, “? question” for Mocha AI, “;code” for saved phrases. Right-click a file or folder: “Show in folder” (also Ctrl+Enter) and “Copy path”.",
+   "c": "Alt+Space"
+  },
+  "Widget di vetro": {
+   "n": "Glass widgets",
+   "d": "Twelve desktop widgets: clock, weather, music, calendar, system, screen time, batteries, photos, focus, recent games, notes, reminders. They adapt to their size.",
+   "c": "Right-click the desktop › Add widgets"
+  },
+  "Consigli intelligenti": {
+   "n": "Smart suggestions",
+   "d": "Widgets suggest useful things at the right moment: “the meeting is in 10 minutes”, memories from a year ago in the photos, a break after a lot of work, a note that looks like a reminder.",
+   "c": "Automatic · Studio › Widgets"
+  },
+  "Personalizza questo widget": {
+   "n": "Customize this widget",
+   "d": "Every widget has a few options with a preview: style (glass, smoke, color, solid, bare), transparency, corners, shadow.",
+   "c": "Right-click the widget"
+  },
+  "Musica": {
+   "n": "Music",
+   "d": "Cover, controls and song lyrics; find and start songs even when nothing is playing.",
+   "c": "Music widget"
+  },
+  "Meteo": {
+   "n": "Weather",
+   "d": "Twelve hours and seven days, rain, sunrise and sunset, with advice (“take an umbrella”).",
+   "c": "Weather widget"
+  },
+  "Contagocce": {
+   "n": "Color picker",
+   "d": "Picks a color from the screen and copies it to the clipboard.",
+   "c": "Windows + Shift+C"
+  },
+  "Mixer audio": {
+   "n": "Audio mixer",
+   "d": "Audio outputs and volume for each app; Windows + Alt+A switches to the next output.",
+   "c": "Windows + Alt+M"
+  },
+  "Schermi": {
+   "n": "Screens",
+   "d": "Quick choice of how the monitors are arranged.",
+   "c": "Windows + Shift+P"
+  },
+  "Oggi": {
+   "n": "Today",
+   "d": "The day at a glance: weather, agenda, reminders, music. It appears by itself at the first sign-in of the morning.",
+   "c": "Windows + Alt+O"
+  },
+  "Note veloci": {
+   "n": "Quick notes",
+   "d": "Notes on the fly, from Hover too (“note …”).",
+   "c": "Windows + Alt+N"
+  },
+  "Dove eravamo": {
+   "n": "Where was I",
+   "d": "Reopens the windows and files of an earlier moment; sessions can be saved with a name.",
+   "c": "Windows + Z"
+  },
+  "Frasi pronte": {
+   "n": "Saved phrases",
+   "d": "Phrases and details you type often, pasted with a code.",
+   "c": "Windows + Alt+T, or “;code” in Hover"
+  },
+  "Incolla come…": {
+   "n": "Paste as…",
+   "d": "What you copied, in another form: without formatting, on one line, uppercase, clean link, table, text from an image.",
+   "c": "Windows + Shift+V, or Mocha Island › Shortcuts"
+  },
+  "Perché non si apre": {
+   "n": "Why it won't open",
+   "d": "If an app closes as soon as it opens, the island tells you why and, when it can, repairs it.",
+   "c": "By itself in the island; the latest one in Mocha Island › Shortcuts"
+  },
+  "Foto dell'iPhone": {
+   "n": "iPhone photos",
+   "d": "Plug in the cable and import only the new photos, in one folder per month. Nothing is touched on the phone.",
+   "c": "By itself when you connect the iPhone, or menu › iPhone photos"
+  },
+  "Cosa occupa spazio": {
+   "n": "What takes up space",
+   "d": "A map of tiles: the bigger the tile, the more space it takes. Click to go in, right-click to open the folder.",
+   "c": "Cleanup › Map"
+  },
+  "Chi usa la rete": {
+   "n": "What's using the network",
+   "d": "Which program is downloading or sending, how much, and the buttons to pause or close it.",
+   "c": "Why is it slow? › Network, or click the Network widget"
+  },
+  "Il tuo Mocha in un file": {
+   "n": "Your Mocha in a file",
+   "d": "Looks, widgets, shortcuts and preferences in a single file, to bring back on another PC or after a new installation. Passwords and keys are left out, and you can go back to how it was.",
+   "c": "Restore Mocha OS › Save, or in Hover “save my mocha”"
+  },
+  "Detta ovunque": {
+   "n": "Dictate anywhere",
+   "d": "You speak and the text appears where you are writing, in any app. “New line” starts a new line. All on the PC, nothing is saved.",
+   "c": "Windows + Alt + D, or “dictate” in Hover. Again to finish"
+  },
+  "Sottotitoli dal vivo": {
+   "n": "Live captions",
+   "d": "Writes at the bottom what is heard from the PC, in Italian and other languages. Everything stays on the PC, nothing is saved.",
+   "c": "Menu, Hover “captions” or Island › Shortcuts. Again to turn off"
+  },
+  "Cattura lunga": {
+   "n": "Long capture",
+   "d": "The page scrolls by itself and becomes a single image, or a PDF cut between one line and the next.",
+   "c": "Hover “long capture” or Island › Shortcuts, then the pointer on the page"
+  },
+  "Trasmetti alla TV": {
+   "n": "Cast to TV",
+   "d": "The PC screen on a nearby TV, without a cable.",
+   "c": "Menu or Hover “cast”"
+  },
+  "Custodia": {
+   "n": "Backup",
+   "d": "Encrypted copies of Documents, Pictures, Desktop and Mocha OS's looks on an external disk. When you connect it, the copy starts by itself. A lost or damaged file comes back from an earlier day, without overwriting anything.",
+   "c": "Menu › Backup, Settings › System, or right-click a file › Previous versions…"
+  },
+  "Telefono": {
+   "n": "Phone",
+   "d": "One window for the phone: screen and control from the PC (iPhone or Android), photos, files, links and text, and you choose which phones may control the PC. You connect by scanning a code, without an app, and on the iPhone it stays as an icon on the Home Screen. It only works on the home network and never with the screen locked.",
+   "c": "Menu › Phone, or Settings › Network and Internet"
+  },
+  "Perché è lento?": {
+   "n": "Why is it slow?",
+   "d": "What is using the PC right now, with Pause, Resume and Close.",
+   "c": "Windows + Esc"
+  },
+  "Pulizia": {
+   "n": "Cleanup",
+   "d": "Frees disk space, showing first what it removes; it never starts by itself.",
+   "c": "Menu › Cleanup"
+  },
+  "Attività": {
+   "n": "Activities",
+   "d": "Work, Study, Evening: each one opens its apps and sets the right mode.",
+   "c": "Windows + Alt+W"
+  },
+  "Tempo d'uso e riepilogo": {
+   "n": "Screen time and summary",
+   "d": "How much you use each app, day by day, and the week's summary on Sunday evening.",
+   "c": "Menu › Screen time"
+  },
+  "Il tuo Mocha": {
+   "n": "Your Mocha",
+   "d": "The year in numbers, one card at a time.",
+   "c": "Menu › Your Mocha"
+  },
+  "Cattura e registrazione": {
+   "n": "Capture and recording",
+   "d": "A screenshot of an area, or a video of just the frame you choose; the island shows the time and “Stop”.",
+   "c": "Windows + R to record, Control Center"
+  },
+  "Impostazioni Mocha OS": {
+   "n": "Mocha OS Settings",
+   "d": "System settings rewritten in Mocha's style: network, Bluetooth, sound, screens, power, keyboard, printers, notifications, Mocha AI. 48 pages that used to be KDE's have the same style.",
+   "c": "Windows + I, or the “M” icon in the dock"
+  },
+  "Chiedi a Mocha AI": {
+   "n": "Ask Mocha AI",
+   "d": "An assistant that answers and acts on the PC (open, search, set). It uses your Claude subscription, or other providers. It works even without an AI connected, with the ready-made actions: F1 shows the list.",
+   "c": "Windows + X, or “? question” in Hover"
+  },
+  "Mocha Lens": {
+   "n": "Mocha Lens",
+   "d": "Select a piece of the screen and ask what it is: explain, translate, extract the text.",
+   "c": "Windows + Shift+X"
+  },
+  "Comandi senza IA": {
+   "n": "Commands without AI",
+   "d": "Simple requests (“open Firefox and turn on night light”) are carried out at once on the PC, without a connection.",
+   "c": "Hover, island, Mocha AI"
+  },
+  "Riassumi, traduci, correggi": {
+   "n": "Summarize, translate, correct",
+   "d": "When you copy a long text, the island offers to summarize, translate or correct it.",
+   "c": "Automatic from the clipboard"
+  },
+  "Gioco automatico": {
+   "n": "Automatic game mode",
+   "d": "When a Steam game starts, the PC switches to Game mode (performance, no notifications) and goes back afterwards.",
+   "c": "Automatic"
+  },
+  "Profili per app": {
+   "n": "App profiles",
+   "d": "OBS, video calls and Kodi set the right mode by themselves.",
+   "c": "Automatic"
+  },
+  "Orari": {
+   "n": "Times",
+   "d": "Focus on weekdays from 9 to 13, Relax in the evening from 22.",
+   "c": "Studio › Mode"
+  },
+  "Scaricati in ordine": {
+   "n": "Downloads tidied up",
+   "d": "Downloads are put into folders by type; it never deletes anything and skips files in use (the wallpaper, for example).",
+   "c": "Automatic"
+  },
+  "Pause gentili": {
+   "n": "Gentle breaks",
+   "d": "After a long time at the PC, a discreet invitation to take a break.",
+   "c": "Automatic"
+  },
+  "Acqua e pause": {
+   "n": "Water and breaks",
+   "d": "Two gentle reminders, off until you turn them on: drink a glass and stand up for a moment. They stay quiet during films, games and full screen.",
+   "c": "Quick settings › Water and breaks"
+  },
+  "Privacy": {
+   "n": "Privacy",
+   "d": "A pill tells you when the microphone or webcam is in use.",
+   "c": "Automatic"
+  },
+  "Cuffie e chiavette": {
+   "n": "Headphones and USB sticks",
+   "d": "Bluetooth headphones connected: the audio moves there. USB stick inserted: a card with what it contains.",
+   "c": "Automatic"
+  },
+  "Promemoria": {
+   "n": "Reminders",
+   "d": "“Remind me tomorrow at 9 to …” from Hover; a notice at the right time and in the calendar.",
+   "c": "Hover or the Reminders widget"
+  },
+  "Guardiano degli aggiornamenti": {
+   "n": "Update guardian",
+   "d": "After a system or Steam update, it puts back by itself what Mocha had customized.",
+   "c": "Automatic"
+  },
+  "Mocha Giochi": {
+   "n": "Mocha Games",
+   "d": "The Steam library in full screen, with covers.",
+   "c": "Windows + Shift+G"
+  },
+  "Mocha TV": {
+   "n": "Mocha TV",
+   "d": "Games, streaming (YouTube, RaiPlay, Twitch, Netflix, Prime…) and videos in full screen, to use with a controller from the sofa.",
+   "c": "Menu › Mocha TV"
+  },
+  "Telefono come telecomando": {
+   "n": "Phone as a remote",
+   "d": "Scan a code on the TV and the phone becomes remote control, touchpad and keyboard, for passwords too.",
+   "c": "Mocha TV › Use the phone"
+  },
+  "Tema Steam Mocha": {
+   "n": "Mocha theme for Steam",
+   "d": "Steam in Mocha's colors, in Big Picture and the store too.",
+   "c": "Steam › Settings › Themes"
+  },
+  "Programmi Windows": {
+   "n": "Windows programs",
+   "d": "Drag in an .exe or .msi and install it. A window shows your Windows programs, with Open, Open folder and Uninstall. They only see the folders you allow.",
+   "c": "Double-click an .exe, or “Windows programs” in the menu"
+  },
+  "Menu di Dolphin": {
+   "n": "Dolphin menu",
+   "d": "Right-click a file: set as wallpaper, convert, shrink, extract the text (OCR), share with the phone, ask Mocha AI, PDF tools.",
+   "c": "Right-click in Dolphin"
+  },
+  "Anteprima veloce": {
+   "n": "Quick look",
+   "d": "Space on a file to see it at once; arrows for the files next to it.",
+   "c": "Space in Dolphin"
+  },
+  "Rinomina intelligente": {
+   "n": "Smart rename",
+   "d": "Renames many files together, with a preview.",
+   "c": "Right-click › Rename"
+  },
+  "Integrazione iPhone": {
+   "n": "iPhone integration",
+   "d": "Send files, open links, share the clipboard. With “Screen” you see the iPhone on the PC and control it with mouse and keyboard.",
+   "c": "Control Center › iPhone"
+  },
+  "Sicurezza e rete": {
+   "n": "Security and network",
+   "d": "Blocking of ads and harmful sites (with allowed sites), firewall, phone, AirPlay, remote access, automatic security updates and file backups, all with switches.",
+   "c": "Studio › Security and network"
+  },
+  "Password di sistema Mocha": {
+   "n": "Mocha system password",
+   "d": "The password request for administrator permissions is a Mocha glass card, with photo, clear errors and details. If it ever fails to start, KDE's comes back.",
+   "c": "Automatic"
+  },
+  "Portafoglio silenzioso": {
+   "n": "Silent wallet",
+   "d": "The password wallet (Wi-Fi, apps) opens when you sign in and asks for nothing more.",
+   "c": "Automatic"
+  },
+  "Mocha Store": {
+   "n": "Mocha Store",
+   "d": "One store for Fedora apps, Flathub and GitHub projects, with installs and updates.",
+   "c": "Dock › Mocha Store"
+  },
+  "Check-up": {
+   "n": "Check-up",
+   "d": "Checks the state of the PC (disk, updates, services) and suggests fixes.",
+   "c": "Studio › Check-up"
+  },
+  "Istantanee": {
+   "n": "Snapshots",
+   "d": "Pictures of the system before updates, to go back if something goes wrong.",
+   "c": "Automatic"
+  },
+  "Prestazioni": {
+   "n": "Performance",
+   "d": "Compressed memory, a responsive scheduler for games, power profiles for each mode, periodic disk checks.",
+   "c": "Automatic"
+  },
+  "App essenziali": {
+   "n": "Essential apps",
+   "d": "Duplicate or technical entries (Wine, debugging tools, live disk installer) are hidden from the menu; they stay installed.",
+   "c": "bash ~/.local/share/mochaglass-fixes/app-nascoste.sh --ripristina to bring them back"
+  },
+  "Avvio Mocha OS": {
+   "n": "Mocha OS startup",
+   "d": "“Mocha OS” boot menu, logo at power-on, loading screen and a farewell animation at shutdown.",
+   "c": "Automatic"
+  },
+  "Schermata di blocco": {
+   "n": "Lock screen",
+   "d": "Large adjustable clock, pill-shaped password field, weather and music; when idle it becomes an “ambient” screen.",
+   "c": "Windows + L · Studio › Lock screen"
+  },
+  "Schermata di accesso": {
+   "n": "Sign-in screen",
+   "d": "After a restart, the same graphics as the lock screen; it follows by itself when you change clock, colors or wallpaper.",
+   "c": "sudo bash ~/.local/share/mochaglass-fixes/mattina.sh"
+  },
+  "Benvenuto": {
+   "n": "Welcome",
+   "d": "A guide at the first start, with the most useful things to know.",
+   "c": "Menu › Welcome to Mocha OS"
+  },
+  "Funzioni e novità": {
+   "n": "Features and what's new",
+   "d": "This page: all the features with search and filters, the record of changes version by version and the commands still to run.",
+   "c": "~/Documenti/Mocha Glass/Mocha OS - Funzioni e novità.html"
+  },
+  "Driver": {
+   "n": "Drivers",
+   "d": "Connected devices with their state (works / no driver) and the recommended drivers. Or describe a device (“8BitDo Ultimate”, “Epson printer”, “G29 wheel”) and search Fedora, RPM Fusion, manufacturers' firmware and community projects, with the results sorted by type. Installs with one click; tells you by itself at sign-in if something important is missing (NVIDIA drivers, for example).",
+   "c": "Menu › Drivers, or Hover: “drivers”"
+  },
+  "Memoria grafica": {
+   "n": "Graphics memory",
+   "d": "You decide how much RAM the AMD integrated graphics may take: Automatic (half), More graphics, Maximum, or the exact value under “Advanced options”. Shows how much it uses now and how much the BIOS reserves. Applies from the next restart; the first time it must be turned on with the password.",
+   "c": "Settings › System › Graphics memory"
+  },
+  "Widget Rete": {
+   "n": "Network widget",
+   "d": "Download and upload speed in real time with a graph of the last minute, network name and Wi-Fi signal. Tells you if you are offline or the Wi-Fi is weak.",
+   "c": "Mocha Studio › Desktop widgets › Network"
+  },
+  "Widget Conto alla rovescia": {
+   "n": "Countdown widget",
+   "d": "How many days are left until holidays (Christmas, Easter, mid-August…) and your own dates: press “+” and type “12/03 Anna's birthday”. It reminds you the day before and on the day.",
+   "c": "Mocha Studio › Desktop widgets › Countdown"
+  },
+  "Sei lingue": {
+   "n": "Six languages",
+   "d": "Mocha OS speaks English, Italian, Spanish, German, French and Brazilian Portuguese: windows, widgets, Hover, dictation, lock and sign-in screens and boot menu. The choice applies from the next sign-in.",
+   "c": "Welcome, or Settings › System"
+  }
+ }
+}

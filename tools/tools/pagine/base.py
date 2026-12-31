@@ -245,7 +245,7 @@ def minuti(sec):
     m = sec // 60
     if m < 60:
         return trad("1 minuto") if m == 1 else trad("%d minuti") % m
-    return "1 ora" if m == 60 else (trad("%d ore") % (m // 60) if m % 60 == 0 else "%d h %02d min" % (m // 60, m % 60))
+    return trad("1 ora") if m == 60 else (trad("%d ore") % (m // 60) if m % 60 == 0 else trad("%d h %02d min") % (m // 60, m % 60))
 
 
 def dimensione(n):

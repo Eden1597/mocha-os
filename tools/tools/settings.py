@@ -221,7 +221,7 @@ class Api(Pagine):
             import ai
             s["ai"] = ai.status()
             s["aiNome"] = ai.nome(s["ai"])
-            s["aiProviders"] = ([{"id": "code", "name": "Claude · abbonamento"}, {"id": "api", "name": trad("Claude · chiave API")}]
+            s["aiProviders"] = ([{"id": "code", "name": trad("Claude · abbonamento")}, {"id": "api", "name": trad("Claude · chiave API")}]
                                 + [{"id": k, "name": v["name"]} for k, v in ai.PROVIDERS.items()])
         except Exception:
             s["ai"] = {"sdk": False, "key": False}
@@ -234,7 +234,7 @@ class Api(Pagine):
         s["wifi"] = s["wific"] and sh("nmcli", "radio", "wifi") == "enabled"
         act = [l.split(":") for l in sh("nmcli", "-t", "-f", "NAME,TYPE", "con", "show", "--active").splitlines()]
         net = [a for a in act if len(a) >= 2 and a[1] in ("802-11-wireless", "802-3-ethernet")]
-        s["net"] = (net[0][0] + (" (cavo)" if net[0][1] == "802-3-ethernet" else "")) if net else trad("Non connesso")
+        s["net"] = (net[0][0] + (trad(" (cavo)") if net[0][1] == "802-3-ethernet" else "")) if net else trad("Non connesso")
         s["btc"] = any(x.startswith("hci") for x in _nomi("/sys/class/bluetooth")) or _rfkill_bt()      # senza Bluetooth nel PC bluetoothctl non risponde mai
         s["bt"] = any(x.startswith("hci") for x in _nomi("/sys/class/bluetooth")) and "Powered: yes" in sh("bluetoothctl", "show")
         s["btDevices"] = len([l for l in sh("bluetoothctl", "devices", "Connected").splitlines() if l.startswith("Device")]) if s["bt"] else 0

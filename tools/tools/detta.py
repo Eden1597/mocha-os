@@ -15,14 +15,22 @@ import threading
 
 import core
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import LINGUA, trad  # noqa: E402
 
 TERMINALI = ("kitty", "konsole", "yakuake", "alacritty", "foot", "ghostty", "ptyxis", "wezterm", "xterm", "terminal")
 PID = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mocha-detta.pid")
 VOCE = os.path.join(core.HOME, ".local/share/mochaglass-ai/voce.py")
 # solo dette da sole fra due pause o in coda: «vado a capo» resta com'è
-A_CAPO = re.compile(r"[\s,.;:]*(?:^|(?<=[,.;:]\s)|(?<=[,.;:]))(?:a capo|nuova riga|vai a capo)\b[\s,.;:]*", re.I)
-PARAGRAFO = re.compile(r"[\s,.;:]*(?:^|(?<=[,.;:]\s)|(?<=[,.;:]))nuovo paragrafo\b[\s,.;:]*", re.I)
+PAROLE = {"it": ("a capo|nuova riga|vai a capo", "nuovo paragrafo"), "en": ("new line|newline", "new paragraph"),
+          "es": ("nueva línea|salto de línea", "nuevo párrafo|punto y aparte"), "de": ("neue zeile", "neuer absatz"),
+          "fr": ("à la ligne|nouvelle ligne", "nouveau paragraphe"), "pt_BR": ("nova linha", "novo parágrafo")}
+
+
+def comando(parole):
+    return re.compile(r"[\s,.;:]*(?:^|(?<=[,.;:]\s)|(?<=[,.;:]))(?:%s)\b[\s,.;:]*" % parole, re.I)
+
+
+A_CAPO, PARAGRAFO = map(comando, PAROLE[LINGUA])
 
 
 def sistema(t):

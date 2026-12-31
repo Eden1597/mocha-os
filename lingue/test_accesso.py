@@ -141,3 +141,51 @@ def test_installa_e_torna_indietro(tmp_path, pacchetto):
     assert e.returncode == 0, e.stdout + e.stderr
     assert foto(r) == prima
     assert lancia("--indietro").returncode == 1
+
+
+def test_chi_aggiorna_riceve_le_scritte_del_menu(sync, tmp_path):
+    m = prove[-1]
+    nuovo, menu = tmp_path / "pacchetto", tmp_path / "menu"
+    shutil.copytree(os.path.join(REPO, "setup/iso/avvio/grub/mochaglass"), nuovo)
+    shutil.copytree(os.path.join(REPO, "setup/pacchetto/avvio-1.0"), menu)
+    m.scritte_menu(str(nuovo), str(menu))
+    assert foto(menu)["theme.txt"] == foto(nuovo)["theme.txt"] and foto(menu)["sfondo.png"] == foto(nuovo)["sfondo.png"]
+    tedesco = m.traduci((menu / "theme.txt").read_text(), "/boot/grub2/themes/mochaglass/theme.txt", 3)
+    (menu / "theme.txt").write_text(tedesco)
+    m.scritte_menu(str(nuovo), str(menu))                # già a posto, in un'altra lingua: non si tocca
+    assert (menu / "theme.txt").read_text() == tedesco
+    m.scritte_menu(str(nuovo), str(tmp_path / "manca"))
+
+
+def test_i_menu_seguono_la_lingua_senza_rifare_l_avvio(tmp_path):
+    """boot-sync.sh con un generatore finto: accento invariato, lingua cambiata."""
+    casa, ply, grub, efi = (tmp_path / n for n in ("casa", "temi/mochaglass", "grub", "efi"))
+    fissi = casa / ".local/share/mochaglass-fixes/boot"
+    for d in (fissi, casa / ".local/share/mochaglass-accent", ply, grub, efi / "icone"):
+        d.mkdir(parents=True)
+    (casa / ".local/share/mochaglass-accent/current").write_text("#dfaa90\n")
+    (ply / ".accent").write_text("#dfaa90\n")
+    (efi / ".mochaos-menu").touch()
+    (grub / "theme.txt").write_text('title-text: ""\n')
+    (fissi / "make-boot-theme.py").write_text("""import os, sys
+q = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build")
+assert sys.argv[1:] == ["#dfaa90", "--menu"]
+for f in ("grub/mochaglass/sfondo.png", "refind/sfondo.png", "refind/icone/func_reset.png", "refind/icone/finta.png"):
+    os.makedirs(os.path.dirname(os.path.join(q, f)), exist_ok=True)
+    open(os.path.join(q, f), "wb").write(b"no" if "finta" in f else b"\\x89PNG\\r\\n\\x1a\\nnuova")
+""")
+    lingua = tmp_path / "lingua.env"
+    amb = dict(os.environ, MG_TEST="1", MG_CASA=str(casa), PLY_DIR=str(ply), GRUB_DIR=str(grub), MOUSE_DIR=str(efi),
+               LINGUA_ENV=str(lingua), SEGNO=str(tmp_path / "stato/lingua"))
+
+    def lancia():
+        return subprocess.run(["bash", os.path.join(REPO, "avvio-sorgenti/boot-sync.sh")], env=amb, capture_output=True, text=True).stdout
+    lingua.write_text("LANG=de_DE.UTF-8\nLANGUAGE=de\n")
+    assert "nella lingua scelta (de)" in lancia()
+    assert sorted(os.listdir(efi / "icone")) == ["func_reset.png"] and (efi / "sfondo.png").exists() and (grub / "sfondo.png").exists()
+    tema = (grub / "theme.txt").read_text()
+    assert tema.count("+ label") == 2 and '"Scegli cosa avviare"' in tema
+    assert "niente da rifare" in lancia()
+    lingua.write_text("LANG=fr_FR.UTF-8\nLANGUAGE=fr\n")
+    assert "nella lingua scelta (fr)" in lancia()
+    assert (grub / "theme.txt").read_text() == tema and os.listdir(ply) == [".accent"]

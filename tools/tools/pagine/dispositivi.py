@@ -67,7 +67,7 @@ def rimovibili(b):
                 except Errore:
                     pass
             return trad("Puoi staccare «%s».") % nome
-        sotto = dimensione(bl.get("Size", 0)) + (" · aperto" if dove else " · chiuso")
+        sotto = dimensione(bl.get("Size", 0)) + " · " + (trad("aperto") if dove else trad("chiuso"))
         b.voce("d" + p, nome, sotto, "drive-removable-media-symbolic",
                [("apri", trad("Apri"), (lambda _, d=dove: sh("xdg-open", d[0]) and None) if dove else apri)] + ([("via", trad("Rimuovi"), smonta)] if dove else []))
 
@@ -133,7 +133,7 @@ def audio(b):
                 if uno == "sink" and len(ch) == 2:
                     c.cursore("bil", trad("Bilanciamento"), trad("0 è al centro, a sinistra i valori negativi"), round(d.get("balance", 0) * 100), -100, 100, 10,
                               lambda v: fai("pactl", "set-sink-volume", n, "%d%%" % (vol * min(1, 1 - v / 100)), "%d%%" % (vol * min(1, 1 + v / 100))) and None)
-            b.voce(uno + n, nome_audio(d), " · ".join(x for x in (trad("In uso") if n == pred else "", "muto" if d.get("mute") else "") if x), "audio-speakers-symbolic" if uno == "sink" else "audio-input-microphone-symbolic",
+            b.voce(uno + n, nome_audio(d), " · ".join(x for x in (trad("In uso") if n == pred else "", trad("muto") if d.get("mute") else "") if x), "audio-speakers-symbolic" if uno == "sink" else "audio-input-microphone-symbolic",
                    [] if n == pred else [("usa", trad("Usa"), lambda _, n=n, uno=uno: fai("pactl", "set-default-" + uno, n) and None)], det, forte=n == pred)
     schede = pactl("cards")
     b.sezione(trad("Schede"), trad("Il profilo decide come lavora la scheda: per le cuffie Bluetooth, musica di qualità oppure microfono acceso."))
@@ -196,6 +196,6 @@ def stampanti(b):
         if miei:
             az.append(("svuota", trad("Annulla le stampe"), lambda _, n=n: (fai("cancel", "-a", n), trad("Stampe annullate."))[1], {"conferma": trad("I documenti in coda non verranno stampati.")}))
         az.append(("prova", trad("Pagina di prova"), lambda _, n=n: fai("lp", "-d", n, "/usr/share/cups/data/testprint", errore=trad("La stampante non ha accettato la prova")) and trad("Prova inviata.")))
-        b.voce("p" + n, n.replace("_", " "), " · ".join(x for x in (trad("Predefinita") if n == pred else "", "ferma" if ferma else "", trad("%d in coda") % len(miei) if miei else "") if x),
+        b.voce("p" + n, n.replace("_", " "), " · ".join(x for x in (trad("Predefinita") if n == pred else "", trad("ferma") if ferma else "", trad("%d in coda") % len(miei) if miei else "") if x),
                "printer-symbolic", az, forte=n == pred)
     b.voce("agg", trad("Aggiungi una stampante"), trad("La procedura guidata di KDE cerca i driver giusti"), "list-add-symbolic", [("vai", trad("Aggiungi…"), lambda _: ("kde", "kcm_printer_manager"))])

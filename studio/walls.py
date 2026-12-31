@@ -7,13 +7,13 @@ Plasma; accento e lockscreen seguono da soli (segnale wallpaperChanged)."""
 import hashlib, importlib.util, json, os, re, subprocess
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
-from lingua import cartella_sfondi, trad  # noqa: E402
+from lingua import cartella_sfondi, trad, voce  # noqa: E402
 
 H = os.path.expanduser("~")
 ACC = os.path.join(H, ".local/share/mochaglass-accent")
 SPAN_DIR = os.path.join(ACC, "span")
 GALLERY_DIRS = [("Mocha OS", os.path.join(H, ".local/share/mochaglass-sfondi")),
-                ("Immagini/Sfondi", cartella_sfondi()),
+                ("/".join(cartella_sfondi().rsplit("/", 2)[1:]), cartella_sfondi()),
                 (trad("I miei sfondi"), os.path.join(H, ".local/share/wallpapers")),
                 (trad("Sfondi KDE"), "/usr/share/wallpapers")]
 EXT = (".jpg", ".jpeg", ".png", ".webp", ".avif", ".jxl")
@@ -168,6 +168,10 @@ def assign_js(assign):
 
 
 def _pretty(name):
+    m = re.fullmatch(r"Mocha OS - ([^()]+?)(?: \((esteso|verticale)\))?\.\w+", name)
+    if m:                                       # quelli di Mocha OS: il nome del file è in italiano, quello mostrato no
+        n = trad({"Lago all alba": "Lago all'alba", "Caffe e latte": "Caffè e latte"}.get(m.group(1), m.group(1)))
+        return n + (" (%s)" % (trad("esteso") if m.group(2) == "esteso" else trad("verticale")) if m.group(2) else "")
     name = re.sub(r"[-_]+", " ", os.path.splitext(name)[0]).strip()
     return name[:1].upper() + name[1:]
 
@@ -187,7 +191,7 @@ def gallery(dirs=GALLERY_DIRS):
                 name = os.path.basename(root)
                 try:
                     with open(os.path.join(root, "metadata.json")) as fh:
-                        name = json.load(fh)["KPlugin"]["Name"]
+                        name = voce(json.load(fh)["KPlugin"], "Name", name)
                 except (OSError, ValueError, KeyError):
                     pass
                 items.append({"path": root.rstrip("/") + "/", "file": f, "name": name, "group": group})

@@ -13,8 +13,12 @@ import libcalamares
 BOOT = "BC13C2FF-59E6-4262-A352-B275FD6F7172"
 
 
+NOME = {"it": "Controllo il disco", "en": "Checking the disk", "es": "Comprobando el disco", "de": "Laufwerk wird geprüft",
+        "fr": "Vérification du disque", "pt": "Verificando o disco"}
+
+
 def pretty_name():
-    return "Controllo il disco"
+    return next((NOME[c] for c in libcalamares.utils.gettext_languages() if c in NOME), NOME["en"])
 
 
 def di_sistema(nome):

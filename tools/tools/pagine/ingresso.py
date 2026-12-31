@@ -260,7 +260,7 @@ def scorciatoie(b):
             def cambia(v, comp=comp, nomec=nomec, az=az, nome=nome, ora=ora):
                 imposta_scorciatoia(comp, nomec, az, nome, [scorciatoia_da(v)] + ora[1:])
                 return trad("«%s» ora è %s.") % (nome, tasto_leggibile([scorciatoia_da(v)]))
-            r = b._riga("tasti", comp + "|" + az, nome, "", cambia, valore=" oppure ".join(tasto_leggibile([c]) for c in ora) or trad("Nessuna"), azioni=[])
+            r = b._riga("tasti", comp + "|" + az, nome, "", cambia, valore=trad(" oppure ").join(tasto_leggibile([c]) for c in ora) or trad("Nessuna"), azioni=[])
             for n, t, codici, mostra in (("pred", trad("Predefinita"), pred, sorted(ora) != sorted(pred)), ("via", trad("Togli"), [], bool(ora))):
                 if mostra:
                     ident = comp + "|" + az + "/" + n

@@ -21,7 +21,7 @@ Presentation {
         width: Math.min(p.width - 40, avviso.implicitWidth + 32); height: avviso.height + 16; radius: 16; color: "#e6181825"
         Text { id: avviso; anchors.centerIn: parent; width: Math.min(implicitWidth, p.width - 72); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
             color: "#cdd6f4"; font.family: "Inter"; font.pixelSize: 13
-            text: "Basato su Fedora Linux, ma non fornito né assistito dal Progetto Fedora. Fedora originale: fedoraproject.org" } }
+            text: qsTr("Based on Fedora Linux, but not provided or supported by the Fedora Project.") + " " + qsTr("Original Fedora") + ": fedoraproject.org" } }
     function onActivate() { p.n = 0 }
     function onLeave() {}
 }

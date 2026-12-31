@@ -292,7 +292,7 @@ def main(cmd, args):
     if not args or args[0] == "elenco":
         for i in core.load_json(FILE, []):
             if not i.get("done"):
-                print(datetime.datetime.fromtimestamp(i["at"]).strftime("%d/%m %H:%M"),
+                print(datetime.datetime.fromtimestamp(i["at"]).strftime(trad("%d/%m %H:%M")),
                       i["text"] + (" (%s)" % i["ogni"].get("detto", trad("si ripete")) if i.get("ogni") else ""), sep="\t")
         return 0
     if args[0] == "fatto" and len(args) > 1:

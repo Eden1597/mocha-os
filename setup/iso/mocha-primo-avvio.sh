@@ -18,7 +18,12 @@ post_transaction::::/usr/bin/sh -c [\ -n\ "${tmp.snapper_pre_number}"\ ]\ &&\ sn
 ACT
     [ -f /etc/dnf/libdnf5-plugins/actions.conf ] && sed -i 's/^enabled *=.*/enabled = 1/' /etc/dnf/libdnf5-plugins/actions.conf
     systemctl enable --now snapper-cleanup.timer
-    snapper --no-dbus -c root create -c number -u important=yes -d "Appena installato"
+    # il nome del primo punto di ripristino nella lingua scelta nell'installatore
+    case "$(sed -n 's/^LANG="\{0,1\}\([a-z]*\).*/\1/p' /etc/locale.conf 2>/dev/null)" in
+        it) primo="Appena installato" ;; es) primo="Recién instalado" ;; de) primo="Frisch installiert" ;;
+        fr) primo="Juste après l'installation" ;; pt) primo="Recém-instalado" ;; *) primo="Just installed" ;;
+    esac
+    snapper --no-dbus -c root create -c number -u important=yes -d "$primo"
 fi
 
 # schermata di accesso uguale a quella di blocco del primo utente

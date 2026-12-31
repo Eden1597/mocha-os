@@ -609,8 +609,8 @@ MILLENNIUM_CONF = os.path.join(HOME, ".config/millennium/config.json")
 STEAM_SKIN = {
     "name": "Mocha OS",
     "author": "Mocha OS",
-    "description": "Mocha OS per Steam: palette Catppuccin Mocha su tutte le pagine, accento dagli sfondi, "
-                   "pulsanti a pillola e animazioni morbide (si aggiorna da solo).",
+    "description": trad("Mocha OS per Steam: palette Catppuccin Mocha su tutte le pagine, accento dagli sfondi, "
+                        "pulsanti a pillola e animazioni morbide (si aggiorna da solo)."),
     "version": "2.0.0",
     "header_image": "header.png",
     "splash_image": "header.png",
@@ -750,7 +750,7 @@ def kate_theme(acc):
         "TemplateReadOnlyPlaceholder": "#262637", "WordWrapMarker": "#313244",
     }
     data = {"metadata": {"name": "Mocha OS", "revision": 1, "license": "MIT",
-                         "copyright": ["Colori Catppuccin Mocha (MIT), accento di Mocha OS"]},
+                         "copyright": ["Catppuccin Mocha (MIT), Mocha OS"]},
             "text-styles": text_styles, "editor-colors": editor}
     os.makedirs(os.path.dirname(KATE_THEME), exist_ok=True)
     _write_if_changed(KATE_THEME, json.dumps(data, indent=2) + "\n")
@@ -860,8 +860,8 @@ def about_distro(logo=OS_LOGO, rc=ABOUT_RC, base_version=None):
         nostra = 'VERSION="%s"' % mocha_version() in open("/etc/os-release").read().splitlines()
     except OSError:
         nostra = False
-    _write_if_changed(rc, "[General]\nName=Mocha OS\nLogoPath=%s\nVariant=Basato su Fedora Linux %s\n%s"
-                      % (logo, ver, "UseOSReleaseVersion=true\n" if nostra else ""))
+    _write_if_changed(rc, "[General]\nName=Mocha OS\nLogoPath=%s\nVariant=%s\n%s"
+                      % (logo, trad("Basato su Fedora Linux %s") % ver, "UseOSReleaseVersion=true\n" if nostra else ""))
     return True
 
 

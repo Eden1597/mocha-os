@@ -216,17 +216,19 @@ def main():
          and os.path.exists(os.path.join(QUI, "avvio/grub/mochaglass/theme.txt"))),
         ("manca isomd5sum: il controllo della chiavetta si blocca", "isomd5sum" in pacchetti_ks()),
         ("mocha-installa: serve il percorso intero dello schermo", 'WAYLAND_DISPLAY="$XDG_RUNTIME_DIR/' in leggi(os.path.join(QUI, "mocha-installa.sh"))),
-        ("traduzione dell'installatore da rifare (calamares-mocha_it_IT.py)", _piu_nuovo(
-            "calamares/lang/calamares_it_IT.qm", "calamares/branding/mocha/lang/calamares-mocha_it_IT.py",
-            "calamares/lang/calamares_it_IT-3.3.14.ts")),
-        ("manca la password del disco in italiano", os.access(os.path.join(QUI, "avvio/dracut/90mochaos-password/mochaos-password"), os.X_OK)
+        ("traduzioni dell'installatore da rifare (calamares/lang/genera.py)", sh(sys.executable, os.path.join(QUI, "calamares/lang/genera.py"), "--controlla").returncode == 0),
+        ("menu di avvio da rifare (grub/genera.py)", sh(sys.executable, os.path.join(QUI, "grub/genera.py"), "--controlla").returncode == 0),
+        ("la lingua scelta all'avvio non arriva alla sessione di prova", "mocha.lingua=" in leggi(os.path.join(QUI, "grub/grub2-efi.cfg"))
+         and "mocha\\.lingua=" in leggi(os.path.join(QUI, "mocha-live.sh"))),
+        ("il Paese cambierebbe la lingua scelta (geoip in welcome.conf)", not re.search(r"^geoip:", leggi(os.path.join(QUI, "calamares/modules/welcome.conf")), re.M)),
+        ("manca la password del disco nella lingua scelta", os.access(os.path.join(QUI, "avvio/dracut/90mochaos-password/mochaos-password"), os.X_OK)
          and "90mochaos-password" in leggi(KS)),
         ("i marchi di Fedora vanno tolti (generic-logos, generic-release, generic-release-notes)", {"generic-logos", "generic-release", "generic-release-notes",
             "redhat-systemd-presets-desktop"} <= set(pacchetti_ks()) and "\n-fedora-logos\n-fedora-release*\n" in leggi(KS)),
         ("codec coperti da brevetti nella ricetta: li propone il Benvenuto", not [p for p in pacchetti_ks() if "freeworld" in p or p in
             ("intel-media-driver", "gstreamer1-plugins-ugly", "libva-intel-driver", "fdk-aac")]),
-        ("manca l'avviso «non fornito da Fedora» nell'installatore", "Progetto Fedora" in leggi(os.path.join(QUI, "calamares/branding/mocha/show.qml"))
-         and "Progetto Fedora" in leggi(os.path.join(QUI, "calamares/branding/mocha/lang/calamares-mocha_it_IT.py"))),
+        ("manca l'avviso «non fornito da Fedora» nell'installatore", "Fedora Project" in leggi(os.path.join(QUI, "calamares/branding/mocha/show.qml"))
+         and "Progetto Fedora" in leggi(os.path.join(QUI, "calamares/lang/testi.py"))),
         ("la versione non è la stessa dappertutto (VERSIONE, mocha-os.ks, costruisci.sh, branding.desc)", _versioni()),
         ("il menu GRUB non mostra che ci sono altre voci", "scrollbar = true" in leggi(os.path.join(QUI, "avvio/grub/mochaglass/theme.txt"))),
         ("l'installatore resterebbe senza la colonna dei passi", "sidebar: qml" not in leggi(os.path.join(QUI, "calamares/branding/mocha/branding.desc"))
@@ -255,14 +257,6 @@ def _versioni():
     b, c = leggi(os.path.join(QUI, "calamares/branding/mocha/branding.desc")), leggi(os.path.join(QUI, "costruisci.sh"))
     return bool(v) and 'VERSION="%s"' % v in leggi(KS) and 'PRETTY_NAME="Mocha OS %s"' % v in leggi(KS) and 'version:             "%s"' % v in b \
         and set(re.findall(r"Mocha-OS-([\d.]+\d)", c)) == {v} and "--releasever %s " % v in c
-
-
-def _piu_nuovo(fatto, *fonti):
-    try:
-        t = os.path.getmtime(os.path.join(QUI, fatto))
-        return all(os.path.getmtime(os.path.join(QUI, f)) <= t for f in fonti)
-    except OSError:
-        return False
 
 
 def _compila(s, f):

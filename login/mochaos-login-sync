@@ -48,6 +48,13 @@ FRASI = (
     ("Spegni", "Shut down", "Apagar", "Herunterfahren", "Éteindre", "Desligar"),
     ("Si avvia da solo tra %d s", "Starts by itself in %d s", "Se inicia solo en %d s", "Startet von selbst in %d s",
      "Démarre tout seul dans %d s", "Inicia sozinho em %d s"),
+    ("Scegli cosa avviare", "Choose what to start", "Elige qué iniciar", "Wähle, was gestartet wird", "Choisissez quoi démarrer", "Escolha o que iniciar"),
+    ("↑ ↓  scegli    ·    Invio  avvia    ·    E  modifica    ·    C  console",
+     "↑ ↓  choose    ·    Enter  start    ·    E  edit    ·    C  console",
+     "↑ ↓  elegir    ·    Intro  iniciar    ·    E  editar    ·    C  consola",
+     "↑ ↓  wählen    ·    Enter  starten    ·    E  bearbeiten    ·    C  Konsole",
+     "↑ ↓  choisir    ·    Entrée  démarrer    ·    E  modifier    ·    C  console",
+     "↑ ↓  escolher    ·    Enter  iniciar    ·    E  editar    ·    C  console"),
     ("Non spegnere il computer", "Don't turn off the computer", "No apagues el ordenador", "Schalte den Computer nicht aus",
      "N'éteignez pas l'ordinateur", "Não desligue o computador"),
     ("Installo gli aggiornamenti…", "Installing updates…", "Instalando actualizaciones…", "Updates werden installiert…",
@@ -210,9 +217,27 @@ def traduci(testo, percorso, n):
     return "\n".join(righe)
 
 
+def scritte_menu(pacchetto="/usr/share/mochaos/avvio/grub/mochaglass", menu="/boot/grub2/themes/mochaglass"):
+    """Fino alla 1.3 due scritte del menu stavano dentro lo sfondo, in italiano: chi aggiorna riceve lo sfondo senza e il tema che le scrive."""
+    frase = next(r for r in FRASI if r[0] == "Scegli cosa avviare")
+    try:
+        with open(os.path.join(menu, "theme.txt"), encoding="utf-8") as fh:
+            tema = fh.read()
+        if any('"%s"' % f in tema for f in frase):
+            return
+        for nome in ("sfondo.png", "theme.txt"):
+            with open(os.path.join(pacchetto, nome), "rb") as fh:
+                scrivi(os.path.join(menu, nome), fh.read())
+        print("menu di avvio: scritte aggiornate")
+    except FileNotFoundError:
+        pass
+
+
 def avvio(scelta):
     """Menu di avvio, accensione e spegnimento nella stessa lingua. Con il disco cifrato la domanda della password sta
     nell'immagine di avvio: cambia dal prossimo aggiornamento del kernel."""
+    if not os.path.exists("/usr/local/libexec/mochaglass-boot-sync"):       # quello segue anche l'accento e ci pensa da sé
+        scritte_menu()
     base = (scelta or di_sistema()).split("_")[0]
     n = CODICI.index(base if base in CODICI else "en")
     for p in FILE_AVVIO + tuple(f for m in NOMI_AVVIO for f in sorted(glob.glob(m))):

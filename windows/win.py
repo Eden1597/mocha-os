@@ -39,7 +39,7 @@ import threading
 import time
 import zipfile
 sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import cartella_mocha, trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 QUI = os.path.abspath(__file__)
@@ -51,8 +51,8 @@ CASA = os.path.join(DATI, "casa")
 ARRIVO = os.path.join(DATI, "arrivo")
 PRESA = os.path.join(DATI, "presa")
 PORTATILI = os.path.join(DATI, "portatili")
-VISTA = os.path.join(DATI, "Programmi Windows")
-TUE = os.path.join(DATI, "Le tue cartelle")
+VISTA = cartella_mocha(DATI, "Programmi Windows")
+TUE = cartella_mocha(DATI, "Le tue cartelle")
 ICONE = os.path.join(DATI, "icone")
 F_CARTELLE = os.path.join(DATI, "cartelle.json")
 F_FIDATI = os.path.join(DATI, "fidati.json")
@@ -858,7 +858,7 @@ def _riga_nascosta(f, nome, metti):
 def _vista(pp):
     """dati/Programmi Windows: una cartella per programma, col suo nome, più il disco C. È quella che si vede in Dolphin e in P:"""
     os.makedirs(VISTA, exist_ok=True)
-    vuoi = {"Disco C": DISCO_C} if pronto() else {}
+    vuoi = {trad("Disco C"): DISCO_C} if pronto() else {}
     for p in pp:
         if p["cartella"] and os.path.isdir(p["cartella"]):
             n = p["nome"].replace("/", "-").strip(". ") or trad("Programma")
@@ -897,6 +897,7 @@ def segnalibro():
     f = os.path.join(HOME, ".local/share/user-places.xbel")
     if st.get("segnalibro") or not os.path.exists(f):       # il file nasce al primo avvio di Dolphin: si riprova la prossima volta
         return
+    from html import escape
     from urllib.parse import quote
     try:
         with open(f, encoding="utf-8") as h:
@@ -905,9 +906,9 @@ def segnalibro():
             return
         u = "file://" + quote(VISTA)
         if u not in t:
-            voce = (' <bookmark href="%s">\n  <title>Programmi Windows</title>\n  <info>\n   <metadata owner="http://freedesktop.org">\n'
+            voce = (' <bookmark href="%s">\n  <title>%s</title>\n  <info>\n   <metadata owner="http://freedesktop.org">\n'
                     '    <bookmark:icon name="mochaglass-windows"/>\n   </metadata>\n   <metadata owner="http://www.kde.org">\n    <ID>%d/0</ID>\n'
-                    '   </metadata>\n  </info>\n </bookmark>\n' % (u, int(time.time())))
+                    '   </metadata>\n  </info>\n </bookmark>\n' % (u, escape(trad("Programmi Windows")), int(time.time())))
             if "xmlns:bookmark" not in t:
                 voce = voce.replace("<bookmark:icon ", '<bookmark:icon xmlns:bookmark="http://www.freedesktop.org/standards/desktop-bookmarks" ')
             t = t[:t.rindex("</xbel>")] + voce + t[t.rindex("</xbel>"):]

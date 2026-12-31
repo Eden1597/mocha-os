@@ -38,12 +38,12 @@ That is where the name comes from: coffee is an everyday thing, and an operating
 |:--|:--|
 | **Hover** | Finds apps and files, does sums, sets timers and reminders |
 | **Mocha Store** | Apps from Fedora, Flathub and GitHub in one place |
-| **Programmi Windows** (Windows programs) | Installs and opens programs made for Windows |
-| **Salute** (Health) | Tells you how the PC is doing and fixes what it can |
-| **Telefono** (Phone) | Shows your iPhone on the PC screen and exchanges photos and files |
+| **Windows programs** | Installs and opens programs made for Windows |
+| **Health** | Tells you how the PC is doing and fixes what it can |
+| **Phone** | Shows your iPhone on the PC screen and exchanges photos and files |
 | **Mocha AI** | An assistant that answers and acts on the PC, only if you want it |
 | **Mocha TV** | Games, films and series in full screen, from the sofa |
-| **Giornata** (Day) | Appointments, notes and unfinished work on one page |
+| **My day** | Appointments, notes and unfinished work on one page |
 
 <br>
 
@@ -54,9 +54,9 @@ That is where the name comes from: coffee is an everyday thing, and an operating
 ## Learn more
 
 - [Releases](https://github.com/Eden1597/mocha-os/releases): the files to download and what's new in each version
-- [Installation](INSTALL.md): how to install, update and remove it (in Italian)
-- [Changelog](CHANGELOG.md) (in Italian)
-- [Credits](CREDITI.md): the projects it builds on, with authors and licences (in Italian)
+- [Installation](INSTALL.md): how to install, update and remove it
+- [What's new](CHANGELOG.en.md), version by version. The full diary of the work is [in Italian](CHANGELOG.md)
+- [Credits](CREDITS.md): the projects it builds on, with authors and licences
 
 <br>
 

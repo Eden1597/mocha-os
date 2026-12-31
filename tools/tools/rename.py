@@ -54,7 +54,7 @@ def plan(paths, mode, label="", start=1, find="", repl="", dates=None):
         if mode == "data":
             new = dates[p].strftime("%Y-%m-%d %H.%M.%S") + (" " + label.strip() if label.strip() else "") + ext.lower()
         elif mode == "numera":
-            new = "%s %0*d%s" % (label.strip() or "File", digits, start + i, ext.lower())
+            new = "%s %0*d%s" % (label.strip() or trad("File"), digits, start + i, ext.lower())
         elif mode == "pulisci":
             new = clean(stem) + ext.lower()
         elif mode == "sostituisci":

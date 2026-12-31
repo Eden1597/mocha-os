@@ -1,6 +1,16 @@
 [Sound Theme]
-Name=Mocha OS: Legno (notte)
-Comment=Timbro «Legno», sintetizzato per Mocha OS
+Name=Mocha OS: Wood (night)
+Name[it]=Mocha OS: Legno (notte)
+Name[es]=Mocha OS: Madera (noche)
+Name[de]=Mocha OS: Holz (Nacht)
+Name[fr]=Mocha OS : Bois (nuit)
+Name[pt_BR]=Mocha OS: Madeira (noite)
+Comment=“Wood” timbre, synthesized for Mocha OS
+Comment[it]=Timbro «Legno», sintetizzato per Mocha OS
+Comment[es]=Timbre «Madera», sintetizado para Mocha OS
+Comment[de]=Klangfarbe „Holz“, für Mocha OS synthetisiert
+Comment[fr]=Timbre « Bois », synthétisé pour Mocha OS
+Comment[pt_BR]=Timbre “Madeira”, sintetizado para o Mocha OS
 Inherits=ocean,freedesktop
 Directories=stereo
 

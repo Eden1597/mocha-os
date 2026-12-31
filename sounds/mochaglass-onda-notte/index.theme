@@ -1,6 +1,16 @@
 [Sound Theme]
-Name=Mocha OS: Onda (notte)
-Comment=Timbro «Onda», sintetizzato per Mocha OS
+Name=Mocha OS: Wave (night)
+Name[it]=Mocha OS: Onda (notte)
+Name[es]=Mocha OS: Ola (noche)
+Name[de]=Mocha OS: Welle (Nacht)
+Name[fr]=Mocha OS : Vague (nuit)
+Name[pt_BR]=Mocha OS: Onda (noite)
+Comment=“Wave” timbre, synthesized for Mocha OS
+Comment[it]=Timbro «Onda», sintetizzato per Mocha OS
+Comment[es]=Timbre «Ola», sintetizado para Mocha OS
+Comment[de]=Klangfarbe „Welle“, für Mocha OS synthetisiert
+Comment[fr]=Timbre « Vague », synthétisé pour Mocha OS
+Comment[pt_BR]=Timbre “Onda”, sintetizado para o Mocha OS
 Inherits=ocean,freedesktop
 Directories=stereo
 

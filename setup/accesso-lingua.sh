@@ -29,7 +29,8 @@ if [ "${1:-}" = "--indietro" ]; then
     [ -f "$C/fatto" ] || { echo "Nessuna copia da rimettere."; exit 1; }
     if [ -z "$R" ]; then for s in /usr/local/libexec/mochaos-login-sync /usr/libexec/mochaos-login-sync; do [ ! -x "$s" ] || { "$s" "$U" it || true; break; }; done; fi
     while IFS= read -r f; do rm -f "$R$f"; done < "$C/nuovi"
-    cp -a "$C/prima/." "$R/"
+    # un file alla volta: le cartelle (/boot, /boot/efi) hanno permessi loro e non si toccano
+    while IFS= read -r f; do cp -a "$C/prima/$f" "$R/$f" 2>/dev/null || cp "$C/prima/$f" "$R/$f"; done < <(cd "$C/prima" && find . -type f -printf '%P\n')
     ricarica
     rm -rf "${C:?}"
     echo "Schermata di accesso: tornata com'era. Si vede al prossimo riavvio."
@@ -50,9 +51,14 @@ metti() {
     mkdir -p "$R$(dirname "$2")"
     install -m "$3" "$1" "$R$2.nuovo"; mv -f "$R$2.nuovo" "$R$2"; N=$((N + 1))
 }
+# conserva FILE: copia di prima per i file che cambia un altro programma
+conserva() {
+    [ -f "$R$1" ] || return 0
+    [ -e "$C/prima$1" ] || { mkdir -p "$C/prima$(dirname "$1")"; cp -a "$R$1" "$C/prima$1"; }
+}
 N=0; touch "$C/fatto"
 
-echo "1/3  Componenti della schermata"
+echo "1/4  Componenti della schermata"
 while IFS= read -r f; do
     case "$f" in                         # questi li scrive mochaos-login-sync con lo stile dell'utente
         */MochaStyleData.js|*/MochaIsola.js|*/MochaForma.js|*/MochaWeather.js|*/MochaSfondo.js) [ ! -e "$R$QML/$f" ] || continue;;
@@ -61,7 +67,7 @@ while IFS= read -r f; do
     metti "$L/greeter/$f" "$QML/$f" 644
 done < <(cd "$L/greeter" && find . -type f -printf '%P\n' | sort)
 
-echo "2/3  Lingua scelta in Impostazioni"
+echo "2/4  Lingua scelta in Impostazioni"
 T=$(mktemp); trap 'rm -f "$T"' EXIT
 for s in /usr/local/libexec/mochaos-login-sync /usr/libexec/mochaos-login-sync; do
     [ ! -f "$R$s" ] || { metti "$L/mochaos-login-sync" "$s" 755; SYNC=$s; [ "$s" = /usr/libexec/mochaos-login-sync ] || break; }
@@ -72,9 +78,19 @@ metti "$T" /etc/systemd/user/plasma-login.service.d/mocha-lingua.conf 644
 printf '# Mocha OS: segue anche la lingua\n[Path]\nPathChanged=%s/.config/plasma-localerc\n' "$(getent passwd "$U" | cut -d: -f6)" > "$T"
 metti "$T" "/etc/systemd/system/$P.d/lingua.conf" 644
 
-echo "3/3  Allineo la schermata"
+echo "3/4  Allineo la schermata"
 ricarica
 [ -n "$R" ] || "$SYNC" "$U"
+
+echo "4/4  Menu di avvio (fino a un minuto)"
+B=/usr/local/libexec/mochaglass-boot-sync         # c'è solo dove l'avvio segue l'accento
+if [ -f "$R$B" ] && [ -f "$QUI/boot/boot-sync.sh" ]; then
+    metti "$QUI/boot/boot-sync.sh" "$B" 755
+    for f in "$R"/boot/grub2/themes/mochaglass/{sfondo.png,theme.txt} "$R"/boot/efi/EFI/mochaos/*.png "$R"/boot/efi/EFI/mochaos/icone/*.png; do conserva "${f#"$R"}"; done
+    [ -n "$R" ] || "$B" --menu || echo "     I menu restano com'erano; il resto è fatto."
+else
+    echo "     Lo aggiorna già il punto 3."
+fi
 sync
 echo "Fatto: $N file aggiornati. Lingua dell'accesso: $(sed -n 's/^LANGUAGE=//p' "$R$QML/lingua.env" | grep . || echo "quella del sistema")."
 echo "Si vede al prossimo riavvio. Per tornare indietro: sudo bash $QUI/accesso-lingua.sh --indietro"

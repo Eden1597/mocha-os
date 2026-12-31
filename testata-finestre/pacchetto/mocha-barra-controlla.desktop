@@ -1,6 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Mocha OS: controllo della barra delle app
+Name=Mocha OS: app title bar check
+Name[it]=Mocha OS: controllo della barra delle app
+Name[es]=Mocha OS: comprobación de la barra de las apps
+Name[de]=Mocha OS: Prüfung der App-Titelleiste
+Name[fr]=Mocha OS : vérification de la barre des applications
+Name[pt_BR]=Mocha OS: verificação da barra dos apps
 Exec=/usr/bin/mocha-barra controlla
 OnlyShowIn=KDE;
 NoDisplay=true

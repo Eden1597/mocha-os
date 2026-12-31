@@ -54,9 +54,9 @@ Il nome viene da qui: il caffè è una cosa di tutti i giorni, e anche un sistem
 ## Per saperne di più
 
 - [Versioni](https://github.com/Eden1597/mocha-os/releases): i file da scaricare e le novità di ognuna
-- [Installazione](INSTALL.md): come installarlo, aggiornarlo e toglierlo
+- [Installazione](INSTALL.it.md): come installarlo, aggiornarlo e toglierlo
 - [Registro delle modifiche](CHANGELOG.md)
-- [Crediti](CREDITI.md): i progetti su cui si appoggia, con autori e licenze
+- [Crediti](CREDITS.it.md): i progetti su cui si appoggia, con autori e licenze
 
 <br>
 

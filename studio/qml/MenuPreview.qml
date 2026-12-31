@@ -97,7 +97,7 @@ Item {
                 Layout.fillWidth: true; implicitHeight: 124; radius: 20; color: mp.accent
                 Column { x: 16; y: 14; spacing: 3
                     Text { text: Lingua.t("Riprendi"); color: "#11111b"; opacity: 0.82; font.pixelSize: 12 }
-                    Text { text: "Relazione.odt"; color: "#11111b"; font.pixelSize: 22; font.weight: Font.Bold }
+                    Text { text: Lingua.t("Relazione") + ".odt"; color: "#11111b"; font.pixelSize: 22; font.weight: Font.Bold }
                     Item { width: 1; height: 8 }
                     Rectangle { width: apri.implicitWidth + 28; height: 34; radius: 17; color: "#11111b"
                         Text { id: apri; anchors.centerIn: parent; text: Lingua.t("Apri"); color: mp.accent; font.pixelSize: 13; font.weight: Font.DemiBold } } }
@@ -169,7 +169,7 @@ Item {
                       Text { text: "fire"; color: mp.text; font.family: "Inter Display"; font.weight: Font.DemiBold; font.pointSize: mp.v("fontSize", 20) } }
             }
             Repeater {
-                model: [["firefox", "Firefox", Lingua.t("Browser web")], ["org.kde.dolphin", Lingua.t("Firefox (cartella)"), "~/Scaricati"], ["systemsettings", Lingua.t("Firewall"), Lingua.t("Impostazioni")]]
+                model: [["firefox", "Firefox", Lingua.t("Browser web")], ["org.kde.dolphin", Lingua.t("Firefox (cartella)"), "~/" + Lingua.t("Scaricati")], ["systemsettings", Lingua.t("Firewall"), Lingua.t("Impostazioni")]]
                 Item {
                     id: row
                     required property var modelData

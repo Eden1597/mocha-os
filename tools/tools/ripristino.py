@@ -117,7 +117,7 @@ class Api(QObject):
         from PySide6.QtCore import QStandardPaths as Q
         from PySide6.QtWidgets import QFileDialog
         doc = Q.writableLocation(Q.StandardLocation.DocumentsLocation) or core.HOME
-        p, _ = QFileDialog.getSaveFileName(None, trad("Salva il tuo Mocha"), os.path.join(doc, time.strftime("Il mio Mocha %d-%m-%Y.mocha")), FILTRO)
+        p, _ = QFileDialog.getSaveFileName(None, trad("Salva il tuo Mocha"), os.path.join(doc, trad("Il mio Mocha") + time.strftime(" %d-%m-%Y.mocha")), FILTRO)
         if not p:
             self.fatto.emit("", True, "")
             return

@@ -75,3 +75,72 @@ def test_nomi_delle_app_nella_lingua():
     for lang, atteso in (("it_IT", "File -"), ("en_US", "Files X"), ("de_AT", "Dateien -"), ("pt_BR", "Arquivos -"), ("es_ES", "Files -")):
         r = subprocess.run([sys.executable, "-c", prova], cwd=QUI, capture_output=True, text=True, env={"PATH": os.environ["PATH"], "LANG": lang + ".UTF-8"})
         assert r.stdout.strip() == atteso, (lang, r.stdout, r.stderr)
+
+
+# qui il nome italiano è un nome interno, e la traduzione passa da un altro file
+ALTROVE = ("avvio-sorgenti/make-boot-theme.py", "accent/accento_serie.py", "accent/colorazioni.py", "accent/sfondi_gpu.py", "accent/sfondi_mocha.py", "accent/temi_miei.py", "ai/file_pronti.py",
+           "setup/", "docs/", "archivio/", "hover-extra/", "kwin/scripts/", "osd/", "studio/schema_def.py", "studio/studio.py", "studio/qml/Main.qml",
+           "tools/keys.py", "tools/core.py", "widgets/code/hub.py", "plasma/plasmoids/", "lingue/", "lockscreen/shell/")
+
+
+def frasi_nude():
+    """(file, riga, testo): i testi del catalogo scritti nel codice senza passare dalla traduzione."""
+    note = json.load(open(os.path.join(QUI, "en.json"), encoding="utf-8"))
+    note = {k for k, v in note.items() if v != k and re.search(r"^[A-ZÀÈ]|\s|[àèéìòù]", k.strip()) and len(k.strip()) > 2}
+    for radice, cartelle, nomi in os.walk(REPO):
+        cartelle[:] = [c for c in cartelle if not c.startswith(".") and c not in ("__pycache__", "tests", "prove")]
+        for n in nomi:
+            p = os.path.join(radice, n)
+            rel = os.path.relpath(p, REPO)
+            if rel.startswith(ALTROVE) or n.startswith("test_") or n == "Lingua.js" or not n.endswith((".py", ".qml")):
+                continue
+            testo = open(p, encoding="utf-8").read()
+            if n.endswith(".qml"):
+                testo = re.sub(r"(?<![:\"'])//[^\n]*", "", testo)
+                testo = re.sub(r'\bt\(\s*"(?:[^"\\]|\\.)*"', "t(", testo)
+                for i, riga in enumerate(testo.split("\n"), 1):
+                    for m in re.finditer(r'(\w+\s*===?\s*|startsWith\()?"((?:[^"\\]|\\.)*)"(\s*[:\]])?', riga):      # confronti e chiavi: nomi interni
+                        if m[2] in note and not m[1] and not m[3]:
+                            yield rel, i, m[2]
+                continue
+            albero, salta = ast.parse(testo), set()
+            for x in ast.walk(albero):
+                if isinstance(x, ast.Call) and getattr(x.func, "id", getattr(x.func, "attr", "")) in ("trad", "plurale", "in_tutte", "run", "cartella", "cartella_mocha", "join", "f", "compile", "match", "search", "fullmatch", "sub", "emit_signal", "signal_subscribe", "chiama", "split"):
+                    salta |= {id(a) for a in ast.walk(x) if isinstance(a, ast.Constant)}
+                if isinstance(x, (ast.Compare, ast.Subscript)):
+                    salta |= {id(a) for a in ast.walk(x) if isinstance(a, ast.Constant)}
+                if isinstance(x, ast.Dict):
+                    salta |= {id(k) for k in x.keys if k}
+            for x in ast.walk(albero):
+                if isinstance(x, ast.Constant) and isinstance(x.value, str) and x.value in note and id(x) not in salta:
+                    yield rel, x.lineno, x.value
+
+
+def test_nessuna_frase_del_catalogo_senza_traduzione():
+    assert not list(frasi_nude())
+
+
+def test_le_pagine_del_telefono_sono_tutte_tradotte():
+    """Ogni testo visibile di ponte.js, webcam.js e delle due pagine sta in telefono.json, in tutte le lingue."""
+    testi = json.load(open(os.path.join(QUI, "telefono.json"), encoding="utf-8"))
+    assert not [k for k, v in testi.items() if set(v) != set(LINGUE) or not all(v.values())]
+    mancano = []
+    for n in ("ponte.js", "webcam.js"):
+        testo = re.sub(r"(?<![:\"'])//[^\n]*", "", open(os.path.join(REPO, "tools/telefono", n), encoding="utf-8").read())
+        for f in re.findall(r'"([^"\n]*)"', testo):
+            if re.match(r"[A-ZÀÈ][^A-Z]*[ a-zàèéìòù…]{3}", f) and f not in testi and f not in INTERNI:
+                mancano.append((n, f))
+    assert not mancano
+
+
+INTERNI = {"Backspace", "Down", "Left", "Right", "Enter", "Escape", "Esc", "Mocha TV", "NotAllowedError"}
+
+
+def test_i_comandi_della_dettatura_ci_sono_in_ogni_lingua():
+    casi = {"it_IT": "prima, a capo, dopo", "en_US": "prima, new line, dopo", "es_ES": "prima, nueva línea, dopo",
+            "de_DE": "prima, neue Zeile, dopo", "fr_FR": "prima, à la ligne, dopo", "pt_BR": "prima, nova linha, dopo"}
+    for l, frase in casi.items():
+        e = subprocess.run([sys.executable, "-c", "import sys; sys.path[:0] = sys.argv[1:3]; from tools import detta; print(repr(detta.sistema(sys.argv[3])))",
+                            os.path.join(REPO, "tools"), os.path.join(REPO, "lingue"), frase],
+                           env=dict(os.environ, LANGUAGE=l, LANG=l + ".UTF-8"), capture_output=True, text=True)
+        assert e.stdout.strip() == "'prima\\nDopo'", (l, e.stdout, e.stderr)

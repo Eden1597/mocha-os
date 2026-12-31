@@ -100,7 +100,7 @@ def frasi_python():
     """Le frasi scritte dentro trad() e plurale() nei file Python."""
     out = {}
     for radice, cartelle, file in os.walk(REPO):
-        cartelle[:] = [c for c in cartelle if not c.startswith(".") and c not in ("archivio", "mochaglass-lingue", "plasmoids")]
+        cartelle[:] = [c for c in cartelle if not c.startswith(".") and c not in ("archivio", "mochaglass-lingue", "plasmoids", "calamares")]     # l'installatore ha i suoi testi
         for nome in file:
             if not nome.endswith(".py") or nome.startswith("test_"):
                 continue
@@ -169,12 +169,12 @@ def descrizione(testo, tutti, usate, dove):
 
 
 def lanciatori(tutti, usate):
-    """(percorso, contenuto nuovo) dei .desktop e dei metadata.json di Mocha OS."""
+    """(percorso, contenuto nuovo) dei .desktop, dei metadata.json e dei temi di suoni di Mocha OS."""
     for radice, cartelle, file in os.walk(REPO):
         cartelle[:] = sorted(c for c in cartelle if not c.startswith(".") and
-                             c not in ("archivio", "mochaglass-lingue", "predefiniti", "testata-finestre", "luisbocanegra.panel.colorizer", "io.github.daydve.fancytasksng"))
+                             c not in ("archivio", "mochaglass-lingue", "luisbocanegra.panel.colorizer", "io.github.daydve.fancytasksng"))
         for nome in file:
-            if nome.endswith(".desktop") or nome == "metadata.json":
+            if nome.endswith(".desktop") or nome == "metadata.json" or nome == "index.theme" and "/sounds/" in radice + "/":
                 p = os.path.join(radice, nome)
                 yield p, (descrizione if nome == "metadata.json" else lanciatore)(leggi(p), tutti, usate, os.path.relpath(p, REPO))
 

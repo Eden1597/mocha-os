@@ -1,23 +1,28 @@
 #!/bin/bash
 # Mocha OS: allo spegnimento, se il colore d'accento e' cambiato, ridisegna avvio e menu di avvio
-# con l'accento nuovo e rifa' l'immagine di avvio (initramfs).
+# con l'accento nuovo e rifa' l'immagine di avvio (initramfs). Se e' cambiata solo la lingua ridisegna
+# soltanto i menu: li' alcune scritte stanno nelle immagini. "boot-sync.sh --menu" fa solo questa parte.
 # boot-setup.sh lo COPIA in /usr/local/libexec/mochaglass-boot-sync (di root) e lo fa partire
 # dal servizio mochaglass-boot-sync.service quando il sistema si spegne o si riavvia.
 # Sicurezza: il generatore (file dell'utente) gira COME UTENTE; root copia solo immagini PNG
 # controllate e font del menu, e scrive da se' le impostazioni.
-# Per provarlo senza toccare il sistema: MG_TEST=1 PLY_DIR=... GRUB_DIR=... boot-sync.sh
+# Per provarlo senza toccare il sistema: MG_TEST=1 MG_CASA=... PLY_DIR=... GRUB_DIR=... MOUSE_DIR=... LINGUA_ENV=... SEGNO=... boot-sync.sh
 set -u
 U=cristiano
+TEST=${MG_TEST:-0}
 UH=/home/$U
+[ "$TEST" != 1 ] || UH=${MG_CASA:-$UH}
 GEN=$UH/.local/share/mochaglass-fixes/boot/make-boot-theme.py
 BUILD=$UH/.local/share/mochaglass-fixes/boot/build
 PLY_DIR=${PLY_DIR:-/usr/share/plymouth/themes/mochaglass}
 GRUB_DIR=${GRUB_DIR:-/boot/grub2/themes/mochaglass}
-TEST=${MG_TEST:-0}
+MOUSE_DIR=${MOUSE_DIR:-/boot/efi/EFI/mochaos}
+LINGUA_ENV=${LINGUA_ENV:-/usr/share/mochaos/greeter-qml/lingua.env}   # la scrive mochaos-login-sync, di root
+SEGNO=${SEGNO:-/var/lib/mochaos/lingua-menu}
 log() { echo "mochaglass-boot-sync: $*"; }
 
 asuser() {
-    if [ "$(id -u)" = 0 ]; then
+    if [ "$(id -u)" = 0 ] && [ "$TEST" != 1 ]; then
         setpriv --reuid="$U" --regid="$U" --init-groups --reset-env -- env HOME="$UH" "$@"
     else
         "$@"
@@ -28,17 +33,7 @@ asuser() {
 ACC=$(asuser cat "$UH/.local/share/mochaglass-accent/current" 2>/dev/null | head -c 16 | tr -d '[:space:]')
 [[ "$ACC" =~ ^#[0-9a-fA-F]{6}$ ]] || { log "accento non leggibile: lascio l'avvio com'e'"; exit 0; }
 INST=$(cat "$PLY_DIR/.accent" 2>/dev/null | tr -d '[:space:]')
-if [ "${ACC,,}" = "${INST,,}" ]; then
-    log "accento invariato ($ACC): niente da rifare"
-    exit 0
-fi
-log "accento cambiato ($INST -> $ACC): ridisegno l'avvio"
-
-# 1. disegno, come utente
-if ! asuser timeout 180 python3 -I "$GEN" "$ACC" >/dev/null 2>&1; then
-    log "disegno non riuscito: lascio l'avvio com'e'"
-    exit 0
-fi
+LINGUA=$(cat /etc/locale.conf "$LINGUA_ENV" 2>/dev/null | sed -n -E "s/^(LANG|LANGUAGE)=[\"']?([a-z]{2}).*/\2/p" | tail -n 1)
 
 # copia sicura: legge come utente, accetta solo PNG veri (o font .pf2 del menu)
 copy_in() {   # copy_in SORGENTE DESTINAZIONE
@@ -51,6 +46,72 @@ copy_in() {   # copy_in SORGENTE DESTINAZIONE
     esac
     chmod 644 "$tmp"; mv "$tmp" "$2"
 }
+
+refind_nuovo() {   # menu a icone (rEFInd), se c'e'
+    [ -f "$MOUSE_DIR/.mochaos-menu" ] || return 0
+    local f
+    for f in $(asuser ls "$BUILD/refind" 2>/dev/null) $(asuser ls "$BUILD/refind/icone" 2>/dev/null | sed 's|^|icone/|'); do
+        [[ "$f" =~ ^(icone/)?[a-z_-]+\.png$ ]] || continue
+        copy_in "$BUILD/refind/$f" "$MOUSE_DIR/$f" || true
+    done
+}
+
+# prima "Scegli cosa avviare" e i tasti erano dentro lo sfondo di GRUB: ora sono scritte del tema, che
+# mochaos-login-sync mette nella lingua scelta. Qui si aggiungono a un tema che non le ha.
+scritte_grub() {
+    [ -f "$GRUB_DIR/theme.txt" ] && ! grep -q 'top = 93%' "$GRUB_DIR/theme.txt" || return 0
+    cat >> "$GRUB_DIR/theme.txt" <<'EOF'
+
++ label {
+    left = 0
+    top = 27%
+    width = 100%
+    align = "center"
+    font = "Inter Regular 24"
+    color = "#a6adc8"
+    text = "Scegli cosa avviare"
+}
+
++ label {
+    left = 0
+    top = 93%
+    width = 100%
+    align = "center"
+    font = "Inter Regular 20"
+    color = "#6c7086"
+    text = "↑ ↓  scegli    ·    Invio  avvia    ·    E  modifica    ·    C  console"
+}
+EOF
+    [ "$TEST" = 1 ] || [ ! -x /usr/local/libexec/mochaos-login-sync ] || /usr/local/libexec/mochaos-login-sync "$U" || true
+}
+
+segna_lingua() { mkdir -p "${SEGNO%/*}" && echo "$LINGUA" > "$SEGNO"; }
+
+if [ "${ACC,,}" = "${INST,,}" ] || [ "${1:-}" = --menu ]; then
+    if [ "${1:-}" != --menu ] && [ "$LINGUA" = "$(cat "$SEGNO" 2>/dev/null)" ]; then
+        log "accento ($ACC) e lingua ($LINGUA) invariati: niente da rifare"
+        exit 0
+    fi
+    # il resto dell'avvio ha ancora l'accento installato: i menu restano uguali a lui
+    [[ "$INST" =~ ^#[0-9a-fA-F]{6}$ ]] || INST=$ACC
+    if ! asuser timeout 90 python3 -I "$GEN" "$INST" --menu >/dev/null 2>&1; then
+        log "disegno dei menu non riuscito: restano com'erano"
+        [ "${1:-}" != --menu ] || exit 1
+        exit 0
+    fi
+    if [ -d "$GRUB_DIR" ] && copy_in "$BUILD/grub/mochaglass/sfondo.png" "$GRUB_DIR/sfondo.png"; then scritte_grub; fi
+    refind_nuovo
+    segna_lingua
+    log "menu di avvio nella lingua scelta ($LINGUA)"
+    exit 0
+fi
+log "accento cambiato ($INST -> $ACC): ridisegno l'avvio"
+
+# 1. disegno, come utente
+if ! asuser timeout 180 python3 -I "$GEN" "$ACC" >/dev/null 2>&1; then
+    log "disegno non riuscito: lascio l'avvio com'e'"
+    exit 0
+fi
 
 # 2. schermata di caricamento: si prepara in una cartella nuova e si scambia in un colpo
 NEW=$(mktemp -d "${PLY_DIR%/*}/.mochaglass-new-XXXXXX")
@@ -89,16 +150,12 @@ if [ -d "$GRUB_DIR" ]; then
     if [[ "$INST" =~ ^#[0-9a-fA-F]{6}$ ]]; then
         sed -i -E "s/(color *= *\")${INST}\"/\1${ACC}\"/I" "$GRUB_DIR/theme.txt" 2>/dev/null || true
     fi
+    scritte_grub
 fi
 
-# 3b. menu a icone (rEFInd), se c'e': stesse immagini col nuovo accento
-MOUSE_DIR=${MOUSE_DIR:-/boot/efi/EFI/mochaos}
-if [ -f "$MOUSE_DIR/.mochaos-menu" ]; then
-    for f in $(asuser ls "$BUILD/refind" 2>/dev/null) $(asuser ls "$BUILD/refind/icone" 2>/dev/null | sed 's|^|icone/|'); do
-        [[ "$f" =~ ^(icone/)?[a-z_-]+\.png$ ]] || continue
-        copy_in "$BUILD/refind/$f" "$MOUSE_DIR/$f" || true
-    done
-fi
+# 3b. menu a icone: stesse immagini col nuovo accento
+refind_nuovo
+segna_lingua
 
 # 4. immagine di avvio: per il kernel in uso e per quello che partira' al prossimo avvio
 if [ "$TEST" = 1 ]; then

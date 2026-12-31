@@ -23,11 +23,10 @@ import time
 
 import core
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import cartella_mocha, trad  # noqa: E402
 
 CONF = os.path.join(core.CONF, "custodia.json")
 ZITTA = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or core.CONF, "mocha-custodia-apre")
-CARTELLA = "Custodia Mocha"                                 # sul disco esterno
 TIENI = ["--keep-last", "5", "--keep-daily", "14", "--keep-weekly", "8", "--keep-monthly", "12"]
 ESCLUDI = ["node_modules", "__pycache__", ".cache", ".Trash-*", "*.part", "*.crdownload", "SteamLibrary", "steamapps"]
 ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"               # senza I, O, 0, 1: si copia da un foglio
@@ -283,13 +282,18 @@ def _letterale(nome):
     return "".join("\\" + c if c in "\\*?[" else c for c in nome)
 
 
+def sul_disco(dove):
+    """La cartella delle copie sul disco esterno."""
+    return cartella_mocha(dove, "Custodia Mocha")
+
+
 def nome_libero(cartella, nome):
     if not os.path.lexists(os.path.join(cartella, nome)):
         return os.path.join(cartella, nome)
     base, est = os.path.splitext(nome)
     n = 1
     while True:
-        p = os.path.join(cartella, f"{base} (ripreso{'' if n == 1 else ' ' + str(n)}){est}")
+        p = os.path.join(cartella, f"{base} ({trad('ripreso')}{'' if n == 1 else ' ' + str(n)}){est}")
         if not os.path.lexists(p):
             return p
         n += 1
@@ -329,7 +333,7 @@ def copia_ora(avanza=lambda f: None):
     chiave = leggi_chiave(c["disco"])
     if not chiave:
         raise Errore(trad("Nel portafoglio non c'è la chiave: riscrivila dal foglio di recupero"))
-    dep = Deposito(os.path.join(d["dove"], CARTELLA), chiave)
+    dep = Deposito(sul_disco(d["dove"]), chiave)
     cartelle = c.get("cartelle") or cartelle_di_serie()
     try:
         r = dep.copia(cartelle, avanza)
@@ -442,7 +446,7 @@ def foglio(chiave, nome):
     """Il foglio di recupero in PDF, in memoria (/run): si stampa e sparisce allo spegnimento."""
     from PySide6.QtCore import QMarginsF, QRectF, Qt
     from PySide6.QtGui import QFont, QPageLayout, QPageSize, QPainter, QPdfWriter
-    p = os.path.join(os.environ.get("XDG_RUNTIME_DIR", tempfile.gettempdir()), "Foglio di recupero Custodia.pdf")
+    p = os.path.join(os.environ.get("XDG_RUNTIME_DIR", tempfile.gettempdir()), trad("Foglio di recupero Custodia") + ".pdf")
     if os.path.lexists(p):
         os.remove(p)
     os.close(os.open(p, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
@@ -460,7 +464,7 @@ def foglio(chiave, nome):
             (trad("Questa chiave apre le tue copie. Senza, i file salvati non si leggono più: non può recuperarla nessuno. "
              "Tieni il foglio lontano dal disco."), 12, "Inter", QFont.Normal, 30),
             (trad("Su un altro PC con Mocha OS: collega il disco, apri Custodia e scrivi la chiave.\n"
-             "Su un PC qualsiasi: programma restic, cartella «%s» del disco.") % CARTELLA, 12, "Inter", QFont.Normal, 0)):
+             "Su un PC qualsiasi: programma restic, cartella «%s» del disco.") % os.path.basename(sul_disco((collegato(conf()) or {}).get("dove") or "")), 12, "Inter", QFont.Normal, 0)):
         q.setFont(QFont(tipo, punti, peso))
         r = q.drawText(QRectF(0, y, largo, 2000), Qt.TextWordWrap, testo)
         y += r.height() + dopo
@@ -507,13 +511,13 @@ def finestra(percorso=""):
             k = leggi_chiave(c["disco"])
             if not k:
                 raise Errore(trad("Nel portafoglio non c'è la chiave: spegni Custodia e riaccendila col foglio di recupero"))
-            return Deposito(os.path.join(d["dove"], CARTELLA), k)
+            return Deposito(sul_disco(d["dove"]), k)
 
         def _stato(self):
             c = conf()
             lst = dischi()
             for d in lst:
-                d["custodia"] = bool(d["dove"]) and os.path.isfile(os.path.join(d["dove"], CARTELLA, "config"))
+                d["custodia"] = bool(d["dove"]) and os.path.isfile(os.path.join(sul_disco(d["dove"]), "config"))
                 d["spazio"] = "" if not d["dove"] else trad("%d GB liberi") % (d["libero"] // 10**9) if d["libero"] >= 10**9 else trad("%d MB liberi") % (d["libero"] // 10**6)
             self.stato.emit({"accesa": bool(c.get("disco")), "nome": c.get("nome", ""), "ultima": c.get("ultima", 0) * 1000,
                              "completa": c.get("completa", True), "collegato": any(d["uuid"] == c.get("disco") for d in lst), "dischi": lst,
@@ -536,7 +540,7 @@ def finestra(percorso=""):
                     raise Errore(trad("Il disco non c'è più"))
                 d = apri_disco(d)
                 k = pulisci_chiave(chiave) if chiave else nuova_chiave()
-                dep = Deposito(os.path.join(d["dove"], CARTELLA), k)
+                dep = Deposito(sul_disco(d["dove"]), k)
                 if chiave:
                     dep.giorni()                             # la chiave giusta apre, quella sbagliata lo dice qui
                 elif dep.esiste():

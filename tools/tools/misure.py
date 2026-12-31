@@ -112,10 +112,10 @@ def _bella(v, grandezza, stesso=None):
     if grandezza == "peso":
         return (scrivi(v) + " kg") if a >= 1 else scrivi(v * 1000, 0) + " g"
     if grandezza == "volume":
-        return (scrivi(v) + " litri") if a >= 1 else scrivi(v * 1000, 0) + " ml"
+        return trad("%s litri") % scrivi(v) if a >= 1 else scrivi(v * 1000, 0) + " ml"
     if grandezza == "velocità":
         return scrivi(v * 3.6, 0 if a > 3 else 1) + " km/h"
-    return (scrivi(v / 10000) + " ettari") if a >= 10000 else scrivi(v) + " m²"
+    return trad("%s ettari") % scrivi(v / 10000) if a >= 10000 else scrivi(v) + " m²"
 
 
 def _in(v, u):

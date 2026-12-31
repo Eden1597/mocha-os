@@ -10,7 +10,8 @@ class Detta(unittest.TestCase):
     def test_testo(self):
         for detto, scritto in (("Ciao Marco, a capo, ci vediamo domani.", "Ciao Marco\nCi vediamo domani."), ("Vado a capo della fila.", "Vado a capo della fila."),
                                ("Prima parte. Nuovo paragrafo. Seconda parte.", "Prima parte.\n\nSeconda parte."), ("  due   spazi ", "due spazi")):
-            self.assertEqual(detta.sistema(detto), scritto)
+            with mock.patch.object(detta, "A_CAPO", detta.comando(detta.PAROLE["it"][0])), mock.patch.object(detta, "PARAGRAFO", detta.comando(detta.PAROLE["it"][1])):
+                self.assertEqual(detta.sistema(detto), scritto)
 
     def test_terminale(self):
         for uscita, vero in (('s "kitty"', True), ('s "org.kde.konsole"', True), ('s "firefox"', False), ("", False)):

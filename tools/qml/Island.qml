@@ -86,7 +86,7 @@ QtObject {
             short: s.custodia.p > 0 ? Math.round(s.custodia.p * 100) + "%" : "", progress: s.custodia.p > 0 ? s.custodia.p : undefined, busy: !(s.custodia.p > 0),
             actions: [{ label: Lingua.t("Apri"), kind: "custodia-apri", arg: "" }] })
         if (s.download) out.push({ key: "dl", kind: "generic", icon: "folder-download", color: root.acc, busy: true,
-            text: s.download.name, short: "", sub: Lingua.t("Download · %1", s.download.size) + (s.download.count > 1 ? " · altri " + (s.download.count - 1) : ""), actions: [] })
+            text: s.download.name, short: "", sub: Lingua.t("Download · %1", s.download.size) + (s.download.count > 1 ? Lingua.t(" · altri %1", s.download.count - 1) : ""), actions: [] })
         if (s.done) out.push({ key: "done", kind: "fatto", icon: "emblem-ok-symbolic", segno: "download", anima: true, color: Theme.green, text: Lingua.t("Download finito"), sub: s.done.name, short: "",
             actions: [{ label: Lingua.t("Apri"), kind: "open", arg: s.done.path }, { label: Lingua.t("Mostra"), kind: "show", arg: s.done.path }] })
         if (s.music) out.push({ key: "music", kind: "music", icon: "media-playback-start", art: s.music.art, color: root.acc, eq: s.music.playing,
