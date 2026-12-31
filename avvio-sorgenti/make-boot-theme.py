@@ -83,12 +83,7 @@ def grub_background(out, acc):
     if logo:
         args += ["(", logo, "-resize", "125%", ")", "-gravity", "north", "-geometry", f"+0+{my-340}",
                  "-compose", "over", "-composite"]
-    args += ["-gravity", "north", "-font", FONT, "-pointsize", "30", "-fill", SUBTEXT,
-             "-annotate", f"+0+{my-92}", "Scegli cosa avviare",
-             "-font", FONT, "-pointsize", "24", "-fill", OVERLAY, "-gravity", "south",
-             "-annotate", "+0+64", "↑ ↓  scegli    ·    Invio  avvia    ·    E  modifica    ·    C  console",
-             "-depth", "8", "-quality", "92", out]
-    magick(*args)
+    magick(*args, "-depth", "8", "-quality", "92", out)         # niente parole nell'immagine: stanno in theme.txt, che si traduce
 
 
 def grub_selection(d, acc):
@@ -130,13 +125,14 @@ def grub_icons(d, acc):
         "restart": f'<path d="M74 48 A26 26 0 1 1 64 27" {st}/><path d="M66 14 L66 30 L50 30" {st}/>',
         "shutdown": f'<path d="M62 26 A28 28 0 1 1 34 26" {st}/><path d="M48 14 V46" {st}/>',
         "verifica": f'<circle cx="42" cy="42" r="26" {st}/><path d="M62 62 L80 80 M31 43 L39 51 L53 35" {st}/>',      # menu della chiavetta
+        "lingua": f'<circle cx="48" cy="48" r="32" {st}/><ellipse cx="48" cy="48" rx="13" ry="32" {st}/><path d="M16 48 H80" {st}/>',      # menu della chiavetta
         "windows": f'<rect x="18" y="18" width="27" height="27" rx="4" {st}/><rect x="51" y="18" width="27" height="27" rx="4" {st}/>'
                    f'<rect x="18" y="51" width="27" height="27" rx="4" {st}/><rect x="51" y="51" width="27" height="27" rx="4" {st}/>',
     }
     alias = {"mocha": ["kernel", "fedora", "gnu-linux", "gnu", "os", "linux", "mochaos"],
              "recovery": ["recovery", "rescue"], "efi": ["efi", "uefi"], "restart": ["restart", "reboot"],
              "shutdown": ["shutdown", "halt"], "windows": ["windows", "windows10", "windows11"],
-             "verifica": ["verifica"]}
+             "verifica": ["verifica"], "lingua": ["lingua"]}
     for key, body in shapes.items():
         svg = os.path.join(d, "_i.svg")
         with open(svg, "w") as fh:
@@ -214,6 +210,26 @@ terminal-height: "100%"
     color = "{SUBTEXT}"
     text = "Si avvia da solo tra %d s"
 }}
+
++ label {{
+    left = 0
+    top = 27%
+    width = 100%
+    align = "center"
+    font = "Inter Regular 24"
+    color = "{SUBTEXT}"
+    text = "Scegli cosa avviare"
+}}
+
++ label {{
+    left = 0
+    top = 93%
+    width = 100%
+    align = "center"
+    font = "Inter Regular 20"
+    color = "{OVERLAY}"
+    text = "↑ ↓  scegli    ·    Invio  avvia    ·    E  modifica    ·    C  console"
+}}
 """
 
 
@@ -233,7 +249,36 @@ def grub_terminal_box(d):
 
 
 # ------------------------------------------------------------------ rEFInd (menu a icone, si usa anche col mouse)
-# rEFInd scrive solo in inglese: le sue scritte sono spente e i nomi stanno dentro le icone.
+# rEFInd scrive solo in inglese: le sue scritte sono spente e le nostre stanno dentro le immagini, nella lingua dell'accesso.
+CODICI = ("it", "en", "es", "de", "fr", "pt")
+PAROLE = {
+    "scegli": ("Scegli cosa avviare", "Choose what to start", "Elige qué iniciar",
+               "Wähle, was gestartet wird", "Choisissez quoi démarrer", "Escolha o que iniciar"),
+    "attesa": ("Se non tocchi nulla, tra pochi secondi parte Mocha OS", "If you don't touch anything, Mocha OS starts in a few seconds",
+               "Si no tocas nada, Mocha OS se inicia en unos segundos", "Wenn du nichts tust, startet Mocha OS in wenigen Sekunden",
+               "Si vous ne touchez à rien, Mocha OS démarre dans quelques secondes", "Se você não tocar em nada, o Mocha OS inicia em alguns segundos"),
+    "tasti": ("Clic, oppure ← →  scegli    ·    ↓  altre azioni    ·    Invio  avvia", "Click, or ← →  choose    ·    ↓  more actions    ·    Enter  start",
+              "Clic, o ← →  elegir    ·    ↓  más acciones    ·    Intro  iniciar", "Klick oder ← →  wählen    ·    ↓  weitere Aktionen    ·    Enter  starten",
+              "Clic, ou ← →  choisir    ·    ↓  autres actions    ·    Entrée  démarrer", "Clique, ou ← →  escolher    ·    ↓  mais ações    ·    Enter  iniciar"),
+    "versioni": ("Altre versioni", "Other versions", "Otras versiones", "Andere Versionen", "Autres versions", "Outras versões"),
+    "riavvia": ("Riavvia", "Restart", "Reiniciar", "Neu starten", "Redémarrer", "Reiniciar"),
+    "spegni": ("Spegni", "Shut down", "Apagar", "Ausschalten", "Éteindre", "Desligar"),
+}
+
+
+def parola(nome):
+    """La lingua è quella della schermata di accesso (la scrive mochaos-login-sync), altrimenti quella del sistema."""
+    voci = {}
+    for f in ("/etc/locale.conf", "/usr/share/mochaos/greeter-qml/lingua.env"):
+        try:
+            with open(f, encoding="utf-8") as fh:
+                voci.update(r.strip().split("=", 1) for r in fh if "=" in r and not r.startswith("#"))
+        except OSError:
+            pass
+    codice = (voci.get("LANGUAGE") or voci.get("LANG") or "it").strip("\"'")[:2]
+    return PAROLE[nome][CODICI.index(codice if codice in CODICI else "en")]
+
+
 GRANDE, PICCOLA = 288, 192
 
 
@@ -273,9 +318,9 @@ def refind_background(out, acc):
     logo = grub_logo()
     if logo:
         args += ["(", logo, "-resize", "125%", ")", "-gravity", "north", "-geometry", "+0+150", "-compose", "over", "-composite"]
-    args += ["-font", FONT, "-pointsize", "30", "-fill", SUBTEXT, "-gravity", "north", "-annotate", "+0+398", "Scegli cosa avviare",
-             "-pointsize", "24", "-gravity", "south", "-annotate", "+0+120", "Se non tocchi nulla, tra pochi secondi parte Mocha OS",
-             "-fill", OVERLAY, "-annotate", "+0+64", "Clic, oppure ← →  scegli    ·    ↓  altre azioni    ·    Invio  avvia"]
+    args += ["-font", FONT, "-pointsize", "30", "-fill", SUBTEXT, "-gravity", "north", "-annotate", "+0+398", parola("scegli"),
+             "-pointsize", "24", "-gravity", "south", "-annotate", "+0+120", parola("attesa"),
+             "-fill", OVERLAY, "-annotate", "+0+64", parola("tasti")]
     magick(*args, "-depth", "8", out)
 
 
@@ -290,15 +335,15 @@ def build_refind(acc):
     grandi = {
         "mocha": ("Mocha OS", f'<rect x="6" y="6" width="84" height="84" rx="26" fill="{acc}" fill-opacity="0.18" stroke="{acc}" stroke-width="5"/>'
                   f'<path d="M30 68 V30 L48 52 L66 30 V68" fill="none" stroke="{TEXT}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'),
-        "versioni": ("Altre versioni", f'<path d="M48 14 L84 32 L48 50 L12 32 Z" {st}/><path d="M12 48 L48 66 L84 48" {st}/><path d="M12 64 L48 82 L84 64" {st}/>'),
+        "versioni": (parola("versioni"), f'<path d="M48 14 L84 32 L48 50 L12 32 Z" {st}/><path d="M12 48 L48 66 L84 48" {st}/><path d="M12 64 L48 82 L84 64" {st}/>'),
         "windows": ("Windows", f'<rect x="14" y="14" width="31" height="31" rx="4" {st}/><rect x="51" y="14" width="31" height="31" rx="4" {st}/>'
                     f'<rect x="14" y="51" width="31" height="31" rx="4" {st}/><rect x="51" y="51" width="31" height="31" rx="4" {st}/>'),
     }
     piccole = {   # nomi fissi: li cerca rEFInd
         "func_firmware": ("Firmware", f'<rect x="24" y="24" width="48" height="48" rx="8" {st}/><rect x="38" y="38" width="20" height="20" rx="3" {st}/>'
                           f'<path d="M36 12 V24 M48 12 V24 M60 12 V24 M36 72 V84 M48 72 V84 M60 72 V84 M12 36 H24 M12 48 H24 M12 60 H24 M72 36 H84 M72 48 H84 M72 60 H84" {st}/>'),
-        "func_reset": ("Riavvia", f'<path d="M74 48 A26 26 0 1 1 64 27" {st}/><path d="M66 14 L66 30 L50 30" {st}/>'),
-        "func_shutdown": ("Spegni", f'<path d="M62 26 A28 28 0 1 1 34 26" {st}/><path d="M48 14 V46" {st}/>'),
+        "func_reset": (parola("riavvia"), f'<path d="M74 48 A26 26 0 1 1 64 27" {st}/><path d="M66 14 L66 30 L50 30" {st}/>'),
+        "func_shutdown": (parola("spegni"), f'<path d="M62 26 A28 28 0 1 1 34 26" {st}/><path d="M48 14 V46" {st}/>'),
     }
     for f, (nome, dis) in grandi.items():
         _icona(os.path.join(d, "icone", f + ".png"), GRANDE, dis, nome, 136, 30)

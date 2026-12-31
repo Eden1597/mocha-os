@@ -1,6 +1,16 @@
 [Sound Theme]
-Name=Mocha OS: Carillon
-Comment=Timbro «Carillon», sintetizzato per Mocha OS
+Name=Mocha OS: Music box
+Name[it]=Mocha OS: Carillon
+Name[es]=Mocha OS: Caja de música
+Name[de]=Mocha OS: Spieluhr
+Name[fr]=Mocha OS : Boîte à musique
+Name[pt_BR]=Mocha OS: Caixinha de música
+Comment=“Music box” timbre, synthesized for Mocha OS
+Comment[it]=Timbro «Carillon», sintetizzato per Mocha OS
+Comment[es]=Timbre «Caja de música», sintetizado para Mocha OS
+Comment[de]=Klangfarbe „Spieluhr“, für Mocha OS synthetisiert
+Comment[fr]=Timbre « Boîte à musique », synthétisé pour Mocha OS
+Comment[pt_BR]=Timbre “Caixinha de música”, sintetizado para o Mocha OS
 Inherits=ocean,freedesktop
 Directories=stereo
 

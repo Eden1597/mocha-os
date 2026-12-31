@@ -124,6 +124,12 @@ def cartella(nome, riserva):
     return os.path.join(casa, riserva)
 
 
+def cartella_mocha(dove, nome):
+    """Una cartella creata da Mocha OS, col nome nella lingua dell'utente. Se ce n'è già una col nome di un'altra lingua resta quella: cambiando lingua i file non spariscono."""
+    nomi = [trad(nome)] + list(in_tutte(nome).values())
+    return next((p for p in (os.path.join(dove, n) for n in nomi) if os.path.isdir(p)), os.path.join(dove, nomi[0]))
+
+
 def cartella_sfondi():
     """Dove stanno gli sfondi scelti: Immagini/Sfondi in italiano, Wallpapers nelle altre lingue. Se una delle due c'è già, resta quella."""
     base = cartella("PICTURES", "Immagini" if LINGUA == "it" else "Pictures")

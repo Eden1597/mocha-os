@@ -8,7 +8,7 @@ from .app import app as _app
 from .base import Conf, Errore, bus, fai, leggi_ini, pagina, scrivi, segnale, sh
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import trad, voce  # noqa: E402
 
 
 # ------------------------------------------------------------------ caratteri
@@ -151,9 +151,9 @@ def suoni(b):
     temi = {}
     for d in ("/usr/share/sounds", os.path.join(os.path.dirname(CARTELLA_FONT), "sounds")):
         for f in glob.glob(d + "/*/index.theme"):
-            t = leggi_ini(open(f, encoding="utf-8", errors="replace").read()).get(("Sound Theme",), {})
+            t = dict(r.strip().split("=", 1) for r in open(f, encoding="utf-8", errors="replace") if "=" in r)
             if t.get("Hidden", "").lower() != "true":
-                temi[os.path.basename(os.path.dirname(f))] = (t.get("Name") or os.path.basename(os.path.dirname(f)), os.path.dirname(f))
+                temi[os.path.basename(os.path.dirname(f))] = (voce(t, "Name") or os.path.basename(os.path.dirname(f)), os.path.dirname(f))
     ora = g.leggi("Sounds", "Theme", "ocean")
 
     def ascolta(_):
@@ -194,7 +194,7 @@ def notifiche(b):
             b.scelta("pos", trad("Dove"), "", c.leggi("Notifications", "PopupPosition", "CloseToWidget"),
                      [("CloseToWidget", trad("Vicino all'orologio")), ("TopLeft", trad("In alto a sinistra")), ("TopCenter", trad("In alto al centro")), ("TopRight", trad("In alto a destra")),
                       ("BottomLeft", trad("In basso a sinistra")), ("BottomCenter", trad("In basso al centro")), ("BottomRight", trad("In basso a destra"))], lambda v: scrivi(F, "Notifications", "PopupPosition", v))
-            b.scelta("tem", trad("Per quanto tempo"), "", c.leggi("Notifications", "PopupTimeout", "5000"), [("3000", "3 secondi"), ("5000", "5 secondi"), ("8000", "8 secondi"), ("15000", "15 secondi")],
+            b.scelta("tem", trad("Per quanto tempo"), "", c.leggi("Notifications", "PopupTimeout", "5000"), [(str(n * 1000), trad("%d secondi") % n) for n in (3, 5, 8, 15)],
                      lambda v: scrivi(F, "Notifications", "PopupTimeout", int(v)))
         b.interruttore("num", trad("Numero sulle icone"), trad("Quanti messaggi ci sono da leggere"), c.si("Badges", "InTaskManager", True), lambda v: scrivi(F, "Badges", "InTaskManager", bool(v)))
         b.interruttore("bas", trad("Tieni in cronologia anche quelle poco importanti"), "", c.si("Notifications", "LowPriorityHistory"), lambda v: scrivi(F, "Notifications", "LowPriorityHistory", bool(v)))

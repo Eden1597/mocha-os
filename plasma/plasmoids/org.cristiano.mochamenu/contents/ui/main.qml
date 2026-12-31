@@ -181,8 +181,8 @@ PlasmoidItem {
     readonly property var riprendi: {
         const o = [], d = documento.item, g = mom.gioco, m = mom.musica
         if (d) o.push({ tipo: Lingua.t("Documento"), titolo: d.nome, sotto: d.dove, icona: d.icona, verbo: Lingua.t("Apri") })
-        if (g) o.push({ tipo: "Gioco · " + g.quando, titolo: g.nome, sotto: "Steam, " + g.quando, icona: "steam", immagine: g.img ? "file://" + g.img : "", verbo: Lingua.t("Gioca"), appid: g.appid })
-        if (m) o.push({ tipo: "Musica · " + m.quando, titolo: m.titolo, sotto: m.artista, icona: "media-playback-start", immagine: m.art || "", verbo: Lingua.t("Ascolta") })
+        if (g) o.push({ tipo: Lingua.t("Gioco · %1", g.quando), titolo: g.nome, sotto: "Steam, " + g.quando, icona: "steam", immagine: g.img ? "file://" + g.img : "", verbo: Lingua.t("Gioca"), appid: g.appid })
+        if (m) o.push({ tipo: Lingua.t("Musica · %1", m.quando), titolo: m.titolo, sotto: m.artista, icona: "media-playback-start", immagine: m.art || "", verbo: Lingua.t("Ascolta") })
         return o
     }
     Instantiator { id: documenti; model: recentDocs; active: root.aperto || count > 0

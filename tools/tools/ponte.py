@@ -39,7 +39,7 @@ from urllib.parse import unquote
 
 import core
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import LINGUA, trad  # noqa: E402
+from lingua import LINGUA, cartella_mocha, trad  # noqa: E402
 
 PORTA = 47811
 CONF = os.path.join(core.CONF, "ponte.json")
@@ -357,7 +357,7 @@ def copia(testo):
 
 def cartella():
     d = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True).stdout.strip() or os.path.join(core.HOME, "Scaricati")
-    return os.path.join(d, "Dal telefono")
+    return cartella_mocha(d, "Dal telefono")
 
 
 # ------------------------------------------------------------------ il servizio
@@ -1049,7 +1049,7 @@ class Ponte:
                 pass
         if not est:
             e = tipo_file(inizio, tipo)
-            nome = (nome or time.strftime("Dal telefono %Y-%m-%d %H.%M.%S")) + ("." + e if e else "")
+            nome = (nome or trad("Dal telefono") + time.strftime(" %Y-%m-%d %H.%M.%S")) + ("." + e if e else "")
         with self.lock:
             fine = posto(cartella(), nome)
             os.chmod(p, 0o644)
@@ -1602,10 +1602,10 @@ class Filo:
 def scheda(ev):
     """L'arrivo, come scheda dell'isola."""
     from tools import island
-    da = ev.get("da") or "telefono"
+    da = ev.get("da") or trad("Telefono")
     base = {"kind": "ponte", "color": "", "sempre": True, "durata": 9000}
     if ev["tipo"] == "abbinato":
-        return dict(base, icon="smartphone", label=da + " collegato", sub=trad("Ora può mandarti foto, link e testo"), detail="", actions=[], durata=5000)
+        return dict(base, icon="smartphone", label=trad("%s collegato") % da, sub=trad("Ora può mandarti foto, link e testo"), detail="", actions=[], durata=5000)
     if ev["tipo"] == "telecomando":
         return dict(base, icon="smartphone", label=da + trad(" comanda il PC"), sub=trad("Mouse, tastiera e volume"), detail="",
                     actions=[{"id": "ponte-scollega", "label": trad("Scollega")}], durata=8000)

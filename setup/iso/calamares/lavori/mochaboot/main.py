@@ -18,8 +18,33 @@ FILE_ISO = ("usr/libexec/mocha-live", "usr/libexec/mocha-installa", "etc/systemd
 CARTELLE_ISO = ("usr/share/calamares", "etc/calamares", "usr/lib64/calamares")
 
 
+# italiano, inglese, spagnolo, tedesco, francese, portoghese
+CODICI = ("it", "en", "es", "de", "fr", "pt")
+FRASI = (
+    ("Preparo l'avvio: ci vuole circa un minuto", "Preparing startup: it takes about a minute", "Preparando el arranque: tarda un minuto más o menos",
+     "Der Start wird vorbereitet: Das dauert etwa eine Minute", "Préparation du démarrage : environ une minute", "Preparando a inicialização: leva cerca de um minuto"),
+    ("Avvio non preparato", "Startup not prepared", "Arranque no preparado",
+     "Start nicht vorbereitet", "Démarrage non préparé", "Inicialização não preparada"),
+    ("nessuna voce nel menu di avvio", "there are no entries in the boot menu", "no hay ninguna entrada en el menú de arranque",
+     "das Startmenü hat keine Einträge", "aucune entrée dans le menu de démarrage", "não há entradas no menu de inicialização"),
+    ("{} punta al disco sbagliato", "{} points to the wrong disk", "{} apunta al disco equivocado",
+     "{} zeigt auf das falsche Laufwerk", "{} pointe vers le mauvais disque", "{} aponta para o disco errado"),
+    ("manca {}", "{} is missing", "falta {}", "{} fehlt", "il manque {}", "falta {}"),
+    ("menu di avvio vuoto", "the boot menu is empty", "el menú de arranque está vacío",
+     "das Startmenü ist leer", "le menu de démarrage est vide", "o menu de inicialização está vazio"),
+    ("il firmware cerca il menu sul disco sbagliato", "the firmware looks for the menu on the wrong disk", "el firmware busca el menú en el disco equivocado",
+     "die Firmware sucht das Menü auf dem falschen Laufwerk", "le firmware cherche le menu sur le mauvais disque", "o firmware procura o menu no disco errado"),
+)
+
+
+def trad(testo):
+    """La frase nella lingua scelta nell'installatore; per le lingue che Mocha OS non ha, in inglese."""
+    n = next((CODICI.index(c) for c in libcalamares.utils.gettext_languages() if c in CODICI), 1)
+    return next(r[n] for r in FRASI if r[0] == testo)
+
+
 def pretty_name():
-    return "Preparo l'avvio: ci vuole circa un minuto"
+    return trad("Preparo l'avvio: ci vuole circa un minuto")
 
 
 def leggi(*comando):
@@ -106,22 +131,22 @@ def controlla(radice, efi):
     uuid = "root=UUID=" + leggi("findmnt", "-no", "UUID", radice)
     voci = glob.glob(os.path.join(radice, "boot/loader/entries/*.conf"))
     if not voci:
-        return "nessuna voce nel menu di avvio"
+        return trad("nessuna voce nel menu di avvio")
     for v in voci:
         testo = open(v).read()
         if uuid not in testo:
-            return os.path.basename(v) + " punta al disco sbagliato"
+            return trad("{} punta al disco sbagliato").format(os.path.basename(v))
         for riga in testo.splitlines():
             if riga.startswith(("linux ", "initrd ")):
                 nome = os.path.basename(riga.split()[1])
                 if not os.path.exists(os.path.join(radice, "boot", nome)):
-                    return "manca /boot/" + nome
+                    return trad("manca {}").format("/boot/" + nome)
     if os.path.getsize(os.path.join(radice, "boot/grub2/grub.cfg")) < 1000:
-        return "menu di avvio vuoto"
+        return trad("menu di avvio vuoto")
     if efi:
         boot = leggi("findmnt", "-no", "UUID", "-T", os.path.join(radice, "boot"))
         if boot not in open(os.path.join(radice, "boot/efi/EFI/fedora/grub.cfg")).read():
-            return "il firmware cerca il menu sul disco sbagliato"
+            return trad("il firmware cerca il menu sul disco sbagliato")
     return None
 
 
@@ -178,9 +203,9 @@ def run():
                                    "/etc", "/boot", "/home", "/root", "/var"])
         problema = controlla(radice, efi)
     except subprocess.CalledProcessError as e:
-        return ("Avvio non preparato", "{}\n{}\n{}".format(e.cmd, e.output or "", e.stderr or ""))
+        return (trad("Avvio non preparato"), "{}\n{}\n{}".format(e.cmd, e.output or "", e.stderr or ""))
     except (OSError, ValueError, TypeError, KeyError) as e:
-        return ("Avvio non preparato", repr(e))
+        return (trad("Avvio non preparato"), repr(e))
     if problema:
-        return ("Avvio non preparato", problema)
+        return (trad("Avvio non preparato"), problema)
     return None

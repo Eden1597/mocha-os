@@ -211,7 +211,7 @@ PlasmoidItem {
         Txt {
             id: appName
             width: parent.width; size: 12 * inf.s; font.weight: Font.Bold; font.letterSpacing: 0.8 * inf.s; horizontalAlignment: inf.align
-            text: (root.has ? (root.player.identity || Lingua.t("In riproduzione")) + (root.isVideo ? " · VIDEO" : root.media.video ? " · BRANO" : "") : Lingua.t("Musica")).toUpperCase()
+            text: (root.has ? (root.player.identity || Lingua.t("In riproduzione")) + (root.isVideo ? " · " + Lingua.t("Video") : root.media.video ? " · " + Lingua.t("Brano") : "") : Lingua.t("Musica")).toUpperCase()
             color: Qt.lighter(root.tint, 1.25)
             // clic sul nome dell'app: la porta in primo piano
             Press { width: Math.min(parent.width, appName.contentWidth + 8 * inf.s); height: parent.height

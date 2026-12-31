@@ -6,6 +6,8 @@ Crea sia i cursori vettoriali (cursors_scalable, usati da Plasma/KWin) sia gli X
 """
 import json, os, re, shutil, struct, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 _BASE = "icons/catppuccin-mocha-lavender-cursors"
@@ -69,7 +71,7 @@ def build_scalable(acc, keep_xcursors):
                 s = open(p).read()
                 open(p, "w").write(re.sub("#" + BASE, "#" + acc, s, flags=re.I))
     with open(os.path.join(tmp, "index.theme"), "w") as fh:
-        fh.write("[Icon Theme]\nName=MochaAccent Cursors\nComment=Catppuccin Mocha con il colore d'accento degli sfondi\n")
+        fh.write("[Icon Theme]\nName=MochaAccent Cursors\nComment=%s\n" % trad("Catppuccin Mocha con il colore d'accento degli sfondi"))
     old = os.path.join(DST, "cursors")
     if keep_xcursors and os.path.isdir(old):
         shutil.copytree(old, os.path.join(tmp, "cursors"), symlinks=True)

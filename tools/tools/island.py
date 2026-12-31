@@ -152,7 +152,7 @@ def classify_files(paths):
     if len(targets) > 4:
         targets = targets[:3] + targets[-1:]
     return {"kind": "files", "icon": file_icon(paths[0]), "label": name,
-            "sub": "Converti  ·  " + peso(sum(os.path.getsize(p) for p in paths)),
+            "sub": trad("Converti") + "  ·  " + peso(sum(os.path.getsize(p) for p in paths)),
             "detail": "\n".join(paths), "actions": [{"id": "conv:" + t, "label": ETICHETTE.get(t, t.upper())} for t in targets]}
 
 
@@ -272,7 +272,7 @@ def convert_file(src, ext, passo=None, lavoro=None):
         if g == "immagine" and ext not in ("jpg", "webp"):
             opaca = subprocess.run(["magick", "identify", "-format", "%[opaque]", src + "[0]"], capture_output=True, text=True, timeout=60).stdout
             ext = "jpg" if opaca.strip().lower() == "true" else "webp"
-    out = _out_path(src, ext, " leggero" if leggero else "")
+    out = _out_path(src, ext, " " + trad("leggero") if leggero else "")
     primo = "[0]" if _ext(src) in ("gif", "tif", "tiff", "heic", "heif") and ext not in ("gif", "pdf") else ""
     try:
         if g == "immagine" and _ext(src) == "svg":
@@ -310,7 +310,7 @@ def convert_file(src, ext, passo=None, lavoro=None):
             n = re.search(r"^Pages:\s*(\d+)", subprocess.run(["pdfinfo", src], capture_output=True, text=True, timeout=30,
                                                               env=dict(os.environ, LC_ALL="C")).stdout, re.M)
             if n and int(n.group(1)) > 1:             # più pagine: una cartella con un'immagine per pagina
-                base = os.path.splitext(src)[0] + " (pagine)"
+                base = os.path.splitext(src)[0] + " (%s)" % trad("pagine")
                 out, k = base, 2
                 while os.path.exists(out):
                     out, k = "%s %d" % (base, k), k + 1
@@ -344,7 +344,7 @@ def convert_file(src, ext, passo=None, lavoro=None):
 def pdf_unico(paths, lavoro=None):
     """Più immagini in un solo PDF, una per pagina, nell'ordine dei nomi."""
     paths = sorted(paths, key=lambda p: [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", os.path.basename(p))])
-    out = _out_path(os.path.join(os.path.dirname(paths[0]), "Immagini"), "pdf")
+    out = _out_path(os.path.join(os.path.dirname(paths[0]), trad("Immagini")), "pdf")
     try:
         _esegui(["magick", *[p + ("[0]" if _ext(p) in ("gif", "heic", "heif", "tif", "tiff") else "") for p in paths],
                  "-auto-orient", "-background", "white", "-alpha", "remove", "-resize", "2560x2560>", "-quality", "88", out], lavoro=lavoro)
@@ -1880,13 +1880,13 @@ def main(cmd, args):
             QTimer.singleShot(600, lambda: api.clip.emit(misura("5 miles")))
         if "perche" in what:
             from tools import perche
-            QTimer.singleShot(600, lambda: api.clip.emit(perche.scheda({"icona": "gimp", "nome": "GIMP", "motivo": "Manca un pezzo: libfoo.so.1", "ripara": "libreria", "app": "x"})))
+            QTimer.singleShot(600, lambda: api.clip.emit(perche.scheda({"icona": "gimp", "nome": "GIMP", "motivo": trad("Manca un pezzo") + ": libfoo.so.1", "ripara": "libreria", "app": "x"})))
         if "ponte" in what:
             from tools import ponte
             ev = {"tipo": "file", "da": "iPhone", "file": [x for x in os.environ.get("MT_DEMO_FILE", "").split(":") if x]}
             QTimer.singleShot(600, lambda: api.clip.emit(ponte.scheda(ev if ev["file"] else {"tipo": "link", "da": "iPhone", "testo": "https://www.example.org/ricetta"})))
         if "file" in what:
-            QTimer.singleShot(600, lambda: api.clip.emit({"kind": "files", "icon": "video-x-generic", "label": "vacanze.mkv", "sub": "Converti  ·  1,2 GB", "detail": "/x",
+            QTimer.singleShot(600, lambda: api.clip.emit({"kind": "files", "icon": "video-x-generic", "label": "vacanze.mkv", "sub": trad("Converti") + "  ·  1,2 GB", "detail": "/x",
                                                           "actions": [{"id": "conv:" + t, "label": ETICHETTE.get(t, t.upper())} for t in ("mp4", "leggero", "gif", "mp3")]}))
         try:
             demo["isola"] = api.prefs()

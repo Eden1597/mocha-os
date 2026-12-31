@@ -1,6 +1,16 @@
 [Sound Theme]
-Name=Mocha OS: Gocce (notte)
-Comment=Timbro «Gocce», sintetizzato per Mocha OS
+Name=Mocha OS: Drops (night)
+Name[it]=Mocha OS: Gocce (notte)
+Name[es]=Mocha OS: Gotas (noche)
+Name[de]=Mocha OS: Tropfen (Nacht)
+Name[fr]=Mocha OS : Gouttes (nuit)
+Name[pt_BR]=Mocha OS: Gotas (noite)
+Comment=“Drops” timbre, synthesized for Mocha OS
+Comment[it]=Timbro «Gocce», sintetizzato per Mocha OS
+Comment[es]=Timbre «Gotas», sintetizado para Mocha OS
+Comment[de]=Klangfarbe „Tropfen“, für Mocha OS synthetisiert
+Comment[fr]=Timbre « Gouttes », synthétisé pour Mocha OS
+Comment[pt_BR]=Timbre “Gotas”, sintetizado para o Mocha OS
 Inherits=ocean,freedesktop
 Directories=stereo
 

@@ -42,7 +42,7 @@ def comando_video(parte):
 
 def nuovo_nome(cartella, ora=None):
     """Un nome libero: due foto nello stesso secondo non si sovrascrivono."""
-    base = os.path.join(cartella, time.strftime("Schermata %Y-%m-%d %H.%M.%S", time.localtime(ora)))
+    base = os.path.join(cartella, trad("Schermata") + time.strftime(" %Y-%m-%d %H.%M.%S", time.localtime(ora)))
     p, n = base + ".png", 2
     while os.path.exists(p):
         p, n = "%s (%d).png" % (base, n), n + 1

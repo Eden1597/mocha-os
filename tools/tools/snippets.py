@@ -20,6 +20,10 @@ from lingua import scrivi_data, trad  # noqa: E402
 FILE = os.path.join(core.CONF, "testi.json")
 
 
+# i codici di partenza nella lingua dell'utente: «;oggi» in italiano, «;today» in inglese
+CODICI = dict(zip("data oggi ora nome firma mail tel iban ind".split(), trad("data oggi ora nome firma mail tel iban ind").split()))
+
+
 def full_name():
     return pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].strip()
 
@@ -27,24 +31,24 @@ def full_name():
 def defaults():
     n = full_name()
     return [
-        {"code": ";data", "text": "{data}", "note": trad("La data di oggi (gg/mm/aaaa)")},
-        {"code": ";oggi", "text": "{oggi}", "note": trad("La data per esteso (es. sabato 13 dicembre)")},
-        {"code": ";ora", "text": "{ora}", "note": trad("L'ora adesso")},
-        {"code": ";nome", "text": n, "note": trad("Il tuo nome")},
-        {"code": ";firma", "text": trad("Cordiali saluti,\n") + n, "note": trad("Chiusura delle email")},
-        {"code": ";mail", "text": "", "note": trad("Il tuo indirizzo email: scrivilo con Modifica")},
-        {"code": ";tel", "text": "", "note": trad("Il tuo numero di telefono: scrivilo con Modifica")},
-        {"code": ";iban", "text": "", "note": trad("Il tuo IBAN: scrivilo con Modifica")},
-        {"code": ";ind", "text": "", "note": trad("Il tuo indirizzo di casa: scrivilo con Modifica")},
+        {"code": ";" + CODICI["data"], "text": "{%s}" % CODICI["data"], "note": trad("La data di oggi (gg/mm/aaaa)")},
+        {"code": ";" + CODICI["oggi"], "text": "{%s}" % CODICI["oggi"], "note": trad("La data per esteso (es. sabato 13 dicembre)")},
+        {"code": ";" + CODICI["ora"], "text": "{%s}" % CODICI["ora"], "note": trad("L'ora adesso")},
+        {"code": ";" + CODICI["nome"], "text": n, "note": trad("Il tuo nome")},
+        {"code": ";" + CODICI["firma"], "text": trad("Cordiali saluti,\n") + n, "note": trad("Chiusura delle email")},
+        {"code": ";" + CODICI["mail"], "text": "", "note": trad("Il tuo indirizzo email: scrivilo con Modifica")},
+        {"code": ";" + CODICI["tel"], "text": "", "note": trad("Il tuo numero di telefono: scrivilo con Modifica")},
+        {"code": ";" + CODICI["iban"], "text": "", "note": trad("Il tuo IBAN: scrivilo con Modifica")},
+        {"code": ";" + CODICI["ind"], "text": "", "note": trad("Il tuo indirizzo di casa: scrivilo con Modifica")},
     ]
 
 
 # ------------------------------------------------------------------ logica (testata)
 def expand(text, now=None):
     now = now or datetime.datetime.now()
-    return (text.replace("{data}", now.strftime(trad("%d/%m/%Y")))
-                .replace("{oggi}", scrivi_data(now, True, True))
-                .replace("{ora}", now.strftime("%H:%M")))
+    for k, v in (("data", now.strftime(trad("%d/%m/%Y"))), ("oggi", scrivi_data(now, True, True)), ("ora", now.strftime("%H:%M"))):
+        text = text.replace("{%s}" % k, v).replace("{%s}" % CODICI[k], v)
+    return text
 
 
 def search(items, q):

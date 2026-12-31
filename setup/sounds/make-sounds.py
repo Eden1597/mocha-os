@@ -9,12 +9,15 @@ Uso: python3 make-sounds.py [--attiva] [--notte]   (--notte: variante morbida in
 import math
 import os
 import random
+import re
 import struct
 import subprocess
 import sys
 import tempfile
 import wave
 from multiprocessing import Pool
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import in_tutte  # noqa: E402
 
 SR = 48000
 OUT = os.path.expanduser("~/.local/share/sounds/mochaglass")
@@ -234,10 +237,15 @@ OutputProfile=stereo
 """
 
 
+def in_lingue(testo):
+    """Il nome e la descrizione del tema in tutte le lingue: li mostrano le Impostazioni."""
+    return re.sub(r"^(Name|Comment)=(.*)$", lambda m: "\n".join("%s%s=%s" % (m[1], "[%s]" % l if l else "", v) for l, v in in_tutte(m[2]).items()), testo, flags=re.M)
+
+
 def main():
     os.makedirs(os.path.join(OUT, "stereo"), exist_ok=True)
     with open(os.path.join(OUT, "index.theme"), "w") as fh:
-        fh.write(INDEX.replace("Name=Mocha OS", "Name=Mocha OS (notte)") if NIGHT else INDEX)
+        fh.write(in_lingue(INDEX.replace("Name=Mocha OS", "Name=Mocha OS (notte)") if NIGHT else INDEX))
     with Pool(min(8, os.cpu_count() or 2)) as pool:
         done = pool.map(build, sorted(SOUNDS.items(), key=lambda kv: -kv[1][0]))
     print(len(done), "suoni in", OUT)

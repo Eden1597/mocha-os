@@ -1,22 +1,24 @@
 #!/usr/bin/python3
-"""Frasi dell'installatore che Calamares 3.3 lascia in inglese o traduce male. Riscrive calamares-mocha_it_IT.qm.
+"""Le traduzioni dell'installatore, una per lingua di Mocha OS. Da rilanciare quando cambiano le frasi qui o in testi.py:
 
-Con la traduzione ufficiale (calamares_it_IT.ts della stessa versione di Calamares) scrive anche
-../../../lang/calamares_it_IT.qm: Calamares la preferisce alla propria, quindi lì le nostre frasi vincono.
-  python3 calamares-mocha_it_IT.py ../../../lang/calamares_it_IT-3.3.14.ts
+  python3 genera.py
+
+Parte dalla traduzione ufficiale (calamares_LINGUA-3.3.14.ts, la stessa versione di Calamares della ISO), ci mette sopra
+le nostre frasi e scrive calamares_LINGUA.qm: Calamares la preferisce alla propria. Le frasi del nostro aspetto vanno in
+../branding/mocha/lang/calamares-mocha_LINGUA.qm. Qui sotto c'è l'italiano, in testi.py le altre lingue.
 """
 import os
 import struct
-import sys
 import xml.etree.ElementTree as ET
+
+import testi
+
+VERSIONE = "3.3.14"
 
 FRASI = {
     "calamares-sidebar": [("About", "Informazioni", ""), ("current step", "passo attuale", ""), ("done", "fatto", "")],
     "Config": [("Keyboard model has been set to %1.", "Modello di tastiera: %1.", "@label, %1 is keyboard model, as in Apple Magic Keyboard"),
-               ("Set timezone to %1.", "Fuso orario: %1.", "@action"),
-               # avviso chiesto da Fedora a chi distribuisce un sistema derivato: deve stare in vista
-               ("<h1>Welcome to the %1 installer</h1>", "<h1>Installa %1</h1><p>Basato su Fedora Linux, ma non fornito né assistito dal Progetto Fedora.<br/>"
-                "Fedora originale: <a href=\"https://fedoraproject.org/\" style=\"color:#f2b48c\">fedoraproject.org</a></p>", "")],
+               ("Set timezone to %1.", "Fuso orario: %1.", "@action")],
     "PartitionViewStep": [
         ("<strong>Erase</strong> disk <strong>%2</strong> (%3) and install %1", "<strong>Cancella</strong> il disco <strong>%2</strong> (%3) e installa %1", "@info"),
         ("<strong>Replace</strong> a partition on disk <strong>%2</strong> (%3) with %1", "<strong>Sostituisce</strong> una partizione del disco <strong>%2</strong> (%3) con %1", "@info"),
@@ -150,15 +152,22 @@ def ufficiali(ts):
         for m in ctx.iter("message"):
             t = m.find("translation")
             if t is None or t.get("type") in ("unfinished", "vanished", "obsolete"):
-                continue
+                if "_en-" not in ts or t is None or t.get("type") != "unfinished":     # l'inglese è tutto «da finire»: vale lo stesso
+                    continue
             forme = [f.text or "" for f in t.iter("numerusform")] if m.get("numerus") == "yes" else [t.text or ""]
             if any(forme):
                 out[(nome, m.findtext("source") or "", m.findtext("comment") or "")] = forme
     return out
 
 
-def scrivi_qm(percorso, frasi):
-    """frasi: {(contesto, inglese, nota): [forme]}; per l'italiano la forma 0 vale per 1, la 1 per gli altri numeri."""
+def sorgenti(ts):
+    """Tutte le chiavi, anche quelle che la traduzione ufficiale non ha ancora."""
+    return [(c.findtext("name") or "", m.findtext("source") or "", m.findtext("comment") or "")
+            for c in ET.parse(ts).getroot().iter("context") for m in c.iter("message")]
+
+
+def scrivi_qm(percorso, frasi, lingua):
+    """frasi: {(contesto, inglese, nota): [forme]}; la forma 0 vale per 1 (in francese e portoghese anche per 0), la 1 per gli altri."""
     messaggi, indice = b"", []
     for (contesto, en, nota), forme in frasi.items():
         en, nota = en.encode(), nota.encode()
@@ -166,27 +175,49 @@ def scrivi_qm(percorso, frasi):
         messaggi += b"".join(campo(3, f.encode("utf-16-be")) for f in forme)
         messaggi += campo(8, nota) + campo(6, en) + campo(7, contesto.encode()) + b"\x01"
     tavola = b"".join(struct.pack(">II", *x) for x in sorted(indice))
-    qm = (bytes.fromhex("3cb86418caef9c95cd211cbf60a1bddd") + campo(0xa7, b"it_IT") + campo(0x88, b"\x01\x01")
+    qm = (bytes.fromhex("3cb86418caef9c95cd211cbf60a1bddd") + campo(0xa7, lingua.encode())
+          + campo(0x88, b"\x03\x01" if lingua in ("fr", "pt_BR") else b"\x01\x01")
           + campo(0x42, tavola) + campo(0x69, messaggi))
     with open(percorso, "wb") as f:
         f.write(qm)
 
 
+def avviso(lingua):
+    titolo, frase, originale = testi.AVVISO[lingua]
+    return ('<h1>%s</h1><p>%s<br/>%s: <a href="https://fedoraproject.org/" style="color:#f2b48c">fedoraproject.org</a></p>'
+            % (titolo, frase, originale))
+
+
+def lingua_mocha(lingua):
+    """Le nostre frasi in una lingua: (quelle con contesto e nota, quelle che valgono ovunque)."""
+    if lingua == "it_IT":
+        precise, voce = {(c, en, nota): [it] for c, fr in FRASI.items() for en, it, nota in fr}, VOCE
+    else:
+        n = testi.LINGUE.index(lingua)
+        precise = {k: [v[n]] for k, v in testi.MOCHA.items()}
+        voce = {k: v[n] for k, v in testi.VOCE.items() if v[n]} | testi.SOLO.get(lingua, {})
+    precise[("show", testi.AVVISO["en"][1], "")] = [testi.AVVISO[lingua][1]]        # mentre si installa (show.qml)
+    precise[("show", testi.AVVISO["en"][2], "")] = [testi.AVVISO[lingua][2]]
+    precise[("Config", "<h1>Welcome to the %1 installer</h1>", "")] = [avviso(lingua)]
+    return precise, voce
+
+
 def main():
-    nostre = {(c, en, nota): [it] for c, fr in FRASI.items() for en, it, nota in fr}
     qui = os.path.dirname(os.path.abspath(__file__))
-    scrivi_qm(os.path.join(qui, "calamares-mocha_it_IT.qm"), nostre)
-    if len(sys.argv) > 1:
-        tutte = ufficiali(sys.argv[1])
-        assenti = set(VOCE) - {en for _, en, _ in tutte}
+    aspetto = os.path.join(qui, "../branding/mocha/lang")
+    os.makedirs(aspetto, exist_ok=True)
+    for lingua in ("it_IT",) + testi.LINGUE:
+        precise, voce = lingua_mocha(lingua)
+        scrivi_qm(os.path.join(aspetto, "calamares-mocha_%s.qm" % lingua), precise, lingua)
+        ts = os.path.join(qui, "calamares_%s-%s.ts" % (lingua, VERSIONE))
+        tutte, chiavi = ufficiali(ts), sorgenti(ts)
+        assenti = set(voce) - {en for _, en, _ in chiavi}
         if assenti:
-            print("Frasi cambiate in Calamares, da riguardare:", *sorted(assenti), sep="\n  ")
-        tutte.update({k: [VOCE[k[1]]] for k in tutte if k[1] in VOCE})
-        tutte.update(nostre)
-        lang = os.path.normpath(os.path.join(qui, "../../../lang"))
-        os.makedirs(lang, exist_ok=True)
-        scrivi_qm(os.path.join(lang, "calamares_it_IT.qm"), tutte)
-        print("%d frasi ufficiali, %d nostre" % (len(tutte) - len(nostre), len(nostre)))
+            print(lingua, "frasi cambiate in Calamares, da riguardare:", *sorted(assenti), sep="\n  ")
+        tutte.update({k: [voce[k[1]]] for k in chiavi if k[1] in voce})
+        tutte.update(precise)
+        scrivi_qm(os.path.join(qui, "calamares_%s.qm" % lingua), tutte, lingua)
+        print("%s: %d frasi" % (lingua, len(tutte)))
 
 
 if __name__ == "__main__":

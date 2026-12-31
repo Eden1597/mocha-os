@@ -232,7 +232,7 @@ def metti(voci, foto):
         dove = os.path.join(HOME, rel)
         if os.path.exists(dove) and open(dove, "rb").read() != dati:
             a, b = os.path.splitext(dove)
-            dove = a + "-ripreso" + b
+            dove = a + "-" + trad("ripreso") + b
         if not os.path.exists(dove):
             _scrivi(dove, dati)
         cambia[p] = dove

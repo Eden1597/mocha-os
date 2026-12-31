@@ -1,6 +1,11 @@
 [Sound Theme]
 Name=Mocha OS
-Comment=Suoni di vetro in Re pentatonico, sintetizzati per Mocha OS
+Comment=Glass sounds in D pentatonic, synthesized for Mocha OS
+Comment[it]=Suoni di vetro in Re pentatonico, sintetizzati per Mocha OS
+Comment[es]=Sonidos de cristal en Re pentatónico, sintetizados para Mocha OS
+Comment[de]=Glasklänge in D-Pentatonik, für Mocha OS synthetisiert
+Comment[fr]=Sons de verre en ré pentatonique, synthétisés pour Mocha OS
+Comment[pt_BR]=Sons de vidro em Ré pentatônico, sintetizados para o Mocha OS
 Inherits=ocean,freedesktop
 Directories=stereo
 

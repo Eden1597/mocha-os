@@ -33,7 +33,7 @@ def scheda_wifi():
 
 
 def segnale_testo(n):
-    return "ottimo" if n >= 75 else "buono" if n >= 50 else "discreto" if n >= 30 else "debole"
+    return trad("segnale ottimo") if n >= 75 else trad("segnale buono") if n >= 50 else trad("segnale discreto") if n >= 30 else trad("segnale debole")
 
 
 def icona_segnale(n):
@@ -199,7 +199,7 @@ def connessioni(b):
         for ssid, forza, sic, usa, fr in reti_vicine(righe)[:25]:
             viste.add(ssid)
             banda = "6 GHz" if fr.startswith(("59", "6", "7")) else "5 GHz" if fr.startswith("5") else trad("2,4 GHz")
-            sotto = ("Collegato · " if usa else "Salvata · " if ssid in note else "") + "segnale " + segnale_testo(forza) + " · " + (banda if sic else banda + trad(" · senza password"))
+            sotto = (trad("Collegato") + " · " if usa else trad("Salvata") + " · " if ssid in note else "") + segnale_testo(forza) + " · " + (banda if sic else banda + trad(" · senza password"))
             nota = note.get(ssid)
             if usa and nota:
                 az = [("giu", trad("Scollega"), lambda _, u=nota[0]: nmcli("connection", "down", u) and None)]

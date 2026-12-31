@@ -121,13 +121,13 @@ def run(cmd, cwd=None):
 
 def merge(files):
     files = sorted(files, key=lambda f: os.path.basename(f).lower())
-    out = out_name(files[0], "uniti")
+    out = out_name(files[0], trad("uniti"))
     if run(["pdfunite"] + files + [out]):
         done(trad("PDF uniti (%d)") % len(files), out)
 
 
 def split(f):
-    d = free_name(os.path.splitext(f)[0] + " - pagine")
+    d = free_name(os.path.splitext(f)[0] + " - " + trad("pagine"))
     try:
         os.makedirs(d)
     except OSError:
@@ -135,7 +135,7 @@ def split(f):
         return
     n = pages_of(f)
     # percorso relativo: un % nel nome del documento verrebbe letto come numero di pagina. Gli zeri tengono le pagine in ordine
-    if run(["pdfseparate", os.path.abspath(f), "pagina %d.pdf" if n < 10 else "pagina %%0%dd.pdf" % len(str(n))], cwd=d):
+    if run(["pdfseparate", os.path.abspath(f), trad("pagina") + (" %d.pdf" if n < 10 else " %%0%dd.pdf" % len(str(n)))], cwd=d):
         done(trad("PDF diviso in %d pagine") % n if n != 1 else trad("PDF di una pagina sola"), d)
     elif not os.listdir(d):
         os.rmdir(d)
@@ -145,7 +145,7 @@ def rotate(files):
     if not need("qpdf"):
         return
     for f in files:
-        out = out_name(f, "ruotato")
+        out = out_name(f, trad("ruotato"))
         if run(["qpdf", f, "--rotate=+90", "--", out]):
             done(trad("PDF ruotato"), out)
 
@@ -154,7 +154,7 @@ def compress(files):
     if not need("gs"):
         return
     for f in files:
-        out = out_name(f, "compresso")
+        out = out_name(f, trad("compresso"))
         if run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=pdfwrite", "-dPDFSETTINGS=/ebook",
                 "-dCompatibilityLevel=1.6", "-sOutputFile=" + out.replace("%", "%%"), f]):
             a, b = os.path.getsize(f), os.path.getsize(out)
@@ -176,7 +176,7 @@ def extract(f):
     if not rng:
         core.notify(trad("Pagine non valide"), trad("«%s»: il documento ha %d pagine") % (text, n), icon="dialog-warning")
         return
-    out = out_name(f, "pagine " + text.replace(" ", ""))
+    out = out_name(f, trad("pagine") + " " + text.replace(" ", ""))
     if run(["qpdf", f, "--pages", f, rng, "--", out]):
         done(trad("Pagine estratte"), out)
 
@@ -188,7 +188,7 @@ def ocr(files):
     r = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True)
     lingue = (r.stdout + r.stderr).split()
     for f in files:
-        out = out_name(f, "ricercabile")
+        out = out_name(f, trad("ricercabile"))
         core.osd(trad("Rendo ricercabile: ") + os.path.basename(f), "application-pdf")
         if run(["ocrmypdf", "-l", "+".join(x for x in dict.fromkeys((OCR, "eng")) if x in lingue) or "eng", "--skip-text"]
                + (["--rotate-pages"] if "osd" in lingue else []) + ["--deskew", "-q", f, out]):
@@ -228,7 +228,7 @@ def sign(f):
         subprocess.run(["magick", "-size", "%dx%d" % (W, H), "xc:none", "(", SIGN, "-resize", "%dx%d" % (sw, int(H * 0.12)), ")",
                         "-gravity", "southeast", "-geometry", "+%d+%d" % (int(W * 0.08), int(H * 0.07)), "-composite",
                         "-density", str(72 * scale), "-units", "PixelsPerInch", "-compress", "zip", ov], capture_output=True)
-        out = out_name(f, "firmato")
+        out = out_name(f, trad("firmato"))
         if run(["qpdf", f, "--overlay", ov, "--to=%d" % page, "--from=1", "--", out]):
             done(trad("PDF firmato (pagina %d)") % page, out)
 

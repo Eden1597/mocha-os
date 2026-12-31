@@ -91,7 +91,7 @@ def schermi(b):
             x = min(ris[k], key=lambda i: abs(i["refreshRate"] - hz))
             return applica(n + "mode." + x["id"], *riaccosta(tutti, o, larghezza(o, modo=x)))
         b.scelta(n + "ris", trad("Risoluzione"), "", "%dx%d" % (w, h),
-                 [("%dx%d" % k, "%d × %d%s" % (k[0], k[1], " (consigliata)" if (k[0], k[1]) == (pref.get("width"), pref.get("height")) else "")) for k in sorted(ris, reverse=True)], risol)
+                 [("%dx%d" % k, "%d × %d%s" % (k[0], k[1], trad(" (consigliata)") if (k[0], k[1]) == (pref.get("width"), pref.get("height")) else "")) for k in sorted(ris, reverse=True)], risol)
         freq = {}
         for x in sorted(ris.get((w, h), []), key=lambda i: -i["refreshRate"]):
             freq.setdefault(round(x["refreshRate"]), x["id"])

@@ -16,7 +16,7 @@ import time
 import core
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import cartella_mocha, trad  # noqa: E402
 
 COL = 40                     # colonne della copia piccola su cui si fanno i confronti
 ALTA = 25000                 # altezza massima dell'immagine finita
@@ -229,10 +229,7 @@ def scorri(scatta, gira, avanza=lambda px: None, fermo=lambda: False, attesa=0.4
 
 def cartella():
     r = subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True).stdout.strip() or os.path.join(core.HOME, "Immagini")
-    for n in ("Schermate", "Screenshots"):
-        if os.path.isdir(os.path.join(r, n)):
-            return os.path.join(r, n)
-    return os.path.join(r, "Schermate")
+    return cartella_mocha(r, "Schermate")
 
 
 def main(cmd, args):
@@ -261,7 +258,7 @@ def main(cmd, args):
                     self.img, nota = scorri(lambda: foto(os.path.join(run, "mocha-lunga.png")), rotella, self.avanza.emit, lambda: self.stop)
                     d = cartella()
                     os.makedirs(d, exist_ok=True)
-                    self.dest = os.path.join(d, time.strftime("Cattura lunga %Y-%m-%d %H.%M.%S.png"))
+                    self.dest = os.path.join(d, trad("Cattura lunga") + time.strftime(" %Y-%m-%d %H.%M.%S.png"))
                     if not self.img.save(self.dest):
                         raise OSError(trad("Non riesco a salvare l'immagine"))
                     self.finito.emit({"ok": True, "file": self.dest, "w": self.img.width(), "h": self.img.height(), "nota": nota})

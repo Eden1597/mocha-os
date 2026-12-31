@@ -1041,5 +1041,33 @@
   "de": "Aktualisieren",
   "fr": "Actualiser",
   "pt_BR": "Atualizar"
+ },
+ "Sul PC": {
+  "en": "On the PC",
+  "es": "En el PC",
+  "de": "Am PC",
+  "fr": "Sur le PC",
+  "pt_BR": "No PC"
+ },
+ "Copiato sul PC": {
+  "en": "Copied to the PC",
+  "es": "Copiado en el PC",
+  "de": "Auf den PC kopiert",
+  "fr": "Copié sur le PC",
+  "pt_BR": "Copiado no PC"
+ },
+ "Non è arrivato: riprova": {
+  "en": "It didn’t arrive: try again",
+  "es": "No ha llegado: inténtalo de nuevo",
+  "de": "Nicht angekommen: versuch es noch einmal",
+  "fr": "Ça n’est pas arrivé : réessayez",
+  "pt_BR": "Não chegou: tente de novo"
+ },
+ "Premi «Consenti» sul PC": {
+  "en": "Press “Allow” on the PC",
+  "es": "Pulsa «Permitir» en el PC",
+  "de": "Drücke am PC auf „Erlauben“",
+  "fr": "Appuyez sur « Autoriser » sur le PC",
+  "pt_BR": "Aperte “Permitir” no PC"
  }
 }

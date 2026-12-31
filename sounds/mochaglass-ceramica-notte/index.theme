@@ -1,6 +1,16 @@
 [Sound Theme]
-Name=Mocha OS: Ceramica (notte)
-Comment=Timbro «Ceramica», sintetizzato per Mocha OS
+Name=Mocha OS: Ceramic (night)
+Name[it]=Mocha OS: Ceramica (notte)
+Name[es]=Mocha OS: Cerámica (noche)
+Name[de]=Mocha OS: Keramik (Nacht)
+Name[fr]=Mocha OS : Céramique (nuit)
+Name[pt_BR]=Mocha OS: Cerâmica (noite)
+Comment=“Ceramic” timbre, synthesized for Mocha OS
+Comment[it]=Timbro «Ceramica», sintetizzato per Mocha OS
+Comment[es]=Timbre «Cerámica», sintetizado para Mocha OS
+Comment[de]=Klangfarbe „Keramik“, für Mocha OS synthetisiert
+Comment[fr]=Timbre « Céramique », synthétisé pour Mocha OS
+Comment[pt_BR]=Timbre “Cerâmica”, sintetizado para o Mocha OS
 Inherits=ocean,freedesktop
 Directories=stereo
 
