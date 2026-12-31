@@ -151,7 +151,7 @@ PlasmoidItem {
                     : root.offline > 0 ? (root.offline === 1 ? Lingua.t("1 aggiornamento di sistema pronto: si installa al prossimo riavvio.") : Lingua.t("%1 aggiornamenti di sistema pronti: si installano al prossimo riavvio.", root.offline))
                     : root.total === 0 ? (root.error !== "" ? Lingua.t("Non sono riuscito a controllare (%1). Riprova tra poco.", root.error) : Lingua.t("Tutto aggiornato."))
                     : Lingua.t("Da installare quando vuoi: %1.", [root.rpm > 0 ? root.quanti(root.rpm, Lingua.t("pacchetto di sistema"), Lingua.t("pacchetti di sistema")) : "",
-                                         root.flatpak > 0 ? root.quanti(root.flatpak, Lingua.t("app Flatpak"), Lingua.t("app Flatpak")) : ""].filter(s => s).join(" e "))
+                                         root.flatpak > 0 ? root.quanti(root.flatpak, Lingua.t("app Flatpak"), Lingua.t("app Flatpak")) : ""].filter(s => s).join(Lingua.t(" e ")))
             }
             RowLayout {
                 Layout.fillWidth: true; Layout.topMargin: 8; spacing: 8

@@ -104,6 +104,15 @@ def in_tutte(testo):
     return out
 
 
+def di_serie(testo, frasi):
+    """Un testo di serie salvato quando il PC parlava un'altra lingua, in quella di adesso; se l'ha cambiato l'utente resta il suo."""
+    if testo:
+        for f in frasi:
+            if testo in in_tutte(f).values():
+                return trad(f)
+    return testo
+
+
 def plurale(n, uno, tanti):
     """trad() della forma giusta per n («%d minuto», «%d minuti»), già riempita."""
     return trad(uno if n == 1 else tanti) % n

@@ -430,7 +430,7 @@ Window {
                             width: 34; height: 34; radius: 17; color: modelData
                             border.width: sel ? 3 : 0; border.color: "white"
                             scale: sm.containsMouse ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
-                            Tocca { id: sm; nome: Lingua.t("Accento %1", ["pesca", "malva", "azzurro", "verde", "rosa", "giallo"][index]); pieno: true; raggio: 22; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setAccent(modelData) } } } }
+                            Tocca { id: sm; nome: Lingua.t("Accento %1", [Lingua.t("pesca"), Lingua.t("malva"), Lingua.t("azzurro"), Lingua.t("verde"), Lingua.t("rosa"), Lingua.t("giallo")][index]); pieno: true; raggio: 22; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setAccent(modelData) } } } }
             } } }
     Component { id: qModes
         Card {
@@ -465,7 +465,7 @@ Window {
             ColumnLayout { width: parent.width; spacing: 10
                 Txt { text: Lingua.t("Scorciatoie di Mocha OS"); size: 16; font.weight: Font.DemiBold }
                 GridLayout { columns: 2; columnSpacing: 24; rowSpacing: 6
-                    Repeater { model: [["Windows + /", Lingua.t("Tutte le scorciatoie")], ["Alt + Spazio", "Hover"], ["Windows + Z", Lingua.t("Dove eravamo")],
+                    Repeater { model: [["Windows + /", Lingua.t("Tutte le scorciatoie")], [Lingua.t("Alt + Spazio"), "Hover"], ["Windows + Z", Lingua.t("Dove eravamo")],
                                        ["Windows + Alt + T", Lingua.t("Frasi pronte")], ["Windows + Esc", Lingua.t("Perché è lento?")], ["Windows + W", Lingua.t("Panoramica")],
                                        ["Windows + I", Lingua.t("Impostazioni")], ["Windows + Alt + O", Lingua.t("Oggi")]]
                         RowLayout { required property var modelData; spacing: 10

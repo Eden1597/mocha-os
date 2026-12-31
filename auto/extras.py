@@ -42,7 +42,7 @@ SORT_AFTER = 60 * 60           # un file si ordina dopo un'ora che non cambia
 KINDS = {
     trad("Immagini"): "png jpg jpeg webp gif heic heif svg avif bmp tif tiff",
     trad("Documenti"): "pdf doc docx odt ott txt rtf xls xlsx ods ppt pptx odp csv md epub",
-    "Archivi": "zip rar 7z tar gz tgz xz bz2 zst iso",
+    trad("Archivi"): "zip rar 7z tar gz tgz xz bz2 zst iso",
     trad("Video"): "mp4 mkv webm mov avi m4v",
     trad("Musica"): "mp3 flac ogg wav m4a opus aac",
     trad("Programmi"): "flatpak flatpakref flatpakrepo rpm appimage run deb exe msi",

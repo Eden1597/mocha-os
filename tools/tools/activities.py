@@ -6,7 +6,7 @@ import sys
 
 import core
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad, voce  # noqa: E402
+from lingua import di_serie, trad, voce  # noqa: E402
 
 FILE = os.path.join(core.CONF, "attivita.json")
 DEFAULT = {
@@ -56,6 +56,11 @@ def load():
         os.makedirs(core.CONF, exist_ok=True)
         core.save_json(FILE, DEFAULT)
         data = DEFAULT
+    for a in data.values():
+        for k in ("nome", "descrizione"):
+            if isinstance(a, dict) and k in a:
+                a[k] = di_serie(a[k], ("Lavoro", "Studio", "Serata", "Browser, file e documenti · niente notifiche", "Lettore PDF e browser · niente notifiche",
+                                       "Musica e chat · luce calda e calma"))
     return data
 
 

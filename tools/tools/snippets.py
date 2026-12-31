@@ -15,7 +15,7 @@ import time
 import core
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import scrivi_data, trad  # noqa: E402
+from lingua import di_serie, scrivi_data, trad  # noqa: E402
 
 FILE = os.path.join(core.CONF, "testi.json")
 
@@ -63,7 +63,7 @@ def search(items, q):
             exact.append(i)
         elif code.startswith(q):
             start.append(i)
-        elif q in i["text"].lower() or (len(q) >= 4 and q in i.get("note", "").lower().replace("modifica", "")):
+        elif q in i["text"].lower() or (len(q) >= 4 and q in i.get("note", "").lower().replace(trad("Modifica").lower(), "")):
             inside.append(i)
     return exact + start + inside
 
@@ -75,6 +75,10 @@ def load():
         data = defaults()
         os.makedirs(core.CONF, exist_ok=True)
         core.save_json(FILE, data)
+    for i in data:                       # salvate quando il PC parlava un'altra lingua
+        i["note"] = di_serie(i.get("note", ""), ("La data di oggi (gg/mm/aaaa)", "La data per esteso (es. sabato 13 dicembre)", "L'ora adesso", "Il tuo nome", "Chiusura delle email",
+                                                    "Il tuo indirizzo email: scrivilo con Modifica", "Il tuo numero di telefono: scrivilo con Modifica", "Il tuo IBAN: scrivilo con Modifica",
+                                                    "Il tuo indirizzo di casa: scrivilo con Modifica"))
     return data
 
 

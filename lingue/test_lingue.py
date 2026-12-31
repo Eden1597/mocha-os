@@ -105,7 +105,7 @@ def frasi_nude():
                 continue
             albero, salta = ast.parse(testo), set()
             for x in ast.walk(albero):
-                if isinstance(x, ast.Call) and getattr(x.func, "id", getattr(x.func, "attr", "")) in ("trad", "plurale", "in_tutte", "run", "cartella", "cartella_mocha", "join", "f", "compile", "match", "search", "fullmatch", "sub", "emit_signal", "signal_subscribe", "chiama", "split"):
+                if isinstance(x, ast.Call) and getattr(x.func, "id", getattr(x.func, "attr", "")) in ("trad", "plurale", "in_tutte", "di_serie", "run", "cartella", "cartella_mocha", "join", "f", "compile", "match", "search", "fullmatch", "sub", "emit_signal", "signal_subscribe", "chiama", "split"):
                     salta |= {id(a) for a in ast.walk(x) if isinstance(a, ast.Constant)}
                 if isinstance(x, (ast.Compare, ast.Subscript)):
                     salta |= {id(a) for a in ast.walk(x) if isinstance(a, ast.Constant)}
@@ -144,3 +144,11 @@ def test_i_comandi_della_dettatura_ci_sono_in_ogni_lingua():
                             os.path.join(REPO, "tools"), os.path.join(REPO, "lingue"), frase],
                            env=dict(os.environ, LANGUAGE=l, LANG=l + ".UTF-8"), capture_output=True, text=True)
         assert e.stdout.strip() == "'prima\\nDopo'", (l, e.stdout, e.stderr)
+
+
+def test_i_testi_di_serie_salvati_seguono_la_lingua():
+    import lingua
+    adesso = lingua.trad("Lavoro")
+    for salvato in ("Lavoro", "Work", "Trabajo"):
+        assert lingua.di_serie(salvato, ("Studio", "Lavoro")) == adesso
+    assert lingua.di_serie("Il mio lavoro", ("Lavoro",)) == "Il mio lavoro" and lingua.di_serie("", ("Lavoro",)) == ""

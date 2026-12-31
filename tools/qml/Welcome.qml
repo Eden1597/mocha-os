@@ -508,7 +508,7 @@ Window {
                             GridLayout {
                                 Layout.fillWidth: true; columns: 2; columnSpacing: 14; rowSpacing: 12
                                 Repeater {
-                                    model: [["Alt + Spazio", Lingua.t("Cerca app e file")], ["Windows + /", Lingua.t("Tutte le scorciatoie")],
+                                    model: [[Lingua.t("Alt + Spazio"), Lingua.t("Cerca app e file")], ["Windows + /", Lingua.t("Tutte le scorciatoie")],
                                             ["Windows + Z", Lingua.t("Riapri quello che stavi facendo")],
                                             ["Windows + W", Lingua.t("Vedi tutte le finestre")], ["Windows + I", Lingua.t("Impostazioni")],
                                             ["Windows + Alt + O", Lingua.t("Meteo e impegni di oggi")]]
