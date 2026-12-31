@@ -6,10 +6,12 @@ Dalla cartella dell'utente prende solo DATI, mai codice:
   - i valori dell'orologio e del campo password (JSON dentro MochaStyleData.js, riscritto da qui);
   - lo sfondo della lockscreen (solo immagini JPEG/PNG, sue o fornite col sistema);
   - i colori (kdeglobals, file di impostazioni);
-  - dove sta l'isola e il meteo a riposo (MochaIsola.js, MochaWeather.js: valori controllati e riscritti da qui).
+  - dove sta l'isola e il meteo a riposo (MochaIsola.js, MochaWeather.js: valori controllati e riscritti da qui);
+  - la lingua scelta nelle Impostazioni (plasma-localerc): le variabili LANG, LANGUAGE e LC_TIME della schermata di accesso.
 Uso: mochaos-login-sync UTENTE
 """
 import json
+import locale
 import os
 import pwd
 import re
@@ -27,6 +29,7 @@ def primo_utente():
 U = sys.argv[1] if len(sys.argv) > 1 else primo_utente()
 UH = pwd.getpwnam(U).pw_dir
 MOD = "/usr/share/mochaos/greeter-qml/org/kde/breeze/components"
+AMBIENTE = "/usr/share/mochaos/greeter-qml/lingua.env"      # lo legge plasma-login.service (EnvironmentFile)
 GU = "plasmalogin"
 GH = pwd.getpwnam(GU).pw_dir
 CONF = "/etc/plasmalogin.conf"
@@ -133,6 +136,46 @@ def sfondo():
         print("sfondo aggiornato:", dst)
 
 
+def installata(nome):
+    """Vera se il sistema ha questa lingua: con una che manca i programmi ripiegano su una senza accenti."""
+    prima = locale.setlocale(locale.LC_TIME)
+    try:
+        locale.setlocale(locale.LC_TIME, nome)
+        return True
+    except locale.Error:
+        return False
+    finally:
+        locale.setlocale(locale.LC_TIME, prima)
+
+
+def lingua():
+    """La schermata di accesso parla la lingua scelta nelle Impostazioni; senza una scelta, quella del sistema."""
+    voci, gruppo = {}, ""
+    try:
+        with open(os.path.join(UH, ".config/plasma-localerc"), encoding="utf-8") as fh:
+            for r in fh.read(20000).splitlines():
+                if r.startswith("["):
+                    gruppo = r.strip()
+                elif "=" in r:
+                    k, v = r.split("=", 1)
+                    voci[gruppo + k.strip()] = v.strip()
+    except (OSError, UnicodeDecodeError):
+        pass
+    una = r"[a-z]{2,3}(_[A-Z]{2})?(@[a-z]{1,12})?"
+    righe = []
+    for k in ("LANG", "LC_TIME"):
+        v = voci.get("[Formats]" + k, "")
+        if re.fullmatch(r"[a-z]{2,3}_[A-Z]{2}\.(UTF-8|utf8)(@[a-z]{1,12})?", v) and installata(v):
+            righe.append("%s=%s" % (k, v))
+    v = voci.get("[Translations]LANGUAGE", "")
+    if re.fullmatch(una + "(:" + una + "){0,9}", v):
+        righe.append("LANGUAGE=" + v)
+    elif righe and righe[0].startswith("LANG="):
+        righe.append("LANGUAGE=" + righe[0][5:].split(".")[0])
+    if scrivi(AMBIENTE, "".join(r + "\n" for r in ["# scritto da mochaos-login-sync"] + righe).encode()):
+        print("lingua aggiornata:", " ".join(righe) or "quella del sistema")
+
+
 def colori():
     src = os.path.join(UH, ".config/kdeglobals")
     if not os.path.isfile(src):
@@ -154,7 +197,7 @@ if __name__ == "__main__":
     if os.geteuid() != 0:
         sys.exit("va eseguito come root")
     os.makedirs(MOD, exist_ok=True)
-    for f in (stile, isola_e_meteo, sfondo, colori):
+    for f in (stile, isola_e_meteo, sfondo, lingua, colori):
         try:
             f()
         except Exception as e:      # un pezzo che non va non deve fermare gli altri

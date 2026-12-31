@@ -8,6 +8,7 @@ PathChanged=/home/%i/.local/share/plasma/shells/org.kde.plasma.desktop/contents/
 PathChanged=/home/%i/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MochaWeather.js
 PathChanged=/home/%i/.config/kscreenlockerrc
 PathChanged=/home/%i/.config/kdeglobals
+PathChanged=/home/%i/.config/plasma-localerc
 
 [Install]
 WantedBy=multi-user.target
