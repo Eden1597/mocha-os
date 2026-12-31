@@ -217,9 +217,27 @@ def traduci(testo, percorso, n):
     return "\n".join(righe)
 
 
+def scritte_menu(pacchetto="/usr/share/mochaos/avvio/grub/mochaglass", menu="/boot/grub2/themes/mochaglass"):
+    """Fino alla 1.3 due scritte del menu stavano dentro lo sfondo, in italiano: chi aggiorna riceve lo sfondo senza e il tema che le scrive."""
+    frase = next(r for r in FRASI if r[0] == "Scegli cosa avviare")
+    try:
+        with open(os.path.join(menu, "theme.txt"), encoding="utf-8") as fh:
+            tema = fh.read()
+        if any('"%s"' % f in tema for f in frase):
+            return
+        for nome in ("sfondo.png", "theme.txt"):
+            with open(os.path.join(pacchetto, nome), "rb") as fh:
+                scrivi(os.path.join(menu, nome), fh.read())
+        print("menu di avvio: scritte aggiornate")
+    except FileNotFoundError:
+        pass
+
+
 def avvio(scelta):
     """Menu di avvio, accensione e spegnimento nella stessa lingua. Con il disco cifrato la domanda della password sta
     nell'immagine di avvio: cambia dal prossimo aggiornamento del kernel."""
+    if not os.path.exists("/usr/local/libexec/mochaglass-boot-sync"):       # quello segue anche l'accento e ci pensa da sé
+        scritte_menu()
     base = (scelta or di_sistema()).split("_")[0]
     n = CODICI.index(base if base in CODICI else "en")
     for p in FILE_AVVIO + tuple(f for m in NOMI_AVVIO for f in sorted(glob.glob(m))):

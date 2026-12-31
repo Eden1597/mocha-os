@@ -3,7 +3,8 @@
 
 Lavora solo in ~/.local/share/mochaglass-fixes/boot/build: non tocca il sistema.
 L'installazione la fa boot-setup.sh (con sudo).
-Uso:  python3 make-boot-theme.py [#accento]   (senza argomento usa l'accento attuale)
+Uso:  python3 make-boot-theme.py [#accento]          (senza argomento usa l'accento attuale)
+      python3 make-boot-theme.py #accento --menu    solo i due menu: per quando cambia la lingua
 """
 import os
 import shutil
@@ -262,7 +263,7 @@ PAROLE = {
               "Clic, ou ← →  choisir    ·    ↓  autres actions    ·    Entrée  démarrer", "Clique, ou ← →  escolher    ·    ↓  mais ações    ·    Enter  iniciar"),
     "versioni": ("Altre versioni", "Other versions", "Otras versiones", "Andere Versionen", "Autres versions", "Outras versões"),
     "riavvia": ("Riavvia", "Restart", "Reiniciar", "Neu starten", "Redémarrer", "Reiniciar"),
-    "spegni": ("Spegni", "Shut down", "Apagar", "Ausschalten", "Éteindre", "Desligar"),
+    "spegni": ("Spegni", "Shut down", "Apagar", "Herunterfahren", "Éteindre", "Desligar"),
 }
 
 
@@ -635,8 +636,21 @@ def preview(acc):
     return out
 
 
+def solo_menu(acc):
+    """Sfondo di GRUB e immagini di rEFInd; dell'animazione serve soltanto l'ultimo fotogramma, che è il logo."""
+    logo = os.path.join(BUILD, "plymouth", "mochaglass", "animation-%04d.png" % END_FRAMES)
+    os.makedirs(os.path.dirname(logo), exist_ok=True)
+    _end_frame(logo, acc, (END_FRAMES - 1) / 30)
+    d = os.path.join(BUILD, "grub", "mochaglass")
+    os.makedirs(d, exist_ok=True)
+    grub_background(os.path.join(d, "sfondo.png"), acc)
+    build_refind(acc)
+
+
 def main():
     acc = accent()
+    if "--menu" in sys.argv[2:]:
+        return solo_menu(acc)
     if os.path.isdir(BUILD):
         shutil.rmtree(BUILD)
     print("accento:", acc)
