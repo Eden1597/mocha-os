@@ -120,6 +120,9 @@ def main():
         fatti = {os.path.join(sys.argv[2], n): t for n, t in temi().items()}
     else:
         fatti = {os.path.join(QUI, "grub2-efi.cfg"): menu(True), os.path.join(QUI, "grub2-bios.cfg"): menu(False)}
+    if sys.argv[1:2] == ["--controlla"]:
+        temi()
+        sys.exit(any(open(p, encoding="utf-8").read() != t for p, t in fatti.items()))
     for p, t in fatti.items():
         with open(p, "w", encoding="utf-8") as f:
             f.write(t)

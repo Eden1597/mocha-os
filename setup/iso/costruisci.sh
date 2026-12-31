@@ -58,6 +58,7 @@ cp -r /usr/share/lorax/templates.d/99-generic "$WORK/lorax"
 cp "$QUI"/grub/grub2-*.cfg "$WORK/lorax/live/config_files/x86/"
 # e l'aspetto Mocha: il tema del menu finisce in /boot/grub2/mocha della ISO
 cp -r "$QUI/avvio/grub/mochaglass" "$WORK/lorax/live/config_files/x86/mocha"
+python3 "$QUI/grub/genera.py" --temi "$WORK/lorax/live/config_files/x86/mocha"      # un tema per lingua
 sed -i '/^install ${configdir}\/grub2-bios.cfg/a mkdir ${GRUB2DIR}/mocha/icons\ninstall ${configdir}/mocha/*.* ${GRUB2DIR}/mocha/\ninstall ${configdir}/mocha/icons/*.png ${GRUB2DIR}/mocha/icons/' "$WORK/lorax/live/x86.tmpl"
 grep -q 'mocha/icons/' "$WORK/lorax/live/x86.tmpl" || { echo "Il modello di lorax è cambiato: il menu della chiavetta resterebbe senza aspetto."; exit 1; }
 echo "== 3/4 Immagine (20-60 minuti)"

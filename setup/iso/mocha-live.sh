@@ -1,11 +1,37 @@
 #!/bin/bash
 # Mocha OS, solo sessione live: apre la scelta «Prova o Installa», mette «Installa Mocha OS» nel dock e non mostra il Benvenuto.
+
+# la lingua scelta nel menu di avvio (la prima voce, o un avvio senza scelta: inglese)
+lingua=$(sed -n 's/.*\bmocha\.lingua=\([a-z]*\).*/\1/p' /proc/cmdline)
+case "$lingua" in
+    it) sistema=it_IT; tasti=it; console=it; zona=Europe/Rome ;;
+    es) sistema=es_ES; tasti=es; console=es; zona=Europe/Madrid ;;
+    de) sistema=de_DE; tasti=de; console=de-nodeadkeys; zona=Europe/Berlin ;;
+    fr) sistema=fr_FR; tasti=fr; console=fr; zona=Europe/Paris ;;
+    pt) sistema=pt_BR; tasti=br; console=br-abnt2; zona=America/Sao_Paulo ;;
+    *)  lingua=en; sistema=en_US; tasti=us; console=us; zona=America/New_York ;;
+esac
+echo "LANG=$sistema.UTF-8" > /etc/locale.conf
+printf 'KEYMAP="%s"\nXKBLAYOUT="%s"\n' "$console" "$tasti" > /etc/vconsole.conf
+mkdir -p /etc/X11/xorg.conf.d
+printf 'Section "InputClass"\n    Identifier "system-keyboard"\n    MatchIsKeyboard "on"\n    Option "XkbLayout" "%s"\nEndSection\n' "$tasti" > /etc/X11/xorg.conf.d/00-keyboard.conf
+# l'ora e la città di partenza dell'installatore: con Internet le trova da solo, senza valgono queste
+ln -sfn "../usr/share/zoneinfo/$zona" /etc/localtime
+sed -i "s|^region:.*|region:                     \"${zona%%/*}\"|; s|^zone:.*|zone:                       \"${zona#*/}\"|" /etc/calamares/modules/locale.conf
+# anche le scritte dello spegnimento
+/usr/libexec/mochaos-login-sync liveuser "$lingua" >/dev/null 2>&1 || true
+
 # il nome è quello che dà alla finestra l’installatore (io.calamares.calamares): così nel dock resta un'icona sola
 mkdir -p /usr/local/share/applications
 cat > /usr/local/share/applications/io.calamares.calamares.desktop <<'DESK'
 [Desktop Entry]
 Type=Application
-Name=Installa Mocha OS
+Name=Install Mocha OS
+Name[it]=Installa Mocha OS
+Name[es]=Instalar Mocha OS
+Name[de]=Mocha OS installieren
+Name[fr]=Installer Mocha OS
+Name[pt_BR]=Instalar o Mocha OS
 Exec=/usr/libexec/mocha-installa
 Icon=/usr/share/calamares/branding/mocha/logo.png
 Terminal=false
@@ -30,7 +56,12 @@ install -m 644 -o liveuser -g liveuser /dev/null "$casa/.config/mochaglass/benve
 cat > "$casa/.config/autostart/mocha-live.desktop" <<'DESK'
 [Desktop Entry]
 Type=Application
-Name=Prova o installa Mocha OS
+Name=Try or install Mocha OS
+Name[it]=Prova o installa Mocha OS
+Name[es]=Probar o instalar Mocha OS
+Name[de]=Mocha OS testen oder installieren
+Name[fr]=Essayer ou installer Mocha OS
+Name[pt_BR]=Testar ou instalar o Mocha OS
 Exec=mochaos live primo
 X-KDE-autostart-phase=2
 DESK

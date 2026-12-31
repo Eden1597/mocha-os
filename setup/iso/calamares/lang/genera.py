@@ -1,14 +1,17 @@
 #!/usr/bin/python3
 """Le traduzioni dell'installatore, una per lingua di Mocha OS. Da rilanciare quando cambiano le frasi qui o in testi.py:
 
-  python3 genera.py
+  python3 genera.py               riscrive i file
+  python3 genera.py --controlla   dice soltanto se sono da rifare
 
 Parte dalla traduzione ufficiale (calamares_LINGUA-3.3.14.ts, la stessa versione di Calamares della ISO), ci mette sopra
 le nostre frasi e scrive calamares_LINGUA.qm: Calamares la preferisce alla propria. Le frasi del nostro aspetto vanno in
 ../branding/mocha/lang/calamares-mocha_LINGUA.qm. Qui sotto c'è l'italiano, in testi.py le altre lingue.
 """
+import json
 import os
 import struct
+import sys
 import xml.etree.ElementTree as ET
 
 import testi
@@ -178,6 +181,11 @@ def scrivi_qm(percorso, frasi, lingua):
     qm = (bytes.fromhex("3cb86418caef9c95cd211cbf60a1bddd") + campo(0xa7, lingua.encode())
           + campo(0x88, b"\x03\x01" if lingua in ("fr", "pt_BR") else b"\x01\x01")
           + campo(0x42, tavola) + campo(0x69, messaggi))
+    if "--controlla" in sys.argv[1:]:
+        with open(percorso, "rb") as f:
+            if f.read() != qm:
+                sys.exit("da rifare: " + percorso)
+        return
     with open(percorso, "wb") as f:
         f.write(qm)
 
@@ -202,6 +210,17 @@ def lingua_mocha(lingua):
     return precise, voce
 
 
+def luoghi_e_tastiere(qui):
+    """tz_LINGUA.qm e kb_LINGUA.qm: Calamares ha i nomi delle città e delle tastiere solo in inglese. In luoghi-tastiere.json
+    quelli di Unicode CLDR e di xkeyboard-config."""
+    with open(os.path.join(qui, "luoghi-tastiere.json"), encoding="utf-8") as f:
+        dati = json.load(f)
+    for lingua, d in dati.items():
+        for tipo, gruppi in d.items():
+            scrivi_qm(os.path.join(qui, "%s_%s.qm" % (tipo, lingua)),
+                      {(("QObject", en, g) if tipo == "tz" else (g, en, "")): [v] for g, frasi in gruppi.items() for en, v in frasi.items()}, lingua)
+
+
 def main():
     qui = os.path.dirname(os.path.abspath(__file__))
     aspetto = os.path.join(qui, "../branding/mocha/lang")
@@ -218,6 +237,7 @@ def main():
         tutte.update(precise)
         scrivi_qm(os.path.join(qui, "calamares_%s.qm" % lingua), tutte, lingua)
         print("%s: %d frasi" % (lingua, len(tutte)))
+    luoghi_e_tastiere(qui)
 
 
 if __name__ == "__main__":

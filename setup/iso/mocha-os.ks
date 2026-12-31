@@ -1,7 +1,8 @@
 # Mocha OS 1.3 — immagine live installabile (Fedora 45 KDE + Mocha OS + Calamares)
-lang it_IT.UTF-8
-keyboard --vckeymap=it --xlayouts=it
-timezone Europe/Rome
+# lingua di partenza: quella vera si sceglie nel menu di avvio (mocha-live.sh) e poi nell'installatore
+lang en_US.UTF-8 --addsupport=it_IT.UTF-8,es_ES.UTF-8,de_DE.UTF-8,fr_FR.UTF-8,pt_BR.UTF-8
+keyboard --vckeymap=us --xlayouts=us
+timezone Etc/UTC
 selinux --enforcing
 firewall --enabled --service=mdns,kdeconnect
 xconfig --startxonboot
@@ -87,6 +88,10 @@ jq
 ddcutil
 tesseract
 tesseract-langpack-ita
+tesseract-langpack-spa
+tesseract-langpack-deu
+tesseract-langpack-fra
+tesseract-langpack-por
 rsms-inter-fonts
 jetbrains-mono-fonts
 aajohan-comfortaa-fonts
@@ -108,8 +113,18 @@ kde-connect
 libreoffice-writer
 libreoffice-calc
 libreoffice-impress
-libreoffice-langpack-it
+# le sei lingue di Mocha OS: dizionari, programmi e LibreOffice
+langpacks-en
 langpacks-it
+langpacks-es
+langpacks-de
+langpacks-fr
+langpacks-pt_BR
+libreoffice-langpack-it
+libreoffice-langpack-es
+libreoffice-langpack-de
+libreoffice-langpack-fr
+libreoffice-langpack-pt-BR
 
 # driver: fonti già configurate, firmware, avvio sicuro per i driver NVIDIA, controller
 rpmfusion-free-release
@@ -185,7 +200,7 @@ install -D -m 644 /var/tmp/mocha-iso/avvio/firma/mochaos-firma.service "$R/etc/s
 install -D -m 644 /var/tmp/mocha-iso/avvio/firma/chiusura.conf "$R/etc/systemd/system/plymouth-quit.service.d/mochaos.conf"
 install -D -m 755 /var/tmp/mocha-iso/avvio/99-mochaos.install "$R/etc/kernel/install.d/99-mochaos.install"
 install -D -m 755 /var/tmp/mocha-iso/avvio/41_mochaos "$R/etc/grub.d/41_mochaos"
-# password del disco cifrato chiesta in italiano (dracut la mette nell'avvio)
+# password del disco cifrato chiesta nella lingua scelta (dracut la mette nell'avvio)
 cp -r /var/tmp/mocha-iso/avvio/dracut/90mochaos-password "$R/usr/lib/dracut/modules.d/"
 printf 'add_dracutmodules+=" mochaos-password "\n' > "$R/etc/dracut.conf.d/mochaos-password.conf"
 # fonti degli aggiornamenti fuori da Fedora: i «repo» qui sopra valgono solo mentre si costruisce
@@ -242,12 +257,13 @@ cp -r /var/tmp/mocha-calamares/branding/mocha /usr/share/calamares/branding/
 cp /var/tmp/mocha-calamares/settings.conf /etc/calamares/settings.conf
 cp /var/tmp/mocha-calamares/modules/*.conf /etc/calamares/modules/
 cp -r /var/tmp/mocha-calamares/lavori/* /usr/lib64/calamares/modules/
-# italiano: la traduzione ufficiale con qualche frase corretta (Calamares la preferisce alla sua)
-install -D -m 644 /var/tmp/mocha-calamares/lang/calamares_it_IT.qm /usr/share/calamares/lang/calamares_it_IT.qm
-python3 /var/tmp/mocha-calamares/lang/frasi-python.py /usr/share/locale/it_IT/LC_MESSAGES/calamares-python.mo || true
+# le traduzioni ufficiali con qualche frase corretta (Calamares le preferisce alle sue)
+mkdir -p /usr/share/calamares/lang
+install -m 644 /var/tmp/mocha-calamares/lang/*.qm /usr/share/calamares/lang/
+python3 /var/tmp/mocha-calamares/lang/frasi-python.py /usr/share/locale || true
 rm -rf /var/tmp/mocha-calamares
 
-# schermata di avvio di Mocha OS, col tempo di finire l'animazione; nel menu, voci in italiano
+# schermata di avvio di Mocha OS, col tempo di finire l'animazione; nel menu, le nostre voci
 plymouth-set-default-theme mochaglass
 systemctl enable mochaos-firma.service
 chmod -x /etc/grub.d/30_uefi-firmware
@@ -257,10 +273,10 @@ printf 'fs.inotify.max_user_instances = 1024\n' > /etc/sysctl.d/60-mochaos-inoti
 MOCHA_APPLICAZIONI=/usr/local/share/applications bash /var/tmp/app-nascoste.sh
 rm -f /var/tmp/app-nascoste.sh
 
-# tastiera italiana anche nella sessione grafica e nella console (Anaconda qui imposta solo la mappa vecchia)
-grep -q '^XKBLAYOUT=' /etc/vconsole.conf 2>/dev/null || echo 'XKBLAYOUT="it"' >> /etc/vconsole.conf
+# tastiera anche per la sessione grafica e la console (Anaconda qui imposta solo la mappa vecchia); la lingua scelta la cambia
+grep -q '^XKBLAYOUT=' /etc/vconsole.conf 2>/dev/null || echo 'XKBLAYOUT="us"' >> /etc/vconsole.conf
 mkdir -p /etc/X11/xorg.conf.d
-printf 'Section "InputClass"\n    Identifier "system-keyboard"\n    MatchIsKeyboard "on"\n    Option "XkbLayout" "it"\nEndSection\n' > /etc/X11/xorg.conf.d/00-keyboard.conf
+printf 'Section "InputClass"\n    Identifier "system-keyboard"\n    MatchIsKeyboard "on"\n    Option "XkbLayout" "us"\nEndSection\n' > /etc/X11/xorg.conf.d/00-keyboard.conf
 
 # il nome cambia, VERSION_ID resta quello di Fedora: serve agli aggiornamenti.
 # Un aggiornamento di generic-release rimetterebbe i suoi file: si ricontrolla a ogni avvio.
@@ -323,7 +339,9 @@ for f in usr/bin/mochaos-aggiorna usr/share/mochaos/payload/.local/share/mochagl
          etc/systemd/system/graphical.target.wants/mochaos-firma.service etc/grub.d/41_mochaos \
          usr/bin/checkisomd5 usr/lib64/calamares/modules/mochafs/main.py \
          usr/lib/dracut/modules.d/90mochaos-password/mochaos-password etc/dracut.conf.d/mochaos-password.conf \
-         usr/share/calamares/lang/calamares_it_IT.qm usr/bin/ydotoold usr/lib/udev/rules.d/70-mochaos-uinput.rules \
+         usr/share/calamares/lang/calamares_it_IT.qm usr/share/calamares/lang/calamares_en.qm usr/share/calamares/lang/calamares_es.qm \
+         usr/share/calamares/lang/calamares_de.qm usr/share/calamares/lang/calamares_fr.qm usr/share/calamares/lang/calamares_pt_BR.qm \
+         usr/bin/ydotoold usr/lib/udev/rules.d/70-mochaos-uinput.rules \
          etc/yum.repos.d/_copr:copr.fedorainfracloud.org:deltacopy:darkly.repo \
          etc/yum.repos.d/_copr:copr.fedorainfracloud.org:peridot-augustus:plasma-panel-colorizer.repo; do
     # -L: i collegamenti dei servizi sono assoluti, visti da qui porterebbero al PC che costruisce
