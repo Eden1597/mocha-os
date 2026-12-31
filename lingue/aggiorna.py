@@ -61,6 +61,10 @@ def cataloghi():
     return {l: json.loads(leggi(os.path.join(QUI, l + ".json"))) for l in LINGUE}
 
 
+def c_e_prova(rel):
+    return rel.startswith("lingue" + os.sep) or os.path.basename(rel).startswith("test_")
+
+
 def cartelle_qml():
     """Le cartelle con del QML che usa Lingua, e le frasi di ognuna."""
     trovate = {}
@@ -69,10 +73,11 @@ def cartelle_qml():
         for nome in sorted(file):
             p = os.path.join(radice, nome)
             rel = os.path.relpath(p, REPO)
-            if nome == "Lingua.js" or not nome.endswith((".qml", ".js")) or any(s in "/" + rel for s in SALTA):
+            # nei .py c'è il QML che un programma scrive nei file di KDE (lockscreen/lockui.py)
+            if nome == "Lingua.js" or not nome.endswith((".qml", ".js", ".py")) or c_e_prova(rel) or any(s in "/" + rel for s in SALTA):
                 continue
             testo = leggi(p)
-            if "Lingua.js" in testo:
+            if "Lingua.js" in testo and (not nome.endswith(".py") or "Lingua.t(" in testo):
                 trovate.setdefault(os.path.dirname(rel), set()).update(json.loads(x) for x in FRASE.findall(testo))
     dinamici = json.loads(leggi(os.path.join(QUI, "dinamici.json")))
     for c, frasi in dinamici.items():
