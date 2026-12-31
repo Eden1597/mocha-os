@@ -7,6 +7,7 @@ prossimo accesso. Per QML e JavaScript c'è Lingua.js, che rigenera aggiorna.py.
 """
 import json
 import os
+import re
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 LINGUE = {"it": "Italiano", "en": "English", "es": "Español", "de": "Deutsch", "fr": "Français", "pt_BR": "Português (Brasil)"}
@@ -74,6 +75,8 @@ def _paese():
 PAESE = _paese()
 CODICE = LINGUA.split("_")[0] + "-" + PAESE                     # «it-IT», per i siti
 OCR = {"it": "ita", "en": "eng", "es": "spa", "de": "deu", "fr": "fra", "pt_BR": "por"}[LINGUA]      # i nomi di tesseract
+# il punto o la virgola dei decimali: conta anche il Paese (Messico e Svizzera usano il punto)
+PUNTO = LINGUA == "en" or LINGUA == "es" and PAESE in ("MX", "US", "PR", "GT", "HN", "NI", "PA", "PE", "DO", "SV", "CU") or LINGUA == "de" and PAESE in ("CH", "LI")
 _testi = {}
 if LINGUA != "it":
     _testi = _leggi("en")
@@ -102,6 +105,29 @@ def in_tutte(testo):
         if l not in ("it", "en"):
             out[l] = _leggi(l).get(testo) or out[""]
     return out
+
+
+def di_serie(testo, frasi):
+    """Un testo di serie salvato quando il PC parlava un'altra lingua, in quella di adesso; se l'ha cambiato l'utente resta il suo."""
+    if testo:
+        for f in frasi:
+            if testo in in_tutte(f).values():
+                return trad(f)
+    return testo
+
+
+def misura(testo):
+    """Un numero scritto da Python, con o senza unità («1.5 MB»), come si scrive nella lingua dell'utente: 1,5 MB; 1,5 Mo."""
+    if not PUNTO:
+        testo = re.sub(r"(?<=\d)\.(?=\d)", ",", testo)
+    return re.sub(r"\b([kKMGT]?)B\b", r"\1o", testo) if LINGUA == "fr" else testo
+
+
+def migliaia(testo):
+    """«1,234.5» (formato «,» di Python) coi segni della lingua dell'utente."""
+    if PUNTO:
+        return testo
+    return testo.replace(",", "\0").replace(".", ",").replace("\0", "\u202f" if LINGUA == "fr" else ".")
 
 
 def plurale(n, uno, tanti):

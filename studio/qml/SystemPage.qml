@@ -62,7 +62,7 @@ Item {
                         : (page.c.offline || 0) > 0 ? Lingua.t("%1 aggiornamenti di sistema pronti: verranno installati al prossimo riavvio.", page.c.offline)
                         : page.total === 0 ? ((page.c.error || "") !== "" ? Lingua.t("Non sono riuscito a controllare (%1).", page.c.error) : Lingua.t("Tutto aggiornato."))
                         : Lingua.t("Disponibili: %1.", [page.c.rpm > 0 ? Lingua.t("%1 pacchetti di sistema", page.c.rpm) : "",
-                                             page.c.flatpak > 0 ? Lingua.t("%1 app Flatpak", page.c.flatpak) : ""].filter(s => s).join(" e "))
+                                             page.c.flatpak > 0 ? Lingua.t("%1 app Flatpak", page.c.flatpak) : ""].filter(s => s).join(Lingua.t(" e ")))
                 }
                 RowLayout {
                     QQC2.Button { text: Lingua.t("Controlla ora"); icon.name: "view-refresh"; enabled: !sysm.checking; onClicked: sysm.checkUpdates() }

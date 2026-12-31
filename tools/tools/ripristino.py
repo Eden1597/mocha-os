@@ -20,7 +20,7 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 import core
 from tools import tuomocha
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import misura, trad  # noqa: E402
 
 AGGIORNA = shutil.which("mochaos-aggiorna") or "/usr/bin/mochaos-aggiorna"
 SVILUPPO = os.path.join(core.HOME, ".config/mochaos/sviluppo")
@@ -73,7 +73,7 @@ FILTRO = trad("Mocha salvato (*.mocha)")
 
 
 def umano(b):
-    return "%d MB" % round(b / 1e6) if b >= 1e6 else "%d KB" % max(1, round(b / 1e3))
+    return misura("%d MB" % round(b / 1e6) if b >= 1e6 else "%d KB" % max(1, round(b / 1e3)))
 
 
 class Api(QObject):

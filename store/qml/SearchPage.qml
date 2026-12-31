@@ -92,7 +92,7 @@ ColumnLayout {
                     ColumnLayout { Layout.fillWidth: true; spacing: 0
                         RowLayout { spacing: 8
                             QQC2.Label { text: modelData.repo; color: Theme.text; font.weight: Font.DemiBold }
-                            QQC2.Label { text: "★ " + (modelData.stars >= 1000 ? (modelData.stars / 1000).toFixed(1).replace(".", ",") + "k" : modelData.stars); color: Theme.subtext }
+                            QQC2.Label { text: "★ " + (modelData.stars >= 1000 ? Lingua.misura((modelData.stars / 1000).toFixed(1)) + "k" : modelData.stars); color: Theme.subtext }
                             // per quali sistemi pubblica file
                             Repeater {
                                 model: modelData.platforms || []

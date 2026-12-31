@@ -25,6 +25,12 @@ function _scegli() {
     return ["en", "en_US"]
 }
 
+// un numero scritto col punto, con o senza unità («1.5 MB»), come si scrive in quella lingua
+function misura(s) {
+    s = String(s).replace(/(\d)\.(?=\d)/g, "$1" + Qt.locale(regione).decimalPoint)
+    return lingua === "fr" ? s.replace(/\b([kKMGT]?)B\b/g, "$1o") : s
+}
+
 // la frase nella lingua dell'utente; %1, %2… sono i valori
 function t(frase) {
     const s = testi[frase] || frase

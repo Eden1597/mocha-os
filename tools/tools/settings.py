@@ -24,7 +24,7 @@ from tools.pagine import PAGINE
 from tools.pagine.api import Pagine
 from tools.voci import CATEGORIES, TOOLS, available, search
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import misura, trad  # noqa: E402
 
 MODES_DIR = os.path.join(core.HOME, ".local/share/mochaglass-modes")
 AI_DIR = os.path.join(core.HOME, ".local/share/mochaglass-ai")
@@ -76,7 +76,7 @@ def dnd_active(until, now=None):
 def human_bytes(n):
     for unit in ("B", "KB", "MB", "GB", "TB"):
         if n < 1024 or unit == "TB":
-            return (("%.0f %s" if unit in ("B", "KB", "MB") else "%.1f %s") % (n, unit)).replace(".", ",")
+            return misura(("%.0f %s" if unit in ("B", "KB", "MB") else "%.1f %s") % (n, unit))
         n /= 1024
 
 

@@ -31,7 +31,7 @@ Window {
         function onProgress(i, n) { win.prog = i / n; win.msg = Lingua.t("Importo… %1 di %2", i, n) }
         function onDone(t) { win.prog = -1; win.msg = t; life.restart() } }
     Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
-    function gb(b) { return b >= 1e9 ? Lingua.t("%1 GB", (b / 1e9).toFixed(1).replace(".", ",")) : Lingua.t("%1 MB", Math.round(b / 1e6)) }
+    function gb(b) { return b >= 1e9 ? Lingua.t("%1 GB", Lingua.misura((b / 1e9).toFixed(1))) : Lingua.t("%1 MB", Math.round(b / 1e6)) }
 
     Glass {
         anchors.fill: parent; anchors.margins: 8

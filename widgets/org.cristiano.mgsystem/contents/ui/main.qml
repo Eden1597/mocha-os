@@ -44,8 +44,8 @@ PlasmoidItem {
     function openMonitor(page) { launcher.connectSource("setsid -f plasma-systemmonitor" + (page ? " --page-name " + page : "") + " # " + Date.now()) }
 
     function speed(b) {
-        if (!(b > 0)) return "0 KB/s"
-        return b > 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB/s" : Math.round(b / 1024) + " KB/s"
+        if (!(b > 0)) return Lingua.misura("0 KB/s")
+        return b > 1048576 ? Lingua.misura((b / 1048576).toFixed(1) + " MB/s") : Lingua.misura(Math.round(b / 1024) + " KB/s")
     }
     function warm(t) { return t > 80 ? "#f38ba8" : t > 65 ? "#fab387" : acc.color }
 

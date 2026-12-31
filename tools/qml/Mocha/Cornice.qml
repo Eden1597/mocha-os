@@ -24,6 +24,13 @@ Item {
     readonly property bool piena: Window.visibility === Window.Maximized || Window.visibility === Window.FullScreen
     readonly property bool stretta: width < 880
     readonly property real bordo: piena ? 0 : 12
+    // la colonna si allarga quanto serve alla voce più lunga (e al suo numero): i nomi cambiano con la lingua
+    readonly property real larga: {
+        let w = caratteri.advanceWidth(cerca) + 96
+        for (const v of voci.concat(fondo ? [fondo] : [])) w = Math.max(w, caratteri.advanceWidth(v.title || "") + (v.conto === undefined ? 88 : 118))
+        return Math.round(Math.max(236, Math.min(290, w)))
+    }
+    FontMetrics { id: caratteri; font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo); font.weight: Font.DemiBold }
     function cercaQui() { if (stretta) aperta = true; campo.forceActiveFocus() }
     property bool aperta: false            // nella finestra stretta la ricerca apre la colonna
     readonly property bool icone: stretta && !aperta
@@ -47,7 +54,7 @@ Item {
         // ---- la colonna
         Rectangle {
             id: colonna
-            width: c.icone ? 72 : 236; height: parent.height
+            width: c.icone ? 72 : c.larga; height: parent.height
             topLeftRadius: vetro.radius; bottomLeftRadius: vetro.radius
             color: Qt.rgba(0.07, 0.07, 0.11, 0.38)
             ColumnLayout {

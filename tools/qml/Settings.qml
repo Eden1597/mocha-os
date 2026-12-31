@@ -149,11 +149,11 @@ Window {
         Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
         Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
         RowLayout {
-            anchors.fill: parent; anchors.margins: 14; spacing: 14
+            anchors.fill: parent; anchors.margins: 14; anchors.topMargin: 8; anchors.bottomMargin: 8; spacing: 14
             Chip { icon: tl.item.icon; px: 20 }
             ColumnLayout { Layout.fillWidth: true; spacing: 2
                 Txt { Layout.fillWidth: true; text: tl.item.title; size: 14; font.weight: Font.DemiBold }
-                Txt { Layout.fillWidth: true; text: tl.showCat ? tl.item.cat + " · " + tl.item.sub : tl.item.sub; size: 12; alpha: 0.6 } }
+                Txt { Layout.fillWidth: true; text: tl.showCat ? tl.item.cat + " · " + tl.item.sub : tl.item.sub; size: 12; alpha: 0.6; wrapMode: Text.WordWrap; maximumLineCount: 2 } }
             // freccia: apre una finestra (pagina KDE) o uno strumento Mocha
             readonly property bool fuori: tl.item.kind === "kcm" && !win.mocha.includes(tl.item.id)
             Txt { text: parent.fuori ? "↗" : "›"; size: parent.fuori ? 16 : 22; alpha: tma.containsMouse ? 0.9 : 0.6; color: Theme.accent }
@@ -430,7 +430,7 @@ Window {
                             width: 34; height: 34; radius: 17; color: modelData
                             border.width: sel ? 3 : 0; border.color: "white"
                             scale: sm.containsMouse ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
-                            Tocca { id: sm; nome: Lingua.t("Accento %1", ["pesca", "malva", "azzurro", "verde", "rosa", "giallo"][index]); pieno: true; raggio: 22; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setAccent(modelData) } } } }
+                            Tocca { id: sm; nome: Lingua.t("Accento %1", [Lingua.t("pesca"), Lingua.t("malva"), Lingua.t("azzurro"), Lingua.t("verde"), Lingua.t("rosa"), Lingua.t("giallo")][index]); pieno: true; raggio: 22; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.setAccent(modelData) } } } }
             } } }
     Component { id: qModes
         Card {
@@ -465,7 +465,7 @@ Window {
             ColumnLayout { width: parent.width; spacing: 10
                 Txt { text: Lingua.t("Scorciatoie di Mocha OS"); size: 16; font.weight: Font.DemiBold }
                 GridLayout { columns: 2; columnSpacing: 24; rowSpacing: 6
-                    Repeater { model: [["Windows + /", Lingua.t("Tutte le scorciatoie")], ["Alt + Spazio", "Hover"], ["Windows + Z", Lingua.t("Dove eravamo")],
+                    Repeater { model: [["Windows + /", Lingua.t("Tutte le scorciatoie")], [Lingua.t("Alt + Spazio"), "Hover"], ["Windows + Z", Lingua.t("Dove eravamo")],
                                        ["Windows + Alt + T", Lingua.t("Frasi pronte")], ["Windows + Esc", Lingua.t("Perché è lento?")], ["Windows + W", Lingua.t("Panoramica")],
                                        ["Windows + I", Lingua.t("Impostazioni")], ["Windows + Alt + O", Lingua.t("Oggi")]]
                         RowLayout { required property var modelData; spacing: 10
@@ -593,7 +593,7 @@ Window {
             property bool avanzate: false
             property int prova: g.scelto > 0 ? g.scelto : (g.meta || 7)
             property bool lavora: false
-            function gb(b) { return Lingua.t("%1 GB", (b / gib).toLocaleString(Qt.locale(), "f", b < 10 * gib ? 1 : 0).replace(/,0$/, "")) }
+            function gb(b) { return Lingua.t("%1 GB", (b / gib).toLocaleString(Qt.locale(Lingua.regione), "f", b < 10 * gib ? 1 : 0).replace(/[.,]0$/, "")) }
             function scegli(n) { lavora = true; api.setGrafica(n) }
             Connections { target: win; function onStChanged() { gm.lavora = false } }
             Timer { interval: 4000; repeat: true; running: !!gm.g.regolabile && !gm.g.attivo; onTriggered: api.rileggiGrafica() }

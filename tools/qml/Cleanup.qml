@@ -26,7 +26,7 @@ Strumento {
     property bool working: false
     readonly property var selected: (info && info.items) ? info.items.filter(i => picked[i.id]) : []
     readonly property real selSize: (selected || []).reduce((a, i) => a + i.size, 0)
-    function human(n) { return n >= 1e9 ? Lingua.t("%1 GB", (n / 1e9).toFixed(1).replace(".", ",")) : n >= 1e6 ? Lingua.t("%1 MB", Math.round(n / 1e6)) : Lingua.t("%1 KB", Math.round(n / 1e3)) }
+    function human(n) { return n >= 1e9 ? Lingua.t("%1 GB", Lingua.misura((n / 1e9).toFixed(1))) : n >= 1e6 ? Lingua.t("%1 MB", Math.round(n / 1e6)) : Lingua.t("%1 KB", Math.round(n / 1e3)) }
     Component.onCompleted: { api.load(); if (scheda === "mappa") api.leggiMappa("", false) }
     Connections { target: api
         function onConto(n) { win.contati = n }

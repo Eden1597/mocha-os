@@ -19,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import core
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import misura, trad  # noqa: E402
 
 CHECKUP = os.path.join(os.path.dirname(core.HERE), "mochaglass-checkup/checkup.py")
 STORE = os.path.join(core.HOME, ".local/share/mochaglass-store/store.py")
@@ -43,7 +43,7 @@ def voce(id_, titolo, valore, sotto, stato="ok", apre="", problema="", passo="",
 
 
 def gb(n):
-    return "%d GB" % round(n / 1024 ** 3)
+    return misura("%d GB" % round(n / 1024 ** 3))
 
 
 def v_spazio(totale, liberi, stato):

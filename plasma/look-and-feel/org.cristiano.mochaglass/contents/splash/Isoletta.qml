@@ -15,8 +15,8 @@ Rectangle {
         id: testo
         anchors.centerIn: parent
         text: Qt.formatTime(r.ora, "HH:mm")
-            + (r.stile === "oragiorno" ? "  " + r.ora.toLocaleDateString(Qt.locale(), Lingua.t("ddd d"))
-             : r.stile === "oradata" ? "  " + r.ora.toLocaleDateString(Qt.locale(), Lingua.t("d MMM")) : "")
+            + (r.stile === "oragiorno" ? "  " + r.ora.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("ddd d"))
+             : r.stile === "oradata" ? "  " + r.ora.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("d MMM")) : "")
         color: "#cdd6f4"
         font.family: "Inter Display"; font.pixelSize: 17; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
     }

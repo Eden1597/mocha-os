@@ -20,7 +20,7 @@ import sys
 import threading
 import time
 sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import misura, trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 MT = os.path.join(HOME, ".local/share/mochaglass-tools/mt.py")
@@ -42,7 +42,7 @@ SORT_AFTER = 60 * 60           # un file si ordina dopo un'ora che non cambia
 KINDS = {
     trad("Immagini"): "png jpg jpeg webp gif heic heif svg avif bmp tif tiff",
     trad("Documenti"): "pdf doc docx odt ott txt rtf xls xlsx ods ppt pptx odp csv md epub",
-    "Archivi": "zip rar 7z tar gz tgz xz bz2 zst iso",
+    trad("Archivi"): "zip rar 7z tar gz tgz xz bz2 zst iso",
     trad("Video"): "mp4 mkv webm mov avi m4v",
     trad("Musica"): "mp3 flac ogg wav m4a opus aac",
     trad("Programmi"): "flatpak flatpakref flatpakrepo rpm appimage run deb exe msi",
@@ -442,7 +442,7 @@ class Extras:
         livello = quanto_pieno(d.total, d.free, getattr(self, "pieno", 0))
         if livello > getattr(self, "pieno", 0):
             liberi = "%.1f GB" % (d.free / 1024 ** 3) if d.free >= 1024 ** 3 else "%d MB" % (d.free // 1024 ** 2)
-            notify_async(trad("Il disco è quasi pieno"), trad("Restano %s.") % liberi.replace(".", ","), "drive-harddisk",
+            notify_async(trad("Il disco è quasi pieno"), trad("Restano %s.") % misura(liberi), "drive-harddisk",
                          {"apri": trad("Apri Pulizia")}, lambda a: mt("pulizia") if a == "apri" else None, resta=livello == 2)
         self.pieno = livello
 
@@ -676,7 +676,7 @@ class Extras:
             gb = size / 1e9
             notify_async(trad("Scaricati: %d file non aperti da un mese") % n,
                          trad("Occupano %s. Dai un'occhiata e tieni solo quello che ti serve (non cancello nulla da solo).")
-                         % (("%.1f GB" % gb).replace(".", ",") if gb >= 1 else "%d MB" % max(1, size // 1e6)), "folder-download",
+                         % misura("%.1f GB" % gb if gb >= 1 else "%d MB" % max(1, size // 1e6)), "folder-download",
                          {"apri": trad("Apri Scaricati")}, lambda a: subprocess.Popen(["dolphin", d]))
 
     # --- modalita' a orario

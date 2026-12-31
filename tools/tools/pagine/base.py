@@ -15,7 +15,7 @@ import re
 import subprocess
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import misura, trad  # noqa: E402
 
 PAGINE = {}
 
@@ -252,5 +252,5 @@ def dimensione(n):
     n = float(n)
     for u in ("B", "KB", "MB", "GB", "TB"):
         if n < 1024 or u == "TB":
-            return (("%.0f %s" if u in ("B", "KB", "MB") else "%.1f %s") % (n, u)).replace(".", ",")
+            return misura(("%.0f %s" if u in ("B", "KB", "MB") else "%.1f %s") % (n, u))
         n /= 1024

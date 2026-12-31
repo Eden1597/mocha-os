@@ -12,7 +12,7 @@ HOME = os.path.expanduser("~")
 RC = os.path.join(HOME, ".config/kglobalshortcutsrc")
 APPLETS = os.path.join(HOME, ".config/plasma-org.kde.plasma.desktop-appletsrc")
 
-NAMES = {"Shift": trad("Maiusc"), "PgUp": "Pag ↑", "PgDown": "Pag ↓", "Left": "←", "Right": "→", "Up": "↑",
+NAMES = {"Ctrl": trad("Ctrl"), "Shift": trad("Maiusc"), "PgUp": "Pag ↑", "PgDown": "Pag ↓", "Left": "←", "Right": "→", "Up": "↑",
          "Down": "↓", "Backspace": "⌫", "Space": trad("Spazio"), "Return": trad("Invio"), "Del": trad("Canc"), "Print": trad("Stamp")}
 # tasti dedicati della tastiera (volume, luminosita'...): non servono in un promemoria
 HARDWARE = re.compile(r"^(Volume|Media|Microphone|Monitor|Keyboard|Screensaver|Sleep|Hibernate|Power|Battery|"

@@ -57,7 +57,7 @@ Window {
                 size: 13
                 text: {
                     let who = win.st.cam.concat(win.st.mic.filter(a => win.st.cam.indexOf(a) < 0))
-                    let what = win.cam && win.mic ? Lingua.t("webcam e microfono") : win.cam ? "webcam" : "microfono"
+                    let what = win.cam && win.mic ? Lingua.t("webcam e microfono") : win.cam ? "webcam" : Lingua.t("microfono")
                     return (win.st.muted && win.mic ? Lingua.t("%1 · %2 (muto)", who.slice(0, 2).join(", ") || Lingua.t("Un'app"), what) : ("" + (who.slice(0, 2).join(", ") || Lingua.t("Un'app")) + " · " + what))
                 }
             }

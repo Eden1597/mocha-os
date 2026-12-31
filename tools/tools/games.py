@@ -4,7 +4,7 @@ import subprocess
 import time
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import misura, trad  # noqa: E402
 
 
 def ago(ts):
@@ -18,7 +18,7 @@ def ago(ts):
 def hours(m):
     if not m:
         return ""
-    return (trad("%d min") % m) if m < 60 else (trad("%s ore") % ("%.1f" % (m / 60)).replace(".", ",").replace(",0", ""))
+    return (trad("%d min") % m) if m < 60 else (trad("%s ore") % misura(("%.1f" % (m / 60)).replace(".0", "")))
 
 
 def main(cmd, args):

@@ -13,7 +13,7 @@ from PySide6.QtCore import QObject, Property
 import core
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import cartella, cartella_sfondi, scrivi_data, trad  # noqa: E402
+from lingua import cartella, cartella_sfondi, misura, scrivi_data, trad  # noqa: E402
 
 SCREEN_DIR = os.path.join(core.HOME, ".local/state/mochaglass-screentime")
 MUSIC_DIR = os.path.join(core.STATE, "musica")
@@ -21,7 +21,7 @@ MUSIC_DIR = os.path.join(core.STATE, "musica")
 
 def hours(secs):
     h = secs / 3600
-    return ("%.1f" % h).replace(".", ",") if h < 10 else "%d" % round(h)
+    return misura("%.1f" % h) if h < 10 else "%d" % round(h)
 
 
 def per_day(folder, year, default):

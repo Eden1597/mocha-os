@@ -122,8 +122,8 @@ QtObject {
     readonly property string restText: {
         const st = root.rest.stile || "oragiorno"
         let parts = st === "punto" ? [] : [root.hhmm]
-        if (st === "oragiorno") parts.push(root.clock.toLocaleDateString(Qt.locale(), Lingua.t("ddd d")))
-        if (st === "oradata") parts.push(root.clock.toLocaleDateString(Qt.locale(), Lingua.t("d MMM")))
+        if (st === "oragiorno") parts.push(root.clock.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("ddd d")))
+        if (st === "oradata") parts.push(root.clock.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("d MMM")))
         if (root.rest.meteo && root.st.isola && root.st.isola.meteo) parts.push(root.st.isola.meteo.temp + "°")
         if (root.st.isola && root.st.isola.modalita) parts.push(root.st.isola.modalita)
         if (root.nextEvent) parts.push(root.nextEvent.length > 28 ? root.nextEvent.slice(0, 27) + "…" : root.nextEvent)
@@ -431,7 +431,7 @@ QtObject {
                 RowLayout {
                     visible: root.pages.length > 1; Layout.fillWidth: true; spacing: 10
                     Txt { text: (root.pageInfo[root.curPage] || [""])[0]; size: 20; display: true; font.weight: Font.Bold; color: root.ink }
-                    Txt { Layout.fillWidth: true; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: 2; size: 13; color: root.sub; text: root.maiuscola(root.clock.toLocaleDateString(Qt.locale(), Lingua.t("dddd d MMMM"))) }
+                    Txt { Layout.fillWidth: true; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: 2; size: 13; color: root.sub; text: root.maiuscola(root.clock.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("dddd d MMMM"))) }
                 }
                 Agenda { Layout.fillWidth: true; active: root.open && root.curPage === "calendario"; visible: root.curPage === "calendario" }
                 WeatherPage { Layout.fillWidth: true; visible: root.curPage === "meteo" }
@@ -764,7 +764,7 @@ QtObject {
         readonly property date guarda: scelto || root.clock
         readonly property date month: new Date(root.clock.getFullYear(), root.clock.getMonth() + shift, 1)
         spacing: 14
-        function quando(e) { return (scelto ? (e.allDay ? Lingua.t("Tutto il giorno") : "") : e.day === 0 ? Lingua.t("Oggi") : e.day === 1 ? Lingua.t("Domani") : root.maiuscola(new Date(e.at).toLocaleDateString(Qt.locale(), Lingua.t("dddd d"))))
+        function quando(e) { return (scelto ? (e.allDay ? Lingua.t("Tutto il giorno") : "") : e.day === 0 ? Lingua.t("Oggi") : e.day === 1 ? Lingua.t("Domani") : root.maiuscola(new Date(e.at).toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("dddd d"))))
                                     + (e.allDay ? "" : (scelto ? "" : Lingua.t(" alle ")) + Qt.formatTime(new Date(e.at), "HH:mm")) + (e.reminder ? Lingua.t(", promemoria") : "") }
         function key(d) { return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate() }
         function load() {
@@ -796,7 +796,7 @@ QtObject {
 
         Pieno {
             readonly property var e: ag.events[0] || null
-            sopra: e ? ag.quando(e) : ag.scelto ? root.maiuscola(ag.guarda.toLocaleDateString(Qt.locale(), Lingua.t("dddd d MMMM"))) : Lingua.t("Prossimi giorni")
+            sopra: e ? ag.quando(e) : ag.scelto ? root.maiuscola(ag.guarda.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("dddd d MMMM"))) : Lingua.t("Prossimi giorni")
             titolo: e ? e.title : ag.scelto ? Lingua.t("Niente in programma") : Lingua.t("Nessun impegno")
             Tasto { testo: Lingua.t("Apri il calendario"); forte: true; onClicked: { api.openCalendar(""); root.open = false } }
         }
@@ -807,7 +807,7 @@ QtObject {
             Layout.alignment: Qt.AlignTop; Layout.fillWidth: false; Layout.rightMargin: 14; spacing: 6
             RowLayout {
                 Layout.fillWidth: true
-                Txt { Layout.fillWidth: true; text: ag.month.toLocaleDateString(Qt.locale(), Lingua.t("MMMM yyyy")); size: 14; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
+                Txt { Layout.fillWidth: true; text: ag.month.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("MMMM yyyy")); size: 14; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
                 Repeater { model: [["‹", -1], ["›", 1]]
                     Rectangle { required property var modelData; width: 26; height: 26; radius: 13
                         color: am.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
@@ -845,8 +845,8 @@ QtObject {
         // giorno e prossimi impegni
         ColumnLayout {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.alignment: Qt.AlignTop; spacing: 8
-            Txt { text: ag.guarda.toLocaleDateString(Qt.locale(), "dddd"); size: 13; color: root.acc; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
-            Txt { text: ag.guarda.toLocaleDateString(Qt.locale(), Lingua.t("d MMMM")); size: 26; font.weight: Font.Bold }
+            Txt { text: ag.guarda.toLocaleDateString(Qt.locale(Lingua.regione), "dddd"); size: 13; color: root.acc; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
+            Txt { text: ag.guarda.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("d MMMM")); size: 26; font.weight: Font.Bold }
             Txt { visible: ag.events.length < 2; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: ag.events.length === 1 ? Lingua.t("Poi sei libero") : ""; size: 12; alpha: 0.6 }
             Repeater {
                 model: ag.events.slice(1)
@@ -857,7 +857,7 @@ QtObject {
                     ColumnLayout { Layout.fillWidth: true; spacing: 0
                         Txt { Layout.fillWidth: true; text: modelData.title; size: 13; font.weight: Font.DemiBold }
                         Txt { size: 12; alpha: 0.6
-                              text: (ag.scelto ? (modelData.allDay ? Lingua.t("Tutto il giorno") : "") : modelData.day === 0 ? Lingua.t("Oggi") : modelData.day === 1 ? Lingua.t("Domani") : root.maiuscola(new Date(modelData.at).toLocaleDateString(Qt.locale(), "dddd")))
+                              text: (ag.scelto ? (modelData.allDay ? Lingua.t("Tutto il giorno") : "") : modelData.day === 0 ? Lingua.t("Oggi") : modelData.day === 1 ? Lingua.t("Domani") : root.maiuscola(new Date(modelData.at).toLocaleDateString(Qt.locale(Lingua.regione), "dddd")))
                                     + (modelData.allDay ? "" : (ag.scelto ? "" : " · ") + Qt.formatTime(new Date(modelData.at), "HH:mm")) + (modelData.reminder ? Lingua.t(" · promemoria") : "") } }
                 }
             }

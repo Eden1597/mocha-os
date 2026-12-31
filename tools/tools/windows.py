@@ -15,7 +15,7 @@ import threading
 
 import core
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import misura, trad  # noqa: E402
 
 WIN = os.path.join(core.HOME, ".local/share/mochaglass-windows/win.py")
 
@@ -30,7 +30,7 @@ def motore():
 
 
 def umano(n):
-    return ("%.1f GB" % (n / 1e9)).replace(".", ",") if n >= 1e9 else "%d MB" % round(n / 1e6) if n >= 1e6 else "%d KB" % max(1, round(n / 1e3)) if n else ""
+    return misura("%.1f GB" % (n / 1e9) if n >= 1e9 else "%d MB" % round(n / 1e6) if n >= 1e6 else "%d KB" % max(1, round(n / 1e3)) if n else "")
 
 
 def avanzamento(riga):

@@ -1069,5 +1069,19 @@
   "de": "Drücke am PC auf „Erlauben“",
   "fr": "Appuyez sur « Autoriser » sur le PC",
   "pt_BR": "Aperte “Permitir” no PC"
+ },
+ " kB": {
+  "en": " kB",
+  "es": " kB",
+  "de": " kB",
+  "fr": " ko",
+  "pt_BR": " kB"
+ },
+ " MB": {
+  "en": " MB",
+  "es": " MB",
+  "de": " MB",
+  "fr": " Mo",
+  "pt_BR": " MB"
  }
 }

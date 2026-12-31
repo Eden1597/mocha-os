@@ -12,7 +12,7 @@ import tempfile
 
 import core
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import OCR, trad  # noqa: E402
+from lingua import OCR, misura, trad  # noqa: E402
 
 SIGN = os.path.join(core.CONF, "firma.png")
 
@@ -59,7 +59,7 @@ def valid_range(text, pages):
 
 
 def human(n):
-    return ("%.1f MB" % (n / 1e6)).replace(".", ",") if n >= 1e6 else "%d KB" % max(1, n // 1000)
+    return misura("%.1f MB" % (n / 1e6) if n >= 1e6 else "%d KB" % max(1, n // 1000))
 
 
 # ------------------------------------------------------------------ comandi

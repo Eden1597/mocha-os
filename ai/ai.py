@@ -20,7 +20,7 @@ import shutil
 import subprocess
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
-from lingua import nome_giorno, trad  # noqa: E402
+from lingua import misura, nome_giorno, trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 CONF = os.path.join(HOME, ".config/mochaglass/ai.json")
@@ -325,7 +325,7 @@ def t_stato_sistema():
     except Exception:
         pass
     return trad("Carico (1/5/15 min): %s. Memoria usata: %s GB su %s GB. Processi più attivi: %s. Temperature: %s") % (
-        " ".join(load), ("%.1f" % used).replace(".", ","), ("%.1f" % (mem["MemTotal"] / 1048576)).replace(".", ","), "; ".join(procs), t or trad("non disponibili"))
+        " ".join(load), misura("%.1f" % used), misura("%.1f" % (mem["MemTotal"] / 1048576)), "; ".join(procs), t or trad("non disponibili"))
 
 
 def t_azione_pronta(frase):

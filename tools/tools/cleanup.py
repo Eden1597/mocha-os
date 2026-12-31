@@ -13,7 +13,7 @@ import time
 import core
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import cartella, trad  # noqa: E402
+from lingua import cartella, misura, trad  # noqa: E402
 
 H = core.HOME
 CACHES = [  # (etichetta, percorso, nota)
@@ -46,7 +46,7 @@ def size_of(path):
 def human(n):
     for unit, div in (("GB", 1e9), ("MB", 1e6), ("KB", 1e3)):
         if n >= div:
-            return ("%.1f %s" % (n / div, unit)).replace(".", ",")
+            return misura("%.1f %s" % (n / div, unit))
     return trad("%d byte") % n
 
 

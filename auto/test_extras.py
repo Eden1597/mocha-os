@@ -11,7 +11,7 @@ D = datetime.datetime
 
 def test_kind_and_partial():
     assert x.kind_of("Foto.JPG") == "Immagini"
-    assert x.kind_of("a.tar.gz") == "Archivi"
+    assert x.kind_of("a.tar.gz") == x.trad("Archivi")
     assert x.kind_of("x.torrent") is None
     now = 10_000
     plan = x.sort_plan("/d", now, [("a.pdf", True, 0), ("b.pdf.part", True, 0), ("c.pdf", True, now - 60),

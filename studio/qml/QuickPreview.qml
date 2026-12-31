@@ -184,7 +184,7 @@ Item {
             }
             Column {
                 Layout.fillWidth: true
-                Text { width: parent.width; text: t.title; color: t.fg; font.weight: Font.DemiBold; font.pixelSize: 13; elide: Text.ElideRight }
+                Text { width: parent.width; text: t.title; color: t.fg; font.weight: Font.DemiBold; font.pixelSize: 13; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 12; elide: Text.ElideRight }
                 Text { width: parent.width; text: t.subtitle; color: t.fg; opacity: qp.v("subtitle", 0.72); visible: qp.v("showSubtitle", true)
                        font.pixelSize: 12; elide: Text.ElideRight }
             }

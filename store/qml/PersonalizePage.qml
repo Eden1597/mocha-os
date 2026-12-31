@@ -79,7 +79,7 @@ ColumnLayout {
                         Image { anchors.fill: parent; source: modelData.preview; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 520 }
                     }
                     QQC2.Label { text: modelData.name; color: Theme.text; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
-                    QQC2.Label { text: (modelData.score ? Lingua.t("di %1  ·  ★ %2", modelData.author, (modelData.score / 10).toFixed(1).replace(".", ",")) : Lingua.t("di %1", modelData.author)); color: Theme.overlay; font.pointSize: 9; elide: Text.ElideRight; Layout.fillWidth: true }
+                    QQC2.Label { text: (modelData.score ? Lingua.t("di %1  ·  ★ %2", modelData.author, Lingua.misura((modelData.score / 10).toFixed(1))) : Lingua.t("di %1", modelData.author)); color: Theme.overlay; font.pointSize: 9; elide: Text.ElideRight; Layout.fillWidth: true }
                     Item { Layout.fillHeight: true }
                     RowLayout {
                         QQC2.ComboBox {
