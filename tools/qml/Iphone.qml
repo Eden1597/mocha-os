@@ -34,7 +34,7 @@ Window {
         function onAvanza(i, n) { win.prog = i / n; win.msg = Lingua.t("Importo… %1 di %2", i, n) }
         function onFinito(t, ok) { win.prog = -1; win.msg = t; win.fatto = ok; life.restart() } }
     Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
-    function gb(b) { return b >= 1e9 ? Lingua.t("%1 GB", (b / 1e9).toFixed(1).replace(".", ",")) : Lingua.t("%1 MB", Math.max(1, Math.round(b / 1e6))) }
+    function gb(b) { return b >= 1e9 ? Lingua.t("%1 GB", Lingua.misura((b / 1e9).toFixed(1))) : Lingua.t("%1 MB", Math.max(1, Math.round(b / 1e6))) }
     function via(tutte) { prog = 0; msg = Lingua.t("Preparo l'importazione…"); api.importaFoto(tutte) }
 
     Glass {

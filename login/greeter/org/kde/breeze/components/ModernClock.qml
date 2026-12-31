@@ -153,7 +153,7 @@ ColumnLayout {
             id: dateText
             anchors.centerIn: parent
             text: {
-                const t = Qt.locale().toString(clock.now, Lingua.t(clock.v("date_format", Lingua.t("dddd d MMMM"))))
+                const t = Qt.locale(Lingua.regione).toString(clock.now, Lingua.t(clock.v("date_format", Lingua.t("dddd d MMMM"))))
                 return dl.cs === "upper" ? t.toUpperCase() : dl.cs === "capital" ? t.charAt(0).toUpperCase() + t.slice(1) : t
             }
             color: clock.colorFor(clock.v("date_colorMode", "accent") === "text" ? "hours" : clock.v("date_colorMode", "accent"),

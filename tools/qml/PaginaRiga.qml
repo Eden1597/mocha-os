@@ -93,7 +93,7 @@ ColumnLayout {
     Component { id: cScelta
         Scelta {
             property string voluto
-            nome: r.d.titolo; opzioni: r.d.opzioni || []; campione: !!r.d.campione
+            nome: r.d.titolo; larghezza: 320; opzioni: r.d.opzioni || []; campione: !!r.d.campione
             valore: r.aspetta ? voluto : r.d.valore === undefined ? "" : String(r.d.valore)
             enabled: r.madre.lavoro === "" || r.aspetta
             onScelto: v => { voluto = v; api.fai(r.d.id, JSON.stringify(v)) }
@@ -102,7 +102,7 @@ ColumnLayout {
         RowLayout { spacing: 14
             Cursore { id: cu; nome: r.d.titolo; Layout.fillWidth: true; Layout.minimumWidth: 80; Layout.preferredWidth: 220; Layout.maximumWidth: 220; valore: Number(r.d.valore) || 0; min: r.d.min || 0; max: r.d.max || 100; passo: r.d.passo || 1
                       onScelto: v => api.fai(r.d.id, JSON.stringify(v)) }
-            Txt { Layout.preferredWidth: 92; horizontalAlignment: Text.AlignRight; size: 13; font.features: { "tnum": 1 }
+            Txt { Layout.preferredWidth: Math.max(92, implicitWidth); horizontalAlignment: Text.AlignRight; size: 13; font.features: { "tnum": 1 }
                   text: Number(cu.mostrato).toLocaleString(Qt.locale(Lingua.regione), "f", cu.mostrato % 1 ? 1 : 0) + (r.d.unita || "") } } }
     Component { id: cTesto
         RowLayout { id: ct; spacing: 8

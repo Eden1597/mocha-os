@@ -11,7 +11,7 @@ import time
 from tools import slow
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import misura, trad  # noqa: E402
 
 _CHI = re.compile(r'\("((?:[^"\\]|\\.)*)",pid=(\d+),fd=\d+\)')
 
@@ -61,7 +61,7 @@ def somma(prima, ora, dt):
 def dillo(b):
     if b < 1000:
         return ""
-    return ("%.1f MB/s" % (b / 1e6)).replace(".", ",") if b >= 1e6 else "%d KB/s" % (b / 1e3)
+    return misura("%.1f MB/s" % (b / 1e6) if b >= 1e6 else "%d KB/s" % (b / 1e3))
 
 
 class Contatore:
@@ -116,13 +116,13 @@ class Contatore:
         for a in vivi:
             a["share"] = (a["giu"] + a["su"]) / cima
             a["giuText"], a["suText"], a["totText"] = dillo(a["giu"]), dillo(a["su"]), peso(a["tot"])
-        return {"giu": dillo(giu) or "0 KB/s", "su": dillo(su) or "0 KB/s", "frase": frase(vivi, giu, su), "apps": vivi}
+        return {"giu": dillo(giu) or misura("0 KB/s"), "su": dillo(su) or misura("0 KB/s"), "frase": frase(vivi, giu, su), "apps": vivi}
 
 
 def peso(b):
     for u, d in (("GB", 1e9), ("MB", 1e6), ("KB", 1e3)):
         if b >= d:
-            return ("%.1f %s" % (b / d, u)).replace(".", ",") if u != "KB" else "%d KB" % (b / d)
+            return misura(("%.1f %s" if u != "KB" else "%d %s") % (b / d, u))
     return ""
 
 

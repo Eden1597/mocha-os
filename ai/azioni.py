@@ -18,7 +18,7 @@ import subprocess
 import sys
 import urllib.parse
 sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
-from lingua import plurale, scrivi_data, trad  # noqa: E402
+from lingua import misura, plurale, scrivi_data, trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 SHARE = os.path.join(HOME, ".local/share")
@@ -487,7 +487,7 @@ def _cartella_utente(nome):
 def _peso(n):
     for u in ("byte", "kB", "MB", "GB", "TB"):
         if n < 1000 or u == "TB":
-            return ("%d %s" % (n, u) if u in ("byte", "kB") or n >= 100 else ("%.1f %s" % (n, u))).replace(".", ",")
+            return trad("%d byte") % n if u == "byte" else misura("%d %s" % (n, u) if u == "kB" or n >= 100 else ("%.1f %s" % (n, u)))
         n /= 1000
 
 

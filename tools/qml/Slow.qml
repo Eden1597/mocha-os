@@ -60,7 +60,7 @@ Strumento {
                         sub: win.info && win.info.gpu === null ? Lingua.t("il driver non lo indica") : "" }
                 ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.alignment: Qt.AlignTop; spacing: 6
                     Txt { text: Lingua.t("Disco"); size: 12; alpha: 0.6 }
-                    Txt { text: (win.info ? win.info.disk : 0) + " MB/s"; size: 28; display: true; font.weight: Font.Bold; font.features: { "tnum": 1 } }
+                    Txt { text: Lingua.misura((win.info ? win.info.disk : 0) + " MB/s"); size: 28; display: true; font.weight: Font.Bold; font.features: { "tnum": 1 } }
                     Txt { text: win.info && win.info.disk >= 120 ? Lingua.t("molto impegnato") : Lingua.t("tranquillo"); size: 12; alpha: 0.6 } }
             }
             Txt { text: win.inRete ? Lingua.t("Chi usa la rete") : win.info && win.info.kind === "mem" ? Lingua.t("Chi usa più memoria") : win.info && win.info.kind === "disk" ? Lingua.t("Chi usa di più il disco") : Lingua.t("Chi lavora di più")

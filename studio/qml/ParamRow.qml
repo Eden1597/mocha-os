@@ -19,7 +19,7 @@ ColumnLayout {
         const u = p.unit || "", unita = /^[a-z]/i.test(u) ? " " + u : u      // «60 min», ma «50%» e «1,2×»
         if (p.type === "int") return Math.round(x) + unita
         const dec = p.step < 0.01 ? 3 : p.step < 0.1 ? 2 : 1
-        return Number(x).toFixed(dec).replace(".", ",") + unita
+        return Lingua.misura(Number(x).toFixed(dec)) + unita
     }
 
   RowLayout {

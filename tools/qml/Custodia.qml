@@ -34,7 +34,7 @@ Strumento {
     Timer { id: pulito; interval: 7000; onTriggered: win.avviso = "" }
     function di(t, ok) { avviso = t; bene = ok; pulito.restart() }
     function quandoE(d) { return new Date(d).toLocaleString(Qt.locale(Lingua.regione), Lingua.t("ddd d MMMM, HH:mm")) }
-    function peso(b) { return b < 1000 ? b + " B" : b < 1e6 ? Lingua.t("%1 KB", Math.round(b / 1000)) : b < 1e9 ? Lingua.t("%1 MB", (b / 1e6).toFixed(1).replace(".", ",")) : Lingua.t("%1 GB", (b / 1e9).toFixed(1).replace(".", ",")) }
+    function peso(b) { return b < 1000 ? Lingua.misura(b + " B") : b < 1e6 ? Lingua.t("%1 KB", Math.round(b / 1000)) : b < 1e9 ? Lingua.t("%1 MB", Lingua.misura((b / 1e6).toFixed(1))) : Lingua.t("%1 GB", Lingua.misura((b / 1e9).toFixed(1))) }
     property bool tastiera: false      // cartella aperta da tastiera: il punto passa alla prima voce
     function entra(c) { lavora = true; api.apri(giorno, c) }
     function copia() { passo = 0; api.copia() }

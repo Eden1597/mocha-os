@@ -3,7 +3,7 @@ import os
 import subprocess
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import misura, trad  # noqa: E402
 
 TEXT_MAX = 300_000
 IMAGE = {"png", "jpg", "jpeg", "webp", "gif", "bmp", "svg", "avif", "jxl", "tif", "tiff", "ico", "heic"}
@@ -14,7 +14,7 @@ TEXTY = ("text/", "application/json", "application/xml", "application/x-shellscr
 def human(n):
     for u in ("B", "KB", "MB", "GB", "TB"):
         if n < 1024 or u == "TB":
-            return ("%d %s" % (n, u)) if u == "B" else ("%.1f %s" % (n, u)).replace(".", ",")
+            return misura(("%d %s" if u == "B" else "%.1f %s") % (n, u))
         n /= 1024
 
 

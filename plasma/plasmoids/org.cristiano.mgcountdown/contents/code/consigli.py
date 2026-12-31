@@ -15,7 +15,7 @@ import subprocess
 import sys
 import time
 sys.path.append(os.path.expanduser("~/.local/share/mochaglass-lingue"))
-from lingua import cartella, trad  # noqa: E402
+from lingua import cartella, misura, trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -66,7 +66,7 @@ def durata(secs):
 
 def gb(kib):
     g = kib / 1048576
-    return ("%.1f GB" % g).replace(".", ",") if g >= 1 else "%d MB" % (kib // 1024)
+    return misura("%.1f GB" % g if g >= 1 else "%d MB" % (kib // 1024))
 
 
 # ------------------------------------------------------------------ Sistema

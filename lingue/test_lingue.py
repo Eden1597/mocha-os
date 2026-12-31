@@ -152,3 +152,25 @@ def test_i_testi_di_serie_salvati_seguono_la_lingua():
     for salvato in ("Lavoro", "Work", "Trabajo"):
         assert lingua.di_serie(salvato, ("Studio", "Lavoro")) == adesso
     assert lingua.di_serie("Il mio lavoro", ("Lavoro",)) == "Il mio lavoro" and lingua.di_serie("", ("Lavoro",)) == ""
+
+
+def test_numeri_e_misure_seguono_la_lingua():
+    casi = {"it_IT": "1,5 MB|1.234,5|1.234,5", "en_US": "1.5 MB|1,234.5|1,234.5", "de_DE": "1,5 MB|1.234,5|1.234,5",
+            "es_MX": "1.5 MB|1,234.5|1,234.5", "fr_FR": "1,5 Mo|1\u202f234,5|1\u202f234,5", "pt_BR": "1,5 MB|1.234,5|1.234,5"}
+    codice = "import sys; sys.path[:0] = sys.argv[1:3]; import lingua; from tools import misure; print(lingua.misura('1.5 MB'), lingua.migliaia('1,234.5'), misure.scrivi(1234.5, 1), sep='|')"
+    for l, atteso in casi.items():
+        e = subprocess.run([sys.executable, "-c", codice, os.path.join(REPO, "tools"), os.path.join(REPO, "lingue")],
+                           env=dict(os.environ, LANGUAGE=l, LANG=l + ".UTF-8"), capture_output=True, text=True, encoding="utf-8")
+        assert e.stdout.strip() == atteso, (l, e.stdout, e.stderr)
+
+
+def test_nessun_numero_scritto_solo_all_italiana():
+    """Decimali e unità passano da misura(): niente virgole messe a mano, né date nella lingua dei formati invece che in quella dei testi."""
+    vietati = ('replace(".", ",")', "Qt.locale()")
+    fuori = []
+    for f in subprocess.run(["git", "ls-files", "*.py", "*.qml"], cwd=REPO, capture_output=True, text=True).stdout.splitlines():
+        if "test_" in f or f.startswith(("lingue/", "archivio/", "plasma/plasmoids/io.github")) or not os.path.isfile(os.path.join(REPO, f)):
+            continue
+        testo = open(os.path.join(REPO, f), encoding="utf-8").read()
+        fuori += [(f, v) for v in vietati if v in testo]
+    assert not fuori

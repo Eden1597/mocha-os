@@ -331,14 +331,19 @@ QQC2.ApplicationWindow {
     // ---- il piede: a sinistra il profilo, a destra cosa si può fare
     RowLayout {
         id: piede
+        // quanto spazio chiedono i pulsanti di destra, che cambiano con la lingua: prima si stringe la sinistra, poi si toglie «Rimetti la sezione». «Applica» si vede sempre
+        readonly property bool sospese: !win.inTesta && !studio.liveMode && studio.pendingCount > 0
+        readonly property real fissi: dalVivo.implicitWidth + (sospese ? scarta.implicitWidth + applica.implicitWidth + 16 : 0)
+        readonly property bool rimettibile: win.regolazioni && win.query === ""
+        readonly property bool strette: win.stretta || fissi + (rimettibile ? rimetti.implicitWidth + 8 : 0) + 620 > width
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: -6 }
         visible: win.regolazioni || win.temiMode || studio.pendingCount > 0      // le altre pagine hanno i loro pulsanti
         height: visible ? 40 : 0
         spacing: 8
-            QQC2.Label { text: Lingua.t("Profilo"); color: Theme.subtext }
+            QQC2.Label { visible: !piede.strette; text: Lingua.t("Profilo"); color: Theme.subtext }
             QQC2.ComboBox {
                 id: profileBox
-                Layout.preferredWidth: win.stretta ? 180 : 220
+                Layout.fillWidth: true; Layout.minimumWidth: 110; Layout.preferredWidth: piede.strette ? 180 : 220; Layout.maximumWidth: Layout.preferredWidth
                 model: studio.profiles
                 currentIndex: studio.profiles.indexOf(studio.activeProfile)
                 displayText: studio.activeProfile ? studio.activeProfile + (studio.dirty ? Lingua.t(" (modificato)") : "") : Lingua.t("Nessun profilo")
@@ -347,11 +352,11 @@ QQC2.ApplicationWindow {
                     if (studio.dirty) { confirmLoad.target = n; confirmLoad.open() } else studio.loadProfile(n)
                 }
             }
-            QQC2.Button { icon.name: "document-save"; text: Lingua.t("Salva"); display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; enabled: studio.dirty || !studio.activeProfile
+            QQC2.Button { icon.name: "document-save"; text: Lingua.t("Salva"); display: piede.strette ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; Layout.preferredWidth: piede.strette ? 40 : implicitWidth; enabled: studio.dirty || !studio.activeProfile
                           onClicked: studio.activeProfile ? studio.saveProfile(studio.activeProfile) : saveAs.open()
-                          QQC2.ToolTip.text: Lingua.t("Salva"); QQC2.ToolTip.visible: hovered && win.stretta }
-            QQC2.Button { icon.name: "document-save-as"; text: Lingua.t("Salva come…"); display: win.stretta ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; onClicked: saveAs.open()
-                          QQC2.ToolTip.text: Lingua.t("Salva come…"); QQC2.ToolTip.visible: hovered && win.stretta }
+                          QQC2.ToolTip.text: Lingua.t("Salva"); QQC2.ToolTip.visible: hovered && piede.strette }
+            QQC2.Button { icon.name: "document-save-as"; text: Lingua.t("Salva come…"); display: piede.strette ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon; Layout.preferredWidth: piede.strette ? 40 : implicitWidth; onClicked: saveAs.open()
+                          QQC2.ToolTip.text: Lingua.t("Salva come…"); QQC2.ToolTip.visible: hovered && piede.strette }
             QQC2.ToolButton {
                 icon.name: "overflow-menu"; onClicked: profMenu.popup()
                 QQC2.ToolTip.text: Lingua.t("Altre azioni sui profili"); QQC2.ToolTip.visible: hovered
@@ -365,21 +370,23 @@ QQC2.ApplicationWindow {
                     QQC2.MenuItem { text: Lingua.t("Importa profilo…"); icon.name: "document-import"; onTriggered: importDlg.open() }
                     QQC2.MenuSeparator {}
                     QQC2.MenuItem { text: Lingua.t("Annulla le modifiche non salvate"); icon.name: "edit-undo"; enabled: studio.dirty; onTriggered: studio.revert([]) }
+                    QQC2.MenuItem { text: Lingua.t("Rimetti la sezione"); icon.name: "edit-reset"; enabled: piede.rimettibile; onTriggered: studio.reset(win.idsOf(win.visibleParams)) }
                     QQC2.MenuItem { text: Lingua.t("Riapplica tutto"); icon.name: "view-refresh"; onTriggered: studio.applyAll() }
                     QQC2.MenuItem { text: Lingua.t("Ripristina Mocha OS originale…"); icon.name: "edit-reset"; onTriggered: confirmOriginal.open() }
                 }
             }
             Item { Layout.fillWidth: true }
             QQC2.Switch {
+                id: dalVivo
                 text: Lingua.t("Dal vivo")
                 checked: studio.liveMode
                 onToggled: studio.liveMode = checked
                 QQC2.ToolTip.text: Lingua.t("Acceso: ogni modifica va subito sul desktop (più lento).\nSpento: regoli nell'anteprima e premi Applica.")
                 QQC2.ToolTip.visible: hovered
             }
-            Btn { visible: win.regolazioni && win.query === ""; text: Lingua.t("Rimetti la sezione"); onClicked: studio.reset(win.idsOf(win.visibleParams)) }
-            Btn { visible: !win.inTesta && !studio.liveMode && studio.pendingCount > 0; text: Lingua.t("Scarta"); enabled: !studio.busy; opacity: enabled ? 1 : 0.45; onClicked: studio.discardDraft() }
-            Btn { visible: !win.inTesta && !studio.liveMode && studio.pendingCount > 0; primary: !win.wallsMode; text: studio.busy ? Lingua.t("Applico…") : Lingua.t("Applica (%1)", studio.pendingCount); enabled: !studio.busy; opacity: enabled ? 1 : 0.45; onClicked: studio.applyDraft() }
+            Btn { id: rimetti; visible: piede.rimettibile && piede.fissi + implicitWidth + 8 + 330 <= piede.width; text: Lingua.t("Rimetti la sezione"); onClicked: studio.reset(win.idsOf(win.visibleParams)) }
+            Btn { id: scarta; visible: piede.sospese; text: Lingua.t("Scarta"); enabled: !studio.busy; opacity: enabled ? 1 : 0.45; onClicked: studio.discardDraft() }
+            Btn { id: applica; visible: piede.sospese; primary: !win.wallsMode; text: studio.busy ? Lingua.t("Applico…") : Lingua.t("Applica (%1)", studio.pendingCount); enabled: !studio.busy; opacity: enabled ? 1 : 0.45; onClicked: studio.applyDraft() }
     }
     }
 

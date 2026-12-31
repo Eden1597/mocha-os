@@ -168,7 +168,7 @@ Item {
         Txt { id: dTit; width: parent.width; text: cf.corrente ? cf.corrente.name : ""; display: true; size: 52 * u
               font.weight: Font.Black; color: "white"; wrapMode: Text.WordWrap; maximumLineCount: 2 }
         Txt { id: dSub; anchors.top: dTit.bottom; anchors.topMargin: 10 * u; width: parent.width
-              text: cf.corrente ? [cf.corrente.tipo, cf.corrente.year, cf.corrente.voto > 0 ? "★ " + String(cf.corrente.voto).replace(".", ",") : ""].filter(x => x).join("  ·  ") : ""
+              text: cf.corrente ? [cf.corrente.tipo, cf.corrente.year, cf.corrente.voto > 0 ? "★ " + Lingua.misura(String(cf.corrente.voto)) : ""].filter(x => x).join("  ·  ") : ""
               size: 24 * u; color: Theme.subtext }
         Txt { id: dTrama; anchors.top: dSub.bottom; anchors.topMargin: 22 * u; width: parent.width
               text: cf.corrente ? (cf.corrente.trama || Lingua.t("Nessuna trama in italiano.")) : ""; size: 22 * u; color: Theme.text

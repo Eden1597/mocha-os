@@ -2,7 +2,7 @@
 """Mocha OS: appunti, emoji e timer in Hover/KRunner (runner D-Bus "mochaglass-extra").
 
   appunti [testo]     ultimi elementi copiati (filtrati dal testo); Invio li rimette negli appunti
-  :parola / emoji parola   emoji cercate in italiano; Invio copia l'emoji
+  :parola / emoji parola   emoji cercate nella lingua dell'utente; Invio copia l'emoji
   timer 10 min [nome] / promemoria 1h30 [nome] / timer 90s
                       avvia un timer che a fine tempo manda una notifica con suono
   timer               mostra i timer attivi; Invio su uno lo annulla
@@ -26,12 +26,12 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
 import frasi  # noqa: E402
-from lingua import plurale, trad  # noqa: E402
+from lingua import LINGUA, plurale, trad  # noqa: E402
 
 BUS = "org.cristiano.mochaglass.extra"
 PATH = "/runner"
 IDLE_EXIT_MS = 5 * 60 * 1000
-EMOJI_DICTS = ["/usr/share/ibus/dicts/emoji-it.dict", "/usr/share/ibus/dicts/emoji-en.dict"]
+EMOJI_DICTS = ["/usr/share/ibus/dicts/emoji-%s.dict" % l for l in dict.fromkeys((LINGUA, LINGUA.split("_")[0], "en"))]      # il primo dà i nomi, gli altri solo parole in più
 UNIT_PREFIX = "mochaglass-timer-"
 # le piu' usate vincono a parita' di nome ("pollice" -> 👍 prima di 👎)
 POPULAR = ["❤️", "👍", "😂", "🔥", "🎉", "😊", "🙏", "😍", "👌", "😭", "🥰", "😘", "✅", "👏", "💪", "🐱",

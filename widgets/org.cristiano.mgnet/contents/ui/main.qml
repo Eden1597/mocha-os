@@ -62,8 +62,8 @@ PlasmoidItem {
     Timer { interval: 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.leggi() }
     function velocita(b) {
         const bit = b * 8
-        if (bit >= 1e9) return [(bit / 1e9).toFixed(1).replace(".", ","), "Gbit/s"]
-        if (bit >= 1e6) return [(bit / 1e6).toFixed(bit >= 1e8 ? 0 : 1).replace(".", ","), "Mbit/s"]
+        if (bit >= 1e9) return [Lingua.misura((bit / 1e9).toFixed(1)), "Gbit/s"]
+        if (bit >= 1e6) return [Lingua.misura((bit / 1e6).toFixed(bit >= 1e8 ? 0 : 1)), "Mbit/s"]
         if (bit >= 1e3) return [Math.round(bit / 1e3).toString(), "kbit/s"]
         return ["0", "kbit/s"]
     }

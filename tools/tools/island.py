@@ -17,7 +17,7 @@ import time
 import core
 from tools import misure
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import LINGUA, OCR, trad  # noqa: E402
+from lingua import LINGUA, OCR, misura as con_unita, trad  # noqa: E402
 
 RUNTIME = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 PIDFILE = os.path.join(RUNTIME, "mochaglass-island.pid")
@@ -80,7 +80,7 @@ def classify_clip(text):
     if re.fullmatch(r"[\d\s.,+\-*/x×÷()%^]+", one) and re.search(r"\d\s*[-+*/x×÷^%]\s*\d", one):
         expr = one.replace("x", "*").replace("×", "*").replace("÷", "/").replace("^", "**").replace(",", ".")
         try:
-            res = misure.scrivi(misure.calcola(expr), 10).replace(".", "")
+            res = misure.scrivi(misure.calcola(expr), 10, gruppi=False)
         except ValueError:                             # non è un conto, o verrebbe un numero enorme
             return None
         return {"kind": "math", "icon": "accessories-calculator", "label": one + " = " + res, "detail": res,
@@ -109,7 +109,7 @@ def _ext(path):
 
 
 def peso(n):
-    return misure.scrivi(n / 1e9, 2) + " GB" if n >= 1e9 else misure.scrivi(n / 1e6, 1) + " MB" if n >= 1e6 else "%d KB" % max(1, round(n / 1000))
+    return con_unita(misure.scrivi(n / 1e9, 2) + " GB" if n >= 1e9 else misure.scrivi(n / 1e6, 1) + " MB" if n >= 1e6 else "%d KB" % max(1, round(n / 1000)))
 
 
 def conv_group(paths):
@@ -611,7 +611,7 @@ def cached_art(url, folder):
 
 
 def ago_size(n):
-    return ("%.1f GB" % (n / 1e9)).replace(".", ",") if n >= 1e9 else "%d MB" % max(1, n // 1_000_000)
+    return con_unita("%.1f GB" % (n / 1e9) if n >= 1e9 else "%d MB" % max(1, n // 1_000_000))
 
 
 def app_color(entry, icon, app):

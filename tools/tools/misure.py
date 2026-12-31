@@ -13,7 +13,7 @@ import urllib.request
 import core
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import migliaia, trad  # noqa: E402
 
 CAMBI = os.path.join(core.HOME, ".cache", "mochaglass", "cambi.json")
 BCE = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
@@ -88,15 +88,15 @@ def numero(s, soldi=False):
     return float(s)
 
 
-def scrivi(v, cifre=None):
-    """Numero all'italiana, con un numero sensato di decimali."""
+def scrivi(v, cifre=None, gruppi=True):
+    """Numero nella lingua dell'utente, con un numero sensato di decimali."""
     if cifre is None:
         a = abs(v)
         cifre = 0 if a >= 1000 else 1 if a >= 100 else 2
-    t = "{:,.{}f}".format(v, cifre)
+    t = ("{:,.{}f}" if gruppi else "{:.{}f}").format(v, cifre)
     if "." in t:
         t = t.rstrip("0").rstrip(".")
-    return "0" if t in ("-0", "") else t.replace(",", "\u0000").replace(".", ",").replace("\u0000", ".")
+    return "0" if t in ("-0", "") else migliaia(t)
 
 
 def _unita(nome):
@@ -179,7 +179,7 @@ def _soldi(x, da, a, rete):
     if not d or da not in d["cambi"] or a not in d["cambi"]:
         return None
     v = x / d["cambi"][da] * d["cambi"][a]
-    t = "{:,.2f}".format(v).replace(",", "\u0000").replace(".", ",").replace("\u0000", ".")
+    t = migliaia("{:,.2f}".format(v))
     g = datetime.date.fromisoformat(d["giorno"])
     return t + (" €" if a == "EUR" else " " + a), trad("Cambio BCE del %d/%d") % (g.day, g.month)
 
