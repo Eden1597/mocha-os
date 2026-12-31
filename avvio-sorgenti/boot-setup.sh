@@ -4,9 +4,10 @@
 # Poi:                                       sudo bash ~/.local/share/mochaglass-fixes/boot/boot-setup.sh
 # Per tornare all'avvio standard di Fedora:  sudo bash ~/.local/share/mochaglass-fixes/boot/boot-setup.sh --ripristina
 # Si puo' rilanciare quando cambi colore d'accento (rigenera prima i temi).
+t() { python3 "$(dirname "$(readlink -f "$0")")/../../mochaglass-lingue/lingua.py" "$@" 2>/dev/null || echo "$1"; }       # il testo nella lingua del PC
 set -euo pipefail
 
-[ "$(id -u)" = 0 ] || { echo "Lancialo con sudo: sudo bash $0"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "$(t "Lancialo con sudo: sudo bash {0}" "$0")"; exit 1; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BUILD="$HERE/build"
 GRUB_DIR=/boot/grub2/themes/mochaglass
@@ -21,7 +22,7 @@ setvar() {   # setvar NOME VALORE: sostituisce o aggiunge la riga in /etc/defaul
 }
 
 if [ "${1:-}" = "--ripristina" ]; then
-    echo "==> Ripristino l'avvio standard di Fedora"
+    echo "$(t "==> Ripristino l'avvio standard di Fedora")"
     [ -f "$BAK" ] && cp -a "$BAK" "$DEF"
     systemctl disable --now mochaglass-boot-sync.service 2>/dev/null || true
     systemctl disable mochaos-firma.service 2>/dev/null || true
@@ -31,14 +32,14 @@ if [ "${1:-}" = "--ripristina" ]; then
     grub2-mkconfig -o /boot/grub2/grub.cfg
     plymouth-set-default-theme -R bgrt
     rm -rf "$PLY_DIR"
-    echo "Fatto: al prossimo avvio vedrai di nuovo il menu e il logo standard."
+    echo "$(t "Fatto: al prossimo avvio vedrai di nuovo il menu e il logo standard.")"
     exit 0
 fi
 
 [ -f "$BUILD/grub/mochaglass/theme.txt" ] && [ -f "$BUILD/plymouth/mochaglass/mochaglass.plymouth" ] || {
-    echo "Mancano i temi: lancia prima (senza sudo) python3 $HERE/make-boot-theme.py"; exit 1; }
+    echo "$(t "Mancano i temi: lancia prima, senza sudo, python3 {0}" "$HERE/make-boot-theme.py")"; exit 1; }
 
-echo "==> 1/4 Menu di avvio (GRUB)"
+echo "$(t "==> 1/4 Menu di avvio (GRUB)")"
 [ -f "$BAK" ] || cp -a "$DEF" "$BAK"
 rm -rf "$GRUB_DIR"; mkdir -p "$GRUB_DIR"
 cp -r "$BUILD/grub/mochaglass/." "$GRUB_DIR/"
@@ -49,7 +50,7 @@ setvar GRUB_GFXMODE "2560x1440,1920x1080,auto"
 setvar GRUB_GFXPAYLOAD_LINUX "keep"
 grub2-mkconfig -o /boot/grub2/grub.cfg
 
-echo "==> 2/4 Schermata di caricamento (Plymouth)"
+echo "$(t "==> 2/4 Schermata di caricamento (Plymouth)")"
 rpm -q plymouth-plugin-script >/dev/null || dnf -y install plymouth-plugin-script
 FIRMA="$HERE/../iso/avvio/firma"
 install -D -o root -g root -m 755 "$FIRMA/mochaos-firma" /usr/libexec/mochaos-firma
@@ -63,10 +64,10 @@ rm -rf "$PLY_DIR"; mkdir -p "$PLY_DIR"
 cp -r "$BUILD/plymouth/mochaglass/." "$PLY_DIR/"
 cp "$BUILD/accent" "$PLY_DIR/.accent"   # colore installato: lo confronta l'aggiornamento allo spegnimento
 chown -R root:root "$PLY_DIR"; chmod -R u=rwX,go=rX "$PLY_DIR"
-echo "    rigenero l'immagine di avvio (initramfs): serve circa un minuto..."
+echo "$(t "    Preparo l'immagine di avvio: serve circa un minuto…")"
 plymouth-set-default-theme -R mochaglass
 
-echo "==> 3/4 Aggiornamento automatico allo spegnimento"
+echo "$(t "==> 3/4 Aggiornamento automatico allo spegnimento")"
 # lo script che gira come root viene COPIATO (di root): root non esegue file modificabili dall'utente
 install -D -o root -g root -m 755 "$HERE/boot-sync.sh" "$SYNC_BIN"
 cat > "$SYNC_UNIT" <<UNIT
@@ -90,17 +91,17 @@ systemctl daemon-reload
 systemctl enable --now mochaglass-boot-sync.service
 systemctl is-active mochaglass-boot-sync.service
 
-echo "==> 4/4 Controllo"
+echo "$(t "==> 4/4 Controllo")"
 plymouth-set-default-theme
 grep -E '^GRUB_(THEME|TERMINAL_OUTPUT|GFXMODE)=' "$DEF"
 if grep -q 'themes/mochaglass/theme.txt' /boot/grub2/grub.cfg && grep -q 'mochaglass/inter-30.pf2' /boot/grub2/grub.cfg; then
-    echo "OK: tema e font del menu attivi in /boot/grub2/grub.cfg"
+    echo "$(t "A posto: tema e caratteri del menu sono attivi.")"
 else
-    echo "ATTENZIONE: il tema non risulta in /boot/grub2/grub.cfg (il menu restera' quello standard, l'avvio non e' a rischio)"
+    echo "$(t "Attenzione: il tema non risulta attivo. Il menu resta quello standard, l'avvio non è a rischio.")"
 fi
 echo
-echo "Fatto. Il menu di avvio Fedora resta nascosto se l'avvio precedente e' andato bene:"
-echo "per vederlo tieni premuto Shift (o premi Esc) appena accendi il PC."
-echo "Se cambi sfondo e quindi colore, l'avvio si ridisegna da solo quando spegni o riavvii"
-echo "(in quel caso lo spegnimento dura circa un minuto in piu')."
-echo "Per tornare indietro: sudo bash $0 --ripristina"
+echo "$(t "Fatto. Il menu di avvio resta nascosto se l'avvio precedente è andato bene:")"
+echo "$(t "per vederlo tieni premuto Shift (o premi Esc) appena accendi il PC.")"
+echo "$(t "Se cambi sfondo, e quindi colore, l'avvio si ridisegna da solo quando spegni o riavvii")"
+echo "$(t "(in quel caso lo spegnimento dura circa un minuto in più).")"
+echo "$(t "Per tornare indietro: sudo bash {0}" "$0 --ripristina")"

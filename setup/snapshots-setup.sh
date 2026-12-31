@@ -10,17 +10,18 @@
 #     quindi un ripristino non fa mai perdere i tuoi file
 #  3. tiene al massimo 10 snapshot normali e 6 "importanti", cancellando da solo le vecchie
 #  4. permette al tuo utente di creare snapshot senza password (serve a Mocha Store)
+t() { python3 "$(dirname "$(readlink -f "$0")")/../mochaglass-lingue/lingua.py" "$@" 2>/dev/null || echo "$1"; }       # il testo nella lingua del PC
 set -euo pipefail
 
-[ "$(id -u)" = 0 ] || { echo "Lancialo con sudo: sudo bash $0"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "$(t "Lancialo con sudo: sudo bash {0}" "$0")"; exit 1; }
 USR="${SUDO_USER:-}"
-[ -n "$USR" ] && [ "$USR" != root ] || { echo "Lancialo dal tuo utente con sudo (serve SUDO_USER)"; exit 1; }
-[ "$(findmnt -no FSTYPE /)" = btrfs ] || { echo "/ non e' Btrfs: niente da fare"; exit 1; }
+[ -n "$USR" ] && [ "$USR" != root ] || { echo "$(t "Lancialo dal tuo utente, con sudo davanti.")"; exit 1; }
+[ "$(findmnt -no FSTYPE /)" = btrfs ] || { echo "$(t "Il disco del sistema non è Btrfs: niente da fare.")"; exit 1; }
 
-echo "==> 1/5 Pacchetti"
+echo "$(t "==> 1/5 Pacchetti")"
 dnf5 -y install snapper libdnf5-plugin-actions btrfs-assistant
 
-echo "==> 2/5 Configurazione snapper per / (sistema)"
+echo "$(t "==> 2/5 Copie del sistema")"
 if [ ! -f /etc/snapper/configs/root ]; then
     snapper -c root create-config /
 fi
@@ -34,7 +35,7 @@ if [ -f /etc/updatedb.conf ] && ! grep -q '\.snapshots' /etc/updatedb.conf; then
     sed -i 's|^PRUNENAMES = "|PRUNENAMES = ".snapshots |' /etc/updatedb.conf || true
 fi
 
-echo "==> 3/5 Snapshot prima e dopo ogni transazione dnf"
+echo "$(t "==> 3/5 Una copia prima e dopo ogni aggiornamento")"
 mkdir -p /etc/dnf/libdnf5-plugins/actions.d
 cat > /etc/dnf/libdnf5-plugins/actions.d/snapper.actions <<'ACT'
 # Mocha OS: snapshot "pre" e "post" attorno a ogni transazione dnf5 (esempio ufficiale di dnf5)
@@ -46,15 +47,15 @@ if [ -f /etc/dnf/libdnf5-plugins/actions.conf ]; then
     sed -i 's/^enabled *=.*/enabled = 1/' /etc/dnf/libdnf5-plugins/actions.conf
 fi
 
-echo "==> 4/5 Pulizia automatica delle snapshot vecchie"
+echo "$(t "==> 4/5 Pulizia automatica delle copie vecchie")"
 systemctl enable --now snapper-cleanup.timer
 systemctl disable --now snapper-timeline.timer 2>/dev/null || true
 
-echo "==> 5/5 Prima snapshot"
+echo "$(t "==> 5/5 Prima copia")"
 snapper -c root create -c number -u important=yes -d "Mocha OS: configurazione iniziale"
 
 echo
 snapper -c root list
 echo
-echo "Fatto. Le snapshot si creano da sole prima di ogni aggiornamento (dnf e Mocha Store)."
-echo "Per vederle o ripristinarle: apri 'Btrfs Assistant' dal menu."
+echo "$(t "Fatto. Le copie si creano da sole prima di ogni aggiornamento (dnf e Mocha Store).")"
+echo "$(t "Per vederle o ripristinarle apri «Btrfs Assistant» dal menu.")"

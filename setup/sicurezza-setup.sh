@@ -9,8 +9,9 @@
 #      e per 5 minuti non la richiede di nuovo;
 #   3. installa Déjà Dup (backup dei tuoi file, dall'archivio ufficiale di Fedora) e il modulo degli
 #      aggiornamenti automatici di dnf5 (resta spento finché non lo accendi dallo Studio).
+t() { python3 "$(dirname "$(readlink -f "$0")")/../mochaglass-lingue/lingua.py" "$@" 2>/dev/null || echo "$1"; }       # il testo nella lingua del PC
 set -euo pipefail
-[ "$(id -u)" = 0 ] || { echo "Lancialo con sudo."; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "$(t "Lancialo con sudo.")"; exit 1; }
 U=${SUDO_USER:-$(logname)}
 SRC="$(getent passwd "$U" | cut -d: -f6)/.local/share/mochaglass-fixes/sicurezza"
 
@@ -50,4 +51,4 @@ X
 dnf5 install -y deja-dup dnf5-plugin-automatic
 
 echo
-echo "Fatto: ora la sezione «Sicurezza e rete» di Mocha Studio può cambiare le impostazioni."
+echo "$(t "Fatto: ora la sezione «Sicurezza e rete» di Mocha Studio può cambiare le impostazioni.")"
