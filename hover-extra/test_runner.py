@@ -9,6 +9,14 @@ def test_timer_minutes_with_label():
     assert r.parse_timer("timer 10 min tè") == (600, "tè")
 
 
+def test_timer_di_e_nelle_altre_lingue():
+    assert r.parse_timer("timer di 5 minuti") == (300, "") and r.parse_timer("timer da mezz'ora") == (1800, "")
+    for l, frasi in {"en": ("timer 5 min", "timer 10 min tea", "timer 1h"), "de": ("timer 5 Minuten",), "es": ("timer 5 minutos",),
+                     "fr": ("timer 5 minutes",), "pt_BR": ("timer 5 minutos",)}.items():
+        for f in frasi:
+            assert r.parse_timer(r.frasi.hover(f, l)), (l, f, r.frasi.hover(f, l))
+
+
 def test_timer_bare_number_is_minutes():
     assert r.parse_timer("timer 5") == (300, "")
 
