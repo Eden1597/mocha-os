@@ -15,6 +15,9 @@ QML = "usr/share/mochaos/greeter-qml"
 COMP = QML + "/org/kde/breeze/components"
 
 
+prove = []
+
+
 @pytest.fixture
 def sync(tmp_path, monkeypatch):
     casa = tmp_path / "casa"
@@ -26,6 +29,8 @@ def sync(tmp_path, monkeypatch):
     m = importlib.util.module_from_spec(importlib.util.spec_from_loader("sync_accesso", c))
     c.exec_module(m)
     m.AMBIENTE = str(tmp_path / "lingua.env")
+    m.avvio = lambda scelta: None
+    prove.append(m)
     m.installata = lambda n: not n.startswith("pl")
 
     def prova(testo):
@@ -57,6 +62,41 @@ def test_formati_ed_elenco_di_kde(sync):
 def test_valori_strani_o_lingua_non_installata(sync):
     assert sync("[Formats]\nLANG=de_DE.UTF-8 LD_PRELOAD=/x\n[Translations]\nLANGUAGE=de;rm\nLD_PRELOAD=/x\n") == []
     assert sync("[Formats]\nLANG=pl_PL.UTF-8\n[Translations]\nLANGUAGE=pl\n") == ["LANGUAGE=pl"]
+
+
+AVVIO = ("setup/iso/avvio/41_mochaos", "setup/iso/avvio/grub/mochaglass/theme.txt", "setup/iso/avvio/plymouth/mochaglass/mochaglass.script",
+         "setup/iso/avvio/dracut/90mochaos-password/mochaos-password", "setup/iso/avvio/99-mochaos.install")
+
+
+def leggi(f):
+    with open(os.path.join(REPO, f), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def test_ogni_frase_di_avvio_e_nell_elenco(sync):
+    """Una frase cambiata nel menu o nelle schermate va cambiata anche in mochaos-login-sync."""
+    m, tutto = prove[-1], "\n".join(leggi(f) for f in AVVIO)
+    for frase in m.FRASI:
+        assert len(frase) == len(m.CODICI) and '"%s"' % frase[0] in tutto, frase[0]
+        assert not any('"' in f or "\\" in f or "$" in f or f.count("%d") != frase[0].count("%d") for f in frase)
+
+
+def test_avvio_in_ogni_lingua_e_ritorno(sync):
+    m = prove[-1]
+    for f in AVVIO:
+        prima = leggi(f)
+        percorso = next(p for p in m.FILE_AVVIO + m.NOMI_AVVIO if p.endswith(os.path.basename(f)))
+        testo = prima
+        for n in (1, 2, 3, 4, 5):                       # da una all'altra senza tornare all'italiano
+            testo = m.traduci(testo, percorso, n)
+            assert testo != prima and testo == m.traduci(prima, percorso, n), (f, n)
+        assert m.traduci(testo, percorso, 0) == prima
+
+
+def test_grub_cfg_cambia_solo_le_voci_di_mocha(sync):
+    m = prove[-1]
+    cfg = 'menuentry "Riavvia" --class x --id mocha-riavvia { reboot }\nmenuentry "Riavvia" --class windows { chainloader }\nset a="Spegni"\n'
+    assert m.traduci(cfg, "/boot/grub2/grub.cfg", 3) == cfg.replace("Riavvia", "Neu starten", 1)
 
 
 def foto(radice):

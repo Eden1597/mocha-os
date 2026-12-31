@@ -295,7 +295,7 @@ sig("windowFrameGeometryChanged", function (w) { if (w === effects.activeWindow 
 effects.stackingOrder.forEach(watch);
 if (effect.configChanged && effect.configChanged.connect) effect.configChanged.connect(function () { state.anima = effect.readConfig("Anima", true); });
 
-registerShortcut("MochaGlassFrost", "Mocha OS: vetro appannato sulle finestre dietro", "Meta+Alt+F", function () {
+registerShortcut("MochaGlassFrost", "Mocha OS: Glass Frost", "Meta+Alt+F", function () {
     state.frostOn = !state.frostOn;
     refresh();
 });

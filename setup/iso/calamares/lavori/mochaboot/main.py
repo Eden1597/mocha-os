@@ -155,6 +155,13 @@ def run():
             disco = libcalamares.globalstorage.value("bootLoader")["installPath"]
             target_env_process_output(["grub2-install", "--target=i386-pc", "--recheck", disco])
 
+        # menu di avvio e schermate nella lingua scelta: prima delle voci e dell'immagine di avvio
+        lingua = "/usr/libexec/mochaos-login-sync"
+        if os.path.exists(radice + lingua):
+            try:
+                target_env_process_output([lingua])
+            except subprocess.CalledProcessError as e:
+                warning("la lingua dell'avvio resta quella di partenza: {}".format(e.output))
         kernel = sorted(os.path.dirname(k) for k in glob.glob(os.path.join(radice, "usr/lib/modules/*/vmlinuz")))
         for n, k in enumerate(kernel):
             avanza(0.2 + 0.6 * n / len(kernel))

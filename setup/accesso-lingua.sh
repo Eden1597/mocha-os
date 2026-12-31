@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mocha OS: la schermata di accesso parla la lingua scelta in Impostazioni.
+# Mocha OS: la schermata di accesso, il menu di avvio e le schermate di accensione e spegnimento parlano la lingua scelta in Impostazioni.
 #     sudo bash ~/.local/share/mochaglass-fixes/accesso-lingua.sh
 # Per tornare indietro: sudo bash ~/.local/share/mochaglass-fixes/accesso-lingua.sh --indietro
 # Aggiorna i componenti della schermata e il programma che la tiene allineata. Password, account e file non si toccano.
@@ -27,6 +27,7 @@ elif [ -f "$R/usr/lib/systemd/system/mochaos-login-sync@.path" ]; then P="mochao
 
 if [ "${1:-}" = "--indietro" ]; then
     [ -f "$C/fatto" ] || { echo "Nessuna copia da rimettere."; exit 1; }
+    if [ -z "$R" ]; then for s in /usr/local/libexec/mochaos-login-sync /usr/libexec/mochaos-login-sync; do [ ! -x "$s" ] || { "$s" "$U" it || true; break; }; done; fi
     while IFS= read -r f; do rm -f "$R$f"; done < "$C/nuovi"
     cp -a "$C/prima/." "$R/"
     ricarica

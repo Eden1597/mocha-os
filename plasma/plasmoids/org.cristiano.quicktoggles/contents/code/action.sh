@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Azioni dei toggle: action.sh <nome> [valore]
+t() { python3 "$HOME/.local/share/mochaglass-lingue/lingua.py" "$@" 2>/dev/null || echo "$1"; }       # il testo nella lingua del PC
 case "$1" in
   wifi)    [ "$2" = on ] && nmcli radio wifi on || nmcli radio wifi off ;;
   bt)      if [ "$2" = on ]; then rfkill unblock bluetooth; sleep 0.5; timeout 8 bluetoothctl power on; else timeout 8 bluetoothctl power off; fi ;;
@@ -42,11 +43,11 @@ case "$1" in
   kc)      ID="$3"
            case "$2" in
              ring)    kdeconnect-cli -d "$ID" --ring ;;
-             ping)    kdeconnect-cli -d "$ID" --ping-msg "Ciao dal PC 👋" ;;
+             ping)    kdeconnect-cli -d "$ID" --ping-msg "$(t "Ciao dal PC 👋")" ;;
              clip)    kdeconnect-cli -d "$ID" --send-clipboard ;;
              share)   shift 3
                       if [ $# -eq 0 ]; then
-                        mapfile -t F < <(kdialog --title "Invia al telefono" --multiple --separate-output --getopenfilename "$HOME" 2>/dev/null)
+                        mapfile -t F < <(kdialog --title "$(t "Invia al telefono")" --multiple --separate-output --getopenfilename "$HOME" 2>/dev/null)
                         set -- "${F[@]}"
                       fi
                       for f in "$@"; do [ -n "$f" ] && kdeconnect-cli -d "$ID" --share "$f"; done ;;

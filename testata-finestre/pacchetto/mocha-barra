@@ -4,6 +4,7 @@
 #   mocha-barra darkly     la barra di prima
 #   mocha-barra            dice quale c'è adesso
 # «controlla» lo lancia l'accesso: se KWin non è riuscito a caricare la testata, rimette da solo la barra di prima.
+t() { python3 "$HOME/.local/share/mochaglass-lingue/lingua.py" "$@" 2>/dev/null || echo "$1"; }       # il testo nella lingua del PC
 NOSTRA=org.mochaos.testata; PRIMA=org.kde.darkly; SEGNO=${XDG_STATE_HOME:-$HOME/.local/state}/mocha-barra-saltata
 G=(--file kwinrc --group org.kde.kdecoration2 --key)
 scelta(){ kreadconfig6 "${G[@]}" library; }
@@ -14,19 +15,19 @@ metti(){ # library, tema
 case "$1" in
   mocha)
     metti "$NOSTRA" "Mocha OS"; rm -f "$SEGNO"
-    for _ in 1 2 3 4 5 6 7 8; do sleep .5; v=$(vera); [ "$v" = "$NOSTRA" ] && { echo "Fatto: le app hanno la testata di Mocha OS."; exit 0; }; done
-    [ -z "$v" ] && { echo "Scelta salvata: la vedrai al prossimo accesso."; exit 0; }
-    metti "$PRIMA" Darkly; mkdir -p "$(dirname "$SEGNO")"; touch "$SEGNO"; echo "La testata non parte su questa versione di KDE. Ho lasciato la barra di prima."; exit 1;;
-  darkly) metti "$PRIMA" Darkly; rm -f "$SEGNO"; echo "Fatto: è tornata la barra di prima.";;
+    for _ in 1 2 3 4 5 6 7 8; do sleep .5; v=$(vera); [ "$v" = "$NOSTRA" ] && { echo "$(t "Fatto: le app hanno la testata di Mocha OS.")"; exit 0; }; done
+    [ -z "$v" ] && { echo "$(t "Scelta salvata: la vedrai al prossimo accesso.")"; exit 0; }
+    metti "$PRIMA" Darkly; mkdir -p "$(dirname "$SEGNO")"; touch "$SEGNO"; echo "$(t "La testata non parte su questa versione di KDE. Ho lasciato la barra di prima.")"; exit 1;;
+  darkly) metti "$PRIMA" Darkly; rm -f "$SEGNO"; echo "$(t "Fatto: è tornata la barra di prima.")";;
   controlla)
     if [ "$(scelta)" = "$NOSTRA" ]; then
       for _ in $(seq 20); do v=$(vera); [ -n "$v" ] && break; sleep 1; done
       [ -z "$v" ] || [ "$v" = "$NOSTRA" ] && exit 0
       metti "$PRIMA" Darkly; mkdir -p "$(dirname "$SEGNO")"; touch "$SEGNO"
-      notify-send -a "Mocha OS" -i preferences-desktop-theme-windowdecorations "Barra delle app di prima" "La testata di Mocha OS non è compatibile con questa versione di KDE. Torna da sola dopo il prossimo aggiornamento."
+      notify-send -a "Mocha OS" -i preferences-desktop-theme-windowdecorations "$(t "Barra delle app di prima")" "$(t "La testata di Mocha OS non è compatibile con questa versione di KDE. Torna da sola dopo il prossimo aggiornamento.")"
     elif [ -e "$SEGNO" ] && [ "$(stat -c %Z /usr/lib64/qt6/plugins/org.kde.kdecoration3/$NOSTRA.so 2>/dev/null || echo 0)" -gt "$(stat -c %Y "$SEGNO")" ]; then
       "$0" mocha >/dev/null   # il componente è stato rifatto: si riprova una volta
     fi;;
-  "") [ "$(scelta)" = "$NOSTRA" ] && echo "Testata di Mocha OS (per tornare a prima: mocha-barra darkly)" || echo "Barra di prima (per la testata: mocha-barra mocha)";;
+  "") [ "$(scelta)" = "$NOSTRA" ] && echo "$(t "Testata di Mocha OS (per tornare a prima: mocha-barra darkly)")" || echo "$(t "Barra di prima (per la testata: mocha-barra mocha)")";;
   *) sed -n '2,5s/^# \{0,1\}//p' "$0"; exit 2;;
 esac

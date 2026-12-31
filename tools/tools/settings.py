@@ -327,14 +327,12 @@ class Api(Pagine):
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def _app_name(self, desktop):
+        from tools.pagine.app import leggi_desktop
         for d in (os.path.join(core.HOME, ".local/share/applications"), "/usr/share/applications",
                   "/var/lib/flatpak/exports/share/applications"):
-            try:
-                for line in open(os.path.join(d, desktop)):
-                    if line.startswith("Name="):
-                        return line[5:].strip()
-            except OSError:
-                pass
+            e = leggi_desktop(os.path.join(d, desktop))
+            if e:
+                return e["nome"]
         return desktop.replace(".desktop", "")
 
     def _screens(self):

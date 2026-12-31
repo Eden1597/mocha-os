@@ -7,15 +7,18 @@ Dalla cartella dell'utente prende solo DATI, mai codice:
   - lo sfondo della lockscreen (solo immagini JPEG/PNG, sue o fornite col sistema);
   - i colori (kdeglobals, file di impostazioni);
   - dove sta l'isola e il meteo a riposo (MochaIsola.js, MochaWeather.js: valori controllati e riscritti da qui);
-  - la lingua scelta nelle Impostazioni (plasma-localerc): le variabili LANG, LANGUAGE e LC_TIME della schermata di accesso.
-Uso: mochaos-login-sync UTENTE
+  - la lingua scelta nelle Impostazioni (plasma-localerc): le variabili LANG, LANGUAGE e LC_TIME della schermata di accesso
+    e, fra le frasi scritte qui sotto, quelle del menu di avvio e delle schermate di accensione e spegnimento.
+Uso: mochaos-login-sync UTENTE        allinea tutto
+     mochaos-login-sync UTENTE it     riporta soltanto il menu e le schermate di avvio in una lingua
 """
+import glob
 import json
 import locale
 import os
 import pwd
 import re
-import shutil
+import stat
 import sys
 
 def primo_utente():
@@ -34,6 +37,43 @@ GU = "plasmalogin"
 GH = pwd.getpwnam(GU).pw_dir
 CONF = "/etc/plasmalogin.conf"
 WPDIR = "/usr/share/wallpapers/mochaglass-login"
+
+
+# le frasi di Mocha OS che si vedono prima e dopo la scrivania: italiano, inglese, spagnolo, tedesco, francese, portoghese
+CODICI = ("it", "en", "es", "de", "fr", "pt")
+FRASI = (
+    ("Impostazioni del firmware (UEFI)", "Firmware settings (UEFI)", "Ajustes del firmware (UEFI)", "Firmware-Einstellungen (UEFI)",
+     "Réglages du firmware (UEFI)", "Configurações do firmware (UEFI)"),
+    ("Riavvia", "Restart", "Reiniciar", "Neu starten", "Redémarrer", "Reiniciar"),
+    ("Spegni", "Shut down", "Apagar", "Herunterfahren", "Éteindre", "Desligar"),
+    ("Si avvia da solo tra %d s", "Starts by itself in %d s", "Se inicia solo en %d s", "Startet von selbst in %d s",
+     "Démarre tout seul dans %d s", "Inicia sozinho em %d s"),
+    ("Non spegnere il computer", "Don't turn off the computer", "No apagues el ordenador", "Schalte den Computer nicht aus",
+     "N'éteignez pas l'ordinateur", "Não desligue o computador"),
+    ("Installo gli aggiornamenti…", "Installing updates…", "Instalando actualizaciones…", "Updates werden installiert…",
+     "Installation des mises à jour…", "Instalando atualizações…"),
+    ("Aggiorno il sistema…", "Upgrading the system…", "Actualizando el sistema…", "System wird aktualisiert…",
+     "Mise à niveau du système…", "Atualizando o sistema…"),
+    ("Aggiorno il firmware…", "Updating the firmware…", "Actualizando el firmware…", "Firmware wird aktualisiert…",
+     "Mise à jour du firmware…", "Atualizando o firmware…"),
+    ("Ripristino il sistema…", "Restoring the system…", "Restaurando el sistema…", "System wird wiederhergestellt…",
+     "Restauration du système…", "Restaurando o sistema…"),
+    ("Bloc Maiusc è attivo", "Caps Lock is on", "Bloq Mayús está activado", "Feststelltaste ist aktiv",
+     "Verr. Maj est activé", "Caps Lock está ativado"),
+    ("Chiudo le ultime cose…", "Finishing up…", "Cerrando lo último…", "Letzte Dinge werden beendet…",
+     "Dernières fermetures…", "Fechando as últimas coisas…"),
+    ("Ci vuole più del solito. Non staccare la corrente.", "This is taking longer than usual. Don't unplug the power.",
+     "Está tardando más de lo habitual. No desconectes la corriente.", "Das dauert länger als sonst. Trenne nicht den Strom.",
+     "C'est plus long que d'habitude. Ne coupez pas le courant.", "Está demorando mais que o normal. Não desligue da tomada."),
+    ("Password del disco", "Disk password", "Contraseña del disco", "Passwort des Laufwerks", "Mot de passe du disque", "Senha do disco"),
+    ("PIN della chiave di sicurezza", "Security key PIN", "PIN de la llave de seguridad", "PIN des Sicherheitsschlüssels",
+     "Code PIN de la clé de sécurité", "PIN da chave de segurança"),
+)
+RIPRISTINO = ("ripristino", "recovery", "recuperación", "Wiederherstellung", "secours", "recuperação")
+# i file che le contengono; il primo gruppo solo nelle righe delle voci di Mocha OS
+FILE_AVVIO = ("/boot/grub2/grub.cfg", "/etc/grub.d/41_mochaos", "/boot/grub2/themes/mochaglass/theme.txt",
+              "/usr/share/plymouth/themes/mochaglass/mochaglass.script", "/usr/lib/dracut/modules.d/90mochaos-password/mochaos-password")
+NOMI_AVVIO = ("/etc/kernel/install.d/99-mochaos.install", "/boot/loader/entries/*-0-rescue*.conf")
 
 
 def scrivi(path, data, mode=0o644):
@@ -148,6 +188,47 @@ def installata(nome):
         locale.setlocale(locale.LC_TIME, prima)
 
 
+def di_sistema():
+    try:
+        with open("/etc/locale.conf", encoding="utf-8") as fh:
+            m = re.search(r"^LANG=[\"']?([A-Za-z_]+)", fh.read(5000), re.M)
+        return m[1] if m else ""
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def traduci(testo, percorso, n):
+    """Le frasi di Mocha OS in un file di avvio, da qualunque lingua a quella numero n. Tutto il resto non cambia."""
+    verso = {f: r[n] for r in FRASI for f in r}
+    if not percorso.endswith(FILE_AVVIO):
+        nomi = "|".join(RIPRISTINO)
+        return re.sub(r"(title Mocha OS \()(?:%s)\)" % nomi, lambda m: m[1] + RIPRISTINO[n] + ")", testo)
+    righe = testo.split("\n")
+    for i, r in enumerate(righe):
+        if not percorso.endswith("grub.cfg") or re.match(r'\s*menuentry "[^"]*" .*--id mocha-', r):
+            righe[i] = re.sub(r'"([^"]*)"', lambda m: '"%s"' % verso.get(m[1], m[1]), r)
+    return "\n".join(righe)
+
+
+def avvio(scelta):
+    """Menu di avvio, accensione e spegnimento nella stessa lingua. Con il disco cifrato la domanda della password sta
+    nell'immagine di avvio: cambia dal prossimo aggiornamento del kernel."""
+    base = (scelta or di_sistema()).split("_")[0]
+    n = CODICI.index(base if base in CODICI else "en")
+    for p in FILE_AVVIO + tuple(f for m in NOMI_AVVIO for f in sorted(glob.glob(m))):
+        try:
+            with open(p, encoding="utf-8", newline="") as fh:
+                prima = fh.read()
+            dopo = traduci(prima, p, n)
+            if dopo != prima:
+                scrivi(p, dopo.encode(), stat.S_IMODE(os.stat(p).st_mode))
+                print("lingua aggiornata:", p)
+        except FileNotFoundError:
+            pass
+        except (OSError, UnicodeDecodeError) as e:
+            print("resta com'era:", p, e)
+
+
 def lingua():
     """La schermata di accesso parla la lingua scelta nelle Impostazioni; senza una scelta, quella del sistema."""
     voci, gruppo = {}, ""
@@ -174,6 +255,8 @@ def lingua():
         righe.append("LANGUAGE=" + righe[0][5:].split(".")[0])
     if scrivi(AMBIENTE, "".join(r + "\n" for r in ["# scritto da mochaos-login-sync"] + righe).encode()):
         print("lingua aggiornata:", " ".join(righe) or "quella del sistema")
+    scelte = [r.split("=", 1)[1].split(":")[0].split(".")[0] for r in reversed(righe) if not r.startswith("LC_")]
+    avvio(scelte[0] if scelte else "")
 
 
 def colori():
@@ -196,6 +279,9 @@ def colori():
 if __name__ == "__main__":
     if os.geteuid() != 0:
         sys.exit("va eseguito come root")
+    if len(sys.argv) > 2:
+        avvio(sys.argv[2])
+        sys.exit()
     os.makedirs(MOD, exist_ok=True)
     for f in (stile, isola_e_meteo, sfondo, lingua, colori):
         try:

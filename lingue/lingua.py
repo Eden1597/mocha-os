@@ -87,6 +87,14 @@ def trad(testo, *valori):
     return testo.format(*valori) if valori else testo
 
 
+def voce(voci, chiave, riserva="", solo=False):
+    """«Name» di un .desktop o di un metadata.json nella lingua dell'utente. solo: niente testo inglese al posto di quello che manca."""
+    for l in (CODICE.replace("-", "_"), LINGUA.split("_")[0]):
+        if voci.get("%s[%s]" % (chiave, l)):
+            return voci["%s[%s]" % (chiave, l)]
+    return riserva if solo and LINGUA != "en" else voci.get(chiave) or riserva
+
+
 def in_tutte(testo):
     """{"": inglese, "it": italiano, "es": …}: per i file che valgono per tutte le lingue (.desktop)."""
     out = {"": _leggi("en").get(testo, testo), "it": testo}

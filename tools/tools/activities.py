@@ -6,7 +6,7 @@ import sys
 
 import core
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
-from lingua import trad  # noqa: E402
+from lingua import trad, voce  # noqa: E402
 
 FILE = os.path.join(core.CONF, "attivita.json")
 DEFAULT = {
@@ -44,7 +44,7 @@ def scheda(app):
     except OSError:
         return None
     c = dict(r.split("=", 1) for r in testo.splitlines() if "=" in r)
-    return {"icona": c.get("Icon", "application-x-executable"), "nome": tipo(c.get("Categories", ""), c.get("Name[it]", c.get("Name", app)))}
+    return {"icona": c.get("Icon", "application-x-executable"), "nome": tipo(c.get("Categories", ""), voce(c, "Name", app))}
 
 
 def load():

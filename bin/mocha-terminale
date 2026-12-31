@@ -19,4 +19,5 @@ for t in konsole ptyxis xterm; do
         *) exec $t -e "$@";;
     esac
 done
-notify-send -i utilities-terminal "Mocha OS" "Nessun terminale installato"
+t() { python3 "$HOME/.local/share/mochaglass-lingue/lingua.py" "$@" 2>/dev/null || echo "$1"; }       # il testo nella lingua del PC
+notify-send -i utilities-terminal "Mocha OS" "$(t "Nessun terminale installato")"
