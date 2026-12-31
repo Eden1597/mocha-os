@@ -187,6 +187,14 @@ def test_conti_e_conversioni_nella_lingua():
         assert e.stdout.strip() == atteso, (l, e.stdout, e.stderr)
 
 
+def test_mille_e_cinquecento_metri():
+    codice = "import sys; sys.path[:0] = sys.argv[1:3]; from tools import misure as m; print(m.converti(sys.argv[3], chiesto=True, rete=False)['a'])"
+    for l, frase, atteso in (("it_IT", "1.500 m", "0,93 miglia"), ("en_US", "1.500 m", "0 miles"), ("it_IT", "1.500 miles", "2,41 km")):
+        e = subprocess.run([sys.executable, "-c", codice, os.path.join(REPO, "tools"), os.path.join(REPO, "lingue"), frase],
+                           env=dict(os.environ, LANGUAGE=l, LANG=l + ".UTF-8"), capture_output=True, text=True, encoding="utf-8")
+        assert e.stdout.strip() == atteso, (l, frase, e.stdout, e.stderr)
+
+
 def test_le_copie_nei_widget_sono_uguali():
     import filecmp
     import glob

@@ -209,7 +209,7 @@ def tasto_leggibile(codici):
     if not codici:
         return ""
     t = QKeySequence(*codici[:4]).toString(QKeySequence.NativeText)
-    return t.replace("Meta", "Windows").replace("Return", trad("Invio")).replace("Shift", trad("Maiusc")).replace("+", " + ").replace(" +  + ", " + +")
+    return t.replace("Meta", "Windows").replace("Return", trad("Invio")).replace("Shift", trad("Maiusc")).replace("Ctrl", trad("Ctrl")).replace("+", " + ").replace(" +  + ", " + +")
 
 
 def elenco_scorciatoie():

@@ -567,8 +567,8 @@ Window {
                 ColumnLayout { width: parent.width; spacing: 12
                     Txt { text: Lingua.t("Scorciatoie"); size: 16; font.weight: Font.Bold }
                     GridLayout { Layout.fillWidth: true; columns: width > 620 ? 2 : 1; columnSpacing: 24; rowSpacing: 8
-                        Repeater { model: [["Windows + X", Lingua.t("Apri Mocha AI")], ["Windows + Shift + X", Lingua.t("Chiedi di un pezzo di schermo")], ["Windows + Alt + D", Lingua.t("Detta in qualunque app")],
-                                           ["Ctrl + D", Lingua.t("Detta in Mocha AI e in Hover")], ["F1", Lingua.t("Tutte le azioni, in Mocha AI")], ["?", Lingua.t("In Hover, prima di una domanda")]]
+                        Repeater { model: [["Windows + X", Lingua.t("Apri Mocha AI")], ["Windows + " + Lingua.t("Maiusc") + " + X", Lingua.t("Chiedi di un pezzo di schermo")], ["Windows + Alt + D", Lingua.t("Detta in qualunque app")],
+                                           [Lingua.t("Ctrl") + " + D", Lingua.t("Detta in Mocha AI e in Hover")], ["F1", Lingua.t("Tutte le azioni, in Mocha AI")], ["?", Lingua.t("In Hover, prima di una domanda")]]
                             RowLayout { required property var modelData; Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: 10
                                 Rectangle { implicitWidth: tasti.implicitWidth + 16; implicitHeight: 26; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.08)
                                     Txt { id: tasti; anchors.centerIn: parent; text: modelData[0]; size: 12; font.weight: Font.DemiBold; color: Theme.accent } }
