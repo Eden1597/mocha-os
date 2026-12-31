@@ -4,7 +4,7 @@
 # Prima scrivi le novità nelle due lingue:
 #   versioni/VERSIONE.md     con le sezioni Aggiunte, Rimozioni e Correzioni
 #   versioni/VERSIONE.en.md  con le sezioni Added, Removed e Fixed
-# Nella pagina della versione l'inglese sta in alto, in un riquadro da aprire.
+# Nella pagina della versione l'inglese è il testo principale e l'italiano sta in alto, in un riquadro da aprire.
 # --prova: segna la versione come non definitiva (superata o da non distribuire).
 set -euo pipefail
 QUI=$(dirname "$(readlink -f "$0")"); REPO=Eden1597/mocha-os

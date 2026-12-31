@@ -7,8 +7,8 @@ import sys
 
 
 def unisci(italiano, inglese):
-    return ("<details>\n<summary><b>English</b> (click to open)</summary>\n\n<br>\n\n%s\n\n</details>\n\n%s\n"
-            % (inglese.strip(), italiano.strip()))
+    return ("<details>\n<summary><b>Italiano</b> (clic per aprire)</summary>\n\n<br>\n\n%s\n\n</details>\n\n%s\n"
+            % (italiano.strip(), inglese.strip()))
 
 
 if __name__ == "__main__":
