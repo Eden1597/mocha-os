@@ -6,7 +6,8 @@ Fonti:
   ~/Documenti/Mocha Glass/Novità.md   il registro delle modifiche, giro per giro
 Uscite (predefinite):
   ~/Documenti/Mocha Glass/Mocha OS - Funzioni e novità.html
-  e, con --repo CARTELLA, anche CARTELLA/docs/index.html e CARTELLA/CHANGELOG.md
+  e, con --repo CARTELLA, anche docs/index.html e CHANGELOG.en.md in inglese, docs/index.it.html e CHANGELOG.md in italiano
+In inglese: le funzioni da funzioni.en.json, le novità dalle note di ogni versione (archivio/versioni/*.en.md).
 
 Uso: genera.py [--repo CARTELLA] [--accento #rrggbb]
 """
@@ -21,6 +22,7 @@ HOME = os.path.expanduser("~")
 QUI = os.path.dirname(os.path.abspath(__file__))
 NOVITA = os.path.join(HOME, "Documenti/Mocha Glass/Novità.md")
 USCITA = os.path.join(HOME, "Documenti/Mocha Glass/Mocha OS - Funzioni e novità.html")
+VERSIONI = os.path.join(HOME, "Documenti/Mocha Glass/Archivio GitHub/versioni")
 MESI = {"gennaio": 1, "febbraio": 2, "marzo": 3, "aprile": 4, "maggio": 5, "giugno": 6, "luglio": 7,
         "agosto": 8, "settembre": 9, "ottobre": 10, "novembre": 11, "dicembre": 12}
 
@@ -170,11 +172,76 @@ def accento():
     return "#b4befe"
 
 
-def pagina(funzioni, giorni, acc):
+def pagina(funzioni, giorni, acc, lingua="it", altra=""):
+    modello = MODELLO
+    if lingua == "en":
+        for it, en in INGLESE:
+            if it not in modello:
+                sys.exit("genera.py: la pagina non ha più «%s»: correggi INGLESE" % it)
+            modello = modello.replace(it, en)
     dati = json.dumps({"aree": funzioni["aree"], "funzioni": funzioni["funzioni"], "giorni": giorni},
                       ensure_ascii=False).replace("</", "<\\/")
-    oggi = datetime.date.today().strftime("%d/%m/%Y")
-    return MODELLO.replace("%ACCENTO%", acc).replace("%DATI%", dati).replace("%OGGI%", oggi)
+    oggi = datetime.date.today().strftime("%d/%m/%Y" if lingua == "it" else "%Y-%m-%d")
+    return modello.replace("%ACCENTO%", acc).replace("%ALTRA%", altra).replace("%DATI%", dati).replace("%OGGI%", oggi)
+
+
+def in_inglese(funzioni):
+    with open(os.path.join(QUI, "funzioni.en.json"), encoding="utf-8") as fh:
+        en = json.load(fh)
+    manca = [f["n"] for f in funzioni["funzioni"] if f["n"] not in en["funzioni"]]
+    if manca:
+        sys.exit("funzioni.en.json: manca " + ", ".join(manca))
+    return {"aree": [dict(a, nome=en["aree"][a["id"]]) for a in funzioni["aree"]],
+            "funzioni": [dict(f, **en["funzioni"][f["n"]]) for f in funzioni["funzioni"]]}
+
+
+def note_inglesi(cartella):
+    """[(versione, testo)] dalla più recente."""
+    trovate = [n[:-6] for n in os.listdir(cartella) if re.fullmatch(r"\d+(\.\d+)+\.en\.md", n)]
+    out = []
+    for v in sorted(trovate, key=lambda v: [int(x) for x in v.split(".")], reverse=True):
+        with open(os.path.join(cartella, v + ".en.md"), encoding="utf-8") as fh:
+            out.append((v, fh.read().strip()))
+    return out
+
+
+def giorni_inglesi(note):
+    giorni = []
+    for v, testo in note:
+        pezzi = re.split(r"^## +(.+)$", testo, flags=re.M)
+        voci = [("Version " + v, pezzi[0])] + list(zip(pezzi[1::2], pezzi[2::2]))
+        giorni.append({"data": "", "titolo": "Version " + v, "versione": v,
+                       "voci": [{"titolo": n.strip(), "html": md(c.strip()), "testo": re.sub(r"[`*#|]", "", c)[:4000]} for n, c in voci if c.strip()]})
+    return giorni
+
+
+def changelog_en(note):
+    return "\n\n".join(["# What's new", "The release notes of every version, newest first. The day-by-day diary of the work is in Italian: [CHANGELOG.md](CHANGELOG.md)."]
+                       + ["## %s\n\n%s" % (v, re.sub(r"^##", "###", t, flags=re.M)) for v, t in note])
+
+
+# la pagina in inglese: ogni testo del modello con la sua traduzione
+INGLESE = (
+    ('<html lang="it">', '<html lang="en">'), ("Funzioni e novità</title>", "Features and what's new</title>"),
+    ("Un desktop Linux di vetro, su Fedora e KDE Plasma. Tutto quello che sa fare, e cosa è cambiato.",
+     "A glass Linux desktop, on Fedora and KDE Plasma. Everything it can do, and what has changed."),
+    ('aria-selected="true">Funzioni<', 'aria-selected="true">Features<'), ('aria-selected="false">Novità<', 'aria-selected="false">What\'s new<'),
+    ('aria-selected="false">Da attivare<', 'aria-selected="false">To turn on<'),
+    ("Cerca una funzione, una scorciatoia…", "Search for a feature, a shortcut…"), (">Solo le nuove<", ">New ones only<"),
+    ("Nessuna funzione trovata.", "No feature found."), ("Cerca nelle novità…", "Search what's new…"), (">Apri tutto<", ">Open all<"),
+    ("Nessuna modifica trovata.", "No change found."),
+    ("Queste funzioni sono pronte ma vanno accese una volta con la password, da un terminale.",
+     "These features are ready, but have to be turned on once with the password, from a terminal."),
+    ("Pagina generata il %OGGI% da", "Page generated on %OGGI% by"),
+    ("Mocha OS è un progetto personale basato su Fedora e KDE Plasma.", "Mocha OS is a personal project based on Fedora and KDE Plasma."),
+    ('toLocaleDateString("it-IT"', 'toLocaleDateString("en-GB"'),
+    ('length, "funzioni"]', 'length, "features"]'), ('length, "aree"]', 'length, "areas"]'), ('"modifiche registrate"', '"notes"'),
+    ('"—", "versione"]', '"—", "version"]'), ('[nuove, "nuove"]', '[nuove, "new"]'),
+    ('nuovo">Nuovo<', 'nuovo">New<'), ('att">Da attivare<', 'att">To turn on<'), ("<b>Come:</b>", "<b>How:</b>"),
+    ('? "modifica" : "modifiche"', '? "note" : "notes"'), ('"Chiudi tutto" : "Apri tutto"', '"Close all" : "Open all"'),
+    (">Copia</button>", ">Copy</button>"), ("Tutto è già attivo.", "Everything is already on."),
+    ('"Copiato"', '"Copied"'), ('"Copia", 1500', '"Copy", 1500'),
+)
 
 
 MODELLO = r"""<!DOCTYPE html>
@@ -280,7 +347,7 @@ footer{margin-top:60px;color:var(--dim);font-size:13px;text-align:center}
 <div class="wrap">
 <header>
  <div class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M18 46 V19 h6.5 L32 33 L39.5 19 H46 V46 h-6.4 V30.5 L33.6 42 h-3.2 L24.4 30.5 V46 Z" fill="%ACCENTO%"/></svg></div>
- <div><h1><span>Mocha OS</span></h1><p class="sott">Un desktop Linux di vetro, su Fedora e KDE Plasma. Tutto quello che sa fare, e cosa è cambiato.</p></div>
+ <div><h1><span>Mocha OS</span></h1><p class="sott">Un desktop Linux di vetro, su Fedora e KDE Plasma. Tutto quello che sa fare, e cosa è cambiato.</p>%ALTRA%</div>
 </header>
 <div class="stat" id="stat"></div>
 <nav role="tablist">
@@ -324,7 +391,7 @@ const dataIt = d => d ? new Date(d + "T12:00").toLocaleDateString("it-IT", {day:
 
 // scorciatoie come tasti: «Meta+Shift+C» -> <kbd>
 function tasti(t) {
-  return esc(t).replace(/\b((?:Meta|Alt|Ctrl|Shift|Super)(?:\+[A-Za-zÀ-ú0-9\/]+)+|Alt\+Tab|Alt\+Spazio|Alt\+F1)\b/g,
+  return esc(t).replace(/\b((?:Meta|Alt|Ctrl|Shift|Super)(?:\+[A-Za-zÀ-ú0-9\/]+)+|Alt\+Tab|Alt\+Spazio|Alt\+Space|Alt\+F1)\b/g,
     m => m.split("+").map(k => "<kbd>" + k + "</kbd>").join("+"));
 }
 function evidenzia(html, q) {
@@ -339,7 +406,7 @@ const daAtt = D.funzioni.filter(f => f.s === "da-attivare");
 const nVoci = D.giorni.reduce((n, g) => n + g.voci.length, 0);
 $("#stat").innerHTML = [
   [D.funzioni.length, "funzioni"], [D.aree.length, "aree"], [nVoci, "modifiche registrate"],
-  [D.giorni.length ? "v" + D.giorni[0].versione : "—", "versione"], [nuove, "nuove stanotte"]
+  [D.giorni.length ? "v" + D.giorni[0].versione : "—", "versione"], [nuove, "nuove"]
 ].map(([b, s]) => `<div><b>${b}</b><small>${s}</small></div>`).join("");
 $("#nf").textContent = D.funzioni.length; $("#nn").textContent = nVoci; $("#na").textContent = daAtt.length;
 
@@ -405,6 +472,16 @@ $("#attiva").onclick = e => { const b = e.target.closest(".copia"); if (!b) retu
 """
 
 
+def scrivi_repo(repo, funzioni, giorni):
+    note = note_inglesi(next(d for d in (os.path.join(repo, "archivio/versioni"), VERSIONI) if os.path.isdir(d)))
+    salto = '<p class="sott"><a href="%s" style="color:var(--acc)">%s</a></p>'
+    for nome, testo in (("docs/index.html", pagina(in_inglese(funzioni), giorni_inglesi(note), "#b4befe", "en", salto % ("index.it.html", "Italiano"))),
+                        ("docs/index.it.html", pagina(funzioni, giorni, "#b4befe", "it", salto % ("index.html", "English"))),
+                        ("CHANGELOG.en.md", changelog_en(note) + "\n")):
+        with open(os.path.join(repo, nome), "w", encoding="utf-8") as fh:
+            fh.write(testo)
+
+
 def main():
     args = sys.argv[1:]
     repo = args[args.index("--repo") + 1] if "--repo" in args else None
@@ -416,8 +493,7 @@ def main():
     print("pagina:", USCITA)
     if repo:
         os.makedirs(os.path.join(repo, "docs"), exist_ok=True)
-        with open(os.path.join(repo, "docs/index.html"), "w", encoding="utf-8") as fh:
-            fh.write(pagina(funzioni, giorni, "#b4befe"))
+        scrivi_repo(repo, funzioni, giorni)
         with open(os.path.join(repo, "CHANGELOG.md"), "w", encoding="utf-8") as fh:
             fh.write(changelog_md(giorni) + "\n")
         print("repo:", repo)

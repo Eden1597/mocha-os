@@ -134,3 +134,13 @@ def test_le_pagine_del_telefono_sono_tutte_tradotte():
 
 
 INTERNI = {"Backspace", "Down", "Left", "Right", "Enter", "Escape", "Esc", "Mocha TV", "NotAllowedError"}
+
+
+def test_i_comandi_della_dettatura_ci_sono_in_ogni_lingua():
+    casi = {"it_IT": "prima, a capo, dopo", "en_US": "prima, new line, dopo", "es_ES": "prima, nueva línea, dopo",
+            "de_DE": "prima, neue Zeile, dopo", "fr_FR": "prima, à la ligne, dopo", "pt_BR": "prima, nova linha, dopo"}
+    for l, frase in casi.items():
+        e = subprocess.run([sys.executable, "-c", "import sys; sys.path[:0] = sys.argv[1:3]; from tools import detta; print(repr(detta.sistema(sys.argv[3])))",
+                            os.path.join(REPO, "tools"), os.path.join(REPO, "lingue"), frase],
+                           env=dict(os.environ, LANGUAGE=l, LANG=l + ".UTF-8"), capture_output=True, text=True)
+        assert e.stdout.strip() == "'prima\\nDopo'", (l, e.stdout, e.stderr)

@@ -1,64 +1,70 @@
-# Installare Mocha OS
+# Installing Mocha OS
 
-Servono **Fedora 45** e **KDE Plasma 6.8**. Non c'è ancora una ISO da scaricare.
+*[Italiano](INSTALL.it.md)*
 
-Chi ha già Mocha OS aggiorna con un file e un comando, senza reinstallare: si trovano nella pagina di ogni [versione](https://github.com/Eden1597/mocha-os/releases).
+You need **Fedora 45** and **KDE Plasma 6.8**. There is no ISO to download yet.
 
-## Con il pacchetto RPM
+If you already have Mocha OS you update with one file and one command, without reinstalling: both are on the page of each [version](https://github.com/Eden1597/mocha-os/releases).
 
-I pacchetti non sono ancora pubblicati: prima si [costruiscono](#costruire-i-pacchetti), poi si installano dalla cartella del repository.
+## With the RPM package
+
+The packages are not published yet: first you [build](#building-the-packages) them, then you install them from the repository folder.
 
 ```bash
 sudo dnf install ./build/RPMS/noarch/mocha-os-1.3-1.fc45.noarch.rpm ./build/RPMS/noarch/mocha-os-login-1.3-1.fc45.noarch.rpm
 ```
 
-Poi esci e rientra: al primo accesso `mochaos-aggiorna` copia Mocha OS nella tua home
-(`~/.local/share/mochaglass-*`) e attiva i suoi servizi.
+Then log out and back in: at the first sign-in `mochaos-aggiorna` copies Mocha OS into your home folder
+(`~/.local/share/mochaglass-*`) and turns on its services.
 
-Se Plasma ha già un suo aspetto, resta quello. Per avere barra, widget e colori di Mocha OS (prima ne salva una copia):
+If Plasma already has a look of its own, it stays. To get Mocha OS's bar, widgets and colors (it saves a copy of yours first):
 
 ```bash
 mochaos-aggiorna --inizio
 ```
 
-- **`mocha-os`**: tutto Mocha OS. Il codice resta nella home perché i componenti scrivono lì colori, temi e preset generati. Il pacchetto ne tiene una copia di riferimento in `/usr/share/mochaos/payload`.
-- **`mocha-os-login`** (facoltativo): la schermata di accesso uguale a quella di blocco. Si allinea da sola alla lockscreen del primo utente.
+- **`mocha-os`**: all of Mocha OS. The code lives in the home folder because its parts write the colors, themes and presets they generate there. The package keeps a reference copy in `/usr/share/mochaos/payload`.
+- **`mocha-os-login`** (optional): the sign-in screen that looks like the lock screen. It follows the first user's lock screen by itself.
 
-### Aggiornamenti
+### Language
 
-Con un pacchetto nuovo (`sudo dnf upgrade`, oppure dallo Store e dal widget degli aggiornamenti se arriva da un repository Copr), `mochaos-aggiorna` porta la versione nuova nella home:
+Mocha OS speaks Italian, English, Spanish, German, French and Brazilian Portuguese. It starts in the system language, or in English if that is not one of the six. You choose it in the Welcome window or in Settings › System; it applies from the next sign-in.
 
-| Il file nella home… | Cosa succede |
+### Updates
+
+With a new package (`sudo dnf upgrade`, or from the Store and the updates widget if it comes from a Copr repository), `mochaos-aggiorna` brings the new version into the home folder:
+
+| The file in the home folder… | What happens |
 |---|---|
-| manca | viene copiato |
-| è quello della versione precedente | viene sostituito |
-| è codice modificato a mano | viene sostituito; la copia vecchia va in `~/.local/state/mochaos/copie-precedenti/` |
-| è un dato modificato (preset, preferenze) | resta quello dell'utente |
-| non è più nel pacchetto e non è stato toccato | viene tolto |
+| is missing | it is copied |
+| is the previous version's | it is replaced |
+| is code changed by hand | it is replaced; the old copy goes to `~/.local/state/mochaos/copie-precedenti/` |
+| is changed data (presets, preferences) | the user's stays |
+| is no longer in the package and was not touched | it is removed |
 
-Comandi utili:
+Useful commands:
 
 ```bash
-mochaos-aggiorna --stato     # versione nel sistema e nella home
-mochaos-aggiorna --prova     # cosa farebbe, senza toccare nulla
+mochaos-aggiorna --stato     # version in the system and in the home folder
+mochaos-aggiorna --prova     # what it would do, without touching anything
 ```
 
-Chi sviluppa Mocha direttamente nella home crea `~/.config/mochaos/sviluppo`: `mochaos-aggiorna` allora non tocca nulla.
+If you develop Mocha directly in your home folder, create `~/.config/mochaos/sviluppo`: `mochaos-aggiorna` then leaves everything alone.
 
-### Schermo dell'iPhone
+### iPhone screen
 
-Il ricevitore è [UxPlay](https://github.com/FDH2/UxPlay), che arriva da Fedora insieme al pacchetto. Si accende solo con la finestra aperta, e solo in quel momento si aprono le porte che gli servono (7000-7001 e 7100 TCP, 6000-6001 e 7011 UDP).
+The receiver is [UxPlay](https://github.com/FDH2/UxPlay), which comes from Fedora together with the package. It only runs while its window is open, and only then are the ports it needs opened (7000-7001 and 7100 TCP, 6000-6001 and 7011 UDP).
 
-Per vedere il video serve un decodificatore H.264. Fedora KDE installa da sé quello di Cisco; se manca, la finestra lo dice e il Benvenuto propone quelli di RPM Fusion.
+Seeing the video takes an H.264 decoder. Fedora KDE installs Cisco's by itself; if it is missing, the window says so and the Welcome window offers the ones from RPM Fusion.
 
-### Se non si avvia dopo uno spegnimento improvviso
+### If it doesn't start after a sudden power cut
 
-Capita di rado: va via la corrente mentre un programma scrive, e all'accensione compare «emergency mode» con una riga
-rossa «log replay failed». I file sono al loro posto: è un difetto del kernel nel recuperare gli ultimi secondi.
-Vale per chi ha installato Mocha OS dalla chiavetta.
+It is rare: the power goes while a program is writing, and at the next start "emergency mode" appears with a red line
+saying "log replay failed". Your files are still there: it is a kernel fault in recovering the last few seconds.
+This applies if you installed Mocha OS from the USB stick.
 
-1. Avvia il PC dalla chiavetta di Mocha OS e apri il terminale con Ctrl+Alt+T.
-2. Incolla queste righe. Se il disco è cifrato chiedono la sua password.
+1. Start the PC from the Mocha OS USB stick and open the terminal with Ctrl+Alt+T.
+2. Paste these lines. If the disk is encrypted they ask for its password.
 
 ```bash
 C=$(lsblk -rno PATH,FSTYPE | awk '$2=="crypto_LUKS"{print $1; exit}')
@@ -66,36 +72,37 @@ C=$(lsblk -rno PATH,FSTYPE | awk '$2=="crypto_LUKS"{print $1; exit}')
 sudo btrfs rescue zero-log /dev/disk/by-label/mocha
 ```
 
-3. Togli la chiavetta e riavvia. Si perde al massimo quello che era stato scritto negli ultimi 30 secondi circa.
+3. Remove the USB stick and restart. At most you lose what was written in the last 30 seconds or so.
 
-Se la riga rossa è diversa non usare questo rimedio.
+If the red line is different, do not use this fix.
 
-### Disinstallare
+### Uninstalling
 
-`sudo dnf remove mocha-os mocha-os-login` toglie la parte di sistema. I file nella home restano: sono dell'utente.
+`sudo dnf remove mocha-os mocha-os-login` removes the system part. The files in the home folder stay: they belong to the user.
 
-## Costruire i pacchetti
+## Building the packages
 
 ```bash
-bash setup/pacchetto/costruisci-rpm.sh "$PWD"              # serve: sudo dnf install rpm-build systemd-rpm-macros
-bash setup/pacchetto/costruisci-rpm.sh "$PWD" --container  # oppure dentro un container Fedora (podman)
+bash setup/pacchetto/costruisci-rpm.sh "$PWD"              # needs: sudo dnf install rpm-build systemd-rpm-macros
+bash setup/pacchetto/costruisci-rpm.sh "$PWD" --container  # or inside a Fedora container (podman)
 ```
 
-La versione è l'ultima del CHANGELOG. I pacchetti finiscono in `build/RPMS/noarch/`. Il `.src.rpm` in `build/SRPMS/` è quello da caricare su [Copr](https://copr.fedorainfracloud.org) per distribuire gli aggiornamenti in automatico.
+The version is the latest one in CHANGELOG.md. The packages end up in `build/RPMS/noarch/`. The `.src.rpm` in `build/SRPMS/` is the one to upload to [Copr](https://copr.fedorainfracloud.org) to distribute updates automatically.
 
-## Parti di sistema facoltative
+## Optional system parts
 
-Gli script in `setup/` (con `sudo`, da leggere prima) attivano le protezioni di «Sicurezza e rete» e altre regolazioni del sistema.
+The scripts in `setup/` (with `sudo`, to be read first) turn on the protections in "Security and network" and other system settings.
 
-**Prestazioni** (già incluse nella ISO): `sudo bash ~/.local/share/mochaglass-fixes/sistema/installa-sistema.sh` attiva memoria compressa zram, scheduler dei dischi adatto, NTSYNC e GameMode, e lo scheduler veloce sched_ext usato dalla modalità Gioco.
+**Performance** (already included in the ISO): `sudo bash ~/.local/share/mochaglass-fixes/sistema/installa-sistema.sh` turns on zram compressed memory, a suitable disk scheduler, NTSYNC and GameMode, and the fast sched_ext scheduler used by Game mode.
 
-## Cosa è ancora sperimentale
+## What is still experimental
 
-- **Custodia**: non ancora provata con un disco esterno vero.
-- **Schermo e controllo dell'iPhone**: usati con un iPhone vero, ma su un solo PC con scheda video AMD. Senza un Bluetooth adatto si vede lo schermo e basta.
-- **Telefono**, per file, telecomando e webcam, e **Foto dell'iPhone**: non ancora provati con un telefono vero.
-- **Trasmetti alla TV**: non ancora provato con una TV.
-- **Film e serie** in Mocha TV: l'avvio diretto è stato provato, ma non su tutti i servizi.
-- **Programmi Windows**: mancano prove con molti installatori diversi. Lo spazio separato limita le cartelle, non è una protezione completa.
-- **Luce vera, Sblocco continuo e schermata di accesso**: hanno alle spalle quasi solo prove, non l'uso di tutti i giorni.
-- **Aggiornamenti da una versione all'altra**: provati in macchina virtuale. Mancano altri PC, più schermi e un PC che ha anche Windows.
+- **Backup**: not tried yet with a real external disk.
+- **iPhone screen and control**: used with a real iPhone, but on a single PC with an AMD graphics card. Without a suitable Bluetooth adapter you only see the screen.
+- **Phone**, for files, remote control and webcam, and **iPhone photos**: not tried yet with a real phone.
+- **Cast to TV**: not tried yet with a TV.
+- **Films and series** in Mocha TV: starting them directly has been tried, but not on every service.
+- **Windows programs**: many different installers are still to be tried. The separate space limits the folders they see; it is not complete protection.
+- **Real light, Continuous unlock and the sign-in screen**: almost only tests behind them, not everyday use.
+- **Languages other than Italian**: checked automatically and in simulation, not yet read by native speakers.
+- **Updates from one version to the next**: tried in a virtual machine. Other PCs, several screens and a PC that also has Windows are still missing.

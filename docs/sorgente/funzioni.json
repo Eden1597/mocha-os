@@ -691,6 +691,14 @@
    "c": "Mocha Studio › Widget del desktop › Conto alla rovescia",
    "q": "2026-12-17",
    "nuovo": true
+  },
+  {
+   "a": "sistema",
+   "n": "Sei lingue",
+   "d": "Mocha OS parla italiano, inglese, spagnolo, tedesco, francese e portoghese brasiliano: finestre, widget, Hover, dettatura, blocco, accesso e menu di avvio. La scelta vale dal prossimo accesso.",
+   "c": "Benvenuto, oppure Impostazioni › Sistema",
+   "q": "2026-12-31",
+   "nuovo": true
   }
  ]
 }

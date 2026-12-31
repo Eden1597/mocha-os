@@ -17,7 +17,12 @@
 Name:           mocha-os
 Version:        @VERSIONE@
 Release:        1%{?dist}
-Summary:        Desktop di vetro per Fedora KDE Plasma: barra a isola, Studio, strumenti e widget
+Summary:        Glass desktop for Fedora KDE Plasma: island bar, Studio, tools and widgets
+Summary(it):    Desktop di vetro per Fedora KDE Plasma: barra a isola, Studio, strumenti e widget
+Summary(es):    Escritorio de cristal para Fedora KDE Plasma: barra con isla, Studio, herramientas y widgets
+Summary(de):    Gläserner Desktop für Fedora KDE Plasma: Leiste mit Insel, Studio, Werkzeuge und Widgets
+Summary(fr):    Bureau de verre pour Fedora KDE Plasma : barre avec îlot, Studio, outils et widgets
+Summary(pt_BR): Área de trabalho de vidro para Fedora KDE Plasma: barra com ilha, Studio, ferramentas e widgets
 License:        GPL-3.0-or-later AND GPL-2.0-only AND LGPL-2.0-or-later AND MIT
 Source0:        mocha-os-%{version}.tar.gz
 BuildArch:      noarch
@@ -104,6 +109,17 @@ Recommends:     mocha-testata
 %{?systemd_requires}
 
 %description
+Mocha OS turns Fedora KDE Plasma into a glass desktop: a bar of capsules with a dynamic island,
+a menu that follows the time of day, a control center, widgets that give advice, its own tools
+(color picker, mixer, "Why is it slow?", Mocha TV...), Mocha AI, and Mocha Studio to customize it all.
+
+After installation, at every sign-in "mochaos-aggiorna" brings the new version into the home folder:
+files changed by the user stay theirs.
+
+Mocha OS is a project created by Cristiano Fareri. Copyright (C) 2026 Cristiano Fareri.
+Parts by other authors remain theirs: the list is in CREDITS.md.
+
+%description -l it
 Mocha OS trasforma Fedora KDE Plasma in un desktop di vetro: barra a capsule con un'isola
 dinamica, menu «Momenti», centro di controllo, widget che danno consigli, strumenti propri
 (contagocce, mixer, «Perché è lento?», Mocha TV…), Mocha AI e Mocha Studio per personalizzare tutto.
@@ -112,17 +128,91 @@ Dopo l'installazione, a ogni accesso «mochaos-aggiorna» porta la versione nuov
 i file modificati dall'utente restano suoi.
 
 Mocha OS è un progetto creato da Cristiano Fareri. Copyright (C) 2026 Cristiano Fareri.
-I componenti di altri autori restano loro: l'elenco è in CREDITI.md.
+I componenti di altri autori restano loro: l'elenco è in CREDITS.md.
+
+%description -l es
+Mocha OS convierte Fedora KDE Plasma en un escritorio de cristal: barra de cápsulas con una isla
+dinámica, un menú que sigue el momento del día, centro de control, widgets que dan consejos,
+herramientas propias, Mocha AI y Mocha Studio para personalizarlo todo.
+
+Tras la instalación, en cada inicio de sesión «mochaos-aggiorna» lleva la versión nueva a la carpeta
+personal: los archivos que ha cambiado el usuario siguen siendo suyos.
+
+Mocha OS es un proyecto creado por Cristiano Fareri. Copyright (C) 2026 Cristiano Fareri.
+Los componentes de otros autores siguen siendo suyos: la lista está en CREDITS.md.
+
+%description -l de
+Mocha OS macht aus Fedora KDE Plasma einen gläsernen Desktop: eine Leiste aus Kapseln mit dynamischer
+Insel, ein Menü, das der Tageszeit folgt, ein Kontrollzentrum, Widgets mit Tipps, eigene Werkzeuge,
+Mocha AI und Mocha Studio, um alles anzupassen.
+
+Nach der Installation bringt "mochaos-aggiorna" bei jeder Anmeldung die neue Version in den
+persönlichen Ordner: Vom Benutzer geänderte Dateien bleiben erhalten.
+
+Mocha OS ist ein Projekt von Cristiano Fareri. Copyright (C) 2026 Cristiano Fareri.
+Teile anderer Autoren bleiben deren Eigentum: Die Liste steht in CREDITS.md.
+
+%description -l fr
+Mocha OS transforme Fedora KDE Plasma en un bureau de verre : une barre de capsules avec un îlot
+dynamique, un menu qui suit le moment de la journée, un centre de contrôle, des widgets qui donnent
+des conseils, ses propres outils, Mocha AI et Mocha Studio pour tout personnaliser.
+
+Après l'installation, « mochaos-aggiorna » apporte à chaque ouverture de session la nouvelle version
+dans le dossier personnel : les fichiers modifiés par l'utilisateur restent les siens.
+
+Mocha OS est un projet créé par Cristiano Fareri. Copyright (C) 2026 Cristiano Fareri.
+Les éléments d'autres auteurs restent les leurs : la liste est dans CREDITS.md.
+
+%description -l pt_BR
+O Mocha OS transforma o Fedora KDE Plasma em uma área de trabalho de vidro: barra de cápsulas com uma
+ilha dinâmica, um menu que acompanha o momento do dia, central de controle, widgets que dão conselhos,
+ferramentas próprias, Mocha AI e Mocha Studio para personalizar tudo.
+
+Depois da instalação, a cada entrada o «mochaos-aggiorna» leva a versão nova para a pasta pessoal:
+os arquivos alterados pelo usuário continuam sendo dele.
+
+Mocha OS é um projeto criado por Cristiano Fareri. Copyright (C) 2026 Cristiano Fareri.
+Os componentes de outros autores continuam sendo deles: a lista está em CREDITS.md.
 
 %package login
-Summary:        Schermata di accesso di Mocha OS, uguale alla schermata di blocco
+Summary:        Mocha OS sign-in screen, matching the lock screen
+Summary(it):    Schermata di accesso di Mocha OS, uguale alla schermata di blocco
+Summary(es):    Pantalla de inicio de sesión de Mocha OS, igual que la de bloqueo
+Summary(de):    Anmeldebildschirm von Mocha OS, passend zum Sperrbildschirm
+Summary(fr):    Écran de connexion de Mocha OS, identique à l'écran de verrouillage
+Summary(pt_BR): Tela de entrada do Mocha OS, igual à tela de bloqueio
 Requires:       %{name} = %{version}-%{release}
 Requires:       plasma-login-manager
 
 %description login
+Plasma's sign-in program uses the clock, the password field and the glass buttons of Mocha OS.
+It follows by itself the style, colors and wallpaper of the first user's lock screen.
+If something goes wrong, the standard sign-in program starts by itself.
+
+%description login -l it
 Il programma di accesso di Plasma usa l'orologio, il campo password e i pulsanti di vetro di
 Mocha OS. Si allinea da solo allo stile, ai colori e allo sfondo della schermata di blocco del
 primo utente. Se qualcosa non va, riparte da solo il programma di accesso standard.
+
+%description login -l es
+El programa de inicio de sesión de Plasma usa el reloj, el campo de contraseña y los botones de cristal
+de Mocha OS. Sigue solo el estilo, los colores y el fondo de la pantalla de bloqueo del primer usuario.
+Si algo falla, se abre solo el programa de inicio de sesión estándar.
+
+%description login -l de
+Das Anmeldeprogramm von Plasma nutzt die Uhr, das Passwortfeld und die gläsernen Tasten von Mocha OS.
+Es folgt von selbst dem Stil, den Farben und dem Hintergrund des Sperrbildschirms des ersten Benutzers.
+Wenn etwas nicht klappt, startet von selbst das normale Anmeldeprogramm.
+
+%description login -l fr
+Le programme de connexion de Plasma utilise l'horloge, le champ du mot de passe et les boutons de verre
+de Mocha OS. Il suit tout seul le style, les couleurs et le fond de l'écran de verrouillage du premier
+utilisateur. En cas de problème, le programme de connexion standard s'ouvre tout seul.
+
+%description login -l pt_BR
+O programa de entrada do Plasma usa o relógio, o campo de senha e os botões de vidro do Mocha OS.
+Ele acompanha sozinho o estilo, as cores e o fundo da tela de bloqueio do primeiro usuário.
+Se algo der errado, o programa de entrada padrão abre sozinho.
 
 %prep
 %autosetup -n mocha-os-%{version}
@@ -169,7 +259,7 @@ fi
 
 %files
 %license LICENSE LICENSES/*
-%doc README.md CHANGELOG.md INSTALL.md CREDITI.md docs/index.html
+%doc README.md README.it.md CHANGELOG.md CHANGELOG.en.md INSTALL.md INSTALL.it.md CREDITS.md CREDITS.it.md docs/index.html docs/index.it.html
 %{_bindir}/mochaos
 %{_bindir}/mochaos-aggiorna
 %{_datadir}/plasma/look-and-feel/org.cristiano.mochaglass
@@ -217,4 +307,4 @@ fi
 
 %changelog
 * @DATA_RPM@ Mocha OS <mocha-os@users.noreply.github.com> - @VERSIONE@-1
-- Versione @VERSIONE@: le novità sono in /usr/share/doc/mocha-os/CHANGELOG.md
+- Version @VERSIONE@: what's new is in /usr/share/doc/mocha-os/CHANGELOG.en.md (Italian: CHANGELOG.md)

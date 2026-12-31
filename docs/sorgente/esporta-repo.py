@@ -42,7 +42,7 @@ PEZZI = {
     **{"sounds/mochaglass" + t + n: "sounds/mochaglass" + t + n for n in ("", "-notte")
        for t in ("", "-ceramica", "-gocce", "-legno", "-onda", "-carillon", "-geometrico")},
 }
-# plasmoidi di altri autori, con licenza libera, di cui Mocha OS usa una versione adattata (vedi CREDITI.md)
+# plasmoidi di altri autori, con licenza libera, di cui Mocha OS usa una versione adattata (vedi CREDITS.md)
 TERZI = ["io.github.daydve.fancytasksng", "luisbocanegra.panel.colorizer"]
 # file singoli: sorgente (relativa alla home, con *) -> cartella nel repository
 FILE = {
@@ -275,7 +275,7 @@ def main():
     repo = os.path.abspath(os.path.expanduser(sys.argv[1]))
     os.makedirs(repo, exist_ok=True)
     # si rifà tutto tranne .git e i file scritti a mano nella radice
-    tieni = {".git", "README.md", "README.it.md", "LICENSES", "LICENSE", ".gitignore", "INSTALL.md", "CREDITI.md"}
+    tieni = {".git", "README.md", "README.it.md", "LICENSES", "LICENSE", ".gitignore", "INSTALL.md", "INSTALL.it.md", "CREDITS.md", "CREDITS.it.md"}
     for x in os.listdir(repo):
         if x not in tieni:
             p = os.path.join(repo, x)
