@@ -1,11 +1,21 @@
 [Desktop Entry]
 Type=Application
 Name=Mocha Lens
-Comment=Seleziona un pezzo di schermo e chiedi cosa c'è
+Comment=Select a piece of the screen and ask what's there
+Comment[it]=Seleziona un pezzo di schermo e chiedi cosa c'è
+Comment[es]=Selecciona una parte de la pantalla y pregunta qué hay
+Comment[de]=Wähle einen Bildschirmausschnitt und frag, was dort ist
+Comment[fr]=Sélectionnez un bout d'écran et demandez ce que c'est
+Comment[pt_BR]=Selecione um pedaço da tela e pergunte o que há nele
 Icon=mochaglass-lens
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py lens
 X-KDE-Shortcuts=Meta+Shift+X
 Categories=Qt;KDE;Utility;
-Keywords=lens;schermo;traduci;spiega;ocr;
+Keywords=lens;screen;translate;explain;ocr;
+Keywords[it]=lens;schermo;traduci;spiega;ocr;
+Keywords[es]=lens;pantalla;traducir;explicar;ocr;
+Keywords[de]=lens;bildschirm;übersetzen;erklären;ocr;
+Keywords[fr]=lens;écran;traduire;expliquer;ocr;
+Keywords[pt_BR]=lens;tela;traduzir;explicar;ocr;
 X-MochaGlass=true
 NoDisplay=true

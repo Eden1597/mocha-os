@@ -6,9 +6,12 @@ Nel file promemoria.json la ripetizione sta in "ogni": {"u": unità, "n": quante
 import calendar
 import datetime
 import re
+import os
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import nome_giorno, scrivi_data, trad  # noqa: E402
 
 GIORNI = ["lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato", "domenica"]
-DETTI = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]
 _G, _M = "|".join(GIORNI), "|".join(MESI)
 _NUM = {"due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "dieci": 10}
@@ -76,12 +79,12 @@ def completa(o, d):
         o.setdefault("g", d.day)
     n, u = o["n"], o["u"]
     if u == "feriali":
-        o["detto"] = "dal lunedì al venerdì"
+        o["detto"] = trad("dal lunedì al venerdì")
     elif n > 1:
-        o["detto"] = "ogni %d %s" % (n, u)
+        o["detto"] = {"giorni": trad("ogni %d giorni"), "settimane": trad("ogni %d settimane"), "mesi": trad("ogni %d mesi"), "anni": trad("ogni %d anni")}[u] % n
     else:
-        o["detto"] = {"giorni": "ogni giorno", "settimane": "ogni " + DETTI[d.weekday()], "mesi": "il %d di ogni mese" % o.get("g", d.day),
-                      "anni": "ogni anno, il %d %s" % (d.day, MESI[d.month - 1])}[u]
+        o["detto"] = {"giorni": trad("ogni giorno"), "settimane": trad("ogni %s") % nome_giorno(d.weekday()), "mesi": trad("il %d di ogni mese") % o.get("g", d.day),
+                      "anni": trad("ogni anno, il %s") % scrivi_data(d)}[u]
     return o
 
 

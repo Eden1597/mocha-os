@@ -14,6 +14,8 @@ import re
 import subprocess
 import sys
 import time
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 CONF = os.path.join(HOME, ".config/mochaglass/profili.json")
@@ -24,11 +26,11 @@ MODES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "modes.py")
 # id, nome, cosa riconosce (regex sulla riga di comando), modalità
 # (i giochi di Steam -> modalità Gioco li gestisce già mochaglass-auto/auto.py)
 RULES = [
-    {"id": "obs", "name": "OBS Studio", "desc": "Modalità Presentazione mentre registri o trasmetti",
+    {"id": "obs", "name": "OBS Studio", "desc": trad("Modalità Presentazione mentre registri o trasmetti"),
      "match": r"(^|/)obs(\s|$)|com\.obsproject\.Studio", "mode": "presentazione"},
-    {"id": "riunioni", "name": "Videochiamate", "desc": "Concentrazione (niente notifiche) con Zoom, Teams, Webex",
+    {"id": "riunioni", "name": trad("Videochiamate"), "desc": trad("Concentrazione (niente notifiche) con Zoom, Teams, Webex"),
      "match": r"(^|/)zoom(\s|$)|us\.zoom\.Zoom|teams-for-linux|com\.github\.IsmaelMartinez\.teams_for_linux|webex", "mode": "concentrazione"},
-    {"id": "film", "name": "Film a tutto schermo", "desc": "Relax con Kodi o Stremio",
+    {"id": "film", "name": trad("Film a tutto schermo"), "desc": trad("Relax con Kodi o Stremio"),
      "match": r"(^|/)kodi(\s|$)|tv\.kodi\.Kodi|com\.stremio\.Stremio", "mode": "relax"},
 ]
 

@@ -14,7 +14,7 @@ TMP=$(mktemp -d)
 cp -r "$SYS" "$TMP/shell"
 # senza lo Studio: file di stile vuoto = tutti i valori di ripiego
 [ -s "$SRC/MochaStyleData.js" ] || printf '.pragma library\nvar s = {};\n' > "$SRC/MochaStyleData.js"
-cp "$SRC/Aurora.qml" "$SRC/MochaActionButton.qml" "$SRC/ModernClock.qml" "$SRC/Ambient.qml" "$SRC/Continuo.qml" "$SRC/Utente.qml" "$SRC/MochaForme.js" "$SRC/MochaStyleData.js" "$TMP/shell/contents/lockscreen/"
+cp "$SRC/Aurora.qml" "$SRC/MochaActionButton.qml" "$SRC/ModernClock.qml" "$SRC/Ambient.qml" "$SRC/Continuo.qml" "$SRC/Utente.qml" "$SRC/MochaForme.js" "$SRC/Lingua.js" "$SRC/MochaStyleData.js" "$TMP/shell/contents/lockscreen/"
 # meteo per la vista a riposo: lo scrive il widget meteo; si conserva l'ultimo, altrimenti vuoto
 if [ -s "$LOC/contents/lockscreen/MochaWeather.js" ]; then
   cp "$LOC/contents/lockscreen/MochaWeather.js" "$TMP/shell/contents/lockscreen/"
@@ -46,6 +46,7 @@ else
   # la nuova versione di Plasma non è compatibile con la patch: si torna alla lockscreen standard
   rm -rf "$LOC"
   echo "patch non applicabile: ripristinata la lockscreen standard" >&2
-  notify-send -a "Mocha OS" "Schermata di blocco" "Plasma è stato aggiornato: per ora c'è la schermata di blocco di KDE." 2>/dev/null || true
+  t() { python3 "$HOME/.local/share/mochaglass-lingue/lingua.py" "$@" 2>/dev/null || echo "$1"; }
+  notify-send -a "Mocha OS" "$(t "Schermata di blocco")" "$(t "Plasma è stato aggiornato: per ora c'è la schermata di blocco di KDE.")" 2>/dev/null || true
 fi
 rm -rf "$TMP"

@@ -6,6 +6,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as MgRun
 import "common"
+import "Lingua.js" as Lingua
 
 // Orologio grande della scrivania, digitale o analogico, in diversi modelli (elenco in modelli.js, disegno in
 // Quadrante.qml, che è lo stesso usato dalle anteprime). Le dimensioni seguono quelle del widget.
@@ -19,7 +20,7 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Orologio della scrivania\" --widget=org.cristiano.mgclock #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }

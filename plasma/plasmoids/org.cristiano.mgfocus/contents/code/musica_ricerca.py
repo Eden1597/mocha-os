@@ -7,9 +7,13 @@ primo_brano(list) -> videoId del primo brano di una raccolta
 """
 import json, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
+import os
+import sys
+sys.path.append(os.path.expanduser("~/.local/share/mochaglass-lingue"))
+from lingua import LINGUA, PAESE, trad  # noqa: E402
 
 API = "https://music.youtube.com/youtubei/v1/"
-CTX = {"client": {"clientName": "WEB_REMIX", "clientVersion": "1.20241211.01.00", "hl": "it", "gl": "IT"}}
+CTX = {"client": {"clientName": "WEB_REMIX", "clientVersion": "1.20241211.01.00", "hl": LINGUA[:2], "gl": PAESE}}
 FILTRI = {"brani": "EgWKAQIIAWoKEAkQBRAKEAMQBA==", "album": "EgWKAQIYAWoKEAkQBRAKEAMQBA==",
           "playlist": "EgeKAQQoAEABagoQAxAEEAoQCRAF", "artisti": "EgWKAQIgAWoKEAkQBRAKEAMQBA=="}
 QUANTI = {"brani": 8, "album": 6, "playlist": 6, "artisti": 5}
@@ -66,7 +70,7 @@ def _voce(it, tipo):
         if sotto.startswith(pref):
             sotto = sotto[len(pref):]
     if tipo == "artisti":
-        sotto = "Radio dell'artista"
+        sotto = trad("Radio dell'artista")
     thumbs = _cerca(it.get("thumbnail"), "thumbnails") or []
     img = thumbs[-1]["url"] if thumbs else ""
     if "=w" in img:

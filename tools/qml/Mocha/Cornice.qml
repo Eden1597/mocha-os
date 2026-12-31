@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
+import "Lingua.js" as Lingua
 
 // Il layout unico di Mocha OS: a sinistra la Colonna (nome, ricerca, voci), a destra la pagina, che comincia con la sua Testata.
 // La usano Strumenti, Impostazioni, Store e Studio. La finestra è senza barra: si sposta, si ridimensiona e si ingrandisce da qui.
@@ -10,7 +11,7 @@ Item {
     id: c
     property string nome
     property string sotto: "Mocha OS"
-    property string cerca: "Cerca"
+    property string cerca: Lingua.t("Cerca")
     property alias query: campo.text
     property var voci: []
     property string scelta
@@ -59,7 +60,7 @@ Item {
                         ColumnLayout { visible: !c.icone; Layout.fillWidth: true; spacing: 0
                             Txt { Layout.fillWidth: true; text: c.nome; size: 16; font.weight: Font.Bold }
                             Txt { Layout.fillWidth: true; text: c.sotto; size: 12; alpha: 0.75 } } }
-                    Tocca { nome: c.nome + ", inizio"; raggio: 12; anchors.fill: parent; onClicked: c.casa() }
+                    Tocca { nome: Lingua.t("%1, inizio", c.nome); raggio: 12; anchors.fill: parent; onClicked: c.casa() }
                 }
                 Rectangle {
                     Layout.fillWidth: true; implicitHeight: 40; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)

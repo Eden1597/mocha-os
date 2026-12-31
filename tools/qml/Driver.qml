@@ -2,11 +2,12 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import Mocha
+import "Lingua.js" as Lingua
 
 // Driver: i dispositivi collegati e cosa serve loro; oppure descrivi un dispositivo e cerco nelle fonti.
 Strumento {
     id: win
-    title: "Driver"
+    title: Lingua.t("Driver")
     occupato: inCorso !== ""
     property var dispositivi: null
     property var ricerca: null          // {gruppi, dispositivi}
@@ -18,11 +19,11 @@ Strumento {
     property string esito: ""
     property bool esitoOk: true
     property var confermare: ({})       // voci della comunità: secondo clic per confermare
-    readonly property var iconeCat: ({ "Scheda video": "video-display", "Wi-Fi": "network-wireless", "Rete": "network-wired",
-        "Bluetooth": "preferences-system-bluetooth", "Audio": "audio-card", "Controller": "input-gaming", "Tastiere e mouse": "input-keyboard",
-        "Webcam": "camera-web", "Fotocamera": "camera-photo", "Stampante": "printer", "Scanner": "scanner", "Archiviazione": "drive-harddisk",
-        "Wireless": "network-wireless", "Sensori": "preferences-other", "Altro": "preferences-other" })
-    readonly property var nomiFonte: ({ ufficiale: "Fedora", rpmfusion: "RPM Fusion", comunita: "Comunità", firmware: "Produttore", app: "App", funziona: "" })
+    readonly property var iconeCat: ({ [Lingua.t("Scheda video")]: "video-display", "Wi-Fi": "network-wireless", [Lingua.t("Rete")]: "network-wired",
+        "Bluetooth": "preferences-system-bluetooth", [Lingua.t("Audio")]: "audio-card", [Lingua.t("Controller")]: "input-gaming", [Lingua.t("Tastiere e mouse")]: "input-keyboard",
+        "Webcam": "camera-web", [Lingua.t("Fotocamera")]: "camera-photo", [Lingua.t("Stampante")]: "printer", [Lingua.t("Scanner")]: "scanner", [Lingua.t("Archiviazione")]: "drive-harddisk",
+        [Lingua.t("Wireless")]: "network-wireless", [Lingua.t("Sensori")]: "preferences-other", [Lingua.t("Altro")]: "preferences-other" })
+    readonly property var nomiFonte: ({ ufficiale: "Fedora", rpmfusion: "RPM Fusion", comunita: Lingua.t("Comunità"), firmware: Lingua.t("Produttore"), app: Lingua.t("App"), funziona: "" })
     Component.onCompleted: {
         Theme.accent = api.accento(); api.carica()
         // «mt.py driver 8BitDo Ultimate»: si apre già con la ricerca
@@ -68,18 +69,18 @@ Strumento {
                               text: pr.v.copr ? "Copr" : pr.v.repo === "terra" || pr.v.attivaFonte === "terra" ? "Terra" : win.nomiFonte[pr.v.tipo] || "" } } }
                 Txt { Layout.fillWidth: true; visible: !!pr.v.spiega; text: pr.v.spiega || ""; size: 12; alpha: 0.65; wrapMode: Text.WordWrap }
                 Txt { Layout.fillWidth: true; visible: !!pr.v.attivaFonte && !pr.v.installato; size: 12; color: Theme.yellow; wrapMode: Text.WordWrap
-                      text: "Prima attiva la fonte «" + (pr.v.nomeFonte || "") + "» (lo faccio io, insieme all'installazione)." }
+                      text: Lingua.t("Prima attiva la fonte «%1» (lo faccio io, insieme all'installazione).", pr.v.nomeFonte || "") }
                 Txt { Layout.fillWidth: true; visible: !!win.confermare[pr.v.id] && win.inCorso !== pr.v.id; size: 12; color: Theme.peach; wrapMode: Text.WordWrap
-                      text: pr.v.tipo === "comunita" ? "Fonte della comunità: nessuno la controlla per te. " + (pr.v.nota || "") + " Premi di nuovo per installare."
-                                                      : "Premi di nuovo per attivare la fonte e installare." }
+                      text: pr.v.tipo === "comunita" ? Lingua.t("Fonte della comunità: nessuno la controlla per te. %1 Premi di nuovo per installare.", pr.v.nota || "")
+                                                      : Lingua.t("Premi di nuovo per attivare la fonte e installare.") }
                 Txt { Layout.fillWidth: true; visible: !!pr.v.pacchetti && pr.v.pacchetti.length > 0; size: 12; alpha: 0.6
                       text: (pr.v.pacchetti || []).join(" · ") }
             }
-            Txt { visible: !!pr.v.installato; text: "✓ Installato"; size: 13; color: Theme.green; font.weight: Font.DemiBold }
-            Txt { visible: !!pr.v.link && !pr.v.installato; text: "Pagina"; size: 12; color: Theme.accent
-                  Tocca { nome: "Pagina di " + (pr.v.titolo || "questo driver"); anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: api.apri(pr.v.link) } }
+            Txt { visible: !!pr.v.installato; text: Lingua.t("✓ Installato"); size: 13; color: Theme.green; font.weight: Font.DemiBold }
+            Txt { visible: !!pr.v.link && !pr.v.installato; text: Lingua.t("Pagina"); size: 12; color: Theme.accent
+                  Tocca { nome: Lingua.t("Pagina di %1", pr.v.titolo || Lingua.t("questo driver")); anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: api.apri(pr.v.link) } }
             Btn { visible: !pr.v.installato && pr.v.disponibile !== false && pr.v.tipo !== "funziona"
-                  text: win.inCorso === pr.v.id ? "Installo…" : win.confermare[pr.v.id] ? "Conferma" : pr.v.fw ? "Aggiorna" : "Installa"
+                  text: win.inCorso === pr.v.id ? Lingua.t("Installo…") : win.confermare[pr.v.id] ? Lingua.t("Conferma") : pr.v.fw ? Lingua.t("Aggiorna") : Lingua.t("Installa")
                   primary: !!win.confermare[pr.v.id] || (win.domanda !== "" && pr.v.tipo !== "comunita"); icon: pr.v.fw ? "update-none" : "download"
                   opacity: win.inCorso === "" || win.inCorso === pr.v.id ? 1 : 0.4
                   onClicked: win.installa(pr.v) }
@@ -92,18 +93,18 @@ Strumento {
         ColumnLayout {
             anchors.fill: parent; spacing: 16
             Testata {
-                icona: "mochaglass-driver"; titolo: "Driver"
-                sotto: win.domanda !== "" ? "Risultati per «" + win.domanda + "»"
-                    : win.dispositivi ? win.dispositivi.length + " dispositivi collegati"
-                    : "Guardo cosa c'è collegato…"
+                icona: "mochaglass-driver"; titolo: Lingua.t("Driver")
+                sotto: win.domanda !== "" ? Lingua.t("Risultati per «%1»", win.domanda)
+                    : win.dispositivi ? Lingua.t("%1 dispositivi collegati", win.dispositivi.length)
+                    : Lingua.t("Guardo cosa c'è collegato…")
                 onChiudi: Qt.quit()
             }
             Protagonista {
                 readonly property var senza: (win.dispositivi || []).filter(d => !d.funziona)
                 visible: win.domanda === "" && !!win.dispositivi && win.inCorso === ""
-                titolo: senza.length === 0 ? "Funziona tutto" : senza.length === 1 ? "A un dispositivo manca il driver" : "A " + senza.length + " dispositivi manca il driver"
-                sotto: senza.length ? senza.map(d => d.nome).join(", ") : "Se ne colleghi uno nuovo, lo trovi qui."
-                Btn { visible: parent.parent.parent.senza.length > 0; inverso: true; primary: true; text: "Mostra"; onClicked: lista.positionViewAtIndex(win.dispositivi.findIndex(d => !d.funziona), ListView.Beginning) }
+                titolo: senza.length === 0 ? Lingua.t("Funziona tutto") : senza.length === 1 ? Lingua.t("A un dispositivo manca il driver") : Lingua.t("A %1 dispositivi manca il driver", senza.length)
+                sotto: senza.length ? senza.map(d => d.nome).join(", ") : Lingua.t("Se ne colleghi uno nuovo, lo trovi qui.")
+                Btn { visible: parent.parent.parent.senza.length > 0; inverso: true; primary: true; text: Lingua.t("Mostra"); onClicked: lista.positionViewAtIndex(win.dispositivi.findIndex(d => !d.funziona), ListView.Beginning) }
             }
             // campo di ricerca
             Rectangle {
@@ -115,13 +116,13 @@ Strumento {
                         id: campo
                         Layout.fillWidth: true
                         background: null; color: Theme.text; selectionColor: Theme.alpha(Theme.accent, 0.5); font.pixelSize: Math.round(14 * Theme.testo)
-                        placeholderText: "Descrivi un dispositivo: «8BitDo Ultimate», «stampante Epson», «volante Logitech G29»…"
+                        placeholderText: Lingua.t("Descrivi un dispositivo: «8BitDo Ultimate», «stampante Epson», «volante Logitech G29»…")
                         placeholderTextColor: Theme.alpha(Theme.text, 0.6)
                         onAccepted: win.cerca(); QQC2.ContextMenu.menu: MenuTesto { campo: win.cercato }
                         Component.onCompleted: forceActiveFocus()
                     }
-                    Btn { visible: win.domanda !== ""; text: "I miei dispositivi"; icon: "go-previous"; onClicked: win.pulisci() }
-                    Btn { text: "Cerca"; primary: true; visible: campo.text.trim() !== "" && campo.text.trim() !== win.domanda; onClicked: win.cerca() }
+                    Btn { visible: win.domanda !== ""; text: Lingua.t("I miei dispositivi"); icon: "go-previous"; onClicked: win.pulisci() }
+                    Btn { text: Lingua.t("Cerca"); primary: true; visible: campo.text.trim() !== "" && campo.text.trim() !== win.domanda; onClicked: win.cerca() }
                 }
             }
             // contenuto
@@ -133,7 +134,7 @@ Strumento {
                         RotationAnimator on rotation { from: 0; to: 360; duration: 1100; loops: Animation.Infinite; running: attesa.visible }
                         Rectangle { width: 12; height: 12; color: Theme.crust; x: 26; y: -2 } }
                     Txt { anchors.horizontalCenter: parent.horizontalCenter; size: 14; alpha: 0.6
-                          text: win.domanda === "" ? "Guardo cosa c'è collegato…" : "Cerco in Fedora, RPM Fusion e nelle fonti della comunità…" } }
+                          text: win.domanda === "" ? Lingua.t("Guardo cosa c'è collegato…") : Lingua.t("Cerco in Fedora, RPM Fusion e nelle fonti della comunità…") } }
 
                 // ---- i miei dispositivi
                 ListView {
@@ -156,12 +157,12 @@ Strumento {
                                 ColumnLayout { Layout.fillWidth: true; spacing: 0
                                     Txt { Layout.fillWidth: true; text: modelData.nome; size: 14; font.weight: Font.DemiBold; elide: Text.ElideRight }
                                     Txt { Layout.fillWidth: true; size: 12; alpha: 0.6; elide: Text.ElideRight
-                                          text: (modelData.bus === "usb" ? "USB " : "PCI ") + modelData.id + (modelData.driver.length ? " · driver " + modelData.driver.join(", ") : "") } }
+                                          text: (modelData.bus === "usb" ? "USB " : "PCI ") + modelData.id + (modelData.driver.length ? Lingua.t(" · driver %1", modelData.driver.join(", ")) : "") } }
                                 Rectangle { radius: height / 2; height: 24; width: st.implicitWidth + 18
                                     color: modelData.funziona ? Theme.alpha(Theme.green, 0.16) : Theme.alpha(Theme.red, 0.16)
                                     Txt { id: st; anchors.centerIn: parent; size: 12; font.weight: Font.DemiBold
                                           color: modelData.funziona ? Theme.green : Theme.red
-                                          text: modelData.funziona ? "Funziona" : "Senza driver" } } }
+                                          text: modelData.funziona ? Lingua.t("Funziona") : Lingua.t("Senza driver") } } }
                             Repeater { model: modelData.consigli
                                 delegate: Proposta { required property var modelData; v: modelData } }
                         }
@@ -183,8 +184,8 @@ Strumento {
                                     delegate: Proposta { required property var modelData; v: modelData } } } }
                         Txt { visible: !!win.ricerca && win.ricerca.gruppi.length === 0; Layout.fillWidth: true; Layout.topMargin: 40
                               horizontalAlignment: Text.AlignHCenter; size: 14; alpha: 0.6; wrapMode: Text.WordWrap
-                              text: "Niente di specifico per «" + win.domanda + "».\nSpesso vuol dire che funziona già: collegalo e guarda se compare tra i tuoi dispositivi." }
-                        Txt { visible: win.cercando && !!win.ricerca; size: 12; alpha: 0.6; text: "Cerco ancora nei progetti Copr…" }
+                              text: Lingua.t("Niente di specifico per «%1».\nSpesso vuol dire che funziona già: collegalo e guarda se compare tra i tuoi dispositivi.", win.domanda) }
+                        Txt { visible: win.cercando && !!win.ricerca; size: 12; alpha: 0.6; text: Lingua.t("Cerco ancora nei progetti Copr…") }
                     }
                 }
             }

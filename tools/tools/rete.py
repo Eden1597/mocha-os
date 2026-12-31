@@ -9,6 +9,9 @@ import subprocess
 import time
 
 from tools import slow
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 _CHI = re.compile(r'\("((?:[^"\\]|\\.)*)",pid=(\d+),fd=\d+\)')
 
@@ -82,7 +85,7 @@ class Contatore:
         app = {}
         for pid, v in somma(prima, ora, dt).items():
             cmd = slow.read("/proc/%d/cmdline" % pid) if pid else ""
-            nome = slow.nice_name(v["comm"], cmd) if pid else "Sistema"
+            nome = slow.nice_name(v["comm"], cmd) if pid else trad("Sistema")
             nome = re.sub(r" \(una scheda\)$", "", nome)
             try:
                 mio = bool(pid) and os.stat("/proc/%d" % pid).st_uid == slow.ME
@@ -101,7 +104,7 @@ class Contatore:
         rsu = max(0.0, su - sum(a["su"] for a in app.values()))
         # intestazioni e piccoli ritardi fra le due letture non sono «altro»
         if resto + rsu > max(30_000, (giu + su) * 0.12):
-            app["\0altro"] = {"name": "Altro", "giu": resto, "su": rsu, "pids": [], "icon": "network-wired", "system": True, "stopped": False, "altro": True}
+            app["\0altro"] = {"name": trad("Altro"), "giu": resto, "su": rsu, "pids": [], "icon": "network-wired", "system": True, "stopped": False, "altro": True}
         for a in app.values():
             q = self.sessione.setdefault(a["name"], [0.0, 0.0])
             q[0] += a["giu"] * dt
@@ -125,8 +128,8 @@ def peso(b):
 
 def frase(app, giu, su):
     if giu + su < 100_000 or not app:
-        return "La rete è tranquilla"
+        return trad("La rete è tranquilla")
     a = app[0]
     if a.get("altro"):
-        return "Qualcuno usa la rete, ma non so dire chi"
-    return a["name"] + (" sta scaricando" if a["giu"] >= a["su"] else " sta inviando dati")
+        return trad("Qualcuno usa la rete, ma non so dire chi")
+    return a["name"] + (trad(" sta scaricando") if a["giu"] >= a["su"] else trad(" sta inviando dati"))

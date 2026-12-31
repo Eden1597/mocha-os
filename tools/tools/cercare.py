@@ -2,13 +2,30 @@
 La usa Impostazioni; non dipende da niente, così si prova da sola."""
 import re
 import unicodedata
+import os
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import LINGUA  # noqa: E402
 
 # parole che non dicono che cosa si cerca
 VUOTE = set("""a ad ai al alla alle all con come che cosa d da dal dalla dei del della delle dell di e i il in l la le lo gli mio mia miei
     mie nel nella nell o per piu si su sul sulla sull un una uno vorrei voglio posso the my to of""".split())
+# le stesse nelle altre lingue: valgono solo per la lingua del PC, perché «die» o «se» altrove vogliono dire altro
+VUOTE |= set({
+    "en": "a an and at for from how i in is it on or the this what with want please",
+    "es": "a al como con de del desde el en es la las lo los me mi mis o para por que quiero se su un una y",
+    "de": "am an auf aus bei bitte das dem den der des die ein eine einen fur ich im in ist mein meine meinen mit oder und vom von was wie zu zum zur",
+    "fr": "a au aux avec ce comment dans de des du en est et je la le les ma mes mon ou par pour que quoi sur un une veux",
+    "pt_BR": "a ao as com como da das de do dos e em eu isso meu meus minha minhas na no o os ou para por quero que um uma"}.get(LINGUA, "").split())
 # si trovano se ci sono, ma da sole non escludono: «cambiare password» cerca «password»
 DEBOLI = set("""cambia cambiare cambio modifica modificare imposta impostare impostazione impostazioni aggiungi aggiungere metti mettere togli
     togliere scegli scegliere regola regolare attiva attivare disattiva disattivare gestisci gestire nuovo nuova pc computer set change""".split())
+DEBOLI |= set({
+    "en": "add adjust choose configure disable edit enable manage modify new remove setting settings setup turn",
+    "es": "activar activa ajuste ajustes ajustar anadir cambiar cambia configurar desactivar elegir gestionar modificar nuevo nueva ordenador poner quitar",
+    "de": "aktivieren andern anpassen ausschalten auswahlen deaktivieren einschalten einstellen einstellung einstellungen entfernen hinzufugen neu neue neuer verwalten wahlen",
+    "fr": "activer ajouter changer choisir configurer desactiver gerer modifier nouveau nouvelle ordinateur reglage reglages regler retirer",
+    "pt_BR": "adicionar ajustar alterar ativar computador configuracao configuracoes configurar desativar escolher gerenciar modificar mudar novo nova remover trocar"}.get(LINGUA, "").split())
 
 
 def norm(s):
@@ -24,6 +41,8 @@ def radice(p):
     """«dischi» e «disco», «aggiornare» e «aggiorna»: la stessa radice. Le parole corte restano come sono."""
     if len(p) < 5:
         return p
+    if LINGUA != "it":                                           # «printers» e «printer», «Bildschirme» e «Bildschirm»
+        return re.sub(r"(es|s|e|en|a|o)$", "", p)
     r = re.sub(r"(are|ere|ire)$", "", p) if len(p) > 6 else p
     r = re.sub(r"[aeiou]{1,2}$", "", r)
     return re.sub(r"([cg])h$", r"\1", r)

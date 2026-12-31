@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // Tempo d'uso degli ultimi 7 giorni: barre per giorno, app piu' usate, confronto con la settimana prima.
 Strumento {
@@ -9,19 +10,19 @@ Strumento {
     property var d: api.data()
     readonly property int maxDay: Math.max(1, ...d.days.map(x => x.secs))
     function fmt(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60)
-                      return h > 0 ? h + " h " + (m < 10 ? "0" : "") + m : m + " min" }
+                      return h > 0 ? h + " h " + (m < 10 ? "0" : "") + m : Lingua.t("%1 min", m) }
     Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: Qt.quit() }
 
     Foglio {
         anchors.fill: parent
         ColumnLayout {
             anchors.fill: parent; spacing: 16
-            Testata { icona: "mochaglass-tempo"; titolo: win.d.title; sotto: "Ultimi 7 giorni"; onChiudi: Qt.quit() }
+            Testata { icona: "mochaglass-tempo"; titolo: win.d.title; sotto: Lingua.t("Ultimi 7 giorni"); onChiudi: Qt.quit() }
             Protagonista {
                 readonly property real diff: (win.d.total - win.d.prev) / Math.max(1, win.d.prev)
                 readonly property int punti: Math.abs(Math.round(diff * 100))
                 titolo: win.fmt(win.d.total)
-                sotto: "In media " + win.fmt(win.d.avg) + " al giorno" + (win.d.prev <= 0 ? "." : punti === 0 ? ", come la settimana prima." : ", il " + punti + "% " + (diff > 0 ? "in più" : "in meno") + " della settimana prima.")
+                sotto: (win.d.prev <= 0 ? Lingua.t("In media %1 al giorno.", win.fmt(win.d.avg)) : (punti === 0 ? Lingua.t("In media %1 al giorno, come la settimana prima.", win.fmt(win.d.avg)) : (diff > 0 ? Lingua.t("In media %1 al giorno, il %2% in più della settimana prima.", win.fmt(win.d.avg), punti) : Lingua.t("In media %1 al giorno, il %2% in meno della settimana prima.", win.fmt(win.d.avg), punti))))
             }
             // barre per giorno
             RowLayout {
@@ -47,7 +48,7 @@ Strumento {
                               font.weight: index === 6 ? Font.DemiBold : Font.Normal }
                     } }
             }
-            Txt { text: "App più usate"; size: 12; alpha: 0.6; font.weight: Font.Medium; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
+            Txt { text: Lingua.t("App più usate"); size: 12; alpha: 0.6; font.weight: Font.Medium; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
             GridLayout {
                 Layout.fillWidth: true; columns: 2; columnSpacing: 28; rowSpacing: 10
                 Repeater { model: win.d.apps
@@ -59,7 +60,7 @@ Strumento {
                             Rectangle { Layout.fillWidth: true; height: 4; radius: 2; color: Qt.rgba(1, 1, 1, 0.08)
                                 Rectangle { height: 4; radius: 2; color: Theme.accent; width: parent.width * modelData.secs / Math.max(1, win.d.apps[0].secs) } } } } }
             }
-            Txt { visible: win.d.apps.length === 0; text: "Ancora pochi dati: torna tra qualche giorno."; size: 14; alpha: 0.7 }
+            Txt { visible: win.d.apps.length === 0; text: Lingua.t("Ancora pochi dati: torna tra qualche giorno."); size: 14; alpha: 0.7 }
             Item { Layout.fillHeight: true }
         }
     }

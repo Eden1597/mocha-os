@@ -19,6 +19,8 @@ import re
 import shutil
 import subprocess
 import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import nome_giorno, trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 CONF = os.path.join(HOME, ".config/mochaglass/ai.json")
@@ -27,7 +29,7 @@ MODES = os.path.join(HOME, ".local/share/mochaglass-modes/modes.py")
 HUB = os.path.join(HOME, ".local/share/mochaglass-widgets/code/hub.py")
 MODEL = "claude-opus-5-5"
 
-SYSTEM = """Sei Mocha AI, l'assistente integrato in Mocha OS (Fedora Linux con KDE Plasma, tema a vetro Mocha).
+SYSTEM = trad("""Sei Mocha AI, l'assistente integrato in Mocha OS (Fedora Linux con KDE Plasma, tema a vetro Mocha).
 Rispondi sempre in italiano, in modo breve e caldo: due o tre frasi bastano quasi sempre, niente elenchi lunghi.
 Quando la richiesta è un'azione sul computer (modalità, non disturbare, luminosità, volume, luce notturna,
 promemoria, sessione di concentrazione, aprire un'app o una pagina delle impostazioni, cercare file, stato del PC)
@@ -37,7 +39,7 @@ del testo copiato o di "questo" senza altro contesto.
 L'orologio di Mocha OS è l'isola in alto al centro dello schermo (cliccandola si apre il calendario).
 Ogni messaggio dell'utente inizia con data e ora attuali tra parentesi quadre: usale, ma non ripeterle se non servono.
 Scorciatoie utili da suggerire se pertinenti: Alt+Spazio Hover, Windows+Z Dove eravamo, Windows+I Impostazioni,
-Windows+Esc Perché è lento, Windows+/ tutte le scorciatoie."""
+Windows+Esc Perché è lento, Windows+/ tutte le scorciatoie.""")
 
 
 # ------------------------------------------------------------------ configurazione
@@ -77,13 +79,13 @@ PROVIDERS = {
             "where": "console.x.ai › API Keys", "prefer": ["grok-4", "grok-3"]},
     "groq": {"name": "Groq", "base": "https://api.groq.com/openai/v1", "key": True,
              "where": "console.groq.com › API Keys", "prefer": ["llama-3.3-70b", "openai/gpt-oss"]},
-    "openrouter": {"name": "OpenRouter (tutte le IA)", "base": "https://openrouter.ai/api/v1", "key": True,
+    "openrouter": {"name": trad("OpenRouter (tutte le IA)"), "base": "https://openrouter.ai/api/v1", "key": True,
                    "where": "openrouter.ai › Keys", "prefer": ["openrouter/auto"]},
-    "ollama": {"name": "Ollama (sul PC)", "base": "http://localhost:11434/v1", "key": False,
+    "ollama": {"name": trad("Ollama (sul PC)"), "base": "http://localhost:11434/v1", "key": False,
                "where": "", "prefer": ["qwen3", "llama3.2", "gemma3", "mistral"]},
-    "lmstudio": {"name": "LM Studio (sul PC)", "base": "http://localhost:1234/v1", "key": False,
+    "lmstudio": {"name": trad("LM Studio (sul PC)"), "base": "http://localhost:1234/v1", "key": False,
                  "where": "", "prefer": []},
-    "custom": {"name": "Altro (indirizzo compatibile)", "base": "", "key": True, "where": "", "prefer": []},
+    "custom": {"name": trad("Altro (indirizzo compatibile)"), "base": "", "key": True, "where": "", "prefer": []},
 }
 SKIP_MODELS = ("embed", "whisper", "tts", "dall-e", "image", "audio", "moderation", "realtime", "transcribe",
                "search", "davinci", "babbage", "rerank", "guard", "ocr", "veo", "imagen", "aqa")
@@ -166,7 +168,7 @@ def status():
 def nome(s=None):
     """Il nome dell'IA scelta, da mostrare: «Claude», «Gemini»…"""
     s = s or status()
-    return re.sub(r"\s*\(.*\)$", "", s.get("provider") or "Claude").replace("Altro", "Un altro servizio")
+    return re.sub(r"\s*\(.*\)$", "", s.get("provider") or "Claude").replace(trad("Altro"), trad("Un altro servizio"))
 
 
 def collegata(s=None):
@@ -203,9 +205,9 @@ def _modes():
 def t_modalita(mode):
     if mode == "spenta":
         run(sys.executable, MODES, "off")
-        return "Modalità spenta."
+        return trad("Modalità spenta.")
     run(sys.executable, MODES, mode)
-    return "Modalità %s accesa." % mode
+    return trad("Modalità %s accesa.") % mode
 
 
 def t_non_disturbare(acceso, minuti=0):
@@ -213,33 +215,33 @@ def t_non_disturbare(acceso, minuti=0):
     minuti = min(max(int(minuti or 0), 0), 1440)
     args = ["kwriteconfig6", "--notify", "--file", "plasmanotifyrc", "--group", "DoNotDisturb", "--key", "Until"]
     run(*(args + ([comandi.fine_silenzio(minuti)] if acceso else ["--delete"])))
-    return "Non disturbare " + (("acceso fino %s, poi si spegne da solo." % comandi.fino_a(minuti) if minuti else "acceso.") if acceso else "spento.")
+    return trad("Non disturbare ") + ((trad("acceso fino %s, poi si spegne da solo.") % comandi.fino_a(minuti) if minuti else trad("acceso.")) if acceso else trad("spento."))
 
 
 def t_luminosita(percento):
     _modes().bright_set(max(1, min(100, int(percento))))
-    return "Luminosità al %d%%." % percento
+    return trad("Luminosità al %d%%.") % percento
 
 
 def t_volume(percento):
     run("wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "%d%%" % max(0, min(150, int(percento))))
     run("wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "0")
-    return "Volume al %d%%." % percento
+    return trad("Volume al %d%%.") % percento
 
 
 def t_luce_notturna(acceso):
     _modes().apply({"night": "true" if acceso else "false"})
-    return "Luce notturna " + ("accesa." if acceso else "spenta.")
+    return trad("Luce notturna ") + (trad("accesa.") if acceso else trad("spenta."))
 
 
 def t_promemoria(testo):
     code, out, err = run(sys.executable, os.path.join(TOOLS_DIR, "mt.py"), "ricordami", testo)
-    return "Promemoria salvato." if code == 0 else "Non ho capito quando: serve un'ora o un giorno (es. «domani alle 9»)."
+    return trad("Promemoria salvato.") if code == 0 else trad("Non ho capito quando: serve un'ora o un giorno (es. «domani alle 9»).")
 
 
 def t_concentrazione(minuti):
     code, out, err = run(sys.executable, HUB, "concentrazione", "via", str(max(1, min(240, int(minuti)))))
-    return "Sessione di concentrazione di %d minuti avviata (notifiche in silenzio)." % minuti if code == 0 else "Non sono riuscito ad avviarla: " + err[-200:]
+    return trad("Sessione di concentrazione di %d minuti avviata (notifiche in silenzio).") % minuti if code == 0 else trad("Non sono riuscito ad avviarla: ") + err[-200:]
 
 
 def desktop_apps():
@@ -278,9 +280,9 @@ def t_apri_app(nome):
         if score and (not best or score > best[0]):
             best = (score, fid, name)
     if not best:
-        return "Non trovo un'app che si chiama «%s»." % nome
+        return trad("Non trovo un'app che si chiama «%s».") % nome
     subprocess.Popen(["setsid", "-f", "gtk-launch", best[1][:-8]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return "Apro %s." % best[2]
+    return trad("Apro %s.") % best[2]
 
 
 PAGINE = ["rete", "suono", "schermi", "aspetto", "notifiche", "energia", "input", "app", "account", "sistema", "accessibilita"]
@@ -289,7 +291,7 @@ PAGINE = ["rete", "suono", "schermi", "aspetto", "notifiche", "energia", "input"
 def t_impostazioni(pagina):
     subprocess.Popen(["setsid", "-f", sys.executable, os.path.join(TOOLS_DIR, "mt.py"), "impostazioni", pagina],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return "Apro le impostazioni: %s." % pagina
+    return trad("Apro le impostazioni: %s.") % pagina
 
 
 def t_cerca_file(testo):
@@ -298,7 +300,7 @@ def t_cerca_file(testo):
     if not found:
         code, out, err = run("find", HOME, "-maxdepth", "5", "-iname", "*%s*" % testo, "-not", "-path", "*/.*", timeout=8)
         found = out.splitlines()[:15]
-    return "\n".join(found) if found else "Nessun file trovato per «%s»." % testo
+    return "\n".join(found) if found else trad("Nessun file trovato per «%s».") % testo
 
 
 def t_stato_sistema():
@@ -322,8 +324,8 @@ def t_stato_sistema():
         t = "; ".join("%s %.0f°C" % (k, v) for k, v in hw.temperature().items())
     except Exception:
         pass
-    return "Carico (1/5/15 min): %s. Memoria usata: %s GB su %s GB. Processi più attivi: %s. Temperature: %s" % (
-        " ".join(load), ("%.1f" % used).replace(".", ","), ("%.1f" % (mem["MemTotal"] / 1048576)).replace(".", ","), "; ".join(procs), t or "non disponibili")
+    return trad("Carico (1/5/15 min): %s. Memoria usata: %s GB su %s GB. Processi più attivi: %s. Temperature: %s") % (
+        " ".join(load), ("%.1f" % used).replace(".", ","), ("%.1f" % (mem["MemTotal"] / 1048576)).replace(".", ","), "; ".join(procs), t or trad("non disponibili"))
 
 
 def t_azione_pronta(frase):
@@ -331,10 +333,10 @@ def t_azione_pronta(frase):
     import comandi
     acts = comandi.parse(frase)
     if not acts:
-        return "Frase non riconosciuta: usa le parole di uno degli esempi."
+        return trad("Frase non riconosciuta: usa le parole di uno degli esempi.")
     chieste = []
     esiti = comandi.esegui(acts, chiedi=chieste.append)
-    return "\n".join([t for _, _, t in esiti] + ["Non eseguita: serve la scelta dell'utente (%s). Digli di scrivere «%s» in Mocha AI." % (c["domanda"], frase) for c in chieste])
+    return "\n".join([t for _, _, t in esiti] + [trad("Non eseguita: serve la scelta dell'utente (%s). Digli di scrivere «%s» in Mocha AI.") % (c["domanda"], frase) for c in chieste])
 
 
 def _esempi():
@@ -344,7 +346,7 @@ def _esempi():
 
 def t_leggi_appunti():
     code, out, err = run("wl-paste", "--no-newline", "--type", "text")
-    return out[:20000] if out else "Gli appunti sono vuoti (o contengono un'immagine)."
+    return out[:20000] if out else trad("Gli appunti sono vuoti (o contengono un'immagine).")
 
 
 def S(props, required=None):
@@ -353,24 +355,24 @@ def S(props, required=None):
 
 
 TOOLS = [
-    ("imposta_modalita", "Accende una modalità di Mocha OS (cambia insieme notifiche, prestazioni e luci) oppure le spegne.",
+    ("imposta_modalita", trad("Accende una modalità di Mocha OS (cambia insieme notifiche, prestazioni e luci) oppure le spegne."),
      S({"mode": {"type": "string", "enum": ["concentrazione", "gioco", "presentazione", "relax", "spenta"]}}), t_modalita),
-    ("non_disturbare", "Accende o spegne Non disturbare (notifiche in silenzio). Con minuti si spegne da solo allo scadere; 0 = finché non lo si spegne.",
+    ("non_disturbare", trad("Accende o spegne Non disturbare (notifiche in silenzio). Con minuti si spegne da solo allo scadere; 0 = finché non lo si spegne."),
      S({"acceso": {"type": "boolean"}, "minuti": {"type": "integer"}}), t_non_disturbare),
-    ("luminosita", "Imposta la luminosità di tutti gli schermi, in percento.", S({"percento": {"type": "integer"}}), t_luminosita),
-    ("volume", "Imposta il volume dell'uscita audio, in percento (0-100).", S({"percento": {"type": "integer"}}), t_volume),
-    ("luce_notturna", "Accende o spegne la luce notturna (colori caldi).", S({"acceso": {"type": "boolean"}}), t_luce_notturna),
-    ("promemoria", "Crea un promemoria. Il testo deve contenere quando e cosa, in italiano, es. «domani alle 9 chiama Marco» o «tra 20 minuti togli la pasta».",
+    ("luminosita", trad("Imposta la luminosità di tutti gli schermi, in percento."), S({"percento": {"type": "integer"}}), t_luminosita),
+    ("volume", trad("Imposta il volume dell'uscita audio, in percento (0-100)."), S({"percento": {"type": "integer"}}), t_volume),
+    ("luce_notturna", trad("Accende o spegne la luce notturna (colori caldi)."), S({"acceso": {"type": "boolean"}}), t_luce_notturna),
+    ("promemoria", trad("Crea un promemoria. Il testo deve contenere quando e cosa, in italiano, es. «domani alle 9 chiama Marco» o «tra 20 minuti togli la pasta»."),
      S({"testo": {"type": "string"}}), t_promemoria),
-    ("concentrazione", "Avvia una sessione di concentrazione cronometrata (silenzia le notifiche fino alla fine).",
+    ("concentrazione", trad("Avvia una sessione di concentrazione cronometrata (silenzia le notifiche fino alla fine)."),
      S({"minuti": {"type": "integer"}}), t_concentrazione),
-    ("apri_app", "Apre un'applicazione installata dato il suo nome (es. Firefox, Steam, Dolphin).", S({"nome": {"type": "string"}}), t_apri_app),
-    ("apri_impostazioni", "Apre le Impostazioni di Mocha OS su una pagina.", S({"pagina": {"type": "string", "enum": PAGINE}}), t_impostazioni),
-    ("cerca_file", "Cerca file e cartelle nella home per nome o contenuto; restituisce i percorsi.", S({"testo": {"type": "string"}}), t_cerca_file),
-    ("stato_sistema", "Carico del processore, memoria, processi più attivi e temperature del PC.", S({}), lambda: t_stato_sistema()),
-    ("azione_pronta", "Esegue un'altra azione che Mocha OS sa fare, scritta come uno di questi esempi (i puntini si completano): " + _esempi()
-     + ". Per i file: «copia il file NOME in Scaricati», «sposta il file NOME in Documenti».", S({"frase": {"type": "string"}}), t_azione_pronta),
-    ("leggi_appunti", "Legge il testo negli appunti. Usalo solo se l'utente parla del testo copiato.", S({}), lambda: t_leggi_appunti()),
+    ("apri_app", trad("Apre un'applicazione installata dato il suo nome (es. Firefox, Steam, Dolphin)."), S({"nome": {"type": "string"}}), t_apri_app),
+    ("apri_impostazioni", trad("Apre le Impostazioni di Mocha OS su una pagina."), S({"pagina": {"type": "string", "enum": PAGINE}}), t_impostazioni),
+    ("cerca_file", trad("Cerca file e cartelle nella home per nome o contenuto; restituisce i percorsi."), S({"testo": {"type": "string"}}), t_cerca_file),
+    ("stato_sistema", trad("Carico del processore, memoria, processi più attivi e temperature del PC."), S({}), lambda: t_stato_sistema()),
+    ("azione_pronta", trad("Esegue un'altra azione che Mocha OS sa fare, scritta come uno di questi esempi (i puntini si completano): ") + _esempi()
+     + trad(". Per i file: «copia il file NOME in Scaricati», «sposta il file NOME in Documenti»."), S({"frase": {"type": "string"}}), t_azione_pronta),
+    ("leggi_appunti", trad("Legge il testo negli appunti. Usalo solo se l'utente parla del testo copiato."), S({}), lambda: t_leggi_appunti()),
 ]
 TYPES = {"string": str, "integer": int, "boolean": bool}
 
@@ -395,14 +397,14 @@ def call_tool(name, args):
         try:
             return True, fn(**args)
         except Exception as e:   # uno strumento rotto non deve chiudere la conversazione
-            return False, "Errore: %s" % e
-    return False, "Strumento sconosciuto: %s" % name
+            return False, trad("Errore: %s") % e
+    return False, trad("Strumento sconosciuto: %s") % name
 
 
-TOOL_LABEL = {"imposta_modalita": "Modalità", "non_disturbare": "Non disturbare", "luminosita": "Luminosità",
-              "volume": "Volume", "luce_notturna": "Luce notturna", "promemoria": "Promemoria",
-              "concentrazione": "Concentrazione", "apri_app": "Apre un'app", "apri_impostazioni": "Impostazioni",
-              "cerca_file": "Cerca file", "azione_pronta": "Azione", "stato_sistema": "Stato del PC", "leggi_appunti": "Ha letto gli appunti"}
+TOOL_LABEL = {"imposta_modalita": trad("Modalità"), "non_disturbare": trad("Non disturbare"), "luminosita": trad("Luminosità"),
+              "volume": trad("Volume"), "luce_notturna": trad("Luce notturna"), "promemoria": trad("Promemoria"),
+              "concentrazione": trad("Concentrazione"), "apri_app": trad("Apre un'app"), "apri_impostazioni": trad("Impostazioni"),
+              "cerca_file": trad("Cerca file"), "azione_pronta": trad("Azione"), "stato_sistema": trad("Stato del PC"), "leggi_appunti": trad("Ha letto gli appunti")}
 
 
 def tool_label(name, args=None):
@@ -415,13 +417,13 @@ def tool_label(name, args=None):
     elif "acceso" in a:
         val = "acceso" if a["acceso"] else "spento"
     elif "mode" in a:
-        val = "spenta" if a["mode"] == "spenta" else str(a["mode"]).capitalize()
+        val = trad("spenta") if a["mode"] == "spenta" else trad(str(a["mode"]).capitalize())
     elif "minuti" in a:
         val = "%s min" % a["minuti"]
     elif name == "azione_pronta" and a.get("frase"):
         return str(a["frase"])[:60]
     elif name == "apri_app" and a.get("nome"):
-        return "Apre " + str(a["nome"])
+        return trad("Apre ") + str(a["nome"])
     elif name == "apri_impostazioni" and a.get("pagina"):
         val = str(a["pagina"]).capitalize()
     return base + ("  ·  " + val if val else "")
@@ -477,7 +479,7 @@ class Chat:
                 continue
             self.messages.append({"role": "assistant", "content": msg.content})
             if msg.stop_reason == "refusal":
-                return answer or "Su questo non posso aiutarti."
+                return answer or trad("Su questo non posso aiutarti.")
             uses = [b for b in msg.content if b.type == "tool_use"]
             if msg.stop_reason == "max_tokens" or not uses:
                 return answer
@@ -506,14 +508,14 @@ def code_system():
         args = ", ".join("%s: %s%s" % (k, v["type"], (" (" + "|".join(map(str, v["enum"])) + ")") if "enum" in v else "")
                          for k, v in schema["properties"].items())
         lines.append("- %s {%s}: %s" % (n, args, d))
-    return SYSTEM + """
+    return SYSTEM + trad("""
 
 Strumenti del computer: usali con lo strumento Bash, esattamente così (un comando alla volta, JSON tra apici singoli):
   %s NOME '{"argomento": valore}'
 Esempio: %s luminosita '{"percento": 40}'
 Non usare Bash per nient'altro: ogni altro comando viene rifiutato.
 Elenco:
-%s""" % (TOOL_CMD, TOOL_CMD, "\n".join(lines))
+%s""") % (TOOL_CMD, TOOL_CMD, "\n".join(lines))
 
 
 class CodeChat:
@@ -526,11 +528,10 @@ class CodeChat:
     def send(self, text, image=None, on_text=None, on_tool=None, effort="medium"):
         os.makedirs(WORKDIR, exist_ok=True)
         import datetime
-        giorni = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
         now = datetime.datetime.now()
-        text = "[Adesso: %s %s, ore %s]\n%s" % (giorni[now.weekday()], now.strftime("%d/%m/%Y"), now.strftime("%H:%M"), text)
+        text = "[Adesso: %s %s, ore %s]\n%s" % (nome_giorno(now.weekday()), now.strftime("%d/%m/%Y"), now.strftime("%H:%M"), text)
         if image:
-            text = "Guarda l'immagine nel file %s (leggila con lo strumento Read).\n\n%s" % (image, text)
+            text = trad("Guarda l'immagine nel file %s (leggila con lo strumento Read).\n\n%s") % (image, text)
         cmd = [CLAUDE, "-p", text, "--output-format", "stream-json", "--verbose", "--include-partial-messages",
                "--setting-sources", "", "--strict-mcp-config", "--effort", effort,
                "--tools", "Bash,Read" if image else "Bash",
@@ -582,7 +583,7 @@ class CodeChat:
         err = proc.stderr.read()
         proc.wait()
         if error or (proc.returncode and not answer):
-            raise RuntimeError("claude-code: " + (error or err.strip()[-300:] or "uscito con %d" % proc.returncode))
+            raise RuntimeError("claude-code: " + (error or err.strip()[-300:] or trad("uscito con %d") % proc.returncode))
         return answer
 
 
@@ -596,9 +597,8 @@ class CompatChat:
     def __init__(self, pid):
         self.pid = pid
         import datetime
-        giorni = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
         now = datetime.datetime.now()
-        self.messages = [{"role": "system", "content": SYSTEM + "\nOggi è %s %s." % (giorni[now.weekday()], now.strftime("%d/%m/%Y"))}]
+        self.messages = [{"role": "system", "content": SYSTEM + trad("\nOggi è %s %s.") % (nome_giorno(now.weekday()), now.strftime("%d/%m/%Y"))}]
 
     def _stream(self, model, on_text):
         import urllib.request
@@ -698,7 +698,7 @@ class LocalFirst:
                 on_tool(comandi.nome(a), ok, r)
         reply = comandi.racconta(esiti)
         if on_detto and reply:
-            fatto, _, resto = reply.partition("\n\n") if reply.startswith("Fatto: ") else ("", "", reply)
+            fatto, _, resto = reply.partition("\n\n") if reply.startswith(trad("Fatto: ")) else ("", "", reply)
             if fatto and on_text:
                 on_text(fatto)
             if resto:
@@ -771,10 +771,10 @@ def friendly_error(e):
     """Messaggio in italiano per gli errori dell'API (mai la chiave)."""
     if isinstance(e, SenzaIA):
         import azioni
-        return "Questa da solo non la so fare. " + ("Prova con: %s." % ", ".join("«%s»" % v[0] for v in azioni.simili(e.args[0] if e.args else "", 3)) if e.args and azioni.simili(e.args[0]) else
-                                                  "Scrivi «cosa sai fare» per l'elenco, oppure collega un'IA in Impostazioni › Mocha AI.")
+        return trad("Questa da solo non la so fare. ") + (trad("Prova con: %s.") % ", ".join("«%s»" % v[0] for v in azioni.simili(e.args[0] if e.args else "", 3)) if e.args and azioni.simili(e.args[0]) else
+                                                  trad("Scrivi «cosa sai fare» per l'elenco, oppure collega un'IA in Impostazioni › Mocha AI."))
     if isinstance(e, SenzaInternet):
-        return "Sei senza Internet: collegati e riprova."
+        return trad("Sei senza Internet: collegati e riprova.")
     msg = str(e)
     b = backend()
     if b in PROVIDERS:
@@ -782,41 +782,41 @@ def friendly_error(e):
         name = PROVIDERS[b]["name"]
         if isinstance(e, urllib.error.HTTPError):
             if e.code in (401, 403):
-                return "La chiave di %s non è valida o non ha accesso: controllala in Impostazioni › Mocha AI." % name
+                return trad("La chiave di %s non è valida o non ha accesso: controllala in Impostazioni › Mocha AI.") % name
             if e.code == 404:
-                return "%s non conosce il modello scelto: cambialo in Impostazioni › Mocha AI." % name
+                return trad("%s non conosce il modello scelto: cambialo in Impostazioni › Mocha AI.") % name
             if e.code == 429:
-                return "%s: troppe richieste o credito esaurito. Riprova più tardi." % name
-            return "%s ha risposto con un errore (%s). Riprova tra poco." % (name, e.code)
+                return trad("%s: troppe richieste o credito esaurito. Riprova più tardi.") % name
+            return trad("%s ha risposto con un errore (%s). Riprova tra poco.") % (name, e.code)
         if isinstance(e, urllib.error.URLError):
             if not PROVIDERS[b]["key"]:
-                return "%s non è avviato su questo PC: aprilo e riprova." % name
-            return "Niente connessione con %s: controlla Internet." % name
-        return "Qualcosa è andato storto con %s: %s" % (name, msg[:200])
+                return trad("%s non è avviato su questo PC: aprilo e riprova.") % name
+            return trad("Niente connessione con %s: controlla Internet.") % name
+        return trad("Qualcosa è andato storto con %s: %s") % (name, msg[:200])
     if msg.startswith("claude-code:"):
         low = msg.lower()
         if "login" in low or "auth" in low or "credential" in low:
-            return "Claude Code non è collegato al tuo account: apri Claude e rifai l'accesso (/login), poi riprova."
+            return trad("Claude Code non è collegato al tuo account: apri Claude e rifai l'accesso (/login), poi riprova.")
         if "limit" in low or "usage" in low:
-            return "Hai raggiunto i limiti d'uso del tuo abbonamento per ora: riprova più tardi."
-        return "Claude Code ha risposto con un errore: " + msg[12:].strip()[:200]
+            return trad("Hai raggiunto i limiti d'uso del tuo abbonamento per ora: riprova più tardi.")
+        return trad("Claude Code ha risposto con un errore: ") + msg[12:].strip()[:200]
     try:
         import anthropic
     except ImportError:
-        return "Manca la libreria di Claude (python3-anthropic): installala dalle Impostazioni › Mocha AI."
+        return trad("Manca la libreria di Claude (python3-anthropic): installala dalle Impostazioni › Mocha AI.")
     if isinstance(e, anthropic.AuthenticationError):
-        return "La chiave di Claude non è valida: controllala in Impostazioni › Mocha AI."
+        return trad("La chiave di Claude non è valida: controllala in Impostazioni › Mocha AI.")
     if isinstance(e, anthropic.PermissionDeniedError):
-        return "La chiave non ha accesso a questo modello."
+        return trad("La chiave non ha accesso a questo modello.")
     if isinstance(e, anthropic.RateLimitError):
-        return "Troppe richieste in poco tempo: riprova tra un minuto."
+        return trad("Troppe richieste in poco tempo: riprova tra un minuto.")
     if isinstance(e, anthropic.APIConnectionError):
-        return "Niente connessione con Claude: controlla Internet."
+        return trad("Niente connessione con Claude: controlla Internet.")
     if isinstance(e, anthropic.APIStatusError):
-        return "Claude ha risposto con un errore (%s). Riprova tra poco." % e.status_code
+        return trad("Claude ha risposto con un errore (%s). Riprova tra poco.") % e.status_code
     if isinstance(e, anthropic.AnthropicError) and "api_key" in str(e).lower():
-        return "Manca la chiave di Claude: aggiungila in Impostazioni › Mocha AI."
-    return "Qualcosa è andato storto: %s" % e
+        return trad("Manca la chiave di Claude: aggiungila in Impostazioni › Mocha AI.")
+    return trad("Qualcosa è andato storto: %s") % e
 
 
 def main(argv):
@@ -844,7 +844,7 @@ def main(argv):
         return 0
     try:
         chat.send(" ".join(argv), on_text=lambda t: print(t, end="", flush=True),
-                  on_tool=lambda n, ok, o: print("\n[%s%s]" % (n, "" if ok else ": errore"), flush=True))
+                  on_tool=lambda n, ok, o: print("\n[%s%s]" % (n, "" if ok else trad(": errore")), flush=True))
         print()
     except Exception as e:
         print(friendly_error(e))

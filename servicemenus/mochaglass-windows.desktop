@@ -5,6 +5,11 @@ Actions=apri
 X-KDE-Priority=TopLevel
 
 [Desktop Action apri]
-Name=Apri con Programmi Windows
+Name=Open with Windows programs
+Name[it]=Apri con Programmi Windows
+Name[es]=Abrir con Programas de Windows
+Name[de]=Mit Windows-Programme öffnen
+Name[fr]=Ouvrir avec Programmes Windows
+Name[pt_BR]=Abrir com Programas do Windows
 Icon=mochaglass-windows
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py windows %f

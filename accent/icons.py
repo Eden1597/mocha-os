@@ -4,6 +4,8 @@ Uso: icons.py "#rrggbb"
 Tema base: nome scritto in ~/.local/share/mochaglass-accent/icon-base (default Colloid-Dark).
 """
 import colorsys, configparser, os, re, shutil, sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 CFG = os.path.join(HOME, ".local/share/mochaglass-accent/icon-base")
@@ -99,7 +101,7 @@ def main(accent):
                 used.append(d)
 
     head = dict(idx["Icon Theme"])
-    head.update({"Name": "MochaAccent", "Comment": BASE + " con cartelle color accento",
+    head.update({"Name": "MochaAccent", "Comment": BASE + trad(" con cartelle color accento"),
                  "Inherits": BASE + "," + head.get("Inherits", "hicolor"),
                  "Directories": ",".join(used)})
     head.pop("ScaledDirectories", None)

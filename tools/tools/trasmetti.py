@@ -10,6 +10,10 @@ import shutil
 import subprocess
 
 import core
+import os
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 PROG = "gnome-network-displays"
 ICONA = "mochaglass-trasmetti"
@@ -24,15 +28,15 @@ def wifi_diretto(testo=None):
 
 def main(cmd, args):
     if not wifi_diretto():
-        core.notify("Trasmetti alla TV", "Serve il Wi-Fi acceso, e una scheda che sappia collegarsi direttamente alla TV.", ICONA)
+        core.notify(trad("Trasmetti alla TV"), trad("Serve il Wi-Fi acceso, e una scheda che sappia collegarsi direttamente alla TV."), ICONA)
         return 1
     if not shutil.which(PROG):
-        r = core.notify("Trasmetti alla TV", "Manca il programma che parla con la TV. Lo installo da Fedora: ti chiede la password.", ICONA,
-                        {"installa": "Installa"}, wait=True)
+        r = core.notify(trad("Trasmetti alla TV"), trad("Manca il programma che parla con la TV. Lo installo da Fedora: ti chiede la password."), ICONA,
+                        {"installa": trad("Installa")}, wait=True)
         if r == "installa":
-            subprocess.Popen(["mocha-terminale", "bash", "-c", "sudo dnf install -y %s && echo && echo 'Pronto: riapri Trasmetti alla TV.'; "
-                              "echo; read -p 'Invio per chiudere…'" % PROG], start_new_session=True)
+            subprocess.Popen(["mocha-terminale", "bash", "-c", trad("sudo dnf install -y %s && echo && echo 'Pronto: riapri Trasmetti alla TV.'; "
+                              "echo; read -p 'Invio per chiudere…'") % PROG], start_new_session=True)
         return 0
-    core.notify("Trasmetti alla TV", "Sulla TV apri Smart View, Screen Share o Mirroring. Poi scegli il suo nome nella finestra.", ICONA)
+    core.notify(trad("Trasmetti alla TV"), trad("Sulla TV apri Smart View, Screen Share o Mirroring. Poi scegli il suo nome nella finestra."), ICONA)
     subprocess.Popen([PROG], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return 0

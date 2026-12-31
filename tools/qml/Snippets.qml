@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // Frasi pronte: scrivi il codice (";mail") o una parola, Invio = incolla nell'app di prima.
 // Frecce su/giu' per scegliere, Ctrl+E (o "Modifica") per cambiare un testo, Esc chiude.
@@ -9,7 +10,7 @@ Window {
     id: win
     width: 640; height: 520
     color: "transparent"
-    title: "Frasi pronte"
+    title: Lingua.t("Frasi pronte")
     LayerShell.Window.scope: "mochaglass-snippets"
     LayerShell.Window.wantsToBeOnActiveScreen: true
     LayerShell.Window.layer: LayerShell.Window.LayerOverlay
@@ -62,9 +63,9 @@ Window {
                     Keys.onEnterPressed: win.choose(win.sel)
                     Keys.onEscapePressed: Qt.quit()
                     Keys.onPressed: e => { if (e.key === Qt.Key_E && (e.modifiers & Qt.ControlModifier)) { win.edit(win.items[win.sel]); e.accepted = true } }
-                    Txt { visible: !q.text; anchors.verticalCenter: parent.verticalCenter; text: "Scrivi un codice, es. ;mail"; size: 20; alpha: 0.6 }
+                    Txt { visible: !q.text; anchors.verticalCenter: parent.verticalCenter; text: Lingua.t("Scrivi un codice, es. ;mail"); size: 20; alpha: 0.6 }
                 }
-                Btn { text: "Nuovo"; icon: "list-add"; onClicked: win.edit(null) }
+                Btn { text: Lingua.t("Nuovo"); icon: "list-add"; onClicked: win.edit(null) }
             }
             Rectangle { Layout.fillWidth: true; height: 1; color: Qt.rgba(1, 1, 1, 0.08) }
             ListView {
@@ -85,22 +86,22 @@ Window {
                             color: Qt.rgba(1, 1, 1, 0.08)
                             Txt { id: codeT; anchors.centerIn: parent; text: modelData.code; size: 13; font.family: "monospace"; color: Theme.accent } }
                         ColumnLayout { Layout.fillWidth: true; spacing: 0
-                            Txt { Layout.fillWidth: true; text: modelData.preview || "— vuoto —"; size: 14; alpha: modelData.text ? 1 : 0.6 }
+                            Txt { Layout.fillWidth: true; text: modelData.preview || Lingua.t("— vuoto —"); size: 14; alpha: modelData.text ? 1 : 0.6 }
                             Txt { Layout.fillWidth: true; visible: !!modelData.note; text: modelData.note || ""; size: 12; alpha: 0.6 } }
-                        Txt { visible: rh.hovered; text: "Modifica"; size: 12; color: Theme.accent
+                        Txt { visible: rh.hovered; text: Lingua.t("Modifica"); size: 12; color: Theme.accent
                               MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: win.edit(modelData) } }
                     }
                     MouseArea { anchors.fill: parent; z: -1; onClicked: win.choose(index) }
                 }
             }
-            Txt { text: "Invio: incolla · Ctrl+E: modifica · Esc: chiudi"; size: 12; alpha: 0.6; Layout.alignment: Qt.AlignHCenter }
+            Txt { text: Lingua.t("Invio: incolla · Ctrl+E: modifica · Esc: chiudi"); size: 12; alpha: 0.6; Layout.alignment: Qt.AlignHCenter }
         }
 
         // ---- modifica
         ColumnLayout {
             anchors.fill: parent; spacing: 12
             visible: win.editing !== null
-            Testata { icona: "mochaglass-testo"; titolo: win.editing && win.editing.isNew ? "Nuovo testo rapido" : "Modifica testo rapido"; onChiudi: { win.editing = null; q.forceActiveFocus() } }
+            Testata { icona: "mochaglass-testo"; titolo: win.editing && win.editing.isNew ? Lingua.t("Nuovo testo rapido") : Lingua.t("Modifica testo rapido"); onChiudi: { win.editing = null; q.forceActiveFocus() } }
             component Field: Rectangle {
                 property alias input: inp
                 property string hint
@@ -119,16 +120,16 @@ Window {
                     Txt { x: 12; y: 12; visible: !inp.text; text: hint; size: 14; alpha: 0.6 }
                 }
             }
-            Field { id: codeF; hint: "Codice, es. ;mail" }
-            Field { id: textF; hint: "Il testo (puoi usare {data}, {oggi}, {ora})"; multi: true }
-            Field { id: noteF; hint: "Nota (facoltativa)" }
+            Field { id: codeF; hint: Lingua.t("Codice, es. ;mail") }
+            Field { id: textF; hint: Lingua.t("Il testo (puoi usare {data}, {oggi}, {ora})"); multi: true }
+            Field { id: noteF; hint: Lingua.t("Nota (facoltativa)") }
             RowLayout {
                 Layout.fillWidth: true; spacing: 10
-                Btn { visible: win.editing && !win.editing.isNew; text: "Elimina"; icon: "edit-delete"; danger: true; conferma: true
+                Btn { visible: win.editing && !win.editing.isNew; text: Lingua.t("Elimina"); icon: "edit-delete"; danger: true; conferma: true
                       onClicked: { api.remove(win.editing.code); win.editing = null; win.refresh(); q.forceActiveFocus() } }
                 Item { Layout.fillWidth: true }
-                Btn { text: "Annulla"; onClicked: { win.editing = null; q.forceActiveFocus() } }
-                Btn { text: "Salva"; primary: true
+                Btn { text: Lingua.t("Annulla"); onClicked: { win.editing = null; q.forceActiveFocus() } }
+                Btn { text: Lingua.t("Salva"); primary: true
                       onClicked: {
                           if (win.editing && !win.editing.isNew && codeF.input.text !== win.editing.code) api.remove(win.editing.code)
                           api.save(codeF.input.text, textF.input.text, noteF.input.text)

@@ -15,6 +15,8 @@ import time
 
 import core
 from tools import colorpick
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 SCELTE = ("foto", "video", "testo", "pagina", "colore", "chiedi")
 PARTI = ("zona", "finestra", "schermo")
@@ -109,7 +111,7 @@ def main(cmd, args):
                     self.esito.emit(getattr(self, "_" + scelta)(parte) or {"cosa": ""})
                 except (OSError, subprocess.SubprocessError) as e:
                     print("cattura:", type(e).__name__, file=sys.stderr)
-                    self.esito.emit({"cosa": "male", "frase": "Lo strumento che cattura lo schermo non risponde."})
+                    self.esito.emit({"cosa": "male", "frase": trad("Lo strumento che cattura lo schermo non risponde.")})
             threading.Thread(target=giro, daemon=True).start()
 
         def _foto(self, parte):
@@ -143,7 +145,7 @@ def main(cmd, args):
 
         def _testo(self, _parte):
             if not shutil.which("tesseract"):
-                return {"cosa": "male", "frase": "Per leggere il testo serve Tesseract. Lo trovi in Mocha Store."}
+                return {"cosa": "male", "frase": trad("Per leggere il testo serve Tesseract. Lo trovi in Mocha Store.")}
             from tools import island
             with tempfile.TemporaryDirectory(prefix="mocha-testo-", dir=os.environ.get("XDG_RUNTIME_DIR")) as d:
                 f = os.path.join(d, "zona.png")
@@ -164,16 +166,16 @@ def main(cmd, args):
         @Slot(str)
         def copia(self, testo):
             QGuiApplication.clipboard().setText(testo)
-            self.detto.emit("Copiato", True)
+            self.detto.emit(trad("Copiato"), True)
 
         @Slot(str)
         def poi(self, cosa):
             """Il passo dopo la foto."""
             if not os.path.exists(self.file):
-                self.detto.emit("La foto non c'è più", False)
+                self.detto.emit(trad("La foto non c'è più"), False)
             elif cosa == "copia":
                 QGuiApplication.clipboard().setImage(QImage(self.file))
-                self.detto.emit("Foto copiata", True)
+                self.detto.emit(trad("Foto copiata"), True)
             elif cosa == "disegna":
                 self._avvia("spectacle", "-E", self.file)
             elif cosa == "cartella":
@@ -182,7 +184,7 @@ def main(cmd, args):
                 def manda():
                     from tools import ponte
                     male = ponte.ordina({"op": "offri", "file": [self.file], "a": self.tel.get("id", "")})
-                    self.detto.emit("Il telefono non risponde" if male else "Pronta: apri Mocha sul telefono", not male)
+                    self.detto.emit(trad("Il telefono non risponde") if male else trad("Pronta: apri Mocha sul telefono"), not male)
                 threading.Thread(target=manda, daemon=True).start()
 
     return core.run("Cattura", Api(), da_sola=bool(subito))       # col tasto Stamp non si tocca quello che stai facendo in «Strumenti»

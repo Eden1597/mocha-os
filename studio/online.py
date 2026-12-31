@@ -5,11 +5,14 @@ in ~/Immagini/Sfondi, cosi' resta anche per la rotazione."""
 import hashlib, json, os, re, tempfile
 from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import cartella_sfondi, trad  # noqa: E402
 
 API = "https://wallhaven.cc/api/v1/search"
 UA = "MochaGlassStudio/1.0"
 CACHE = os.path.expanduser("~/.cache/mochaglass-accent/online")
-DEST = os.path.expanduser("~/Immagini/Sfondi")
+DEST = cartella_sfondi()
 HOSTS = {"wallhaven.cc", "w.wallhaven.cc", "th.wallhaven.cc"}
 SORTS = ("relevance", "toplist", "views", "favorites", "date_added", "random")
 # tavolozza accettata dal filtro colore di Wallhaven
@@ -90,7 +93,7 @@ def fetch_thumb(url, cache=CACHE, opener=urlopen, ok=None):
 def download(item, dest=DEST, opener=urlopen):
     url = item.get("fullUrl", "")
     if not _ok_host(url):
-        raise ValueError("indirizzo non di Wallhaven: %s" % url)
+        raise ValueError(trad("indirizzo non di Wallhaven: %s") % url)
     name = os.path.basename(urlparse(url).path)
     if not re.fullmatch(r"wallhaven-[A-Za-z0-9]+\.(jpg|jpeg|png|webp)", name):
         name = "wallhaven-%s.jpg" % re.sub(r"[^A-Za-z0-9]", "", item.get("id", "x"))

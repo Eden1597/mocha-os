@@ -6,11 +6,14 @@ Raggruppa i segnali ravvicinati (piu' monitor, piu' clic) e avvia mochaglass-acc
 All'avvio prepara in sottofondo le miniature degli sfondi, per un'analisi istantanea."""
 import os, subprocess
 from gi.repository import Gio, GLib
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import cartella_sfondi  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEBOUNCE_MS = 250
 WARM_DIRS = ["/usr/share/wallpapers", os.path.expanduser("~/.local/share/wallpapers"),
-             os.path.expanduser("~/Immagini/Sfondi"), os.path.expanduser("~/.local/share/plasmify/wallpapers")]
+             cartella_sfondi(), os.path.expanduser("~/.local/share/plasmify/wallpapers")]
 _pending = None
 
 

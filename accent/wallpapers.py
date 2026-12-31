@@ -10,6 +10,8 @@ accorge da solo e ricalcola accento, icone, cursore, GTK, Konsole, Firefox e la 
 Spegni/Riavvia. Qui si aggiorna in più lo sfondo della schermata di blocco.
 """
 import json, os, random, subprocess, sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import cartella_sfondi  # noqa: E402
 
 HOME = os.path.expanduser("~")
 CONF_DIR = os.path.join(HOME, ".config/mochaglass")
@@ -17,7 +19,7 @@ CONF = os.path.join(CONF_DIR, "wallpapers.json")
 STATE = os.path.join(HOME, ".local/state/mochaglass-wallpapers.json")
 UNIT_DIR = os.path.join(HOME, ".config/systemd/user")
 EXT = (".png", ".jpg", ".jpeg", ".webp")
-DEFAULT = {"enabled": False, "minutes": 60, "folder": os.path.join(HOME, "Immagini/Sfondi")}
+DEFAULT = {"enabled": False, "minutes": 60, "folder": cartella_sfondi()}
 
 
 def load(path, default):

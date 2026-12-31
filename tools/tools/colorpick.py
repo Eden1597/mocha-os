@@ -6,6 +6,9 @@ import os
 import re
 import subprocess
 import time
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HIST_MAX = 12
 
@@ -59,8 +62,8 @@ def main(cmd, args):
     os.makedirs(os.path.dirname(sw), exist_ok=True)
     subprocess.run(["magick", "-size", "96x96", "xc:none", "-fill", f["hex"], "-stroke", "#ffffff40",
                     "-strokewidth", "2", "-draw", "roundrectangle 4,4 91,91 22,22", sw], capture_output=True)
-    act = core.notify("Colore copiato: " + f["hex"], f["rgb"] + "   ·   " + f["hsl"], sw,
-                      {"rgb": "Copia RGB", "hsl": "Copia HSL", "again": "Un altro"}, wait=True)
+    act = core.notify(trad("Colore copiato: ") + f["hex"], f["rgb"] + "   ·   " + f["hsl"], sw,
+                      {"rgb": trad("Copia RGB"), "hsl": trad("Copia HSL"), "again": trad("Un altro")}, wait=True)
     if act in ("rgb", "hsl"):
         subprocess.run(["wl-copy", f[act]])
     elif act == "again":

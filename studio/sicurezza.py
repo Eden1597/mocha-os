@@ -7,6 +7,9 @@ che per 5 minuti non viene richiesta di nuovo. Logica pura qui (testata); l'ogge
 import os
 import re
 import subprocess
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HELPER = "/usr/local/sbin/mochaos-sicurezza"
 SETUP_CMD = "sudo bash ~/.local/share/mochaglass-fixes/sicurezza-setup.sh"
@@ -110,7 +113,7 @@ def cambia(args, run=_run):
     if code == 0:
         return True, ""
     if code == 126:                 # finestra chiusa o password non accettata
-        return False, "Annullato: nessuna modifica."
+        return False, trad("Annullato: nessuna modifica.")
     if code == 127 and not os.path.exists(HELPER):
-        return False, "Prima va attivata la sezione (comando qui sopra)."
+        return False, trad("Prima va attivata la sezione (comando qui sopra).")
     return False, (out.strip().splitlines() or ["errore"])[-1]

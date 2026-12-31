@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import org.kde.kirigami as Kirigami
+import "Lingua.js" as Lingua
 
 // Imitazione di una finestra (cornice Darkly, ombra, trasparenze) e di un popup di Plasma
 // (tema Mocha OS). "Riproduci" mostra l'effetto di apertura/chiusura scelto per KWin.
@@ -95,7 +96,7 @@ Item {
                     Column {
                         x: 10; y: 12; spacing: 4
                         Repeater {
-                            model: [["user-home", "Home"], ["folder-download", "Scaricati"], ["folder-pictures", "Immagini"], ["folder-music", "Musica"]]
+                            model: [["user-home", "Home"], ["folder-download", Lingua.t("Scaricati")], ["folder-pictures", Lingua.t("Immagini")], ["folder-music", Lingua.t("Musica")]]
                             Rectangle {
                                 required property var modelData
                                 required property int index
@@ -118,7 +119,7 @@ Item {
                             Column {
                                 spacing: 4
                                 Kirigami.Icon { width: 64; height: 64; source: "folder" }
-                                Text { text: "Cartella " + (index + 1); color: wp.v("palette.subtext", "#a6adc8"); font.pixelSize: 12 }
+                                Text { text: Lingua.t("Cartella %1", index + 1); color: wp.v("palette.subtext", "#a6adc8"); font.pixelSize: 12 }
                             }
                         }
                     }
@@ -202,15 +203,15 @@ Item {
             border.width: 1; border.color: Qt.rgba(1, 1, 1, wp.v("theme.dialogBorder", 0.1))
             ColumnLayout {
                 anchors.fill: parent; anchors.margins: 16; spacing: 12
-                Text { text: "Popup di Plasma"; color: wp.text; font.weight: Font.DemiBold; font.pixelSize: 14 }
+                Text { text: Lingua.t("Popup di Plasma"); color: wp.text; font.weight: Font.DemiBold; font.pixelSize: 14 }
                 Rectangle {
                     Layout.fillWidth: true; implicitHeight: 36
                     radius: wp.v("theme.fieldRadius", 14); color: Qt.rgba(1, 1, 1, wp.v("theme.fieldOpacity", 0.07))
                     border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.1)
-                    Text { anchors.verticalCenter: parent.verticalCenter; x: 12; text: "Campo di testo"; color: wp.text; opacity: 0.5; font.pixelSize: 12 }
+                    Text { anchors.verticalCenter: parent.verticalCenter; x: 12; text: Lingua.t("Campo di testo"); color: wp.text; opacity: 0.5; font.pixelSize: 12 }
                 }
                 Repeater {
-                    model: ["Elemento selezionato", "Altro elemento", "Altro ancora"]
+                    model: [Lingua.t("Elemento selezionato"), Lingua.t("Altro elemento"), Lingua.t("Altro ancora")]
                     Rectangle {
                         required property string modelData
                         required property int index
@@ -232,7 +233,7 @@ Item {
             x: 40; y: parent.height + 18; width: 200; height: 34
             radius: 10; color: Qt.rgba(0.12, 0.12, 0.18, wp.v("theme.tooltipOpacity", 0.88))
             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.1)
-            Text { anchors.centerIn: parent; text: "Suggerimento"; color: wp.text; font.pixelSize: 12 }
+            Text { anchors.centerIn: parent; text: Lingua.t("Suggerimento"); color: wp.text; font.pixelSize: 12 }
         }
     }
 }

@@ -1,12 +1,26 @@
 {
     "KPackageStructure": "Plasma/Wallpaper",
     "KPlugin": {
-        "Authors": [{ "Name": "Cristiano Fareri" }],
-        "Description": "Lo sfondo di sempre, ma vivo: si muove piano e segue il meteo (Mocha OS)",
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Description": "Your usual wallpaper, but alive: it moves gently and follows the weather (Mocha OS)",
+        "Description[it]": "Lo sfondo di sempre, ma vivo: si muove piano e segue il meteo (Mocha OS)",
+        "Description[es]": "El fondo de siempre, pero vivo: se mueve despacio y sigue el tiempo (Mocha OS)",
+        "Description[de]": "Der gewohnte Hintergrund, aber lebendig: Er bewegt sich sanft und folgt dem Wetter (Mocha OS)",
+        "Description[fr]": "Votre fond habituel, mais vivant : il bouge doucement et suit la météo (Mocha OS)",
+        "Description[pt_BR]": "O papel de parede de sempre, mas vivo: move-se devagar e acompanha o clima (Mocha OS)",
         "Icon": "preferences-desktop-wallpaper",
         "Id": "org.cristiano.mochavivo",
         "License": "GPL-3.0+",
-        "Name": "Sfondo vivo (Mocha OS)",
+        "Name": "Live wallpaper (Mocha OS)",
+        "Name[it]": "Sfondo vivo (Mocha OS)",
+        "Name[es]": "Fondo vivo (Mocha OS)",
+        "Name[de]": "Lebendiger Hintergrund (Mocha OS)",
+        "Name[fr]": "Fond vivant (Mocha OS)",
+        "Name[pt_BR]": "Papel de parede vivo (Mocha OS)",
         "Version": "1.0"
     },
     "X-KDE-ParentApp": "org.kde.plasmashell"

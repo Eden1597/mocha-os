@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Telefono
-Keywords=ponte;telefono;iphone;android;foto;condividi;file;qr;telecomando;airdrop;
-Comment=Foto, file, link e telecomando fra il telefono e questo PC, senza app
+Name=Phone
+Name[it]=Telefono
+Name[es]=Teléfono
+Name[de]=Telefon
+Name[fr]=Téléphone
+Name[pt_BR]=Telefone
+Keywords=bridge;phone;iphone;android;photos;share;files;qr;remote;airdrop;
+Keywords[it]=ponte;telefono;iphone;android;foto;condividi;file;qr;telecomando;airdrop;
+Keywords[es]=puente;teléfono;iphone;android;fotos;compartir;archivos;qr;mando;airdrop;
+Keywords[de]=brücke;telefon;handy;iphone;android;fotos;teilen;dateien;qr;fernbedienung;airdrop;
+Keywords[fr]=pont;téléphone;iphone;android;photos;partager;fichiers;qr;télécommande;airdrop;
+Keywords[pt_BR]=ponte;celular;telefone;iphone;android;fotos;compartilhar;arquivos;qr;controle remoto;airdrop;
+Comment=Photos, files, links and remote control between your phone and this PC, with no app
+Comment[it]=Foto, file, link e telecomando fra il telefono e questo PC, senza app
+Comment[es]=Fotos, archivos, enlaces y mando entre el teléfono y este PC, sin apps
+Comment[de]=Fotos, Dateien, Links und Fernbedienung zwischen Telefon und diesem PC, ganz ohne App
+Comment[fr]=Photos, fichiers, liens et télécommande entre le téléphone et ce PC, sans appli
+Comment[pt_BR]=Fotos, arquivos, links e controle remoto entre o celular e este PC, sem app
 Icon=mochaglass-ponte
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py telefono
 Categories=Utility;Qt;KDE;
@@ -10,6 +25,11 @@ X-MochaGlass=true
 Actions=foto;
 
 [Desktop Action foto]
-Name=Foto dell'iPhone
+Name=iPhone photos
+Name[it]=Foto dell'iPhone
+Name[es]=Fotos del iPhone
+Name[de]=iPhone-Fotos
+Name[fr]=Photos de l'iPhone
+Name[pt_BR]=Fotos do iPhone
 Icon=mochaglass-foto-iphone
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py foto-iphone

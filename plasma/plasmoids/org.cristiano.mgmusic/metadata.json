@@ -1,15 +1,31 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "Multimedia",
-    "Description": "Lettore a vetro: copertina, titolo e comandi; si colora con la copertina",
-    "Icon": "media-album-cover",
-    "Id": "org.cristiano.mgmusic",
-    "Name": "Musica (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later",
-    "FormFactors": ["desktop"]
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "Multimedia",
+        "Description": "Glass player: cover, title and controls; it takes its color from the cover",
+        "Description[it]": "Lettore a vetro: copertina, titolo e comandi; si colora con la copertina",
+        "Description[es]": "Reproductor de cristal: portada, título y controles; toma el color de la portada",
+        "Description[de]": "Player aus Glas: Cover, Titel und Steuerung; er färbt sich nach dem Cover",
+        "Description[fr]": "Lecteur en verre : pochette, titre et commandes ; il prend la couleur de la pochette",
+        "Description[pt_BR]": "Player em vidro: capa, título e controles; ganha a cor da capa",
+        "Icon": "media-album-cover",
+        "Id": "org.cristiano.mgmusic",
+        "Name": "Music (Mocha OS)",
+        "Name[it]": "Musica (Mocha OS)",
+        "Name[es]": "Música (Mocha OS)",
+        "Name[de]": "Musik (Mocha OS)",
+        "Name[fr]": "Musique (Mocha OS)",
+        "Name[pt_BR]": "Música (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later",
+        "FormFactors": [
+            "desktop"
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

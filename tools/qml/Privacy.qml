@@ -2,13 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // Pillola privacy in alto al centro: chi usa microfono/webcam. Sparisce da sola quando smettono.
 Window {
     id: win
     width: pill.implicitWidth + 24; height: 64
     color: "transparent"
-    title: "Privacy"
+    title: Lingua.t("Privacy")
     LayerShell.Window.scope: "mochaglass-privacy"
     LayerShell.Window.wantsToBeOnActiveScreen: true
     LayerShell.Window.layer: LayerShell.Window.LayerOverlay
@@ -56,12 +57,12 @@ Window {
                 size: 13
                 text: {
                     let who = win.st.cam.concat(win.st.mic.filter(a => win.st.cam.indexOf(a) < 0))
-                    let what = win.cam && win.mic ? "webcam e microfono" : win.cam ? "webcam" : "microfono"
-                    return (who.slice(0, 2).join(", ") || "Un'app") + " · " + what + (win.st.muted && win.mic ? " (muto)" : "")
+                    let what = win.cam && win.mic ? Lingua.t("webcam e microfono") : win.cam ? "webcam" : "microfono"
+                    return (win.st.muted && win.mic ? Lingua.t("%1 · %2 (muto)", who.slice(0, 2).join(", ") || Lingua.t("Un'app"), what) : ("" + (who.slice(0, 2).join(", ") || Lingua.t("Un'app")) + " · " + what))
                 }
             }
             Rectangle { visible: win.mic; width: 1; height: 18; color: Qt.rgba(1, 1, 1, 0.15) }
-            Txt { visible: win.mic; text: win.st.muted ? "Riattiva" : "Silenzia"; size: 13; color: Theme.accent; font.weight: Font.DemiBold }
+            Txt { visible: win.mic; text: win.st.muted ? Lingua.t("Riattiva") : Lingua.t("Silenzia"); size: 13; color: Theme.accent; font.weight: Font.DemiBold }
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                     onClicked: { if (win.mic) { api.toggleMic(); win.st = api.state() } else api.settings() } }

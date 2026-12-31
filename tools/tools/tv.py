@@ -20,6 +20,8 @@ from PySide6.QtCore import QObject, Property, Signal, Slot
 import core
 import steamlib
 from tools import catalogo, piattaforme
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 VIDEO_EXT = (".mp4", ".mkv", ".webm", ".avi", ".mov", ".m4v")
 TV_DIR = os.path.join(core.HOME, ".local/share/mochaglass-tv")
@@ -31,13 +33,13 @@ TV_UA = ("Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, li
 # siti di streaming: solo nome e un colore (niente loghi).
 # drm=True: servono Widevine (si guardano in Mocha TV se il modulo c'è, altrimenti nella finestra TV di Firefox)
 STREAMING = [
-    {"id": "https://www.youtube.com/tv", "name": "YouTube", "sub": "Versione TV, con le frecce", "tint": "#f38ba8", "ua": "tv", "zoom": 1.0},
-    {"id": "https://www.netflix.com", "name": "Netflix", "sub": "Film e serie", "tint": "#eba0ac", "drm": True, "ua": "chrome", "zoom": 1.25},
-    {"id": "https://www.primevideo.com", "name": "Prime Video", "sub": "Film e serie", "tint": "#74c7ec", "drm": True, "ua": "chrome", "zoom": 1.25},
-    {"id": "https://www.disneyplus.com", "name": "Disney+", "sub": "Film e serie", "tint": "#b4befe", "drm": True, "ua": "chrome", "zoom": 1.25},
-    {"id": "https://www.raiplay.it", "name": "RaiPlay", "sub": "TV italiana", "tint": "#89b4fa", "zoom": 1.4},
-    {"id": "https://www.mediasetinfinity.mediaset.it", "name": "Mediaset Infinity", "sub": "TV italiana", "tint": "#94e2d5", "drm": True, "ua": "chrome", "zoom": 1.25},
-    {"id": "https://www.twitch.tv", "name": "Twitch", "sub": "Dirette", "tint": "#cba6f7", "zoom": 1.4},
+    {"id": "https://www.youtube.com/tv", "name": "YouTube", "sub": trad("Versione TV, con le frecce"), "tint": "#f38ba8", "ua": "tv", "zoom": 1.0},
+    {"id": "https://www.netflix.com", "name": "Netflix", "sub": trad("Film e serie"), "tint": "#eba0ac", "drm": True, "ua": "chrome", "zoom": 1.25},
+    {"id": "https://www.primevideo.com", "name": "Prime Video", "sub": trad("Film e serie"), "tint": "#74c7ec", "drm": True, "ua": "chrome", "zoom": 1.25},
+    {"id": "https://www.disneyplus.com", "name": "Disney+", "sub": trad("Film e serie"), "tint": "#b4befe", "drm": True, "ua": "chrome", "zoom": 1.25},
+    {"id": "https://www.raiplay.it", "name": "RaiPlay", "sub": trad("TV italiana"), "tint": "#89b4fa", "zoom": 1.4},
+    {"id": "https://www.mediasetinfinity.mediaset.it", "name": "Mediaset Infinity", "sub": trad("TV italiana"), "tint": "#94e2d5", "drm": True, "ua": "chrome", "zoom": 1.25},
+    {"id": "https://www.twitch.tv", "name": "Twitch", "sub": trad("Dirette"), "tint": "#cba6f7", "zoom": 1.4},
 ]
 FF_PROFILE = os.path.join(TV_DIR, "firefox")
 FF_PREFS = {
@@ -77,7 +79,7 @@ def widevine_offer():
     xml = urllib.request.urlopen(url, timeout=20).read().decode()
     m = re.search(r'<addon id="gmp-widevinecdm"([^>]*)>', xml)
     if not m:
-        raise RuntimeError("il servizio di Mozilla non indica nessun pacchetto Widevine")
+        raise RuntimeError(trad("il servizio di Mozilla non indica nessun pacchetto Widevine"))
     attrs = dict(re.findall(r'(\w+)="([^"]*)"', m.group(1)))
     return {"url": attrs["URL"], "size": int(attrs["size"]), "sha512": attrs["hashValue"], "version": attrs["version"]}
 
@@ -99,19 +101,19 @@ def install_widevine(log=print):
     log("Widevine %s · %.1f MB · %s" % (offer["version"], offer["size"] / 1e6, offer["url"].split("/")[2]))
     data = urllib.request.urlopen(offer["url"], timeout=120).read()
     if len(data) != offer["size"] or hashlib.sha512(data).hexdigest() != offer["sha512"]:
-        raise RuntimeError("il file scaricato non corrisponde alla firma pubblicata: non lo installo")
+        raise RuntimeError(trad("il file scaricato non corrisponde alla firma pubblicata: non lo installo"))
     dest = os.path.join(WIDEVINE_DIR, offer["version"])
     tmp = dest + ".tmp"
     with zipfile.ZipFile(io.BytesIO(crx_payload(data))) as z:
         names = z.namelist()
         if "_platform_specific/linux_x64/libwidevinecdm.so" not in names:
-            raise RuntimeError("il pacchetto non contiene il modulo per Linux")
+            raise RuntimeError(trad("il pacchetto non contiene il modulo per Linux"))
         z.extractall(tmp)
     if os.path.exists(dest):
         import shutil
         shutil.rmtree(dest)
     os.replace(tmp, dest)
-    log("Installato in " + dest)
+    log(trad("Installato in ") + dest)
     return dest
 
 
@@ -492,7 +494,7 @@ class Api(QObject):
                 self.widevineStato.emit("pronto", "")
             except Exception as e:
                 self.log("widevine: %s" % e)
-                self.widevineStato.emit("errore", "Non riesco a scaricarlo: controlla la connessione e riprova")
+                self.widevineStato.emit("errore", trad("Non riesco a scaricarlo: controlla la connessione e riprova"))
         self._bg(run)
 
     @Slot()
@@ -634,7 +636,7 @@ class Api(QObject):
             try:
                 self.linkAnalizzato.emit(link, piattaforme.analizza(link), "")
             except Exception as e:
-                self.linkAnalizzato.emit(link, {}, str(e) if isinstance(e, ValueError) else "Non riesco a leggere questo link")
+                self.linkAnalizzato.emit(link, {}, str(e) if isinstance(e, ValueError) else trad("Non riesco a leggere questo link"))
         self._bg(run)
 
     @Slot("QVariant", str)
@@ -662,8 +664,8 @@ class Api(QObject):
     @staticmethod
     def _errore(e):
         if isinstance(e, PermissionError):
-            return "La chiave TMDB non funziona più: inseriscine una nuova"
-        return "Non riesco a raggiungere TMDB: controlla la connessione"
+            return trad("La chiave TMDB non funziona più: inseriscine una nuova")
+        return trad("Non riesco a raggiungere TMDB: controlla la connessione")
 
     @Slot(str)
     def cerca(self, testo):
@@ -687,16 +689,16 @@ class Api(QObject):
     def salvaChiave(self, key):
         key = key.strip()
         if not catalogo.valid_shape(key):
-            self.chiaveProvata.emit(False, "Non sembra una chiave TMDB: copia la «Chiave API» o il «Token di lettura»")
+            self.chiaveProvata.emit(False, trad("Non sembra una chiave TMDB: copia la «Chiave API» o il «Token di lettura»"))
             return
 
         def run():
             if catalogo.check_key(key):
                 catalogo.save_key(key)
                 self.keyChanged.emit()
-                self.chiaveProvata.emit(True, "Chiave salvata")
+                self.chiaveProvata.emit(True, trad("Chiave salvata"))
             else:
-                self.chiaveProvata.emit(False, "TMDB non accetta questa chiave")
+                self.chiaveProvata.emit(False, trad("TMDB non accetta questa chiave"))
         self._bg(run)
 
     @Slot(str)
@@ -717,7 +719,7 @@ class Api(QObject):
         gs = steamlib.games()
         gs = [g for g in gs if g["installed"]] + [g for g in gs if not g["installed"]]
         self._games = [{"id": str(g["appid"]), "name": g["name"], "cover": g["cover"], "hero": g["hero"],
-                        "sub": "Da installare" if not g["installed"] else "Gioco"} for g in gs[:40]]
+                        "sub": trad("Da installare") if not g["installed"] else trad("Gioco")} for g in gs[:40]]
         self._videos = videos()
         self._widevine = widevine_path()
         self._recent = core.load_json(RECENT, [])
@@ -844,22 +846,22 @@ class Api(QObject):
     def _rows(self):
         rows = []
         if self._games:
-            rows.append({"key": "giochi", "title": "Giochi", "items": self._games})
-        rows.append({"key": "web", "title": "Guarda", "items": [
-            {"id": "cerca", "name": "Cerca un film o una serie", "sub": "Ti dico dove guardarlo", "tint": "#f9e2af",
+            rows.append({"key": "giochi", "title": trad("Giochi"), "items": self._games})
+        rows.append({"key": "web", "title": trad("Guarda"), "items": [
+            {"id": "cerca", "name": trad("Cerca un film o una serie"), "sub": trad("Ti dico dove guardarlo"), "tint": "#f9e2af",
              "cerca": True}] + self.streaming() + [
-            {"id": "aggiungi", "name": "Aggiungi o togli piattaforme" if piattaforme.elenco() else "Aggiungi una piattaforma",
-             "sub": "Basta il link: anche il tuo server di casa",
+            {"id": "aggiungi", "name": trad("Aggiungi o togli piattaforme") if piattaforme.elenco() else trad("Aggiungi una piattaforma"),
+             "sub": trad("Basta il link: anche il tuo server di casa"),
              "tint": "#a6adc8", "aggiungi": True}]})
         if self._videos:
-            rows.append({"key": "video", "title": "I tuoi video", "items": self._videos})
+            rows.append({"key": "video", "title": trad("I tuoi video"), "items": self._videos})
         rows.append({"key": "sistema", "title": "Mocha", "items": [
-            {"id": "telefono", "name": "Usa il telefono", "sub": "Telecomando e tastiera, senza app", "tint": "#b4befe", "telefono": True},
-            {"id": "bigpicture", "name": "Steam a tutto schermo", "sub": "Big Picture", "tint": "#a6e3a1"},
-            {"id": "gioco", "name": "Modalità gioco", "sub": "Niente notifiche, massime prestazioni", "tint": "#f9e2af"},
-            {"id": "musica", "name": "Musica", "sub": "Pausa / riprendi", "tint": "#fab387"},
-            {"id": "volume", "name": "Volume", "sub": "Mixer", "tint": "#89dceb"},
-            {"id": "spegni", "name": "Spegni", "sub": "Spegni o riavvia", "tint": "#f38ba8"},
+            {"id": "telefono", "name": trad("Usa il telefono"), "sub": trad("Telecomando e tastiera, senza app"), "tint": "#b4befe", "telefono": True},
+            {"id": "bigpicture", "name": trad("Steam a tutto schermo"), "sub": "Big Picture", "tint": "#a6e3a1"},
+            {"id": "gioco", "name": trad("Modalità gioco"), "sub": trad("Niente notifiche, massime prestazioni"), "tint": "#f9e2af"},
+            {"id": "musica", "name": trad("Musica"), "sub": trad("Pausa / riprendi"), "tint": "#fab387"},
+            {"id": "volume", "name": trad("Volume"), "sub": "Mixer", "tint": "#89dceb"},
+            {"id": "spegni", "name": trad("Spegni"), "sub": trad("Spegni o riavvia"), "tint": "#f38ba8"},
         ]})
         return rows
 
@@ -869,7 +871,7 @@ class Api(QObject):
             s = dict(s)
             s["embed"] = not s.get("drm") or bool(self._widevine)
             if not s["embed"]:
-                s["sub"] += " · da attivare"
+                s["sub"] += trad(" · da attivare")
             out.append(s)
         return out
 
@@ -879,7 +881,7 @@ class Api(QObject):
         by = {(r["key"], it["id"]): it for r in rows for it in r["items"]}
         recent = [dict(by[(r["row"], r["id"])], row=r["row"]) for r in self._recent if (r["row"], r["id"]) in by]
         if recent:
-            rows.insert(0, {"key": "recenti", "title": "Recenti", "items": recent})
+            rows.insert(0, {"key": "recenti", "title": trad("Recenti"), "items": recent})
         return rows
 
     @Property(bool, constant=True)
@@ -927,7 +929,7 @@ class Api(QObject):
                 fh.write("user_pref(%s, %s);\n" % (json.dumps(k), json.dumps(v)))
         self.ff = subprocess.Popen(["firefox", "--new-instance", "--profile", FF_PROFILE, "--kiosk", url],
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-        self._external = next((s["name"] for s in STREAMING if s["id"] == url), "il sito")
+        self._external = next((s["name"] for s in STREAMING if s["id"] == url), trad("il sito"))
         self.externalChanged.emit()
         from PySide6.QtCore import QTimer
         self.watch = QTimer(self)
@@ -1018,7 +1020,7 @@ def main(cmd, args):
     if args and args[0] in ("widevine", "stato"):
         if args[0] == "stato":
             p = widevine_path()
-            print("Widevine:", p or "non installato")
+            print("Widevine:", p or trad("non installato"))
             return 0
         try:
             install_widevine()

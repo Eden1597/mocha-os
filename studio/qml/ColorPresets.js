@@ -1,8 +1,9 @@
 .pragma library
+.import "Lingua.js" as Lingua
 // Preset di colore con nome: stessa logica di presets_color.py (lì ci sono i test).
 var NAMES = ["accento", "rosso", "pesca", "giallo", "verde", "salvia", "azzurro", "blu", "lilla", "rosa", "bianco"]
-var LABELS = { accento: "Accento", rosso: "Rosso", pesca: "Pesca", giallo: "Giallo", verde: "Verde", salvia: "Salvia",
-               azzurro: "Azzurro", blu: "Blu", lilla: "Lilla", rosa: "Rosa", bianco: "Bianco" }
+var LABELS = { accento: Lingua.t("Accento"), rosso: Lingua.t("Rosso"), pesca: Lingua.t("Pesca"), giallo: Lingua.t("Giallo"), verde: Lingua.t("Verde"), salvia: Lingua.t("Salvia"),
+               azzurro: Lingua.t("Azzurro"), blu: Lingua.t("Blu"), lilla: Lingua.t("Lilla"), rosa: Lingua.t("Rosa"), bianco: Lingua.t("Bianco") }
 var TINTS = { rosso: "#f38ba8", pesca: "#fab387", giallo: "#f9e2af", verde: "#a6e3a1", salvia: "#a9c5a0",
               azzurro: "#89dceb", blu: "#89b4fa", lilla: "#cba6f7", rosa: "#f5c2e7", bianco: "#cdd6f4" }
 var DARK_BASE = "#11111b"

@@ -20,6 +20,7 @@
  "kwin/scripts/mochaglass-screentime": ".local/share/kwin/scripts/mochaglass-screentime",
  "kwin/scripts/mochaglass-scuoti": ".local/share/kwin/scripts/mochaglass-scuoti",
  "kwin/tabbox/mochaglass": ".local/share/kwin/tabbox/mochaglass",
+ "lingue": ".local/share/mochaglass-lingue",
  "lockscreen": ".local/share/mochaglass-lockscreen",
  "login": ".local/share/mochaglass-login",
  "modes": ".local/share/mochaglass-modes",

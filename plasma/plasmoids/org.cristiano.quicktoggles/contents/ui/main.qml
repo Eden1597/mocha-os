@@ -8,11 +8,12 @@ import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.notificationmanager as NotificationManager
+import "Lingua.js" as Lingua
 
 PlasmoidItem {
     id: root
     // clic destro › Personalizza: prende il posto di «Configura…» di Plasma
-    PlasmaCore.Action { id: mochaConfigura; text: "Personalizza…"; icon.name: "configure"; onTriggered: mochaApri.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Impostazioni rapide\" #" + Date.now()) }
+    PlasmaCore.Action { id: mochaConfigura; text: Lingua.t("Personalizza…"); icon.name: "configure"; onTriggered: mochaApri.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Impostazioni rapide\" #" + Date.now()) }
     P5Support.DataSource { id: mochaApri; engine: "executable"; onNewData: (s) => disconnectSource(s) }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mochaConfigura) }
 
@@ -63,7 +64,7 @@ PlasmoidItem {
     readonly property bool btOn: st.bt === "on"
     readonly property bool nightOn: st.night === "true"
     readonly property bool dayOn: st.day === "on"
-    readonly property var dayNames: ({ alba: "Alba", giorno: "Giorno", tramonto: "Tramonto", notte: "Notte" })
+    readonly property var dayNames: ({ alba: Lingua.t("Alba"), giorno: Lingua.t("Giorno"), tramonto: Lingua.t("Tramonto"), notte: Lingua.t("Notte") })
     readonly property var dayIcons: ({ alba: "weather-few-clouds", giorno: "weather-clear", tramonto: "weather-few-clouds-night", notte: "weather-clear-night" })
     readonly property bool cafOn: st.caf === "on"
     readonly property bool vpnOn: st.vpn === "on"
@@ -89,11 +90,11 @@ PlasmoidItem {
     readonly property bool dndOn: !isNaN(notifSettings.notificationsInhibitedUntil) && notifSettings.notificationsInhibitedUntil > now
 
     readonly property var profiles: ["power-saver", "balanced", "performance"]
-    readonly property var profileNames: ({ "power-saver": "Risparmio", "balanced": "Bilanciato", "performance": "Prestazioni" })
+    readonly property var profileNames: ({ "power-saver": Lingua.t("Risparmio"), "balanced": Lingua.t("Bilanciato"), "performance": Lingua.t("Prestazioni") })
     readonly property var profileIcons: ({ "power-saver": "battery-profile-powersave", "balanced": "speedometer", "performance": "battery-profile-performance" })
 
-    toolTipMainText: "Impostazioni rapide"
-    toolTipSubText: (cavoStaccato ? "Cavo di rete scollegato" : soloCavo ? "Rete via cavo" : wifiOn ? (st.ssid || "Wi‑Fi attivo") : "Wi‑Fi spento") + " · Volume " + volPct + "%"
+    toolTipMainText: Lingua.t("Impostazioni rapide")
+    toolTipSubText: Lingua.t("%1 · Volume %2%", cavoStaccato ? Lingua.t("Cavo di rete scollegato") : soloCavo ? Lingua.t("Rete via cavo") : wifiOn ? (st.ssid || Lingua.t("Wi‑Fi attivo")) : Lingua.t("Wi‑Fi spento"), volPct)
     Plasmoid.icon: "preferences-system"
     preferredRepresentation: compactRepresentation
 
@@ -137,7 +138,7 @@ PlasmoidItem {
     }
     function ago(d) {
         const m = Math.round((new Date() - d) / 60000)
-        return m < 1 ? "ora" : m < 60 ? m + " min" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " g"
+        return m < 1 ? "ora" : m < 60 ? Lingua.t("%1 min", m) : m < 1440 ? Math.round(m / 60) + " h" : Lingua.t("%1 g", Math.round(m / 1440))
     }
     // il testo delle notifiche va a Mocha AI solo quando premi «Riassumi»
     function summarizeNotifications() {
@@ -150,7 +151,7 @@ PlasmoidItem {
             lines.push("- " + app + ": " + sum + (body ? " — " + body : ""))
         }
         root.aperto = false
-        act("mt", "chiedi", "Riassumi in poche righe queste notifiche, raggruppate per importanza, e dimmi se c'è qualcosa da fare:\n" + lines.join("\n"))
+        act("mt", "chiedi", Lingua.t("Riassumi in poche righe queste notifiche, raggruppate per importanza, e dimmi se c'è qualcosa da fare:\n%1", lines.join("\n")))
     }
 
     P5Support.DataSource {
@@ -550,14 +551,14 @@ PlasmoidItem {
         Colonnina {
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
             width: root.colonna; accent: root.accent; scelta: root.page
-            voci: [{ id: "comandi", nome: "Comandi", icona: "configure" }]
-                .concat(root.cfg.showPhone ? [{ id: "telefono", nome: "Telefono", icona: "smartphone-symbolic", conto: root.telNuovi }] : [])
-                .concat([{ id: "notifiche", nome: "Notifiche", icona: "notifications-symbolic", conto: avvisi.count },
+            voci: [{ id: "comandi", nome: Lingua.t("Comandi"), icona: "configure" }]
+                .concat(root.cfg.showPhone ? [{ id: "telefono", nome: Lingua.t("Telefono"), icona: "smartphone-symbolic", conto: root.telNuovi }] : [])
+                .concat([{ id: "notifiche", nome: Lingua.t("Notifiche"), icona: "notifications-symbolic", conto: avvisi.count },
                          { id: "studio", nome: "Mocha Studio", icona: "draw-brush", giu: true, azione: true },
-                         { id: "ai", nome: "Mocha AI (Windows + X)", icona: "mochaglass-ai-symbolic", giu: true, azione: true },
-                         { id: "impostazioni", nome: "Impostazioni (Windows + I)", icona: "preferences-system-symbolic", giu: true, azione: true },
-                         { id: "blocca", nome: "Blocca", icona: "system-lock-screen", giu: true, azione: true },
-                         { id: "spegni", nome: "Spegni o esci", icona: "system-shutdown", giu: true, azione: true }])
+                         { id: "ai", nome: Lingua.t("Mocha AI (Windows + X)"), icona: "mochaglass-ai-symbolic", giu: true, azione: true },
+                         { id: "impostazioni", nome: Lingua.t("Impostazioni (Windows + I)"), icona: "preferences-system-symbolic", giu: true, azione: true },
+                         { id: "blocca", nome: Lingua.t("Blocca"), icona: "system-lock-screen", giu: true, azione: true },
+                         { id: "spegni", nome: Lingua.t("Spegni o esci"), icona: "system-shutdown", giu: true, azione: true }])
             onPremuta: id => {
                 const fai = { studio: ["studio"], ai: ["mt", "chiedi"], impostazioni: ["mt", "impostazioni"], blocca: ["lock"], spegni: ["power"] }[id]
                 if (!fai) { root.page = id; scorri.contentY = 0; return }
@@ -585,11 +586,11 @@ PlasmoidItem {
                 visible: root.sv("showTitle", true)
                 spacing: 0
                 PC3.Label { Layout.fillWidth: true; elide: Text.ElideRight; font.pixelSize: Math.round(24 * root.sv("titleScale", 1.15) / 1.15); font.weight: Font.Bold
-                            text: ({ telefono: "Telefono", notifiche: "Notifiche" })[root.page] || "Impostazioni rapide" }
-                PC3.Label { readonly property string d: clock.now.toLocaleDateString(Qt.locale("it_IT"), "dddd d MMMM")
+                            text: ({ telefono: Lingua.t("Telefono"), notifiche: Lingua.t("Notifiche") })[root.page] || Lingua.t("Impostazioni rapide") }
+                PC3.Label { readonly property string d: clock.now.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("dddd d MMMM"))
                             Layout.fillWidth: true; elide: Text.ElideRight; opacity: 0.7; font.pixelSize: 13; font.features: { "tnum": 1 }
-                            text: root.page === "notifiche" ? (avvisi.count === 0 ? "Nessuna da leggere" : avvisi.count === 1 ? "1 da leggere" : avvisi.count + " da leggere")
-                                : root.page === "telefono" ? (!root.telC ? "Non ancora collegato" : root.telQui ? "Collegato" : "Lontano o con il Bluetooth spento")
+                            text: root.page === "notifiche" ? (avvisi.count === 0 ? Lingua.t("Nessuna da leggere") : avvisi.count === 1 ? Lingua.t("1 da leggere") : Lingua.t("%1 da leggere", avvisi.count))
+                                : root.page === "telefono" ? (!root.telC ? Lingua.t("Non ancora collegato") : root.telQui ? Lingua.t("Collegato") : Lingua.t("Lontano o con il Bluetooth spento"))
                                 : d.charAt(0).toUpperCase() + d.slice(1) + ", " + Qt.formatTime(clock.now, "HH:mm") }
                 Timer { id: clock; property date now: new Date(); interval: 1000; running: root.aperto; repeat: true; triggeredOnStart: true; onTriggered: now = new Date() }
             }
@@ -597,16 +598,16 @@ PlasmoidItem {
             Protagonista {
                 visible: root.page === "comandi" && root.cfg.showVolume
                 accent: root.accent
-                sopra: "Volume"; titolo: root.volMuted ? "Muto" : volSl.shown + "%"
-                azioni: [{ nome: root.volMuted ? "Riattiva l'audio" : "Muto", fai: () => root.act("mute") },
-                         { nome: "Uscita audio", fai: () => { root.aperto = false; root.act("open", "kcm_pulseaudio") } }]
-                SliderRow { id: volSl; nome: "Volume"; inverso: true; Layout.topMargin: 6
+                sopra: Lingua.t("Volume"); titolo: root.volMuted ? Lingua.t("Muto") : volSl.shown + "%"
+                azioni: [{ nome: root.volMuted ? Lingua.t("Riattiva l'audio") : Lingua.t("Muto"), fai: () => root.act("mute") },
+                         { nome: Lingua.t("Uscita audio"), fai: () => { root.aperto = false; root.act("open", "kcm_pulseaudio") } }]
+                SliderRow { id: volSl; nome: Lingua.t("Volume"); inverso: true; Layout.topMargin: 6
                             icon: root.volMuted ? "audio-volume-muted" : root.volPct > 66 ? "audio-volume-high" : root.volPct > 33 ? "audio-volume-medium" : "audio-volume-low"
                             dim: root.volMuted; value: root.volPct
-                            onMoved: v => { root.setLocal("vol", "Volume: " + (v / 100)); volTimer.v = v; volTimer.restart() }
+                            onMoved: v => { root.setLocal("vol", Lingua.t("Volume: %1", v / 100)); volTimer.v = v; volTimer.restart() }
                             onIconClicked: root.act("mute") }
             }
-            SliderRow { nome: "Luminosità"; visible: root.page === "comandi" && root.cfg.showBrightness; icon: "brightness-high"; value: root.briPct
+            SliderRow { nome: Lingua.t("Luminosità"); visible: root.page === "comandi" && root.cfg.showBrightness; icon: "brightness-high"; value: root.briPct
                         onMoved: v => { root.setLocal("bri", String(v * 100)); briTimer.v = v; briTimer.restart() } }
             Timer { id: volTimer; property int v; interval: 60; onTriggered: root.act("vol", v) }
             Timer { id: briTimer; property int v; interval: 350; onTriggered: root.act("bri", v) }
@@ -619,46 +620,46 @@ PlasmoidItem {
                 rowSpacing: root.sv("tileGap", 10)
 
                 Tile { visible: root.cfg.showWifi && !root.soloCavo; active: root.wifiOn; icon: "network-wireless"; title: "Wi‑Fi"; kcm: "kcm_networkmanagement"
-                       subtitle: root.wifiOn ? (root.st.ssid || "Non connesso") : "Spento"
+                       subtitle: root.wifiOn ? (root.st.ssid || Lingua.t("Non connesso")) : Lingua.t("Spento")
                        onToggled: { root.setLocal("wifi", root.wifiOn ? "disabled" : "enabled"); root.act("wifi", root.wifiOn ? "on" : "off") } }
                 Tile { visible: root.cfg.showBluetooth && root.st.btc !== "no"; active: root.btOn; icon: "network-bluetooth"; title: "Bluetooth"; kcm: "kcm_bluetooth"
-                       subtitle: root.btOn ? (root.st.btdev || "Acceso") : "Spento"
+                       subtitle: root.btOn ? (root.st.btdev || Lingua.t("Acceso")) : Lingua.t("Spento")
                        onToggled: { root.setLocal("bt", root.btOn ? "off" : "on"); root.act("bt", root.btOn ? "on" : "off") } }
-                Tile { visible: root.cfg.showDnd; active: root.dndOn; icon: root.dndOn ? "notifications-disabled" : "notifications"; title: "Non disturbare"; kcm: "kcm_notifications"
-                       subtitle: root.dndOn ? "Attivo" : "Disattivato"
+                Tile { visible: root.cfg.showDnd; active: root.dndOn; icon: root.dndOn ? "notifications-disabled" : "notifications"; title: Lingua.t("Non disturbare"); kcm: "kcm_notifications"
+                       subtitle: root.dndOn ? Lingua.t("Attivo") : Lingua.t("Disattivato")
                        onToggled: root.setDnd(!root.dndOn) }
-                Tile { visible: root.cfg.showNight; active: root.nightOn; icon: "redshift-status-on"; title: "Luce notturna"; kcm: "kcm_nightlight"
-                       subtitle: root.nightOn ? "Programmata" : "Spenta"
+                Tile { visible: root.cfg.showNight; active: root.nightOn; icon: "redshift-status-on"; title: Lingua.t("Luce notturna"); kcm: "kcm_nightlight"
+                       subtitle: root.nightOn ? Lingua.t("Programmata") : Lingua.t("Spenta")
                        onToggled: { root.setLocal("night", root.nightOn ? "false" : "true"); root.act("night", root.nightOn ? "true" : "false") } }
-                Tile { visible: root.cfg.showDay !== false; active: root.dayOn; icon: root.dayIcons[root.st.dayphase] || "weather-clear"; title: "Giornata"
-                       subtitle: !root.dayOn ? "Sfondi di sempre"
-                               : root.st.daylock ? (root.dayNames[root.st.dayphase] || "—") + " (fisso)"
-                               : root.st.dayphase === "notte" || root.st.dayphase === "alba" ? "Alba alle " + root.st.dayrise : "Buio dalle " + root.st.dayset
+                Tile { visible: root.cfg.showDay !== false; active: root.dayOn; icon: root.dayIcons[root.st.dayphase] || "weather-clear"; title: Lingua.t("Giornata")
+                       subtitle: !root.dayOn ? Lingua.t("Sfondi di sempre")
+                               : root.st.daylock ? Lingua.t("%1 (fisso)", root.dayNames[root.st.dayphase] || "—")
+                               : root.st.dayphase === "notte" || root.st.dayphase === "alba" ? Lingua.t("Alba alle %1", root.st.dayrise) : Lingua.t("Buio dalle %1", root.st.dayset)
                        onToggled: { root.setLocal("day", root.dayOn ? "off" : "on"); root.act("day", root.dayOn ? "off" : "on") } }
                 Tile { visible: root.cfg.showDay !== false && !root.dayOn; active: root.st.dayglass === "chiaro"
-                       icon: "edit-opacity-symbolic"; title: "Vetro"
-                       subtitle: root.st.dayglass === "chiaro" ? "Chiaro" : "Scuro"
+                       icon: "edit-opacity-symbolic"; title: Lingua.t("Vetro")
+                       subtitle: root.st.dayglass === "chiaro" ? Lingua.t("Chiaro") : Lingua.t("Scuro")
                        onToggled: { const g = root.st.dayglass === "chiaro" ? "scuro" : "chiaro"; root.setLocal("dayglass", g); root.act("day", "glass", g) } }
                 Tile { visible: root.cfg.showVpn && (root.st.vpnname || "") !== ""; active: root.vpnOn; icon: "network-vpn"; title: "VPN"; kcm: "kcm_networkmanagement"
-                       subtitle: root.vpnOn ? "Connessa" : "Disconnessa"
+                       subtitle: root.vpnOn ? Lingua.t("Connessa") : Lingua.t("Disconnessa")
                        onToggled: { root.setLocal("vpn", root.vpnOn ? "off" : "on"); root.act("vpn", root.vpnOn ? "on" : "off", root.st.vpnname) } }
                 Tile { visible: root.cfg.showProfile; active: root.st.profile === "performance"
-                       icon: root.profileIcons[root.st.profile] || "speedometer"; title: "Energia"; kcm: "kcm_powerdevilprofilesconfig"
+                       icon: root.profileIcons[root.st.profile] || "speedometer"; title: Lingua.t("Energia"); kcm: "kcm_powerdevilprofilesconfig"
                        subtitle: root.profileNames[root.st.profile] || "—"
                        onToggled: {
                            const i = root.profiles.indexOf(root.st.profile)
                            const n = root.profiles[(i + 1) % root.profiles.length]
                            root.setLocal("profile", n); root.act("profile", n)
                        } }
-                Tile { visible: root.cfg.showCaffeine; active: root.cafOn; icon: root.cafOn ? "system-suspend-inhibited" : "system-suspend-uninhibited"; title: "Caffeina"
-                       subtitle: root.cafOn ? "Niente sospensione" : "Spenta"
+                Tile { visible: root.cfg.showCaffeine; active: root.cafOn; icon: root.cafOn ? "system-suspend-inhibited" : "system-suspend-uninhibited"; title: Lingua.t("Caffeina")
+                       subtitle: root.cafOn ? Lingua.t("Niente sospensione") : Lingua.t("Spenta")
                        onToggled: { root.setLocal("caf", root.cafOn ? "off" : "on"); root.act("caf", root.cafOn ? "on" : "off") } }
-                Tile { visible: root.cfg.showMic; active: !root.micMuted; icon: root.micMuted ? "microphone-sensitivity-muted" : "microphone-sensitivity-high"; title: "Microfono"; kcm: "kcm_pulseaudio"
-                       subtitle: root.micMuted ? "Muto" : "Attivo"
+                Tile { visible: root.cfg.showMic; active: !root.micMuted; icon: root.micMuted ? "microphone-sensitivity-muted" : "microphone-sensitivity-high"; title: Lingua.t("Microfono"); kcm: "kcm_pulseaudio"
+                       subtitle: root.micMuted ? Lingua.t("Muto") : Lingua.t("Attivo")
                        onToggled: { root.setLocal("mic", root.micMuted ? "Volume: 1" : "Volume: 1 [MUTED]"); root.act("mic") } }
                 // clic: spegne o riaccende quelli scelti (la prima volta apre la finestra) · freccia o clic destro: i tempi
-                Tile { visible: root.cfg.showPause !== false; active: root.st.ben === "on"; icon: "mochaglass-acqua-symbolic"; title: "Acqua e pause"; kcm: "benessere"
-                       subtitle: root.st.bent || "Spenti"
+                Tile { visible: root.cfg.showPause !== false; active: root.st.ben === "on"; icon: "mochaglass-acqua-symbolic"; title: Lingua.t("Acqua e pause"); kcm: "benessere"
+                       subtitle: root.st.bent || Lingua.t("Spenti")
                        onToggled: { if (!root.st.ben) root.aperto = false; root.act("mt", "benessere", "interruttore") } }
             }
 
@@ -669,10 +670,10 @@ PlasmoidItem {
                 spacing: 4
                 Repeater {
                     // icone simboliche Adwaita per percorso: quelle del tema a questa misura diventano macchie piene
-                    model: [{ id: "concentrazione", label: "Concentrazione", icon: "file:///usr/share/icons/Adwaita/symbolic/actions/view-reveal-symbolic.svg" },
-                            { id: "gioco", label: "Gioco", icon: "file:///usr/share/icons/Adwaita/symbolic/devices/input-gaming-symbolic.svg" },
-                            { id: "presentazione", label: "Presentazione", icon: "file:///usr/share/icons/Adwaita/symbolic/mimetypes/x-office-presentation-symbolic.svg" },
-                            { id: "relax", label: "Relax", icon: "file:///usr/share/icons/Adwaita/symbolic/status/weather-clear-night-symbolic.svg" }]
+                    model: [{ id: "concentrazione", label: Lingua.t("Concentrazione"), icon: "file:///usr/share/icons/Adwaita/symbolic/actions/view-reveal-symbolic.svg" },
+                            { id: "gioco", label: Lingua.t("Gioco"), icon: "file:///usr/share/icons/Adwaita/symbolic/devices/input-gaming-symbolic.svg" },
+                            { id: "presentazione", label: Lingua.t("Presentazione"), icon: "file:///usr/share/icons/Adwaita/symbolic/mimetypes/x-office-presentation-symbolic.svg" },
+                            { id: "relax", label: Lingua.t("Relax"), icon: "file:///usr/share/icons/Adwaita/symbolic/status/weather-clear-night-symbolic.svg" }]
                     ModeButton {
                         required property var modelData
                         icon: modelData.icon; label: modelData.label
@@ -697,8 +698,8 @@ PlasmoidItem {
                     onDropped: d => {
                         const files = (d.urls || []).map(u => decodeURIComponent(String(u).replace("file://", "")))
                         if (!files.length) return
-                        if (root.kcOn) { root.kc("share", ...files); phoneCard.detto = "Mandato" }
-                        else { root.act("mt", "telefono", "manda", ...files); phoneCard.detto = "Preparo i file…" }
+                        if (root.kcOn) { root.kc("share", ...files); phoneCard.detto = Lingua.t("Mandato") }
+                        else { root.act("mt", "telefono", "manda", ...files); phoneCard.detto = Lingua.t("Preparo i file…") }
                         zitto.restart()
                     }
                 }
@@ -711,12 +712,12 @@ PlasmoidItem {
                     spacing: 12
                     Protagonista {
                         accent: root.accent; icona: ""
-                        sopra: root.telC ? (root.telQui ? "Collegato" : "Lontano") : "Telefono"
-                        titolo: drop.containsDrag ? "Rilascia per mandarlo" : phoneCard.detto !== "" ? phoneCard.detto
-                              : !root.telC ? "Collega il telefono" : root.telQui && root.telBat >= 0 ? root.st.telnome + ", " + root.telBat + "%" : root.st.telnome
-                        sotto: !root.telC ? "Messaggi, schermo, foto e file sul PC." : !root.telQui ? "Avvicinalo e accendi il Bluetooth."
-                             : root.kcOn && root.kcCharging ? "In carica. Trascina qui un file per mandarlo." : "Trascina qui un file per mandarlo."
-                        azioni: root.telC ? [{ nome: "Apri Telefono", fai: () => root.telefono() }] : [{ nome: "Collega", fai: () => root.telefono("collega") }]
+                        sopra: root.telC ? (root.telQui ? Lingua.t("Collegato") : Lingua.t("Lontano")) : Lingua.t("Telefono")
+                        titolo: drop.containsDrag ? Lingua.t("Rilascia per mandarlo") : phoneCard.detto !== "" ? phoneCard.detto
+                              : !root.telC ? Lingua.t("Collega il telefono") : root.telQui && root.telBat >= 0 ? root.st.telnome + ", " + root.telBat + "%" : root.st.telnome
+                        sotto: !root.telC ? Lingua.t("Messaggi, schermo, foto e file sul PC.") : !root.telQui ? Lingua.t("Avvicinalo e accendi il Bluetooth.")
+                             : root.kcOn && root.kcCharging ? Lingua.t("In carica. Trascina qui un file per mandarlo.") : Lingua.t("Trascina qui un file per mandarlo.")
+                        azioni: root.telC ? [{ nome: Lingua.t("Apri Telefono"), fai: () => root.telefono() }] : [{ nome: Lingua.t("Collega"), fai: () => root.telefono("collega") }]
                     }
                     // l'ultimo messaggio: un clic apre la conversazione
                     Rectangle {
@@ -729,18 +730,18 @@ PlasmoidItem {
                                 PC3.Label { Layout.fillWidth: true; text: root.st.telda || ""; textFormat: Text.PlainText; elide: Text.ElideRight; font.weight: Font.DemiBold }
                                 PC3.Label { Layout.fillWidth: true; text: root.st.teltesto || ""; textFormat: Text.PlainText; elide: Text.ElideRight; maximumLineCount: 1; opacity: 0.75; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) } } }
                         MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.telefono("--message=" + (root.st.telchiave || "")) }
-                        Premi { nome: "Messaggio di " + (root.st.telda || ""); tinta: root.accent; onPremuto: root.telefono("--message=" + (root.st.telchiave || "")) }
+                        Premi { nome: Lingua.t("Messaggio di %1", root.st.telda || ""); tinta: root.accent; onPremuto: root.telefono("--message=" + (root.st.telchiave || "")) }
                     }
                     RowLayout {
                         visible: root.telC
                         Layout.fillWidth: true
                         spacing: 0
-                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; visible: root.st.telmotore === "si" && root.st.telandroid !== "si"; icon: "dialog-messages"; label: root.telNuovi > 0 ? "Messaggi · " + root.telNuovi : "Messaggi"; onClicked: root.telefono("messaggi") }
-                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; icon: "screen-shared-symbolic"; label: "Schermo"; active: root.padOn
+                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; visible: root.st.telmotore === "si" && root.st.telandroid !== "si"; icon: "dialog-messages"; label: root.telNuovi > 0 ? Lingua.t("Messaggi · %1", root.telNuovi) : Lingua.t("Messaggi"); onClicked: root.telefono("messaggi") }
+                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; icon: "screen-shared-symbolic"; label: Lingua.t("Schermo"); active: root.padOn
                                       onClicked: { if (root.st.telandroid === "si") root.telefono("schermo"); else { root.aperto = false; root.act("pad") } } }
-                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; icon: "document-send"; label: "Manda file"; onClicked: { root.aperto = false; if (root.kcOn) root.kc("share"); else root.act("mt", "telefono", "scegli") } }
-                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; visible: root.kcOn; icon: "find-location-symbolic"; label: "Trova"; onClicked: root.kc("ring") }
-                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; icon: "go-next-symbolic"; label: "Altro"; onClicked: root.telefono() }
+                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; icon: "document-send"; label: Lingua.t("Manda file"); onClicked: { root.aperto = false; if (root.kcOn) root.kc("share"); else root.act("mt", "telefono", "scegli") } }
+                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; visible: root.kcOn; icon: "find-location-symbolic"; label: Lingua.t("Trova"); onClicked: root.kc("ring") }
+                        PhoneButton { Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.maximumWidth: 9999; icon: "go-next-symbolic"; label: Lingua.t("Altro"); onClicked: root.telefono() }
                     }
                 }
             }
@@ -750,7 +751,7 @@ PlasmoidItem {
                 visible: root.page === "notifiche"
                 Layout.fillWidth: true
                 spacing: 6
-                PC3.Label { visible: avvisi.count === 0; text: root.dndOn ? "Non disturbare è acceso: le notifiche arrivano in silenzio." : "Nessuna notifica. Tutto tranquillo."
+                PC3.Label { visible: avvisi.count === 0; text: root.dndOn ? Lingua.t("Non disturbare è acceso: le notifiche arrivano in silenzio.") : Lingua.t("Nessuna notifica. Tutto tranquillo.")
                             opacity: 0.55; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize); Layout.fillWidth: true; wrapMode: Text.WordWrap }
                 Repeater {
                     id: avvisi      // il conto si prende da qui: quello del modello a volte resta a zero
@@ -789,13 +790,13 @@ PlasmoidItem {
                         Premi { z: -1; activeFocusOnTab: !!model.hasDefaultAction && parent.visible; nome: model.summary || model.applicationName || ""; tinta: root.accent; onPremuto: nma.apri() }
                     }
                 }
-                PC3.Label { visible: avvisi.count > 8; text: "e altre " + (avvisi.count - 8) + "…"; opacity: 0.5; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
+                PC3.Label { visible: avvisi.count > 8; text: Lingua.t("e altre %1…", avvisi.count - 8); opacity: 0.5; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize) }
                 RowLayout {
                     Layout.fillWidth: true
                     Item { Layout.fillWidth: true }
-                    PC3.ToolButton { visible: avvisi.count > 1; text: "Riassumi"; icon.name: "mochaglass-ai-symbolic"; display: PC3.AbstractButton.TextBesideIcon
+                    PC3.ToolButton { visible: avvisi.count > 1; text: Lingua.t("Riassumi"); icon.name: "mochaglass-ai-symbolic"; display: PC3.AbstractButton.TextBesideIcon
                                      onClicked: root.summarizeNotifications() }
-                    PC3.ToolButton { visible: avvisi.count > 0; text: "Cancella"; icon.name: "edit-clear-history"; display: PC3.AbstractButton.TextBesideIcon
+                    PC3.ToolButton { visible: avvisi.count > 0; text: Lingua.t("Cancella"); icon.name: "edit-clear-history"; display: PC3.AbstractButton.TextBesideIcon
                                      onClicked: notifModel.clear(NotificationManager.Notifications.ClearExpired) }
                 }
             }
@@ -804,13 +805,13 @@ PlasmoidItem {
                 visible: root.page === "comandi" && root.cfg.showActions
                 Layout.fillWidth: true
                 spacing: root.sv("tileGap", 10)
-                ActionButton { icon: "accessories-screenshot-symbolic"; tip: "Screenshot"; onClicked: { root.aperto = false; root.act("shot") } }
+                ActionButton { icon: "accessories-screenshot-symbolic"; tip: Lingua.t("Screenshot"); onClicked: { root.aperto = false; root.act("shot") } }
                 // registra solo il riquadro che disegni; mentre registra diventa «Ferma» (anche dall'isola)
                 ActionButton { icon: root.st.rec === "1" ? "media-playback-stop-symbolic" : "media-record-symbolic"
-                               tip: root.st.rec === "1" ? "Ferma" : "Registra"; onClicked: { root.aperto = false; root.act("rec") } }
-                ActionButton { icon: "preferences-desktop-wallpaper-symbolic"; tip: "Altro sfondo"; onClicked: root.act("wall", "next")
+                               tip: root.st.rec === "1" ? Lingua.t("Ferma") : Lingua.t("Registra"); onClicked: { root.aperto = false; root.act("rec") } }
+                ActionButton { icon: "preferences-desktop-wallpaper-symbolic"; tip: Lingua.t("Altro sfondo"); onClicked: root.act("wall", "next")
                                Layout.fillWidth: false; Layout.preferredWidth: implicitHeight }
-                ActionButton { icon: "view-split-left-right"; tip: "Sfondi"; onClicked: { root.aperto = false; root.act("studio", "Sfondi") }
+                ActionButton { icon: "view-split-left-right"; tip: Lingua.t("Sfondi"); onClicked: { root.aperto = false; root.act("studio", Lingua.t("Sfondi")) }
                                Layout.fillWidth: false; Layout.preferredWidth: implicitHeight }
             }
         }

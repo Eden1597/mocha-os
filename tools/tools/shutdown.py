@@ -8,17 +8,20 @@ import sys
 import time
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+import frasi  # noqa: E402
+from lingua import trad  # noqa: E402
 
 UNIT = "mochaglass-spegni"
 STATEF = os.path.join(core.STATE, "spegnimento.json")
-VERBS = {"spegni": ("poweroff", "Spegnimento", "system-shutdown"), "sospendi": ("suspend", "Sospensione", "system-suspend"),
-         "riavvia": ("reboot", "Riavvio", "system-reboot")}
+VERBS = {"spegni": ("poweroff", trad("Spegnimento"), "system-shutdown"), "sospendi": ("suspend", trad("Sospensione"), "system-suspend"),
+         "riavvia": ("reboot", trad("Riavvio"), "system-reboot")}
 
 
 def parse(text, now=None):
     """-> (azione, datetime) oppure ("annulla", None) oppure None."""
     now = now or datetime.datetime.now()
-    t = text.lower().strip()
+    t = frasi.quando(frasi.italiano(text)).lower().strip()
     if re.search(r"\b(annulla|stop|ferma)\b", t):
         return ("annulla", None)
     verb = next((v for v in VERBS if v in t), "spegni")
@@ -46,7 +49,7 @@ def cancel(quiet=False):
     if had:
         os.remove(STATEF)
     if not quiet:
-        core.notify("Spegnimento annullato" if had else "Nessuno spegnimento programmato", "", "system-shutdown")
+        core.notify(trad("Spegnimento annullato") if had else trad("Nessuno spegnimento programmato"), "", "system-shutdown")
 
 
 def schedule(verb, at):
@@ -61,9 +64,9 @@ def schedule(verb, at):
                         "--collect", "--quiet", sys.executable, mt, "spegni", "--avviso", verb])
     core.save_json(STATEF, {"verb": verb, "at": at.isoformat(timespec="minutes")})
     label = VERBS[verb][1]
-    when = at.strftime("%H:%M") + ("" if at.date() == datetime.date.today() else " di domani")
-    act = core.notify("%s alle %s" % (label, when), "Scrivi «annulla spegnimento» in Hover per fermarlo.",
-                      VERBS[verb][2], {"annulla": "Annulla"}, wait=True)
+    when = at.strftime("%H:%M") + ("" if at.date() == datetime.date.today() else trad(" di domani"))
+    act = core.notify(trad("%s alle %s") % (label, when), trad("Scrivi «annulla spegnimento» in Hover per fermarlo."),
+                      VERBS[verb][2], {"annulla": trad("Annulla")}, wait=True)
     if act == "annulla":
         cancel()
 
@@ -71,8 +74,8 @@ def schedule(verb, at):
 def execute(verb):
     """Ultimo minuto: notifica con Annulla, poi l'azione."""
     sysverb, label, icon = VERBS[verb]
-    p = subprocess.Popen(["notify-send", "-a", "Mocha OS", "-u", "critical", "-i", icon, "-A", "annulla=Annulla",
-                          "%s tra un minuto" % label, "Salva il lavoro aperto."], stdout=subprocess.PIPE, text=True)
+    p = subprocess.Popen(["notify-send", "-a", "Mocha OS", "-u", "critical", "-i", icon, "-A", trad("annulla=Annulla"),
+                          trad("%s tra un minuto") % label, trad("Salva il lavoro aperto.")], stdout=subprocess.PIPE, text=True)
     end = time.time() + 60
     while time.time() < end:
         if p.poll() is not None:
@@ -94,16 +97,16 @@ def main(cmd, args):
         return execute(args[1])
     if args[:1] == ["--avviso"]:
         v = VERBS[args[1]]
-        core.notify("%s tra 5 minuti" % v[1], "Scrivi «annulla spegnimento» in Hover per fermarlo.", v[2])
+        core.notify(trad("%s tra 5 minuti") % v[1], trad("Scrivi «annulla spegnimento» in Hover per fermarlo."), v[2])
         return 0
     if not args:
         st = core.load_json(STATEF, None)
-        core.notify("%s alle %s" % (VERBS[st["verb"]][1], st["at"][11:]) if st else "Nessuno spegnimento programmato",
+        core.notify(trad("%s alle %s") % (VERBS[st["verb"]][1], st["at"][11:]) if st else trad("Nessuno spegnimento programmato"),
                     "", "system-shutdown")
         return 0
     r = parse(" ".join(args))
     if not r:
-        core.notify("Non ho capito l'orario", "Esempi: «tra 30 min», «alle 23», «sospendi tra 1 ora»", "dialog-question")
+        core.notify(trad("Non ho capito l'orario"), trad("Esempi: «tra 30 min», «alle 23», «sospendi tra 1 ora»"), "dialog-question")
         return 1
     if r[0] == "annulla":
         cancel()

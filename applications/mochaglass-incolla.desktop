@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Incolla come…
-Keywords=incolla;appunti;formattazione;maiuscole;
-Comment=Incolla quello che hai copiato nella forma che ti serve
+Name=Paste as…
+Name[it]=Incolla come…
+Name[es]=Pegar como…
+Name[de]=Einfügen als…
+Name[fr]=Coller en tant que…
+Name[pt_BR]=Colar como…
+Keywords=paste;clipboard;formatting;uppercase;
+Keywords[it]=incolla;appunti;formattazione;maiuscole;
+Keywords[es]=pegar;portapapeles;formato;mayúsculas;
+Keywords[de]=einfügen;zwischenablage;formatierung;großbuchstaben;
+Keywords[fr]=coller;presse-papiers;mise en forme;majuscules;
+Keywords[pt_BR]=colar;área de transferência;formatação;maiúsculas;
+Comment=Paste what you copied in the form you need
+Comment[it]=Incolla quello che hai copiato nella forma che ti serve
+Comment[es]=Pega lo que has copiado en la forma que necesitas
+Comment[de]=Fügt das Kopierte in der Form ein, die du brauchst
+Comment[fr]=Colle ce que vous avez copié sous la forme voulue
+Comment[pt_BR]=Cola o que você copiou na forma de que precisa
 Icon=mochaglass-incolla
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py incolla
 Categories=Utility;Qt;KDE;

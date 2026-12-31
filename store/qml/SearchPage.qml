@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "."
+import "Lingua.js" as Lingua
 
 ColumnLayout {
     id: page
@@ -22,7 +23,7 @@ ColumnLayout {
         Layout.preferredHeight: Math.min(rows * cellHeight + 4, 420)
         Layout.leftMargin: 21; Layout.rightMargin: 21
         model: page.results
-        emptyText: store.loading ? "Sto leggendo i cataloghi…" : "Nessuna app trovata nelle sorgenti attive."
+        emptyText: store.loading ? Lingua.t("Sto leggendo i cataloghi…") : Lingua.t("Nessuna app trovata nelle sorgenti attive.")
     }
     // pacchetti dai COPR (senza scheda AppStream)
     GlassCard {
@@ -36,7 +37,7 @@ ColumnLayout {
             spacing: 6
             RowLayout {
                 SourcePill { source: "copr" }
-                QQC2.Label { text: "Pacchetti trovati nei tuoi COPR"; color: Theme.text; font.weight: Font.DemiBold }
+                QQC2.Label { text: Lingua.t("Pacchetti trovati nei tuoi COPR"); color: Theme.text; font.weight: Font.DemiBold }
             }
             ListView {
                 Layout.fillWidth: true; Layout.fillHeight: true
@@ -48,10 +49,10 @@ ColumnLayout {
                     width: ListView.view.width; height: 40
                     QQC2.Label { text: modelData.name + "  " + modelData.version; color: Theme.text; font.weight: Font.DemiBold }
                     QQC2.Label { text: modelData.summary + "  ·  " + modelData.repo; color: Theme.subtext; elide: Text.ElideRight; Layout.fillWidth: true }
-                    QQC2.Label { visible: modelData.installed; text: "Installato"; color: Theme.green }
+                    QQC2.Label { visible: modelData.installed; text: Lingua.t("Installato"); color: Theme.green }
                     GlassButton {
                         visible: !modelData.installed
-                        text: store.busy["copr:" + modelData.name] ? "In corso…" : "Installa"
+                        text: store.busy["copr:" + modelData.name] ? Lingua.t("In corso…") : Lingua.t("Installa")
                         enabled: !store.busy["copr:" + modelData.name]
                         implicitHeight: 30
                         onClicked: store.installPackage(modelData.name)
@@ -72,11 +73,11 @@ ColumnLayout {
             spacing: 6
             RowLayout {
                 SourcePill { source: "github" }
-                QQC2.Label { text: "Su GitHub"; color: Theme.text; font.weight: Font.DemiBold }
-                QQC2.CheckBox { id: onlyInst; text: "Solo installabili"; checked: true; padding: 0
-                    QQC2.ToolTip.visible: hovered; QQC2.ToolTip.text: "Nasconde i progetti che non pubblicano un file da installare su questo PC" }
+                QQC2.Label { text: Lingua.t("Su GitHub"); color: Theme.text; font.weight: Font.DemiBold }
+                QQC2.CheckBox { id: onlyInst; text: Lingua.t("Solo installabili"); checked: true; padding: 0
+                    QQC2.ToolTip.visible: hovered; QQC2.ToolTip.text: Lingua.t("Nasconde i progetti che non pubblicano un file da installare su questo PC") }
                 QQC2.Label { Layout.fillWidth: true; elide: Text.ElideRight; color: Theme.subtext
-                    text: store.githubLoading ? "Cerco…" : store.githubError || (store.githubResults.length ? "Mocha Store sceglie il file giusto per Fedora. Progetti non verificati: guarda autore e stelle." : "Nessun progetto trovato.") }
+                    text: store.githubLoading ? Lingua.t("Cerco…") : store.githubError || (store.githubResults.length ? Lingua.t("Mocha Store sceglie il file giusto per Fedora. Progetti non verificati: guarda autore e stelle.") : Lingua.t("Nessun progetto trovato.")) }
             }
             ListView {
                 Layout.fillWidth: true; Layout.fillHeight: true
@@ -103,27 +104,27 @@ ColumnLayout {
                                         color: modelData === "Linux" ? Theme.green : Theme.subtext }
                                 }
                             }
-                            QQC2.Label { visible: !!modelData.checking; text: "verifico…"; color: Theme.subtext; font.pointSize: 9 } }
+                            QQC2.Label { visible: !!modelData.checking; text: Lingua.t("verifico…"); color: Theme.subtext; font.pointSize: 9 } }
                         QQC2.Label { Layout.fillWidth: true; text: modelData.summary || modelData.language; color: Theme.subtext; elide: Text.ElideRight } }
                     QQC2.Label {    // niente da installare: si dice perché, al posto del pulsante
                         visible: !modelData.installed && !modelData.checking && !modelData.kind && !modelData.unknown
                         color: Theme.subtext; font.pointSize: 9
-                        text: !modelData.hasRelease ? "Nessuna versione da scaricare"
+                        text: !modelData.hasRelease ? Lingua.t("Nessuna versione da scaricare")
                             : (modelData.platforms || []).indexOf("Windows") >= 0 && (modelData.platforms || []).indexOf("Linux") < 0
-                              ? "Solo Windows: attiva Mocha Windows" : "Niente per questo PC"
+                              ? Lingua.t("Solo Windows: attiva Mocha Windows") : Lingua.t("Niente per questo PC")
                     }
                     GlassButton {
                         danger: !!modelData.installed
                         visible: modelData.installed || !!modelData.kind || !!modelData.unknown
-                        text: store.busy["github:" + modelData.repo] ? "In corso…" : modelData.installed ? "Rimuovi"
-                              : modelData.kind === "windows" ? "Installa (Windows)" : "Installa"
+                        text: store.busy["github:" + modelData.repo] ? Lingua.t("In corso…") : modelData.installed ? Lingua.t("Rimuovi")
+                              : modelData.kind === "windows" ? Lingua.t("Installa (Windows)") : Lingua.t("Installa")
                         QQC2.ToolTip.visible: hovered && !!modelData.file
                         QQC2.ToolTip.text: (modelData.file || "") + (modelData.version ? " · " + modelData.version : "")
                         enabled: !store.busy["github:" + modelData.repo]
                         implicitHeight: 30
                         onClicked: { if (modelData.installed) { togliGithub.repo = modelData.repo; togliGithub.open() } else store.installGithub(modelData.repo) }
                     }
-                    GlassButton { text: "Pagina"; implicitHeight: 30; onClicked: Qt.openUrlExternally(modelData.url) }
+                    GlassButton { text: Lingua.t("Pagina"); implicitHeight: 30; onClicked: Qt.openUrlExternally(modelData.url) }
                 }
             }
         }
@@ -132,8 +133,8 @@ ColumnLayout {
     Conferma {
         id: togliGithub
         property string repo: ""
-        title: "Rimuovere " + repo.split("/").pop() + "?"
-        testo: "L'app viene tolta da questo PC, insieme ai dati salvati nella sua cartella."
+        title: Lingua.t("Rimuovere %1?", repo.split("/").pop())
+        testo: Lingua.t("L'app viene tolta da questo PC, insieme ai dati salvati nella sua cartella.")
         onAccepted: store.removeGithub(repo)
     }
 }

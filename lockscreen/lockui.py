@@ -18,7 +18,7 @@ clk = re.search(r"        Clock \{\n            id: clock\n.*?\n        \}\n", s
 if imp not in s or aur not in s or not clk:
     sys.exit(1)
 
-s = s.replace(imp, imp + 'import "MochaStyleData.js" as MS\n', 1)
+s = s.replace(imp, imp + 'import "MochaStyleData.js" as MS\nimport "Lingua.js" as Lingua\n', 1)
 
 s = s.replace(aur, aur + """
         Aurora {
@@ -94,7 +94,7 @@ s = s.replace("            id: footer\n", "            id: footer\n            v
 if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(f)), "MochaActionButton.qml")):
     s = re.sub(r"(\n +)ActionButton \{", r"\1MochaActionButton {", s)
 # la frase di KDE non dice che cosa è andato storto (facoltativo)
-s = s.replace('i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "Unlocking failed")', '(mainBlock.passwordInputVisible === false ? "Accesso non riuscito. Riprova." : "Password sbagliata")', 1)
+s = s.replace('i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "Unlocking failed")', '(mainBlock.passwordInputVisible === false ? Lingua.t("Accesso non riuscito. Riprova.") : Lingua.t("Password sbagliata"))', 1)
 
 # Invio premuto prima che il controllo della password sia pronto: capita quando la schermata si è addormentata e si scrive in fretta.
 # KDE la butterebbe via; qui aspetta la domanda e risponde allora. Una volta sola, e solo se nessuna domanda è già aperta. (facoltativo, o tutto o niente)

@@ -9,6 +9,9 @@ import os
 import re
 import shutil
 import subprocess
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 MARCHE = {"0x1002": "amd", "0x8086": "intel", "0x10de": "nvidia"}
 NOMI_MARCA = {"amd": "AMD", "intel": "Intel", "nvidia": "NVIDIA"}
@@ -63,7 +66,7 @@ def schede():
         marca = MARCHE.get(_leggi(os.path.join(dev, "vendor")), "altro")
         drv = os.path.basename(os.path.realpath(os.path.join(dev, "driver"))) if os.path.exists(os.path.join(dev, "driver")) else ""
         riga = _esegui("lspci", "-s", slot).strip()
-        out.append({"marca": marca, "nome": pulisci_nome(riga) if riga else NOMI_MARCA.get(marca, "Scheda video"),
+        out.append({"marca": marca, "nome": pulisci_nome(riga) if riga else NOMI_MARCA.get(marca, trad("Scheda video")),
                     "driver": drv, "slot": slot, "card": os.path.basename(card),
                     "avvio": _leggi(os.path.join(dev, "boot_vga")) == "1"})
     out.sort(key=lambda s: not s["avvio"])
@@ -100,7 +103,7 @@ def temperature():
         dati = {}
     for chip, vals in dati.items():
         nome = chip.split("-")[0]
-        dove = "Processore" if nome in CHIP_CPU else "Scheda video" if nome in CHIP_GPU else None
+        dove = trad("Processore") if nome in CHIP_CPU else trad("Scheda video") if nome in CHIP_GPU else None
         if not dove or dove in t:
             continue
         for v in vals.values():
@@ -112,10 +115,10 @@ def temperature():
                     break
             if dove in t:
                 break
-    if "Scheda video" not in t and any(s["driver"] == "nvidia" for s in schede()):
+    if trad("Scheda video") not in t and any(s["driver"] == "nvidia" for s in schede()):
         v = _esegui("nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader,nounits").strip().split("\n")[0]
         if v.strip().isdigit():
-            t["Scheda video"] = float(v)
+            t[trad("Scheda video")] = float(v)
     return t
 
 

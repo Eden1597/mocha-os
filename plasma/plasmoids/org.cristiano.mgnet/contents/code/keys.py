@@ -4,61 +4,64 @@ Segnala anche i conflitti: la stessa combinazione assegnata a due azioni."""
 import json
 import os
 import re
+import sys
+sys.path.append(os.path.expanduser("~/.local/share/mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 RC = os.path.join(HOME, ".config/kglobalshortcutsrc")
 APPLETS = os.path.join(HOME, ".config/plasma-org.kde.plasma.desktop-appletsrc")
 
-NAMES = {"Shift": "Maiusc", "PgUp": "Pag ↑", "PgDown": "Pag ↓", "Left": "←", "Right": "→", "Up": "↑",
-         "Down": "↓", "Backspace": "⌫", "Space": "Spazio", "Return": "Invio", "Del": "Canc", "Print": "Stamp"}
+NAMES = {"Shift": trad("Maiusc"), "PgUp": "Pag ↑", "PgDown": "Pag ↓", "Left": "←", "Right": "→", "Up": "↑",
+         "Down": "↓", "Backspace": "⌫", "Space": trad("Spazio"), "Return": trad("Invio"), "Del": trad("Canc"), "Print": trad("Stamp")}
 # tasti dedicati della tastiera (volume, luminosita'...): non servono in un promemoria
 HARDWARE = re.compile(r"^(Volume|Media|Microphone|Monitor|Keyboard|Screensaver|Sleep|Hibernate|Power|Battery|"
                       r"Launch|Search|Calculator|Mail|WWW|Favorites|Display|Tools|Touchpad|WLAN)")
 
 SECTIONS = [
-    ("Essenziali", [
+    (trad("Essenziali"), [
         ("@mocha", None, None),
-        ("kwin", "Overview", "Panoramica delle finestre"),
-        ("kwin", "Show Desktop", "Mostra il desktop"),
-        ("plasmashell", "show-on-mouse-pos", "Appunti"),
+        ("kwin", "Overview", trad("Panoramica delle finestre")),
+        ("kwin", "Show Desktop", trad("Mostra il desktop")),
+        ("plasmashell", "show-on-mouse-pos", trad("Appunti")),
         ("services/org.kde.krunner.desktop", "_launch", "KRunner"),
-        ("ksmserver", "Lock Session", "Blocca lo schermo"),
-        ("ksmserver", "Log Out", "Spegni / Esci"),
+        ("ksmserver", "Lock Session", trad("Blocca lo schermo")),
+        ("ksmserver", "Log Out", trad("Spegni / Esci")),
     ]),
-    ("Finestre", [
-        ("kwin", "Window Quick Tile Left", "Metà sinistra"),
-        ("kwin", "Window Quick Tile Right", "Metà destra"),
-        ("kwin", "Window Quick Tile Top", "Metà in alto"),
-        ("kwin", "Window Quick Tile Bottom", "Metà in basso"),
-        ("kwin", "Window Maximize", "Massimizza"),
-        ("kwin", "Window Minimize", "Riduci a icona"),
-        ("kwin", "Window Restore", "Ripristina"),
-        ("kwin", "Window Close", "Chiudi"),
-        ("kwin", "Walk Through Windows", "Passa tra le finestre"),
-        ("kwin", "Walk Through Windows of Current Application", "Finestre della stessa app"),
-        ("kwin", "Window to Next Screen", "All'altro monitor"),
-        ("kwin", "Edit Tiles", "Editor dei riquadri"),
-        ("kwin", "Kill Window", "Chiudi un'app bloccata"),
+    (trad("Finestre"), [
+        ("kwin", "Window Quick Tile Left", trad("Metà sinistra")),
+        ("kwin", "Window Quick Tile Right", trad("Metà destra")),
+        ("kwin", "Window Quick Tile Top", trad("Metà in alto")),
+        ("kwin", "Window Quick Tile Bottom", trad("Metà in basso")),
+        ("kwin", "Window Maximize", trad("Massimizza")),
+        ("kwin", "Window Minimize", trad("Riduci a icona")),
+        ("kwin", "Window Restore", trad("Ripristina")),
+        ("kwin", "Window Close", trad("Chiudi")),
+        ("kwin", "Walk Through Windows", trad("Passa tra le finestre")),
+        ("kwin", "Walk Through Windows of Current Application", trad("Finestre della stessa app")),
+        ("kwin", "Window to Next Screen", trad("All'altro monitor")),
+        ("kwin", "Edit Tiles", trad("Editor dei riquadri")),
+        ("kwin", "Kill Window", trad("Chiudi un'app bloccata")),
     ]),
-    ("Desktop e attività", [
-        ("kwin", "Switch One Desktop to the Left", "Desktop a sinistra"),
-        ("kwin", "Switch One Desktop to the Right", "Desktop a destra"),
-        ("kwin", "Window One Desktop to the Left", "Porta la finestra a sinistra"),
-        ("kwin", "Window One Desktop to the Right", "Porta la finestra a destra"),
-        ("kwin", "Grid View", "Tutti i desktop"),
-        ("plasmashell", "manage activities", "Attività"),
-        ("@tasks", None, "App n. 1–9 della barra"),
+    (trad("Desktop e attività"), [
+        ("kwin", "Switch One Desktop to the Left", trad("Desktop a sinistra")),
+        ("kwin", "Switch One Desktop to the Right", trad("Desktop a destra")),
+        ("kwin", "Window One Desktop to the Left", trad("Porta la finestra a sinistra")),
+        ("kwin", "Window One Desktop to the Right", trad("Porta la finestra a destra")),
+        ("kwin", "Grid View", trad("Tutti i desktop")),
+        ("plasmashell", "manage activities", trad("Attività")),
+        ("@tasks", None, trad("App n. 1–9 della barra")),
     ]),
-    ("Affiancamento automatico", [
-        ("@group", ["PoloniumActivateLeft", "PoloniumActivateBelow", "PoloniumActivateAbove", "PoloniumActivateRight"], "Sposta lo sguardo"),
-        ("@group", ["PoloniumPlaceLeft", "PoloniumPlaceBelow", "PoloniumPlaceAbove", "PoloniumPlaceRight"], "Sposta la finestra"),
-        ("kwin", "PoloniumToggleActiveTiling", "Affianca o libera la finestra"),
+    (trad("Affiancamento automatico"), [
+        ("@group", ["PoloniumActivateLeft", "PoloniumActivateBelow", "PoloniumActivateAbove", "PoloniumActivateRight"], trad("Sposta lo sguardo")),
+        ("@group", ["PoloniumPlaceLeft", "PoloniumPlaceBelow", "PoloniumPlaceAbove", "PoloniumPlaceRight"], trad("Sposta la finestra")),
+        ("kwin", "PoloniumToggleActiveTiling", trad("Affianca o libera la finestra")),
     ]),
-    ("Sistema", [
-        ("org_kde_powerdevil", "powerProfile", "Profilo energetico"),
-        ("kwin", "view_zoom_in", "Ingrandisci lo schermo"),
-        ("kwin", "view_zoom_out", "Riduci l'ingrandimento"),
-        ("KDE Keyboard Layout Switcher", "Switch to Next Keyboard Layout", "Lingua della tastiera"),
+    (trad("Sistema"), [
+        ("org_kde_powerdevil", "powerProfile", trad("Profilo energetico")),
+        ("kwin", "view_zoom_in", trad("Ingrandisci lo schermo")),
+        ("kwin", "view_zoom_out", trad("Riduci l'ingrandimento")),
+        ("KDE Keyboard Layout Switcher", "Switch to Next Keyboard Layout", trad("Lingua della tastiera")),
     ]),
 ]
 

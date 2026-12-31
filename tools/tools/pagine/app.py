@@ -5,6 +5,9 @@ import re
 import shutil
 
 from .base import Conf, Errore, bus, cartella_conf, fai, leggi_ini, pagina, scrivi, sh
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../../mochaglass-lingue"))
+from lingua import CODICE, trad  # noqa: E402
 
 
 # ------------------------------------------------------------------ le app installate
@@ -80,18 +83,18 @@ def scegli_app(mimes, desktop):
 
 
 RUOLI = [
-    ("web", "Navigare su Internet", "internet-web-browser-symbolic", ["x-scheme-handler/http", "x-scheme-handler/https", "text/html", "application/xhtml+xml"], "WebBrowser"),
-    ("posta", "Posta", "mail-message-symbolic", ["x-scheme-handler/mailto", "message/rfc822"], "Email"),
-    ("cal", "Calendario", "x-office-calendar-symbolic", ["text/calendar"], ""),
-    ("tel", "Numeri di telefono", "call-start-symbolic", ["x-scheme-handler/tel"], ""),
-    ("mappe", "Mappe", "map-symbolic", ["x-scheme-handler/geo"], ""),
-    ("musica", "Musica", "audio-x-generic-symbolic", ["audio/mpeg", "audio/flac", "audio/ogg", "audio/mp4", "audio/x-wav", "audio/aac", "audio/x-vorbis+ogg"], ""),
-    ("video", "Video", "video-x-generic-symbolic", ["video/mp4", "video/x-matroska", "video/matroska", "video/webm", "video/quicktime", "video/x-msvideo", "video/mpeg", "video/ogg"], ""),
-    ("foto", "Immagini", "image-x-generic-symbolic", ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif", "image/heif", "image/bmp", "image/tiff"], ""),
+    ("web", trad("Navigare su Internet"), "internet-web-browser-symbolic", ["x-scheme-handler/http", "x-scheme-handler/https", "text/html", "application/xhtml+xml"], "WebBrowser"),
+    ("posta", trad("Posta"), "mail-message-symbolic", ["x-scheme-handler/mailto", "message/rfc822"], trad("Email")),
+    ("cal", trad("Calendario"), "x-office-calendar-symbolic", ["text/calendar"], ""),
+    ("tel", trad("Numeri di telefono"), "call-start-symbolic", ["x-scheme-handler/tel"], ""),
+    ("mappe", trad("Mappe"), "map-symbolic", ["x-scheme-handler/geo"], ""),
+    ("musica", trad("Musica"), "audio-x-generic-symbolic", ["audio/mpeg", "audio/flac", "audio/ogg", "audio/mp4", "audio/x-wav", "audio/aac", "audio/x-vorbis+ogg"], ""),
+    ("video", trad("Video"), "video-x-generic-symbolic", ["video/mp4", "video/x-matroska", "video/matroska", "video/webm", "video/quicktime", "video/x-msvideo", "video/mpeg", "video/ogg"], ""),
+    ("foto", trad("Immagini"), "image-x-generic-symbolic", ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif", "image/heif", "image/bmp", "image/tiff"], ""),
     ("pdf", "PDF", "application-pdf-symbolic", ["application/pdf"], ""),
-    ("testo", "File di testo", "text-x-generic-symbolic", ["text/plain", "text/markdown"], ""),
-    ("cartelle", "Cartelle", "folder-symbolic", ["inode/directory"], "FileManager"),
-    ("zip", "Archivi compressi", "package-x-generic-symbolic", ["application/zip", "application/x-7z-compressed", "application/x-tar", "application/x-compressed-tar", "application/vnd.rar"], ""),
+    ("testo", trad("File di testo"), "text-x-generic-symbolic", ["text/plain", "text/markdown"], ""),
+    ("cartelle", trad("Cartelle"), "folder-symbolic", ["inode/directory"], "FileManager"),
+    ("zip", trad("Archivi compressi"), "package-x-generic-symbolic", ["application/zip", "application/x-7z-compressed", "application/x-tar", "application/x-compressed-tar", "application/vnd.rar"], ""),
 ]
 
 
@@ -107,11 +110,11 @@ def adatte(tutte, tolte, mime, categoria=""):
     return sorted(set(out), key=lambda x: x[1].lower())
 
 
-@pagina("kcm_componentchooser", "App predefinite", "Con cosa si apre ogni cosa")
+@pagina("kcm_componentchooser", trad("App predefinite"), trad("Con cosa si apre ogni cosa"))
 def predefinite(b):
     tutte = app()
     pred, tolte = mimeapps()
-    b.sezione("", "Cliccando un link o un file, si apre l'app scelta qui.")
+    b.sezione("", trad("Cliccando un link o un file, si apre l'app scelta qui."))
     for ident, nome, icona, mimes, cat in RUOLI:
         el = adatte(tutte, tolte, mimes[0], cat)
         ora = predefinita(mimes[0], tutte, pred)
@@ -126,23 +129,23 @@ def predefinite(b):
             # solo i tipi che l'app dice di saper aprire, più il primo: un lettore video non prende i file che non legge
             sa = tutte.get(v, {}).get("MimeType", "").split(";")
             scegli_app([m for m in mimes if m in sa or m == mimes[0]], v)
-            return "Fatto: ora si apre con «%s»." % tutte[v]["nome"]
-        b.scelta(ident, nome, "", ora, el, cambia, icona=icona, ignoto="Non scelta")
+            return trad("Fatto: ora si apre con «%s».") % tutte[v]["nome"]
+        b.scelta(ident, nome, "", ora, el, cambia, icona=icona, ignoto=trad("Non scelta"))
     g = Conf("kdeglobals")
     term = [(i, e["nome"]) for i, e in tutte.items() if "TerminalEmulator" in e.get("Categories", "") and e.get("NoDisplay", "").lower() != "true"]
     if term:
         def terminale(v):
             scrivi("kdeglobals", "General", "TerminalService", v)
             scrivi("kdeglobals", "General", "TerminalApplication", tutte[v].get("Exec", "").split(" ")[0])
-        b.scelta("term", "Terminale", "", g.leggi("General", "TerminalService", "org.kde.konsole.desktop"), sorted(term, key=lambda x: x[1].lower()), terminale,
-                 icona="utilities-terminal-symbolic", ignoto="Non scelto")
+        b.scelta("term", trad("Terminale"), "", g.leggi("General", "TerminalService", "org.kde.konsole.desktop"), sorted(term, key=lambda x: x[1].lower()), terminale,
+                 icona="utilities-terminal-symbolic", ignoto=trad("Non scelto"))
 
 
 # ------------------------------------------------------------------ tipi di file
 COMUNI = ["pdf", "docx", "xlsx", "pptx", "odt", "txt", "jpg", "png", "mp3", "mp4", "mkv", "zip", "html", "epub", "svg", "exe", "torrent", "md"]
 
 
-@pagina("kcm_filetypes", "Tipi di file", "Con cosa aprire ogni tipo di file", cerca="Cerca un'estensione, per esempio docx")
+@pagina("kcm_filetypes", trad("Tipi di file"), trad("Con cosa aprire ogni tipo di file"), cerca=trad("Cerca un'estensione, per esempio docx"))
 def tipi(b):
     from PySide6.QtCore import QMimeDatabase
     db = QMimeDatabase()
@@ -154,7 +157,7 @@ def tipi(b):
         trovati = [db.mimeTypeForFile("a." + s, QMimeDatabase.MatchExtension) for s in COMUNI]
     tutte = app()
     pred, tolte = mimeapps()
-    b.sezione("" if q else "I più comuni", "" if trovati else "Nessun tipo di file con questo nome.")
+    b.sezione("" if q else trad("I più comuni"), "" if trovati else trad("Nessun tipo di file con questo nome."))
     visti = set()
     for m in trovati[:40]:
         n = m.name()
@@ -171,9 +174,9 @@ def tipi(b):
         est = ", ".join("." + s for s in list(dict.fromkeys(m.suffixes()))[:4])
         titolo = m.comment()[:1].upper() + m.comment()[1:]
         if el:
-            b.scelta("m" + n, titolo, est, ora, el, lambda v, nomi=nomi: scegli_app(nomi, v), ignoto="Non scelta")
+            b.scelta("m" + n, titolo, est, ora, el, lambda v, nomi=nomi: scegli_app(nomi, v), ignoto=trad("Non scelta"))
         else:
-            b.info(titolo, "Nessuna app", est)
+            b.info(titolo, trad("Nessuna app"), est)
 
 
 # ------------------------------------------------------------------ avvio automatico
@@ -216,12 +219,12 @@ def imposta_avvio(n, on):
             pass
 
 
-@pagina("kcm_autostart", "Avvio automatico", "App che partono quando accedi")
+@pagina("kcm_autostart", trad("Avvio automatico"), trad("App che partono quando accedi"))
 def avvio(b):
     tutte = app()
     d = os.path.join(cartella_conf(), "autostart")
     voci = sorted((v for v in avvii() if not DI_SISTEMA.match(v[0])), key=lambda v: v[1].get("nome", "").lower())
-    b.sezione("Partono con te", "Meno app partono, prima il PC è pronto. Spente restano in elenco." if voci else "Per ora nessuna app parte da sola.")
+    b.sezione(trad("Partono con te"), trad("Meno app partono, prima il PC è pronto. Spente restano in elenco.") if voci else trad("Per ora nessuna app parte da sola."))
     for n, e, mia, on in voci:
         if not esegue_qui(e):
             continue
@@ -231,12 +234,12 @@ def avvio(b):
             if os.path.islink(f):
                 os.unlink(f)
             else:
-                fai("gio", "trash", f, errore="Non riesco a toglierla")
-            return "«%s» non parte più da sola." % nome
+                fai("gio", "trash", f, errore=trad("Non riesco a toglierla"))
+            return trad("«%s» non parte più da sola.") % nome
         r = b.interruttore("a" + n, e["nome"], e.get("Comment[it]") or "", on, lambda v, n=n: imposta_avvio(n, v), icona=e.get("Icon") or "application-x-executable")
         if mia:
             b.az["a" + n + "/via"] = togli
-            r["azioni"] = [{"id": "a" + n + "/via", "testo": "Togli"}]
+            r["azioni"] = [{"id": "a" + n + "/via", "testo": trad("Togli")}]
     gia = {v[0] for v in voci}
 
     def aggiungi(v):
@@ -246,19 +249,19 @@ def avvio(b):
         dest = os.path.join(d, v)
         if not os.path.exists(dest):
             shutil.copyfile(tutte[v]["file"], dest)
-        return "«%s» partirà al prossimo accesso." % tutte[v]["nome"]
+        return trad("«%s» partirà al prossimo accesso.") % tutte[v]["nome"]
     b.sezione()
     el = sorted(((i, e["nome"]) for i, e in tutte.items() if e.get("NoDisplay", "").lower() != "true" and i not in gia and not i.startswith("kcm_")), key=lambda x: x[1].lower())
-    b.scelta("agg", "Aggiungi un'app", "", "", [("", "Scegli…")] + el, aggiungi)
+    b.scelta("agg", trad("Aggiungi un'app"), "", "", [("", trad("Scegli…"))] + el, aggiungi)
 
 
 # ------------------------------------------------------------------ permessi Flatpak
 PERM = [("Context", "shared", "network", "Internet", ""),
-        ("Context", "filesystems", "home", "I tuoi file", "Tutta la cartella personale. Senza, l'app chiede il file con la finestra di scelta"),
-        ("Context", "filesystems", "host", "Tutti i file del PC", "Compresi dischi e cartelle fuori dalla tua"),
-        ("Context", "devices", "all", "Fotocamera, controller e altri dispositivi", ""),
-        ("Context", "sockets", "pulseaudio", "Audio e microfono", ""),
-        ("Context", "sockets", "cups", "Stampanti", "")]
+        ("Context", "filesystems", "home", trad("I tuoi file"), trad("Tutta la cartella personale. Senza, l'app chiede il file con la finestra di scelta")),
+        ("Context", "filesystems", "host", trad("Tutti i file del PC"), trad("Compresi dischi e cartelle fuori dalla tua")),
+        ("Context", "devices", "all", trad("Fotocamera, controller e altri dispositivi"), ""),
+        ("Context", "sockets", "pulseaudio", trad("Audio e microfono"), ""),
+        ("Context", "sockets", "cups", trad("Stampanti"), "")]
 
 
 def permesso(metadati, gruppo, chiave, voce):
@@ -266,11 +269,11 @@ def permesso(metadati, gruppo, chiave, voce):
     return voce in v and "!" + voce not in v
 
 
-@pagina("kcm_app-permissions", "Permessi delle app", "Cosa può fare ogni app dello Store", cerca="Cerca un'app")
+@pagina("kcm_app-permissions", trad("Permessi delle app"), trad("Cosa può fare ogni app dello Store"), cerca=trad("Cerca un'app"))
 def permessi(b):
     righe = [r.split("\t") for r in sh("flatpak", "list", "--app", "--columns=application,name").splitlines() if "\t" in r]
     q = b.cerca.lower()
-    b.sezione("", "Vale per le app installate come Flatpak. I cambiamenti partono dalla prossima apertura dell'app." if righe else "Non hai app installate come Flatpak: le altre non hanno permessi da regolare.")
+    b.sezione("", trad("Vale per le app installate come Flatpak. I cambiamenti partono dalla prossima apertura dell'app.") if righe else trad("Non hai app installate come Flatpak: le altre non hanno permessi da regolare."))
     for ident, nome in sorted(righe, key=lambda r: r[1].lower()):
         if q and q not in nome.lower() and q not in ident.lower():
             continue
@@ -281,18 +284,18 @@ def permessi(b):
                 opz = {"shared": "share", "filesystems": "filesystem", "devices": "device", "sockets": "socket"}[k]
                 no = {"share": "--unshare=", "filesystem": "--nofilesystem=", "device": "--nodevice=", "socket": "--nosocket="}[opz]
                 tutto = v == "home" and permesso(meta, g, k, "host")
-                c.interruttore(k + v, t, "Già compresi in «Tutti i file del PC»" if tutto else s, tutto or permesso(meta, g, k, v), lambda on, opz=opz, no=no, v=v: fai("flatpak", "override", "--user", ("--%s=" % opz if on else no) + v, ident) and None, fermo=tutto)
+                c.interruttore(k + v, t, trad("Già compresi in «Tutti i file del PC»") if tutto else s, tutto or permesso(meta, g, k, v), lambda on, opz=opz, no=no, v=v: fai("flatpak", "override", "--user", ("--%s=" % opz if on else no) + v, ident) and None, fermo=tutto)
         mod = os.path.exists(os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "flatpak/overrides", ident))
-        b.voce("f" + ident, nome, "Permessi cambiati da te" if mod else "", ident,
-               [("pred", "Ripristina", lambda _, i=ident: fai("flatpak", "override", "--user", "--reset", i) and None)] if mod else [], det)
+        b.voce("f" + ident, nome, trad("Permessi cambiati da te") if mod else "", ident,
+               [("pred", trad("Ripristina"), lambda _, i=ident: fai("flatpak", "override", "--user", "--reset", i) and None)] if mod else [], det)
 
 
 # ------------------------------------------------------------------ ricerca
-@pagina("kcm_plasmasearch", "Ricerca", "Cosa trova Hover")
+@pagina("kcm_plasmasearch", trad("Ricerca"), trad("Cosa trova Hover"))
 def ricerca(b):
     from PySide6.QtCore import QPluginLoader
     c = Conf("krunnerrc")
-    b.sezione("Cosa cercare", "Meno fonti, risultati più rapidi e più puliti.")
+    b.sezione(trad("Cosa cercare"), trad("Meno fonti, risultati più rapidi e più puliti."))
     voci = []
     for d in ("/usr/lib64/qt6/plugins/kf6/krunner", "/usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/krunner", "/usr/lib/qt6/plugins/kf6/krunner"):
         for f in glob.glob(d + "/*.so"):
@@ -314,12 +317,12 @@ def ricerca(b):
         if i not in visti:
             visti.add(i)
             b.interruttore("r" + i, n, s, c.si("Plugins", i + "Enabled", p), cambia(i))
-    b.sezione("Ricordi")
-    b.interruttore("sto", "Ricorda le ricerche", "", c.leggi("General", "historyBehavior", "ImmediateCompletion") != "Disabled",
+    b.sezione(trad("Ricordi"))
+    b.interruttore("sto", trad("Ricorda le ricerche"), "", c.leggi("General", "historyBehavior", "ImmediateCompletion") != "Disabled",
                    lambda v: scrivi("krunnerrc", "General", "historyBehavior", "ImmediateCompletion" if v else "Disabled"))
 
 
-@pagina("kcm_webshortcuts", "Ricerche sul web", "Il motore di ricerca e le sigle come «dd:»", cerca="Cerca un sito")
+@pagina("kcm_webshortcuts", trad("Ricerche sul web"), trad("Il motore di ricerca e le sigle come «dd:»"), cerca=trad("Cerca un sito"))
 def web(b):
     c = Conf("kuriikwsfilterrc")
     G = "General"
@@ -341,22 +344,22 @@ def web(b):
         return f
     pref = [x for x in c.leggi(G, "PreferredWebShortcuts", "").split(",") if x]
     if not b.cerca:
-        b.sezione("", "Nella ricerca scrivi una sigla, i due punti e la parola: «wp:caffè» la cerca su Wikipedia.")
-        b.interruttore("on", "Sigle di ricerca", "", c.si(G, "EnableWebShortcuts", True), set_("EnableWebShortcuts"))
+        b.sezione("", trad("Nella ricerca scrivi una sigla, i due punti e la parola: «wp:caffè» la cerca su Wikipedia."))
+        b.interruttore("on", trad("Sigle di ricerca"), "", c.si(G, "EnableWebShortcuts", True), set_("EnableWebShortcuts"))
         principali = ["duckduckgo", "google", "bing", "ecosia", "qwant", "startpage", "brave", "wikipedia"]
-        b.scelta("pred", "Motore di ricerca", "Quando scrivi parole senza sigla", c.leggi(G, "DefaultWebShortcut"),
-                 [("", "Nessuno")] + [(i, siti[i][0]) for i in principali if i in siti], set_("DefaultWebShortcut"))
+        b.scelta("pred", trad("Motore di ricerca"), trad("Quando scrivi parole senza sigla"), c.leggi(G, "DefaultWebShortcut"),
+                 [("", trad("Nessuno"))] + [(i, siti[i][0]) for i in principali if i in siti], set_("DefaultWebShortcut"))
     q = b.cerca.lower()
     el = [(i, v) for i, v in sorted(siti.items(), key=lambda x: x[1][0].lower()) if (q in v[0].lower() or q in v[1] if q else i in pref)]
     if el or q:
-        b.sezione("Risultati" if q else "Preferiti", "" if el else "Nessun sito con questo nome.")
+        b.sezione(trad("Risultati") if q else trad("Preferiti"), "" if el else trad("Nessun sito con questo nome."))
     for i, (n, k) in el[:40]:
-        b.interruttore("s" + i, n, "Sigle: " + ", ".join(x + ":" for x in k[:4]), i in pref,
+        b.interruttore("s" + i, n, trad("Sigle: ") + ", ".join(x + ":" for x in k[:4]), i in pref,
                        lambda v, i=i: set_("PreferredWebShortcuts")(",".join(pref + [i] if v else [x for x in pref if x != i])), icona="")
 
 
 # ------------------------------------------------------------------ correttore
-@pagina("kcm_spellchecking", "Correttore", "Controllo ortografico mentre scrivi")
+@pagina("kcm_spellchecking", trad("Correttore"), trad("Controllo ortografico mentre scrivi"))
 def correttore(b):
     c = Conf("KDE/Sonnet.conf")
     diz = sorted({os.path.basename(f)[:-4] for d in ("/usr/share/hunspell", "/usr/share/myspell", os.path.expanduser("~/.local/share/hunspell")) for f in glob.glob(d + "/*.dic")})
@@ -368,9 +371,9 @@ def correttore(b):
         p = l.nativeTerritoryName()
         return (t[:1].upper() + t[1:] + (" (%s)" % p if p and "_" in x else "")) if t else x
     s = lambda k: lambda v: scrivi("KDE/Sonnet.conf", "General", k, v)  # noqa: E731
-    b.sezione("", "Vale per le app di KDE. I browser e LibreOffice hanno il loro." if diz else "Non c'è nessun dizionario. Nello Store cerca «hunspell-it».")
+    b.sezione("", trad("Vale per le app di KDE. I browser e LibreOffice hanno il loro.") if diz else trad("Non c'è nessun dizionario. Nello Store cerca «hunspell-it»."))
     if diz:
-        b.scelta("lin", "Lingua", "", c.leggi("General", "defaultLanguage", "it_IT"), [(x, nome(x)) for x in diz], s("defaultLanguage"), ignoto=nome(c.leggi("General", "defaultLanguage", "it_IT")) + " · manca il dizionario")
-    b.interruttore("det", "Riconosci la lingua da solo", "", c.si("General", "autodetectLanguage", True), s("autodetectLanguage"))
-    b.interruttore("mentre", "Segna gli errori mentre scrivi", "", c.si("General", "checkerEnabledByDefault"), s("checkerEnabledByDefault"))
-    b.interruttore("mai", "Ignora le parole tutte maiuscole", "", not c.si("General", "checkUppercase", True), lambda v: s("checkUppercase")(not v))
+        b.scelta("lin", trad("Lingua"), "", c.leggi("General", "defaultLanguage", CODICE.replace("-", "_")), [(x, nome(x)) for x in diz], s("defaultLanguage"), ignoto=nome(c.leggi("General", "defaultLanguage", CODICE.replace("-", "_"))) + trad(" · manca il dizionario"))
+    b.interruttore("det", trad("Riconosci la lingua da solo"), "", c.si("General", "autodetectLanguage", True), s("autodetectLanguage"))
+    b.interruttore("mentre", trad("Segna gli errori mentre scrivi"), "", c.si("General", "checkerEnabledByDefault"), s("checkerEnabledByDefault"))
+    b.interruttore("mai", trad("Ignora le parole tutte maiuscole"), "", not c.si("General", "checkUppercase", True), lambda v: s("checkUppercase")(not v))

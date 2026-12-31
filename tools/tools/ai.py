@@ -16,6 +16,9 @@ import threading
 from PySide6.QtCore import QObject, Property, QUrl, Signal, Slot
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+import frasi  # noqa: E402
+from lingua import trad  # noqa: E402
 
 AI_DIR = os.path.join(core.HOME, ".local/share/mochaglass-ai")
 sys.path.insert(0, AI_DIR)
@@ -23,23 +26,23 @@ import ai  # noqa: E402
 import azioni  # noqa: E402
 
 CLIP_PROMPTS = {
-    "riassumi": "Riassumi in poche frasi il testo che ho copiato negli appunti.",
-    "traduci": "Traduci in italiano il testo che ho copiato negli appunti (se è già in italiano, traducilo in inglese). Dammi solo la traduzione.",
-    "correggi": "Correggi errori di ortografia e grammatica nel testo che ho copiato negli appunti. Dammi solo il testo corretto.",
+    "riassumi": trad("Riassumi in poche frasi il testo che ho copiato negli appunti."),
+    "traduci": trad("Traduci in italiano il testo che ho copiato negli appunti (se è già in italiano, traducilo in inglese). Dammi solo la traduzione."),
+    "correggi": trad("Correggi errori di ortografia e grammatica nel testo che ho copiato negli appunti. Dammi solo il testo corretto."),
 }
-ESTRAI = "Trascrivi esattamente il testo di questa immagine, senza commenti."
-SERVE_IA = "Per questo serve un'IA collegata: le azioni pronte non leggono e non scrivono testi."
-SERVE_IA_FOTO = "Per questo serve un'IA collegata. Da solo posso copiare il testo dell'immagine."
-LENS_CHIPS = [["Spiegami cosa c'è", "Spiegami in breve cosa c'è in questa immagine."],
-              ["Traduci", "Traduci in italiano il testo di questa immagine."],
-              ["Estrai il testo", ESTRAI],
-              ["Cos'è questo?", "Cos'è l'oggetto o il posto principale in questa immagine? Rispondi in breve."]]
-HINTS = [["Non disturbare per un'ora", "Metti non disturbare per un'ora"],
-         ["Perché il PC è lento?", "Perché il PC è lento adesso?"],
-         ["Ricordami domani alle 9…", "Ricordami domani alle 9 di "],
-         ["Riassumi gli appunti", CLIP_PROMPTS["riassumi"]],
-         ["Concentrazione 50 min", "Avvia una sessione di concentrazione di 50 minuti"],
-         ["Abbassa la luminosità", "Abbassa la luminosità al 40%"]]
+ESTRAI = trad("Trascrivi esattamente il testo di questa immagine, senza commenti.")
+SERVE_IA = trad("Per questo serve un'IA collegata: le azioni pronte non leggono e non scrivono testi.")
+SERVE_IA_FOTO = trad("Per questo serve un'IA collegata. Da solo posso copiare il testo dell'immagine.")
+LENS_CHIPS = [[trad("Spiegami cosa c'è"), trad("Spiegami in breve cosa c'è in questa immagine.")],
+              [trad("Traduci"), trad("Traduci in italiano il testo di questa immagine.")],
+              [trad("Estrai il testo"), ESTRAI],
+              [trad("Cos'è questo?"), trad("Cos'è l'oggetto o il posto principale in questa immagine? Rispondi in breve.")]]
+HINTS = [[trad("Non disturbare per un'ora"), trad("Metti non disturbare per un'ora")],
+         [trad("Perché il PC è lento?"), trad("Perché il PC è lento adesso?")],
+         [trad("Ricordami domani alle 9…"), trad("Ricordami domani alle 9 di ")],
+         [trad("Riassumi gli appunti"), CLIP_PROMPTS["riassumi"]],
+         [trad("Concentrazione 50 min"), trad("Avvia una sessione di concentrazione di 50 minuti")],
+         [trad("Abbassa la luminosità"), trad("Abbassa la luminosità al 40%")]]
 CHIEDE_ELENCO = r"(?i)\s*(?:(?:che )?cosa (?:sai|puoi|so|posso) fare|(?:che|quali) azioni (?:ci sono|sai fare|conosci)|aiuto|(?:l')?elenco(?: delle azioni)?)\s*\??\s*"
 
 
@@ -77,7 +80,7 @@ class Api(QObject):
     def firstLabel(self):
         """Cosa mostrare nella chat al posto di un documento intero."""
         m = re.match(r"Questo è il contenuto del file «(.+?)»", self._first)
-        return ("«" + m.group(1) + "»: di cosa parla?") if m else ""
+        return ("«" + m.group(1) + trad("»: di cosa parla?")) if m else ""
 
     @Property(str, constant=True)
     def image(self):
@@ -189,9 +192,9 @@ class Api(QObject):
             except ai.SenzaIA:
                 self._rimetti(image, list(allegati))
                 corto = testo if len(testo) <= 200 and testo not in CLIP_PROMPTS.values() else ""
-                voci = [["Estrai il testo", ESTRAI]] if image else azioni.simili(corto) if corto else []
-                self.nonSo.emit(SERVE_IA_FOTO if image else SERVE_IA if not corto else "Questa da solo non la so fare. Forse cercavi una di queste:" if voci
-                                else "Questa da solo non la so fare. Prova con altre parole o guarda tutte le azioni.", json.dumps(voci, ensure_ascii=False))
+                voci = [[trad("Estrai il testo"), ESTRAI]] if image else azioni.simili(corto) if corto else []
+                self.nonSo.emit(SERVE_IA_FOTO if image else SERVE_IA if not corto else trad("Questa da solo non la so fare. Forse cercavi una di queste:") if voci
+                                else trad("Questa da solo non la so fare. Prova con altre parole o guarda tutte le azioni."), json.dumps(voci, ensure_ascii=False))
                 self.done.emit("")
             except Exception as e:
                 self._rimetti(image, list(allegati))
@@ -214,18 +217,18 @@ class Api(QObject):
                     raise ai.SenzaIA()
                 import tools.island as island
                 if not shutil.which("tesseract"):
-                    raise azioni.NonRiuscito("Per leggere il testo serve Tesseract. Lo trovi in Mocha Store.")
+                    raise azioni.NonRiuscito(trad("Per leggere il testo serve Tesseract. Lo trovi in Mocha Store."))
                 t = island.leggi_testo(image)
                 if not t:
-                    raise azioni.NonRiuscito("Qui non trovo testo da copiare.")
+                    raise azioni.NonRiuscito(trad("Qui non trovo testo da copiare."))
                 self.copy(t)
-                self.risposta.emit("Testo copiato:\n\n" + t)
+                self.risposta.emit(trad("Testo copiato:\n\n") + t)
                 return
             foto, domanda = image, text
             if allegati and self.ia and not ai.comandi_pronti(text):
                 domanda, foto, saltati = con_allegati(text, allegati)      # all'IA serve il contenuto, non il percorso
                 if saltati:
-                    self.risposta.emit("Non posso leggere %s: rispondo senza." % ", ".join("«%s»" % os.path.basename(p.rstrip("/")) for p in saltati))
+                    self.risposta.emit(trad("Non posso leggere %s: rispondo senza.") % ", ".join("«%s»" % os.path.basename(p.rstrip("/")) for p in saltati))
             self.chat.send(domanda, image=foto or None, on_text=self.delta.emit, on_detto=self.risposta.emit, on_tool=self._tool, on_ask=self._chiedi, allegati=allegati)
         self._lavora(cosa, "" if image else text, image, allegati)
 
@@ -322,12 +325,12 @@ def file_prompt(path):
     """-> (domanda, immagine)."""
     name = os.path.basename(path)
     if path.lower().endswith(IMAGE_EXT):
-        return "Descrivimi questa immagine («%s») in poche frasi." % name, path
+        return trad("Descrivimi questa immagine («%s») in poche frasi.") % name, path
     text = file_text(path)
     if not text.strip():
         return "", ""
-    return ("Questo è il contenuto del file «%s». Dimmi in breve di cosa parla e i punti importanti; "
-            "poi resto a disposizione per altre domande.\n\n<file>\n%s\n</file>" % (name, text)), ""
+    return (trad("Questo è il contenuto del file «%s». Dimmi in breve di cosa parla e i punti importanti; "
+            "poi resto a disposizione per altre domande.\n\n<file>\n%s\n</file>") % (name, text)), ""
 
 
 def main(cmd, args):
@@ -336,7 +339,7 @@ def main(cmd, args):
         first, image = file_prompt(args[1])
         if not first:
             subprocess.run(["notify-send", "-a", "Mocha AI", "-i", "mochaglass-ai", "Mocha AI",
-                            "Non riesco a leggere il testo di «%s»." % os.path.basename(args[1])])
+                            trad("Non riesco a leggere il testo di «%s».") % os.path.basename(args[1])])
             return 1
         return core.run("Ai", Api(first, image))
     if cmd == "lens":

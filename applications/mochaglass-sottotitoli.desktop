@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Sottotitoli dal vivo
-Keywords=sottotitoli;trascrivi;audio;video;chiamata;sordo;lingua;
-Comment=Scrive in basso quello che si sente dal PC
+Name=Live captions
+Name[it]=Sottotitoli dal vivo
+Name[es]=Subtítulos en directo
+Name[de]=Live-Untertitel
+Name[fr]=Sous-titres en direct
+Name[pt_BR]=Legendas ao vivo
+Keywords=subtitles;captions;transcribe;audio;video;call;deaf;language;
+Keywords[it]=sottotitoli;trascrivi;audio;video;chiamata;sordo;lingua;
+Keywords[es]=subtítulos;transcribir;audio;vídeo;llamada;sordo;idioma;
+Keywords[de]=untertitel;transkribieren;audio;video;anruf;gehörlos;sprache;
+Keywords[fr]=sous-titres;transcrire;audio;vidéo;appel;sourd;langue;
+Keywords[pt_BR]=legendas;transcrever;áudio;vídeo;chamada;surdo;idioma;
+Comment=Writes at the bottom what the PC is playing
+Comment[it]=Scrive in basso quello che si sente dal PC
+Comment[es]=Escribe abajo lo que se oye en el PC
+Comment[de]=Schreibt unten mit, was der PC abspielt
+Comment[fr]=Écrit en bas ce que le PC diffuse
+Comment[pt_BR]=Escreve embaixo o que o PC está tocando
 Icon=mochaglass-sottotitoli
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py sottotitoli
 Categories=Utility;Qt;KDE;

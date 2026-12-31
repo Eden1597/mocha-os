@@ -1,14 +1,28 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "System Information",
-    "Description": "Mostra gli aggiornamenti disponibili e apre Mocha Store",
-    "Icon": "mochaglass-store",
-    "Id": "org.cristiano.mochaupdates",
-    "Name": "Aggiornamenti Mocha",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later"
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Shows available updates and opens Mocha Store",
+        "Description[it]": "Mostra gli aggiornamenti disponibili e apre Mocha Store",
+        "Description[es]": "Muestra las actualizaciones disponibles y abre Mocha Store",
+        "Description[de]": "Zeigt verfügbare Updates und öffnet Mocha Store",
+        "Description[fr]": "Affiche les mises à jour disponibles et ouvre Mocha Store",
+        "Description[pt_BR]": "Mostra as atualizações disponíveis e abre a Mocha Store",
+        "Icon": "mochaglass-store",
+        "Id": "org.cristiano.mochaupdates",
+        "Name": "Mocha updates",
+        "Name[it]": "Aggiornamenti Mocha",
+        "Name[es]": "Actualizaciones de Mocha",
+        "Name[de]": "Mocha-Updates",
+        "Name[fr]": "Mises à jour Mocha",
+        "Name[pt_BR]": "Atualizações do Mocha",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

@@ -14,9 +14,11 @@ import subprocess
 import threading
 
 import core
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import nome_mese, trad  # noqa: E402
 
 FOTO = {"heic", "heif", "jpg", "jpeg", "png", "dng", "gif", "webp", "mov", "mp4", "m4v"}
-MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]
 STATO = os.path.join(core.STATE, "iphone-importate.json")
 PEZZO = 1 << 20
 
@@ -36,7 +38,7 @@ class Cavo:
         try:
             self.l = C.CDLL("libimobiledevice-1.0.so.6")
         except OSError:
-            raise Staccato("Manca la libreria per leggere l'iPhone")
+            raise Staccato(trad("Manca la libreria per leggere l'iPhone"))
         self.l.afc_file_read.argtypes = [C.c_void_p, C.c_uint64, C.c_char_p, C.c_uint32, C.POINTER(C.c_uint32)]
         self.l.afc_file_close.argtypes = [C.c_void_p, C.c_uint64]
         self.l.afc_file_open.argtypes = [C.c_void_p, C.c_char_p, C.c_int, C.POINTER(C.c_uint64)]
@@ -51,13 +53,13 @@ class Cavo:
         self.l.afc_client_start_service.argtypes = [C.c_void_p, C.POINTER(C.c_void_p), C.c_char_p]
         self.dev, self.afc = C.c_void_p(), C.c_void_p()
         if self.l.idevice_new_with_options(C.byref(self.dev), None, 2) != 0:            # 2 = solo col cavo
-            raise Staccato("Collega l'iPhone col cavo")
+            raise Staccato(trad("Collega l'iPhone col cavo"))
         lock = C.c_void_p()
         e = self.l.lockdownd_client_new_with_handshake(self.dev, C.byref(lock), b"mocha")
         if e != 0:
             self.chiudi()
-            raise Attesa({-17: "Sblocca l'iPhone", -18: "Sull'iPhone hai scelto di non autorizzare: scollega e ricollega il cavo",
-                          -19: "Sull'iPhone tocca «Autorizza» e scrivi il codice"}.get(e, "Sblocca l'iPhone e tocca «Autorizza»"))
+            raise Attesa({-17: trad("Sblocca l'iPhone"), -18: trad("Sull'iPhone hai scelto di non autorizzare: scollega e ricollega il cavo"),
+                          -19: trad("Sull'iPhone tocca «Autorizza» e scrivi il codice")}.get(e, trad("Sblocca l'iPhone e tocca «Autorizza»")))
         s = C.c_char_p()
         self.nome = s.value.decode(errors="replace") if self.l.lockdownd_get_device_name(lock, C.byref(s)) == 0 and s.value else "iPhone"
         self.l.lockdownd_client_free(lock)
@@ -66,7 +68,7 @@ class Cavo:
         self.ident = hashlib.sha256(u.value or b"").hexdigest()[:16]                    # mai il numero vero del telefono
         if self.l.afc_client_start_service(self.dev, C.byref(self.afc), b"mocha") != 0:
             self.chiudi()
-            raise Attesa("Sblocca l'iPhone")
+            raise Attesa(trad("Sblocca l'iPhone"))
 
     def _lista(self, fn, p):
         r = C.POINTER(C.c_char_p)()
@@ -84,7 +86,7 @@ class Cavo:
         out = []
         cartelle = self._lista("afc_read_directory", "/DCIM")
         if cartelle is None:
-            raise Attesa("Sblocca l'iPhone")
+            raise Attesa(trad("Sblocca l'iPhone"))
         for c in cartelle:
             if c.startswith("."):
                 continue
@@ -102,12 +104,12 @@ class Cavo:
         """I pezzi del file. Se il cavo si stacca: Staccato."""
         h = C.c_uint64()
         if self.l.afc_file_open(self.afc, p.encode(errors="surrogateescape"), 1, C.byref(h)) != 0:
-            raise Staccato("Non riesco a leggere dall'iPhone")
+            raise Staccato(trad("Non riesco a leggere dall'iPhone"))
         buf, n = C.create_string_buffer(PEZZO), C.c_uint32()
         try:
             while True:
                 if self.l.afc_file_read(self.afc, h, buf, PEZZO, C.byref(n)) != 0:
-                    raise Staccato("L'iPhone si è scollegato")
+                    raise Staccato(trad("L'iPhone si è scollegato"))
                 if n.value == 0:
                     return
                 yield buf.raw[:n.value]
@@ -134,7 +136,7 @@ def nuove(elenco, fatte):
 
 def cartella(radice, quando):
     d = datetime.datetime.fromtimestamp(quando) if quando > 0 else datetime.datetime.now()
-    return os.path.join(radice, "iPhone", str(d.year), "%02d %s" % (d.month, MESI[d.month - 1]))
+    return os.path.join(radice, "iPhone", str(d.year), "%02d %s" % (d.month, nome_mese(d.month)))
 
 
 def destinazione(dove, nome, peso):
@@ -167,7 +169,7 @@ def importa(fonte, lista, radice, avanza=lambda i, n: None, fermo=lambda: False)
     serve = sum(f["peso"] for f in lista)
     os.makedirs(radice, exist_ok=True)
     if shutil.disk_usage(radice).free < serve + 500_000_000:
-        raise OSError("Non c'è abbastanza spazio sul PC")
+        raise OSError(trad("Non c'è abbastanza spazio sul PC"))
     fatte, out = memoria(fonte.ident), []
     try:
         for i, f in enumerate(lista):
@@ -183,7 +185,7 @@ def importa(fonte, lista, radice, avanza=lambda i, n: None, fermo=lambda: False)
                         for pezzo in fonte.leggi(f["p"]):
                             fh.write(pezzo)
                     if os.path.getsize(tmp) != f["peso"]:
-                        raise Staccato("L'iPhone si è scollegato")
+                        raise Staccato(trad("L'iPhone si è scollegato"))
                     if f["quando"] > 0:
                         os.utime(tmp, (f["quando"], f["quando"]))
                     os.rename(tmp, dest)
@@ -254,10 +256,10 @@ def main(cmd, args):
                     out = importa(self.fonte, lst, radice, self.avanza.emit, lambda: self.stop)
                     if out:
                         self.ultima = os.path.dirname(out[-1])
-                    self.finito.emit("%d foto e video importati" % len(out) if len(out) != 1 else "1 importata", True) if out else \
-                        self.finito.emit("Le avevi già tutte", True)
+                    self.finito.emit(trad("%d foto e video importati") % len(out) if len(out) != 1 else trad("1 importata"), True) if out else \
+                        self.finito.emit(trad("Le avevi già tutte"), True)
                 except (Staccato, OSError) as e:
-                    self.finito.emit(str(e) if isinstance(e, Staccato) or not e.errno else "Non riesco a scrivere in Immagini", False)
+                    self.finito.emit(str(e) if isinstance(e, Staccato) or not e.errno else trad("Non riesco a scrivere in Immagini"), False)
             threading.Thread(target=lavora, daemon=True).start()
 
         @Slot()

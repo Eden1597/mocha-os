@@ -1,4 +1,5 @@
 import QtQuick
+import "Lingua.js" as Lingua
 
 // Campo di testo. `segreto`: puntini, con l'occhio per guardare. `accettato` arriva con Invio.
 Rectangle {
@@ -30,6 +31,6 @@ Rectangle {
         id: occhio
         visible: c.segreto; width: 36; height: parent.height; anchors.right: parent.right
         Ico { anchors.centerIn: parent; px: 16; name: c.visto ? "view-hidden-symbolic" : "view-visible-symbolic"; tinta: Theme.text; opacity: 0.8 }
-        Tocca { nome: c.visto ? "Nascondi" : "Mostra"; raggio: 12; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: c.visto = !c.visto }
+        Tocca { nome: c.visto ? Lingua.t("Nascondi") : Lingua.t("Mostra"); raggio: 12; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: c.visto = !c.visto }
     }
 }

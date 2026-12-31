@@ -6,6 +6,9 @@ import shutil
 
 from .app import app as _app
 from .base import Conf, Errore, bus, fai, leggi_ini, pagina, scrivi, segnale, sh
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 
 # ------------------------------------------------------------------ caratteri
@@ -38,11 +41,11 @@ def aggiorna_font():
 
 
 CARTELLA_FONT = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "fonts")
-MIEI = "Aggiunti da te"
+MIEI = trad("Aggiunti da te")
 TESTO = os.path.expanduser("~/.local/share/mochaglass-accent/testo")
 
 
-@pagina("kcm_fonts", "Caratteri", "Carattere e grandezza dei testi")
+@pagina("kcm_fonts", trad("Caratteri"), trad("Carattere e grandezza dei testi"))
 def caratteri(b):
     g = Conf("kdeglobals")
     fam, gr, resto = leggi_font(g.leggi("General", "font"))
@@ -61,20 +64,20 @@ def caratteri(b):
         except OSError:
             pass
         aggiorna_font()
-        return "Fatto. Le app già aperte lo prendono quando le riapri."
-    b.sezione("Testi", "Vale per finestre, menu e app. Gli strumenti di Mocha OS restano in Inter, ma seguono la grandezza quando li riapri. I widget la seguono subito.")
-    b.scelta("fam", "Carattere", "", fam, [(f, f) for f in tutte], lambda v: tutti(nuova=v), campione=True)
-    b.cursore("gr", "Grandezza", "", gr, 8, 18, 1, lambda v: tutti(delta=v - gr), unita=" pt")
-    b.scelta("fis", "Carattere per il codice", "Terminale ed editor: tutte le lettere larghe uguali", ffam, [(f, f) for f in famiglie(True)],
+        return trad("Fatto. Le app già aperte lo prendono quando le riapri.")
+    b.sezione(trad("Testi"), trad("Vale per finestre, menu e app. Gli strumenti di Mocha OS restano in Inter, ma seguono la grandezza quando li riapri. I widget la seguono subito."))
+    b.scelta("fam", trad("Carattere"), "", fam, [(f, f) for f in tutte], lambda v: tutti(nuova=v), campione=True)
+    b.cursore("gr", trad("Grandezza"), "", gr, 8, 18, 1, lambda v: tutti(delta=v - gr), unita=" pt")
+    b.scelta("fis", trad("Carattere per il codice"), trad("Terminale ed editor: tutte le lettere larghe uguali"), ffam, [(f, f) for f in famiglie(True)],
              lambda v: (scrivi("kdeglobals", "General", "fixed", scrivi_font(v, fgr, [x for x in fresto if not re.search("[A-Za-z]", x)])), aggiorna_font()) and None, campione=True)
     if (fam, gr) != ("Inter", 10.0):
         def torna(_):
             tutti(nuova="Inter", delta=10 - gr)
-            return "Tornato a Inter 10."
-        b.voce("pred", "Torna a quello di Mocha OS", "Inter, grandezza 10", "edit-undo-symbolic", [("vai", "Ripristina", torna)])
+            return trad("Tornato a Inter 10.")
+        b.voce("pred", trad("Torna a quello di Mocha OS"), trad("Inter, grandezza 10"), "edit-undo-symbolic", [("vai", trad("Ripristina"), torna)])
 
     def installa(_):
-        f = sh("kdialog", "--title", "Scegli i caratteri", "--multiple", "--separate-output", "--getopenfilename", os.path.expanduser("~"), "Caratteri (*.ttf *.otf *.ttc *.woff2)", timeout=600)
+        f = sh("kdialog", "--title", trad("Scegli i caratteri"), "--multiple", "--separate-output", "--getopenfilename", os.path.expanduser("~"), trad("Caratteri (*.ttf *.otf *.ttc *.woff2)"), timeout=600)
         el = [x for x in f.splitlines() if x]
         if not el:
             return None
@@ -88,22 +91,22 @@ def caratteri(b):
             buoni += 1
         sh("fc-cache", timeout=60)
         if not buoni:
-            raise Errore("Quel file non è un carattere, oppure è rovinato.")
-        return "Carattere aggiunto." if buoni == 1 else "%d caratteri aggiunti." % buoni
-    b.sezione("Caratteri aggiunti da te")
-    b.voce("agg", "Aggiungi un carattere", "File .ttf o .otf", "list-add-symbolic", [("vai", "Scegli i file…", installa)])
+            raise Errore(trad("Quel file non è un carattere, oppure è rovinato."))
+        return trad("Carattere aggiunto.") if buoni == 1 else trad("%d caratteri aggiunti.") % buoni
+    b.sezione(trad("Caratteri aggiunti da te"))
+    b.voce("agg", trad("Aggiungi un carattere"), trad("File .ttf o .otf"), "list-add-symbolic", [("vai", trad("Scegli i file…"), installa)])
     for f in sorted(glob.glob(os.path.join(CARTELLA_FONT, MIEI, "*"))):
         n = sh("fc-scan", "--format", "%{fullname[0]}\n", f).split("\n")[0] or os.path.basename(f)
 
         def via(_, f=f, n=n):
-            fai("gio", "trash", f, errore="Non riesco a toglierlo")
+            fai("gio", "trash", f, errore=trad("Non riesco a toglierlo"))
             sh("fc-cache", timeout=60)
-            return "«%s» è nel cestino." % n
-        b.voce("f" + os.path.basename(f), n, "", "preferences-desktop-font-symbolic", [("via", "Togli", via, {"pericolo": True, "conferma": True})])
+            return trad("«%s» è nel cestino.") % n
+        b.voce("f" + os.path.basename(f), n, "", "preferences-desktop-font-symbolic", [("via", trad("Togli"), via, {"pericolo": True, "conferma": True})])
 
 
 # ------------------------------------------------------------------ puntatore
-@pagina("kcm_cursortheme", "Puntatore", "Forma e grandezza")
+@pagina("kcm_cursortheme", trad("Puntatore"), trad("Forma e grandezza"))
 def puntatore(b):
     c = Conf("kcminputrc")
     temi = {}
@@ -130,19 +133,19 @@ def puntatore(b):
         except GLib.Error:
             pass
         bus("org.kde.KWin", "/KWin", "org.kde.KWin", "reconfigure")
-        return "Fatto. Alcune app lo prendono quando le riapri."
-    b.sezione("", "«Mocha OS» segue il colore d'accento.")
-    b.scelta("tema", "Forma", "", ora, sorted(temi.items(), key=lambda x: (x[0] != "MochaAccent-cursors", x[1].lower())), lambda v: applica(v, gr))
-    b.scelta("gr", "Grandezza", "", gr, [(24, "Normale"), (32, "Grande"), (48, "Molto grande"), (64, "Enorme")], lambda v: applica(ora, v))
+        return trad("Fatto. Alcune app lo prendono quando le riapri.")
+    b.sezione("", trad("«Mocha OS» segue il colore d'accento."))
+    b.scelta("tema", trad("Forma"), "", ora, sorted(temi.items(), key=lambda x: (x[0] != "MochaAccent-cursors", x[1].lower())), lambda v: applica(v, gr))
+    b.scelta("gr", trad("Grandezza"), "", gr, [(24, trad("Normale")), (32, trad("Grande")), (48, trad("Molto grande")), (64, trad("Enorme"))], lambda v: applica(ora, v))
 
     def scuoti(v):
         scrivi("kwinrc", "Plugins", "shakecursorEnabled", bool(v))
         bus("org.kde.KWin", "/Effects", "org.kde.kwin.Effects", "loadEffect" if v else "unloadEffect", "s", ("shakecursor",))
-    b.interruttore("scu", "Scuoti per trovarlo", "Muovi in fretta il mouse e il puntatore si ingrandisce", Conf("kwinrc").si("Plugins", "shakecursorEnabled", True), scuoti)
+    b.interruttore("scu", trad("Scuoti per trovarlo"), trad("Muovi in fretta il mouse e il puntatore si ingrandisce"), Conf("kwinrc").si("Plugins", "shakecursorEnabled", True), scuoti)
 
 
 # ------------------------------------------------------------------ suoni
-@pagina("kcm_soundtheme", "Suoni di sistema", "Avvisi, notifiche e avvio")
+@pagina("kcm_soundtheme", trad("Suoni di sistema"), trad("Avvisi, notifiche e avvio"))
 def suoni(b):
     g = Conf("kdeglobals")
     temi = {}
@@ -159,11 +162,11 @@ def suoni(b):
             for f in glob.glob(base + "/**/" + n + ".*", recursive=True):
                 sh("pw-play", f, timeout=10)
                 return None
-        raise Errore("Questo tema non ha un suono di prova.")
+        raise Errore(trad("Questo tema non ha un suono di prova."))
     b.sezione()
-    b.interruttore("on", "Suoni di sistema", "Avvisi, notifiche e altri eventi", g.si("Sounds", "Enable", True), lambda v: scrivi("kdeglobals", "Sounds", "Enable", bool(v)))
-    b.scelta("tema", "Suoni", "", ora, sorted(((k, v[0]) for k, v in temi.items()), key=lambda x: x[1].lower()), lambda v: scrivi("kdeglobals", "Sounds", "Theme", v))
-    b.voce("prova", "Ascolta", "Il suono di una notifica", "media-playback-start-symbolic", [("vai", "Ascolta", ascolta)])
+    b.interruttore("on", trad("Suoni di sistema"), trad("Avvisi, notifiche e altri eventi"), g.si("Sounds", "Enable", True), lambda v: scrivi("kdeglobals", "Sounds", "Enable", bool(v)))
+    b.scelta("tema", trad("Suoni"), "", ora, sorted(((k, v[0]) for k, v in temi.items()), key=lambda x: x[1].lower()), lambda v: scrivi("kdeglobals", "Sounds", "Theme", v))
+    b.voce("prova", trad("Ascolta"), trad("Il suono di una notifica"), "media-playback-start-symbolic", [("vai", trad("Ascolta"), ascolta)])
 
 
 # ------------------------------------------------------------------ notifiche
@@ -175,26 +178,26 @@ def isola_accesa():
         return True
 
 
-@pagina("kcm_notifications", "Notifiche", "Cosa può avvisarti e come", cerca="Cerca un'app")
+@pagina("kcm_notifications", trad("Notifiche"), trad("Cosa può avvisarti e come"), cerca=trad("Cerca un'app"))
 def notifiche(b):
     c = Conf("plasmanotifyrc")
     F = "plasmanotifyrc"
     isola = isola_accesa()
     q = b.cerca.lower()
     if not q:
-        b.sezione("Non disturbare", "Si accende da solo quando un avviso darebbe fastidio.")
-        for i, k, t, p in (("dup", "WhenScreensMirrored", "Mentre duplichi lo schermo", True), ("con", "WhenScreenSharing", "Mentre condividi lo schermo", True), ("pie", "WhenFullscreen", "Con un video o un gioco a tutto schermo", False)):
+        b.sezione(trad("Non disturbare"), trad("Si accende da solo quando un avviso darebbe fastidio."))
+        for i, k, t, p in (("dup", "WhenScreensMirrored", trad("Mentre duplichi lo schermo"), True), ("con", "WhenScreenSharing", trad("Mentre condividi lo schermo"), True), ("pie", "WhenFullscreen", trad("Con un video o un gioco a tutto schermo"), False)):
             b.interruttore(i, t, "", c.si("DoNotDisturb", k, p), lambda v, k=k: scrivi(F, "DoNotDisturb", k, bool(v)))
-        b.interruttore("crit", "Lascia passare quelle urgenti", "Per esempio la batteria quasi scarica", c.si("Notifications", "CriticalInDndMode", True), lambda v: scrivi(F, "Notifications", "CriticalInDndMode", bool(v)))
-        b.sezione("Come si vedono", "Gli avvisi compaiono in Mocha Island." if isola else "")
+        b.interruttore("crit", trad("Lascia passare quelle urgenti"), trad("Per esempio la batteria quasi scarica"), c.si("Notifications", "CriticalInDndMode", True), lambda v: scrivi(F, "Notifications", "CriticalInDndMode", bool(v)))
+        b.sezione(trad("Come si vedono"), trad("Gli avvisi compaiono in Mocha Island.") if isola else "")
         if not isola:
-            b.scelta("pos", "Dove", "", c.leggi("Notifications", "PopupPosition", "CloseToWidget"),
-                     [("CloseToWidget", "Vicino all'orologio"), ("TopLeft", "In alto a sinistra"), ("TopCenter", "In alto al centro"), ("TopRight", "In alto a destra"),
-                      ("BottomLeft", "In basso a sinistra"), ("BottomCenter", "In basso al centro"), ("BottomRight", "In basso a destra")], lambda v: scrivi(F, "Notifications", "PopupPosition", v))
-            b.scelta("tem", "Per quanto tempo", "", c.leggi("Notifications", "PopupTimeout", "5000"), [("3000", "3 secondi"), ("5000", "5 secondi"), ("8000", "8 secondi"), ("15000", "15 secondi")],
+            b.scelta("pos", trad("Dove"), "", c.leggi("Notifications", "PopupPosition", "CloseToWidget"),
+                     [("CloseToWidget", trad("Vicino all'orologio")), ("TopLeft", trad("In alto a sinistra")), ("TopCenter", trad("In alto al centro")), ("TopRight", trad("In alto a destra")),
+                      ("BottomLeft", trad("In basso a sinistra")), ("BottomCenter", trad("In basso al centro")), ("BottomRight", trad("In basso a destra"))], lambda v: scrivi(F, "Notifications", "PopupPosition", v))
+            b.scelta("tem", trad("Per quanto tempo"), "", c.leggi("Notifications", "PopupTimeout", "5000"), [("3000", "3 secondi"), ("5000", "5 secondi"), ("8000", "8 secondi"), ("15000", "15 secondi")],
                      lambda v: scrivi(F, "Notifications", "PopupTimeout", int(v)))
-        b.interruttore("num", "Numero sulle icone", "Quanti messaggi ci sono da leggere", c.si("Badges", "InTaskManager", True), lambda v: scrivi(F, "Badges", "InTaskManager", bool(v)))
-        b.interruttore("bas", "Tieni in cronologia anche quelle poco importanti", "", c.si("Notifications", "LowPriorityHistory"), lambda v: scrivi(F, "Notifications", "LowPriorityHistory", bool(v)))
+        b.interruttore("num", trad("Numero sulle icone"), trad("Quanti messaggi ci sono da leggere"), c.si("Badges", "InTaskManager", True), lambda v: scrivi(F, "Badges", "InTaskManager", bool(v)))
+        b.interruttore("bas", trad("Tieni in cronologia anche quelle poco importanti"), "", c.si("Notifications", "LowPriorityHistory"), lambda v: scrivi(F, "Notifications", "LowPriorityHistory", bool(v)))
     tutte = _app()
     viste = {g[1]: v for s in c.strati for g, v in s.items() if len(g) == 2 and g[0] == "Applications"}
     el = {}
@@ -205,7 +208,7 @@ def notifiche(b):
     for i, e in tutte.items():
         if e.get("X-GNOME-UsesNotifications", "").lower() == "true":
             el.setdefault(i[:-8], (e["nome"], e.get("Icon", "")))
-    b.sezione("App", "" if el else "Le app compaiono qui dopo il primo avviso.")
+    b.sezione(trad("App"), "" if el else trad("Le app compaiono qui dopo il primo avviso."))
     for i, (n, ic) in sorted(el.items(), key=lambda x: x[1][0].lower()):
         if q and q not in n.lower():
             continue
@@ -213,8 +216,8 @@ def notifiche(b):
 
         def det(d, i=i, G=G):
             if not isola:            # con l'isola i popup di Plasma li spegne lei: qui sarebbero un comando finto
-                d.interruttore("pop", "Mostra il riquadro", "", c.si(G, "ShowPopups", True), lambda v: scrivi(F, G, "ShowPopups", bool(v)))
-            d.interruttore("dnd", "Anche in «Non disturbare»", "", c.si(G, "ShowPopupsInDndMode"), lambda v: scrivi(F, G, "ShowPopupsInDndMode", bool(v)))
-            d.interruttore("sto", "Tieni in cronologia", "", c.si(G, "ShowInHistory", True), lambda v: scrivi(F, G, "ShowInHistory", bool(v)))
-            d.interruttore("num", "Numero sull'icona", "", c.si(G, "ShowBadges", True), lambda v: scrivi(F, G, "ShowBadges", bool(v)))
+                d.interruttore("pop", trad("Mostra il riquadro"), "", c.si(G, "ShowPopups", True), lambda v: scrivi(F, G, "ShowPopups", bool(v)))
+            d.interruttore("dnd", trad("Anche in «Non disturbare»"), "", c.si(G, "ShowPopupsInDndMode"), lambda v: scrivi(F, G, "ShowPopupsInDndMode", bool(v)))
+            d.interruttore("sto", trad("Tieni in cronologia"), "", c.si(G, "ShowInHistory", True), lambda v: scrivi(F, G, "ShowInHistory", bool(v)))
+            d.interruttore("num", trad("Numero sull'icona"), "", c.si(G, "ShowBadges", True), lambda v: scrivi(F, G, "ShowBadges", bool(v)))
         b.voce("a" + i, n, "", ic or "preferences-desktop-notification-symbolic", (), det)

@@ -23,6 +23,8 @@ import core
 from tools.pagine import PAGINE
 from tools.pagine.api import Pagine
 from tools.voci import CATEGORIES, TOOLS, available, search
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 MODES_DIR = os.path.join(core.HOME, ".local/share/mochaglass-modes")
 AI_DIR = os.path.join(core.HOME, ".local/share/mochaglass-ai")
@@ -111,11 +113,11 @@ def about():
     except (OSError, ValueError):
         pass
     h, m = int(up // 3600), int(up % 3600 // 60)
-    return {"name": "Mocha OS " + core.versione(), "base": "Basato su Fedora Linux " + ver, "host": platform.node(),
+    return {"name": "Mocha OS " + core.versione(), "base": trad("Basato su Fedora Linux ") + ver, "host": platform.node(),
             "cpu": re.sub(r"\s+w/.*$", "", cpu), "gpu": gpu, "ram": human_bytes(mem),
-            "disk": "%s liberi su %s" % (human_bytes(st.free), human_bytes(st.total)),
+            "disk": trad("%s liberi su %s") % (human_bytes(st.free), human_bytes(st.total)),
             "kernel": platform.release().split("-")[0], "plasma": sh("plasmashell", "--version").replace("plasmashell ", ""),
-            "uptime": ("%d h %02d min" % (h, m)) if h else "%d min" % m}
+            "uptime": ("%d h %02d min" % (h, m)) if h else trad("%d min") % m}
 
 
 ACCENT_ENV = os.path.join(core.HOME, ".config/mochaglass/studio/accent.env")
@@ -219,7 +221,7 @@ class Api(Pagine):
             import ai
             s["ai"] = ai.status()
             s["aiNome"] = ai.nome(s["ai"])
-            s["aiProviders"] = ([{"id": "code", "name": "Claude · abbonamento"}, {"id": "api", "name": "Claude · chiave API"}]
+            s["aiProviders"] = ([{"id": "code", "name": "Claude · abbonamento"}, {"id": "api", "name": trad("Claude · chiave API")}]
                                 + [{"id": k, "name": v["name"]} for k, v in ai.PROVIDERS.items()])
         except Exception:
             s["ai"] = {"sdk": False, "key": False}
@@ -232,7 +234,7 @@ class Api(Pagine):
         s["wifi"] = s["wific"] and sh("nmcli", "radio", "wifi") == "enabled"
         act = [l.split(":") for l in sh("nmcli", "-t", "-f", "NAME,TYPE", "con", "show", "--active").splitlines()]
         net = [a for a in act if len(a) >= 2 and a[1] in ("802-11-wireless", "802-3-ethernet")]
-        s["net"] = (net[0][0] + (" (cavo)" if net[0][1] == "802-3-ethernet" else "")) if net else "Non connesso"
+        s["net"] = (net[0][0] + (" (cavo)" if net[0][1] == "802-3-ethernet" else "")) if net else trad("Non connesso")
         s["btc"] = any(x.startswith("hci") for x in _nomi("/sys/class/bluetooth")) or _rfkill_bt()      # senza Bluetooth nel PC bluetoothctl non risponde mai
         s["bt"] = any(x.startswith("hci") for x in _nomi("/sys/class/bluetooth")) and "Powered: yes" in sh("bluetoothctl", "show")
         s["btDevices"] = len([l for l in sh("bluetoothctl", "devices", "Connected").splitlines() if l.startswith("Device")]) if s["bt"] else 0
@@ -300,7 +302,7 @@ class Api(Pagine):
                 with open(self.GRAFICA_CONF, "w") as fh:
                     json.dump({"gb": max(0, int(gb))}, fh)
                 return {"grafica": self._grafica(), "graficaErrore": ""}
-            msg = "Annullato" if r.returncode in (126, 127) else (r.stderr.strip() or "Non riuscito")
+            msg = trad("Annullato") if r.returncode in (126, 127) else (r.stderr.strip() or trad("Non riuscito"))
             return {"grafica": self._grafica(), "graficaErrore": msg}
         self._state["graficaErrore"] = ""
         self.stateChanged.emit()
@@ -313,8 +315,8 @@ class Api(Pagine):
     @Slot()
     def attivaGrafica(self):
         """Una volta sola: installa l'aiutante con la password, in un terminale."""
-        script = ("echo 'Mocha OS: attivo la regolazione della memoria grafica (una volta sola).'; "
-                  "sudo bash %s && echo && echo 'Fatto: torna nelle Impostazioni.'; echo; read -p 'Invio per chiudere…'"
+        script = (trad("echo 'Mocha OS: attivo la regolazione della memoria grafica (una volta sola).'; "
+                  "sudo bash %s && echo && echo 'Fatto: torna nelle Impostazioni.'; echo; read -p 'Invio per chiudere…'")
                   % os.path.join(core.HOME, ".local/share/mochaglass-fixes/grafica-setup.sh"))
         subprocess.Popen(["mocha-terminale", "bash", "-c", script], start_new_session=True,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -506,10 +508,10 @@ class Api(Pagine):
     @Slot()
     def setupVoice(self):
         """Dettatura: apre un terminale che installa il motore (sudo dnf) e scarica il modello italiano (~466 MB)."""
-        script = ("echo 'Dettatura vocale di Mocha OS: motore whisper.cpp (Fedora) + modello «small» (~466 MB, una volta sola).'; "
+        script = (trad("echo 'Dettatura vocale di Mocha OS: motore whisper.cpp (Fedora) + modello «small» (~466 MB, una volta sola).'; "
                   "rpm -q whisper-cpp >/dev/null || sudo dnf install -y whisper-cpp; "
                   "python3 %s scarica small && echo && echo 'Pronta: premi il microfono in Mocha AI o in Hover (Ctrl+D).'; "
-                  "echo; read -p 'Invio per chiudere…'") % os.path.join(AI_DIR, "voce.py")
+                  "echo; read -p 'Invio per chiudere…'")) % os.path.join(AI_DIR, "voce.py")
         subprocess.Popen(["mocha-terminale", "bash", "-c", script], start_new_session=True,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 

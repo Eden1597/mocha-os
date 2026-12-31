@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Pulizia
-Keywords=spazio;disco;cache;cestino;pulire;liberare;
-Comment=Libera spazio: cache, cestino e pezzi non più usati
+Name=Cleanup
+Name[it]=Pulizia
+Name[es]=Limpieza
+Name[de]=Aufräumen
+Name[fr]=Nettoyage
+Name[pt_BR]=Limpeza
+Keywords=space;disk;cache;trash;clean;free up;
+Keywords[it]=spazio;disco;cache;cestino;pulire;liberare;
+Keywords[es]=espacio;disco;caché;papelera;limpiar;liberar;
+Keywords[de]=speicherplatz;festplatte;cache;papierkorb;aufräumen;freigeben;
+Keywords[fr]=espace;disque;cache;corbeille;nettoyer;libérer;
+Keywords[pt_BR]=espaço;disco;cache;lixeira;limpar;liberar;
+Comment=Free up space: caches, trash and leftovers
+Comment[it]=Libera spazio: cache, cestino e pezzi non più usati
+Comment[es]=Libera espacio: caché, papelera y restos que ya no se usan
+Comment[de]=Schafft Platz: Cache, Papierkorb und nicht mehr Genutztes
+Comment[fr]=Libère de l'espace : cache, corbeille et éléments inutilisés
+Comment[pt_BR]=Libera espaço: cache, lixeira e itens sem uso
 Icon=mochaglass-pulizia
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py pulizia
 Categories=System;Qt;KDE;

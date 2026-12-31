@@ -4,6 +4,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import "ColorPresets.js" as CP
 import Mocha
+import "Lingua.js" as Lingua
 
 // Una riga di regolazione, scelta in base al tipo del parametro dello schema.
 ColumnLayout {
@@ -119,7 +120,7 @@ ColumnLayout {
         QQC2.TextField {
             Accessible.name: row.p.label
             id: placeField
-            placeholderText: "Scrivi una città…"
+            placeholderText: Lingua.t("Scrivi una città…")
             text: String(row.val ?? "").split("|")[0]
             onTextEdited: placeTimer.restart()
             onEditingFinished: if (text === "") { studio.set(row.p.id, ""); studio.release() }
@@ -141,7 +142,7 @@ ColumnLayout {
                             onClicked: { studio.set(row.p.id, modelData.value); studio.release(); placePop.close() }
                         }
                     }
-                    QQC2.Label { visible: !places.busy && places.results.length === 0; padding: 8; opacity: 0.6; text: "Nessuna città trovata" }
+                    QQC2.Label { visible: !places.busy && places.results.length === 0; padding: 8; opacity: 0.6; text: Lingua.t("Nessuna città trovata") }
                 }
             }
         }
@@ -159,9 +160,9 @@ ColumnLayout {
         RowLayout {
             Item { Layout.fillWidth: true }
             QQC2.Button {
-                text: "Scegli…"; flat: true; Accessible.name: "Scegli un colore: " + row.p.label
+                text: Lingua.t("Scegli…"); flat: true; Accessible.name: Lingua.t("Scegli un colore: %1", row.p.label)
                 onClicked: row.pickColor(row.p)
-                QQC2.ToolTip.text: "Scegli un colore qualsiasi, anche con la trasparenza (attuale: " + String(row.val).toUpperCase() + ")"
+                QQC2.ToolTip.text: Lingua.t("Scegli un colore qualsiasi, anche con la trasparenza (attuale: %1)", String(row.val).toUpperCase())
                 QQC2.ToolTip.visible: hovered
             }
             Rectangle {
@@ -174,11 +175,11 @@ ColumnLayout {
     }
     // ---- ripristino del singolo valore
     QQC2.ToolButton {
-        icon.name: "edit-undo"; Accessible.name: "Torna a Mocha OS: " + row.p.label
+        icon.name: "edit-undo"; Accessible.name: Lingua.t("Torna a Mocha OS: %1", row.p.label)
         opacity: row.changed ? 1 : 0
         enabled: row.changed
         onClicked: studio.reset([p.id])
-        QQC2.ToolTip.text: "Torna a Mocha OS"; QQC2.ToolTip.visible: hovered
+        QQC2.ToolTip.text: Lingua.t("Torna a Mocha OS"); QQC2.ToolTip.visible: hovered
     }
   }
     // ---- colore: preset con nome + "Scegli…"
@@ -217,7 +218,7 @@ ColumnLayout {
                 }
                 MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: { studio.set(row.p.id, chip.c); studio.release() } }
-                QQC2.ToolTip.text: CP.LABELS[modelData] + (chips.dark ? " (scuro)" : "")
+                QQC2.ToolTip.text: CP.LABELS[modelData] + (chips.dark ? Lingua.t(" (scuro)") : "")
                 QQC2.ToolTip.visible: cma.containsMouse
                 QQC2.ToolTip.delay: 300
             }

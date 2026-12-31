@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import "MochaIsola.js" as Isola
+import "Lingua.js" as Lingua
 
 // Sblocco continuo: l'orologio della schermata di blocco diventa l'isola (e bloccando ne rinasce).
 // Vive solo sul monitor dell'isola. Non decide niente sullo sblocco: quello lo fa il timer in LockScreenUi.
@@ -26,8 +27,8 @@ Item {
             id: ora
             anchors.centerIn: parent
             text: Qt.formatTime(c.clock.now, "HH:mm")
-                + (Isola.stile === "oragiorno" ? "  " + c.clock.now.toLocaleDateString(Qt.locale(), "ddd d")
-                 : Isola.stile === "oradata" ? "  " + c.clock.now.toLocaleDateString(Qt.locale(), "d MMM") : "")
+                + (Isola.stile === "oragiorno" ? "  " + c.clock.now.toLocaleDateString(Qt.locale(), Lingua.t("ddd d"))
+                 : Isola.stile === "oradata" ? "  " + c.clock.now.toLocaleDateString(Qt.locale(), Lingua.t("d MMM")) : "")
             color: "#cdd6f4"
             font.family: "Inter Display"; font.pixelSize: 17; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
         }

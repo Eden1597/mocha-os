@@ -134,6 +134,16 @@ def carica_stato():
     return {"versione": None, "file": {}}
 
 
+def detto(testo, *valori):
+    """Il testo nella lingua del PC; se le traduzioni non ci sono, in italiano."""
+    try:
+        sys.path.append(os.path.join(HOME, ".local/share/mochaglass-lingue"))
+        from lingua import trad
+        return trad(testo, *valori)
+    except ImportError:
+        return testo.format(*valori) if valori else testo
+
+
 def togli_cartelle_vuote(p, fino_a):
     d = os.path.dirname(p)
     while d.startswith(fino_a + os.sep) and d != fino_a:
@@ -735,8 +745,8 @@ def dopo(prima_volta, ver, vecchia, cambiati, arrivati=()):
         sh("kbuildsycoca6")
     # dentro la sessione (dopo un «dnf upgrade»): avviso; all'accesso non serve, si vede già tutto
     if vecchia and vecchia != ver and os.environ.get("MOCHAOS_DA_ACCESSO") != "1":
-        sh("notify-send", "-a", "Mocha OS", "-i", "mochaglass", "Mocha OS aggiornato a %s" % ver,
-           "Le novità si vedono del tutto dal prossimo accesso.")
+        sh("notify-send", "-a", "Mocha OS", "-i", "mochaglass", detto("Mocha OS aggiornato a {0}", ver),
+           detto("Le novità si vedono del tutto dal prossimo accesso."))
 
 
 def main():

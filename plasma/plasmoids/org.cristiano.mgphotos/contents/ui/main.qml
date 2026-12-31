@@ -6,6 +6,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasma5support as MgRun
 import "common"
+import "Lingua.js" as Lingua
 
 // Foto: le immagini di ~/Immagini (senza schermate; gli sfondi solo se non ci sono foto),
 // una ogni 20 secondi con dissolvenza e un lento zoom. Clic: apre la foto. Rotella: la prossima.
@@ -16,7 +17,7 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mgphotos #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
@@ -46,7 +47,7 @@ PlasmoidItem {
         // suggerimento intelligente (Mocha Studio › Widget del desktop › photos)
         Hint { card: card; chiave: "photos"
                gestisci: (tipo, arg) => { if (tipo !== "ricordi") return false
-                   const list = JSON.parse(arg).map(f => ({ path: f.path, folder: "Ricordi di questo giorno", date: f.date }))
+                   const list = JSON.parse(arg).map(f => ({ path: f.path, folder: Lingua.t("Ricordi di questo giorno"), date: f.date }))
                    root.ricordi = true; root.photos = list; root.index = 0; return true } }
         Binding { target: root; property: "opt"; value: card.opt }
         Layout.minimumWidth: 200; Layout.minimumHeight: 160
@@ -105,13 +106,13 @@ PlasmoidItem {
                 anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; spacing: 0
                 visible: root.now !== null
                 Txt { Layout.fillWidth: true; text: root.now ? root.now.folder : ""; size: 14 * card.s; font.weight: Font.DemiBold }
-                Txt { Layout.fillWidth: true; text: root.now ? new Date(root.now.date * 1000).toLocaleDateString(Qt.locale(), "d MMMM yyyy") : ""; size: 12 * card.s; alpha: 0.7 }
+                Txt { Layout.fillWidth: true; text: root.now ? new Date(root.now.date * 1000).toLocaleDateString(Qt.locale(), Lingua.t("d MMMM yyyy")) : ""; size: 12 * card.s; alpha: 0.7 }
             }
             ColumnLayout {
                 anchors.centerIn: parent; width: parent.width; spacing: 6 * card.s; visible: root.photos.length === 0
                 Glyph { Layout.alignment: Qt.AlignHCenter; name: "image-x-generic"; tint: acc.color; implicitWidth: 30 * card.s; implicitHeight: implicitWidth }
                 Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 12.5 * card.s; alpha: 0.6
-                      text: "Metti qualche foto in Immagini: compariranno qui." }
+                      text: Lingua.t("Metti qualche foto in Immagini: compariranno qui.") }
             }
         }
         MouseArea {

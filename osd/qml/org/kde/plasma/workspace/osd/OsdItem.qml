@@ -8,6 +8,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "Lingua.js" as Lingua
 
 RowLayout {
     id: root
@@ -29,6 +30,15 @@ RowLayout {
         "knotes": "note", "edit-paste": "edit-paste-symbolic", "window-duplicate": "view-restore-symbolic",
         "application-pdf": "x-office-document-symbolic", "accessories-dictionary": "accessories-dictionary-symbolic",
         "preferences-desktop-notification-bell": "alarm-symbolic", "view-history": "preferences-system-time-symbolic" })
+
+    // questi testi arrivano da script di KWin, che non sanno la lingua: si traducono qui
+    function testo(t) {
+        const inizio = root.icon === "window-pin" ? Lingua.t("Sempre in primo piano: ") : root.icon === "window-unpin" ? Lingua.t("Non più fissata: ") : "";
+        if (inizio !== "" && t.includes(": ")) return inizio + t.slice(t.indexOf(": ") + 2);
+        if (root.icon === "window-restore" && t.startsWith("Finestre")) return Lingua.t("Finestre di nuovo al loro posto");
+        if (root.icon === "window-minimize" && t.startsWith("Solo")) return Lingua.t("Solo questa finestra · scuoti di nuovo per riavere le altre");
+        return t;
+    }
 
     function formatPercent(number) { return i18nc("Percentage value", "%1%", number); }
 
@@ -57,7 +67,7 @@ RowLayout {
         Layout.alignment: Qt.AlignVCenter
         Layout.rightMargin: 6
         visible: !root.showingProgress
-        text: (root.osdValue ?? "") + ""
+        text: root.testo((root.osdValue ?? "") + "")
         color: Kirigami.Theme.textColor
         font.pixelSize: 15; font.weight: Font.DemiBold
         elide: Text.ElideRight

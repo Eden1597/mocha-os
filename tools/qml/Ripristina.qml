@@ -1,11 +1,12 @@
 import QtQuick
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // Ripristina Mocha OS: tre schede, dalla più leggera alla più profonda. Prima di agire chiede conferma.
 Strumento {
     id: win
-    title: "Ripristina Mocha OS"
+    title: Lingua.t("Ripristina Mocha OS")
     occupato: incorso !== ""
     property string conferma: ""            // "ripara" | "inizio" | "riprendi" | "torna"
     onConfermaChanged: if (conferma !== "") annulla.forceActiveFocus()
@@ -37,7 +38,7 @@ Strumento {
                 Txt { text: sc.titolo; size: 16; font.weight: Font.DemiBold }
                 Txt { Layout.fillWidth: true; text: sc.testo; size: 13; alpha: 0.7; wrapMode: Text.WordWrap }
                 Txt { Layout.fillWidth: true; visible: text !== ""; text: sc.nota; size: 12; color: Theme.accent; wrapMode: Text.WordWrap } }
-            Btn { text: sc.occupato ? "Un momento…" : sc.tasto; enabled: sc.attivo && !sc.occupato; opacity: enabled ? 1 : 0.45; onClicked: sc.premuto() }
+            Btn { text: sc.occupato ? Lingua.t("Un momento…") : sc.tasto; enabled: sc.attivo && !sc.occupato; opacity: enabled ? 1 : 0.45; onClicked: sc.premuto() }
         }
     }
 
@@ -45,27 +46,27 @@ Strumento {
         anchors.fill: parent
         ColumnLayout { anchors.fill: parent; spacing: 16
             Testata {
-                icona: "mochaglass-ripristina"; titolo: "Ripristina Mocha OS"; sotto: "I tuoi file e le tue app non vengono toccati."
+                icona: "mochaglass-ripristina"; titolo: Lingua.t("Ripristina Mocha OS"); sotto: Lingua.t("I tuoi file e le tue app non vengono toccati.")
                 onChiudi: Qt.quit()
             }
             Protagonista {
-                titolo: "Il tuo Mocha in un file"
-                sotto: "Aspetto, widget, scorciatoie e preferenze, da ritrovare su un altro PC. Password e chiavi non entrano mai."
-                Btn { inverso: true; primary: true; text: win.incorso === "salva" ? "Salvo…" : "Salva"; enabled: win.incorso === ""
+                titolo: Lingua.t("Il tuo Mocha in un file")
+                sotto: Lingua.t("Aspetto, widget, scorciatoie e preferenze, da ritrovare su un altro PC. Password e chiavi non entrano mai.")
+                Btn { inverso: true; primary: true; text: win.incorso === "salva" ? Lingua.t("Salvo…") : Lingua.t("Salva"); enabled: win.incorso === ""
                       onClicked: { win.incorso = "salva"; win.esito = ""; api.salvaFile() } }
-                Btn { inverso: true; text: win.incorso === "riprendi" ? "Riprendo…" : "Riprendi da un file"; enabled: win.incorso === ""; onClicked: api.scegliFile() }
-                Btn { inverso: true; visible: api.tornabile; text: "Torna a prima della ripresa"; enabled: win.incorso === ""; onClicked: win.conferma = "torna" }
+                Btn { inverso: true; text: win.incorso === "riprendi" ? Lingua.t("Riprendo…") : Lingua.t("Riprendi da un file"); enabled: win.incorso === ""; onClicked: api.scegliFile() }
+                Btn { inverso: true; visible: api.tornabile; text: Lingua.t("Torna a prima della ripresa"); enabled: win.incorso === ""; onClicked: win.conferma = "torna" }
             }
-            Scheda { icona: "configure"; titolo: "Ripara"; tasto: "Ripara"
-                testo: "Se qualcosa non funziona. Le tue impostazioni restano."
+            Scheda { icona: "configure"; titolo: Lingua.t("Ripara"); tasto: Lingua.t("Ripara")
+                testo: Lingua.t("Se qualcosa non funziona. Le tue impostazioni restano.")
                 nota: api.motivo; attivo: api.motivo === ""; occupato: win.incorso === "ripara"; onPremuto: win.conferma = "ripara" }
-            Scheda { icona: "edit-undo"; titolo: "Torna all'inizio"; tasto: "Torna all'inizio"
-                testo: "Aspetto e scrivania come al primo avvio."
+            Scheda { icona: "edit-undo"; titolo: Lingua.t("Torna all'inizio"); tasto: Lingua.t("Torna all'inizio")
+                testo: Lingua.t("Aspetto e scrivania come al primo avvio.")
                 nota: api.motivo; attivo: api.motivo === ""; occupato: win.incorso === "inizio"; onPremuto: win.conferma = "inizio" }
-            Scheda { icona: "view-history"; titolo: "Torna indietro"; tasto: "Scegli"
-                testo: "Annulla gli ultimi aggiornamenti. Serve un riavvio."
-                nota: win.punti.length ? "Ultimo punto salvato: " + win.punti[0].quando
-                                       : !win.letti ? "" : api.riservati ? "Chiedi a chi amministra il PC" : "Nessun punto salvato"
+            Scheda { icona: "view-history"; titolo: Lingua.t("Torna indietro"); tasto: Lingua.t("Scegli")
+                testo: Lingua.t("Annulla gli ultimi aggiornamenti. Serve un riavvio.")
+                nota: win.punti.length ? Lingua.t("Ultimo punto salvato: %1", win.punti[0].quando)
+                                       : !win.letti ? "" : api.riservati ? Lingua.t("Chiedi a chi amministra il PC") : Lingua.t("Nessun punto salvato")
                 attivo: api.assistente && win.punti.length > 0; onPremuto: api.apriSnapshot() }
             Txt { Layout.fillWidth: true; visible: win.esito !== ""; text: win.esito; size: 13; wrapMode: Text.WordWrap; maximumLineCount: 2
                   color: win.esitoOk ? Theme.green : Theme.red }
@@ -76,14 +77,14 @@ Strumento {
             MouseArea { anchors.fill: parent }
             ColumnLayout { anchors.centerIn: parent; width: 480; spacing: 18
                 Txt { Layout.alignment: Qt.AlignHCenter; size: 20; display: true; font.weight: Font.Bold
-                      text: ({ inizio: "Tornare all'inizio?", riprendi: "Riprendere questo Mocha?", torna: "Tornare a prima?" })[win.conferma] || "Riparare Mocha OS?" }
+                      text: ({ inizio: Lingua.t("Tornare all'inizio?"), riprendi: Lingua.t("Riprendere questo Mocha?"), torna: Lingua.t("Tornare a prima?") })[win.conferma] || Lingua.t("Riparare Mocha OS?") }
                 Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 14; alpha: 0.75
-                      text: ({ inizio: "Perderai l'aspetto attuale. Ne salvo prima una copia.",
-                               riprendi: (win.fileData ? "Salvato il " + win.fileData + ". " : "") + "Prende il posto dell'aspetto attuale, di cui tengo una copia. La barra sparisce qualche secondo. Usa solo file tuoi.",
-                               torna: "Rimetto com'era prima dell'ultima ripresa. La barra sparisce qualche secondo." })[win.conferma] || "Ci vuole qualche secondo." }
+                      text: ({ inizio: Lingua.t("Perderai l'aspetto attuale. Ne salvo prima una copia."),
+                               riprendi: (win.fileData ? Lingua.t("Salvato il %1. Prende il posto dell'aspetto attuale, di cui tengo una copia. La barra sparisce qualche secondo. Usa solo file tuoi.", win.fileData) : Lingua.t("Prende il posto dell'aspetto attuale, di cui tengo una copia. La barra sparisce qualche secondo. Usa solo file tuoi.")),
+                               torna: Lingua.t("Rimetto com'era prima dell'ultima ripresa. La barra sparisce qualche secondo.") })[win.conferma] || Lingua.t("Ci vuole qualche secondo.") }
                 RowLayout { Layout.alignment: Qt.AlignHCenter; spacing: 12
-                    Btn { id: annulla; text: "Annulla"; onClicked: win.conferma = "" }
-                    Btn { text: ({ inizio: "Torna all'inizio", riprendi: "Riprendi", torna: "Torna a prima" })[win.conferma] || "Ripara"; primary: true; danger: win.conferma === "inizio"
+                    Btn { id: annulla; text: Lingua.t("Annulla"); onClicked: win.conferma = "" }
+                    Btn { text: ({ inizio: Lingua.t("Torna all'inizio"), riprendi: Lingua.t("Riprendi"), torna: Lingua.t("Torna a prima") })[win.conferma] || Lingua.t("Ripara"); primary: true; danger: win.conferma === "inizio"
                           onClicked: {
                               const c = win.conferma; win.esito = ""; win.incorso = c === "torna" ? "riprendi" : c; win.conferma = ""
                               if (c === "riprendi") api.riprendiFile(win.file); else if (c === "torna") api.riprendiFile(""); else api.fai(c)

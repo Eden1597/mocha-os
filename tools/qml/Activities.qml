@@ -2,13 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // Scegli l'attivita': tre schede grandi al centro. Frecce + Invio, numeri 1-3, oppure clic.
 Window {
     id: win
     width: 760; height: 440           // la scheda è al centro; sotto, il posto per le app che si aprono
     color: "transparent"
-    title: "Attività"
+    title: Lingua.t("Attività")
     LayerShell.Window.scope: "mochaglass-activities"
     LayerShell.Window.wantsToBeOnActiveScreen: true
     LayerShell.Window.layer: LayerShell.Window.LayerOverlay

@@ -3,7 +3,12 @@
     "KPlugin": {
         "Id": "mochahover",
         "Name": "Mocha Hover",
-        "Description": "Apertura e chiusura morbide di Mocha Hover: anima l'intera finestra (vetro, ombra e contenuto)",
+        "Description": "Smooth opening and closing of Mocha Hover: animates the whole window (glass, shadow and content)",
+        "Description[it]": "Apertura e chiusura morbide di Mocha Hover: anima l'intera finestra (vetro, ombra e contenuto)",
+        "Description[es]": "Apertura y cierre suaves de Mocha Hover: anima toda la ventana (cristal, sombra y contenido)",
+        "Description[de]": "Sanftes Öffnen und Schließen von Mocha Hover: animiert das ganze Fenster (Glas, Schatten und Inhalt)",
+        "Description[fr]": "Ouverture et fermeture en douceur de Mocha Hover : anime toute la fenêtre (verre, ombre et contenu)",
+        "Description[pt_BR]": "Abertura e fechamento suaves do Mocha Hover: anima a janela inteira (vidro, sombra e conteúdo)",
         "Category": "Appearance",
         "EnabledByDefault": true,
         "License": "GPL",

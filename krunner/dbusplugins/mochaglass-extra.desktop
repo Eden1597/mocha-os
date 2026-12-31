@@ -1,6 +1,16 @@
 [Desktop Entry]
-Name=Appunti, emoji e timer di Mocha OS
-Comment=appunti [testo], :emoji, timer 10 min
+Name=Mocha OS clipboard, emoji and timers
+Name[it]=Appunti, emoji e timer di Mocha OS
+Name[es]=Portapapeles, emojis y temporizadores de Mocha OS
+Name[de]=Zwischenablage, Emojis und Timer von Mocha OS
+Name[fr]=Presse-papiers, émojis et minuteurs de Mocha OS
+Name[pt_BR]=Área de transferência, emojis e timers do Mocha OS
+Comment=clipboard [text], :emoji, timer 10 min
+Comment[it]=appunti [testo], :emoji, timer 10 min
+Comment[es]=portapapeles [texto], :emoji, temporizador 10 min
+Comment[de]=zwischenablage [Text], :emoji, timer 10 min
+Comment[fr]=presse-papiers [texte], :emoji, minuteur 10 min
+Comment[pt_BR]=área de transferência [texto], :emoji, timer 10 min
 X-KDE-ServiceTypes=Plasma/Runner
 Type=Service
 Icon=edit-paste

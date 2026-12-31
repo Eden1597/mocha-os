@@ -1,15 +1,31 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "Date and Time",
-    "Description": "Le cose da ricordare, con la spunta: le stesse di «ricordami …»",
-    "Icon": "view-task",
-    "Id": "org.cristiano.mgreminders",
-    "Name": "Promemoria (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later",
-    "FormFactors": ["desktop"]
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "Things to remember, with a checkmark: the same as “remind me …”",
+        "Description[it]": "Le cose da ricordare, con la spunta: le stesse di «ricordami …»",
+        "Description[es]": "Las cosas que recordar, con casilla: las mismas de «recuérdame …»",
+        "Description[de]": "Was du nicht vergessen willst, zum Abhaken: dasselbe wie „erinnere mich …“",
+        "Description[fr]": "Les choses à retenir, à cocher : les mêmes que « rappelle-moi … »",
+        "Description[pt_BR]": "As coisas para lembrar, com caixa de seleção: as mesmas de “me lembre …”",
+        "Icon": "view-task",
+        "Id": "org.cristiano.mgreminders",
+        "Name": "Reminders (Mocha OS)",
+        "Name[it]": "Promemoria (Mocha OS)",
+        "Name[es]": "Recordatorios (Mocha OS)",
+        "Name[de]": "Erinnerungen (Mocha OS)",
+        "Name[fr]": "Rappels (Mocha OS)",
+        "Name[pt_BR]": "Lembretes (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later",
+        "FormFactors": [
+            "desktop"
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

@@ -5,6 +5,9 @@ import re
 import signal
 
 from PySide6.QtCore import Property, QObject, QProcess, QTimer, Signal
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 PCT_RE = re.compile(r"(?:Percentage:\s*(\d{1,3})\b)|(?:(\d{1,3})(?:[.,]\d+)?\s*%)")
 CANCEL_HINTS = ("not authorized", "dismissed", "non autorizzat", "authentication failed",
@@ -15,13 +18,13 @@ NET_HINTS = ("timeout was reached", "could not resolve", "impossibile scaricare"
              "urlopen error", "name or service not known", "timed out", "connection reset",
              "download interrotto")
 MESSAGES = {
-    "network": "La connessione si è interrotta o è cambiata durante l'operazione. "
-               "Controlla la rete e premi Riprova.",
-    "cancelled": "Operazione annullata.",
-    "error": "L'operazione non è riuscita.",
+    "network": trad("La connessione si è interrotta o è cambiata durante l'operazione. "
+               "Controlla la rete e premi Riprova."),
+    "cancelled": trad("Operazione annullata."),
+    "error": trad("L'operazione non è riuscita."),
 }
 LOCK_HINT = "system-repo.lock"
-LOCK_MESSAGE = "Un altro programma sta usando i pacchetti: riprovo tra poco."
+LOCK_MESSAGE = trad("Un altro programma sta usando i pacchetti: riprovo tra poco.")
 _ids = itertools.count(1)
 STORE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -153,8 +156,8 @@ class JobQueue(QObject):
     def on_connection_changed(self, *_):
         if self.running():
             self.networkWarning.emit(
-                "La connessione di rete è cambiata mentre un'operazione è in corso: "
-                "se si ferma, premi Riprova quando la rete è stabile.")
+                trad("La connessione di rete è cambiata mentre un'operazione è in corso: "
+                "se si ferma, premi Riprova quando la rete è stabile."))
 
     # ------------------------------------------------------------ interno
     def _pump(self):
@@ -192,7 +195,7 @@ class JobQueue(QObject):
 
     def _error(self, job, err):
         if err == QProcess.FailedToStart and job.state == "running":
-            job._set(state="failed", message="Non riesco ad avviare «%s»: forse non è installato." % job.argv[0])
+            job._set(state="failed", message=trad("Non riesco ad avviare «%s»: forse non è installato.") % job.argv[0])
             self._finish(job)
 
     def _done(self, job, code):
@@ -204,7 +207,7 @@ class JobQueue(QObject):
             self._hold(job)
             return
         if code == 0 or (update and code == 5):     # 5: non resta niente da aggiornare
-            job._set(state="done", progress=100, message="Completato.")
+            job._set(state="done", progress=100, message=trad("Completato."))
         elif job.user_cancel:
             job._set(state="cancelled", message=MESSAGES["cancelled"])
         else:

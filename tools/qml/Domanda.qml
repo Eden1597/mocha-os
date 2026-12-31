@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // Una domanda breve: poche voci da scegliere, o una riga da scrivere. La apre `mt.py domanda`.
 Window {
@@ -45,7 +46,7 @@ Window {
             RowLayout {
                 visible: d.campo; Layout.fillWidth: true; spacing: 8
                 Item { Layout.fillWidth: true }
-                Btn { text: "Annulla"; activeFocusOnTab: true; onClicked: Qt.quit() }
+                Btn { text: Lingua.t("Annulla"); activeFocusOnTab: true; onClicked: Qt.quit() }
                 Btn { text: d.azione; primary: true; activeFocusOnTab: true; enabled: campo.text.trim() !== ""; opacity: enabled ? 1 : 0.45; onClicked: win.rispondi(campo.text.trim()) }
             }
         }

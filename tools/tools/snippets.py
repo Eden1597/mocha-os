@@ -13,11 +13,11 @@ import subprocess
 import time
 
 import core
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import scrivi_data, trad  # noqa: E402
 
 FILE = os.path.join(core.CONF, "testi.json")
-GIORNI = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
-MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre",
-        "novembre", "dicembre"]
 
 
 def full_name():
@@ -27,23 +27,23 @@ def full_name():
 def defaults():
     n = full_name()
     return [
-        {"code": ";data", "text": "{data}", "note": "La data di oggi (gg/mm/aaaa)"},
-        {"code": ";oggi", "text": "{oggi}", "note": "La data per esteso (es. sabato 13 dicembre)"},
-        {"code": ";ora", "text": "{ora}", "note": "L'ora adesso"},
-        {"code": ";nome", "text": n, "note": "Il tuo nome"},
-        {"code": ";firma", "text": "Cordiali saluti,\n" + n, "note": "Chiusura delle email"},
-        {"code": ";mail", "text": "", "note": "Il tuo indirizzo email: scrivilo con Modifica"},
-        {"code": ";tel", "text": "", "note": "Il tuo numero di telefono: scrivilo con Modifica"},
-        {"code": ";iban", "text": "", "note": "Il tuo IBAN: scrivilo con Modifica"},
-        {"code": ";ind", "text": "", "note": "Il tuo indirizzo di casa: scrivilo con Modifica"},
+        {"code": ";data", "text": "{data}", "note": trad("La data di oggi (gg/mm/aaaa)")},
+        {"code": ";oggi", "text": "{oggi}", "note": trad("La data per esteso (es. sabato 13 dicembre)")},
+        {"code": ";ora", "text": "{ora}", "note": trad("L'ora adesso")},
+        {"code": ";nome", "text": n, "note": trad("Il tuo nome")},
+        {"code": ";firma", "text": trad("Cordiali saluti,\n") + n, "note": trad("Chiusura delle email")},
+        {"code": ";mail", "text": "", "note": trad("Il tuo indirizzo email: scrivilo con Modifica")},
+        {"code": ";tel", "text": "", "note": trad("Il tuo numero di telefono: scrivilo con Modifica")},
+        {"code": ";iban", "text": "", "note": trad("Il tuo IBAN: scrivilo con Modifica")},
+        {"code": ";ind", "text": "", "note": trad("Il tuo indirizzo di casa: scrivilo con Modifica")},
     ]
 
 
 # ------------------------------------------------------------------ logica (testata)
 def expand(text, now=None):
     now = now or datetime.datetime.now()
-    return (text.replace("{data}", now.strftime("%d/%m/%Y"))
-                .replace("{oggi}", "%s %d %s %d" % (GIORNI[now.weekday()], now.day, MESI[now.month - 1], now.year))
+    return (text.replace("{data}", now.strftime(trad("%d/%m/%Y")))
+                .replace("{oggi}", scrivi_data(now, True, True))
                 .replace("{ora}", now.strftime("%H:%M")))
 
 
@@ -124,7 +124,7 @@ def paste(text, avvisa=True, terminale=False):
         rimetti()
         return True
     if avvisa:
-        core.osd("Testo negli appunti: incollalo con Ctrl+V", "edit-paste")
+        core.osd(trad("Testo negli appunti: incollalo con Ctrl+V"), "edit-paste")
     return False
 
 
@@ -132,7 +132,7 @@ def insert(code):
     for i in load():
         if i["code"] == code or i["code"].lstrip(";") == code.lstrip(";"):
             if not i["text"]:
-                core.notify("La frase " + i["code"] + " è vuota", "Apri Frasi pronte con Windows + Alt + T e scrivilo con Modifica.",
+                core.notify(trad("La frase ") + i["code"] + trad(" è vuota"), trad("Apri Frasi pronte con Windows + Alt + T e scrivilo con Modifica."),
                             icon="edit-paste")
                 return False
             return paste(expand(i["text"]))

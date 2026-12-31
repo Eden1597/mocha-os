@@ -2,6 +2,9 @@
 import json
 import os
 import subprocess
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 SCRIPT = os.path.expanduser("~/.local/share/mochaglass-checkup/checkup.py")
 
@@ -26,8 +29,8 @@ def report(run=_run):
     except ValueError:
         pass
     return {"summary": {"state": "warn", "ok": 0, "warn": 1, "bad": 0, "info": 0}, "changes": [],
-            "items": [{"id": "checkup", "title": "Check-up", "state": "warn", "action": "",
-                       "detail": "Non sono riuscito a fare i controlli (manca mochaglass-checkup?)"}]}
+            "items": [{"id": "checkup", "title": trad("Check-up"), "state": "warn", "action": "",
+                       "detail": trad("Non sono riuscito a fare i controlli (manca mochaglass-checkup?)")}]}
 
 
 def repair(run=_run):
@@ -41,11 +44,11 @@ def set_notify(on, run=_run):
 def headline(s):
     st = s.get("state")
     if st == "ok":
-        return "Tutto in ordine"
+        return trad("Tutto in ordine")
     if st == "bad":
         n = s.get("bad", 1)
-        return "C'è un problema" if n == 1 else "%d problemi" % n
+        return trad("C'è un problema") if n == 1 else trad("%d problemi") % n
     if st == "warn":
         n = s.get("warn", 1)
-        return "1 cosa da guardare" if n == 1 else "%d cose da guardare" % n
-    return "Controllo in corso…"
+        return trad("1 cosa da guardare") if n == 1 else trad("%d cose da guardare") % n
+    return trad("Controllo in corso…")

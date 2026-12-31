@@ -1,5 +1,6 @@
 import QtQuick
 import Mocha
+import "Lingua.js" as Lingua
 
 // Mocha TV › Aggiungi una piattaforma: incolli il link, Mocha legge nome, colore e immagine e la mette in «Guarda».
 // Sotto, quelle già aggiunte (Invio per toglierle). Esc = indietro.
@@ -24,7 +25,7 @@ Item {
         if (daTogliere !== p.id) { daTogliere = p.id; ripensa.restart(); return }
         daTogliere = ""
         api.rimuoviPiattaforma(p.id)
-        msg = "«" + p.name + "» tolta"
+        msg = Lingua.t("«%1» tolta", p.name)
         if (api.piattaforme.length) mie.currentIndex = Math.min(i, api.piattaforme.length - 1)
     }
     function analizza() {
@@ -35,7 +36,7 @@ Item {
     function salva() {
         if (!anteprima) return
         api.aggiungiPiattaforma(anteprima, nome.text)
-        msg = "«" + (nome.text.trim() || anteprima.name) + "» aggiunta: la trovi in «Guarda»"
+        msg = Lingua.t("«%1» aggiunta: la trovi in «Guarda»", nome.text.trim() || anteprima.name)
         anteprima = null; link.text = ""; fase = "link"; link.forceActiveFocus()
     }
     Connections {
@@ -57,20 +58,19 @@ Item {
         gradient: Gradient { orientation: Gradient.Horizontal
             GradientStop { position: 0; color: Theme.alpha(Theme.notte, 0.95) } GradientStop { position: 1; color: Theme.alpha(Theme.notte, 0.53) } } }
 
-    Txt { x: 96 * u; y: 64 * u; text: api.piattaforme.length ? "Aggiungi o togli piattaforme" : "Aggiungi una piattaforma"; display: true; size: 34 * u; font.weight: Font.Black; color: ag.acc }
-    Txt { anchors.right: parent.right; anchors.rightMargin: 96 * u; y: 74 * u; text: "Esc o B per tornare"; size: 20 * u; color: Theme.subtext }
+    Txt { x: 96 * u; y: 64 * u; text: api.piattaforme.length ? Lingua.t("Aggiungi o togli piattaforme") : Lingua.t("Aggiungi una piattaforma"); display: true; size: 34 * u; font.weight: Font.Black; color: ag.acc }
+    Txt { anchors.right: parent.right; anchors.rightMargin: 96 * u; y: 74 * u; text: Lingua.t("Esc o B per tornare"); size: 20 * u; color: Theme.subtext }
 
     Column {
         x: 96 * u; y: 160 * u; width: Math.min(parent.width - 192 * u, 1200 * u); spacing: 22 * u
         Txt { width: parent.width; wrapMode: Text.WordWrap; size: 26 * u; color: Theme.text; lineHeight: 1.2
-              text: "Incolla l'indirizzo di un servizio (es. crunchyroll.com, hbomax.com) o del tuo server di casa "
-                    + "(es. 192.168.1.20:8096 per Jellyfin). Il nome, il colore e l'immagine li trovo io." }
+              text: Lingua.t("Incolla l'indirizzo di un servizio (es. crunchyroll.com, hbomax.com) o del tuo server di casa (es. 192.168.1.20:8096 per Jellyfin). Il nome, il colore e l'immagine li trovo io.") }
         Rectangle {
             width: parent.width; height: 80 * u; radius: height / 2
             color: Qt.rgba(1, 1, 1, link.activeFocus ? 0.12 : 0.07)
             border.width: link.activeFocus ? 3 * u : 1; border.color: link.activeFocus ? ag.acc : Qt.rgba(1, 1, 1, 0.12)
             Txt { x: 32 * u; anchors.verticalCenter: parent.verticalCenter; visible: link.text === ""
-                  text: "Link della piattaforma, poi Invio"; size: 26 * u; color: Theme.alpha(Theme.text, 0.6) }
+                  text: Lingua.t("Link della piattaforma, poi Invio"); size: 26 * u; color: Theme.alpha(Theme.text, 0.6) }
             TextInput {
                 Destro {}
                 id: link
@@ -82,7 +82,7 @@ Item {
                 Keys.onDownPressed: if (api.piattaforme.length) { ag.fase = "elenco"; mie.forceActiveFocus() }
             }
         }
-        Txt { visible: ag.attesa || ag.msg !== ""; text: ag.attesa ? "Leggo la pagina…" : ag.msg; size: 24 * u
+        Txt { visible: ag.attesa || ag.msg !== ""; text: ag.attesa ? Lingua.t("Leggo la pagina…") : ag.msg; size: 24 * u
               color: /» (aggiunta|tolta)/.test(ag.msg) ? Theme.green : ag.attesa ? Theme.subtext : Theme.red }
 
         // anteprima della scheda, con il nome modificabile
@@ -102,7 +102,7 @@ Item {
             }
             Column {
                 spacing: 14 * u; anchors.verticalCenter: parent.verticalCenter
-                Txt { text: "Nome"; size: 22 * u; color: Theme.subtext }
+                Txt { text: Lingua.t("Nome"); size: 22 * u; color: Theme.subtext }
                 Rectangle {
                     width: 520 * u; height: 70 * u; radius: height / 2
                     color: Qt.rgba(1, 1, 1, nome.activeFocus ? 0.12 : 0.07)
@@ -117,12 +117,12 @@ Item {
                         Keys.onUpPressed: { ag.fase = "link"; link.forceActiveFocus() }
                     }
                 }
-                Txt { text: "Invio per aggiungerla  ·  " + (ag.anteprima ? ag.anteprima.id : ""); size: 20 * u; color: ag.acc }
+                Txt { text: Lingua.t("Invio per aggiungerla  ·  %1", ag.anteprima ? ag.anteprima.id : ""); size: 20 * u; color: ag.acc }
             }
         }
 
         // quelle già aggiunte
-        Txt { visible: api.piattaforme.length > 0; topPadding: 20 * u; text: "Aggiunte da te  ·  ↓, poi Invio o A per togliere"
+        Txt { visible: api.piattaforme.length > 0; topPadding: 20 * u; text: Lingua.t("Aggiunte da te  ·  ↓, poi Invio o A per togliere")
               size: 24 * u; font.weight: Font.Bold; color: "white" }
         ListView {
             id: mie
@@ -149,7 +149,7 @@ Item {
                 Txt { x: 56 * ag.u; anchors.verticalCenter: parent.verticalCenter; text: riga.modelData.name; size: 24 * ag.u; color: "white"
                       font.weight: Font.DemiBold; width: parent.width * 0.4 }
                 Txt { anchors.right: parent.right; anchors.rightMargin: 28 * ag.u; anchors.verticalCenter: parent.verticalCenter
-                      text: riga.foc && ag.daTogliere === riga.modelData.id ? "Sicuro? Premi di nuovo per toglierla" : riga.foc ? "Invio o A per togliere" : riga.modelData.id; size: 20 * ag.u; color: riga.foc ? Theme.red : Theme.alpha(Theme.text, 0.6) }
+                      text: riga.foc && ag.daTogliere === riga.modelData.id ? Lingua.t("Sicuro? Premi di nuovo per toglierla") : riga.foc ? Lingua.t("Invio o A per togliere") : riga.modelData.id; size: 20 * ag.u; color: riga.foc ? Theme.red : Theme.alpha(Theme.text, 0.6) }
             }
         }
     }

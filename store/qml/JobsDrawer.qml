@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "."
+import "Lingua.js" as Lingua
 
 QQC2.Drawer {
     id: drawer
@@ -18,10 +19,10 @@ QQC2.Drawer {
         anchors.fill: parent; anchors.margins: 16
         spacing: 10
         RowLayout {
-            QQC2.Label { text: "Operazioni"; color: Theme.text; font.family: "Inter Display"; font.pixelSize: 20; font.weight: Font.Bold; Layout.fillWidth: true }
-            GlassButton { text: "Pulisci"; implicitHeight: 30; onClicked: store.clearJobs() }
+            QQC2.Label { text: Lingua.t("Operazioni"); color: Theme.text; font.family: "Inter Display"; font.pixelSize: 20; font.weight: Font.Bold; Layout.fillWidth: true }
+            GlassButton { text: Lingua.t("Pulisci"); implicitHeight: 30; onClicked: store.clearJobs() }
         }
-        QQC2.Label { visible: store.jobs.length === 0; text: "Nessuna operazione."; color: Theme.subtext }
+        QQC2.Label { visible: store.jobs.length === 0; text: Lingua.t("Nessuna operazione."); color: Theme.subtext }
         ListView {
             Layout.fillWidth: true; Layout.fillHeight: true
             spacing: 8; clip: true
@@ -59,8 +60,8 @@ QQC2.Drawer {
                     }
                     RowLayout {
                         Item { Layout.fillWidth: true }
-                        GlassButton { visible: modelData.state === "queued" || (modelData.state === "running" && modelData.cancellable); text: "Annulla"; implicitHeight: 28; onClicked: store.cancelJob(modelData.jobId) }
-                        GlassButton { visible: modelData.state === "failed" || modelData.state === "cancelled"; text: "Riprova"; implicitHeight: 28; onClicked: store.retryJob(modelData.jobId) }
+                        GlassButton { visible: modelData.state === "queued" || (modelData.state === "running" && modelData.cancellable); text: Lingua.t("Annulla"); implicitHeight: 28; onClicked: store.cancelJob(modelData.jobId) }
+                        GlassButton { visible: modelData.state === "failed" || modelData.state === "cancelled"; text: Lingua.t("Riprova"); implicitHeight: 28; onClicked: store.retryJob(modelData.jobId) }
                     }
                 }
             }

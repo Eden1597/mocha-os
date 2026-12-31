@@ -15,6 +15,8 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 BF = "io.weirdware.BlueFerry"
@@ -156,7 +158,7 @@ def kdeconnect():
         tipo = leggi("type", altro="")
         if tipo not in ("phone", "smartphone", "tablet"):
             continue
-        nome = leggi("name", altro="Telefono")
+        nome = leggi("name", altro=trad("Telefono"))
         b = leggi("charge", "battery", -1) if i in vicini else -1
         return {"id": i, "nome": nome, "tipo": tipo, "qui": i in vicini, "batteria": b if isinstance(b, int) else -1,
                 "carica": bool(leggi("isCharging", "battery", False)) if i in vicini else False,
@@ -172,19 +174,19 @@ def conversazioni(limite=60):
         m = [{"testo": x.get("body") or "", "mio": bool(x.get("outgoing")), "da": x.get("sender") or "", "quando": x.get("timestamp") or "",
               "segno": x.get("handle") or ""} for x in t.get("messages", [])]
         ultimo = m[-1] if m else {"testo": "", "mio": False, "quando": ""}
-        out.append({"chiave": t["key"], "nome": t.get("name") or "Sconosciuto", "gruppo": bool(t.get("is_group")), "nuovi": bool(t.get("unread")),
-                    "risponde": bool(t.get("reply_ready")) and not t.get("is_group"), "ultimo": (("Tu: " if ultimo["mio"] else "") + " ".join(ultimo["testo"].split()))[:160],
+        out.append({"chiave": t["key"], "nome": t.get("name") or trad("Sconosciuto"), "gruppo": bool(t.get("is_group")), "nuovi": bool(t.get("unread")),
+                    "risponde": bool(t.get("reply_ready")) and not t.get("is_group"), "ultimo": ((trad("Tu: ") if ultimo["mio"] else "") + " ".join(ultimo["testo"].split()))[:160],
                     "quando": ultimo["quando"], "messaggi": m})
     return out
 
 
 def frase(e):
     """Cosa dire quando un messaggio non parte."""
-    forse = "Non so se è partito: guarda sull'iPhone prima di rimandarlo"
+    forse = trad("Non so se è partito: guarda sull'iPhone prima di rimandarlo")
     return {"SendOutcomeUnknown": forse, "": forse, "NoReply": forse, "Timeout": forse, "TimedOut": forse, "Disconnected": forse,      # tempo scaduto o BlueFerry caduto a metà
-            "NotReady": "L'iPhone non è collegato. Avvicinalo e riprova.",
-            "RateLimited": "Troppi messaggi in poco tempo: aspetta un minuto",
-            "InvalidArgs": "Questo destinatario non va bene"}.get(e.tipo, "Il messaggio non è partito. Riprova.")
+            "NotReady": trad("L'iPhone non è collegato. Avvicinalo e riprova."),
+            "RateLimited": trad("Troppi messaggi in poco tempo: aspetta un minuto"),
+            "InvalidArgs": trad("Questo destinatario non va bene")}.get(e.tipo, trad("Il messaggio non è partito. Riprova."))
 
 
 # ------------------------------------------------------------------ Android: schermo e controllo con scrcpy
@@ -221,7 +223,7 @@ def collega_adb():
         si, chiede = pronti_adb()
     if si:
         return si[0], ""
-    return "", "Sul telefono tocca «Consenti» e riprova" if chiede else ""
+    return "", trad("Sul telefono tocca «Consenti» e riprova") if chiede else ""
 
 
 def codice_adb():
@@ -250,7 +252,7 @@ def aspetta_adb(nome, chiave, fermo, pausa=1.5, limite=ATTESA_ANDROID):
 
 def apri_scrcpy(seriale):
     """True se dopo un paio di secondi la finestra è ancora in piedi."""
-    p = subprocess.Popen(["scrcpy", "-s", seriale, "--window-title", "Telefono Android"], start_new_session=True,
+    p = subprocess.Popen(["scrcpy", "-s", seriale, "--window-title", trad("Telefono Android")], start_new_session=True,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         p.wait(ATTESA_SCRCPY)
@@ -417,7 +419,7 @@ def crea(vista="", segno=""):
                 try:
                     bf("SetPhoneAudioRoute", "s", "pc" if sul_pc else "phone", interfaccia=BF + ".Media1")
                 except Guasto:
-                    self.esito.emit("Non riesco a spostare l'audio adesso", False)
+                    self.esito.emit(trad("Non riesco a spostare l'audio adesso"), False)
                 self._stato()
             self._fai(giro)
 
@@ -430,7 +432,7 @@ def crea(vista="", segno=""):
                         bf("UnlockStorage", attesa=120000)
                     bf("ReconnectPhone")
                 except Guasto:
-                    self.esito.emit("Non trovo l'iPhone. Avvicinalo e accendi il suo Bluetooth.", False)
+                    self.esito.emit(trad("Non trovo l'iPhone. Avvicinalo e accendi il suo Bluetooth."), False)
                 time.sleep(2)
                 self._stato()
             self._fai(giro)
@@ -442,7 +444,7 @@ def crea(vista="", segno=""):
                 i = kdeconnect()["id"]
                 r = subprocess.run(["kdeconnect-cli", "-d", i, {"ring": "--ring", "clip": "--send-clipboard"}[cosa]], capture_output=True)
                 ok = r.returncode == 0
-                self.esito.emit(("Sta squillando" if cosa == "ring" else "Appunti mandati") if ok else "Il telefono non risponde", ok)
+                self.esito.emit((trad("Sta squillando") if cosa == "ring" else trad("Appunti mandati")) if ok else trad("Il telefono non risponde"), ok)
             self._fai(giro)
 
         # ---- abbinamento Bluetooth
@@ -461,9 +463,9 @@ def crea(vista="", segno=""):
                 if mio != self.giro_abbina:                   # nel frattempo sei tornato indietro
                     return
                 if not isinstance(v, list):
-                    self.abbina.emit({"fase": "errore", "frase": "Non riesco a cercare. Controlla che il Bluetooth del PC sia acceso."})
+                    self.abbina.emit({"fase": "errore", "frase": trad("Non riesco a cercare. Controlla che il Bluetooth del PC sia acceso.")})
                 elif not v:
-                    self.abbina.emit({"fase": "errore", "frase": "Non trovo l'iPhone. Tieni aperto Impostazioni › Bluetooth e riprova."})
+                    self.abbina.emit({"fase": "errore", "frase": trad("Non trovo l'iPhone. Tieni aperto Impostazioni › Bluetooth e riprova.")})
                 else:
                     self.abbina.emit({"fase": "trovati", "telefoni": [{"mac": x.get("mac", ""), "nome": x.get("name") or "iPhone"} for x in v]})
             self._fai(giro)
@@ -480,7 +482,7 @@ def crea(vista="", segno=""):
                 cmd, prima = ["blueferry", "pairing-complete", mac, "--interactive-agent"], _abbinato()
                 if prima == mac.upper() or legato(mac):
                     # lo stesso iPhone di nuovo: BlueFerry 0.9.1 lo toglierebbe e poi non lo troverebbe più. Si toglie prima, e si ricerca
-                    self.abbina.emit({"fase": "attesa", "frase": "Tolgo il vecchio abbinamento e cerco di nuovo l'iPhone. Può metterci un minuto."})
+                    self.abbina.emit({"fase": "attesa", "frase": trad("Tolgo il vecchio abbinamento e cerco di nuovo l'iPhone. Può metterci un minuto.")})
                     subprocess.run(["blueferry", "pairing-forget", mac, "--interactive-approval"], input="yes\n", capture_output=True, text=True)
                     prima = ""
                     for _ in range(3):
@@ -492,7 +494,7 @@ def crea(vista="", segno=""):
                     else:
                         if mio == self.giro_abbina:
                             self._stato()
-                            self.abbina.emit({"fase": "errore", "frase": "Non trovo più l'iPhone. In Impostazioni › Bluetooth tocca ⓘ accanto a questo PC, poi «Dissocia», resta lì e riprova."})
+                            self.abbina.emit({"fase": "errore", "frase": trad("Non trovo più l'iPhone. In Impostazioni › Bluetooth tocca ⓘ accanto a questo PC, poi «Dissocia», resta lì e riprova.")})
                         return
                     if mio != self.giro_abbina:
                         return
@@ -531,7 +533,7 @@ def crea(vista="", segno=""):
                 if mio != self.giro_abbina:
                     return
                 self.abbina.emit({"fase": "permessi"} if bene else
-                                 {"fase": "errore", "frase": "L'abbinamento non è riuscito. Sull'iPhone tocca ⓘ accanto a questo PC, poi «Dissocia», e riprova."})
+                                 {"fase": "errore", "frase": trad("L'abbinamento non è riuscito. Sull'iPhone tocca ⓘ accanto a questo PC, poi «Dissocia», e riprova.")})
             self._fai(giro)
 
         @Slot()
@@ -568,7 +570,7 @@ def crea(vista="", segno=""):
             """BlueFerry chiede la password in un terminale: la scrive chi usa il PC."""
             t = next((x for x in ("konsole", "kitty", "xterm") if shutil.which(x)), None)
             if t and os.path.exists(INSTALLA):
-                subprocess.Popen([t, *([] if t == "kitty" else ["-e"]), "bash", "-c", 'bash "$0"; read -rp "Premi Invio per chiudere"', INSTALLA], start_new_session=True)
+                subprocess.Popen([t, *([] if t == "kitty" else ["-e"]), "bash", "-c", trad('bash "$0"; read -rp "Premi Invio per chiudere"'), INSTALLA], start_new_session=True)
 
         # ---- schermo
         @Slot()
@@ -577,7 +579,7 @@ def crea(vista="", segno=""):
                 subprocess.run(["systemctl", "--user", "start", IPHONE], capture_output=True)
                 time.sleep(1.5)
                 if not attivo(IPHONE):
-                    self.esito.emit("Lo schermo non si è aperto. Riprova.", False)
+                    self.esito.emit(trad("Lo schermo non si è aperto. Riprova."), False)
                 self._stato()
             self._fai(giro)
 
@@ -600,7 +602,7 @@ def crea(vista="", segno=""):
             self._fai(giro)
 
         def _apri_android(self, s):
-            self.android.emit({"fase": "aperto"} if apri_scrcpy(s) else {"fase": "errore", "frase": "Lo schermo si è chiuso subito. Sblocca il telefono e riprova."})
+            self.android.emit({"fase": "aperto"} if apri_scrcpy(s) else {"fase": "errore", "frase": trad("Lo schermo si è chiuso subito. Sblocca il telefono e riprova.")})
 
         def _codice_android(self):
             self.giro_android += 1
@@ -613,7 +615,7 @@ def crea(vista="", segno=""):
             if s:
                 self._apri_android(s)
             else:
-                self.android.emit({"fase": "errore", "frase": "Non ho visto il telefono. Controlla che sia nella stessa rete e riprova."})
+                self.android.emit({"fase": "errore", "frase": trad("Non ho visto il telefono. Controlla che sia nella stessa rete e riprova.")})
 
         @Slot()
         def fermaAndroid(self):
@@ -629,7 +631,7 @@ def crea(vista="", segno=""):
                 if r.returncode == 0:
                     self.schermoAndroid()
                 else:
-                    self.android.emit({"fase": "errore", "frase": "scrcpy non è stato installato. Riprova e scrivi la password quando la chiede."})
+                    self.android.emit({"fase": "errore", "frase": trad("scrcpy non è stato installato. Riprova e scrivi la password quando la chiede.")})
             self._fai(giro)
 
     return Tel()

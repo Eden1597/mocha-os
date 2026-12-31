@@ -4,6 +4,9 @@ import os
 import shutil
 import subprocess
 import threading
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import cartella, trad  # noqa: E402
 
 PHOTO = {"jpg", "jpeg", "png", "heic", "heif", "webp", "dng", "cr2", "cr3", "nef", "arw", "raf", "orf", "rw2",
          "mp4", "mov", "m4v"}
@@ -54,7 +57,7 @@ def plan_import(files, dest_root, date_of=taken):
 
 
 def device_label(root):
-    return os.path.basename(root.rstrip("/")) or "Chiavetta USB"
+    return os.path.basename(root.rstrip("/")) or trad("Chiavetta USB")
 
 
 def espelli(root):
@@ -97,7 +100,7 @@ def main(cmd, args):
     if not os.path.isdir(root):
         return 1
     pics = subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True).stdout.strip() or \
-        os.path.join(core.HOME, "Immagini")
+        cartella("PICTURES", trad("Immagini"))
 
     class Api(QObject):
         progress = Signal(int, int)
@@ -134,16 +137,16 @@ def main(cmd, args):
                     os.makedirs(os.path.dirname(dst), exist_ok=True)
                     shutil.copy2(src, dst)
                     self.progress.emit(i + 1, len(plan))
-                self.done.emit("%d foto importate in %s" % (len(plan), os.path.basename(pics)) if plan
-                               else "Tutte le foto erano già importate")
+                self.done.emit(trad("%d foto importate in %s") % (len(plan), os.path.basename(pics)) if plan
+                               else trad("Tutte le foto erano già importate"))
             threading.Thread(target=work, daemon=True).start()
 
         @Slot(result=str)
         def eject(self):
             if espelli(root):
-                core.notify("Puoi scollegare la chiavetta", device_label(root) + " è stata espulsa in sicurezza.",
+                core.notify(trad("Puoi scollegare la chiavetta"), device_label(root) + trad(" è stata espulsa in sicurezza."),
                             "media-eject")
                 return ""
-            return "Non riesco a espellerla: chiudi i file aperti e riprova."
+            return trad("Non riesco a espellerla: chiudi i file aperti e riprova.")
 
     return core.run("Usb", Api(), layer=True)

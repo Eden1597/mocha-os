@@ -1,15 +1,31 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "Date and Time",
-    "Description": "L'ora grande sulla scrivania, con il giorno (come nella presentazione di Mocha OS)",
-    "Icon": "preferences-system-time",
-    "Id": "org.cristiano.mgclock",
-    "Name": "Orologio grande (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later",
-    "FormFactors": ["desktop"]
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "The time in large on the desktop, with the day (as in the Mocha OS presentation)",
+        "Description[it]": "L'ora grande sulla scrivania, con il giorno (come nella presentazione di Mocha OS)",
+        "Description[es]": "La hora en grande en el escritorio, con el día (como en la presentación de Mocha OS)",
+        "Description[de]": "Die Uhrzeit groß auf dem Schreibtisch, mit dem Tag (wie in der Mocha-OS-Präsentation)",
+        "Description[fr]": "L'heure en grand sur le bureau, avec le jour (comme dans la présentation de Mocha OS)",
+        "Description[pt_BR]": "A hora em destaque na área de trabalho, com o dia (como na apresentação do Mocha OS)",
+        "Icon": "preferences-system-time",
+        "Id": "org.cristiano.mgclock",
+        "Name": "Large clock (Mocha OS)",
+        "Name[it]": "Orologio grande (Mocha OS)",
+        "Name[es]": "Reloj grande (Mocha OS)",
+        "Name[de]": "Große Uhr (Mocha OS)",
+        "Name[fr]": "Grande horloge (Mocha OS)",
+        "Name[pt_BR]": "Relógio grande (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later",
+        "FormFactors": [
+            "desktop"
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

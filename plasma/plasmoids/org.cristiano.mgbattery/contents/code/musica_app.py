@@ -16,6 +16,8 @@
 L'app scelta sta in ~/.config/mochaglass/widget-musica.json ({"app": "<desktop id>"}), scritto da Mocha Studio o dal widget.
 "auto" o file mancante = la prima installata tra le app note; "" = nessuna, il widget comanda solo quello che già suona."""
 import configparser, glob, json, os, shutil, subprocess, sys, time, urllib.parse, urllib.request
+sys.path.append(os.path.expanduser("~/.local/share/mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 CONF = os.path.expanduser("~/.config/mochaglass/widget-musica.json")
 DIRS = ["/usr/share/applications", "/var/lib/flatpak/exports/share/applications",
@@ -111,10 +113,10 @@ def _app(did=None):
 def attuale():
     app = _app()
     if not app:
-        return {"id": "", "name": "", "dove": "YouTube Music nel browser"}
+        return {"id": "", "name": "", "dove": trad("YouTube Music nel browser")}
     nome = app["name"].removesuffix(" Beta")
     diretta = _e(app, "flow", "spotify", "deezer") or (_e(app, "haruna", "mpv") and shutil.which("yt-dlp"))
-    return {"id": app["id"], "name": nome, "dove": nome if diretta else "YouTube Music nel browser"}
+    return {"id": app["id"], "name": nome, "dove": nome if diretta else trad("YouTube Music nel browser")}
 
 
 def _bus():
@@ -369,7 +371,7 @@ def suona(v="", lista="", titolo="", artista=""):
     if not v and lista:
         v = musica_ricerca.primo_brano(lista)
     if not v:
-        return {"ok": False, "motivo": "niente da suonare"}
+        return {"ok": False, "motivo": trad("niente da suonare")}
     cls = (app.get("wm") or "flow").lower()
     aperta = _flow("ping")
     _kwin(KWIN_TIENI % (_classi(app), 8 if aperta else 30, "true" if aperta else "false"), "mocha-musica-tieni", 0)
@@ -382,7 +384,7 @@ def suona(v="", lista="", titolo="", artista=""):
                 time.sleep(1.5)        # il ponte risponde prima che l'interfaccia sia pronta
                 break
         else:
-            return {"ok": False, "motivo": "Flow non risponde"}
+            return {"ok": False, "motivo": trad("Flow non risponde")}
     q = "v=" + v + ("&list=" + lista if lista else "")
     if aperta:
         return {"ok": _flow("music?" + q), "come": "flow"}
@@ -394,7 +396,7 @@ def suona(v="", lista="", titolo="", artista=""):
             time.sleep(0.25)
             if _suona_ora(cls):
                 return {"ok": True, "come": "flow", "tentativi": i + 1}
-    return {"ok": False, "motivo": "Flow non ha fatto partire il brano"}
+    return {"ok": False, "motivo": trad("Flow non ha fatto partire il brano")}
 
 
 def risultati(testo):
@@ -405,9 +407,9 @@ def risultati(testo):
 def avvia():
     app = _app()
     if not app:
-        subprocess.Popen(["notify-send", "-a", "Mocha OS", "-i", "audio-x-generic", "Musica",
-                          "Nessuna app musicale: installane una dal Benvenuto o da Discover, il widget la usa da solo"])
-        return {"ok": False, "motivo": "nessuna app scelta"}
+        subprocess.Popen(["notify-send", "-a", "Mocha OS", "-i", "audio-x-generic", trad("Musica"),
+                          trad("Nessuna app musicale: installane una dal Benvenuto o da Discover, il widget la usa da solo")])
+        return {"ok": False, "motivo": trad("nessuna app scelta")}
     o = _player(app)
     if o:
         _call(o, "Play")

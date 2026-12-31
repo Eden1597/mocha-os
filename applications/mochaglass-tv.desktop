@@ -1,9 +1,19 @@
 [Desktop Entry]
 Type=Application
 Name=Mocha TV
-Comment=Giochi, streaming e video a tutto schermo, dal divano
+Comment=Games, streaming and videos in full screen, from the couch
+Comment[it]=Giochi, streaming e video a tutto schermo, dal divano
+Comment[es]=Juegos, streaming y vídeos a pantalla completa, desde el sofá
+Comment[de]=Spiele, Streaming und Videos im Vollbild, vom Sofa aus
+Comment[fr]=Jeux, streaming et vidéos en plein écran, depuis le canapé
+Comment[pt_BR]=Jogos, streaming e vídeos em tela cheia, do sofá
 Icon=mochaglass-tv
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py tv
 Categories=Qt;KDE;AudioVideo;Game;
-Keywords=tv;divano;film;giochi;streaming;
+Keywords=tv;couch;movies;games;streaming;
+Keywords[it]=tv;divano;film;giochi;streaming;
+Keywords[es]=tv;sofá;películas;juegos;streaming;
+Keywords[de]=tv;sofa;filme;spiele;streaming;
+Keywords[fr]=tv;canapé;films;jeux;streaming;
+Keywords[pt_BR]=tv;sofá;filmes;jogos;streaming;
 X-MochaGlass=true

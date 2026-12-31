@@ -6,6 +6,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasma5support as MgRun
 import "common"
+import "Lingua.js" as Lingua
 
 // Post-it a vetro: le note veloci (le stesse di Hover «nota …» e di Meta+Alt+N).
 PlasmoidItem {
@@ -15,7 +16,7 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mgnotes #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
@@ -51,8 +52,8 @@ PlasmoidItem {
         ColumnLayout {
             anchors.fill: parent; spacing: 8
             RowLayout {
-                Txt { text: "Note"; size: 13; alpha: 0.6; font.weight: Font.Medium; Layout.fillWidth: true }
-                Txt { text: "Apri"; size: 12; color: acc.color
+                Txt { text: Lingua.t("Note"); size: 13; alpha: 0.6; font.weight: Font.Medium; Layout.fillWidth: true }
+                Txt { text: Lingua.t("Apri"); size: 12; color: acc.color
                       MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
                                   onClicked: root.run("note") } }
             }
@@ -62,7 +63,7 @@ PlasmoidItem {
                 TextField {
                     id: field
                     anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12
-                    placeholderText: "Nuova nota…"; color: "#cdd6f4"; placeholderTextColor: "#7f849c"
+                    placeholderText: Lingua.t("Nuova nota…"); color: "#cdd6f4"; placeholderTextColor: "#7f849c"
                     font.family: "Inter"; font.pixelSize: 13 * card.testo; background: null
                     onAccepted: { if (text.trim() !== "") { root.run("note aggiungi " + root.q(text)); text = "" } }
                 }
@@ -88,7 +89,7 @@ PlasmoidItem {
                 }
                 Txt { anchors.centerIn: parent; width: parent.width; visible: root.notes.length === 0
                       horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 12; alpha: 0.6
-                      text: "Scrivi qui sopra, oppure in Hover: «nota …»" }
+                      text: Lingua.t("Scrivi qui sopra, oppure in Hover: «nota …»") }
             }
         }
     }

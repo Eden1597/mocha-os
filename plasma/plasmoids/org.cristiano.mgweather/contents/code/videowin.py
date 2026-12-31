@@ -16,6 +16,9 @@ import sys
 from PySide6.QtCore import QEvent, Qt, QTimer, QUrl
 from PySide6.QtGui import QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QPushButton, QSlider, QVBoxLayout, QWidget
+import os
+sys.path.append(os.path.expanduser("~/.local/share/mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 APP_ID = "mochaglass-video"
 
@@ -61,7 +64,7 @@ class Win(QWidget):
     def __init__(self, a):
         super().__init__()
         self.a, self.closing = a, False
-        self.setWindowTitle("Video")
+        self.setWindowTitle(trad("Video"))
         self.setWindowIcon(QIcon.fromTheme("video-x-generic"))
         self.resize(854, 480)
         self.setMinimumSize(320, 180)
@@ -187,7 +190,7 @@ def main(argv=None):
     if not (a.youtube or a.file):
         ap.error("serve --youtube o --file")
     app = QApplication(sys.argv[:1])
-    app.setApplicationName("Video")
+    app.setApplicationName(trad("Video"))
     app.setDesktopFileName(APP_ID)
     mpris(a.service, "Pause")
     w = Win(a)

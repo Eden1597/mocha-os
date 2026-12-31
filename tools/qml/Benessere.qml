@@ -1,11 +1,12 @@
 import QtQuick
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // «Acqua e pause»: due promemoria, ognuno col suo interruttore. I tempi compaiono solo quando è acceso.
 Strumento {
     id: win
-    title: "Acqua e pause"
+    title: Lingua.t("Acqua e pause")
     property var c: api.conf()
     property var st: ({})
     property bool attesa: false        // appena acceso: il servizio sta partendo
@@ -54,10 +55,10 @@ Strumento {
         function vai(d) { let n = v + d * passo; if (ore) n = (n + 24) % 24; win.metti(tipo, chiave, Math.max(minimo, Math.min(massimo, n))) }
         spacing: 8
         Txt { text: p.nome; size: 14; alpha: 0.75; Layout.fillWidth: true }
-        Tondo { segno: "-"; nome: p.nome + ": meno"; enabled: p.ore || p.v > p.minimo; onClicked: p.vai(-1) }
-        Txt { text: p.ore ? (win.c[p.tipo].dalle === win.c[p.tipo].alle ? "sempre" : p.v + ":00") : p.v + " min"; size: 14; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
+        Tondo { segno: "-"; nome: Lingua.t("%1: meno", p.nome); enabled: p.ore || p.v > p.minimo; onClicked: p.vai(-1) }
+        Txt { text: p.ore ? (win.c[p.tipo].dalle === win.c[p.tipo].alle ? Lingua.t("sempre") : p.v + ":00") : Lingua.t("%1 min", p.v); size: 14; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
               horizontalAlignment: Text.AlignHCenter; Layout.preferredWidth: 64 }
-        Tondo { segno: "+"; nome: p.nome + ": più"; enabled: p.ore || p.v < p.massimo; onClicked: p.vai(1) }
+        Tondo { segno: "+"; nome: Lingua.t("%1: più", p.nome); enabled: p.ore || p.v < p.massimo; onClicked: p.vai(1) }
     }
     component Scheda: Rectangle {
         id: s
@@ -84,7 +85,7 @@ Strumento {
                 ColumnLayout { Layout.fillWidth: true; spacing: 2
                     Txt { Layout.fillWidth: true; text: s.titolo; size: 16; font.weight: Font.Bold }
                     Txt { Layout.fillWidth: true; size: 13; alpha: 0.6; wrapMode: Text.WordWrap; maximumLineCount: 2
-                          text: !s.acceso ? s.spiega : win.attesa || !win.st[s.tipo] ? "Preparo…" : win.st[s.tipo] } }
+                          text: !s.acceso ? s.spiega : win.attesa || !win.st[s.tipo] ? Lingua.t("Preparo…") : win.st[s.tipo] } }
                 Interruttore { on: s.acceso; nome: s.titolo; onToggled: v => win.metti(s.tipo, "attivo", v) }
             }
             GridLayout { id: griglia; visible: s.acceso; Layout.fillWidth: true; columns: 2; columnSpacing: 26; rowSpacing: 12; uniformCellWidths: true }
@@ -92,7 +93,7 @@ Strumento {
                 visible: s.acceso; Layout.fillWidth: true; spacing: 8
                 Txt { text: s.conto; size: 28; display: true; font.weight: Font.Bold; font.features: { "tnum": 1 } }
                 Txt { Layout.fillWidth: true; text: s.contoNome; size: 13; alpha: 0.6 }
-                Btn { text: "Prova l'avviso"; size: 13; activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: text; onClicked: { win.esito = ""; api.prova(s.tipo) } }
+                Btn { text: Lingua.t("Prova l'avviso"); size: 13; activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: text; onClicked: { win.esito = ""; api.prova(s.tipo) } }
                 Btn { text: s.fatto; size: 13; activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: text; onClicked: { win.esito = ""; api.fatto(s.tipo) } }
             }
         }
@@ -113,48 +114,48 @@ Strumento {
                 id: colonna
                 width: parent.width; height: Math.max(implicitHeight, scorri.height); spacing: 16
                 Testata {
-                    icona: "mochaglass-benessere"; titolo: "Acqua e pause"
-                    sotto: win.accesi === 0 ? "Spenti. Accendi quello che ti serve." : win.accesi === 1 ? "Un promemoria acceso" : "Due promemoria accesi"
+                    icona: "mochaglass-benessere"; titolo: Lingua.t("Acqua e pause")
+                    sotto: win.accesi === 0 ? Lingua.t("Spenti. Accendi quello che ti serve.") : win.accesi === 1 ? Lingua.t("Un promemoria acceso") : Lingua.t("Due promemoria accesi")
                     onChiudi: Qt.quit()
                 }
                 Protagonista {
                     readonly property string chi: win.c.acqua.attivo ? "acqua" : "pausa"
-                    sopra: win.accesi === 0 ? "" : chi === "acqua" ? "Un bicchiere d'acqua" : "Una pausa in piedi"
-                    titolo: win.accesi === 0 ? "Bevi e alzati ogni tanto" : win.attesa || !win.st[chi] ? "Parto…" : win.st[chi]
-                    sotto: win.accesi === 0 ? "Due promemoria gentili, che aspettano se stai guardando un film o presentando." : ""
-                    Btn { visible: win.accesi > 0; inverso: true; primary: true; text: parent.parent.parent.chi === "acqua" ? "Ho bevuto" : "L'ho fatta"; onClicked: { win.esito = ""; api.fatto(parent.parent.parent.chi) } }
+                    sopra: win.accesi === 0 ? "" : chi === "acqua" ? Lingua.t("Un bicchiere d'acqua") : Lingua.t("Una pausa in piedi")
+                    titolo: win.accesi === 0 ? Lingua.t("Bevi e alzati ogni tanto") : win.attesa || !win.st[chi] ? Lingua.t("Parto…") : win.st[chi]
+                    sotto: win.accesi === 0 ? Lingua.t("Due promemoria gentili, che aspettano se stai guardando un film o presentando.") : ""
+                    Btn { visible: win.accesi > 0; inverso: true; primary: true; text: parent.parent.parent.chi === "acqua" ? Lingua.t("Ho bevuto") : Lingua.t("L'ho fatta"); onClicked: { win.esito = ""; api.fatto(parent.parent.parent.chi) } }
                 }
                 Scheda {
-                    tipo: "acqua"; icona: "mochaglass-acqua-symbolic"; titolo: "Un bicchiere d'acqua"
-                    spiega: "Un avviso ogni " + win.c.acqua.ogni + " minuti" + (win.c.acqua.dalle === win.c.acqua.alle ? "" : ", dalle " + win.c.acqua.dalle + " alle " + win.c.acqua.alle)
-                    conto: win.st.bicchieri || 0; contoNome: conto === 1 ? "bicchiere oggi" : "bicchieri oggi"; fatto: "Ho bevuto"
-                    Passi { Layout.fillWidth: true; tipo: "acqua"; chiave: "ogni"; nome: "Ogni"; passo: 15; minimo: 15; massimo: 240 }
-                    Passi { Layout.fillWidth: true; tipo: "acqua"; chiave: "rimanda"; nome: "Rimanda di" }
-                    Passi { Layout.fillWidth: true; tipo: "acqua"; chiave: "dalle"; nome: "Dalle"; ore: true; passo: 1; minimo: 0; massimo: 23 }
-                    Passi { Layout.fillWidth: true; tipo: "acqua"; chiave: "alle"; nome: "Alle"; ore: true; passo: 1; minimo: 0; massimo: 23 }
+                    tipo: "acqua"; icona: "mochaglass-acqua-symbolic"; titolo: Lingua.t("Un bicchiere d'acqua")
+                    spiega: (win.c.acqua.dalle === win.c.acqua.alle ? Lingua.t("Un avviso ogni %1 minuti", win.c.acqua.ogni) : Lingua.t("Un avviso ogni %1 minuti, dalle %2 alle %3", win.c.acqua.ogni, win.c.acqua.dalle, win.c.acqua.alle))
+                    conto: win.st.bicchieri || 0; contoNome: conto === 1 ? Lingua.t("bicchiere oggi") : Lingua.t("bicchieri oggi"); fatto: Lingua.t("Ho bevuto")
+                    Passi { Layout.fillWidth: true; tipo: "acqua"; chiave: "ogni"; nome: Lingua.t("Ogni"); passo: 15; minimo: 15; massimo: 240 }
+                    Passi { Layout.fillWidth: true; tipo: "acqua"; chiave: "rimanda"; nome: Lingua.t("Rimanda di") }
+                    Passi { Layout.fillWidth: true; tipo: "acqua"; chiave: "dalle"; nome: Lingua.t("Dalle"); ore: true; passo: 1; minimo: 0; massimo: 23 }
+                    Passi { Layout.fillWidth: true; tipo: "acqua"; chiave: "alle"; nome: Lingua.t("Alle"); ore: true; passo: 1; minimo: 0; massimo: 23 }
                 }
                 Scheda {
-                    tipo: "pausa"; icona: "mochaglass-pausa-symbolic"; titolo: "Una pausa in piedi"
-                    spiega: "Un invito ad alzarti dopo " + win.c.pausa.ogni + " minuti davvero al PC"
-                    conto: win.st.pause || 0; contoNome: conto === 1 ? "pausa oggi" : "pause oggi"; fatto: "L'ho fatta"
-                    Passi { Layout.fillWidth: true; tipo: "pausa"; chiave: "ogni"; nome: "Ogni"; passo: 15; minimo: 15; massimo: 240 }
-                    Passi { Layout.fillWidth: true; tipo: "pausa"; chiave: "rimanda"; nome: "Rimanda di" }
-                    Passi { Layout.fillWidth: true; tipo: "pausa"; chiave: "dalle"; nome: "Dalle"; ore: true; passo: 1; minimo: 0; massimo: 23 }
-                    Passi { Layout.fillWidth: true; tipo: "pausa"; chiave: "alle"; nome: "Alle"; ore: true; passo: 1; minimo: 0; massimo: 23 }
-                    Passi { Layout.fillWidth: true; tipo: "pausa"; chiave: "durata"; nome: "Dura almeno"; passo: 1; minimo: 3; massimo: 30 }
+                    tipo: "pausa"; icona: "mochaglass-pausa-symbolic"; titolo: Lingua.t("Una pausa in piedi")
+                    spiega: Lingua.t("Un invito ad alzarti dopo %1 minuti davvero al PC", win.c.pausa.ogni)
+                    conto: win.st.pause || 0; contoNome: conto === 1 ? Lingua.t("pausa oggi") : Lingua.t("pause oggi"); fatto: Lingua.t("L'ho fatta")
+                    Passi { Layout.fillWidth: true; tipo: "pausa"; chiave: "ogni"; nome: Lingua.t("Ogni"); passo: 15; minimo: 15; massimo: 240 }
+                    Passi { Layout.fillWidth: true; tipo: "pausa"; chiave: "rimanda"; nome: Lingua.t("Rimanda di") }
+                    Passi { Layout.fillWidth: true; tipo: "pausa"; chiave: "dalle"; nome: Lingua.t("Dalle"); ore: true; passo: 1; minimo: 0; massimo: 23 }
+                    Passi { Layout.fillWidth: true; tipo: "pausa"; chiave: "alle"; nome: Lingua.t("Alle"); ore: true; passo: 1; minimo: 0; massimo: 23 }
+                    Passi { Layout.fillWidth: true; tipo: "pausa"; chiave: "durata"; nome: Lingua.t("Dura almeno"); passo: 1; minimo: 3; massimo: 30 }
                 }
                 Txt { Layout.fillWidth: true; visible: win.accesi > 0 && !win.fonti; size: 13; alpha: 0.6; wrapMode: Text.WordWrap; maximumLineCount: 3
-                      text: "Con film, giochi, schermo intero, presentazioni e «Non disturbare» aspetto. Se «Dalle» e «Alle» coincidono, vale sempre. I conteggi restano su questo PC." }
+                      text: Lingua.t("Con film, giochi, schermo intero, presentazioni e «Non disturbare» aspetto. Se «Dalle» e «Alle» coincidono, vale sempre. I conteggi restano su questo PC.") }
                 Txt { Layout.fillWidth: true; visible: win.fonti; size: 13; alpha: 0.75; wrapMode: Text.WordWrap; elide: Text.ElideNone
                       textFormat: Text.StyledText; linkColor: Theme.accent; onLinkActivated: l => Qt.openUrlExternally(l)
-                      text: "<b>Acqua.</b> Il <a href='https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/'>servizio sanitario inglese</a> consiglia 6-8 bicchieri di liquidi al giorno, tè e caffè compresi. L'intervallo l'ho ricavato io: 12 ore diviso 8 fa 90 minuti.<br><br><b>Pausa.</b> L'<a href='https://www.hse.gov.uk/msd/dse/work-routine.htm'>ente inglese per la sicurezza sul lavoro</a> dice che 5-10 minuti ogni ora sono meglio di 20 ogni due.<br><br>Sono indicazioni generali, non un consiglio medico: cambia i tempi come ti trovi meglio." }
+                      text: Lingua.t("<b>Acqua.</b> Il <a href='https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/'>servizio sanitario inglese</a> consiglia 6-8 bicchieri di liquidi al giorno, tè e caffè compresi. L'intervallo l'ho ricavato io: 12 ore diviso 8 fa 90 minuti.<br><br><b>Pausa.</b> L'<a href='https://www.hse.gov.uk/msd/dse/work-routine.htm'>ente inglese per la sicurezza sul lavoro</a> dice che 5-10 minuti ogni ora sono meglio di 20 ogni due.<br><br>Sono indicazioni generali, non un consiglio medico: cambia i tempi come ti trovi meglio.") }
                 Item { Layout.fillHeight: true }
                 RowLayout {
                     Layout.fillWidth: true; Layout.preferredHeight: 40; spacing: 8
-                    Interruttore { visible: win.accesi > 0; on: win.c.suono; nome: "Suono"; onToggled: v => win.metti("", "suono", v) }
-                    Txt { visible: win.accesi > 0 && win.esito === ""; text: "Suono"; size: 14; alpha: 0.75 }
+                    Interruttore { visible: win.accesi > 0; on: win.c.suono; nome: Lingua.t("Suono"); onToggled: v => win.metti("", "suono", v) }
+                    Txt { visible: win.accesi > 0 && win.esito === ""; text: Lingua.t("Suono"); size: 14; alpha: 0.75 }
                     Txt { Layout.fillWidth: true; text: win.esito; size: 13; color: Theme.peach; wrapMode: Text.WordWrap; maximumLineCount: 2 }
-                    Btn { text: win.fonti ? "Nascondi le fonti" : "Perché questi tempi"; size: 13; activeFocusOnTab: true
+                    Btn { text: win.fonti ? Lingua.t("Nascondi le fonti") : Lingua.t("Perché questi tempi"); size: 13; activeFocusOnTab: true
                           Accessible.role: Accessible.Button; Accessible.name: text; onClicked: win.fonti = !win.fonti }
                 }
             }

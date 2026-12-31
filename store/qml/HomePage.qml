@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mocha as Comune
 import "."
+import "Lingua.js" as Lingua
 
 QQC2.ScrollView {
     id: page
@@ -19,16 +20,16 @@ QQC2.ScrollView {
             id: primo
             readonly property var app: store.loading ? null : store.featured.find(a => !a.installed) || store.featured[0] || null
             Layout.leftMargin: 28; Layout.rightMargin: 28
-            sopra: app ? "Da provare" : ""
-            titolo: app ? app.name : store.loading ? "Leggo i cataloghi…" : "Cerca una volta, scegli tu da dove installare"
+            sopra: app ? Lingua.t("Da provare") : ""
+            titolo: app ? app.name : store.loading ? Lingua.t("Leggo i cataloghi…") : Lingua.t("Cerca una volta, scegli tu da dove installare")
             sotto: app ? app.summary : ""
-            Comune.Btn { visible: !!primo.app; inverso: true; primary: true; text: "Vedi l'app"; onClicked: win.openApp = primo.app.key }
-            Comune.Btn { inverso: true; text: "Esplora le categorie"; onClicked: win.page = "explore" }
+            Comune.Btn { visible: !!primo.app; inverso: true; primary: true; text: Lingua.t("Vedi l'app"); onClicked: win.openApp = primo.app.key }
+            Comune.Btn { inverso: true; text: Lingua.t("Esplora le categorie"); onClicked: win.page = "explore" }
         }
         ColumnLayout {
             visible: !store.loading && store.featured.length > 1
             Layout.fillWidth: true; Layout.leftMargin: 28; Layout.rightMargin: 28; spacing: 10
-            QQC2.Label { text: "In evidenza"; color: Theme.text; font.pixelSize: 16; font.weight: Font.Bold }
+            QQC2.Label { text: Lingua.t("In evidenza"); color: Theme.text; font.pixelSize: 16; font.weight: Font.Bold }
             GridLayout {
                 Layout.fillWidth: true; columns: page.availableWidth > 900 ? 3 : 2; columnSpacing: 12; rowSpacing: 12
                 Repeater {
@@ -48,8 +49,8 @@ QQC2.ScrollView {
             RowLayout {
                 anchors.fill: parent; anchors.margins: 12
                 Kirigami.Icon { implicitWidth: 18; implicitHeight: 18; source: "dialog-warning"; color: Theme.yellow }
-                QQC2.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.text; text: "Il catalogo di Flathub non è disponibile: vedi solo le app di Fedora." }
-                GlassButton { text: "Scarica il catalogo"; enabled: !store.busy["source:flathub-appstream"]; onClicked: store.refreshFlathub() }
+                QQC2.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.text; text: Lingua.t("Il catalogo di Flathub non è disponibile: vedi solo le app di Fedora.") }
+                GlassButton { text: Lingua.t("Scarica il catalogo"); enabled: !store.busy["source:flathub-appstream"]; onClicked: store.refreshFlathub() }
             }
         }
         QQC2.Label { Layout.leftMargin: 28; visible: store.catalogError !== ""; text: store.catalogError; color: Theme.red; wrapMode: Text.Wrap }
@@ -67,7 +68,7 @@ QQC2.ScrollView {
                     Layout.leftMargin: 28; Layout.rightMargin: 28
                     Kirigami.Icon { implicitWidth: 20; implicitHeight: 20; source: modelData.icon; color: win.accent; isMask: true }
                     QQC2.Label { text: modelData.label; color: Theme.text; font.pixelSize: 16; font.weight: Font.Bold; Layout.fillWidth: true }
-                    GlassButton { text: "Vedi tutte"; implicitHeight: 30; onClicked: { win.exploreCat = modelData.key; win.page = "explore" } }
+                    GlassButton { text: Lingua.t("Vedi tutte"); implicitHeight: 30; onClicked: { win.exploreCat = modelData.key; win.page = "explore" } }
                 }
                 ListView {
                     Layout.fillWidth: true

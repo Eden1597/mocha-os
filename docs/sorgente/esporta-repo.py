@@ -27,7 +27,7 @@ PEZZI = {
     "mochaglass-modes": "modes", "mochaglass-osd": "osd", "mochaglass-hover-extra": "hover-extra",
     "mochaglass-store": "store", "mochaglass-studio": "studio", "mochaglass-tools": "tools",
     "mochaglass-widgets": "widgets", "mochaglass-windows": "windows",
-    "mochaglass-iphone": "iphone",
+    "mochaglass-iphone": "iphone", "mochaglass-lingue": "lingue",
     "plasma/desktoptheme/MochaGlass": "plasma/desktoptheme/MochaGlass",
     "plasma/look-and-feel/org.cristiano.mochaglass": "plasma/look-and-feel/org.cristiano.mochaglass",
     "plasma/wallpapers/org.cristiano.mochavivo": "plasma/wallpapers/org.cristiano.mochavivo",

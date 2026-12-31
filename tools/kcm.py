@@ -6,6 +6,8 @@
 import os
 import re
 import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 SH = os.path.dirname(QUI)
@@ -14,9 +16,9 @@ STUDIO = ["python3", os.path.join(SH, "mochaglass-studio/studio.py")]
 KDE = "/usr/bin/systemsettings"
 
 # aspetto: in Mocha OS si regola da Mocha Studio
-SEZIONI = {"kcm_wallpaper": "Sfondi", "kcm_colors": "Generale", "kcm_desktoptheme": "Tema e finestre",
-           "kcm_lookandfeel": "Generale", "kcm_style": "Tema e finestre", "kcm_kwindecoration": "Tema e finestre",
-           "kcm_icons": "Icone", "kcm_landingpage": None}
+SEZIONI = {"kcm_wallpaper": trad("Sfondi"), "kcm_colors": trad("Generale"), "kcm_desktoptheme": trad("Tema e finestre"),
+           "kcm_lookandfeel": trad("Generale"), "kcm_style": trad("Tema e finestre"), "kcm_kwindecoration": trad("Tema e finestre"),
+           "kcm_icons": trad("Icone"), "kcm_landingpage": None}
 # moduli vicini, senza una voce propria
 SIMILI = {"kcm_touchpad": "input", "kcm_touchscreen": "input", "kcm_activities": None,
           "kcm_push_notifications": "notifiche"}

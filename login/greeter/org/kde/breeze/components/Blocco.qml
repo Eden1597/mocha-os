@@ -7,6 +7,7 @@ import org.kde.plasma.login as PlasmaLogin
 import org.kde.plasma.workspace.keyboardlayout as Keyboards
 import "MochaStyleData.js" as MS
 import "MochaSfondo.js" as Sfondo
+import "Lingua.js" as Lingua
 
 // Mocha OS: il blocco schermo dentro la schermata di accesso. Stesse regole di lockui.py: se cambi là, cambia anche qui.
 // Sta dietro a password e pulsanti, che restano quelli di KDE (vestiti in SessionManagementScreen.qml).
@@ -58,7 +59,7 @@ Item {
     Component {
         id: cambia
         ActionButton {
-            text: "Cambia utente"; icon.name: "system-switch-user"
+            text: Lingua.t("Cambia utente"); icon.name: "system-switch-user"
             onClicked: {
                 if (b.pagina.userList.count > 1 && !b.pagina.tutti) { b.pagina.tutti = true; b.pagina.mainPasswordBox.forceActiveFocus() }
                 else PlasmaLogin.GreeterState.loginState = PlasmaLogin.GreeterState.LoginState.UserPrompt
@@ -67,13 +68,13 @@ Item {
     }
     PlasmaComponents.ToolButton {
         id: riavvia
-        text: "Riavvia"; icon.name: "system-reboot"; focusPolicy: Qt.TabFocus
+        text: Lingua.t("Riavvia"); icon.name: "system-reboot"; focusPolicy: Qt.TabFocus
         visible: PlasmaLogin.SessionManagement.canReboot
         onClicked: PlasmaLogin.SessionManagement.requestReboot(PlasmaLogin.SessionManagement.ConfirmationMode.Skip)
     }
     PlasmaComponents.ToolButton {
         id: spegni
-        text: "Spegni"; icon.name: "system-shutdown"; focusPolicy: Qt.TabFocus
+        text: Lingua.t("Spegni"); icon.name: "system-shutdown"; focusPolicy: Qt.TabFocus
         visible: PlasmaLogin.SessionManagement.canShutdown
         onClicked: PlasmaLogin.SessionManagement.requestShutdown(PlasmaLogin.SessionManagement.ConfirmationMode.Skip)
     }

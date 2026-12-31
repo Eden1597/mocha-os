@@ -24,7 +24,7 @@ Il sistema operativo di tutti i giorni, come il caffè.
 
 ## Cos'è
 
-Mocha OS è un sistema operativo per l'uso quotidiano, in italiano. Sotto c'è Fedora Linux, con le sue app e i suoi aggiornamenti. Sopra ci sono un desktop curato e una serie di strumenti pensati insieme, che si usano tutti allo stesso modo.
+Mocha OS è un sistema operativo per l'uso quotidiano. Parla italiano, inglese, spagnolo, tedesco, francese e portoghese brasiliano. Sotto c'è Fedora Linux, con le sue app e i suoi aggiornamenti. Sopra ci sono un desktop curato e una serie di strumenti pensati insieme, che si usano tutti allo stesso modo.
 
 ## L'obiettivo
 

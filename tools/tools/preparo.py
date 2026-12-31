@@ -6,9 +6,11 @@ import subprocess
 import sys
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
-RIGHE = (("profile", "performance", "Prestazioni al massimo"), ("dnd", True, "Notifiche in silenzio"),
-         ("inhibit", True, "Schermo sempre acceso"))
+RIGHE = (("profile", "performance", trad("Prestazioni al massimo")), ("dnd", True, trad("Notifiche in silenzio")),
+         ("inhibit", True, trad("Schermo sempre acceso")))
 
 
 def profili():

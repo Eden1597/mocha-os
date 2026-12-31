@@ -29,6 +29,8 @@ import re
 import shutil
 import sys
 import time
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import forme  # noqa: E402
@@ -628,7 +630,7 @@ if __name__ == "__main__":
         img = None if src is None else forme.tessera(src, c["forma"], 256, float(c["raggio"])) \
             if c["adatta"] == "tutte" and c["forma"] in forme.FORME else render(src, 256, c, accent())
         if img is None:
-            sys.exit("icona non trovata: " + a[1])
+            sys.exit(trad("icona non trovata: ") + a[1])
         img.save("/tmp/mocha-icona-%s.png" % a[1])
         print("/tmp/mocha-icona-%s.png" % a[1])
     elif a and a[0] == "scalda" and len(a) > 2:

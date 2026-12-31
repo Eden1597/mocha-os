@@ -16,6 +16,8 @@ import re
 import subprocess
 import sys
 import time
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 SH = os.path.join(HOME, ".local/share")
@@ -51,7 +53,7 @@ def osd_check(dry, fixed, problems, local=OSD_LOCAL, system=OSD_SYS):
     if open(mine).read() != want:
         if not dry:
             open(mine, "w").write(want)
-        fixed.append("indicatore del volume (modulo aggiornato)")
+        fixed.append(trad("indicatore del volume (modulo aggiornato)"))
     for f in os.listdir(system):              # file nuovi o collegamenti rotti
         if f in OSD_OWN:
             continue
@@ -61,7 +63,7 @@ def osd_check(dry, fixed, problems, local=OSD_LOCAL, system=OSD_SYS):
                 if os.path.lexists(p):
                     os.remove(p)
                 os.symlink(os.path.join(system, f), p)
-            fixed.append("indicatore del volume (collegamenti)")
+            fixed.append(trad("indicatore del volume (collegamenti)"))
     for f in os.listdir(local):
         p = os.path.join(local, f)
         if os.path.islink(p) and not os.path.exists(p) and not dry:
@@ -84,7 +86,7 @@ def steam_hook(dry, fixed, problems, hook=STEAM_HOOK, lib=MILLENNIUM):
         if os.path.lexists(hook):
             os.replace(hook, hook + ".steam-originale")
         os.symlink(lib, hook)
-    fixed.append("tema di Steam (Millennium ricollegato: vale dal prossimo avvio di Steam)")
+    fixed.append(trad("tema di Steam (Millennium ricollegato: vale dal prossimo avvio di Steam)"))
 
 
 def kwin_check(dry, fixed, problems):
@@ -100,26 +102,26 @@ def kwin_check(dry, fixed, problems):
                 run("kwriteconfig6", "--file", "kwinrc", "--group", "Plugins", "--key", key, "true")
             run("gdbus", "call", "--session", "--dest", "org.kde.KWin", "--object-path", "/KWin",
                 "--method", "org.kde.KWin.reconfigure")
-        fixed.append("effetti e script di KWin riattivati")
+        fixed.append(trad("effetti e script di KWin riattivati"))
 
 
 def style_check(problems):
     _, style = run("kreadconfig6", "--group", "KDE", "--key", "widgetStyle")
     style = style.strip()
     if style.lower().startswith("darkly") and not glob.glob("/usr/lib64/qt6/plugins/styles/*arkly*.so"):
-        problems.append("lo stile Darkly non è più installato: reinstallalo da Mocha Store (pacchetto darkly)")
+        problems.append(trad("lo stile Darkly non è più installato: reinstallalo da Mocha Store (pacchetto darkly)"))
     code, _ = run(sys.executable, "-c", "import PySide6.QtQuick", timeout=60)
     if code:
-        problems.append("PySide6 non funziona più: gli strumenti Mocha (Giochi, Note, Oggi…) non si aprono. "
-                        "Reinstalla python3-pyside6 da Mocha Store")
+        problems.append(trad("PySide6 non funziona più: gli strumenti Mocha (Giochi, Note, Oggi…) non si aprono. "
+                        "Reinstalla python3-pyside6 da Mocha Store"))
 
 
 def refresh(dry, fixed):
     """Passaggi idempotenti: rifanno le copie locali solo se i file di sistema sono cambiati."""
     steps = [
-        ("schermata di blocco", [os.path.join(SH, "mochaglass-lockscreen/rebuild.sh")]),
-        ("italiano dei widget e delle app di altri autori", [sys.executable, os.path.join(SH, "mochaglass-fixes/traduzioni/traduci.py")]),
-        ("griglia del desktop", [sys.executable, os.path.join(SH, "mochaglass-widgets/desktopgrid/grid.py"), "aggiorna"]),
+        (trad("schermata di blocco"), [os.path.join(SH, "mochaglass-lockscreen/rebuild.sh")]),
+        (trad("italiano dei widget e delle app di altri autori"), [sys.executable, os.path.join(SH, "mochaglass-fixes/traduzioni/traduci.py")]),
+        (trad("griglia del desktop"), [sys.executable, os.path.join(SH, "mochaglass-widgets/desktopgrid/grid.py"), "aggiorna"]),
     ]
     for name, cmd in steps:
         if os.path.exists(cmd[1] if cmd[0] == sys.executable else cmd[0]) and not dry:
@@ -151,7 +153,7 @@ def portale(dry, fixed):
         except (OSError, ValueError):
             nuovo = True
         if not nuovo:                 # al primo accesso su un PC nuovo non c'è niente da raccontare
-            fixed.append("finestre dei permessi di Mocha")
+            fixed.append(trad("finestre dei permessi di Mocha"))
 
 
 def scorciatoie(dry, conf=os.path.expanduser("~/.config")):
@@ -195,14 +197,14 @@ def main(argv):
         try:
             fn()
         except Exception as e:
-            problems.append("controllo interrotto: %s" % e)
+            problems.append(trad("controllo interrotto: %s") % e)
     errs = osd_errors()
     if errs and os.path.exists(OSD_DROPIN) and not dry:
         # l'indicatore a pillola non si carica con questa versione di Plasma: torna quello di KDE
         os.replace(OSD_DROPIN, OSD_DROPIN + ".disattivato")
         run("systemctl", "--user", "daemon-reload")
-        problems.append("l'indicatore del volume a pillola non è compatibile con questa versione di Plasma: "
-                        "per ora torna quello di KDE (si riattiva rinominando %s)" % os.path.basename(OSD_DROPIN + ".disattivato"))
+        problems.append(trad("l'indicatore del volume a pillola non è compatibile con questa versione di Plasma: "
+                        "per ora torna quello di KDE (si riattiva rinominando %s)") % os.path.basename(OSD_DROPIN + ".disattivato"))
     fixed = list(dict.fromkeys(fixed))
     st = {}
     try:
@@ -219,13 +221,13 @@ def main(argv):
         return 0
     if problems:
         subprocess.run(["notify-send", "-a", "Mocha OS", "-u", "critical", "-i", "dialog-warning",
-                        "Mocha OS dopo l'aggiornamento", "\n".join("• " + p for p in problems)])
+                        trad("Mocha OS dopo l'aggiornamento"), "\n".join("• " + p for p in problems)])
     elif fixed and st.get("versioni"):                # al primo avvio di un PC nuovo non c'è stato nessun aggiornamento
-        subprocess.run(["notify-send", "-a", "Mocha OS", "-i", "security-high", "Mocha OS è rimasto com'era",
-                        "Dopo l'aggiornamento ho rimesso a posto: " + ", ".join(fixed) + "."])
+        subprocess.run(["notify-send", "-a", "Mocha OS", "-i", "security-high", trad("Mocha OS è rimasto com'era"),
+                        trad("Dopo l'aggiornamento ho rimesso a posto: ") + ", ".join(fixed) + "."])
     elif changed and "--dnf" in argv:
-        subprocess.run(["notify-send", "-a", "Mocha OS", "-i", "security-high", "Aggiornamento controllato",
-                        "Tutte le personalizzazioni di Mocha OS sono al loro posto."])
+        subprocess.run(["notify-send", "-a", "Mocha OS", "-i", "security-high", trad("Aggiornamento controllato"),
+                        trad("Tutte le personalizzazioni di Mocha OS sono al loro posto.")])
     return 0
 
 

@@ -15,9 +15,11 @@ import sys
 import threading
 import time
 
-from PySide6.QtCore import QObject, Signal, Slot
+from PySide6.QtCore import QCoreApplication, QObject, Signal, Slot
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import LINGUA, trad  # noqa: E402
 
 SEEN = os.path.join(core.CONF, "benvenuto-visto")
 MT = ["python3", os.path.join(core.HOME, ".local/share/mochaglass-tools/mt.py")]
@@ -33,53 +35,53 @@ OPEN = {
 SFONDI = os.path.join(core.HOME, ".local/share/mochaglass-sfondi")
 # programmi proposti, per categoria: (id Flathub, comando se già installato dal sistema, nome, a cosa serve)
 CATEGORIE = [
-    ("Gioco", "applications-games", [
-        ("com.valvesoftware.Steam", "steam", "Steam", "Negozio e libreria di giochi"),
-        ("com.heroicgameslauncher.hgl", "heroic", "Heroic", "Giochi di Epic, GOG e Amazon"),
-        ("net.lutris.Lutris", "lutris", "Lutris", "Tutti i giochi in un posto"),
-        ("org.prismlauncher.PrismLauncher", "prismlauncher", "Prism Launcher", "Minecraft con le mod"),
-        ("com.usebottles.bottles", "bottles", "Bottles", "Giochi e programmi Windows"),
-        ("com.discordapp.Discord", "discord", "Discord", "Chat e voce")]),
-    ("Emulazione", "input-gaming", [
-        ("org.libretro.RetroArch", "retroarch", "RetroArch", "Tante console in una"),
-        ("org.DolphinEmu.dolphin-emu", "dolphin-emu", "Dolphin", "GameCube e Wii"),
+    (trad("Gioco"), "applications-games", [
+        ("com.valvesoftware.Steam", "steam", "Steam", trad("Negozio e libreria di giochi")),
+        ("com.heroicgameslauncher.hgl", "heroic", "Heroic", trad("Giochi di Epic, GOG e Amazon")),
+        ("net.lutris.Lutris", "lutris", "Lutris", trad("Tutti i giochi in un posto")),
+        ("org.prismlauncher.PrismLauncher", "prismlauncher", "Prism Launcher", trad("Minecraft con le mod")),
+        ("com.usebottles.bottles", "bottles", "Bottles", trad("Giochi e programmi Windows")),
+        ("com.discordapp.Discord", "discord", "Discord", trad("Chat e voce"))]),
+    (trad("Emulazione"), "input-gaming", [
+        ("org.libretro.RetroArch", "retroarch", "RetroArch", trad("Tante console in una")),
+        ("org.DolphinEmu.dolphin-emu", "dolphin-emu", "Dolphin", trad("GameCube e Wii")),
         ("info.cemu.Cemu", "cemu", "Cemu", "Wii U"),
         ("net.pcsx2.PCSX2", "pcsx2-qt", "PCSX2", "PlayStation 2"),
         ("net.rpcs3.RPCS3", "rpcs3", "RPCS3", "PlayStation 3"),
         ("org.ppsspp.PPSSPP", "ppsspp", "PPSSPP", "PSP")]),
-    ("Sviluppo", "applications-development", [
-        ("com.visualstudio.code", "code", "VS Code", "Editor di codice"),
+    (trad("Sviluppo"), "applications-development", [
+        ("com.visualstudio.code", "code", "VS Code", trad("Editor di codice")),
         ("com.jetbrains.PyCharm-Community", "pycharm", "PyCharm", "Python"),
-        ("org.godotengine.Godot", "godot", "Godot", "Creare giochi"),
-        ("io.podman_desktop.PodmanDesktop", "podman-desktop", "Podman Desktop", "Container"),
-        ("io.dbeaver.DBeaverCommunity", "dbeaver", "DBeaver", "Database"),
-        ("com.getpostman.Postman", "postman", "Postman", "Prova le API")]),
-    ("Grafica", "applications-graphics", [
-        ("org.gimp.GIMP", "gimp", "GIMP", "Ritocco foto"),
-        ("org.kde.krita", "krita", "Krita", "Disegno"),
-        ("org.inkscape.Inkscape", "inkscape", "Inkscape", "Loghi e illustrazioni"),
-        ("org.blender.Blender", "blender", "Blender", "3D e animazione"),
-        ("org.darktable.Darktable", "darktable", "darktable", "Sviluppo RAW"),
-        ("org.freecad.FreeCAD", "FreeCAD", "FreeCAD", "Progetti 3D")]),
-    ("Video e audio", "applications-multimedia", [
-        ("com.obsproject.Studio", "obs", "OBS Studio", "Registra e trasmetti"),
-        ("org.kde.kdenlive", "kdenlive", "Kdenlive", "Montaggio video"),
-        ("org.audacityteam.Audacity", "audacity", "Audacity", "Registra e taglia l'audio"),
-        ("org.ardour.Ardour", "ardour", "Ardour", "Studio musicale"),
-        ("org.musescore.MuseScore", "mscore", "MuseScore", "Spartiti"),
-        ("org.videolan.VLC", "vlc", "VLC", "Apre qualsiasi video")]),
-    ("Intrattenimento", "applications-multimedia", [
-        ("com.spotify.Client", "spotify", "Spotify", "Musica"),
-        ("tv.kodi.Kodi", "kodi", "Kodi", "Film e serie sul PC"),
-        ("org.jellyfin.JellyfinDesktop", "jellyfinmediaplayer", "Jellyfin", "Il tuo server di film"),
-        ("org.qbittorrent.qBittorrent", "qbittorrent", "qBittorrent", "Torrent")]),
-    ("Chat e ufficio", "applications-office", [
-        ("org.telegram.desktop", "telegram-desktop", "Telegram", "Messaggi"),
+        ("org.godotengine.Godot", "godot", "Godot", trad("Creare giochi")),
+        ("io.podman_desktop.PodmanDesktop", "podman-desktop", "Podman Desktop", trad("Container")),
+        ("io.dbeaver.DBeaverCommunity", "dbeaver", "DBeaver", trad("Database")),
+        ("com.getpostman.Postman", "postman", "Postman", trad("Prova le API"))]),
+    (trad("Grafica"), "applications-graphics", [
+        ("org.gimp.GIMP", "gimp", "GIMP", trad("Ritocco foto")),
+        ("org.kde.krita", "krita", "Krita", trad("Disegno")),
+        ("org.inkscape.Inkscape", "inkscape", "Inkscape", trad("Loghi e illustrazioni")),
+        ("org.blender.Blender", "blender", "Blender", trad("3D e animazione")),
+        ("org.darktable.Darktable", "darktable", "darktable", trad("Sviluppo RAW")),
+        ("org.freecad.FreeCAD", "FreeCAD", "FreeCAD", trad("Progetti 3D"))]),
+    (trad("Video e audio"), "applications-multimedia", [
+        ("com.obsproject.Studio", "obs", "OBS Studio", trad("Registra e trasmetti")),
+        ("org.kde.kdenlive", "kdenlive", "Kdenlive", trad("Montaggio video")),
+        ("org.audacityteam.Audacity", "audacity", "Audacity", trad("Registra e taglia l'audio")),
+        ("org.ardour.Ardour", "ardour", "Ardour", trad("Studio musicale")),
+        ("org.musescore.MuseScore", "mscore", "MuseScore", trad("Spartiti")),
+        ("org.videolan.VLC", "vlc", "VLC", trad("Apre qualsiasi video"))]),
+    (trad("Intrattenimento"), "applications-multimedia", [
+        ("com.spotify.Client", "spotify", "Spotify", trad("Musica")),
+        ("tv.kodi.Kodi", "kodi", "Kodi", trad("Film e serie sul PC")),
+        ("org.jellyfin.JellyfinDesktop", "jellyfinmediaplayer", "Jellyfin", trad("Il tuo server di film")),
+        ("org.qbittorrent.qBittorrent", "qbittorrent", "qBittorrent", trad("Torrent"))]),
+    (trad("Chat e ufficio"), "applications-office", [
+        ("org.telegram.desktop", "telegram-desktop", "Telegram", trad("Messaggi")),
         ("com.rtosta.zapzap", "zapzap", "ZapZap", "WhatsApp"),
-        ("org.mozilla.thunderbird", "thunderbird", "Thunderbird", "Posta e calendario"),
-        ("md.obsidian.Obsidian", "obsidian", "Obsidian", "Appunti"),
-        ("org.onlyoffice.desktopeditors", "desktopeditors", "ONLYOFFICE", "Documenti Word ed Excel"),
-        ("com.bitwarden.desktop", "bitwarden", "Bitwarden", "Password")]),
+        ("org.mozilla.thunderbird", "thunderbird", "Thunderbird", trad("Posta e calendario")),
+        ("md.obsidian.Obsidian", "obsidian", "Obsidian", trad("Appunti")),
+        ("org.onlyoffice.desktopeditors", "desktopeditors", "ONLYOFFICE", trad("Documenti Word ed Excel")),
+        ("com.bitwarden.desktop", "bitwarden", "Bitwarden", trad("Password"))]),
 ]
 PROGRAMMI = [p for _, _, elenco in CATEGORIE for p in elenco]
 STORE = os.path.join(core.HOME, ".local/share/mochaglass-store")
@@ -90,14 +92,14 @@ LEGGI_CATALOGO = ("import sys,pickle;sys.path.insert(0,sys.argv[1]);from mochast
 
 # funzioni che si possono accendere o spegnere: (id, nome, una riga)
 FUNZIONI = [
-    ("vivi", "Sfondi vivi", "Il meteo di fuori si muove sullo sfondo."),
-    ("tv", "Mocha TV", "Film e giochi dal divano. Si apre quando accendi un controller."),
-    ("isola", "Isola", "Musica, timer e notifiche in alto."),
-    ("musica", "Colore dalla musica", "I colori seguono la copertina del brano."),
-    ("giornata", "Giorno e notte", "Luce e finestre cambiano con il sole."),
-    ("gioco", "Modalità Gioco", "Si accende da sola quando avvii un gioco."),
-    ("ai", "Mocha AI", "Un assistente sempre a portata: Windows + X."),
-    ("windows", "Programmi Windows", "Apre i file .exe con un doppio clic."),
+    ("vivi", trad("Sfondi vivi"), trad("Il meteo di fuori si muove sullo sfondo.")),
+    ("tv", "Mocha TV", trad("Film e giochi dal divano. Si apre quando accendi un controller.")),
+    ("isola", trad("Isola"), trad("Musica, timer e notifiche in alto.")),
+    ("musica", trad("Colore dalla musica"), trad("I colori seguono la copertina del brano.")),
+    ("giornata", trad("Giorno e notte"), trad("Luce e finestre cambiano con il sole.")),
+    ("gioco", trad("Modalità Gioco"), trad("Si accende da sola quando avvii un gioco.")),
+    ("ai", "Mocha AI", trad("Un assistente sempre a portata: Windows + X.")),
+    ("windows", trad("Programmi Windows"), trad("Apre i file .exe con un doppio clic.")),
 ]
 # queste non si accendono: si aprono per scegliere come usarle
 DA_APRIRE = {"ai": MT + ["impostazioni", "ai"],
@@ -105,8 +107,11 @@ DA_APRIRE = {"ai": MT + ["impostazioni", "ai"],
 SERVIZI = {"tv": "mochaglass-tv-controller.service", "isola": "mochaglass-island.service"}
 GIOCO_SPENTO = os.path.join(core.CONF, "gioco-auto-spento")          # lo legge mochaglass-auto
 WIDGET = {"orologio": "org.cristiano.mgclock", "meteo": "org.cristiano.mgweather", "musica": "org.cristiano.mgmusic"}
-NOMI = {"Lago all alba": "Lago all'alba", "Caffe e latte": "Caffè e latte"}      # come si leggono, non come si chiamano i file
+NOMI = {"Lago all alba": trad("Lago all'alba"), "Caffe e latte": trad("Caffè e latte")}      # come si leggono, non come si chiamano i file
 DOCK = {"evita": "dodgewindows", "sempre": "none", "nascosto": "autohide"}
+
+
+LINGUA_NUOVA = "MOCHA_LINGUA_NUOVA"            # nella guida riaperta dopo aver cambiato lingua
 
 
 def _walls():
@@ -124,8 +129,8 @@ def sfondi(cartella=SFONDI):
         m = re.fullmatch(r"Mocha OS - ([^()]+?)(?: \((esteso|verticale)\))?\.(?:png|jpg)", f)
         if m:
             trovati.setdefault(m.group(1), {"file": "", "esteso": "", "verticale": ""})[m.group(2) or "file"] = os.path.join(cartella, f)
-    out = [dict(v, nome=NOMI.get(n, n)) for n, v in trovati.items() if v["file"]]
-    return sorted(out, key=lambda s: (s["nome"] != "Curva di luce", not s["esteso"], s["nome"]))[:12]   # tanti ne entrano nella pagina
+    out = [dict(v, nome=trad(NOMI.get(n, n))) for n, v in trovati.items() if v["file"]]
+    return sorted(out, key=lambda s: ("Curva di luce" not in s["file"], not s["esteso"], s["nome"]))[:12]   # tanti ne entrano nella pagina
 
 
 def mini_larga(f):
@@ -236,6 +241,19 @@ def cambia_funzione(nome, acceso):
             open(GIOCO_SPENTO, "w").close()
 
 
+def lingue(installate=None, attuale=None):
+    """Le lingue di Mocha OS che questo PC sa usare: [{id, nome, codice, scelta}]."""
+    from lingua import LINGUA, LINGUE, regioni
+    if installate is None:
+        installate = {r.split(".")[0] for r in sh("locale", "-a").splitlines() if "utf" in r.lower()}
+    out = []
+    for ident, nome in LINGUE.items():
+        codice = next((c for c in regioni(ident) if c in installate), "")
+        if codice:
+            out.append({"id": ident, "nome": nome.split(" (")[0], "codice": codice, "scelta": ident == (attuale or LINGUA)})
+    return out
+
+
 class Api(QObject):
     sfondiPronti = Signal("QVariant")
     colore = Signal(str)
@@ -258,6 +276,32 @@ class Api(QObject):
     @Slot(result=int)
     def start(self):
         return self._start
+
+    @Slot(result="QVariant")
+    def lingue(self):
+        return lingue()
+
+    @Slot(result=bool)
+    def linguaNuova(self):
+        return bool(os.environ.get(LINGUA_NUOVA))
+
+    @Slot(str)
+    def cambiaLingua(self, ident):
+        """La salva per il prossimo accesso e riapre la guida già in quella lingua."""
+        from tools.pagine.base import Errore, scrivi
+        codice = next((l["codice"] for l in lingue() if l["id"] == ident), "")
+        if not codice:
+            return
+        try:
+            scrivi("plasma-localerc", "Formats", "LANG", codice + ".UTF-8")
+            scrivi("plasma-localerc", "Translations", "LANGUAGE", ident)
+        except Errore as e:
+            core.notify(trad("La lingua non è cambiata"), str(e))
+            return
+        env = {k: v for k, v in os.environ.items() if not k.startswith("LC_")}
+        env.update({"LANG": codice + ".UTF-8", "LANGUAGE": ident, LINGUA_NUOVA: ident})
+        subprocess.Popen(["setsid", "-f"] + MT + ["benvenuto"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        QCoreApplication.quit()
 
     def _dietro(self, f):
         threading.Thread(target=f, daemon=True).start()
@@ -371,7 +415,7 @@ class Api(QObject):
     def installaVideo(self):
         if self._video:
             from tools import driver
-            self._accoda("codec-video", "Formati video", ["pkexec", "/bin/bash", "-c", driver.comando_installa_tutti(self._video)])
+            self._accoda("codec-video", trad("Formati video"), ["pkexec", "/bin/bash", "-c", driver.comando_installa_tutti(self._video)])
 
     @Slot("QVariant")
     def installa(self, ids):
@@ -426,9 +470,9 @@ class Api(QObject):
             (fatti if ok else falliti).append(nome)
             self._segna(chiave, "fatto" if ok else "errore")
         if falliti:
-            core.notify("Non installati", ", ".join(falliti) + (". Riprova da Driver." if falliti == ["Formati video"] else ". Riprova da Mocha Store."), "dialog-warning")
+            core.notify(trad("Non installati"), ", ".join(falliti) + (trad(". Riprova da Driver.") if falliti == [trad("Formati video")] else trad(". Riprova da Mocha Store.")), "dialog-warning")
         elif fatti:
-            core.notify("Programmi installati", ", ".join(fatti), "system-software-install")
+            core.notify(trad("Programmi installati"), ", ".join(fatti), "system-software-install")
 
     # ---- ricerca nel catalogo di Mocha Store ----
     @Slot()

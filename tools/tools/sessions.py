@@ -15,6 +15,8 @@ import time
 import unicodedata
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 DIR = os.path.join(core.CONF, "sessioni")
 WINFILE = os.path.join(core.HOME, ".local/state/mochaglass-auto/finestre.json")
@@ -267,8 +269,8 @@ def save(name):
     data = {"name": name, "saved": int(time.time()), "windows": wins, "files": files, "mode": current_mode()}
     os.makedirs(DIR, exist_ok=True)
     core.save_json(path_of(name), data)
-    core.notify("Sessione salvata: " + name,
-                "%d finestre e %d file. Riaprila da Hover scrivendo «sessione %s»." % (len(wins), len(files), name),
+    core.notify(trad("Sessione salvata: ") + name,
+                trad("%d finestre e %d file. Riaprila da Hover scrivendo «sessione %s».") % (len(wins), len(files), name),
                 icon="document-save")
     return data
 
@@ -286,7 +288,7 @@ def find(name):
 def open_session(name):
     s = find(name)
     if not s:
-        core.notify("Sessione non trovata", name, icon="dialog-warning")
+        core.notify(trad("Sessione non trovata"), name, icon="dialog-warning")
         return False
     if s.get("mode"):
         subprocess.Popen([sys.executable, MODES, s["mode"]], start_new_session=True)
@@ -298,7 +300,7 @@ def open_session(name):
             subprocess.Popen(["xdg-open", f], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     for app in to_launch(specs, running):
         launch_app(app)
-    core.osd("Sessione: " + s["name"], "window-duplicate")
+    core.osd(trad("Sessione: ") + s["name"], "window-duplicate")
     return True
 
 

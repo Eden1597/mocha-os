@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import Mocha
+import "Lingua.js" as Lingua
 
 // Pagina "Check-up": stato del sistema in un colpo d'occhio, cosa e' cambiato, azioni per sistemare.
 Item {
@@ -28,7 +29,7 @@ Item {
         else if (a === "snapshot") sysm.snapshotNow()
         else if (a === "repair") chk.repair()
     }
-    readonly property var actionText: ({ store: "Apri Mocha Store", snapshot: "Fai una snapshot", repair: "Riavvia i servizi" })
+    readonly property var actionText: ({ store: Lingua.t("Apri Mocha Store"), snapshot: Lingua.t("Fai una snapshot"), repair: Lingua.t("Riavvia i servizi") })
 
     QQC2.ScrollView {
         anchors.fill: parent
@@ -38,10 +39,10 @@ Item {
             x: 22
             spacing: 16
             Protagonista {
-                sopra: page.r.checkedAt ? "Controllato alle " + new Date(page.r.checkedAt * 1000).toLocaleTimeString(Qt.locale(), "HH:mm") : ""
+                sopra: page.r.checkedAt ? Lingua.t("Controllato alle %1", new Date(page.r.checkedAt * 1000).toLocaleTimeString(Qt.locale(), "HH:mm")) : ""
                 titolo: chk.headline
-                sotto: page.r.versions ? "Fedora " + page.r.versions.fedora + ", Plasma " + page.r.versions.plasma + ", kernel " + page.r.versions.kernel : ""
-                Btn { inverso: true; primary: true; text: chk.busy ? "Controllo…" : "Ricontrolla"; enabled: !chk.busy; opacity: enabled ? 1 : 0.45; onClicked: chk.refresh() }
+                sotto: page.r.versions ? Lingua.t("Fedora %1, Plasma %2, kernel %3", page.r.versions.fedora, page.r.versions.plasma, page.r.versions.kernel) : ""
+                Btn { inverso: true; primary: true; text: chk.busy ? Lingua.t("Controllo…") : Lingua.t("Ricontrolla"); enabled: !chk.busy; opacity: enabled ? 1 : 0.45; onClicked: chk.refresh() }
             }
 
             // ---- cosa e' cambiato (dopo un aggiornamento grosso)
@@ -56,7 +57,7 @@ Item {
                     spacing: 4
                     QQC2.Label {
                         font.pixelSize: 16; font.weight: Font.Bold; color: Theme.text
-                        text: "Cosa è cambiato" + (page.r.changedAt ? " (" + new Date(page.r.changedAt * 1000).toLocaleDateString(Qt.locale(), "d MMMM") + ")" : "")
+                        text: (page.r.changedAt ? Lingua.t("Cosa è cambiato (%1)", new Date(page.r.changedAt * 1000).toLocaleDateString(Qt.locale(), Lingua.t("d MMMM"))) : Lingua.t("Cosa è cambiato"))
                     }
                     Repeater { model: page.r.changes || []; QQC2.Label { required property string modelData; text: "•  " + modelData } }
                 }
@@ -108,14 +109,14 @@ Item {
                 Layout.fillWidth: true
                 spacing: 12
                 QQC2.Switch {
-                    text: "Avvisami all'accesso"
+                    text: Lingua.t("Avvisami all'accesso")
                     checked: chk.notify
                     onToggled: chk.setNotify(checked)
                 }
                 QQC2.Label {
                     Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.6
-                    text: chk.notify ? "Il check-up gira da solo a ogni accesso: ti avvisa solo se trova un problema o se Plasma o Fedora sono stati aggiornati."
-                                     : "Il check-up gira comunque a ogni accesso e annota cosa è cambiato, ma senza notifiche: lo vedi qui."
+                    text: chk.notify ? Lingua.t("Il check-up gira da solo a ogni accesso: ti avvisa solo se trova un problema o se Plasma o Fedora sono stati aggiornati.")
+                                     : Lingua.t("Il check-up gira comunque a ogni accesso e annota cosa è cambiato, ma senza notifiche: lo vedi qui.")
                 }
             }
             Item { implicitHeight: 16 }

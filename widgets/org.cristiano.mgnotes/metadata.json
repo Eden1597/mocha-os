@@ -1,15 +1,31 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "Utilities",
-    "Description": "Post-it a vetro con le note veloci e le spunte",
-    "Icon": "knotes",
-    "Id": "org.cristiano.mgnotes",
-    "Name": "Note veloci (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later",
-    "FormFactors": ["desktop"]
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "Utilities",
+        "Description": "Glass sticky notes with quick notes and checkmarks",
+        "Description[it]": "Post-it a vetro con le note veloci e le spunte",
+        "Description[es]": "Notas adhesivas de cristal con notas rápidas y casillas",
+        "Description[de]": "Haftnotizen aus Glas mit schnellen Notizen und Häkchen",
+        "Description[fr]": "Post-it en verre avec notes rapides et cases à cocher",
+        "Description[pt_BR]": "Post-its em vidro com notas rápidas e caixas de seleção",
+        "Icon": "knotes",
+        "Id": "org.cristiano.mgnotes",
+        "Name": "Quick notes (Mocha OS)",
+        "Name[it]": "Note veloci (Mocha OS)",
+        "Name[es]": "Notas rápidas (Mocha OS)",
+        "Name[de]": "Schnelle Notizen (Mocha OS)",
+        "Name[fr]": "Notes rapides (Mocha OS)",
+        "Name[pt_BR]": "Notas rápidas (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later",
+        "FormFactors": [
+            "desktop"
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

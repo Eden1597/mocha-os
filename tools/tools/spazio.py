@@ -8,6 +8,9 @@ import os
 import time
 
 import core
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 MEMORIA = os.path.join(core.HOME, ".cache/mochaglass-tools/spazio.json")
 SALTA = {"/proc", "/sys", "/dev", "/run", "/tmp", "/.snapshots", "/home/.snapshots", "/mnt", "/media", "/var/lib/snapd/snap", "/snap"}
@@ -90,7 +93,7 @@ def voci(nodo, quante=28):
     su = [x for x in lst[:quante] if x["peso"] >= taglio]
     resto = nodo["s"] - sum(x["peso"] for x in su)
     if resto > 0:
-        su.append({"nome": "Altro", "peso": resto, "cartella": False, "altro": True})
+        su.append({"nome": trad("Altro"), "peso": resto, "cartella": False, "altro": True})
     return su
 
 

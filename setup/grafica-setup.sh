@@ -18,8 +18,16 @@ cat > /usr/share/polkit-1/actions/org.mochaos.grafica.policy <<'X'
   <action id="org.mochaos.grafica">
     <description>Change how much memory the integrated graphics can use</description>
     <description xml:lang="it">Cambiare quanta memoria può usare la grafica integrata</description>
+    <description xml:lang="es">Cambiar cuánta memoria puede usar la gráfica integrada</description>
+    <description xml:lang="de">Ändern, wie viel Speicher die integrierte Grafik nutzen darf</description>
+    <description xml:lang="fr">Modifier la mémoire que la carte graphique intégrée peut utiliser</description>
+    <description xml:lang="pt_BR">Mudar quanta memória a placa de vídeo integrada pode usar</description>
     <message>Authentication is required to change the graphics memory</message>
     <message xml:lang="it">Le Impostazioni vogliono cambiare la memoria della grafica: serve la password</message>
+    <message xml:lang="es">Ajustes quiere cambiar la memoria de la gráfica: hace falta la contraseña</message>
+    <message xml:lang="de">Die Einstellungen möchten den Grafikspeicher ändern: Dafür ist das Passwort nötig</message>
+    <message xml:lang="fr">Les Réglages veulent modifier la mémoire graphique : il faut le mot de passe</message>
+    <message xml:lang="pt_BR">As Configurações querem mudar a memória da placa de vídeo: é preciso a senha</message>
     <icon_name>video-display</icon_name>
     <defaults>
       <allow_any>no</allow_any>

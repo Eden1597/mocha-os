@@ -1,15 +1,31 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "Date and Time",
-    "Description": "Quanti giorni mancano alle date che contano: feste, compleanni, vacanze",
-    "Icon": "chronometer",
-    "Id": "org.cristiano.mgcountdown",
-    "Name": "Conto alla rovescia (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later",
-    "FormFactors": ["desktop"]
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "How many days until the dates that matter: holidays, birthdays, vacations",
+        "Description[it]": "Quanti giorni mancano alle date che contano: feste, compleanni, vacanze",
+        "Description[es]": "Cuántos días faltan para las fechas que importan: fiestas, cumpleaños, vacaciones",
+        "Description[de]": "Wie viele Tage bis zu den Daten, die zählen: Feste, Geburtstage, Urlaub",
+        "Description[fr]": "Combien de jours avant les dates qui comptent : fêtes, anniversaires, vacances",
+        "Description[pt_BR]": "Quantos dias faltam para as datas que importam: festas, aniversários, férias",
+        "Icon": "chronometer",
+        "Id": "org.cristiano.mgcountdown",
+        "Name": "Countdown (Mocha OS)",
+        "Name[it]": "Conto alla rovescia (Mocha OS)",
+        "Name[es]": "Cuenta atrás (Mocha OS)",
+        "Name[de]": "Countdown (Mocha OS)",
+        "Name[fr]": "Compte à rebours (Mocha OS)",
+        "Name[pt_BR]": "Contagem regressiva (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later",
+        "FormFactors": [
+            "desktop"
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

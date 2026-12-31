@@ -3,6 +3,9 @@ import datetime
 import os
 import re
 import unicodedata
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 PHOTO = {".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".tif", ".tiff", ".dng", ".cr2", ".nef", ".arw", ".mp4", ".mov"}
 
@@ -131,11 +134,11 @@ def main(cmd, args):
             pl = plan(paths, mode, label, start, find, repl, dates)
             n = esegui(pl)
             if n < 0:
-                core.notify("Nomi non cambiati", "In questa cartella non si può scrivere, oppure un file è cambiato nel frattempo. È tutto come prima.", "dialog-warning")
+                core.notify(trad("Nomi non cambiati"), trad("In questa cartella non si può scrivere, oppure un file è cambiato nel frattempo. È tutto come prima."), "dialog-warning")
             elif n == 0:
-                core.notify("Niente da rinominare", "I nomi erano già così.", "edit-rename")
+                core.notify(trad("Niente da rinominare"), trad("I nomi erano già così."), "edit-rename")
             else:
-                core.notify("File rinominati" if n > 1 else "File rinominato", "%d file" % n if n > 1 else next(b for a, b in pl if os.path.basename(a) != b), "edit-rename")
+                core.notify(trad("File rinominati") if n > 1 else trad("File rinominato"), trad("%d file") % n if n > 1 else next(b for a, b in pl if os.path.basename(a) != b), "edit-rename")
             return n
 
     return core.run("Rename", Api(), props={"fileCount": len(paths)})

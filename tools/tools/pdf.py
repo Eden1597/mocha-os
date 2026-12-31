@@ -11,6 +11,8 @@ import sys
 import tempfile
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import OCR, trad  # noqa: E402
 
 SIGN = os.path.join(core.CONF, "firma.png")
 
@@ -77,7 +79,7 @@ def need(tool):
     if shutil.which(tool):
         return True
     from tools import installa
-    installa.chiedi("Strumenti PDF", {"gs": "ghostscript"}.get(tool, tool))
+    installa.chiedi(trad("Strumenti PDF"), {"gs": "ghostscript"}.get(tool, tool))
     return False
 
 
@@ -85,24 +87,24 @@ def done(title, path, extra=""):
     core.notify(title, os.path.basename(path) + (" · " + extra if extra else ""), icon="application-pdf")
 
 
-def ask(title, text, default="", azione="Continua"):
+def ask(title, text, default="", azione=trad("Continua")):
     r = subprocess.run([sys.executable, os.path.join(core.HERE, "mt.py"), "domanda", "--titolo", title, "--testo", text,
                         "--icona", "application-pdf", "--azione", azione, "--scrivi", default], capture_output=True, text=True)
     if r.returncode > 1:                      # 1 = annullato
-        core.notify("Non riesco ad aprire la domanda", "Prova «Ripristina Mocha OS» dal menu delle app.", icon="dialog-warning")
+        core.notify(trad("Non riesco ad aprire la domanda"), trad("Prova «Ripristina Mocha OS» dal menu delle app."), icon="dialog-warning")
     return r.stdout.strip() if r.returncode == 0 else None
 
 
 def motivo(testo):
     """Dal messaggio del programma (in inglese) a una frase che dice cosa fare."""
     t = testo.lower()
-    for parole, frase in ((("password", "encrypted"), "Il documento è protetto da una password."),
-                          (("permission denied", "permesso negato", "read-only"), "In quella cartella non si può scrivere: copia il documento altrove e riprova."),
-                          (("no space left", "spazio esaurito"), "Sul disco non c'è più spazio."),
-                          (("pdf header", "not a pdf", "may not be a pdf", "damaged", "xref"), "Il documento sembra rovinato, o non è un PDF.")):
+    for parole, frase in ((("password", "encrypted"), trad("Il documento è protetto da una password.")),
+                          (("permission denied", "permesso negato", "read-only"), trad("In quella cartella non si può scrivere: copia il documento altrove e riprova.")),
+                          (("no space left", "spazio esaurito"), trad("Sul disco non c'è più spazio.")),
+                          (("pdf header", "not a pdf", "may not be a pdf", "damaged", "xref"), trad("Il documento sembra rovinato, o non è un PDF."))):
         if any(p in t for p in parole):
             return frase
-    return "Non sono riuscito a creare il nuovo PDF. Riprova, o prova con un altro documento."
+    return trad("Non sono riuscito a creare il nuovo PDF. Riprova, o prova con un altro documento.")
 
 
 def run(cmd, cwd=None):
@@ -112,7 +114,7 @@ def run(cmd, cwd=None):
         print(testo, file=sys.stderr)
         for c in cmd:                              # un file che si chiama «password.pdf» non è per forza protetto
             testo = testo.replace(c, "") if os.path.isabs(c) else testo
-        core.notify("Non ci sono riuscito", motivo(testo), icon="dialog-error")
+        core.notify(trad("Non ci sono riuscito"), motivo(testo), icon="dialog-error")
         return False
     return True
 
@@ -121,7 +123,7 @@ def merge(files):
     files = sorted(files, key=lambda f: os.path.basename(f).lower())
     out = out_name(files[0], "uniti")
     if run(["pdfunite"] + files + [out]):
-        done("PDF uniti (%d)" % len(files), out)
+        done(trad("PDF uniti (%d)") % len(files), out)
 
 
 def split(f):
@@ -129,12 +131,12 @@ def split(f):
     try:
         os.makedirs(d)
     except OSError:
-        core.notify("Non posso scrivere qui", "Copia il PDF in una tua cartella e riprova.", icon="dialog-warning")
+        core.notify(trad("Non posso scrivere qui"), trad("Copia il PDF in una tua cartella e riprova."), icon="dialog-warning")
         return
     n = pages_of(f)
     # percorso relativo: un % nel nome del documento verrebbe letto come numero di pagina. Gli zeri tengono le pagine in ordine
     if run(["pdfseparate", os.path.abspath(f), "pagina %d.pdf" if n < 10 else "pagina %%0%dd.pdf" % len(str(n))], cwd=d):
-        done("PDF diviso in %d pagine" % n if n != 1 else "PDF di una pagina sola", d)
+        done(trad("PDF diviso in %d pagine") % n if n != 1 else trad("PDF di una pagina sola"), d)
     elif not os.listdir(d):
         os.rmdir(d)
 
@@ -145,7 +147,7 @@ def rotate(files):
     for f in files:
         out = out_name(f, "ruotato")
         if run(["qpdf", f, "--rotate=+90", "--", out]):
-            done("PDF ruotato", out)
+            done(trad("PDF ruotato"), out)
 
 
 def compress(files):
@@ -158,25 +160,25 @@ def compress(files):
             a, b = os.path.getsize(f), os.path.getsize(out)
             if b >= a:
                 os.remove(out)
-                core.notify("Era già leggero", os.path.basename(f) + " · " + human(a), icon="application-pdf")
+                core.notify(trad("Era già leggero"), os.path.basename(f) + " · " + human(a), icon="application-pdf")
             else:
-                done("PDF compresso", out, "%s → %s (−%d%%)" % (human(a), human(b), round(100 - b * 100 / a)))
+                done(trad("PDF compresso"), out, "%s → %s (−%d%%)" % (human(a), human(b), round(100 - b * 100 / a)))
 
 
 def extract(f):
     if not need("qpdf"):
         return
     n = pages_of(f)
-    text = ask("Estrai pagine", "Quali pagine? (il documento ne ha %d)\nEsempi: 2  ·  1-3  ·  1-3, 5, 8-" % n, "1-%d" % min(n, 2), "Estrai")
+    text = ask(trad("Estrai pagine"), trad("Quali pagine? (il documento ne ha %d)\nEsempi: 2  ·  1-3  ·  1-3, 5, 8-") % n, "1-%d" % min(n, 2), trad("Estrai"))
     if text is None:
         return
     rng = valid_range(text, n)
     if not rng:
-        core.notify("Pagine non valide", "«%s»: il documento ha %d pagine" % (text, n), icon="dialog-warning")
+        core.notify(trad("Pagine non valide"), trad("«%s»: il documento ha %d pagine") % (text, n), icon="dialog-warning")
         return
     out = out_name(f, "pagine " + text.replace(" ", ""))
     if run(["qpdf", f, "--pages", f, rng, "--", out]):
-        done("Pagine estratte", out)
+        done(trad("Pagine estratte"), out)
 
 
 def ocr(files):
@@ -187,17 +189,17 @@ def ocr(files):
     lingue = (r.stdout + r.stderr).split()
     for f in files:
         out = out_name(f, "ricercabile")
-        core.osd("Rendo ricercabile: " + os.path.basename(f), "application-pdf")
-        if run(["ocrmypdf", "-l", "+".join(x for x in ("ita", "eng") if x in lingue) or "eng", "--skip-text"]
+        core.osd(trad("Rendo ricercabile: ") + os.path.basename(f), "application-pdf")
+        if run(["ocrmypdf", "-l", "+".join(x for x in dict.fromkeys((OCR, "eng")) if x in lingue) or "eng", "--skip-text"]
                + (["--rotate-pages"] if "osd" in lingue else []) + ["--deskew", "-q", f, out]):
-            done("Ora puoi cercare e copiare il testo", out)
+            done(trad("Ora puoi cercare e copiare il testo"), out)
 
 
 def sign(f):
     if not need("qpdf"):
         return
     if not os.path.exists(SIGN):
-        r = subprocess.run(["kdialog", "--title", "Scegli la foto della tua firma, su carta bianca", "--getopenfilename", core.HOME,
+        r = subprocess.run(["kdialog", "--title", trad("Scegli la foto della tua firma, su carta bianca"), "--getopenfilename", core.HOME,
                             "image/png image/jpeg"], capture_output=True, text=True)
         img = r.stdout.strip()
         if r.returncode != 0 or not img:
@@ -206,15 +208,15 @@ def sign(f):
         # sfondo bianco -> trasparente, ritaglio ai bordi: la firma si appoggia sul documento
         r = subprocess.run(["magick", img + "[0]", "-auto-orient", "-fuzz", "12%", "-transparent", "white", "-trim", "+repage", SIGN], capture_output=True)
         if r.returncode != 0 or not os.path.exists(SIGN):
-            core.notify("Firma non salvata", "Non riesco a leggere quell'immagine. Prova con un'altra foto.", icon="dialog-warning")
+            core.notify(trad("Firma non salvata"), trad("Non riesco a leggere quell'immagine. Prova con un'altra foto."), icon="dialog-warning")
             return
-        core.notify("Firma salvata", "La userò da ora in poi. Per cambiarla elimina firma.png in ~/.config/mochaglass.", icon="document-sign")
+        core.notify(trad("Firma salvata"), trad("La userò da ora in poi. Per cambiarla elimina firma.png in ~/.config/mochaglass."), icon="document-sign")
     n = pages_of(f)
-    page = ask("Firma", "Su quale pagina metto la firma? (in basso a destra)", str(n), "Firma")
+    page = ask(trad("Firma"), trad("Su quale pagina metto la firma? (in basso a destra)"), str(n), trad("Firma"))
     if page is None:
         return
     if not page.strip().isdigit() or not 1 <= int(page) <= n:
-        core.notify("Pagina non valida", "Il documento va da 1 a %d." % n if n > 1 else "Il documento ha una pagina sola.", icon="dialog-warning")
+        core.notify(trad("Pagina non valida"), trad("Il documento va da 1 a %d.") % n if n > 1 else trad("Il documento ha una pagina sola."), icon="dialog-warning")
         return
     page = int(page)
     w, h = page_size(f, page)
@@ -228,7 +230,7 @@ def sign(f):
                         "-density", str(72 * scale), "-units", "PixelsPerInch", "-compress", "zip", ov], capture_output=True)
         out = out_name(f, "firmato")
         if run(["qpdf", f, "--overlay", ov, "--to=%d" % page, "--from=1", "--", out]):
-            done("PDF firmato (pagina %d)" % page, out)
+            done(trad("PDF firmato (pagina %d)") % page, out)
 
 
 def main(cmd, args):
@@ -240,7 +242,7 @@ def main(cmd, args):
         return 1
     if op == "unisci":
         if len(files) < 2:
-            core.notify("Unisci PDF", "Seleziona almeno due PDF", icon="dialog-information")
+            core.notify(trad("Unisci PDF"), trad("Seleziona almeno due PDF"), icon="dialog-information")
             return 1
         merge(files)
     elif op == "dividi":

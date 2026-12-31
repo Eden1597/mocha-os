@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "."
+import "Lingua.js" as Lingua
 
 QQC2.ScrollView {
     id: page
@@ -13,7 +14,7 @@ QQC2.ScrollView {
         width: page.availableWidth
         spacing: 14
         QQC2.Label { Layout.fillWidth: true; Layout.leftMargin: 28; Layout.rightMargin: 28; wrapMode: Text.Wrap; color: Theme.subtext
-                     text: "Quando attivi un repository, il sistema ti chiede la password." }
+                     text: Lingua.t("Quando attivi un repository, il sistema ti chiede la password.") }
         Repeater {
             model: store.sources
             delegate: GlassCard {
@@ -43,19 +44,19 @@ QQC2.ScrollView {
                                 visible: !modelData.official
                                 height: 18; width: nt.implicitWidth + 12; radius: 9
                                 color: Qt.alpha(Theme.yellow, 0.14); border.width: 1; border.color: Qt.alpha(Theme.yellow, 0.4)
-                                QQC2.Label { id: nt; anchors.centerIn: parent; text: "non ufficiale"; color: Theme.yellow; font.pointSize: 9 }
+                                QQC2.Label { id: nt; anchors.centerIn: parent; text: Lingua.t("non ufficiale"); color: Theme.yellow; font.pointSize: 9 }
                             }
                             Rectangle {
                                 visible: modelData.official
                                 height: 18; width: of.implicitWidth + 12; radius: 9
                                 color: Qt.alpha(Theme.green, 0.12); border.width: 1; border.color: Qt.alpha(Theme.green, 0.4)
-                                QQC2.Label { id: of; anchors.centerIn: parent; text: "ufficiale"; color: Theme.green; font.pointSize: 9 }
+                                QQC2.Label { id: of; anchors.centerIn: parent; text: Lingua.t("ufficiale"); color: Theme.green; font.pointSize: 9 }
                             }
                         }
                         QQC2.Label { text: modelData.description; color: Theme.subtext; wrapMode: Text.Wrap; Layout.fillWidth: true; font.pointSize: 9 }
                     }
                     QQC2.BusyIndicator { visible: !!parent.parent.job; running: visible; implicitWidth: 28; implicitHeight: 28 }
-                    QQC2.Label { visible: !modelData.toggle; text: modelData.enabled ? "Attiva" : "Non attiva"; color: modelData.enabled ? Theme.green : Theme.overlay }
+                    QQC2.Label { visible: !modelData.toggle; text: modelData.enabled ? Lingua.t("Attiva") : Lingua.t("Non attiva"); color: modelData.enabled ? Theme.green : Theme.overlay }
                     QQC2.Switch {
                         visible: modelData.toggle
                         enabled: !parent.parent.job
@@ -82,7 +83,7 @@ QQC2.ScrollView {
                 spacing: 8
                 RowLayout {
                     SourcePill { source: "copr" }
-                    QQC2.Label { text: "Repository COPR attivi"; color: Theme.text; font.weight: Font.DemiBold }
+                    QQC2.Label { text: Lingua.t("Repository COPR attivi"); color: Theme.text; font.weight: Font.DemiBold }
                 }
                 Repeater {
                     model: store.coprRepos
@@ -91,7 +92,7 @@ QQC2.ScrollView {
                         Layout.fillWidth: true
                         Kirigami.Icon { implicitWidth: 16; implicitHeight: 16; source: "package-x-generic-symbolic"; color: Theme.yellow; isMask: true }
                         QQC2.Label { text: modelData; color: Theme.text; Layout.fillWidth: true }
-                        GlassButton { text: "Disattiva"; danger: true; implicitHeight: 28; onClicked: { page.pending = { key: "copr-remove", name: modelData, on: false, official: false, description: "" }; confirm.open() } }
+                        GlassButton { text: Lingua.t("Disattiva"); danger: true; implicitHeight: 28; onClicked: { page.pending = { key: "copr-remove", name: modelData, on: false, official: false, description: "" }; confirm.open() } }
                     }
                 }
                 RowLayout {
@@ -99,13 +100,13 @@ QQC2.ScrollView {
                     QQC2.TextField {
                         id: coprName
                         Layout.fillWidth: true
-                        placeholderText: "Aggiungi un COPR: proprietario/progetto"
+                        placeholderText: Lingua.t("Aggiungi un COPR: proprietario/progetto")
                         color: Theme.text
                     }
                     GlassButton {
-                        text: "Aggiungi"; iconName: "list-add"
+                        text: Lingua.t("Aggiungi"); iconName: "list-add"
                         enabled: /^[A-Za-z0-9_][\w.-]*\/[\w.+-]+$/.test(coprName.text.trim())
-                        onClicked: { page.pending = { key: "copr-add", name: coprName.text.trim(), on: true, official: false, description: "Pacchetti preparati da un singolo sviluppatore: aggiungi solo COPR di cui ti fidi." }; confirm.open() }
+                        onClicked: { page.pending = { key: "copr-add", name: coprName.text.trim(), on: true, official: false, description: Lingua.t("Pacchetti preparati da un singolo sviluppatore: aggiungi solo COPR di cui ti fidi.") }; confirm.open() }
                     }
                 }
             }
@@ -117,17 +118,17 @@ QQC2.ScrollView {
         anchors.centerIn: QQC2.Overlay.overlay
         modal: true
         width: 460
-        title: page.pending ? (page.pending.on ? "Attivare " : "Disattivare ") + page.pending.name + "?" : ""
+        title: page.pending ? (page.pending.on ? Lingua.t("Attivare ") : Lingua.t("Disattivare ")) + page.pending.name + "?" : ""
         standardButtons: QQC2.Dialog.Cancel | QQC2.Dialog.Ok
-        onAboutToShow: standardButton(QQC2.Dialog.Ok).text = page.pending && page.pending.on ? "Attiva" : "Disattiva"
+        onAboutToShow: standardButton(QQC2.Dialog.Ok).text = page.pending && page.pending.on ? Lingua.t("Attiva") : Lingua.t("Disattiva")
         ColumnLayout {
             width: parent.width
             QQC2.Label {
                 Layout.fillWidth: true; wrapMode: Text.Wrap
                 text: !page.pending ? "" : page.pending.on
-                      ? (page.pending.description + (page.pending.official ? "" : "\n\nÈ una sorgente non ufficiale: Fedora non controlla questi pacchetti.")
-                         + (page.pending.key === "appimage" ? "\n\nVerrà scaricato il catalogo di AppImageHub." : "\n\nVerranno scaricati i dati del repository; ti verrà chiesta la password nel dialogo di sistema."))
-                      : "La sorgente verrà disattivata. Le app già installate restano."
+                      ? (page.pending.description + (page.pending.official ? "" : Lingua.t("\n\nÈ una sorgente non ufficiale: Fedora non controlla questi pacchetti."))
+                         + (page.pending.key === "appimage" ? Lingua.t("\n\nVerrà scaricato il catalogo di AppImageHub.") : Lingua.t("\n\nVerranno scaricati i dati del repository; ti verrà chiesta la password nel dialogo di sistema.")))
+                      : Lingua.t("La sorgente verrà disattivata. Le app già installate restano.")
             }
         }
         onAccepted: {

@@ -2,13 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // Cattura lunga: conto alla rovescia, avanzamento, risultato. Non prende la tastiera finché cattura: la finestra attiva resta la tua.
 Window {
     id: win
     width: 440; height: fase === "fatto" ? 250 : 166
     color: "transparent"
-    title: "Cattura lunga"
+    title: Lingua.t("Cattura lunga")
     readonly property string demo: demoFile
     LayerShell.Window.scope: "mochaglass-lunga"
     LayerShell.Window.wantsToBeOnActiveScreen: true
@@ -27,7 +28,7 @@ Window {
     Component.onCompleted: {
         visible = true
         if (demo) { fase = "fatto"; r = { file: demo, w: 1543, h: 9200, nota: "" } }
-        else if (!api.puo()) { fase = "male"; r = { nota: "Manca ydotool, che gira la rotella al posto tuo" } } }
+        else if (!api.puo()) { fase = "male"; r = { nota: Lingua.t("Manca ydotool, che gira la rotella al posto tuo") } } }
     Timer { interval: 1000; repeat: true; running: win.fase === "conto" && !win.demo
             onTriggered: if (--win.conto === 0) { win.fase = "lavora"; api.parti() } }
     Timer { id: life; interval: 20000; running: (win.fase === "fatto" || win.fase === "male") && !sopra.hovered; onTriggered: Qt.quit() }
@@ -58,20 +59,20 @@ Window {
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 8
                 RowLayout {
                     Txt { Layout.fillWidth: true; size: 16; font.weight: Font.DemiBold
-                          text: win.fase === "conto" ? "Metti il puntatore sulla pagina" : win.fase === "lavora" ? "Scorro la pagina…" : win.fase === "fatto" ? "Cattura lunga pronta" : "Non ci sono riuscito" }
+                          text: win.fase === "conto" ? Lingua.t("Metti il puntatore sulla pagina") : win.fase === "lavora" ? Lingua.t("Scorro la pagina…") : win.fase === "fatto" ? Lingua.t("Cattura lunga pronta") : Lingua.t("Non ci sono riuscito") }
                     Chiudi { onClicked: { api.ferma(); Qt.quit() } }
                 }
                 Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12; alpha: 0.7
-                      text: win.fase === "conto" ? "Parto fra un attimo. Poi non toccare il mouse finché scorro."
-                            : win.fase === "lavora" ? (win.px ? win.px.toLocaleString(Qt.locale("it_IT"), "f", 0) + " punti finora" : "Prima foto…")
-                            : win.msg || win.r.nota || (win.r.w + " × " + win.r.h + " · salvata in Immagini") }
+                      text: win.fase === "conto" ? Lingua.t("Parto fra un attimo. Poi non toccare il mouse finché scorro.")
+                            : win.fase === "lavora" ? (win.px ? Lingua.t("%1 punti finora", win.px.toLocaleString(Qt.locale(Lingua.regione), "f", 0)) : Lingua.t("Prima foto…"))
+                            : win.msg || win.r.nota || (Lingua.t("%1 × %2 · salvata in Immagini", win.r.w, win.r.h)) }
                 Item { Layout.fillHeight: true }
-                Btn { visible: win.fase === "lavora"; text: "Basta così"; onClicked: api.ferma() }
+                Btn { visible: win.fase === "lavora"; text: Lingua.t("Basta così"); onClicked: api.ferma() }
                 GridLayout { visible: win.fase === "fatto"; columns: 2; rowSpacing: 8; columnSpacing: 8
-                    Btn { text: "Apri"; primary: true; onClicked: { api.fai("apri"); Qt.quit() } }
-                    Btn { text: "Copia"; onClicked: api.fai("copia") }
-                    Btn { text: "Salva PDF"; onClicked: { win.msg = "Preparo il PDF…"; api.fai("pdf") } }
-                    Btn { text: "Cartella"; onClicked: { api.fai("cartella"); Qt.quit() } }
+                    Btn { text: Lingua.t("Apri"); primary: true; onClicked: { api.fai("apri"); Qt.quit() } }
+                    Btn { text: Lingua.t("Copia"); onClicked: api.fai("copia") }
+                    Btn { text: Lingua.t("Salva PDF"); onClicked: { win.msg = Lingua.t("Preparo il PDF…"); api.fai("pdf") } }
+                    Btn { text: Lingua.t("Cartella"); onClicked: { api.fai("cartella"); Qt.quit() } }
                 }
             }
         }

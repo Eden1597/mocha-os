@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtWebEngine
 import QtMultimedia
 import Mocha
+import "Lingua.js" as Lingua
 
 // Mocha TV, come nella presentazione: titolo grande, righe di copertine; ↑↓ cambia riga, ←→ scorre,
 // Invio apre, Esc esce, Home torna qui da un sito o da un video. Funziona anche con un controller.
@@ -39,18 +40,18 @@ Window {
     function subline(it, key) {
         if (!it) return ""
         const k = key === "recenti" ? it.row : key
-        if (k === "giochi") return it.sub === "Da installare" ? "Da installare  ·  Invio per installare" : "Gioco  ·  Invio per giocare"
-        if (k === "web" && it.custom) return win.daTogliere === it.id ? "Sicuro? Premi di nuovo " + win.tastoTogli + " per toglierla"
-                                            : it.sub + "  ·  Invio o A per aprire" + (win.pad === "telefono" ? "" : "  ·  " + win.tastoTogli + " per toglierla")
-        if (k === "web") return it.sub + "  ·  Invio o A per aprire"
-        if (k === "video") return (it.sub ? it.sub + "  ·  " : "") + "Invio per guardare"
+        if (k === "giochi") return it.sub === Lingua.t("Da installare") ? Lingua.t("Da installare  ·  Invio per installare") : Lingua.t("Gioco  ·  Invio per giocare")
+        if (k === "web" && it.custom) return win.daTogliere === it.id ? Lingua.t("Sicuro? Premi di nuovo %1 per toglierla", win.tastoTogli)
+                                            : (win.pad === "telefono" ? Lingua.t("%1  ·  Invio o A per aprire", it.sub) : Lingua.t("%1  ·  Invio o A per aprire  ·  %2 per toglierla", it.sub, win.tastoTogli))
+        if (k === "web") return Lingua.t("%1  ·  Invio o A per aprire", it.sub)
+        if (k === "video") return (it.sub ? Lingua.t("%1  ·  Invio per guardare", it.sub) : Lingua.t("Invio per guardare"))
         return it.sub || ""
     }
 
     // togliere una piattaforma aggiunta da te: X (△ su PlayStation), Canc o clic destro, due volte
     property string daTogliere: ""
     property string pad: ""
-    readonly property string tastoTogli: pad === "" ? "Canc" : tastiera.isPs(pad) ? "△" : "X"
+    readonly property string tastoTogli: pad === "" ? Lingua.t("Canc") : tastiera.isPs(pad) ? "△" : "X"
     readonly property bool inCasa: !busy
     onInCasaChanged: api.schermataPrincipale(inCasa)
     Timer { id: ripensa; interval: 3000; onTriggered: win.daTogliere = "" }
@@ -65,7 +66,7 @@ Window {
         const i = rows.findIndex(r => r.key === riga)
         row = Math.max(0, i >= 0 ? i : rows.findIndex(r => r.key === "web"))
         Qt.callLater(() => { if (i >= 0 && rowsView.currentItem) rowsView.currentItem.vai(posto) })
-        toast.show("«" + it.name + "» tolta")
+        toast.show(Lingua.t("«%1» tolta", it.name))
     }
     Connections { target: api
         function onTogliScelta(p) { win.pad = p; win.togli() }
@@ -216,7 +217,7 @@ Window {
         if (key === "web" && it.embed) { player.show(it); return }
         if (key === "video") { video.play(it); return }
         api.open(key, it.id)
-        if (key !== "web") toast.show("Apro " + it.name + "…")
+        if (key !== "web") toast.show(Lingua.t("Apro %1…", it.name))
     }
 
 
@@ -250,10 +251,10 @@ Window {
     function apriServizio(p, film) {
         const s = api.servizioWeb(p.url)
         if (!s.name) { s.name = p.name; if (p.chiave) s.ua = "chrome" }
-        if (p.appunti && !p.chiave) { api.copia(p.appunti); toast.show("«" + p.appunti + "» copiato: incollalo nella ricerca del sito", 4000) }
+        if (p.appunti && !p.chiave) { api.copia(p.appunti); toast.show(Lingua.t("«%1» copiato: incollalo nella ricerca del sito", p.appunti), 4000) }
         if (s.embed) { player.show(s); if (p.chiave) avvio.inizia(p, film) }
         else if (s.drm) protezione.chiedi(s)
-        else { api.open("web", s.id); toast.show("Apro " + (s.name || p.name) + "…") }
+        else { api.open("web", s.id); toast.show(Lingua.t("Apro %1…", s.name || p.name)) }
     }
 
     // ------------------------------------------------ siti di streaming dentro Mocha TV
@@ -348,12 +349,12 @@ Window {
                 if (r === "parte") return stop()
                 if (r === "accesso") { accesso = true; giri = 0; return }
                 if (r === "manca") { stop(); if (p.appunti) api.copia(p.appunti)
-                                    web.url = p.ripiego; toast.show(p.name + " non ha più questa pagina: cercalo qui", 4000); return }
+                                    web.url = p.ripiego; toast.show(Lingua.t("%1 non ha più questa pagina: cercalo qui", p.name), 4000); return }
                 if (r === "premuto") { premuti++; attesa = 4; giri = 0; return }
                 if (r === "casa" && ritorni < 2 && (accesso || !detto)) { ritorni++; accesso = detto = false; return vai(p.url) }
                 if (accesso && r === "pagina") { accesso = detto = false; giri = 0 }
                 if (!p.parte && r === "pagina") return stop()               // noleggio o acquisto: decidi tu dalla pagina
-                if (++giri === 12 && !detto) { detto = true; toast.show("Non è partito da solo: scegli tu da qui", 4000) }
+                if (++giri === 12 && !detto) { detto = true; toast.show(Lingua.t("Non è partito da solo: scegli tu da qui"), 4000) }
             }
         }
         Timer { id: risposta; interval: 1500; onTriggered: { player.bloccato = true; player.indietro() } }
@@ -394,7 +395,7 @@ Window {
             onJavaScriptDialogRequested: r => { if (r.type === JavaScriptDialogRequest.DialogTypeBeforeUnload) { r.accepted = true; r.dialogAccept() } }
             // messaggi da tvnav.js: «mocha-tv:reveal» = muovi davvero il puntatore (mostra la barra del lettore)
             onJavaScriptConsoleMessage: (level, message, line, source) => {
-                if (message === "MOCHA_VIDEO_NO") { toast.show("Questo PC non riesce a leggere il video: apri Driver e installa «Video accelerato»", 8000); return }
+                if (message === "MOCHA_VIDEO_NO") { toast.show(Lingua.t("Questo PC non riesce a leggere il video: apri Driver e installa «Video accelerato»"), 8000); return }
                 if (message === "mocha-tv-avvio:tocca") { avvio.tocca(); return }
                 if (message === "mocha-tv-avvio:accede") { avvio.accesso = true; return }
                 if (message === "mocha-tv:reveal") api.nudge(web.width / 2, web.height * 0.75)
@@ -422,8 +423,8 @@ Window {
         Column {
             id: failMsg; visible: false; property bool chiusa: false      // chiusa: la pagina è caduta, la rete non c'entra
             anchors.centerIn: parent; spacing: 14 * win.u
-            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: (failMsg.chiusa ? "Si è chiusa la pagina di " : "Non riesco ad aprire ") + (player.site.name || "il sito"); display: true; size: 40 * win.u; font.weight: Font.Bold; color: "white" }
-            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: failMsg.chiusa ? "Home per tornare a Mocha TV, poi riaprila" : "Controlla la connessione  ·  Home per tornare a Mocha TV"; size: 22 * win.u; color: win.sub }
+            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: (failMsg.chiusa ? Lingua.t("Si è chiusa la pagina di ") : Lingua.t("Non riesco ad aprire ")) + (player.site.name || Lingua.t("il sito")); display: true; size: 40 * win.u; font.weight: Font.Bold; color: "white" }
+            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: failMsg.chiusa ? Lingua.t("Home per tornare a Mocha TV, poi riaprila") : Lingua.t("Controlla la connessione  ·  Home per tornare a Mocha TV"); size: 22 * win.u; color: win.sub }
         }
         HoverHandler { onPointChanged: back.peek() }
         BackPill { id: back; onClicked: player.close() }
@@ -451,7 +452,7 @@ Window {
             audioOutput: AudioOutput { id: ao }
             videoOutput: vo
             // formato che il sistema non sa leggere: lo apre il lettore predefinito
-            onErrorOccurred: (e, s) => { const id = video.item.id; video.close(); api.open("video", id); toast.show("Apro " + (video.item.name || "il video") + " nel lettore…") }
+            onErrorOccurred: (e, s) => { const id = video.item.id; video.close(); api.open("video", id); toast.show(Lingua.t("Apro %1 nel lettore…", video.item.name || Lingua.t("il video"))) }
         }
         VideoOutput { id: vo; anchors.fill: parent }
         Keys.onPressed: e => {
@@ -479,7 +480,7 @@ Window {
                 Rectangle { height: parent.height; radius: height / 2; color: win.acc; width: mp.duration > 0 ? parent.width * mp.position / mp.duration : 0 } }
             Txt { anchors.right: parent.right; anchors.rightMargin: 96 * win.u; y: 92 * win.u
                   text: video.fmt(mp.position) + " / " + video.fmt(mp.duration); size: 22 * win.u; color: win.ink; font.features: { "tnum": 1 } }
-            Txt { x: 96 * win.u; y: 128 * win.u; text: (mp.playbackState === MediaPlayer.PlayingState ? "Invio pausa" : "Invio riprendi") + "   ·   ← 10 s   → 30 s   ·   ↑↓ volume   ·   Home esci"; size: 18 * win.u; color: win.sub }
+            Txt { x: 96 * win.u; y: 128 * win.u; text: (mp.playbackState === MediaPlayer.PlayingState ? Lingua.t("Invio pausa   ·   ← 10 s   → 30 s   ·   ↑↓ volume   ·   Home esci") : Lingua.t("Invio riprendi   ·   ← 10 s   → 30 s   ·   ↑↓ volume   ·   Home esci")); size: 18 * win.u; color: win.sub }
         }
     }
 
@@ -492,9 +493,9 @@ Window {
         Column {
             anchors.centerIn: parent; spacing: 18 * win.u
             Txt { anchors.horizontalCenter: parent.horizontalCenter; text: api.external; display: true; size: 72 * win.u; font.weight: Font.Black; color: "white" }
-            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: "è aperto nella finestra TV"; size: 26 * win.u; color: win.sub }
+            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: Lingua.t("è aperto nella finestra TV"); size: 26 * win.u; color: win.sub }
             Item { width: 1; height: 20 * win.u }
-            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: "Per tornare a Mocha TV: Alt+F4, oppure il tasto Guida del controller"; size: 20 * win.u; color: win.sub }
+            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: Lingua.t("Per tornare a Mocha TV: Alt+F4, oppure il tasto Guida del controller"); size: 20 * win.u; color: win.sub }
         }
     }
 
@@ -530,19 +531,19 @@ Window {
         MouseArea { anchors.fill: parent }
         Column {
             anchors.centerIn: parent; spacing: 24 * win.u; width: 1100 * win.u
-            Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Per guardare " + (protezione.sito.name || "") + " serve Widevine"
+            Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: Lingua.t("Per guardare %1 serve Widevine", protezione.sito.name || "")
                   display: true; size: 52 * win.u; font.weight: Font.Black; color: "white"; wrapMode: Text.WordWrap }
             Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 26 * win.u; lineHeight: 1.2
                   color: protezione.stato === "errore" ? Theme.red : win.sub
-                  text: protezione.stato === "scarico" ? "Lo scarico…" : protezione.stato === "pronto" ? "Fatto. Mocha TV si riapre da sola."
+                  text: protezione.stato === "scarico" ? Lingua.t("Lo scarico…") : protezione.stato === "pronto" ? Lingua.t("Fatto. Mocha TV si riapre da sola.")
                         : protezione.stato === "errore" ? protezione.messaggio
-                        : "È il modulo di Google che legge i video protetti: lo stesso che usa Firefox, scaricato dal servizio di Mozilla. Si installa una volta sola." }
+                        : Lingua.t("È il modulo di Google che legge i video protetti: lo stesso che usa Firefox, scaricato dal servizio di Mozilla. Si installa una volta sola.") }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter; spacing: 24 * win.u; topPadding: 12 * win.u
                 opacity: protezione.stato === "scarico" || protezione.stato === "pronto" ? 0.3 : 1
                 Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
                 Repeater {
-                    model: [protezione.stato === "errore" ? "Riprova" : "Installa", "Apri in Firefox"]
+                    model: [protezione.stato === "errore" ? Lingua.t("Riprova") : Lingua.t("Installa"), Lingua.t("Apri in Firefox")]
                     Rectangle {
                         id: scelta
                         required property string modelData
@@ -581,13 +582,13 @@ Window {
         Timer { running: consiglio.mostra; interval: 6000; onTriggered: consiglio.mostra = false }
         width: ct.implicitWidth + 56 * win.u; height: 64 * win.u; radius: height / 2
         color: Theme.alpha(Theme.mantle, 0.95); border.width: 1; border.color: Theme.alpha(win.acc, 0.35)
-        Txt { id: ct; anchors.centerIn: parent; text: (consiglio.ps ? "✕" : "A") + " per scrivere"; size: 24 * win.u; font.weight: Font.DemiBold; color: win.ink }
+        Txt { id: ct; anchors.centerIn: parent; text: (consiglio.ps ? Lingua.t("✕ per scrivere") : Lingua.t("A per scrivere")); size: 24 * win.u; font.weight: Font.DemiBold; color: win.ink }
         Connections { target: api
             function onCampoPronto(si, pad) { consiglio.mostra = si; if (si) consiglio.ps = tastiera.isPs(pad) } }
     }
     TvTelefono { id: telefono; anchors.fill: parent; z: 32; u: win.u; acc: win.acc
         onChiuso: { if (player.visible) web.forceActiveFocus(); else if (video.visible) video.forceActiveFocus(); else if (finder.visible) finder.refocus(); else rowsView.forceActiveFocus() } }
-    readonly property string titoloAdesso: video.visible ? (video.item.name || "") : player.visible ? (player.site.name || "") : finder.visible ? "Cerca" : (cur.name || "")
+    readonly property string titoloAdesso: video.visible ? (video.item.name || "") : player.visible ? (player.site.name || "") : finder.visible ? Lingua.t("Cerca") : (cur.name || "")
     onTitoloAdessoChanged: { api.telTitolo(titoloAdesso); consiglio.mostra = false }
     Component.onCompleted: api.telInizio()
     Item {
@@ -647,7 +648,7 @@ Window {
         Behavior on opacity { NumberAnimation { duration: Theme.ms(240) } }
         function peek() { opacity = 1; hideBp.restart() }
         Timer { id: hideBp; interval: 2600; onTriggered: bp.opacity = 0 }
-        Txt { id: bpt; anchors.centerIn: parent; text: "←  Mocha TV   ·   tasto Home"; size: 17 * win.u; font.weight: Font.DemiBold; color: win.ink }
+        Txt { id: bpt; anchors.centerIn: parent; text: Lingua.t("←  Mocha TV   ·   tasto Home"); size: 17 * win.u; font.weight: Font.DemiBold; color: win.ink }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: bp.clicked() }
     }
     // piccolo riscontro quando si apre qualcosa fuori da Mocha TV

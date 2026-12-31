@@ -1,5 +1,6 @@
 import QtQuick
 import Mocha
+import "Lingua.js" as Lingua
 
 // Tutti gli strumenti in una finestra sola: la colonna per passare dall'uno all'altro, a destra lo strumento (lo monta ospite.py).
 Window {
@@ -22,12 +23,12 @@ Window {
     Cornice {
         id: cornice_
         anchors.fill: parent
-        nome: "Strumenti"; cerca: "Cerca uno strumento"
+        nome: Lingua.t("Strumenti"); cerca: Lingua.t("Cerca uno strumento")
         voci: win.trovate; scelta: ospite.corrente
         onVai: id => { query = ""; ospite.vai(id) }
-        onCasa: ospite.vai("oggi")
+        onCasa: ospite.vai(Lingua.t("oggi"))
         onInvio: if (win.trovate.length) { const id = win.trovate[0].id; query = ""; ospite.vai(id) }
         Item { id: posto; anchors.fill: parent }
-        Txt { visible: cornice_.query !== "" && win.trovate.length === 0; parent: cornice_; x: 40; y: 190; width: 180; size: 13; alpha: 0.75; wrapMode: Text.WordWrap; text: "Nessuno strumento con questo nome." }
+        Txt { visible: cornice_.query !== "" && win.trovate.length === 0; parent: cornice_; x: 40; y: 190; width: 180; size: 13; alpha: 0.75; wrapMode: Text.WordWrap; text: Lingua.t("Nessuno strumento con questo nome.") }
     }
 }

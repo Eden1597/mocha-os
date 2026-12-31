@@ -14,6 +14,8 @@ import shutil
 import subprocess
 import sys
 import time
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 STATE = os.path.join(HOME, ".local/state/mochaglass-checkup.json")
@@ -22,9 +24,9 @@ STORE = os.path.join(HOME, ".local/share/mochaglass-store")
 SALUTE = os.path.join(HOME, ".local/share/mochaglass-tools/mt.py")
 DAY = 86400
 MOCHA_UNITS = {
-    "mochaglass-accent.path": "accento dagli sfondi",
-    "mochaglass-accent-listen.service": "accento dagli sfondi",
-    "mochaglass-lockscreen.path": "schermata di blocco",
+    "mochaglass-accent.path": trad("accento dagli sfondi"),
+    "mochaglass-accent-listen.service": trad("accento dagli sfondi"),
+    "mochaglass-lockscreen.path": trad("schermata di blocco"),
     "mochaglass-daycycle.timer": "giornata",
 }
 
@@ -36,101 +38,101 @@ def item(id_, title, state, detail, action=""):
 # ------------------------------------------------------------------ valutazioni (testate)
 def disk_health(attrs, warning, hours, temp_k):
     if not attrs or warning is None:
-        return item("disk", "Salute del disco", "info", "Il disco non fornisce dati di salute")
+        return item("disk", trad("Salute del disco"), "info", trad("Il disco non fornisce dati di salute"))
     used = attrs.get("percent_used", 0)
     temp = round(temp_k - 273) if temp_k else None
-    detail = "Usura %d%% · %d ore di uso" % (used, hours or 0) + (" · %d °C" % temp if temp is not None else "")
+    detail = trad("Usura %d%% · %d ore di uso") % (used, hours or 0) + (" · %d °C" % temp if temp is not None else "")
     if warning:
-        return item("disk", "Salute del disco", "bad", "Il disco segnala un problema (%s): fai subito un backup"
+        return item("disk", trad("Salute del disco"), "bad", trad("Il disco segnala un problema (%s): fai subito un backup")
                     % ", ".join(warning))
     if used >= 80 or attrs.get("media_errors", 0) > 0 or (temp is not None and temp >= 70) \
             or attrs.get("avail_spare", 100) <= attrs.get("spare_thresh", 0) + 10:
-        return item("disk", "Salute del disco", "warn", detail)
-    return item("disk", "Salute del disco", "ok", detail)
+        return item("disk", trad("Salute del disco"), "warn", detail)
+    return item("disk", trad("Salute del disco"), "ok", detail)
 
 
 def disk_space(total, free):
-    detail = "%d GB liberi su %d GB" % (round(free / 1024 ** 3), round(total / 1024 ** 3))
+    detail = trad("%d GB liberi su %d GB") % (round(free / 1024 ** 3), round(total / 1024 ** 3))
     pct = free / total if total else 1
     state = "bad" if pct < 0.05 else "warn" if pct < 0.15 else "ok"
-    return item("space", "Spazio sul disco", state, detail)
+    return item("space", trad("Spazio sul disco"), state, detail)
 
 
 def updates(c):
     if c.get("error"):
-        return item("updates", "Aggiornamenti", "info", "Non sono riuscito a controllarli ora", "store")
+        return item("updates", trad("Aggiornamenti"), "info", trad("Non sono riuscito a controllarli ora"), "store")
     n = c.get("rpm", 0) + c.get("flatpak", 0)
     if c.get("offline"):
-        return item("updates", "Aggiornamenti", "info", "Pronti: si installano al riavvio", "store")
+        return item("updates", trad("Aggiornamenti"), "info", trad("Pronti: si installano al riavvio"), "store")
     if n:
-        return item("updates", "Aggiornamenti", "warn", "%d aggiornamenti da installare" % n, "store")
-    return item("updates", "Aggiornamenti", "ok", "Tutto aggiornato", "store")
+        return item("updates", trad("Aggiornamenti"), "warn", trad("%d aggiornamenti da installare") % n, "store")
+    return item("updates", trad("Aggiornamenti"), "ok", trad("Tutto aggiornato"), "store")
 
 
 def snapshots(last, now=None):
     now = time.time() if now is None else now
     if last is None:
-        return item("snap", "Snapshot del sistema", "warn", "Nessuna snapshot: in caso di guai non si torna indietro", "snapshot")
+        return item("snap", trad("Snapshot del sistema"), "warn", trad("Nessuna snapshot: in caso di guai non si torna indietro"), "snapshot")
     if last == RISERVATI:
-        return item("snap", "Snapshot del sistema", "ok", "Le gestisce chi amministra il PC", "snapshot")
+        return item("snap", trad("Snapshot del sistema"), "ok", trad("Le gestisce chi amministra il PC"), "snapshot")
     days = int((now - last) // DAY)
     if days > 14:
-        return item("snap", "Snapshot del sistema", "warn", "L'ultima è di %d giorni fa" % days, "snapshot")
-    when = "oggi" if days == 0 else "ieri" if days == 1 else "%d giorni fa" % days
-    return item("snap", "Snapshot del sistema", "ok", "L'ultima è di " + when, "snapshot")
+        return item("snap", trad("Snapshot del sistema"), "warn", trad("L'ultima è di %d giorni fa") % days, "snapshot")
+    when = trad("oggi") if days == 0 else trad("ieri") if days == 1 else trad("%d giorni fa") % days
+    return item("snap", trad("Snapshot del sistema"), "ok", trad("L'ultima è di ") + when, "snapshot")
 
 
 def scrub(log, now=None):
     """Controllo d'integrita' mensile di Btrfs (btrfs-scrub.timer). log = testo del registro dell'ultimo giro."""
     if not log:
-        return item("scrub", "Integrità dei dati", "info", "Il controllo mensile non è ancora partito")
+        return item("scrub", trad("Integrità dei dati"), "info", trad("Il controllo mensile non è ancora partito"))
     m = re.search(r"Error summary:\s*(.*)", log)
     summary = m.group(1).strip() if m else ""
     if summary and "no errors" not in summary:
-        return item("scrub", "Integrità dei dati", "bad", "Il controllo mensile ha trovato errori: " + summary)
-    return item("scrub", "Integrità dei dati", "ok", "Ultimo controllo del disco: nessun errore")
+        return item("scrub", trad("Integrità dei dati"), "bad", trad("Il controllo mensile ha trovato errori: ") + summary)
+    return item("scrub", trad("Integrità dei dati"), "ok", trad("Ultimo controllo del disco: nessun errore"))
 
 
 def services(system_failed, user_failed):
     names = [re.sub(r"\.(service|timer|path|mount|socket)$", "", n) for n in system_failed + user_failed]
     if names:
-        return item("services", "Servizi", "bad", "Non partiti: " + ", ".join(names))
-    return item("services", "Servizi", "ok", "Tutti partiti regolarmente")
+        return item("services", trad("Servizi"), "bad", trad("Non partiti: ") + ", ".join(names))
+    return item("services", trad("Servizi"), "ok", trad("Tutti partiti regolarmente"))
 
 
 def mocha(states):
     off = sorted({MOCHA_UNITS[u] for u, s in states.items() if u in MOCHA_UNITS and s != "active"})
     if off:
-        return item("mocha", "Mocha OS", "warn", "Fermo: " + ", ".join(off), "repair")
-    return item("mocha", "Mocha OS", "ok", "Accento, giornata e schermata di blocco attivi")
+        return item("mocha", "Mocha OS", "warn", trad("Fermo: ") + ", ".join(off), "repair")
+    return item("mocha", "Mocha OS", "ok", trad("Accento, giornata e schermata di blocco attivi"))
 
 
 def firewall(state):
     if state.strip() in ("active", "running"):
-        return item("firewall", "Firewall", "ok", "Attivo")
-    return item("firewall", "Firewall", "warn", "Spento: il PC è più esposto sulle reti pubbliche")
+        return item("firewall", trad("Firewall"), "ok", trad("Attivo"))
+    return item("firewall", trad("Firewall"), "warn", trad("Spento: il PC è più esposto sulle reti pubbliche"))
 
 
 def backup(c, now=None):
     """c = impostazioni di Custodia; vuoto se non è mai stata accesa."""
     if not c.get("disco"):
-        return item("backup", "Copia dei file", "info", "Custodia è spenta: i tuoi file non hanno una copia")
+        return item("backup", trad("Copia dei file"), "info", trad("Custodia è spenta: i tuoi file non hanno una copia"))
     if not c.get("ultima"):
-        return item("backup", "Copia dei file", "warn", "Custodia è accesa, ma non ha ancora fatto una copia")
+        return item("backup", trad("Copia dei file"), "warn", trad("Custodia è accesa, ma non ha ancora fatto una copia"))
     gg = int(((now or time.time()) - c["ultima"]) // 86400)
-    quando = "Ultima copia oggi" if gg < 1 else "Ultima copia ieri" if gg == 1 else "Ultima copia %d giorni fa" % gg
+    quando = trad("Ultima copia oggi") if gg < 1 else trad("Ultima copia ieri") if gg == 1 else trad("Ultima copia %d giorni fa") % gg
     if gg > 14:
-        return item("backup", "Copia dei file", "warn", quando + ": collega il disco «%s»" % c.get("nome", ""))
+        return item("backup", trad("Copia dei file"), "warn", quando + trad(": collega il disco «%s»") % c.get("nome", ""))
     if not c.get("completa", True):
-        return item("backup", "Copia dei file", "warn", quando + ", ma alcuni file non si possono leggere")
-    return item("backup", "Copia dei file", "ok", quando)
+        return item("backup", trad("Copia dei file"), "warn", quando + trad(", ma alcuni file non si possono leggere"))
+    return item("backup", trad("Copia dei file"), "ok", quando)
 
 
 def boot(seconds):
     if seconds is None:
-        return item("boot", "Avvio", "info", "Durata non disponibile")
+        return item("boot", trad("Avvio"), "info", trad("Durata non disponibile"))
     state = "warn" if seconds > 60 else "ok"
-    return item("boot", "Avvio", state, "%d secondi dall'accensione al desktop" % round(seconds))
+    return item("boot", trad("Avvio"), state, trad("%d secondi dall'accensione al desktop") % round(seconds))
 
 
 def summary(items):
@@ -333,11 +335,11 @@ def login():
     if not notify_enabled():
         return
     if is_big(ch):
-        notify("Benvenuto nel sistema aggiornato", "\n".join(ch) + ".\nApri Salute per vedere che tutto vada bene.",
-               "Apri Salute")
+        notify(trad("Benvenuto nel sistema aggiornato"), "\n".join(ch) + trad(".\nApri Salute per vedere che tutto vada bene."),
+               trad("Apri Salute"))
     elif bad:
-        notify("Il check-up ha trovato un problema", "\n".join("%s: %s" % (i["title"], i["detail"]) for i in bad),
-               "Vedi")
+        notify(trad("Il check-up ha trovato un problema"), "\n".join("%s: %s" % (i["title"], i["detail"]) for i in bad),
+               trad("Vedi"))
 
 
 def repair():

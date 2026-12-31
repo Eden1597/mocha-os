@@ -16,6 +16,9 @@ import threading
 import time
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+import frasi  # noqa: E402
+from lingua import trad  # noqa: E402
 
 RATE = 16000
 PASSO = 0.25                 # secondi letti alla volta
@@ -165,8 +168,8 @@ def main(cmd, args):
         @Slot()
         def parti(self):
             if os.environ.get("MT_SHOT"):
-                self.testo.emit("Buonasera e benvenuti.", True)
-                self.testo.emit("Oggi parliamo del tempo in Italia: domani sole al nord e pioggia", False)
+                self.testo.emit(trad("Buonasera e benvenuti."), True)
+                self.testo.emit(trad("Oggi parliamo del tempo in Italia: domani sole al nord e pioggia"), False)
                 return
             threading.Thread(target=self._gira, daemon=True).start()
 

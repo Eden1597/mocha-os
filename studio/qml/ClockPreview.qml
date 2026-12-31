@@ -4,6 +4,7 @@ import org.kde.kirigami as Kirigami
 import Mocha
 import "../../mochaglass-widgets/org.cristiano.mgclock/contents/ui" as Orologio
 import "../../mochaglass-widgets/org.cristiano.mgclock/contents/ui/modelli.js" as Modelli
+import "Lingua.js" as Lingua
 
 // Orologio della scrivania: l'anteprima sopra il tuo sfondo e la scelta del modello.
 // Il disegno è quello vero del widget (Quadrante.qml), non una copia.
@@ -54,7 +55,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
         Repeater {
-            model: [["digitale", "Digitale"], ["analogico", "Analogico"]]
+            model: [["digitale", Lingua.t("Digitale")], ["analogico", Lingua.t("Analogico")]]
             Btn {
                 required property var modelData
                 text: modelData[1]
@@ -71,12 +72,12 @@ ColumnLayout {
         }
         Item { Layout.fillWidth: true }
         Btn {                           // manda avanti l'anteprima di un minuto; dopo cinque secondi torna l'ora giusta
-            icon: "media-playback-start"; text: pv.width < 420 ? "Prova" : "Prova il cambio"
+            icon: "media-playback-start"; text: pv.width < 420 ? Lingua.t("Prova") : Lingua.t("Prova il cambio")
             enabled: pv.scelte.anima !== false
             opacity: enabled ? 1 : 0.45
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Prova il cambio"
+            Accessible.name: Lingua.t("Prova il cambio")
             onClicked: pv.prova()
         }
     }

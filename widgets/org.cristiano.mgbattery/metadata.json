@@ -1,15 +1,31 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "System Information",
-    "Description": "La carica di mouse, cuffie, controller e telefono",
-    "Icon": "battery-good",
-    "Id": "org.cristiano.mgbattery",
-    "Name": "Batterie (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later",
-    "FormFactors": ["desktop"]
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "The charge of your mouse, headphones, controller and phone",
+        "Description[it]": "La carica di mouse, cuffie, controller e telefono",
+        "Description[es]": "La carga del ratón, los auriculares, el mando y el teléfono",
+        "Description[de]": "Der Ladestand von Maus, Kopfhörern, Controller und Telefon",
+        "Description[fr]": "La charge de la souris, du casque, de la manette et du téléphone",
+        "Description[pt_BR]": "A carga do mouse, dos fones, do controle e do celular",
+        "Icon": "battery-good",
+        "Id": "org.cristiano.mgbattery",
+        "Name": "Batteries (Mocha OS)",
+        "Name[it]": "Batterie (Mocha OS)",
+        "Name[es]": "Baterías (Mocha OS)",
+        "Name[de]": "Akkus (Mocha OS)",
+        "Name[fr]": "Batteries (Mocha OS)",
+        "Name[pt_BR]": "Baterias (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later",
+        "FormFactors": [
+            "desktop"
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

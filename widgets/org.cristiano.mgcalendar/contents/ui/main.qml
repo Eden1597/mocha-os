@@ -6,6 +6,7 @@ import org.kde.plasma.workspace.calendar as PlasmaCalendar
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasma5support as MgRun
 import "common"
+import "Lingua.js" as Lingua
 
 // Calendario — widget grande: giorno in evidenza e prossimi impegni in alto, mese compatto in basso.
 // Piu' alto del normale: mostra piu' impegni. Largo: il mese a sinistra e a destra l'agenda dei prossimi giorni.
@@ -19,7 +20,7 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mgcalendar #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
@@ -89,7 +90,7 @@ PlasmoidItem {
         }
         if (selected) {
             for (const e of root.eventi(selected).slice(0, root.maxEvents))
-                list.push({ when: e.isAllDay ? "Tutto il giorno" : Qt.formatTime(e.startDateTime, "HH:mm"), title: e.title, time: "",
+                list.push({ when: e.isAllDay ? Lingua.t("Tutto il giorno") : Qt.formatTime(e.startDateTime, "HH:mm"), title: e.title, time: "",
                             color: e.eventColor && e.eventColor !== "" ? e.eventColor : acc.color })
             events = list; eventDays = marks
             return
@@ -101,7 +102,7 @@ PlasmoidItem {
                 // passato da più di mezz'ora: lascia il posto a quello che deve venire
                 const fine = e.endDateTime && e.endDateTime > e.startDateTime ? e.endDateTime : e.startDateTime
                 if (!e.isAllDay && new Date() - fine > 1800000) continue
-                list.push({ when: i === 0 ? "Oggi" : i === 1 ? "Domani" : day.toLocaleDateString(Qt.locale(), "ddd d MMM"),
+                list.push({ when: i === 0 ? Lingua.t("Oggi") : i === 1 ? Lingua.t("Domani") : day.toLocaleDateString(Qt.locale(), Lingua.t("ddd d MMM")),
                             title: e.title, time: e.isAllDay ? "" : Qt.formatTime(e.startDateTime, "HH:mm"),
                             color: e.eventColor && e.eventColor !== "" ? e.eventColor : acc.color })
             }
@@ -119,8 +120,8 @@ PlasmoidItem {
             const prossimo = timed(t).find(e => e.startDateTime > t && e.startDateTime - t <= avviso)
             if (prossimo) {
                 const min = Math.max(1, Math.round((prossimo.startDateTime - t) / 60000))
-                suggerimento = { id: "ev" + prossimo.startDateTime + prossimo.title, testo: "Tra " + min + " min: " + prossimo.title, icona: "appointment-soon",
-                                 azione: { etichetta: "Apri", tipo: "calendario", arg: "" } }
+                suggerimento = { id: "ev" + prossimo.startDateTime + prossimo.title, testo: Lingua.t("Tra %1 min: %2", min, prossimo.title), icona: "appointment-soon",
+                                 azione: { etichetta: Lingua.t("Apri"), tipo: "calendario", arg: "" } }
                 return
             }
         }
@@ -128,7 +129,7 @@ PlasmoidItem {
             const domani = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)
             const primo = timed(domani)[0]
             if (primo) {
-                suggerimento = { id: "dom" + primo.startDateTime, testo: "Domani si parte alle " + Qt.formatTime(primo.startDateTime, "HH:mm") + ": " + primo.title,
+                suggerimento = { id: "dom" + primo.startDateTime, testo: Lingua.t("Domani si parte alle %1: %2", Qt.formatTime(primo.startDateTime, "HH:mm"), primo.title),
                                  icona: "view-calendar-day" }
                 return
             }
@@ -182,7 +183,7 @@ PlasmoidItem {
                 anchors.topMargin: 4 * card.s
                 spacing: 6 * card.s
                 Txt { visible: root.events.length === 0; width: parent.width; wrapMode: Text.WordWrap; size: 12.5 * card.s; alpha: 0.6
-                      text: root.selected ? "Niente in programma" : "Nessun impegno in arrivo" }
+                      text: root.selected ? Lingua.t("Niente in programma") : Lingua.t("Nessun impegno in arrivo") }
                 Repeater {
                     model: root.events
                     Item {
@@ -211,10 +212,10 @@ PlasmoidItem {
             height: 24 * card.s
             Item {
                 Layout.fillWidth: true; Layout.fillHeight: true
-                Txt { id: mname; anchors.verticalCenter: parent.verticalCenter; text: root.view.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                Txt { id: mname; anchors.verticalCenter: parent.verticalCenter; text: root.view.toLocaleDateString(Qt.locale(), Lingua.t("MMMM yyyy"))
                       size: 12.5 * card.s; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize; alpha: root.onToday ? 0.75 : 1 }
                 Txt { anchors.left: mname.right; anchors.leftMargin: 8 * card.s; anchors.verticalCenter: parent.verticalCenter
-                      visible: !root.onToday || root.selected !== null; text: "Oggi"; color: acc.color; size: 12 * card.s; font.weight: Font.Bold }
+                      visible: !root.onToday || root.selected !== null; text: Lingua.t("Oggi"); color: acc.color; size: 12 * card.s; font.weight: Font.Bold }
                 Press { anchors.fill: parent; anchors.rightMargin: parent.width - mname.width - 50 * card.s; radius: 6 * card.s; onClicked: root.goToday() }
             }
             Repeater {
@@ -278,10 +279,10 @@ PlasmoidItem {
             radius: 18 * card.s; color: Qt.rgba(1, 1, 1, 0.05)
             Column {
                 anchors.fill: parent; anchors.margins: 14 * card.s; spacing: 8 * card.s
-                Txt { text: root.selected ? root.selected.toLocaleDateString(Qt.locale(), "dddd d MMMM") : "Prossimi impegni"
+                Txt { text: root.selected ? root.selected.toLocaleDateString(Qt.locale(), Lingua.t("dddd d MMMM")) : Lingua.t("Prossimi impegni")
                       size: 13 * card.s; font.weight: Font.DemiBold; font.capitalization: root.selected ? Font.Capitalize : Font.MixedCase }
                 Txt { visible: root.events.length === 0; width: parent.width; wrapMode: Text.WordWrap; size: 12.5 * card.s; alpha: 0.6
-                      text: root.selected ? "Niente in programma" : "Nessun impegno nel prossimo mese" }
+                      text: root.selected ? Lingua.t("Niente in programma") : Lingua.t("Nessun impegno nel prossimo mese") }
                 Repeater {
                     model: root.events
                     Item {
@@ -302,7 +303,7 @@ PlasmoidItem {
                                 width: parent.width - (root.selected ? 13 : 87) * card.s
                                 Txt { width: parent.width; text: ag.modelData.title; size: 13 * card.s; font.weight: Font.DemiBold }
                                 Txt { width: parent.width; size: 12 * card.s; alpha: 0.6
-                                      text: root.selected ? ag.modelData.when : (ag.modelData.time || "Tutto il giorno") }
+                                      text: root.selected ? ag.modelData.when : (ag.modelData.time || Lingua.t("Tutto il giorno")) }
                             }
                         }
                     }

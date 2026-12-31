@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Schermi
-Keywords=monitor;schermo;proietta;duplica;estendi;hdmi;tv;trasmetti;miracast;
-Comment=Entrambi, solo uno o duplicati: scegli in un tocco
+Name=Screens
+Name[it]=Schermi
+Name[es]=Pantallas
+Name[de]=Bildschirme
+Name[fr]=Écrans
+Name[pt_BR]=Telas
+Keywords=monitor;screen;project;duplicate;extend;hdmi;tv;cast;miracast;
+Keywords[it]=monitor;schermo;proietta;duplica;estendi;hdmi;tv;trasmetti;miracast;
+Keywords[es]=monitor;pantalla;proyectar;duplicar;extender;hdmi;tv;transmitir;miracast;
+Keywords[de]=monitor;bildschirm;projizieren;duplizieren;erweitern;hdmi;tv;übertragen;miracast;
+Keywords[fr]=moniteur;écran;projeter;dupliquer;étendre;hdmi;tv;diffuser;miracast;
+Keywords[pt_BR]=monitor;tela;projetar;duplicar;estender;hdmi;tv;transmitir;miracast;
+Comment=Both, only one or duplicated: choose with one tap
+Comment[it]=Entrambi, solo uno o duplicati: scegli in un tocco
+Comment[es]=Ambas, solo una o duplicadas: elige con un toque
+Comment[de]=Beide, nur einer oder dupliziert: mit einem Tipp wählen
+Comment[fr]=Les deux, un seul ou dupliqués : choisissez d'un geste
+Comment[pt_BR]=Ambas, só uma ou duplicadas: escolha com um toque
 Icon=mochaglass-schermi
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py schermi
 Categories=Settings;HardwareSettings;Qt;KDE;
@@ -11,6 +26,11 @@ X-KDE-Shortcuts=Meta+Shift+P
 Actions=trasmetti;
 
 [Desktop Action trasmetti]
-Name=Trasmetti alla TV
+Name=Cast to TV
+Name[it]=Trasmetti alla TV
+Name[es]=Enviar a la TV
+Name[de]=Auf den Fernseher übertragen
+Name[fr]=Diffuser sur la TV
+Name[pt_BR]=Transmitir para a TV
 Icon=mochaglass-trasmetti
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py trasmetti

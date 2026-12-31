@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Cattura
-Keywords=cattura;schermata;screenshot;foto;video;registra;testo;ocr;pagina;lunga;colore;contagocce;lens;
-Comment=Foto, video, testo, pagina intera o colore dallo schermo
+Name=Capture
+Name[it]=Cattura
+Name[es]=Captura
+Name[de]=Aufnahme
+Name[fr]=Capture
+Name[pt_BR]=Captura
+Keywords=capture;screen;screenshot;photo;video;record;text;ocr;page;long;color;picker;lens;
+Keywords[it]=cattura;schermata;screenshot;foto;video;registra;testo;ocr;pagina;lunga;colore;contagocce;lens;
+Keywords[es]=captura;pantalla;foto;vídeo;grabar;texto;ocr;página;larga;color;cuentagotas;lens;
+Keywords[de]=aufnahme;bildschirm;screenshot;foto;video;aufzeichnen;text;ocr;seite;lang;farbe;pipette;lens;
+Keywords[fr]=capture;écran;photo;vidéo;enregistrer;texte;ocr;page;longue;couleur;pipette;lens;
+Keywords[pt_BR]=captura;tela;foto;vídeo;gravar;texto;ocr;página;longa;cor;conta-gotas;lens;
+Comment=Photo, video, text, full page or color from the screen
+Comment[it]=Foto, video, testo, pagina intera o colore dallo schermo
+Comment[es]=Foto, vídeo, texto, página completa o color de la pantalla
+Comment[de]=Foto, Video, Text, ganze Seite oder Farbe vom Bildschirm
+Comment[fr]=Photo, vidéo, texte, page entière ou couleur de l'écran
+Comment[pt_BR]=Foto, vídeo, texto, página inteira ou cor da tela
 Icon=mochaglass-cattura
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py cattura
 Categories=Utility;Qt;KDE;
@@ -11,22 +26,42 @@ X-KDE-Shortcuts=Meta+Alt+C
 Actions=foto;testo;lunga;colore;lens;
 
 [Desktop Action foto]
-Name=Foto
+Name=Photo
+Name[it]=Foto
+Name[es]=Foto
+Name[de]=Foto
+Name[fr]=Photo
+Name[pt_BR]=Foto
 Icon=mochaglass-cattura
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py cattura foto
 
 [Desktop Action testo]
-Name=Copia il testo
+Name=Copy the text
+Name[it]=Copia il testo
+Name[es]=Copiar el texto
+Name[de]=Text kopieren
+Name[fr]=Copier le texte
+Name[pt_BR]=Copiar o texto
 Icon=mochaglass-cattura
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py cattura testo
 
 [Desktop Action lunga]
-Name=Cattura lunga
+Name=Long capture
+Name[it]=Cattura lunga
+Name[es]=Captura larga
+Name[de]=Lange Aufnahme
+Name[fr]=Capture longue
+Name[pt_BR]=Captura longa
 Icon=mochaglass-cattura-lunga
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py cattura-lunga
 
 [Desktop Action colore]
-Name=Contagocce
+Name=Color picker
+Name[it]=Contagocce
+Name[es]=Cuentagotas
+Name[de]=Farbpipette
+Name[fr]=Pipette
+Name[pt_BR]=Conta-gotas
 Icon=mochaglass-colore
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py colore
 

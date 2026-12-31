@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import "modelli.js" as Modelli
+import "Lingua.js" as Lingua
 
 // L'orologio della scrivania, uguale nel widget e nelle anteprime di Mocha Studio (qml/ClockPreview.qml):
 // qui non serve niente di Plasma. Riceve le scelte (le chiavi di orologio.json), l'ora e l'accento.
@@ -18,7 +19,7 @@ Item {
     function o(k, d) { return q.s[k] !== undefined ? q.s[k] : d }
     function pick(mode, custom, fallback) { return mode === "accent" ? acc : mode === "custom" ? custom : fallback }
     function day(d) {
-        let s = d.toLocaleDateString(Qt.locale(), o("date.format", "dddd d MMMM"))
+        let s = d.toLocaleDateString(Qt.locale(), Lingua.t(o("date.format", Lingua.t("dddd d MMMM"))))
         const c = o("date.case", "capital")
         return c === "upper" ? s.toUpperCase() : c === "normal" ? s.toLowerCase() : s.charAt(0).toUpperCase() + s.slice(1)
     }

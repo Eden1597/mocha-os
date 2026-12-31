@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Appunti
-Keywords=appunti;incolla;copia;cronologia;frasi;testo;rapido;tabella;elenco;
-Comment=Quello che hai copiato, in ogni forma, e le frasi pronte
+Name=Clipboard
+Name[it]=Appunti
+Name[es]=Portapapeles
+Name[de]=Zwischenablage
+Name[fr]=Presse-papiers
+Name[pt_BR]=Área de transferência
+Keywords=clipboard;paste;copy;history;phrases;text;quick;table;list;
+Keywords[it]=appunti;incolla;copia;cronologia;frasi;testo;rapido;tabella;elenco;
+Keywords[es]=portapapeles;pegar;copiar;historial;frases;texto;rápido;tabla;lista;
+Keywords[de]=zwischenablage;einfügen;kopieren;verlauf;textbausteine;text;schnell;tabelle;liste;
+Keywords[fr]=presse-papiers;coller;copier;historique;phrases;texte;rapide;tableau;liste;
+Keywords[pt_BR]=área de transferência;colar;copiar;histórico;frases;texto;rápido;tabela;lista;
+Comment=What you copied, in every form, and saved phrases
+Comment[it]=Quello che hai copiato, in ogni forma, e le frasi pronte
+Comment[es]=Lo que has copiado, en todas sus formas, y las frases guardadas
+Comment[de]=Was du kopiert hast, in jeder Form, und die Textbausteine
+Comment[fr]=Ce que vous avez copié, sous toutes ses formes, et les phrases prêtes
+Comment[pt_BR]=O que você copiou, em todas as formas, e as frases prontas
 Icon=mochaglass-appunti
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py appunti
 Categories=Utility;Qt;KDE;
@@ -10,11 +25,21 @@ X-MochaGlass=true
 Actions=incolla;testo;
 
 [Desktop Action incolla]
-Name=Incolla come…
+Name=Paste as…
+Name[it]=Incolla come…
+Name[es]=Pegar como…
+Name[de]=Einfügen als…
+Name[fr]=Coller en tant que…
+Name[pt_BR]=Colar como…
 Icon=mochaglass-incolla
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py incolla
 
 [Desktop Action testo]
-Name=Frasi pronte
+Name=Saved phrases
+Name[it]=Frasi pronte
+Name[es]=Frases guardadas
+Name[de]=Textbausteine
+Name[fr]=Phrases prêtes
+Name[pt_BR]=Frases prontas
 Icon=mochaglass-testo
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py testo

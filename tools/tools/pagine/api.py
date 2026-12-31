@@ -12,6 +12,8 @@ import threading
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 from . import PAGINE, Costruttore, Errore
+sys.path.append(os.path.abspath(__file__ + "/../../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 
 class Pagine(QObject):
@@ -75,7 +77,7 @@ class Pagine(QObject):
                 p["f"](b)
             except Exception as e:              # una pagina che non si legge lo dice, non resta vuota
                 print("pagina", p["id"], repr(e), file=sys.stderr)
-                b.sezioni, b.az = [{"titolo": "", "nota": "Non riesco a leggere queste impostazioni. Riprova fra poco.", "righe": []}], {}
+                b.sezioni, b.az = [{"titolo": "", "nota": trad("Non riesco a leggere queste impostazioni. Riprova fra poco."), "righe": []}], {}
             self._letta.emit(giro, b.sezioni, b.az)
         threading.Thread(target=lavora, daemon=True).start()
 
@@ -105,7 +107,7 @@ class Pagine(QObject):
                 self._fatta.emit(None, str(e))
             except Exception as e:
                 print("azione", ident.split("/")[-1], repr(e), file=sys.stderr)
-                self._fatta.emit(None, "Non ci sono riuscito. Riprova fra poco.")
+                self._fatta.emit(None, trad("Non ci sono riuscito. Riprova fra poco."))
         threading.Thread(target=lavora, daemon=True).start()
 
     def _finita(self, r, errore):
@@ -184,4 +186,4 @@ class Pagine(QObject):
     @Slot(str)
     def copia(self, testo):
         self._copia(testo)
-        self.avviso.emit("Copiato.", True)
+        self.avviso.emit(trad("Copiato."), True)

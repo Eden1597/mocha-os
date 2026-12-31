@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Tempo d'uso
-Keywords=tempo;uso;schermo;settimana;riepilogo;statistiche;
-Comment=Quanto usi il PC e quali app, negli ultimi 7 giorni
+Name=Screen time
+Name[it]=Tempo d'uso
+Name[es]=Tiempo de uso
+Name[de]=Bildschirmzeit
+Name[fr]=Temps d'écran
+Name[pt_BR]=Tempo de uso
+Keywords=time;usage;screen;week;summary;statistics;
+Keywords[it]=tempo;uso;schermo;settimana;riepilogo;statistiche;
+Keywords[es]=tiempo;uso;pantalla;semana;resumen;estadísticas;
+Keywords[de]=zeit;nutzung;bildschirm;woche;rückblick;statistik;
+Keywords[fr]=temps;utilisation;écran;semaine;bilan;statistiques;
+Keywords[pt_BR]=tempo;uso;tela;semana;resumo;estatísticas;
+Comment=How much you use the PC and which apps, over the last 7 days
+Comment[it]=Quanto usi il PC e quali app, negli ultimi 7 giorni
+Comment[es]=Cuánto usas el PC y qué apps, en los últimos 7 días
+Comment[de]=Wie viel du den PC nutzt und welche Apps, in den letzten 7 Tagen
+Comment[fr]=Combien vous utilisez le PC et quelles applis, sur les 7 derniers jours
+Comment[pt_BR]=Quanto você usa o PC e quais apps, nos últimos 7 dias
 Icon=mochaglass-tempo
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py tempo
 Categories=Utility;Qt;KDE;

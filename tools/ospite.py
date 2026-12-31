@@ -9,26 +9,28 @@ import json
 import os
 import socket
 import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 # file QML -> comando di mt.py
 PAGINE = {"Today": "oggi", "Salute": "salute", "Telefono": "telefono", "Cattura": "cattura", "Appunti": "appunti", "Notes": "note",
           "Cleanup": "pulizia", "Slow": "lento", "Custodia": "custodia", "Driver": "driver", "Ripristina": "ripristina",
           "Windows": "windows", "Benessere": "benessere", "Week": "tempo"}
 # comando, nome, icona, altre parole per trovarlo
-VOCI = [("oggi", "Giornata", "oggi", "oggi impegni calendario musica riprendi"),
-        ("salute", "Salute", "salute", "controllo stato problemi pc"),
-        ("telefono", "Telefono", "ponte", "iphone android messaggi file webcam schermo"),
-        ("cattura", "Cattura", "cattura", "schermata foto video testo colore schermo"),
-        ("appunti", "Appunti", "appunti", "copia incolla frasi"),
-        ("note", "Note", "note", "promemoria cose da fare elenco"),
-        ("pulizia", "Pulizia", "pulizia", "spazio disco cestino cache mappa"),
-        ("lento", "Perché è lento?", "lento", "velocità processore memoria rete"),
-        ("custodia", "Custodia", "custodia", "copie backup versioni disco"),
-        ("driver", "Driver", "driver", "dispositivi stampante controller wifi"),
-        ("ripristina", "Ripristina", "ripristina", "ripara torna indietro salva mocha"),
-        ("windows", "Programmi Windows", "windows", "exe msi wine"),
-        ("benessere", "Acqua e pause", "benessere", "bicchiere riposo"),
-        ("tempo", "Tempo d'uso", "tempo", "settimana app usate")]
+VOCI = [("oggi", trad("Giornata"), "oggi", trad("oggi impegni calendario musica riprendi")),
+        ("salute", trad("Salute"), "salute", trad("controllo stato problemi pc")),
+        ("telefono", trad("Telefono"), "ponte", trad("iphone android messaggi file webcam schermo")),
+        ("cattura", trad("Cattura"), "cattura", trad("schermata foto video testo colore schermo")),
+        ("appunti", trad("Appunti"), "appunti", trad("copia incolla frasi")),
+        ("note", trad("Note"), "note", trad("promemoria cose da fare elenco")),
+        ("pulizia", trad("Pulizia"), "pulizia", trad("spazio disco cestino cache mappa")),
+        ("lento", trad("Perché è lento?"), "lento", trad("velocità processore memoria rete")),
+        ("custodia", trad("Custodia"), "custodia", trad("copie backup versioni disco")),
+        ("driver", trad("Driver"), "driver", trad("dispositivi stampante controller wifi")),
+        ("ripristina", trad("Ripristina"), "ripristina", trad("ripara torna indietro salva mocha")),
+        ("windows", trad("Programmi Windows"), "windows", "exe msi wine"),
+        ("benessere", trad("Acqua e pause"), "benessere", trad("bicchiere riposo")),
+        ("tempo", trad("Tempo d'uso"), "tempo", trad("settimana app usate"))]
 RESTANO = {"telefono"}               # col servizio e il nome sul bus: si montano una volta sola
 
 
@@ -77,7 +79,7 @@ def crea(app, eng):
         @Property(str, notify=cambiata)
         def titolo(self):
             p = self.pagine.get(self.ora)
-            return p["item"].property("title") if p else "Strumenti"
+            return p["item"].property("title") if p else trad("Strumenti")
 
         @Slot(str, result=bool)
         def vai(self, comando):
@@ -127,14 +129,14 @@ def crea(app, eng):
                 if f not in self.restano:
                     self.fini.remove(f)
                     f(0)
-            core.notify("%s continua" % " e ".join(chi), "Finisce anche a finestra chiusa.")
+            core.notify(trad("%s continua") % trad(" e ").join(chi), trad("Finisce anche a finestra chiusa."))
             self.sotto = QTimer(self)
             self.sotto.setInterval(400)
 
             def guarda():
                 if not self._al_lavoro():
                     self.sotto.stop()
-                    core.notify("%s: ho finito" % " e ".join(chi), "Apri lo strumento per vedere com'è andata.")
+                    core.notify(trad("%s: ho finito") % trad(" e ").join(chi), trad("Apri lo strumento per vedere com'è andata."))
                     app.quit()
             self.sotto.timeout.connect(guarda)
             self.sotto.start()

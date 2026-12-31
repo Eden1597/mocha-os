@@ -3,6 +3,7 @@ import org.kde.kirigami as Kirigami
 import QtQuick.Controls as QQC2
 import Qt5Compat.GraphicalEffects
 import Mocha
+import "Lingua.js" as Lingua
 
 // Anteprima in scala della lockscreen: schermo logico 2560×1440 rimpicciolito.
 // Orologio e aurora sono i file veri della lockscreen; avatar e campo password sono imitati.
@@ -118,6 +119,6 @@ Item {
     Text {
         visible: !win.lockWall
         anchors.centerIn: parent
-        text: "Sfondo della schermata di blocco non trovato"; color: "#a6adc8"
+        text: Lingua.t("Sfondo della schermata di blocco non trovato"); color: "#a6adc8"
     }
 }

@@ -18,18 +18,20 @@ from mochastore.backends import kdestore as KS
 from mochastore.backends import rpm as RP
 from mochastore.jobs import JobQueue
 from mochastore.network import Watcher
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 CATEGORIES = [
-    dict(key="games", label="Giochi", icon="applications-games-symbolic", cats=["Game"]),
-    dict(key="graphics", label="Grafica e foto", icon="applications-graphics-symbolic", cats=["Graphics"]),
-    dict(key="media", label="Audio e video", icon="applications-multimedia-symbolic", cats=["AudioVideo", "Audio", "Video"]),
+    dict(key="games", label=trad("Giochi"), icon="applications-games-symbolic", cats=["Game"]),
+    dict(key="graphics", label=trad("Grafica e foto"), icon="applications-graphics-symbolic", cats=["Graphics"]),
+    dict(key="media", label=trad("Audio e video"), icon="applications-multimedia-symbolic", cats=["AudioVideo", "Audio", trad("Video")]),
     dict(key="internet", label="Internet", icon="applications-internet-symbolic", cats=["Network"]),
-    dict(key="office", label="Ufficio", icon="applications-office-symbolic", cats=["Office"]),
-    dict(key="dev", label="Sviluppo", icon="applications-development-symbolic", cats=["Development"]),
-    dict(key="education", label="Istruzione e scienza", icon="applications-education-symbolic", cats=["Education", "Science"]),
-    dict(key="system", label="Sistema e utilità", icon="applications-utilities-symbolic", cats=["System", "Utility", "Settings"]),
+    dict(key="office", label=trad("Ufficio"), icon="applications-office-symbolic", cats=["Office"]),
+    dict(key="dev", label=trad("Sviluppo"), icon="applications-development-symbolic", cats=["Development"]),
+    dict(key="education", label=trad("Istruzione e scienza"), icon="applications-education-symbolic", cats=["Education", "Science"]),
+    dict(key="system", label=trad("Sistema e utilità"), icon="applications-utilities-symbolic", cats=["System", "Utility", "Settings"]),
 ]
-SENZA_RETE = "Sei senza Internet."
+SENZA_RETE = trad("Sei senza Internet.")
 FEATURED = ["org.mozilla.firefox", "org.videolan.vlc", "com.obsproject.studio", "org.kde.krita",
             "org.gimp.gimp", "com.valvesoftware.steam", "org.libreoffice.libreoffice",
             "com.discordapp.discord"]
@@ -156,7 +158,7 @@ class Backend(QObject):
 
     @Slot()
     def refreshFlathub(self):
-        self._submit("Aggiorno il catalogo di Flathub",
+        self._submit(trad("Aggiorno il catalogo di Flathub"),
                      ["flatpak", "update", "--appstream", "--system", "-y", "--noninteractive"],
                      "flatpak", "source:flathub-appstream")
 
@@ -267,7 +269,7 @@ class Backend(QObject):
         self.set_apps(self._catalog.apps)
 
     def _on_catalog_failed(self, msg):
-        self._error = "Non riesco a leggere il catalogo delle app: " + msg
+        self._error = trad("Non riesco a leggere il catalogo delle app: ") + msg
         self._loading = False
         self.loadingChanged.emit()
 
@@ -298,7 +300,7 @@ class Backend(QObject):
             return dict(key=key, name=ai["name"], summary=ai["summary"], description=ai["description"],
                         icon=ai["icon"], screenshots=ai["screenshots"], developer=ai["repo"],
                         license=ai["license"], recommended="appimage",
-                        offers=[dict(source="appimage", version="ultima release GitHub",
+                        offers=[dict(source="appimage", version=trad("ultima release GitHub"),
                                      installed=AI.installed(ai["name"]), ref=ai["repo"])])
         a = self._apps.get(key)
         if not a:
@@ -320,7 +322,7 @@ class Backend(QObject):
         if source == "appimage":
             ai = self._find_ai(key)
             if ai:
-                self._submit("Installo %s (AppImage)" % ai["name"], AI.install_cmd(ai), "file", key)
+                self._submit(trad("Installo %s (AppImage)") % ai["name"], AI.install_cmd(ai), "file", key)
             return
         off = self._offer(key, source)
         if not off:
@@ -328,10 +330,10 @@ class Backend(QObject):
         name = self._apps[key].name
         label = theme.SOURCE_NAMES.get(source, source)
         if source == "flathub":
-            self._submit("Installo %s da %s" % (name, label), FP.install_cmd(off), "flatpak", key)
+            self._submit(trad("Installo %s da %s") % (name, label), FP.install_cmd(off), "flatpak", key)
         else:
             try:
-                self._submit("Installo %s da %s" % (name, label), RP.install_cmd(off), "rpm", key)
+                self._submit(trad("Installo %s da %s") % (name, label), RP.install_cmd(off), "rpm", key)
             except ValueError:
                 pass
 
@@ -340,17 +342,17 @@ class Backend(QObject):
         if source == "appimage":
             ai = self._find_ai(key)
             if ai:
-                self._submit("Rimuovo %s" % ai["name"], AI.remove_cmd(ai), "file", key)
+                self._submit(trad("Rimuovo %s") % ai["name"], AI.remove_cmd(ai), "file", key)
             return
         off = self._offer(key, source)
         if not off:
             return
         name = self._apps[key].name
         if source == "flathub":
-            self._submit("Rimuovo %s" % name, FP.remove_cmd(off), "flatpak", key)
+            self._submit(trad("Rimuovo %s") % name, FP.remove_cmd(off), "flatpak", key)
         else:
             try:
-                self._submit("Rimuovo %s" % name, RP.remove_cmd(off), "rpm", key)
+                self._submit(trad("Rimuovo %s") % name, RP.remove_cmd(off), "rpm", key)
             except ValueError:
                 pass
 
@@ -473,8 +475,7 @@ class Backend(QObject):
             return
         cmd = src.enable_cmd if on else src.disable_cmd
         if cmd:
-            verb = "Attivo" if on else "Disattivo"
-            self._submit("%s la sorgente %s" % (verb, src.name), cmd, "rpm", "source:" + key)
+            self._submit((trad("Attivo la sorgente %s") if on else trad("Disattivo la sorgente %s")) % src.name, cmd, "rpm", "source:" + key)
 
     @Slot(str, result=bool)
     def addCopr(self, name):
@@ -482,13 +483,13 @@ class Backend(QObject):
             cmd = S.copr_enable_cmd(name.strip())
         except ValueError:
             return False
-        self._submit("Aggiungo il COPR %s" % name.strip(), cmd, "rpm", "source:copr")
+        self._submit(trad("Aggiungo il COPR %s") % name.strip(), cmd, "rpm", "source:copr")
         return True
 
     @Slot(str)
     def removeCopr(self, name):
         try:
-            self._submit("Rimuovo il COPR %s" % name, S.copr_disable_cmd(name), "rpm", "source:copr")
+            self._submit(trad("Rimuovo il COPR %s") % name, S.copr_disable_cmd(name), "rpm", "source:copr")
         except ValueError:
             pass
 
@@ -526,7 +527,7 @@ class Backend(QObject):
     @Slot(str)
     def installPackage(self, name):
         try:
-            self._submit("Installo %s (COPR)" % name, RP.install_cmd(C.Offer("copr", name)), "rpm",
+            self._submit(trad("Installo %s (COPR)") % name, RP.install_cmd(C.Offer("copr", name)), "rpm",
                          "copr:" + name)
         except ValueError:
             pass
@@ -558,11 +559,11 @@ class Backend(QObject):
                 self._ghReady.emit(q, GH.parse_search(GH.get(GH.search_path(q))), "")
             except OSError as e:
                 code = getattr(e, "code", 0)
-                msg = ("GitHub chiede di aspettare un minuto prima di cercare ancora." if code in (403, 429)
-                       else "GitHub non risponde: controlla la connessione.")
+                msg = (trad("GitHub chiede di aspettare un minuto prima di cercare ancora.") if code in (403, 429)
+                       else trad("GitHub non risponde: controlla la connessione."))
                 self._ghReady.emit(q, [], msg)
             except ValueError:
-                self._ghReady.emit(q, [], "Risposta di GitHub non leggibile.")
+                self._ghReady.emit(q, [], trad("Risposta di GitHub non leggibile."))
         threading.Thread(target=work, daemon=True).start()
 
     def _set_github(self, q, items, err):
@@ -582,7 +583,7 @@ class Backend(QObject):
                 except (OSError, ValueError) as e:
                     code = getattr(e, "code", 0)
                     info = {"platforms": GH.platforms([], topics), "kind": "", "unknown": True,
-                            "note": "limite di GitHub: riprova tra poco" if code in (403, 429) else ""}
+                            "note": trad("limite di GitHub: riprova tra poco") if code in (403, 429) else ""}
                 self._ghInfo.emit(q, repo, info)
         threading.Thread(target=work, daemon=True).start()
 
@@ -595,12 +596,12 @@ class Backend(QObject):
     @Slot(str)
     def installGithub(self, repo):
         if GH.REPO_RE.match(repo):
-            self._submit("Installo %s da GitHub" % repo, GH.install_cmd(repo), "github", "github:" + repo)
+            self._submit(trad("Installo %s da GitHub") % repo, GH.install_cmd(repo), "github", "github:" + repo)
 
     @Slot(str)
     def removeGithub(self, repo):
         if GH.REPO_RE.match(repo):
-            self._submit("Rimuovo %s" % repo, GH.remove_cmd(repo), "github", "github:" + repo)
+            self._submit(trad("Rimuovo %s") % repo, GH.remove_cmd(repo), "github", "github:" + repo)
 
     # ------------------------------------------------------------------ aggiornamenti
     @Slot()
@@ -628,7 +629,7 @@ class Backend(QObject):
             ups = [dict(u, kind="flatpak") for u in FP.parse_updates(out)]
             ok, out = run(RP.list_updates_cmd(), RP.list_updates_env())
             if not ok:
-                failed.append("pacchetti di sistema")
+                failed.append(trad("pacchetti di sistema"))
             ups += [dict(u, kind="rpm") for u in RP.parse_updates(out)]
             self._updatesReady.emit([ups, failed])
         threading.Thread(target=work, daemon=True).start()
@@ -638,8 +639,8 @@ class Backend(QObject):
 
     def _set_updates_result(self, ups, failed):
         self._updates, self._upd_loading, self._upd_checked = ups, False, True
-        self._upd_error = ("Non sono riuscito a controllare: " + ", ".join(failed)
-                           + ". Controlla la connessione e riprova.") if failed else ""
+        self._upd_error = (trad("Non sono riuscito a controllare: ") + ", ".join(failed)
+                           + trad(". Controlla la connessione e riprova.")) if failed else ""
         self.updatesChanged.emit()
 
     @Property(bool, notify=updatesChanged)
@@ -658,30 +659,30 @@ class Backend(QObject):
     def _snapshot(self, why):
         self._snap_at = -99
         if self.snapshotsReady:
-            self._submit("Snapshot del sistema", RP.snapshot_cmd("Mocha Store: " + why), "rpm", "snapshot")
+            self._submit(trad("Snapshot del sistema"), RP.snapshot_cmd("Mocha Store: " + why), "rpm", "snapshot")
 
     @Slot()
     def updateAll(self):
         if any(u["kind"] == "flatpak" for u in self._updates):
-            self._submit("Aggiorno le app Flatpak", FP.update_all_cmd(), "flatpak", "updates")
+            self._submit(trad("Aggiorno le app Flatpak"), FP.update_all_cmd(), "flatpak", "updates")
         if any(u["kind"] == "rpm" for u in self._updates):
-            self._snapshot("prima dell'aggiornamento")
-            self._submit("Aggiorno i pacchetti di sistema", RP.update_all_cmd(), "rpm", "updates")
+            self._snapshot(trad("prima dell'aggiornamento"))
+            self._submit(trad("Aggiorno i pacchetti di sistema"), RP.update_all_cmd(), "rpm", "updates")
 
     @Slot()
     def updateOnReboot(self):
         """Le app Flatpak subito; i pacchetti di sistema scaricati ora e installati al riavvio,
         a sistema fermo (il modo piu' sicuro per gli aggiornamenti grossi)."""
         if any(u["kind"] == "flatpak" for u in self._updates):
-            self._submit("Aggiorno le app Flatpak", FP.update_all_cmd(), "flatpak", "updates")
+            self._submit(trad("Aggiorno le app Flatpak"), FP.update_all_cmd(), "flatpak", "updates")
         if any(u["kind"] == "rpm" for u in self._updates):
-            self._submit("Scarico gli aggiornamenti di sistema", RP.offline_download_cmd(), "rpm", "download")
-            self._snapshot("prima dell'aggiornamento al riavvio")
-            self._submit("Preparo l'installazione al riavvio", RP.offline_trigger_cmd(), "rpm", "offline")
+            self._submit(trad("Scarico gli aggiornamenti di sistema"), RP.offline_download_cmd(), "rpm", "download")
+            self._snapshot(trad("prima dell'aggiornamento al riavvio"))
+            self._submit(trad("Preparo l'installazione al riavvio"), RP.offline_trigger_cmd(), "rpm", "offline")
 
     @Slot()
     def cancelOffline(self):
-        self._submit("Annullo l'aggiornamento al riavvio", RP.offline_cancel_cmd(), "rpm", "offline")
+        self._submit(trad("Annullo l'aggiornamento al riavvio"), RP.offline_cancel_cmd(), "rpm", "offline")
 
     @Slot()
     def rebootNow(self):
@@ -742,8 +743,8 @@ class Backend(QObject):
             if err != SENZA_RETE and err:
                 print("AppImage:", err, file=sys.stderr)
             if err and not (gia and err == SENZA_RETE):      # avviso già dato (e magari chiuso): non si ripete
-                self._set_banner(SENZA_RETE + " Le app già in elenco si vedono, ma per installarle serve la connessione." if err == SENZA_RETE
-                                 else "Non riesco a leggere l'elenco delle AppImage: riprova più tardi.")
+                self._set_banner(SENZA_RETE + trad(" Le app già in elenco si vedono, ma per installarle serve la connessione.") if err == SENZA_RETE
+                                 else trad("Non riesco a leggere l'elenco delle AppImage: riprova più tardi."))
             self.catalogChanged.emit()
         self._get(AI.FEED_URL, done)
 
@@ -757,7 +758,7 @@ class Backend(QObject):
         def done(data, err):
             self._kde = [dict(it, kind=kind) for it in KS.parse_ocs(data.decode("utf-8", "replace"))] if data else []
             self._kde_loading = False
-            self._kde_error = "" if not err else SENZA_RETE + " Collegati e premi «Riprova»." if err == SENZA_RETE else "KDE Store non risponde: riprova più tardi."
+            self._kde_error = "" if not err else SENZA_RETE + trad(" Collegati e premi «Riprova».") if err == SENZA_RETE else trad("KDE Store non risponde: riprova più tardi.")
             self.kdeChanged.emit()
         self._get(KS.browse_url(kind, query), done)
 
@@ -767,5 +768,5 @@ class Backend(QObject):
         if not it or not (0 <= index < len(it["downloads"])):
             return
         dl = it["downloads"][index]
-        self._submit("Installo %s (%s)" % (it["name"], KS.LABELS.get(kind, kind)),
+        self._submit(trad("Installo %s (%s)") % (it["name"], KS.LABELS.get(kind, kind)),
                      KS.install_cmd(kind, dl["url"], dl["name"]), "file", "kde:" + item_id)

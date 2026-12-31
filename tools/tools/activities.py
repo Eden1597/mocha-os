@@ -5,25 +5,27 @@ import subprocess
 import sys
 
 import core
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 FILE = os.path.join(core.CONF, "attivita.json")
 DEFAULT = {
-    "lavoro": {"nome": "Lavoro", "icona": "folder-documents", "app": ["org.mozilla.firefox", "org.kde.dolphin",
-               "org.kde.okular"], "modo": "concentrazione", "descrizione": "Browser, file e documenti · niente notifiche"},
-    "studio": {"nome": "Studio", "icona": "accessories-dictionary", "app": ["org.kde.okular", "org.mozilla.firefox"],
-               "modo": "concentrazione", "descrizione": "Lettore PDF e browser · niente notifiche"},
-    "serata": {"nome": "Serata", "icona": "media-playback-start", "app": ["org.kde.elisa", "org.telegram.desktop"],
-               "modo": "relax", "descrizione": "Musica e chat · luce calda e calma"},
+    "lavoro": {"nome": trad("Lavoro"), "icona": "folder-documents", "app": ["org.mozilla.firefox", "org.kde.dolphin",
+               "org.kde.okular"], "modo": "concentrazione", "descrizione": trad("Browser, file e documenti · niente notifiche")},
+    "studio": {"nome": trad("Studio"), "icona": "accessories-dictionary", "app": ["org.kde.okular", "org.mozilla.firefox"],
+               "modo": "concentrazione", "descrizione": trad("Lettore PDF e browser · niente notifiche")},
+    "serata": {"nome": trad("Serata"), "icona": "media-playback-start", "app": ["org.kde.elisa", "org.telegram.desktop"],
+               "modo": "relax", "descrizione": trad("Musica e chat · luce calda e calma")},
 }
 MODES = os.path.join(core.HOME, ".local/share/mochaglass-modes/modes.py")
 
 
 VECCHIO_LAVORO = ["org.mozilla.firefox", "org.kde.dolphin", "libreoffice-writer"]      # la scelta di serie di prima
 # che cosa è un'app, in una parola: la mostra la scheda mentre si apre
-TIPI = (("WebBrowser", "Browser"), ("FileManager", "File"), ("Email", "Posta"), ("InstantMessaging", "Chat"), ("Chat", "Chat"),
-        ("WordProcessor", "Documenti"), ("Viewer", "Documenti"), ("Spreadsheet", "Fogli"), ("Presentation", "Presentazioni"),
-        ("Calendar", "Calendario"), ("TerminalEmulator", "Terminale"), ("IDE", "Codice"), ("TextEditor", "Testi"),
-        ("Music", "Musica"), ("Player", "Musica"), ("Graphics", "Immagini"), ("Game", "Giochi"))
+TIPI = (("WebBrowser", trad("Browser")), ("FileManager", trad("File")), ("Email", trad("Posta")), ("InstantMessaging", "Chat"), ("Chat", "Chat"),
+        ("WordProcessor", trad("Documenti")), ("Viewer", trad("Documenti")), ("Spreadsheet", trad("Fogli")), ("Presentation", trad("Presentazioni")),
+        ("Calendar", trad("Calendario")), ("TerminalEmulator", trad("Terminale")), ("IDE", trad("Codice")), ("TextEditor", trad("Testi")),
+        ("Music", trad("Musica")), ("Player", trad("Musica")), ("Graphics", trad("Immagini")), ("Game", trad("Giochi")))
 
 
 def tipo(categorie, nome):
@@ -68,7 +70,7 @@ def start(key, avviso=True):
         subprocess.Popen(["kioclient", "exec", sessions.desktop_path(app) or app + ".desktop"] if "/" not in app
                          else [app], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     if avviso:
-        core.osd("Attività: " + a.get("nome", key), a.get("icona", "preferences-activities"))
+        core.osd(trad("Attività: ") + a.get("nome", key), a.get("icona", "preferences-activities"))
     if modo:
         try:
             modo.wait(30)

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
+import "Lingua.js" as Lingua
 
 // L'intestazione di tutte le finestre: icona 48, titolo 28, una riga che dice lo stato, azioni e X sulla stessa linea.
 // I pulsanti messi dentro Testata { } finiscono fra il titolo e la X.
@@ -31,7 +32,7 @@ RowLayout {
         border.width: activeFocus ? 2 : 0; border.color: Theme.accent
         Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
         activeFocusOnTab: visible
-        Accessible.role: Accessible.Button; Accessible.name: "Torna a " + t.ritorno; Accessible.onPressAction: vai()
+        Accessible.role: Accessible.Button; Accessible.name: Lingua.t("Torna a %1", t.ritorno); Accessible.onPressAction: vai()
         Keys.onReturnPressed: vai(); Keys.onSpacePressed: vai()
         Repeater { model: [-45, 45]
             Rectangle { required property real modelData

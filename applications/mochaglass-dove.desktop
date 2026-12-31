@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Dove eravamo
-Keywords=cronologia;recenti;linea del tempo;sessioni;riprendi;
-Comment=La linea del tempo di app, file e musica: riapri da dove eri
+Name=Where was I
+Name[it]=Dove eravamo
+Name[es]=Dónde lo dejé
+Name[de]=Wo war ich
+Name[fr]=Où en étais-je
+Name[pt_BR]=Onde eu parei
+Keywords=history;recent;timeline;sessions;resume;
+Keywords[it]=cronologia;recenti;linea del tempo;sessioni;riprendi;
+Keywords[es]=historial;recientes;línea de tiempo;sesiones;reanudar;
+Keywords[de]=verlauf;zuletzt;zeitleiste;sitzungen;fortsetzen;
+Keywords[fr]=historique;récents;chronologie;sessions;reprendre;
+Keywords[pt_BR]=histórico;recentes;linha do tempo;sessões;retomar;
+Comment=The timeline of apps, files and music: pick up where you were
+Comment[it]=La linea del tempo di app, file e musica: riapri da dove eri
+Comment[es]=La línea de tiempo de apps, archivos y música: retoma donde estabas
+Comment[de]=Die Zeitleiste von Apps, Dateien und Musik: mach da weiter, wo du warst
+Comment[fr]=La chronologie des applis, fichiers et musiques : reprenez où vous en étiez
+Comment[pt_BR]=A linha do tempo de apps, arquivos e música: volte para onde estava
 Icon=mochaglass-dove
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py dove
 Categories=Utility;Qt;KDE;

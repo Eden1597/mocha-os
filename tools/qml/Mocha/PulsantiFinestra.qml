@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
+import "Lingua.js" as Lingua
 
 // Riduci, ingrandisci, chiudi: gli stessi in tutte le finestre col layout unico. Li mette la Testata.
 RowLayout {
@@ -19,7 +20,7 @@ RowLayout {
         Rectangle { anchors.centerIn: parent; width: t.quadro ? 12 : 13; height: t.quadro ? 12 : 2; radius: t.quadro ? 3 : 1; color: t.quadro ? "transparent" : Theme.text; border.width: t.quadro ? 2 : 0; border.color: Theme.text }
         Tocca { id: tm; nome: t.nome; anchors.fill: parent; onClicked: t.premuto() }
     }
-    Tondo { nome: "Riduci"; onPremuto: p.Window.window.showMinimized() }
-    Tondo { nome: p.piena ? "Rimpicciolisci" : "Ingrandisci"; quadro: true; onPremuto: p.piena ? p.Window.window.showNormal() : p.Window.window.showMaximized() }
+    Tondo { nome: Lingua.t("Riduci"); onPremuto: p.Window.window.showMinimized() }
+    Tondo { nome: p.piena ? Lingua.t("Rimpicciolisci") : Lingua.t("Ingrandisci"); quadro: true; onPremuto: p.piena ? p.Window.window.showNormal() : p.Window.window.showMaximized() }
     Chiudi { onClicked: p.chiudi() }
 }

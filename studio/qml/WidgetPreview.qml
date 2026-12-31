@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import org.kde.kirigami as Kirigami
+import "Lingua.js" as Lingua
 
 // Anteprima dei widget del desktop: tre widget finti sullo sfondo vero, disegnati con le stesse
 // regole di mochaglass-widgets/common/Card.qml (stile, trasparenza, angoli, ombra, eccezioni).
@@ -39,7 +40,7 @@ Item {
                     Kirigami.Icon { source: "weather-few-clouds"; implicitWidth: 44; implicitHeight: 44 }
                     ColumnLayout { spacing: 0
                         Text { text: "8°"; color: "#cdd6f4"; font.pixelSize: 30; font.weight: Font.Bold }
-                        Text { text: "Nuvoloso"; color: "#a6adc8"; font.pixelSize: 12; elide: Text.ElideRight; Layout.fillWidth: true } } } }
+                        Text { text: Lingua.t("Nuvoloso"); color: "#a6adc8"; font.pixelSize: 12; elide: Text.ElideRight; Layout.fillWidth: true } } } }
             // Musica
             Card { key: "music"; Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: root.height * 0.36
                 RowLayout { anchors.fill: parent; spacing: 10
@@ -53,9 +54,9 @@ Item {
             // Sistema
             Card { key: "system"; Layout.columnSpan: 2; Layout.fillWidth: true; Layout.fillHeight: true
                 RowLayout { anchors.fill: parent; spacing: 14
-                    Repeater { model: [["Processore", 0.12], ["Memoria", 0.35], ["Disco", 0.12], ["Temperatura", 0.39]]
+                    Repeater { model: [[Lingua.t("Processore"), 0.12], [Lingua.t("Memoria"), 0.35], [Lingua.t("Disco"), 0.12], [Lingua.t("Temperatura"), 0.39]]
                         ColumnLayout { required property var modelData; Layout.fillWidth: true; spacing: 4
-                            Text { text: Math.round(modelData[1] * 100) + (modelData[0] === "Temperatura" ? "°" : "%"); color: "#cdd6f4"; font.pixelSize: 20; font.weight: Font.Bold }
+                            Text { text: Math.round(modelData[1] * 100) + (modelData[0] === Lingua.t("Temperatura") ? "°" : "%"); color: "#cdd6f4"; font.pixelSize: 20; font.weight: Font.Bold }
                             Rectangle { Layout.fillWidth: true; implicitHeight: 4; radius: 2; color: Qt.rgba(1, 1, 1, 0.15)
                                 Rectangle { width: parent.width * modelData[1]; height: 4; radius: 2; color: root.acc } }
                             Text { text: modelData[0]; color: "#a6adc8"; font.pixelSize: 12 } } } } }

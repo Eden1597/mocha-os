@@ -1,4 +1,5 @@
 import QtQuick
+import "Lingua.js" as Lingua
 
 // La X di tutti gli strumenti: tonda, disegnata (l'icona del tema era un pallino rosso), si accende al passaggio.
 Rectangle {
@@ -12,7 +13,7 @@ Rectangle {
     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
     Behavior on scale { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutCubic } }
     activeFocusOnTab: true
-    Accessible.role: Accessible.Button; Accessible.name: "Chiudi"
+    Accessible.role: Accessible.Button; Accessible.name: Lingua.t("Chiudi")
     // Invio e Spazio premono questo pulsante, anche dove la finestra li usa come scorciatoia
     Keys.onShortcutOverride: e => e.accepted = e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space
     Keys.onReturnPressed: c.clicked()

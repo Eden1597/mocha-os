@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // Quello che un'app chiede a te: con che app aprire un file, un permesso, nome e foto, cosa mostrare dello schermo.
 // Come la password di sistema: schermo velato e scheda al centro. Esc è sempre «no».
@@ -9,7 +10,7 @@ Window {
     id: win
     visible: true
     color: "transparent"
-    title: "Richiesta di un'app"
+    title: Lingua.t("Richiesta di un'app")
     LayerShell.Window.scope: "mochaos-portale"
     LayerShell.Window.wantsToBeOnActiveScreen: true
     LayerShell.Window.layer: LayerShell.Window.LayerOverlay
@@ -20,7 +21,7 @@ Window {
 
     readonly property var d: api.dati
     readonly property string tipo: d.tipo
-    readonly property string chi: d.chi || "Un'app"
+    readonly property string chi: d.chi || Lingua.t("Un'app")
     property bool aperta: false
 
     Component.onCompleted: { Theme.accent = api.accento(); api.avvia(); aperta = true; corpo.forceActiveFocus() }
@@ -86,11 +87,11 @@ Window {
                       name: win.d.icona_app || win.d.icona || "dialog-question" }
             }
             Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; size: 20; display: true; font.weight: Font.Bold; maximumLineCount: 4; elide: Text.ElideRight; textFormat: Text.PlainText
-                  text: p.utente ? win.chi + " può vedere chi sei?" : win.d.titolo }
+                  text: p.utente ? Lingua.t("%1 può vedere chi sei?", win.chi) : win.d.titolo }
             Txt { Layout.fillWidth: true; maximumLineCount: 5; elide: Text.ElideRight; visible: text !== ""; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; size: 14; alpha: 0.75; textFormat: Text.PlainText
-                  text: p.utente ? "Riceverà il tuo nome, «" + win.d.nome + "», il nome utente «" + win.d.utente + "»" + (win.d.foto ? " e la tua foto." : ".") : win.d.sotto }
+                  text: p.utente ? (win.d.foto ? Lingua.t("Riceverà il tuo nome, «%1», il nome utente «%2» e la tua foto.", win.d.nome, win.d.utente) : Lingua.t("Riceverà il tuo nome, «%1», il nome utente «%2».", win.d.nome, win.d.utente)) : win.d.sotto }
             Txt { Layout.fillWidth: true; maximumLineCount: 5; elide: Text.ElideRight; visible: text !== ""; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; size: 13; alpha: 0.72; textFormat: Text.PlainText
-                  text: p.utente ? (win.d.motivo ? "Motivo: " + win.d.motivo : "") : win.d.corpo }
+                  text: p.utente ? (win.d.motivo ? Lingua.t("Motivo: %1", win.d.motivo) : "") : win.d.corpo }
 
             Repeater {
                 model: win.d.scelte || []
@@ -106,8 +107,8 @@ Window {
             }
             RowLayout {
                 Layout.fillWidth: true; Layout.topMargin: 4; spacing: 12
-                Btn { id: nega; Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true; text: win.d.no || "Non ora"; onClicked: win.no() }
-                Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true; primary: true; text: win.d.si || "Consenti"
+                Btn { id: nega; Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true; text: win.d.no || Lingua.t("Non ora"); onClicked: win.no() }
+                Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true; primary: true; text: win.d.si || Lingua.t("Consenti")
                       onClicked: { win.aperta = false; api.concedi(Object.keys(p.valori).map(k => [k, p.valori[k]])) } }
             }
         }
@@ -120,19 +121,19 @@ Window {
             id: w
             spacing: 16
             readonly property bool giusta: win.d.libera ? campo.text !== "" : /^[ -~]{8,63}$|^[0-9a-fA-F]{64}$/.test(campo.text)
-            readonly property string perche: campo.text.length < 8 ? "Almeno 8 caratteri" : campo.text.length > 63 ? "Al massimo 63 caratteri" : "Senza accenti né simboli speciali"
+            readonly property string perche: campo.text.length < 8 ? Lingua.t("Almeno 8 caratteri") : campo.text.length > 63 ? Lingua.t("Al massimo 63 caratteri") : Lingua.t("Senza accenti né simboli speciali")
             function vai() { if (!giusta) return; win.aperta = false; api.password(campo.text); campo.text = "" }
             Ico { Layout.alignment: Qt.AlignHCenter; name: "network-wireless-symbolic"; px: 48; tinta: Theme.accent }
             Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; size: 20; display: true; font.weight: Font.Bold; textFormat: Text.PlainText
-                  text: "Password di «" + win.d.rete + "»" }
+                  text: Lingua.t("Password di «%1»", win.d.rete) }
             Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; size: 14; alpha: 0.75
-                  text: win.d.sbagliata ? "La password non è stata accettata. Riscrivila: di solito è sull'etichetta del router." : "Serve per collegarti. Di solito è sull'etichetta del router." }
-            Campo { id: campo; Layout.fillWidth: true; segreto: true; esempio: "Password"; nome: "Password del Wi-Fi"; onAccettato: w.vai(); Component.onCompleted: prendiFuoco() }
+                  text: win.d.sbagliata ? Lingua.t("La password non è stata accettata. Riscrivila: di solito è sull'etichetta del router.") : Lingua.t("Serve per collegarti. Di solito è sull'etichetta del router.") }
+            Campo { id: campo; Layout.fillWidth: true; segreto: true; esempio: Lingua.t("Password"); nome: Lingua.t("Password del Wi-Fi"); onAccettato: w.vai(); Component.onCompleted: prendiFuoco() }
             Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; size: 12; alpha: 0.72; text: w.perche; opacity: campo.text !== "" && !w.giusta ? 1 : 0 }
             RowLayout {
                 Layout.fillWidth: true; spacing: 12
-                Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true; text: "Annulla"; onClicked: win.no() }
-                Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true; primary: true; text: "Collega"; enabled: w.giusta; opacity: w.giusta ? 1 : 0.45; onClicked: w.vai() }
+                Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true; text: Lingua.t("Annulla"); onClicked: win.no() }
+                Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true; primary: true; text: Lingua.t("Collega"); enabled: w.giusta; opacity: w.giusta ? 1 : 0.45; onClicked: w.vai() }
             }
         }
     }
@@ -149,17 +150,17 @@ Window {
             Component.onCompleted: modo === "scrivi" ? pin.prendiFuoco() : nega.forceActiveFocus()
             Ico { Layout.alignment: Qt.AlignHCenter; name: "network-bluetooth-symbolic"; px: 48; tinta: Theme.accent }
             Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; size: 20; display: true; font.weight: Font.Bold; textFormat: Text.PlainText
-                  text: "Abbina «" + win.d.nome + "»" }
+                  text: Lingua.t("Abbina «%1»", win.d.nome) }
             Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; size: 14; alpha: 0.75
-                  text: k.modo === "conferma" ? "Sull'altro dispositivo c'è lo stesso codice?" : k.modo === "mostra" ? "Scrivi questo codice sull'altro dispositivo e premi Invio."
-                      : "Scrivi il codice del dispositivo. Se non ce l'hai, prova 0000 o 1234." }
+                  text: k.modo === "conferma" ? Lingua.t("Sull'altro dispositivo c'è lo stesso codice?") : k.modo === "mostra" ? Lingua.t("Scrivi questo codice sull'altro dispositivo e premi Invio.")
+                      : Lingua.t("Scrivi il codice del dispositivo. Se non ce l'hai, prova 0000 o 1234.") }
             Txt { visible: k.modo !== "scrivi"; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: win.d.codice || ""; size: 48; display: true; font.weight: Font.Bold
                   font.letterSpacing: 4; font.features: ({ "tnum": 1 }); Accessible.role: Accessible.StaticText; Accessible.name: text.split("").join(" ") }
-            Campo { id: pin; visible: k.modo === "scrivi"; Layout.fillWidth: true; esempio: "Codice"; nome: "Codice di abbinamento"; onAccettato: k.vai() }
+            Campo { id: pin; visible: k.modo === "scrivi"; Layout.fillWidth: true; esempio: Lingua.t("Codice"); nome: Lingua.t("Codice di abbinamento"); onAccettato: k.vai() }
             RowLayout {
                 Layout.fillWidth: true; spacing: 12
-                Btn { id: nega; Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true; text: k.modo === "conferma" ? "No, è diverso" : "Annulla"; onClicked: win.no() }
-                Btn { visible: k.modo !== "mostra"; Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true; primary: true; text: k.modo === "conferma" ? "Sì, è uguale" : "Abbina"
+                Btn { id: nega; Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true; text: k.modo === "conferma" ? Lingua.t("No, è diverso") : Lingua.t("Annulla"); onClicked: win.no() }
+                Btn { visible: k.modo !== "mostra"; Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true; primary: true; text: k.modo === "conferma" ? Lingua.t("Sì, è uguale") : Lingua.t("Abbina")
                       enabled: k.giusto; opacity: k.giusto ? 1 : 0.45; onClicked: k.vai() }
             }
         }
@@ -182,8 +183,8 @@ Window {
             onVociChanged: griglia.currentIndex = 0
             function apri(i) { const v = voci[i]; if (!v) return; win.aperta = false; api.apri(v.id, sempre) }
 
-            Testa { titolo: "Apri con"; sotto: win.d.file ? "«" + win.d.file + "»" : "" }
-            Campo { id: cerca; Layout.fillWidth: true; esempio: "Cerca un'app"; onTextChanged: a.filtro = text
+            Testa { titolo: Lingua.t("Apri con"); sotto: win.d.file ? "«" + win.d.file + "»" : "" }
+            Campo { id: cerca; Layout.fillWidth: true; esempio: Lingua.t("Cerca un'app"); onTextChanged: a.filtro = text
                     Component.onCompleted: prendiFuoco()
                     onAccettato: a.apri(griglia.currentIndex)
                     Keys.onEscapePressed: if (text !== "") text = ""; else win.no()
@@ -210,22 +211,22 @@ Window {
                         anchors.centerIn: parent; width: parent.width - 12; spacing: 6
                         Ico { anchors.horizontalCenter: parent.horizontalCenter; name: modelData.icona; px: 48 }
                         Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData.nome; size: 13; elide: Text.ElideRight; textFormat: Text.PlainText }
-                        Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; opacity: predefinita ? 1 : 0; text: "di solito"; size: 12; color: Theme.accent }
+                        Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; opacity: predefinita ? 1 : 0; text: Lingua.t("di solito"); size: 12; color: Theme.accent }
                     }
                     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: a.apri(index) }
                 }
-                Txt { anchors.centerIn: parent; visible: a.voci.length === 0; text: "Nessuna app con questo nome."; size: 14; alpha: 0.75 }
+                Txt { anchors.centerIn: parent; visible: a.voci.length === 0; text: Lingua.t("Nessuna app con questo nome."); size: 14; alpha: 0.75 }
             }
             RowLayout {
                 Layout.fillWidth: true; visible: !!win.d.mime; spacing: 12
-                Txt { Layout.fillWidth: true; text: "Usa sempre l'app che scelgo"; size: 14 }
-                Interruttore { on: a.sempre; nome: "Usa sempre l'app che scelgo"; onToggled: v => a.sempre = v }
+                Txt { Layout.fillWidth: true; text: Lingua.t("Usa sempre l'app che scelgo"); size: 14 }
+                Interruttore { on: a.sempre; nome: Lingua.t("Usa sempre l'app che scelgo"); onToggled: v => a.sempre = v }
             }
             RowLayout {
                 Layout.fillWidth: true; spacing: 12
-                Btn { visible: !a.tutte && a.filtro === ""; activeFocusOnTab: true; text: "Mostra tutte le app"; onClicked: a.tutte = true }
+                Btn { visible: !a.tutte && a.filtro === ""; activeFocusOnTab: true; text: Lingua.t("Mostra tutte le app"); onClicked: a.tutte = true }
                 Item { Layout.fillWidth: true }
-                Btn { activeFocusOnTab: true; text: "Annulla"; onClicked: win.no() }
+                Btn { activeFocusOnTab: true; text: Lingua.t("Annulla"); onClicked: win.no() }
             }
         }
     }
@@ -252,8 +253,8 @@ Window {
                 api.condividi(schermi, finestre.map(i => [win.d.finestre[i].app, win.d.finestre[i].titolo]), ricorda)
             }
 
-            Testa { icona: win.d.icona_app || ""; titolo: "Cosa vuoi mostrare?"
-                    sotto: win.chi + (win.d.molti ? " vedrà solo quello che scegli. Puoi sceglierne più di uno." : " vedrà solo quello che scegli.") }
+            Testa { icona: win.d.icona_app || ""; titolo: Lingua.t("Cosa vuoi mostrare?")
+                    sotto: win.chi + (win.d.molti ? Lingua.t(" vedrà solo quello che scegli. Puoi sceglierne più di uno.") : Lingua.t(" vedrà solo quello che scegli.")) }
 
             RowLayout {
                 id: monitor
@@ -269,7 +270,7 @@ Window {
                         color: scelto ? Theme.alpha(Theme.accent, 0.18) : ms.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.05)
                         border.width: scelto || activeFocus ? 2 : 0; border.color: Theme.accent
                         activeFocusOnTab: true
-                        Accessible.role: win.d.molti ? Accessible.CheckBox : Accessible.RadioButton; Accessible.name: "Schermo " + (index + 1) + ", " + modelData.nome; Accessible.checked: scelto
+                        Accessible.role: win.d.molti ? Accessible.CheckBox : Accessible.RadioButton; Accessible.name: Lingua.t("Schermo %1, %2", index + 1, modelData.nome); Accessible.checked: scelto
                         Keys.onSpacePressed: s.tocca("schermi", modelData.id)
                         Keys.onReturnPressed: { if (scelto) s.vai(); else s.tocca("schermi", modelData.id) }
                         Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
@@ -282,14 +283,14 @@ Window {
                                 Txt { anchors.centerIn: parent; text: index + 1; size: 20; font.weight: Font.Bold; color: scelto ? Theme.crust : Theme.text }
                             }
                             Item { width: 1; height: 2 }
-                            Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: (win.d.schermi || []).length > 1 ? "Schermo " + (index + 1) : "Tutto lo schermo"; size: 14; font.weight: Font.DemiBold }
+                            Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: (win.d.schermi || []).length > 1 ? Lingua.t("Schermo %1", index + 1) : Lingua.t("Tutto lo schermo"); size: 14; font.weight: Font.DemiBold }
                             Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData.nome + " · " + modelData.misure; size: 12; alpha: 0.72; elide: Text.ElideRight; textFormat: Text.PlainText }
                         }
                         MouseArea { id: ms; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: s.tocca("schermi", modelData.id); onDoubleClicked: s.vai() }
                     }
                 }
             }
-            Txt { visible: elenco.visible; text: "Oppure una finestra sola"; size: 16; font.weight: Font.Bold }
+            Txt { visible: elenco.visible; text: Lingua.t("Oppure una finestra sola"); size: 16; font.weight: Font.Bold }
             ListView {
                 id: elenco
                 Layout.fillWidth: true; Layout.fillHeight: true
@@ -322,19 +323,19 @@ Window {
                     }
                     MouseArea { id: mf; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: s.tocca("finestre", index); onDoubleClicked: s.vai() }
                 }
-                Txt { anchors.centerIn: parent; visible: elenco.count === 0; text: "Nessuna finestra aperta."; size: 14; alpha: 0.75 }
+                Txt { anchors.centerIn: parent; visible: elenco.count === 0; text: Lingua.t("Nessuna finestra aperta."); size: 14; alpha: 0.75 }
             }
             RowLayout {
                 Layout.fillWidth: true; visible: !!win.d.ricordabile; spacing: 12
-                Txt { Layout.fillWidth: true; text: "Ricorda la scelta per " + win.chi; size: 14; elide: Text.ElideRight; textFormat: Text.PlainText }
-                Interruttore { on: s.ricorda; nome: "Ricorda la scelta"; onToggled: v => s.ricorda = v }
+                Txt { Layout.fillWidth: true; text: Lingua.t("Ricorda la scelta per %1", win.chi); size: 14; elide: Text.ElideRight; textFormat: Text.PlainText }
+                Interruttore { on: s.ricorda; nome: Lingua.t("Ricorda la scelta"); onToggled: v => s.ricorda = v }
             }
             RowLayout {
                 Layout.fillWidth: true; spacing: 12
-                Btn { activeFocusOnTab: true; text: "Solo una parte…"; onClicked: { win.aperta = false; api.altro() } }
+                Btn { activeFocusOnTab: true; text: Lingua.t("Solo una parte…"); onClicked: { win.aperta = false; api.altro() } }
                 Item { Layout.fillWidth: true }
-                Btn { activeFocusOnTab: true; text: "Annulla"; onClicked: win.no() }
-                Btn { activeFocusOnTab: true; primary: true; text: "Condividi"; opacity: s.pronto ? 1 : 0.45; enabled: s.pronto; onClicked: s.vai() }
+                Btn { activeFocusOnTab: true; text: Lingua.t("Annulla"); onClicked: win.no() }
+                Btn { activeFocusOnTab: true; primary: true; text: Lingua.t("Condividi"); opacity: s.pronto ? 1 : 0.45; enabled: s.pronto; onClicked: s.vai() }
             }
         }
     }

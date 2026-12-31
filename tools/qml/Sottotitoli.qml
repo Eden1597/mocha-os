@@ -2,13 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // Striscia dei sottotitoli: in basso al centro, sopra tutto (anche i video a schermo intero). Non prende mai la tastiera.
 Window {
     id: win
     width: 980; height: 150
     color: "transparent"
-    title: "Sottotitoli dal vivo"
+    title: Lingua.t("Sottotitoli dal vivo")
     LayerShell.Window.scope: "mochaglass-sottotitoli"
     LayerShell.Window.wantsToBeOnActiveScreen: true
     LayerShell.Window.layer: LayerShell.Window.LayerOverlay
@@ -48,8 +49,8 @@ Window {
                 id: testi
                 anchors.centerIn: parent; anchors.horizontalCenterOffset: -14; spacing: 2
                 Txt { visible: win.vuoto; anchors.horizontalCenter: parent.horizontalCenter; size: 14; alpha: 0.65
-                      text: win.st === "manca" ? "Manca il motore della voce. Aprilo da Impostazioni › Mocha AI" : win.st === "errore" ? "Non riesco ad ascoltare il suono del PC"
-                            : win.st === "avvio" ? "Preparo i sottotitoli…" : win.lento ? "In ascolto · su questo PC il testo arriva in ritardo" : "In ascolto…" }
+                      text: win.st === "manca" ? Lingua.t("Manca il motore della voce. Aprilo da Impostazioni › Mocha AI") : win.st === "errore" ? Lingua.t("Non riesco ad ascoltare il suono del PC")
+                            : win.st === "avvio" ? Lingua.t("Preparo i sottotitoli…") : win.lento ? Lingua.t("In ascolto · su questo PC il testo arriva in ritardo") : Lingua.t("In ascolto…") }
                 Txt { visible: win.prima !== ""; width: Math.min(implicitWidth, win.width - 120); anchors.horizontalCenter: parent.horizontalCenter
                       text: win.prima; size: win.ora !== "" ? win.px - 5 : win.px; alpha: win.ora !== "" ? 0.6 : 1
                       wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter; maximumLineCount: win.ora !== "" ? 1 : 3; elide: win.ora !== "" ? Text.ElideLeft : Text.ElideRight }

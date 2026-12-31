@@ -3,6 +3,9 @@
 import json
 import os
 import subprocess
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 CONF = os.path.expanduser("~/.config/mochaglass/icone.json")
 SHAPES = os.path.expanduser("~/.local/share/mochaglass-accent/shapes.py")
@@ -27,4 +30,4 @@ def apply(values, path=CONF, run=subprocess.run):
     if os.environ.get("MOCHA_SCENA"):
         return "ok"                                       # tema in arrivo: le ridisegna accent.sh, una volta sola
     r = run(["python3", SHAPES], capture_output=True, text=True, timeout=180)
-    return "ok" if r.returncode == 0 else "errore: " + (r.stderr or "").strip()[-200:]
+    return "ok" if r.returncode == 0 else trad("errore: ") + (r.stderr or "").strip()[-200:]

@@ -8,6 +8,8 @@ import json
 import os
 import subprocess
 import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 MT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mt.py")
 AGENTE = "/org/mochaos/abbina"
@@ -75,7 +77,7 @@ class Abbina:
             self._chiudi()
             return inv.return_value(None)
         if params.unpack()[0] != self.dispositivo:      # BlueZ può farci agente di tutti: un altro dispositivo non passa di qui
-            return inv.return_dbus_error("org.bluez.Error.Rejected", "Non è il dispositivo che stai abbinando")
+            return inv.return_dbus_error("org.bluez.Error.Rejected", trad("Non è il dispositivo che stai abbinando"))
         d = domanda(metodo, params.unpack())
         if d is None:
             return inv.return_value(None)
@@ -105,7 +107,7 @@ class Abbina:
                 if s.get("no") and buf[0]:              # «Annulla» mentre si aspetta l'altro dispositivo
                     self.bus.call("org.bluez", self.dispositivo, "org.bluez.Device1", "CancelPairing", None, None, self.Gio.DBusCallFlags.NONE, 5000, None, None)
             elif s.get("no"):
-                inv.return_dbus_error("org.bluez.Error.Rejected", "Rifiutato")
+                inv.return_dbus_error("org.bluez.Error.Rejected", trad("Rifiutato"))
             elif metodo == "RequestPinCode":
                 inv.return_value(self.GLib.Variant("(s)", (s["password"],)))
             elif metodo == "RequestPasskey":

@@ -25,6 +25,8 @@ import re
 import subprocess
 import sys
 from zoneinfo import ZoneInfo
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import cartella_sfondi  # noqa: E402
 
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -359,7 +361,7 @@ def nightlight(lat, lon):
 
 def wall_folder():
     w = load(os.path.join(HOME, ".config/mochaglass/wallpapers.json"),
-             {"folder": os.path.join(HOME, "Immagini/Sfondi")})
+             {"folder": cartella_sfondi()})
     d = w["folder"]
     try:
         return sorted(os.path.join(d, n) for n in os.listdir(d)

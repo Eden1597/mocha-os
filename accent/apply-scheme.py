@@ -8,6 +8,8 @@ i colori con l'accento (presi da kdeglobals dopo averlo applicato): nessun istan
 base (lavanda), che le app come Dolphin catturavano per le cartelle. Lo schema originale, quello
 che modifica Mocha Studio, non viene mai riscritto. Con altri schemi applica solo l'accento."""
 import os, re, subprocess, sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 BASE = "CatppuccinMochaGlass"
@@ -67,7 +69,7 @@ def apply(acc, scheme_dir=None, kdeglobals=None, runner=run):
         runner("plasma-apply-colorscheme", "--accent-color", acc)
         return cur
     base = open(base_file).read()
-    name = parse(base).get("General", {}).get("Name", "Catppuccin Mocha OS") + SUFFIX
+    name = parse(base).get("General", {}).get("Name", trad("Catppuccin Mocha OS")) + SUFFIX
     # 1. accento sullo schema attivo, partendo dai colori di base attuali
     if cur in COPIES:
         write(os.path.join(scheme_dir, cur + ".colors"), rewrite(base, name=name))
@@ -83,5 +85,5 @@ def apply(acc, scheme_dir=None, kdeglobals=None, runner=run):
 if __name__ == "__main__":
     a = sys.argv[1]
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", a):
-        sys.exit("colore non valido: " + a)
+        sys.exit(trad("colore non valido: ") + a)
     print(apply(a))

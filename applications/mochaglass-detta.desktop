@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Detta ovunque
-Keywords=detta;dettatura;voce;microfono;scrivi;parla;
-Comment=Parli e il testo compare dove stai scrivendo
+Name=Dictate anywhere
+Name[it]=Detta ovunque
+Name[es]=Dicta donde quieras
+Name[de]=Überall diktieren
+Name[fr]=Dicter partout
+Name[pt_BR]=Ditar em qualquer lugar
+Keywords=dictate;dictation;voice;microphone;write;speak;
+Keywords[it]=detta;dettatura;voce;microfono;scrivi;parla;
+Keywords[es]=dictar;dictado;voz;micrófono;escribir;hablar;
+Keywords[de]=diktieren;diktat;stimme;mikrofon;schreiben;sprechen;
+Keywords[fr]=dicter;dictée;voix;micro;écrire;parler;
+Keywords[pt_BR]=ditar;ditado;voz;microfone;escrever;falar;
+Comment=Speak and the text appears where you're typing
+Comment[it]=Parli e il testo compare dove stai scrivendo
+Comment[es]=Hablas y el texto aparece donde estás escribiendo
+Comment[de]=Du sprichst und der Text erscheint dort, wo du schreibst
+Comment[fr]=Vous parlez et le texte apparaît là où vous écrivez
+Comment[pt_BR]=Você fala e o texto aparece onde está escrevendo
 Icon=mochaglass-detta
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py detta
 Categories=Utility;

@@ -1,7 +1,17 @@
 [Desktop Entry]
 Type=Application
-Name=Scorciatoie da tastiera
-Comment=Mostra tutte le scorciatoie (Windows + /, cioè Windows + Maiusc + 7 sulla tastiera italiana)
+Name=Keyboard shortcuts
+Name[it]=Scorciatoie da tastiera
+Name[es]=Atajos de teclado
+Name[de]=Tastenkürzel
+Name[fr]=Raccourcis clavier
+Name[pt_BR]=Atalhos de teclado
+Comment=Show all shortcuts (Windows + /)
+Comment[it]=Mostra tutte le scorciatoie (Windows + /, cioè Windows + Maiusc + 7 sulla tastiera italiana)
+Comment[es]=Muestra todos los atajos (Windows + /)
+Comment[de]=Alle Tastenkürzel zeigen (Windows + /)
+Comment[fr]=Affiche tous les raccourcis (Windows + /)
+Comment[pt_BR]=Mostra todos os atalhos (Windows + /)
 Icon=preferences-desktop-keyboard-shortcut
 Exec=@MOCHAOS_HOME@/.local/share/mochaglass-tools/attiva.sh org.cristiano.mgkeys
 NoDisplay=true

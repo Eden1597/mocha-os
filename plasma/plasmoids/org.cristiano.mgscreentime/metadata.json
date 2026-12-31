@@ -1,15 +1,31 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "System Information",
-    "Description": "Quanto usi ogni app oggi, ad anello, a vetro",
-    "Icon": "preferences-system-time",
-    "Id": "org.cristiano.mgscreentime",
-    "Name": "Tempo d'uso (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later",
-    "FormFactors": ["desktop"]
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "How much you use each app today, as a glass ring",
+        "Description[it]": "Quanto usi ogni app oggi, ad anello, a vetro",
+        "Description[es]": "Cuánto usas cada app hoy, en un anillo de cristal",
+        "Description[de]": "Wie viel du heute jede App nutzt, als Ring aus Glas",
+        "Description[fr]": "Combien vous utilisez chaque appli aujourd'hui, en anneau de verre",
+        "Description[pt_BR]": "Quanto você usa cada app hoje, em um anel de vidro",
+        "Icon": "preferences-system-time",
+        "Id": "org.cristiano.mgscreentime",
+        "Name": "Screen time (Mocha OS)",
+        "Name[it]": "Tempo d'uso (Mocha OS)",
+        "Name[es]": "Tiempo de uso (Mocha OS)",
+        "Name[de]": "Nutzungszeit (Mocha OS)",
+        "Name[fr]": "Temps d'utilisation (Mocha OS)",
+        "Name[pt_BR]": "Tempo de uso (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later",
+        "FormFactors": [
+            "desktop"
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

@@ -12,6 +12,9 @@ import tempfile
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import core
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 SPIE = re.compile(r"^(utm_\w+|fbclid|gclid|dclid|msclkid|igshid|igsh|mc_eid|mc_cid|si|ref_src|ref_url|_hsenc|_hsmi|yclid|twclid|ttclid)$", re.I)
 CORTE = {"di", "a", "da", "in", "con", "su", "per", "tra", "fra", "il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "e", "o", "del",
@@ -141,52 +144,52 @@ def forme(testo, formattato=False, file=(), misura=None):
             visti.add(t)
             out.append(dict({"nome": nome, "testo": t, "icona": icona}, **altro))
     if file:
-        agg("Percorso", "\n".join(file), "folder")
-        agg("Solo il nome", "\n".join(os.path.basename(f.rstrip("/")) for f in file), "tag")
-        agg("Percorso tra virgolette", " ".join("'%s'" % f.replace("'", "'\\''") for f in file), "utilities-terminal")
+        agg(trad("Percorso"), "\n".join(file), "folder")
+        agg(trad("Solo il nome"), "\n".join(os.path.basename(f.rstrip("/")) for f in file), "tag")
+        agg(trad("Percorso tra virgolette"), " ".join("'%s'" % f.replace("'", "'\\''") for f in file), "utilities-terminal")
         return out
     t = testo.strip()
     if not t:
         return out
     if formattato:
-        agg("Senza formattazione", testo, "edit-paste-symbolic")
+        agg(trad("Senza formattazione"), testo, "edit-paste-symbolic")
     if re.fullmatch(r"https?://\S+", t):
-        agg("Link pulito", link_pulito(t), "edit-clear-history")
-        agg("Solo il sito", re.sub(r"^www\.", "", urlsplit(t).netloc), "internet-services")
-        agg("Link Markdown", "[%s](%s)" % (re.sub(r"^www\.", "", urlsplit(t).netloc), link_pulito(t)), "insert-link")
+        agg(trad("Link pulito"), link_pulito(t), "edit-clear-history")
+        agg(trad("Solo il sito"), re.sub(r"^www\.", "", urlsplit(t).netloc), "internet-services")
+        agg(trad("Link Markdown"), "[%s](%s)" % (re.sub(r"^www\.", "", urlsplit(t).netloc), link_pulito(t)), "insert-link")
         return out
     if misura:
-        agg("Convertito", misura, "accessories-calculator")
+        agg(trad("Convertito"), misura, "accessories-calculator")
     if t[0] in "{[":
         try:
             d = json.loads(t)
-            agg("JSON ordinato", json.dumps(d, indent=2, ensure_ascii=False), "code-context")
-            agg("JSON su una riga", json.dumps(d, ensure_ascii=False, separators=(",", ":")), "format-justify-left")
+            agg(trad("JSON ordinato"), json.dumps(d, indent=2, ensure_ascii=False), "code-context")
+            agg(trad("JSON su una riga"), json.dumps(d, ensure_ascii=False, separators=(",", ":")), "format-justify-left")
             return out
         except ValueError:
             pass
     r = righe_piene(testo)
     tit, v = voci(testo)
     if v:                                                # «farina 200 g, uova 2»: ogni voce col suo valore
-        agg("Elenco", "\n".join(([tit] if tit else []) + ["• %s %s" % x for x in v]), "format-list-unordered", html=html_elenco(("%s %s" % x for x in v), tit))
-        agg("Tabella", "\n".join(([tit] if tit else []) + ["%s\t%s" % x for x in v]), "table", html=html_tabella(v, tit),
+        agg(trad("Elenco"), "\n".join(([tit] if tit else []) + ["• %s %s" % x for x in v]), "format-list-unordered", html=html_elenco(("%s %s" % x for x in v), tit))
+        agg(trad("Tabella"), "\n".join(([tit] if tit else []) + ["%s\t%s" % x for x in v]), "table", html=html_tabella(v, tit),
             anteprima=" ⏎ ".join("%s | %s" % x for x in v))
     md = tabella(testo)
     if md:
         celle = [[c.strip() for c in x.split("\t")] for x in testo.strip("\n").splitlines() if x.strip()]
         if not formattato:                               # da Calc e dai siti arriva già come tabella
-            agg("Tabella", testo.strip("\n"), "table", html=html_tabella(celle), anteprima=" ⏎ ".join(" | ".join(x) for x in celle))
-        agg("Tabella Markdown", md, "table")
-    agg("Tutto su una riga" if len(r) > 1 else "Senza spazi in più", una_riga(testo), "format-justify-left")
+            agg(trad("Tabella"), testo.strip("\n"), "table", html=html_tabella(celle), anteprima=" ⏎ ".join(" | ".join(x) for x in celle))
+        agg(trad("Tabella Markdown"), md, "table")
+    agg(trad("Tutto su una riga") if len(r) > 1 else trad("Senza spazi in più"), una_riga(testo), "format-justify-left")
     if len(r) > 1 and not v:
         x = [re.sub(r"^([-*•·]|\d+[.)])\s+", "", y) for y in r]
-        agg("Elenco", "\n".join("• " + y for y in x), "format-list-unordered", html=html_elenco(x))
+        agg(trad("Elenco"), "\n".join("• " + y for y in x), "format-list-unordered", html=html_elenco(x))
     if re.search(r"[^\W\d_]", t):
-        agg("MAIUSCOLE", testo.upper(), "format-text-uppercase")
-        agg("minuscole", testo.lower(), "format-text-lowercase")
-        agg("Prima lettera maiuscola", frase(testo), "format-text-capitalize")
+        agg(trad("MAIUSCOLE"), testo.upper(), "format-text-uppercase")
+        agg(trad("minuscole"), testo.lower(), "format-text-lowercase")
+        agg(trad("Prima lettera maiuscola"), frase(testo), "format-text-capitalize")
         if len(t) <= 120 and len(r) == 1:
-            agg("Come Un Titolo", titolo(testo), "draw-text")
+            agg(trad("Come Un Titolo"), titolo(testo), "draw-text")
     return out
 
 
@@ -201,16 +204,16 @@ def leggi():
     from tools import island
     tipi = subprocess.run(["wl-paste", "--list-types"], capture_output=True, text=True, timeout=3).stdout.split()
     if "x-kde-passwordManagerHint" in tipi:
-        return {"tipo": "segreto", "titolo": "È una password", "forme": []}
+        return {"tipo": "segreto", "titolo": trad("È una password"), "forme": []}
     file = island.clipboard_files()
     if file:
-        return {"tipo": "file", "titolo": os.path.basename(file[0]) if len(file) == 1 else "%d file" % len(file), "forme": forme("", file=file)}
+        return {"tipo": "file", "titolo": os.path.basename(file[0]) if len(file) == 1 else trad("%d file") % len(file), "forme": forme("", file=file)}
     testuali = any(t.startswith("text/plain") or t in ("UTF8_STRING", "STRING", "TEXT") for t in tipi)
     if not testuali and any(t.startswith("image/") for t in tipi):
-        return {"tipo": "immagine", "titolo": "Un'immagine", "forme": [{"nome": "Il testo che c'è dentro", "testo": "", "icona": "edit-select-text", "ocr": True}]}
+        return {"tipo": "immagine", "titolo": trad("Un'immagine"), "forme": [{"nome": trad("Il testo che c'è dentro"), "testo": "", "icona": "edit-select-text", "ocr": True}]}
     testo = _wl("--type", "text") if testuali else ""
     if not testo.strip():
-        return {"tipo": "vuoto", "titolo": "Gli appunti sono vuoti", "forme": []}
+        return {"tipo": "vuoto", "titolo": trad("Gli appunti sono vuoti"), "forme": []}
     m = island.misura(testo.strip(), rete=False) if len(testo) < 60 else None
     return {"tipo": "testo", "titolo": " ".join(testo.split())[:80],
             "forme": forme(testo, "text/html" in tipi or "text/rtf" in tipi, misura=(m or {}).get("result", "")), "traduci": len(testo) > 3 and bool(re.search(r"[^\W\d_]{2}", testo))}
@@ -241,7 +244,7 @@ def incolla_ricco(forma):
         if snippets.ctrl_v():
             QTimer.singleShot(900, lambda: (rimetti(), QGuiApplication.quit()))
         else:
-            core.osd("È negli appunti: incollalo con Ctrl+V", "edit-paste")
+            core.osd(trad("È negli appunti: incollalo con Ctrl+V"), "edit-paste")
             QTimer.singleShot(60000, QGuiApplication.quit)     # finché siamo qui gli appunti hanno anche la tabella vera
             QGuiApplication.clipboard().dataChanged.connect(lambda: QGuiApplication.clipboard().ownsClipboard() or QGuiApplication.quit())
     QTimer.singleShot(250, premi)                        # il tempo che la finestra di prima torni attiva
@@ -257,7 +260,7 @@ def incolla_forma(d, i):
     if t:
         snippets.paste(t)
     else:
-        core.osd("Qui non trovo testo", "dialog-warning")
+        core.osd(trad("Qui non trovo testo"), "dialog-warning")
 
 
 def main(cmd, args):
@@ -270,7 +273,7 @@ def main(cmd, args):
         def dati(self):
             v = [{"nome": f["nome"], "icona": f["icona"], "anteprima": (f.get("anteprima") or " ⏎ ".join(f["testo"].split("\n")))[:140]} for f in d["forme"]]
             if d.get("traduci"):
-                v.append({"nome": "Traduci", "testo": "", "icona": "translate", "anteprima": "Apre Mocha AI", "ai": True})
+                v.append({"nome": trad("Traduci"), "testo": "", "icona": "translate", "anteprima": trad("Apre Mocha AI"), "ai": True})
             return {"titolo": d["titolo"], "tipo": d["tipo"], "forme": v}
 
         @Slot(int, result=bool)

@@ -12,6 +12,8 @@ c'e' un cielo il sole diventa luna e compaiono le stelle. Cosi' il passaggio e' 
   colorazioni.py crea SFONDO COLORE [giorno|notte] [normale|esteso|verticale] [CARTELLA]   stampa il file creato
 """
 import hashlib, math, os, re, subprocess, sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 ORIGINALI = os.path.join(HOME, ".local/share/mochaglass-sfondi")
@@ -224,7 +226,7 @@ def stelle(file, src):
             p.drawEllipse(QPointF(x * w, y * h), max(.6, r * lato), max(.6, r * lato))
     p.end()
     if not img.save(file, "JPG", 94):
-        raise OSError("non riesco a scrivere " + file)
+        raise OSError(trad("non riesco a scrivere ") + file)
 
 
 def pubblica(tmp, dst):
@@ -242,10 +244,10 @@ def crea(nome, colore="originale", momento="", formato="normale", cartella=ORIGI
     """File dello sfondo nella colorazione e nel momento chiesti ("" = quello dell'originale).
     Quando coincide con l'originale non si copia niente: si usa il file com'e'."""
     if colore not in COLORI or formato not in FORMATI or momento not in ("", "giorno", "notte"):
-        raise ValueError("colorazione, momento o formato sconosciuto: %s, %s, %s" % (colore, momento, formato))
+        raise ValueError(trad("colorazione, momento o formato sconosciuto: %s, %s, %s") % (colore, momento, formato))
     src = sorgente(nome, formato, cartella)
     if not src:
-        raise FileNotFoundError("sfondo non trovato: %s (%s)" % (nome, formato))
+        raise FileNotFoundError(trad("sfondo non trovato: %s (%s)") % (nome, formato))
     _, tinta, forza = COLORI[colore]
     suo, curva, extra = LUCI.get(nome, ("", None, {}))
     cambia = bool(momento and suo and momento != suo)
@@ -280,8 +282,8 @@ def crea(nome, colore="originale", momento="", formato="normale", cartella=ORIGI
 
 def main(a):
     if a[:1] == ["elenco"]:
-        print("Sfondi: " + ", ".join(sfondi()))
-        print("Colorazioni: " + ", ".join(COLORI))
+        print(trad("Sfondi: ") + ", ".join(sfondi()))
+        print(trad("Colorazioni: ") + ", ".join(COLORI))
         return 0
     if a[:1] == ["crea"] and len(a) >= 3:
         formato = next((x for x in a[3:] if x in FORMATI), "normale")
@@ -289,7 +291,7 @@ def main(a):
             print(crea(a[1], a[2], next((x for x in a[3:] if x in ("giorno", "notte")), ""), formato,
                        uscita=next((x for x in a[3:] if x.startswith("/")), USCITA)))
         except (ValueError, OSError, subprocess.CalledProcessError) as e:
-            print("Non riesco a creare lo sfondo: %s" % e, file=sys.stderr)
+            print(trad("Non riesco a creare lo sfondo: %s") % e, file=sys.stderr)
             return 1
         return 0
     print(__doc__)

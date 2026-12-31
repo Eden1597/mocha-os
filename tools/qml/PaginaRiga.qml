@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // Una riga di Pagina.qml. Sta in un file suo perché i dettagli di una voce sono altre righe uguali.
 ColumnLayout {
@@ -20,7 +21,7 @@ ColumnLayout {
         id: ts
         property var a: ({})
         property bool chiede: false
-        text: chiede ? "Sicuro?" : a.testo || ""
+        text: chiede ? Lingua.t("Sicuro?") : a.testo || ""
         danger: !!a.pericolo; primary: (chiede && !!a.pericolo) || (!!a.scelto && !chiede)
         enabled: r.madre.lavoro === ""; opacity: enabled ? 1 : 0.45
         activeFocusOnTab: true
@@ -38,7 +39,7 @@ ColumnLayout {
         Rectangle { anchors.fill: parent; anchors.leftMargin: -10; anchors.rightMargin: -10; radius: 12; visible: tutta.enabled
                     color: tutta.containsMouse || tutta.activeFocus ? Qt.rgba(1, 1, 1, 0.05) : "transparent"; Behavior on color { ColorAnimation { duration: Theme.ms(120) } } }
         MouseArea { id: tutta; anchors.fill: parent; enabled: r.dettagli.length > 0; hoverEnabled: enabled; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    activeFocusOnTab: enabled; Accessible.role: Accessible.Button; Accessible.name: (r.d.titolo || "") + ", dettagli"; Keys.onReturnPressed: r.madre.apri(r.d.id); Keys.onSpacePressed: r.madre.apri(r.d.id)
+                    activeFocusOnTab: enabled; Accessible.role: Accessible.Button; Accessible.name: Lingua.t("%1, dettagli", r.d.titolo || ""); Keys.onReturnPressed: r.madre.apri(r.d.id); Keys.onSpacePressed: r.madre.apri(r.d.id)
                     onClicked: r.madre.apri(r.d.id) }
         RowLayout {
             id: contenuto
@@ -48,7 +49,7 @@ ColumnLayout {
             ColumnLayout {
                 Layout.fillWidth: true; Layout.minimumWidth: 120; spacing: 2
                 Txt { Layout.fillWidth: true; text: r.d.titolo || ""; size: 14; font.weight: r.dentro ? Font.Normal : Font.DemiBold; wrapMode: Text.Wrap; maximumLineCount: 2; textFormat: Text.PlainText }
-                Txt { Layout.fillWidth: true; visible: text !== ""; text: r.chiede ? r.d.conferma : r.avvertenza !== "" ? r.avvertenza : r.aspetta ? "Un momento…" : r.d.sotto || ""; size: 12; alpha: 0.6; wrapMode: Text.Wrap; textFormat: Text.PlainText
+                Txt { Layout.fillWidth: true; visible: text !== ""; text: r.chiede ? r.d.conferma : r.avvertenza !== "" ? r.avvertenza : r.aspetta ? Lingua.t("Un momento…") : r.d.sotto || ""; size: 12; alpha: 0.6; wrapMode: Text.Wrap; textFormat: Text.PlainText
                       Binding on color { when: r.chiede || r.avvertenza !== ""; value: Theme.peach } }
             }
             Loader {
@@ -102,7 +103,7 @@ ColumnLayout {
             Cursore { id: cu; nome: r.d.titolo; Layout.fillWidth: true; Layout.minimumWidth: 80; Layout.preferredWidth: 220; Layout.maximumWidth: 220; valore: Number(r.d.valore) || 0; min: r.d.min || 0; max: r.d.max || 100; passo: r.d.passo || 1
                       onScelto: v => api.fai(r.d.id, JSON.stringify(v)) }
             Txt { Layout.preferredWidth: 92; horizontalAlignment: Text.AlignRight; size: 13; font.features: { "tnum": 1 }
-                  text: Number(cu.mostrato).toLocaleString(Qt.locale("it_IT"), "f", cu.mostrato % 1 ? 1 : 0) + (r.d.unita || "") } } }
+                  text: Number(cu.mostrato).toLocaleString(Qt.locale(Lingua.regione), "f", cu.mostrato % 1 ? 1 : 0) + (r.d.unita || "") } } }
     Component { id: cTesto
         RowLayout { id: ct; spacing: 8
             readonly property string iniziale: r.d.valore || ""
@@ -116,12 +117,12 @@ ColumnLayout {
             Connections { target: api; enabled: ct.mio; function onAvviso(t, bene) { ct.mio = false; if (bene && ct.iniziale === "") campo.text = "" } }     // una password salvata non resta scritta
             function salva() { if (campo.text === iniziale || r.madre.lavoro !== "") return; mio = true; r.madre.scrive = false; api.fai(r.d.id, JSON.stringify(campo.text)) }
             Campo { id: campo; nome: r.d.titolo; esempio: r.d.esempio || ""; segreto: !!r.d.segreto; Layout.fillWidth: true; Layout.minimumWidth: 120; Layout.preferredWidth: 230; Layout.maximumWidth: 230; onTextChanged: ct.diverso = text !== ct.iniziale; onAccettato: ct.salva(); onScriveChanged: r.madre.scrive = scrive }
-            Btn { visible: ct.diverso; activeFocusOnTab: true; text: r.d.bottone || "Salva"; primary: true; enabled: r.madre.lavoro === ""; opacity: enabled ? 1 : 0.45; onClicked: ct.salva() } } }
+            Btn { visible: ct.diverso; activeFocusOnTab: true; text: r.d.bottone || Lingua.t("Salva"); primary: true; enabled: r.madre.lavoro === ""; opacity: enabled ? 1 : 0.45; onClicked: ct.salva() } } }
     Component { id: cInfo
         RowLayout { spacing: 8
             Txt { Layout.fillWidth: true; Layout.maximumWidth: 420; text: r.d.valore || ""; size: 14; alpha: 0.75; horizontalAlignment: Text.AlignRight; wrapMode: Text.Wrap; textFormat: Text.PlainText
                   Binding on color { when: !!r.d.allarme || !!r.d.buono; value: r.d.allarme ? Theme.red : Theme.green } }
-            Btn { visible: !!r.d.copia; activeFocusOnTab: true; text: "Copia"; onClicked: api.copia(r.d.valore) } } }
+            Btn { visible: !!r.d.copia; activeFocusOnTab: true; text: Lingua.t("Copia"); onClicked: api.copia(r.d.valore) } } }
     Component { id: cTasti                       // una scorciatoia: clic e si premono i tasti
         Rectangle {
             id: tk
@@ -144,7 +145,7 @@ ColumnLayout {
                 if (e.key === Qt.Key_Escape && e.modifiers === Qt.NoModifier) return
                 api.fai(r.d.id, JSON.stringify({ key: e.key, mod: e.modifiers }))
             }
-            Txt { id: testo; anchors.centerIn: parent; text: tk.ascolta ? "Premi i tasti…" : r.d.valore || ""; size: 13; font.weight: Font.DemiBold; alpha: r.d.valore === "Nessuna" && !tk.ascolta ? 0.6 : 1 }
+            Txt { id: testo; anchors.centerIn: parent; text: tk.ascolta ? Lingua.t("Premi i tasti…") : r.d.valore || ""; size: 13; font.weight: Font.DemiBold; alpha: r.d.valore === Lingua.t("Nessuna") && !tk.ascolta ? 0.6 : 1 }
             MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tk.ascolta ? tk.finisci() : tk.comincia() }
         } }
 }

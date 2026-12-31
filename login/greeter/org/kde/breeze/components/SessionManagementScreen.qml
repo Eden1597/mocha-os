@@ -11,6 +11,7 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "MochaStyleData.js" as MS
+import "Lingua.js" as Lingua
 
 FocusScope {
     id: root
@@ -146,7 +147,8 @@ FocusScope {
                 c.selectionColor = Qt.alpha(root.accento, 0.45)
                 if ((root.ms.pw_textSize ?? 0) > 0) c.font.pointSize = root.ms.pw_textSize
                 if ((root.ms.pw_width ?? 0) > 0 && c.Layout) c.Layout.minimumWidth = root.ms.pw_width
-                if (c.echoMode !== TextInput.Normal && (root.ms.pw_placeholder ?? "") !== "") c.placeholderText = root.ms.pw_placeholder
+                if (c.echoMode !== TextInput.Normal && !["", "Password"].includes(root.ms.pw_placeholder ?? ""))   // «Password» è la scritta di serie: resta quella di KDE, già nella lingua giusta
+                    c.placeholderText = root.ms.pw_placeholder
                 // lo spazio premuto per svegliare la schermata non è il primo carattere della password.
                 // activeFocus: con due monitor l'altra copia riceve il testo già scritto qui e non deve toccarlo
                 if (c.echoMode !== TextInput.Normal)
@@ -225,7 +227,7 @@ FocusScope {
         PlasmaComponents3.Label {
             id: notificationsLabel
             // la frase di KDE non dice che cosa è andato storto: qui come nel blocco schermo
-            text: root.notificationMessage.replace(i18nd("plasma_login", "Login Failed"), "Password sbagliata")
+            text: root.notificationMessage.replace(i18nd("plasma_login", "Login Failed"), Lingua.t("Password sbagliata"))
             font.pointSize: root.misuraTesto
             Layout.maximumWidth: Kirigami.Units.gridUnit * 16
             Layout.alignment: Qt.AlignHCenter

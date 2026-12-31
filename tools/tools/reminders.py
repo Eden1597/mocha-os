@@ -15,6 +15,10 @@ import uuid
 
 import core
 from tools import ripeti
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+import frasi  # noqa: E402
+from lingua import trad  # noqa: E402
 
 FILE = os.path.join(core.CONF, "promemoria.json")
 ICS = os.path.join(core.HOME, ".local/share/apps/korganizer/std.ics")
@@ -88,6 +92,7 @@ def parse(text, now=None):
 def parse_ogni(text, now=None):
     """-> (datetime, cosa, ripetizione o None) oppure None se non c'e' un quando."""
     now = (now or datetime.datetime.now()).replace(second=0, microsecond=0)
+    text = frasi.quando(text)
     t = " " + _plain(text).strip() + " "
     t = re.sub(r"^ (ricordami|ricorda(mi)? di|promemoria|ricordarmi|mi ricordi)\b", " ", t)
     date, hour, minute, rel, quando = None, None, 0, None, ""
@@ -200,7 +205,7 @@ def parse_ogni(text, now=None):
     orig = re.search(re.escape(what).replace(r"\ ", r"\s+"), plain) if what else None
     if orig and len(plain) == len(text):
         what = text[orig.start():orig.end()]
-    what = what[:1].upper() + what[1:] if what else "Promemoria"
+    what = what[:1].upper() + what[1:] if what else trad("Promemoria")
     return when, what, rip or None
 
 
@@ -228,11 +233,11 @@ def senza_evento(cal, uid):
 def add(text):
     r = parse_ogni(text)
     if not r:
-        core.notify("Promemoria: quando?", "Prova con «ricordami domani alle 9 di …» o «tra 20 minuti …».", icon="appointment-new")
+        core.notify(trad("Promemoria: quando?"), trad("Prova con «ricordami domani alle 9 di …» o «tra 20 minuti …»."), icon="appointment-new")
         return None
     when, what, ogni = r
     if when <= datetime.datetime.now():
-        core.notify("Quell'ora è già passata", "Sarebbe stato alle %s. Prova con «domani alle %s»." % ((when.strftime("%H:%M"),) * 2), icon="appointment-new")
+        core.notify(trad("Quell'ora è già passata"), trad("Sarebbe stato alle %s. Prova con «domani alle %s».") % ((when.strftime("%H:%M"),) * 2), icon="appointment-new")
         return None
     uid = "mochaglass-" + uuid.uuid4().hex[:12]
     items = core.load_json(FILE, [])
@@ -250,13 +255,13 @@ def add(text):
         os.replace(ICS + ".tmp", ICS)
     except OSError:
         pass
-    giorno = "oggi" if when.date() == datetime.date.today() else \
-        "domani" if when.date() == datetime.date.today() + datetime.timedelta(days=1) else when.strftime("%d/%m")
+    giorno = trad("oggi") if when.date() == datetime.date.today() else \
+        trad("domani") if when.date() == datetime.date.today() + datetime.timedelta(days=1) else when.strftime(trad("%d/%m"))
     if ogni:
-        core.notify("Promemoria: " + what, "%s alle %s, da %s" % (ogni["detto"][:1].upper() + ogni["detto"][1:], when.strftime("%H:%M"),
-                    giorno if giorno in ("oggi", "domani") else when.strftime("%d/%m")), icon="appointment-new")
+        core.notify(trad("Promemoria: ") + what, trad("%s alle %s, da %s") % (ogni["detto"][:1].upper() + ogni["detto"][1:], when.strftime("%H:%M"),
+                    giorno), icon="appointment-new")
         return when, what
-    core.notify("Promemoria: " + what, "Te lo ricordo %s alle %s" % (giorno, when.strftime("%H:%M")), icon="appointment-new")
+    core.notify(trad("Promemoria: ") + what, trad("Te lo ricordo %s alle %s") % (giorno, when.strftime("%H:%M")), icon="appointment-new")
     return when, what
 
 
@@ -280,7 +285,7 @@ def ferma(rid):
             os.replace(ICS + ".tmp", ICS)
     except OSError:
         pass
-    core.notify("Non si ripete più", it["text"], icon="appointment-new")
+    core.notify(trad("Non si ripete più"), it["text"], icon="appointment-new")
 
 
 def main(cmd, args):
@@ -288,7 +293,7 @@ def main(cmd, args):
         for i in core.load_json(FILE, []):
             if not i.get("done"):
                 print(datetime.datetime.fromtimestamp(i["at"]).strftime("%d/%m %H:%M"),
-                      i["text"] + (" (%s)" % i["ogni"].get("detto", "si ripete") if i.get("ogni") else ""), sep="\t")
+                      i["text"] + (" (%s)" % i["ogni"].get("detto", trad("si ripete")) if i.get("ogni") else ""), sep="\t")
         return 0
     if args[0] == "fatto" and len(args) > 1:
         import time

@@ -6,26 +6,29 @@ import signal
 import time
 
 import core
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 CLK = os.sysconf("SC_CLK_TCK")
 PAGE = os.sysconf("SC_PAGE_SIZE")
 NCPU = os.cpu_count() or 1
 ME = os.getuid()
 NAMES = {  # nomi tecnici -> nomi che si capiscono
-    "firefox": "Firefox", "firefox-bin": "Firefox", "Isolated Web Co": "Firefox (una scheda)", "Web Content": "Firefox (una scheda)",
-    "chrome": "Chrome", "chromium": "Chromium", "steam": "Steam", "steamwebhelper": "Steam (finestra)",
-    "plasmashell": "Scrivania e widget", "plasma-keyboard": "Tastiera su schermo", "kwin_wayland": "Gestore delle finestre", "Xwayland": "App per X11",
-    "baloo_file": "Indicizzazione dei file", "baloo_file_extractor": "Indicizzazione dei file",
-    "packagekitd": "Aggiornamenti", "dnf": "Aggiornamenti", "dnf5": "Aggiornamenti", "flatpak": "Flatpak",
-    "pipewire": "Audio", "wireplumber": "Audio", "pipewire-pulse": "Audio", "kswapd0": "Memoria piena: sposto dati sul disco",
-    "btrfs-transaction": "File system", "systemd-journald": "Registro di sistema", "tracker-miner-fs-3": "Indicizzazione dei file",
-    "akonadi_indexing_agent": "Indicizzazione posta e calendario", "dolphin": "Dolphin", "konsole": "Konsole", "ghostty": "Terminale (Ghostty)",
-    "code": "Visual Studio Code", "electron": "App Electron", "claude": "Claude", "spotify": "Spotify", "telegram-desktop": "Telegram",
-    "python3": "Python", "gamescope": "Gamescope", "wine64-preloader": "Gioco Windows", "wineserver": "Gioco Windows",
-    "kscreenlocker_g": "Schermata di blocco", "blueferry-qt": "Messaggi dell'iPhone", "blueferry": "Messaggi dell'iPhone",
+    "firefox": "Firefox", "firefox-bin": "Firefox", "Isolated Web Co": trad("Firefox (una scheda)"), "Web Content": trad("Firefox (una scheda)"),
+    "chrome": "Chrome", "chromium": "Chromium", "steam": "Steam", "steamwebhelper": trad("Steam (finestra)"),
+    "plasmashell": trad("Scrivania e widget"), "plasma-keyboard": trad("Tastiera su schermo"), "kwin_wayland": trad("Gestore delle finestre"), "Xwayland": trad("App per X11"),
+    "baloo_file": trad("Indicizzazione dei file"), "baloo_file_extractor": trad("Indicizzazione dei file"),
+    "packagekitd": trad("Aggiornamenti"), "dnf": trad("Aggiornamenti"), "dnf5": trad("Aggiornamenti"), "flatpak": "Flatpak",
+    "pipewire": trad("Audio"), "wireplumber": trad("Audio"), "pipewire-pulse": trad("Audio"), "kswapd0": trad("Memoria piena: sposto dati sul disco"),
+    "btrfs-transaction": trad("File system"), "systemd-journald": trad("Registro di sistema"), "tracker-miner-fs-3": trad("Indicizzazione dei file"),
+    "akonadi_indexing_agent": trad("Indicizzazione posta e calendario"), "dolphin": "Dolphin", "konsole": "Konsole", "ghostty": trad("Terminale (Ghostty)"),
+    "code": "Visual Studio Code", "electron": trad("App Electron"), "claude": "Claude", "spotify": "Spotify", "telegram-desktop": "Telegram",
+    "python3": "Python", "gamescope": "Gamescope", "wine64-preloader": trad("Gioco Windows"), "wineserver": trad("Gioco Windows"),
+    "kscreenlocker_g": trad("Schermata di blocco"), "blueferry-qt": trad("Messaggi dell'iPhone"), "blueferry": trad("Messaggi dell'iPhone"),
     "claude-desktop": "Claude", "karere": "Karere (WhatsApp)",
 }
-POSTA = "Posta e calendario"      # Akonadi: una ventina di programmi, ognuno piccolo
+POSTA = trad("Posta e calendario")      # Akonadi: una ventina di programmi, ognuno piccolo
 SYSTEM = {"kwin_wayland", "plasmashell", "Xwayland", "systemd", "pipewire", "wireplumber", "pipewire-pulse", "dbus-broker",
           "kded6", "ksmserver", "kactivitymanage", "mt.py",
           # i nomi dei processi si fermano a 15 lettere. Fermare questi chiuderebbe fuori o toglierebbe password e vassoio
@@ -51,16 +54,16 @@ def nice_name(comm, cmdline):
 def verdict(cpu_pct, mem_used_pct, swap_used_mb, io_mb_s, gpu_pct):
     """La risposta in una frase: cosa rallenta adesso."""
     if mem_used_pct >= 90 or (mem_used_pct >= 80 and swap_used_mb > 1500):
-        return "mem", "La memoria è quasi piena: chiudi qualcosa che non usi"
+        return "mem", trad("La memoria è quasi piena: chiudi qualcosa che non usi")
     if cpu_pct >= 85:
-        return "cpu", "Il processore è al massimo"
+        return "cpu", trad("Il processore è al massimo")
     if io_mb_s >= 120:
-        return "disk", "Il disco sta lavorando molto"
+        return "disk", trad("Il disco sta lavorando molto")
     if gpu_pct is not None and gpu_pct >= 90:
-        return "gpu", "La scheda video è al massimo"
+        return "gpu", trad("La scheda video è al massimo")
     if cpu_pct >= 55:
-        return "cpu", "Il processore è abbastanza impegnato"
-    return "ok", "Il computer è tranquillo"
+        return "cpu", trad("Il processore è abbastanza impegnato")
+    return "ok", trad("Il computer è tranquillo")
 
 
 def group(rows):
@@ -178,7 +181,7 @@ class Sampler:
             g["memText"] = ("%.1f GB" % (g["mem"] / 1e9)).replace(".", ",") if g["mem"] >= 1e9 else "%d MB" % (g["mem"] / 1e6)
             g["ioText"] = "%d MB/s" % (g["io"] / 1e6) if g["io"] >= 1e6 else ""
             g["share"] = min(1.0, g[key] / max(1e-9, sum(x[key] for x in groups)))
-        return {"kind": kind, "verdict": text, "cpu": round(cpu_pct), "mem": round(mem_pct), "memText": ("%.1f su %.1f GB" % (used / 1e9, m.get("MemTotal", 0) / 1e9)).replace(".", ","),
+        return {"kind": kind, "verdict": text, "cpu": round(cpu_pct), "mem": round(mem_pct), "memText": (trad("%.1f su %.1f GB") % (used / 1e9, m.get("MemTotal", 0) / 1e9)).replace(".", ","),
                 "swap": round(swap), "disk": round(io_rate), "gpu": gpu, "apps": groups[:9]}
 
 

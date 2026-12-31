@@ -5,6 +5,10 @@ configurazione JSON di Panel Colorizer di ogni pannello, toccando solo le voci g
 import json
 
 from .common import Skip, js_str, plasma
+import os
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 TOP_TYPES = ("org.cristiano.mochamenu", "org.kde.plasma.digitalclock", "org.cristiano.quicktoggles")
 DOCK_TYPE = "io.github.daydve.fancytasksng"
@@ -113,5 +117,5 @@ def apply(values, run=plasma):
     try:
         out = run(script(values))
     except Skip as e:
-        return "saltato: %s" % e
-    return "ok" if out else "saltato: nessun pannello Mocha OS trovato"
+        return trad("saltato: %s") % e
+    return "ok" if out else trad("saltato: nessun pannello Mocha OS trovato")

@@ -19,6 +19,8 @@ import os
 import pwd
 import subprocess
 import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 PATH = "/org/mochaos/PolicyKit1/AuthenticationAgent"
 XML = """<node><interface name="org.freedesktop.PolicyKit1.AuthenticationAgent">
@@ -80,7 +82,7 @@ def avatar(nome):
 
 def pulisci_prompt(testo):
     t = (testo or "").strip().rstrip(":").strip()
-    return "Password" if t.lower() in ("", "password", "passwort", "mot de passe") else t
+    return trad("Password") if t.lower() in ("", "password", "passwort", "mot de passe") else t
 
 
 # ============================== agente (solo GLib) ==============================
@@ -137,7 +139,7 @@ class Agent:
                 for r in list(self._coda):
                     if r["cookie"] == cookie:
                         self._coda.remove(r)
-                        r["inv"].return_dbus_error("org.freedesktop.PolicyKit1.Error.Cancelled", "Annullata")
+                        r["inv"].return_dbus_error("org.freedesktop.PolicyKit1.Error.Cancelled", trad("Annullata"))
             inv.return_value(None)
         else:
             inv.return_dbus_error("org.freedesktop.DBus.Error.UnknownMethod", metodo)
@@ -149,7 +151,7 @@ class Agent:
         r = self._coda.pop(0)
         uid = scegli_utente(r["identities"])
         if uid is None:
-            r["inv"].return_dbus_error("org.freedesktop.PolicyKit1.Error.Failed", "Nessun utente autorizzato")
+            r["inv"].return_dbus_error("org.freedesktop.PolicyKit1.Error.Failed", trad("Nessun utente autorizzato"))
             return self._prossima()
         p = pwd.getpwuid(uid)
         r.update({"uid": uid, "nome": (p.pw_gecos.split(",")[0] or p.pw_name),
@@ -185,7 +187,7 @@ class Agent:
         if ok:
             self._fine()
         else:
-            self._invia({"cmd": "errore", "testo": "Password sbagliata, riprova."})
+            self._invia({"cmd": "errore", "testo": trad("Password sbagliata, riprova.")})
             self._sessione()            # nuova domanda per lo stesso permesso
 
     def _fine(self, annullata=False):
@@ -198,7 +200,7 @@ class Agent:
                 pass
         if r is not None:
             if annullata:
-                r["inv"].return_dbus_error("org.freedesktop.PolicyKit1.Error.Cancelled", "Annullata")
+                r["inv"].return_dbus_error("org.freedesktop.PolicyKit1.Error.Cancelled", trad("Annullata"))
             else:
                 r["inv"].return_value(None)
         self._invia({"cmd": "chiudi"}, avvia=False)
@@ -286,7 +288,7 @@ def ui_main():
         def __init__(self):
             super().__init__()
             self._d = {}
-            self._prompt = "Password"
+            self._prompt = trad("Password")
             self._info = ""
             self._attesa = False
             self._buf = b""
@@ -346,7 +348,7 @@ def ui_main():
                 self.changed.emit()
                 self.domanda.emit()
             elif c == "chiedi":
-                self._prompt = m.get("prompt") or "Password"
+                self._prompt = m.get("prompt") or trad("Password")
                 self._attesa = True
                 self.changed.emit()
             elif c == "errore":

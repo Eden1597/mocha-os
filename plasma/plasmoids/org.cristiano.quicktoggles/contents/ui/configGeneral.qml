@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
 import QtQuick.Dialogs
+import "Lingua.js" as Lingua
 
 KCM.SimpleKCM {
     property alias cfg_showWifi: wifi.checked
@@ -26,40 +27,40 @@ KCM.SimpleKCM {
     property alias cfg_wallFolder: wdir.text
 
     Kirigami.FormLayout {
-        QQC2.CheckBox { id: wifi; Kirigami.FormData.label: "Toggle:"; text: "Wi‑Fi" }
+        QQC2.CheckBox { id: wifi; Kirigami.FormData.label: Lingua.t("Toggle:"); text: "Wi‑Fi" }
         QQC2.CheckBox { id: bt; text: "Bluetooth" }
-        QQC2.CheckBox { id: dnd; text: "Non disturbare" }
-        QQC2.CheckBox { id: night; text: "Luce notturna" }
+        QQC2.CheckBox { id: dnd; text: Lingua.t("Non disturbare") }
+        QQC2.CheckBox { id: night; text: Lingua.t("Luce notturna") }
         QQC2.CheckBox { id: vpn; text: "VPN" }
-        QQC2.CheckBox { id: profile; text: "Profilo energetico" }
-        QQC2.CheckBox { id: caf; text: "Caffeina (niente sospensione)" }
-        QQC2.CheckBox { id: mic; text: "Microfono" }
-        QQC2.CheckBox { id: pause; text: "Acqua e pause" }
+        QQC2.CheckBox { id: profile; text: Lingua.t("Profilo energetico") }
+        QQC2.CheckBox { id: caf; text: Lingua.t("Caffeina (niente sospensione)") }
+        QQC2.CheckBox { id: mic; text: Lingua.t("Microfono") }
+        QQC2.CheckBox { id: pause; text: Lingua.t("Acqua e pause") }
         Item { Kirigami.FormData.isSection: true }
-        QQC2.CheckBox { id: vol; Kirigami.FormData.label: "Cursori:"; text: "Volume" }
-        QQC2.CheckBox { id: bri; text: "Luminosità monitor" }
+        QQC2.CheckBox { id: vol; Kirigami.FormData.label: Lingua.t("Cursori:"); text: Lingua.t("Volume") }
+        QQC2.CheckBox { id: bri; text: Lingua.t("Luminosità monitor") }
         Item { Kirigami.FormData.isSection: true }
-        QQC2.CheckBox { id: phone; Kirigami.FormData.label: "Telefono:"; text: "Scheda del telefono (batteria, messaggi, schermo, file)" }
-        QQC2.CheckBox { id: act; Kirigami.FormData.label: "In basso:"; text: "Pulsanti azione (screenshot, impostazioni, blocca, spegni)" }
+        QQC2.CheckBox { id: phone; Kirigami.FormData.label: Lingua.t("Telefono:"); text: Lingua.t("Scheda del telefono (batteria, messaggi, schermo, file)") }
+        QQC2.CheckBox { id: act; Kirigami.FormData.label: Lingua.t("In basso:"); text: Lingua.t("Pulsanti azione (screenshot, impostazioni, blocca, spegni)") }
         Item { Kirigami.FormData.isSection: true }
-        QQC2.CheckBox { id: wrot; Kirigami.FormData.label: "Sfondi:"; text: "Cambia sfondo automaticamente (accento, icone e cursore seguono)" }
+        QQC2.CheckBox { id: wrot; Kirigami.FormData.label: Lingua.t("Sfondi:"); text: Lingua.t("Cambia sfondo automaticamente (accento, icone e cursore seguono)") }
         RowLayout {
             enabled: wrot.checked
-            QQC2.Label { text: "Ogni" }
+            QQC2.Label { text: Lingua.t("Ogni") }
             QQC2.SpinBox { id: wmin; from: 1; to: 1440; stepSize: 5; editable: true }
-            QQC2.Label { text: "minuti" }
+            QQC2.Label { text: Lingua.t("minuti") }
         }
         RowLayout {
             Layout.fillWidth: true
-            QQC2.TextField { id: wdir; Layout.fillWidth: true; placeholderText: "~/Immagini/Sfondi" }
-            QQC2.Button { icon.name: "folder-open"; text: "Scegli…"; onClicked: folderDlg.open() }
+            QQC2.TextField { id: wdir; Layout.fillWidth: true; placeholderText: "~/…" }
+            QQC2.Button { icon.name: "folder-open"; text: Lingua.t("Scegli…"); onClicked: folderDlg.open() }
         }
         QQC2.Label {
-            text: "Metti le immagini nella cartella: ognuna esce una volta prima di ripetersi, diversa per ogni monitor."
+            text: Lingua.t("Metti le immagini nella cartella: ognuna esce una volta prima di ripetersi, diversa per ogni monitor.")
             opacity: 0.7; wrapMode: Text.WordWrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 22
         }
         Item { Kirigami.FormData.isSection: true }
-        QQC2.CheckBox { id: sysacc; Kirigami.FormData.label: "Colore attivo:"; text: "Segui l'accento di sistema (dagli sfondi)" }
+        QQC2.CheckBox { id: sysacc; Kirigami.FormData.label: Lingua.t("Colore attivo:"); text: Lingua.t("Segui l'accento di sistema (dagli sfondi)") }
         RowLayout {
             enabled: !sysacc.checked
             Repeater {
@@ -75,7 +76,7 @@ KCM.SimpleKCM {
     }
     FolderDialog {
         id: folderDlg
-        title: "Cartella degli sfondi"
+        title: Lingua.t("Cartella degli sfondi")
         onAccepted: wdir.text = decodeURIComponent(selectedFolder.toString().replace("file://", ""))
     }
 }

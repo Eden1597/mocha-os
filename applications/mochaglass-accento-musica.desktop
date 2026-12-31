@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Accento dalla musica
-Keywords=colore;musica;copertina;accento;tema;
-Comment=Il colore del sistema segue la copertina del brano
+Name=Accent from music
+Name[it]=Accento dalla musica
+Name[es]=Color según la música
+Name[de]=Akzentfarbe aus der Musik
+Name[fr]=Accent selon la musique
+Name[pt_BR]=Cor de destaque da música
+Keywords=color;music;cover;accent;theme;
+Keywords[it]=colore;musica;copertina;accento;tema;
+Keywords[es]=color;música;portada;acento;tema;
+Keywords[de]=farbe;musik;cover;akzent;design;
+Keywords[fr]=couleur;musique;pochette;accent;thème;
+Keywords[pt_BR]=cor;música;capa;destaque;tema;
+Comment=The system color follows the cover of the song
+Comment[it]=Il colore del sistema segue la copertina del brano
+Comment[es]=El color del sistema sigue la portada de la canción
+Comment[de]=Die Systemfarbe folgt dem Cover des Titels
+Comment[fr]=La couleur du système suit la pochette du morceau
+Comment[pt_BR]=A cor do sistema acompanha a capa da música
 Icon=mochaglass-accento-musica
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py accento musica
 Categories=Settings;Qt;KDE;

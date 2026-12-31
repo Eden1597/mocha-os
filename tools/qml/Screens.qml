@@ -2,13 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // Al centro: 4 disposizioni degli schermi, e sotto la TV senza cavo. Frecce + Invio, oppure clic. Esc chiude.
 Window {
     id: win
     width: 720; height: due ? 262 : 214
     color: "transparent"
-    title: "Schermi"
+    title: Lingua.t("Schermi")
     LayerShell.Window.scope: "mochaglass-screens"
     LayerShell.Window.wantsToBeOnActiveScreen: true
     LayerShell.Window.layer: LayerShell.Window.LayerOverlay
@@ -20,8 +21,8 @@ Window {
     readonly property var nomi: api.names()
     readonly property bool due: nomi.length > 1
     property string cur: api.current()
-    property var opts: [["entrambi", "Entrambi", "Schermo esteso"], ["principale", "Solo principale", nomi[0] || ""],
-                        ["duplica", "Duplica", "Stessa immagine"], ["secondo", "Solo secondo", nomi[1] || ""]]
+    property var opts: [["entrambi", Lingua.t("Entrambi"), Lingua.t("Schermo esteso")], ["principale", Lingua.t("Solo principale"), nomi[0] || ""],
+                        ["duplica", Lingua.t("Duplica"), Lingua.t("Stessa immagine")], ["secondo", Lingua.t("Solo secondo"), nomi[1] || ""]]
     property int sel: due ? Math.max(0, opts.findIndex(o => o[0] === cur)) : 4      // 4 e 5: i due pulsanti sotto
     function pick(i) { if (i < 4) api.choose(opts[i][0]); else api.apri(i === 4 ? "trasmetti" : "schermi"); Qt.quit() }
     function lato(n) { sel = sel > 3 ? 4 + (sel - 4 + 1) % 2 : (sel + n + 4) % 4 }
@@ -47,8 +48,8 @@ Window {
             Keys.onEnterPressed: win.pick(win.sel)
             Keys.onEscapePressed: Qt.quit()
             ColumnLayout { visible: !win.due; Layout.fillWidth: true; Layout.leftMargin: 16; spacing: 4
-                Txt { Layout.fillWidth: true; text: "Un solo schermo collegato"; size: 20; display: true; font.weight: Font.Bold }
-                Txt { Layout.fillWidth: true; text: "Collega un monitor per scegliere come usarli insieme."; size: 14; alpha: 0.75 } }
+                Txt { Layout.fillWidth: true; text: Lingua.t("Un solo schermo collegato"); size: 20; display: true; font.weight: Font.Bold }
+                Txt { Layout.fillWidth: true; text: Lingua.t("Collega un monitor per scegliere come usarli insieme."); size: 14; alpha: 0.75 } }
             Repeater {
                 model: win.due ? win.opts : []
                 delegate: Rectangle {
@@ -84,7 +85,7 @@ Window {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 56; spacing: 12
             Repeater {
-                model: [["Trasmetti alla TV", "Senza cavo, se la TV è vicina"], ["Posizione e misura", "Anche luminosità e luce notturna"]]
+                model: [[Lingua.t("Trasmetti alla TV"), Lingua.t("Senza cavo, se la TV è vicina")], [Lingua.t("Posizione e misura"), Lingua.t("Anche luminosità e luce notturna")]]
                 delegate: Rectangle {
                     id: vo
                     required property var modelData

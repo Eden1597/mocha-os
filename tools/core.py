@@ -11,6 +11,8 @@ import shutil
 import subprocess
 import sys
 import time
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -154,16 +156,16 @@ _detto = [0.0]
 def _non_salvato(e):
     """Un avviso solo ogni minuto: una finestra può provare a salvare a ogni tasto."""
     if e.errno in (errno.ENOSPC, errno.EDQUOT):
-        testo = "Il disco è pieno. Libera un po' di spazio con Pulizia, poi riprova."
+        testo = trad("Il disco è pieno. Libera un po' di spazio con Pulizia, poi riprova.")
     elif e.errno == errno.EROFS:
-        testo = "Il disco è in sola lettura. Riavvia il PC, poi riprova."
+        testo = trad("Il disco è in sola lettura. Riavvia il PC, poi riprova.")
     else:
         return
     if time.monotonic() - _detto[0] < 60 and _detto[0]:
         return
     _detto[0] = time.monotonic()
     try:
-        notify("Non ho potuto salvare", testo, icon="dialog-warning")
+        notify(trad("Non ho potuto salvare"), testo, icon="dialog-warning")
     except OSError:
         pass
 
@@ -196,7 +198,7 @@ def _ritorno(app):
     class Ritorno(QObject):
         @Property(str, constant=True)
         def nome(self):
-            return {"salute": "Salute", "oggi": "Giornata"}.get(DA, "")
+            return {"salute": trad("Salute"), "oggi": trad("Giornata")}.get(DA, "")
 
         @Slot()
         def vai(self):

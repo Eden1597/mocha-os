@@ -2,11 +2,14 @@
 import sys
 import urllib.parse
 import xml.etree.ElementTree as ET
+import os
+sys.path.append(os.path.abspath(__file__ + "/../../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 API = "https://api.kde-look.org/ocs/v1/content/data"
 CATEGORIES = {"plasmoids": 705, "global_themes": 722, "icons": 132, "colors": 112, "cursors": 107}
-LABELS = {"plasmoids": "Widget", "global_themes": "Temi globali", "icons": "Icone",
-          "colors": "Colori", "cursors": "Cursori"}
+LABELS = {"plasmoids": trad("Widget"), "global_themes": trad("Temi globali"), "icons": trad("Icone"),
+          "colors": trad("Colori"), "cursors": trad("Cursori")}
 
 
 def browse_url(kind, query=""):

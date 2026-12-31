@@ -1,8 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Custodia
-Keywords=backup;copia;sicurezza;ripristina;file;cancellato;disco;versioni;
-Comment=Copie cifrate dei tuoi file su un disco esterno
+Name=Backup
+Name[it]=Custodia
+Name[es]=Copias
+Name[de]=Sicherung
+Name[fr]=Sauvegarde
+Name[pt_BR]=Backup
+Keywords=backup;copy;safety;restore;file;deleted;disk;versions;
+Keywords[it]=backup;copia;sicurezza;ripristina;file;cancellato;disco;versioni;
+Keywords[es]=copia de seguridad;restaurar;archivo;borrado;disco;versiones;
+Keywords[de]=sicherung;kopie;backup;wiederherstellen;datei;gelöscht;festplatte;versionen;
+Keywords[fr]=sauvegarde;copie;restaurer;fichier;supprimé;disque;versions;
+Keywords[pt_BR]=backup;cópia;segurança;restaurar;arquivo;apagado;disco;versões;
+Comment=Encrypted copies of your files on an external disk
+Comment[it]=Copie cifrate dei tuoi file su un disco esterno
+Comment[es]=Copias cifradas de tus archivos en un disco externo
+Comment[de]=Verschlüsselte Kopien deiner Dateien auf einer externen Festplatte
+Comment[fr]=Copies chiffrées de vos fichiers sur un disque externe
+Comment[pt_BR]=Cópias criptografadas dos seus arquivos em um disco externo
 Icon=mochaglass-custodia
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py custodia
 Categories=Utility;Qt;KDE;

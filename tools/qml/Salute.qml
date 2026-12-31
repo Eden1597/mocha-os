@@ -1,14 +1,15 @@
 import QtQuick
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // «Salute»: una frase su come sta il PC, il rimedio, e sotto i riquadri che aprono Pulizia, Perché è lento?, Custodia, Driver e Ripristina.
 Strumento {
     id: win
-    title: "Salute"
+    title: Lingua.t("Salute")
     occupato: lavoro
     property var v: ({})
-    property var g: ({ titolo: "Controllo il PC…", sotto: "Ci vuole qualche secondo.", passi: [], auto: 0, primo: null, bene: false })
+    property var g: ({ titolo: Lingua.t("Controllo il PC…"), sotto: Lingua.t("Ci vuole qualche secondo."), passi: [], auto: 0, primo: null, bene: false })
     property string ora: ""                // quando ha finito di controllare
     property bool lavoro: false
     property bool passi: false
@@ -25,7 +26,7 @@ Strumento {
     Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: Qt.quit() }
     Timer { id: pulito; interval: 5000; onTriggered: win.avviso = "" }
     Connections { target: api
-        function onVoci(v, g) { win.v = v; win.g = g; if (g.titolo !== "Controllo il PC…" && !win.pronto) win.ora = new Date().toLocaleTimeString(Qt.locale("it_IT"), "HH:mm") }
+        function onVoci(v, g) { win.v = v; win.g = g; if (g.titolo !== Lingua.t("Controllo il PC…") && !win.pronto) win.ora = new Date().toLocaleTimeString(Qt.locale(Lingua.regione), "HH:mm") }
         function onFatto(frase, ok) { win.lavoro = false; win.passi = false; win.avviso = frase; win.bene = ok; if (ok) pulito.restart() }
     }
 
@@ -47,7 +48,7 @@ Strumento {
             Txt { Layout.fillWidth: true; text: rq.nome; size: 13; alpha: 0.75 }
             Item { Layout.fillHeight: true }
             Txt { Layout.fillWidth: true; text: rq.d ? rq.d.valore : "…"; size: 20; display: true; font.weight: Font.Bold; alpha: rq.d ? 1 : 0.5 }
-            Txt { Layout.fillWidth: true; text: rq.d ? rq.d.sotto : "controllo"; size: 13; alpha: 0.75; textFormat: Text.PlainText } }
+            Txt { Layout.fillWidth: true; text: rq.d ? rq.d.sotto : Lingua.t("controllo"); size: 13; alpha: 0.75; textFormat: Text.PlainText } }
         MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: rq.vai() }
     }
     component Riga: Rectangle {
@@ -70,10 +71,10 @@ Strumento {
             spacing: 16
             Testata {
                 id: testa
-                icona: "mochaglass-salute"; titolo: "Salute"
-                sotto: win.lavoro ? "Sistemo…" : win.pronto ? "Controllato alle " + win.ora : "Controllo in corso"
+                icona: "mochaglass-salute"; titolo: Lingua.t("Salute")
+                sotto: win.lavoro ? Lingua.t("Sistemo…") : win.pronto ? Lingua.t("Controllato alle %1", win.ora) : Lingua.t("Controllo in corso")
                 onChiudi: Qt.quit()
-                Btn { text: "Ricontrolla"; enabled: win.pronto && !win.lavoro; opacity: enabled ? 1 : 0.5; onClicked: win.ricontrolla() }
+                Btn { text: Lingua.t("Ricontrolla"); enabled: win.pronto && !win.lavoro; opacity: enabled ? 1 : 0.5; onClicked: win.ricontrolla() }
             }
             Flickable {
                 Layout.fillWidth: true; clip: true; boundsBehavior: Flickable.StopAtBounds
@@ -83,32 +84,32 @@ Strumento {
                     id: corpo
                     width: parent.width; spacing: 12
                     Protagonista {
-                        titolo: win.lavoro ? "Sistemo…" : win.pronto ? win.g.titolo : "Controllo il PC…"
-                        sotto: win.lavoro ? "Puoi continuare a usare il PC." : win.avviso !== "" ? win.avviso : win.pronto ? win.g.sotto : "Ci vuole qualche secondo."
+                        titolo: win.lavoro ? Lingua.t("Sistemo…") : win.pronto ? win.g.titolo : Lingua.t("Controllo il PC…")
+                        sotto: win.lavoro ? Lingua.t("Puoi continuare a usare il PC.") : win.avviso !== "" ? win.avviso : win.pronto ? win.g.sotto : Lingua.t("Ci vuole qualche secondo.")
                         Btn { visible: win.pronto && !win.lavoro && win.g.auto > 0; inverso: true; primary: true
-                              text: win.g.auto === win.g.passi.length ? "Sistema tutto" : "Sistema quello che posso"; onClicked: { win.lavoro = true; win.avviso = ""; api.sistema() } }
+                              text: win.g.auto === win.g.passi.length ? Lingua.t("Sistema tutto") : Lingua.t("Sistema quello che posso"); onClicked: { win.lavoro = true; win.avviso = ""; api.sistema() } }
                         Btn { visible: win.pronto && !win.lavoro && win.g.auto === 0 && !!win.g.primo; inverso: true; primary: true
-                              text: win.g.primo ? "Apri " + (({ pulizia: "Pulizia", driver: "Driver", custodia: "Custodia", ripristina: "Ripristina", lento: "Perché è lento?" })[win.g.primo.apre] || "") : ""
+                              text: win.g.primo ? Lingua.t("Apri %1", ({ pulizia: Lingua.t("Pulizia"), driver: Lingua.t("Driver"), custodia: Lingua.t("Custodia"), ripristina: Lingua.t("Ripristina"), lento: Lingua.t("Perché è lento?") })[win.g.primo.apre] || "") : ""
                               onClicked: win.apri(win.g.primo.apre) }
                         Btn { visible: win.pronto && !win.lavoro && (win.g.passi.length > 1 || win.g.auto > 0); inverso: true
-                              text: win.passi ? "Nascondi i passi" : "Vedi cosa farò"; onClicked: win.passi = !win.passi }
+                              text: win.passi ? Lingua.t("Nascondi i passi") : Lingua.t("Vedi cosa farò"); onClicked: win.passi = !win.passi }
                     }
                     Repeater {
                         model: win.passi && !win.lavoro ? win.g.passi : []
                         Riga { required property var modelData
                             titolo: modelData.perche; sotto: modelData.testo
-                            Txt { visible: modelData.auto; text: "Lo faccio io"; size: 13; color: Theme.green }
-                            Txt { visible: !modelData.auto && !modelData.apre; text: "Tocca a te"; size: 13; alpha: 0.75 }
-                            Btn { visible: !modelData.auto && !!modelData.apre; text: "Apri"; size: 13; onClicked: win.apri(modelData.apre) } }
+                            Txt { visible: modelData.auto; text: Lingua.t("Lo faccio io"); size: 13; color: Theme.green }
+                            Txt { visible: !modelData.auto && !modelData.apre; text: Lingua.t("Tocca a te"); size: 13; alpha: 0.75 }
+                            Btn { visible: !modelData.auto && !!modelData.apre; text: Lingua.t("Apri"); size: 13; onClicked: win.apri(modelData.apre) } }
                     }
                     GridLayout {
                         Layout.fillWidth: true; columns: 3; columnSpacing: 12; rowSpacing: 12; uniformCellWidths: true
-                        Riquadro { chi: "spazio"; nome: "Spazio" }
-                        Riquadro { chi: "velocita"; nome: "Velocità" }
-                        Riquadro { chi: "copia"; nome: "Copia dei file" }
-                        Riquadro { chi: "driver"; nome: "Driver" }
-                        Riquadro { chi: "aggiornamenti"; nome: "Aggiornamenti" }
-                        Riquadro { chi: "ripristino"; nome: "Ripristino" }
+                        Riquadro { chi: "spazio"; nome: Lingua.t("Spazio") }
+                        Riquadro { chi: "velocita"; nome: Lingua.t("Velocità") }
+                        Riquadro { chi: "copia"; nome: Lingua.t("Copia dei file") }
+                        Riquadro { chi: "driver"; nome: Lingua.t("Driver") }
+                        Riquadro { chi: "aggiornamenti"; nome: Lingua.t("Aggiornamenti") }
+                        Riquadro { chi: "ripristino"; nome: Lingua.t("Ripristino") }
                     }
                     Repeater {
                         model: win.passi ? [] : win.guasti
@@ -116,13 +117,13 @@ Strumento {
                     }
                     Riga {
                         visible: win.pronto && win.guasti.length === 0
-                        titolo: "Disco, servizi e protezione a posto"
+                        titolo: Lingua.t("Disco, servizi e protezione a posto")
                         sotto: win.v.disk && win.v.disk.stato === "ok" ? win.v.disk.sotto : ""
                     }
                     Riga {
                         visible: win.cambi.righe.length > 0 && !win.passi
-                        titolo: "Cosa è cambiato" + (win.cambi.quando ? " il " + win.cambi.quando : ""); sotto: win.cambi.righe.join(", ")
-                        Btn { text: "Torna a prima…"; size: 13; onClicked: win.apri("ripristina") }
+                        titolo: (win.cambi.quando ? Lingua.t("Cosa è cambiato il %1", win.cambi.quando) : Lingua.t("Cosa è cambiato")); sotto: win.cambi.righe.join(", ")
+                        Btn { text: Lingua.t("Torna a prima…"); size: 13; onClicked: win.apri("ripristina") }
                     }
                 }
             }

@@ -1,15 +1,31 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "System Information",
-    "Description": "Processore, memoria, disco, temperatura e rete a vetro",
-    "Icon": "utilities-system-monitor",
-    "Id": "org.cristiano.mgsystem",
-    "Name": "Sistema (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later",
-    "FormFactors": ["desktop"]
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Processor, memory, disk, temperature and network in glass",
+        "Description[it]": "Processore, memoria, disco, temperatura e rete a vetro",
+        "Description[es]": "Procesador, memoria, disco, temperatura y red en cristal",
+        "Description[de]": "Prozessor, Speicher, Festplatte, Temperatur und Netzwerk aus Glas",
+        "Description[fr]": "Processeur, mémoire, disque, température et réseau en verre",
+        "Description[pt_BR]": "Processador, memória, disco, temperatura e rede em vidro",
+        "Icon": "utilities-system-monitor",
+        "Id": "org.cristiano.mgsystem",
+        "Name": "System (Mocha OS)",
+        "Name[it]": "Sistema (Mocha OS)",
+        "Name[es]": "Sistema (Mocha OS)",
+        "Name[de]": "System (Mocha OS)",
+        "Name[fr]": "Système (Mocha OS)",
+        "Name[pt_BR]": "Sistema (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later",
+        "FormFactors": [
+            "desktop"
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

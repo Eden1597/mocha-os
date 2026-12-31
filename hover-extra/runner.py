@@ -24,6 +24,9 @@ import unicodedata
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+import frasi  # noqa: E402
+from lingua import plurale, trad  # noqa: E402
 
 BUS = "org.cristiano.mochaglass.extra"
 PATH = "/runner"
@@ -86,18 +89,18 @@ def human(secs):
     m, s = divmod(r, 60)
     parts = []
     if h:
-        parts.append("%d or%s" % (h, "a" if h == 1 else "e"))
+        parts.append(plurale(h, "%d ora", "%d ore"))
     if m:
-        parts.append("%d minut%s" % (m, "o" if m == 1 else "i"))
+        parts.append(plurale(m, "%d minuto", "%d minuti"))
     if s:
-        parts.append("%d second%s" % (s, "o" if s == 1 else "i"))
-    return " e ".join(parts) or "0 secondi"
+        parts.append(plurale(s, "%d secondo", "%d secondi"))
+    return trad(" e ").join(parts) or trad("0 secondi")
 
 
 def start_timer(secs, label):
     unit = UNIT_PREFIX + str(int(time.time()))
-    title = label or "Timer"
-    body = "Sono passati " + human(secs)
+    title = label or trad("Timer")
+    body = trad("Sono passati ") + human(secs)
     script = ('notify-send -a "Mocha Hover" -i alarm-symbolic -u critical "%s" "%s"; '
               'canberra-gtk-play -i alarm-clock-elapsed 2>/dev/null || '
               'paplay /usr/share/sounds/freedesktop/stereo/complete.oga 2>/dev/null') % (
@@ -106,7 +109,7 @@ def start_timer(secs, label):
                       "--description", "Mocha timer: " + title + " (" + human(secs) + ")",
                       "/bin/sh", "-c", script], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     subprocess.Popen(["notify-send", "-a", "Mocha Hover", "-i", "alarm-symbolic", "-t", "2500",
-                      "Timer avviato", title + ": " + human(secs)],
+                      trad("Timer avviato"), title + ": " + human(secs)],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
@@ -231,68 +234,68 @@ def one_line(s, n=70):
 # ---------------------------------------------------------------- Mocha Tools (mt.py)
 MT = os.path.expanduser("~/.local/share/mochaglass-tools/mt.py")
 TOOLS = [  # (parole, comando mt, testo, sottotesto, icona)
-    (("colore", "contagocce", "prendi colore", "color picker"), "colore", "Prendi un colore dallo schermo",
-     "Clic su un punto: il codice va negli appunti", "mochaglass-colore"),
-    (("giochi", "mocha giochi", "libreria giochi"), "giochi", "Mocha Giochi", "La libreria Steam a tutto schermo",
+    (("colore", "contagocce", "prendi colore", "color picker"), "colore", trad("Prendi un colore dallo schermo"),
+     trad("Clic su un punto: il codice va negli appunti"), "mochaglass-colore"),
+    (("giochi", "mocha giochi", "libreria giochi"), "giochi", trad("Mocha Giochi"), trad("La libreria Steam a tutto schermo"),
      "mochaglass-giochi"),
-    (("audio", "uscita audio", "mixer", "volume app"), "audio", "Mixer audio", "Uscita e volume di ogni app",
+    (("audio", "uscita audio", "mixer", "volume app"), "audio", trad("Mixer audio"), trad("Uscita e volume di ogni app"),
      "mochaglass-mixer"),
-    (("cambia uscita", "prossima uscita", "cuffie", "casse"), "audio prossima", "Passa alla prossima uscita audio",
-     "Anche con Windows + Alt + A", "mochaglass-audio-prossima"),
-    (("schermi", "monitor", "duplica schermo", "proiettore"), "schermi", "Schermi in un tocco",
-     "Entrambi, solo uno, duplica", "mochaglass-schermi"),
-    (("giornata", "oggi", "buongiorno", "riepilogo di oggi", "riprendi"), "oggi", "Giornata", "Riprendi da dove eri, impegni, cose da fare e musica",
+    (("cambia uscita", "prossima uscita", "cuffie", "casse"), "audio prossima", trad("Passa alla prossima uscita audio"),
+     trad("Anche con Windows + Alt + A"), "mochaglass-audio-prossima"),
+    (("schermi", "monitor", "duplica schermo", "proiettore"), "schermi", trad("Schermi in un tocco"),
+     trad("Entrambi, solo uno, duplica"), "mochaglass-schermi"),
+    (("giornata", "oggi", "buongiorno", "riepilogo di oggi", "riprendi"), "oggi", trad("Giornata"), trad("Riprendi da dove eri, impegni, cose da fare e musica"),
      "mochaglass-oggi"),
-    (("riepilogo settimana", "settimana"), "riepilogo", "Riepilogo della settimana", "Tempo d'uso e app preferite",
+    (("riepilogo settimana", "settimana"), "riepilogo", trad("Riepilogo della settimana"), trad("Tempo d'uso e app preferite"),
      "mochaglass-riepilogo"),
-    (("tempo d'uso", "tempo uso", "screen time"), "tempo", "Tempo d'uso", "Ultimi 7 giorni", "mochaglass-tempo"),
-    (("il tuo mocha", "anno in numeri", "il mio anno"), "iltuomocha", "Il tuo Mocha", "L'anno in numeri", "mochaglass-iltuomocha"),
-    (("acqua", "acqua e pause", "pause", "ricordami di bere"), "benessere", "Acqua e pause", "Due promemoria gentili", "mochaglass-benessere"),
-    (("note", "note veloci", "post-it"), "note", "Note veloci", "Le tue note e liste", "mochaglass-note"),
-    (("lavoro", "studio", "serata", "attivita"), "attivita", "Avvia un'attività", "Lavoro, Studio o Serata",
+    (("tempo d'uso", "tempo uso", "screen time"), "tempo", trad("Tempo d'uso"), trad("Ultimi 7 giorni"), "mochaglass-tempo"),
+    (("il tuo mocha", "anno in numeri", "il mio anno"), "iltuomocha", trad("Il tuo Mocha"), trad("L'anno in numeri"), "mochaglass-iltuomocha"),
+    (("acqua", "acqua e pause", "pause", "ricordami di bere"), "benessere", trad("Acqua e pause"), trad("Due promemoria gentili"), "mochaglass-benessere"),
+    (("note", "note veloci", "post-it"), "note", trad("Note veloci"), trad("Le tue note e liste"), "mochaglass-note"),
+    (("lavoro", "studio", "serata", "attivita"), "attivita", trad("Avvia un'attività"), trad("Lavoro, Studio o Serata"),
      "mochaglass-attivita"),
-    (("dove eravamo", "dove ero", "linea del tempo", "cronologia giornata", "cosa ho fatto"), "dove", "Dove eravamo",
-     "La giornata su una linea del tempo · Windows + Z", "mochaglass-dove"),
-    (("perche e lento", "perche lento", "lento", "rallenta", "cosa consuma", "chi usa la cpu"), "lento", "Perché è lento?",
-     "Chi usa processore, memoria e disco · Windows + Esc", "mochaglass-lento"),
-    (("salute", "check-up", "checkup", "come sta il pc", "controlla il pc", "problemi del pc"), "salute", "Salute",
-     "Come sta il PC e cosa sistemare", "mochaglass-salute"),
-    (("driver", "manca un driver", "scheda video", "dispositivo non funziona"), "driver", "Driver",
-     "Trova e installa quello che serve ai dispositivi", "mochaglass-driver"),
-    (("ripristina", "ripara mocha os", "torna indietro", "punto di ripristino", "salva il mio mocha", "esporta impostazioni", "il tuo mocha in un file"), "ripristina", "Ripristina Mocha OS",
-     "Ripara Mocha OS o torna a prima di un aggiornamento", "mochaglass-ripristina"),
-    (("pulizia", "pulisci", "spazio disco", "libera spazio", "disco pieno"), "pulizia", "Pulizia",
-     "Cosa occupa spazio e quanto si recupera", "mochaglass-pulizia"),
-    (("programmi windows", "exe", "disinstalla programma windows", "wine"), "windows", "Programmi Windows",
-     "Apri, disinstalla e installa i file .exe e .msi", "mochaglass-windows"),
-    (("apri appunti", "cronologia appunti", "frasi pronte"), "appunti", "Appunti",
-     "Quello che hai copiato, in ogni forma, e le frasi pronte", "mochaglass-appunti"),
-    (("incolla come", "incolla senza formattazione", "incolla speciale"), "incolla", "Incolla come…",
-     "Le forme utili di quello che hai copiato · Windows + Shift + V", "mochaglass-incolla"),
-    (("custodia", "backup", "copia di sicurezza", "salva i file", "file cancellato"), "custodia", "Custodia",
-     "Copie cifrate dei tuoi file su un disco esterno", "mochaglass-custodia"),
-    (("foto iphone", "importa foto", "foto dal telefono"), "foto-iphone", "Foto dell'iPhone",
-     "Importa col cavo solo le foto nuove", "mochaglass-foto-iphone"),
-    (("chi usa la rete", "chi scarica", "rete lenta", "internet lento"), "lento rete", "Chi usa la rete",
-     "Quale programma sta scaricando, e quanto", "network-wired"),
-    (("cosa occupa spazio", "mappa del disco", "cartelle grandi"), "pulizia mappa", "Cosa occupa spazio",
-     "Una mappa: più grande è il riquadro, più spazio occupa", "folder"),
-    (("sottotitoli", "sottotitoli dal vivo", "trascrivi audio"), "sottotitoli", "Sottotitoli dal vivo",
-     "Scrive quello che si sente dal PC. Di nuovo per spegnere", "mochaglass-sottotitoli"),
-    (("detta", "detta ovunque", "dettatura", "scrivi con la voce"), "detta", "Detta ovunque",
-     "Parli e il testo compare dove stai scrivendo · Windows + Alt + D", "mochaglass-detta"),
-    (("cattura", "catturare", "cattura schermo"), "cattura", "Cattura",
-     "Foto, video, testo o colore dallo schermo", "mochaglass-cattura"),
-    (("cattura lunga", "pagina intera", "schermata lunga"), "cattura-lunga", "Cattura lunga",
-     "La pagina scorre da sola e diventa una sola immagine", "mochaglass-cattura-lunga"),
-    (("trasmetti", "trasmetti alla tv", "miracast", "smart view"), "trasmetti", "Trasmetti alla TV",
-     "Lo schermo del PC sulla TV, senza cavo", "mochaglass-trasmetti"),
-    (("ponte rapido", "ponte", "telefono", "iphone", "manda al telefono", "abbina telefono", "collega telefono"), "telefono", "Telefono",
-     "Foto, link, testo e file fra il telefono e questo PC", "mochaglass-ponte"),
-    (("perche non si apre", "non si apre", "app che si chiude"), "perche", "Perché non si apre",
-     "Il motivo dell'ultima app che si è chiusa da sola", "dialog-question"),
-    (("testo rapido", "testi rapidi", "frasi rapide", "frasi pronte"), "testo", "Frasi pronte",
-     "Le frasi che scrivi spesso · Windows + Alt + T · oppure ;codice", "mochaglass-testo"),
+    (("dove eravamo", "dove ero", "linea del tempo", "cronologia giornata", "cosa ho fatto"), "dove", trad("Dove eravamo"),
+     trad("La giornata su una linea del tempo · Windows + Z"), "mochaglass-dove"),
+    (("perche e lento", "perche lento", "lento", "rallenta", "cosa consuma", "chi usa la cpu"), "lento", trad("Perché è lento?"),
+     trad("Chi usa processore, memoria e disco · Windows + Esc"), "mochaglass-lento"),
+    (("salute", "check-up", "checkup", "come sta il pc", "controlla il pc", "problemi del pc"), "salute", trad("Salute"),
+     trad("Come sta il PC e cosa sistemare"), "mochaglass-salute"),
+    (("driver", "manca un driver", "scheda video", "dispositivo non funziona"), "driver", trad("Driver"),
+     trad("Trova e installa quello che serve ai dispositivi"), "mochaglass-driver"),
+    (("ripristina", "ripara mocha os", "torna indietro", "punto di ripristino", "salva il mio mocha", "esporta impostazioni", "il tuo mocha in un file"), "ripristina", trad("Ripristina Mocha OS"),
+     trad("Ripara Mocha OS o torna a prima di un aggiornamento"), "mochaglass-ripristina"),
+    (("pulizia", "pulisci", "spazio disco", "libera spazio", "disco pieno"), "pulizia", trad("Pulizia"),
+     trad("Cosa occupa spazio e quanto si recupera"), "mochaglass-pulizia"),
+    (("programmi windows", "exe", "disinstalla programma windows", "wine"), "windows", trad("Programmi Windows"),
+     trad("Apri, disinstalla e installa i file .exe e .msi"), "mochaglass-windows"),
+    (("apri appunti", "cronologia appunti", "frasi pronte"), "appunti", trad("Appunti"),
+     trad("Quello che hai copiato, in ogni forma, e le frasi pronte"), "mochaglass-appunti"),
+    (("incolla come", "incolla senza formattazione", "incolla speciale"), "incolla", trad("Incolla come…"),
+     trad("Le forme utili di quello che hai copiato · Windows + Shift + V"), "mochaglass-incolla"),
+    (("custodia", "backup", "copia di sicurezza", "salva i file", "file cancellato"), "custodia", trad("Custodia"),
+     trad("Copie cifrate dei tuoi file su un disco esterno"), "mochaglass-custodia"),
+    (("foto iphone", "importa foto", "foto dal telefono"), "foto-iphone", trad("Foto dell'iPhone"),
+     trad("Importa col cavo solo le foto nuove"), "mochaglass-foto-iphone"),
+    (("chi usa la rete", "chi scarica", "rete lenta", "internet lento"), "lento rete", trad("Chi usa la rete"),
+     trad("Quale programma sta scaricando, e quanto"), "network-wired"),
+    (("cosa occupa spazio", "mappa del disco", "cartelle grandi"), "pulizia mappa", trad("Cosa occupa spazio"),
+     trad("Una mappa: più grande è il riquadro, più spazio occupa"), "folder"),
+    (("sottotitoli", "sottotitoli dal vivo", "trascrivi audio"), "sottotitoli", trad("Sottotitoli dal vivo"),
+     trad("Scrive quello che si sente dal PC. Di nuovo per spegnere"), "mochaglass-sottotitoli"),
+    (("detta", "detta ovunque", "dettatura", "scrivi con la voce"), "detta", trad("Detta ovunque"),
+     trad("Parli e il testo compare dove stai scrivendo · Windows + Alt + D"), "mochaglass-detta"),
+    (("cattura", "catturare", "cattura schermo"), "cattura", trad("Cattura"),
+     trad("Foto, video, testo o colore dallo schermo"), "mochaglass-cattura"),
+    (("cattura lunga", "pagina intera", "schermata lunga"), "cattura-lunga", trad("Cattura lunga"),
+     trad("La pagina scorre da sola e diventa una sola immagine"), "mochaglass-cattura-lunga"),
+    (("trasmetti", "trasmetti alla tv", "miracast", "smart view"), "trasmetti", trad("Trasmetti alla TV"),
+     trad("Lo schermo del PC sulla TV, senza cavo"), "mochaglass-trasmetti"),
+    (("ponte rapido", "ponte", "telefono", "iphone", "manda al telefono", "abbina telefono", "collega telefono"), "telefono", trad("Telefono"),
+     trad("Foto, link, testo e file fra il telefono e questo PC"), "mochaglass-ponte"),
+    (("perche non si apre", "non si apre", "app che si chiude"), "perche", trad("Perché non si apre"),
+     trad("Il motivo dell'ultima app che si è chiusa da sola"), "dialog-question"),
+    (("testo rapido", "testi rapidi", "frasi rapide", "frasi pronte"), "testo", trad("Frasi pronte"),
+     trad("Le frasi che scrivi spesso · Windows + Alt + T · oppure ;codice"), "mochaglass-testo"),
 ]
 
 
@@ -301,8 +304,8 @@ def session_matches(q, nq):
     m = re.match(r"^salva (?:la )?sessione\s*(.*)$", q, re.I)
     if m:
         name = m.group(1).strip()
-        return [{"id": "mt:sessione\tsalva\t" + name, "text": "Salva questo momento" + (": " + name if name else ""),
-                 "subtext": "Finestre, posizioni, file recenti e modalità", "icon": "document-save",
+        return [{"id": "mt:sessione\tsalva\t" + name, "text": trad("Salva questo momento") + (": " + name if name else ""),
+                 "subtext": trad("Finestre, posizioni, file recenti e modalità"), "icon": "document-save",
                  "relevance": 1.0, "exact": True}]
     m = re.match(r"^session[ei]\b\s*(.*)$", nq)
     if not m:
@@ -320,8 +323,8 @@ def session_matches(q, nq):
         name = data.get("name", f[:-5])
         if want and want not in norm(name):
             continue
-        out.append({"id": "mt:sessione\tapri\t" + f[:-5], "text": "Riapri la sessione: " + name,
-                    "subtext": "%d finestre · rimesse al loro posto" % len(data.get("windows", [])),
+        out.append({"id": "mt:sessione\tapri\t" + f[:-5], "text": trad("Riapri la sessione: ") + name,
+                    "subtext": trad("%d finestre · rimesse al loro posto") % len(data.get("windows", [])),
                     "icon": "window-duplicate", "relevance": 0.97, "exact": bool(want)})
     return out
 
@@ -336,8 +339,8 @@ def snippet_matches(q):
         items = snippets.search(snippets.load(), q)[:6]
     except Exception:
         return []
-    return [{"id": "mt:testo\tinserisci\t" + i["code"], "text": i["code"] + "  " + (one_line(snippets.expand(i["text"]), 60) or "— vuoto —"),
-             "subtext": i.get("note") or "Invio: incolla il testo", "icon": "edit-paste",
+    return [{"id": "mt:testo\tinserisci\t" + i["code"], "text": i["code"] + "  " + (one_line(snippets.expand(i["text"]), 60) or trad("— vuoto —")),
+             "subtext": i.get("note") or trad("Invio: incolla il testo"), "icon": "edit-paste",
              "relevance": 1.0 if n == 0 else 0.95, "exact": True} for n, i in enumerate(items)]
 
 
@@ -352,26 +355,26 @@ def reminder_matches(q, nq):
     except Exception:
         return []
     if not r:
-        return [{"id": "noop:", "text": "Promemoria: quando?", "icon": "appointment-new", "relevance": 0.9, "exact": True,
-                 "subtext": "Es. «ricordami domani alle 9 di chiamare Luca» o «ogni lunedì alle 8 …»"}]
+        return [{"id": "noop:", "text": trad("Promemoria: quando?"), "icon": "appointment-new", "relevance": 0.9, "exact": True,
+                 "subtext": trad("Es. «ricordami domani alle 9 di chiamare Luca» o «ogni lunedì alle 8 …»")}]
     when, what, ogni = r
     import datetime
     d = when.date() - datetime.date.today()
-    day = "oggi" if d.days == 0 else "domani" if d.days == 1 else when.strftime("%d/%m")
-    return [{"id": "mt:promemoria\t" + q, "text": "Promemoria: " + what, "icon": "appointment-new",
-             "subtext": ("%s alle %s, da %s" % (ogni["detto"][:1].upper() + ogni["detto"][1:], when.strftime("%H:%M"), day) if ogni else
-                         "%s alle %s · Invio per salvarlo nel calendario" % (day.capitalize(), when.strftime("%H:%M"))),
+    day = trad("oggi") if d.days == 0 else trad("domani") if d.days == 1 else when.strftime(trad("%d/%m"))
+    return [{"id": "mt:promemoria\t" + q, "text": trad("Promemoria: ") + what, "icon": "appointment-new",
+             "subtext": (trad("%s alle %s, da %s") % (ogni["detto"][:1].upper() + ogni["detto"][1:], when.strftime("%H:%M"), day) if ogni else
+                         trad("%s alle %s · Invio per salvarlo nel calendario") % (day.capitalize(), when.strftime("%H:%M"))),
              "relevance": 1.0, "exact": True}]
 
 
-def tool_matches(q, nq):
+def tool_matches(q, nq, scritta=""):
     out = snippet_matches(q) or session_matches(q, nq) or reminder_matches(q, nq)
     if out:
         return out
     m = re.match(r"^(nota|ricorda)\s+(.+)$", q, re.I)
     if m:
-        return [{"id": "mt:nota\t" + m.group(2), "text": "Nuova nota: " + one_line(m.group(2), 60),
-                 "subtext": "Invio: salvala nelle note veloci", "icon": "knotes", "relevance": 1.0, "exact": True}]
+        return [{"id": "mt:nota\t" + m.group(2), "text": trad("Nuova nota: ") + one_line(m.group(2), 60),
+                 "subtext": trad("Invio: salvala nelle note veloci"), "icon": "knotes", "relevance": 1.0, "exact": True}]
     m = re.match(r"^(spegni|sospendi|riavvia)\b(.*)$", nq) or re.match(r"^(annulla) spegnimento$", nq)
     if m and (re.search(r"\b(tra|fra|alle|all'una|mezzanotte)\b", nq) or nq.startswith("annulla")):
         sys.path.insert(0, os.path.dirname(MT))
@@ -381,32 +384,33 @@ def tool_matches(q, nq):
         except Exception:
             r = None
         if r and r[0] == "annulla":
-            out.append({"id": "mt:spegni\tannulla", "text": "Annulla lo spegnimento programmato", "subtext": "",
+            out.append({"id": "mt:spegni\tannulla", "text": trad("Annulla lo spegnimento programmato"), "subtext": "",
                         "icon": "dialog-cancel", "relevance": 1.0, "exact": True})
         elif r:
-            label = {"spegni": "Spegni", "sospendi": "Sospendi", "riavvia": "Riavvia"}[r[0]]
-            out.append({"id": "mt:spegni\t" + q, "text": "%s alle %s" % (label, r[1].strftime("%H:%M")),
-                        "subtext": "Invio: programma · avviso 5 minuti prima, si può annullare",
+            label = {"spegni": trad("Spegni"), "sospendi": trad("Sospendi"), "riavvia": trad("Riavvia")}[r[0]]
+            out.append({"id": "mt:spegni\t" + q, "text": trad("%s alle %s") % (label, r[1].strftime("%H:%M")),
+                        "subtext": trad("Invio: programma · avviso 5 minuti prima, si può annullare"),
                         "icon": "system-shutdown", "relevance": 1.0, "exact": True})
         return out
     m = re.match(r"^attivita\s+(lavoro|studio|serata)$", nq) or re.match(r"^(lavoro|studio|serata)$", nq)
     if m:
-        out.append({"id": "mt:attivita\t" + m.group(1), "text": "Avvia attività: " + m.group(1).capitalize(),
-                    "subtext": "Apre le app e la modalità di questa attività", "icon": "preferences-activities",
+        out.append({"id": "mt:attivita\t" + m.group(1), "text": trad("Avvia attività: ") + m.group(1).capitalize(),
+                    "subtext": trad("Apre le app e la modalità di questa attività"), "icon": "preferences-activities",
                     "relevance": 0.95, "exact": True})
     if nq in ("accento musica", "colore musica", "accento dalla musica"):
-        out.append({"id": "mt:accento\tmusica", "text": "Accento dalla musica: attiva/disattiva",
-                    "subtext": "Il colore segue la copertina del brano", "icon": "media-album-cover",
+        out.append({"id": "mt:accento\tmusica", "text": trad("Accento dalla musica: attiva/disattiva"),
+                    "subtext": trad("Il colore segue la copertina del brano"), "icon": "media-album-cover",
                     "relevance": 0.95, "exact": True})
     if nq in ("accento respira", "accento calore", "accento caldo", "respiro accento"):
-        out.append({"id": "mt:accento\trespira", "text": "Accento che respira: attiva/disattiva",
-                    "subtext": "Il colore si scalda quando il PC lavora sodo", "icon": "temperature-warm",
+        out.append({"id": "mt:accento\trespira", "text": trad("Accento che respira: attiva/disattiva"),
+                    "subtext": trad("Il colore si scalda quando il PC lavora sodo"), "icon": "temperature-warm",
                     "relevance": 0.95, "exact": True})
     if len(nq) >= 3:
         for words, cmd, text, sub, icon in TOOLS:
-            if any(w.startswith(nq) or nq == w for w in words):
+            altre = frasi.parole_hover(cmd)
+            if any(w.startswith(nq) or nq == w for w in words) or any(len(scritta) >= 3 and w.startswith(scritta) for w in altre):
                 out.append({"id": "mt:" + cmd.replace(" ", "\t"), "text": text, "subtext": sub, "icon": icon,
-                            "relevance": 0.85, "exact": nq in words})
+                            "relevance": 0.85, "exact": nq in words or scritta in altre})
     return out
 
 
@@ -424,12 +428,12 @@ def content_search(text, limit=8):
 def content_matches(text, search=content_search):
     found = search(text)
     if not found:
-        return [{"id": "noop:", "text": "Nessun file contiene «%s»" % text, "subtext": "Cerco in Documenti, Scaricati, Scrivania, Immagini, Musica, Video",
+        return [{"id": "noop:", "text": trad("Nessun file contiene «%s»") % text, "subtext": trad("Cerco in Documenti, Scaricati, Scrivania, Immagini, Musica, Video"),
                  "icon": "edit-find", "relevance": 0.5, "exact": False}]
     home = os.path.expanduser("~")
     fino = time.monotonic() + ATTESA
     dove = lambda p: frase(testo_di(p, fino) or "", text) or text
-    return [{"id": "file:" + p, "text": os.path.basename(p), "subtext": "Dentro il documento: «%s»  ·  %s" % (dove(p), " › ".join(os.path.relpath(os.path.dirname(p), home).split(os.sep)) if os.path.dirname(p).startswith(home) else os.path.dirname(p)),
+    return [{"id": "file:" + p, "text": os.path.basename(p), "subtext": trad("Dentro il documento: «%s»  ·  %s") % (dove(p), " › ".join(os.path.relpath(os.path.dirname(p), home).split(os.sep)) if os.path.dirname(p).startswith(home) else os.path.dirname(p)),
              "icon": icona_di(p), "relevance": 1.0 - i * 0.01, "exact": True, "urls": ["file://" + quote(p)]} for i, p in enumerate(found)]
 
 
@@ -569,7 +573,7 @@ def file_matches(q, search=content_search, limit=6):
         f = "" if cartella else frase(testo_di(p, fino) or "", q)
         if not f and not nel_nome:                       # parola in un campo nascosto (o documento ancora da leggere)
             continue
-        sotto = "Cartella" if cartella else "Dentro il documento: «%s»" % f if f else os.path.basename(os.path.dirname(p)) or "/"
+        sotto = trad("Cartella") if cartella else trad("Dentro il documento: «%s»") % f if f else os.path.basename(os.path.dirname(p)) or "/"
         trovati.append((-(2 * bool(f) + 2 * nel_nome - cartella), len(trovati), p, nome, sotto))
     return [{"id": p, "text": nome, "subtext": sotto, "icon": icona_di(p), "relevance": 0.9 - i * 0.02, "exact": False,
              "livello": 70, "urls": ["file://" + quote(p)]} for i, (_, _, p, nome, sotto) in enumerate(sorted(trovati)[:limit])]
@@ -596,7 +600,7 @@ def near_matches(q):
         voci = [v for v in azioni.simili(q, 6, 0.5) if not v[1].endswith(" ") and not re.match(r"Riavvia|Spegni il PC|Svuota|Blocca", v[1])][:2]      # mai proporre per sbaglio ciò che interrompe o cancella
     except Exception:
         return []
-    return [{"id": "cmd:" + v[1], "text": v[0], "subtext": "Forse cercavi questa azione. Invio: la faccio", "icon": "system-run", "relevance": 0.4 - i * 0.05, "exact": False}
+    return [{"id": "cmd:" + v[1], "text": v[0], "subtext": trad("Forse cercavi questa azione. Invio: la faccio"), "icon": "system-run", "relevance": 0.4 - i * 0.05, "exact": False}
             for i, v in enumerate(voci)]
 
 
@@ -616,12 +620,12 @@ def command_match(q):
     if len(acts) == 1 and (acts[0]["kind"] == "promemoria" or acts[0].get("id") == "spegni-poi") and tool_matches(q, norm(q)):
         return None                          # la stessa cosa è già nell'elenco
     text = "  ·  ".join(a["label"] for a in acts)
-    sub = "Invio: lo faccio subito" + ("" if len(acts) == 1 else " (%d azioni)" % len(acts))
+    sub = trad("Invio: lo faccio subito") + ("" if len(acts) == 1 else trad(" (%d azioni)") % len(acts))
     ids = [a.get("id") for a in acts if a["kind"] == "azione"]
     if any("conferma" in a or a.get("id") == "file-cestina" for a in acts):
-        sub = "Invio: prima ti chiedo conferma"
+        sub = trad("Invio: prima ti chiedo conferma")
     elif len(acts) == 1 and acts[0].get("info"):
-        sub = "Invio: ti rispondo"
+        sub = trad("Invio: ti rispondo")
         if ids[0] in SUBITO:                 # conti, ora e date: la risposta si legge già qui
             try:
                 import azioni
@@ -629,7 +633,7 @@ def command_match(q):
             except Exception:
                 pass
     elif any(i in ("file", "file-apri") for i in ids):
-        sub = "Invio: lo faccio. Se non sono sicuro del file, te lo chiedo"
+        sub = trad("Invio: lo faccio. Se non sono sicuro del file, te lo chiedo")
     return {"id": "cmd:" + q, "text": text, "subtext": sub, "icon": CMD_ICON.get(acts[0]["kind"], "system-run"),
             "relevance": 1.0, "exact": True}
 
@@ -684,20 +688,21 @@ def impostazioni(q, gia=(), limite=3):
 
 def strumenti(query, history=None, timers=None):
     """Lista di dict {id, text, subtext, icon, relevance, exact} per la query."""
-    q = query.strip()
+    scritta = norm(query)
+    q = frasi.hover(query.strip())               # da qui in poi si ragiona in italiano, qualunque sia la lingua
     nq = norm(q)
     # «? domanda» (o «chiedi …»): Mocha AI
     m = re.match(r"^(?:\?|chiedi\s+a\s+mocha\s+|chiedi\s+)\s*(.+)$", q, re.I)
     if m and len(m.group(1).strip()) >= 2:
         ask = m.group(1).strip()
-        return [{"id": "mt:chiedi\t" + ask, "text": "Chiedi a Mocha AI: " + ask, "subtext": "Invio: risponde o lo fa per te",
+        return [{"id": "mt:chiedi\t" + ask, "text": trad("Chiedi a Mocha AI: ") + ask, "subtext": trad("Invio: risponde o lo fa per te"),
                  "icon": "help-hint", "relevance": 1.0, "exact": True}]
     # «dentro parola» / «contiene parola»: cerca nel contenuto dei file (indice di Baloo)
     m = re.match(r"^(?:dentro|contiene|nei file)\s+(.{2,})$", q, re.I)
     if m:
         return content_matches(m.group(1).strip())
     cmd = command_match(q)
-    out = tool_matches(q, nq)
+    out = tool_matches(q, nq, scritta)
     if cmd:
         out = [cmd] + out
     if out and out[0]["relevance"] >= 1.0:
@@ -710,7 +715,7 @@ def strumenti(query, history=None, timers=None):
         em = q.split(None, 1)[1]
     if em:
         for ch, desc in search_emoji(em):
-            out.append({"id": "emoji:" + ch, "text": ch + "  " + desc, "subtext": "Invio: copia l'emoji",
+            out.append({"id": "emoji:" + ch, "text": ch + "  " + desc, "subtext": trad("Invio: copia l'emoji"),
                         "icon": "face-smile", "relevance": 0.9, "exact": True})
         return out
     # appunti
@@ -719,10 +724,10 @@ def strumenti(query, history=None, timers=None):
         items = clipboard_history() if history is None else history
         for i, x in enumerate(filter_clips(items, m.group(2) or "")):
             out.append({"id": "clip:%d" % items.index(x), "text": one_line(x),
-                        "subtext": "Invio: rimetti negli appunti", "icon": "edit-paste",
+                        "subtext": trad("Invio: rimetti negli appunti"), "icon": "edit-paste",
                         "relevance": 0.95 - i * 0.01, "exact": True})
         if not out:
-            out.append({"id": "none", "text": "Nessun elemento negli appunti", "subtext": "",
+            out.append({"id": "none", "text": trad("Nessun elemento negli appunti"), "subtext": "",
                         "icon": "edit-paste", "relevance": 0.5, "exact": True})
         return out
     # cattura dello schermo (Spectacle: testo riconosciuto, annotazioni, registrazione)
@@ -733,29 +738,29 @@ def strumenti(query, history=None, timers=None):
     p = parse_timer(q)
     if p:
         secs, label = p
-        out.append({"id": "timer:%d:%s" % (secs, label), "text": "Avvia timer: " + human(secs),
-                    "subtext": (label + " · " if label else "") + "Invio: parte subito, ti avviso con una notifica",
+        out.append({"id": "timer:%d:%s" % (secs, label), "text": trad("Avvia timer: ") + human(secs),
+                    "subtext": (label + " · " if label else "") + trad("Invio: parte subito, ti avviso con una notifica"),
                     "icon": "chronometer-start", "relevance": 1.0, "exact": True})
         return out
     if nq in ("timer", "timers", "promemoria"):
         for unit, desc, left in (active_timers() if timers is None else timers):
-            out.append({"id": "cancel:" + unit, "text": desc or "Timer",
-                        "subtext": "Mancano %s · Invio: annulla" % human(round(left)),
+            out.append({"id": "cancel:" + unit, "text": desc or trad("Timer"),
+                        "subtext": trad("Mancano %s · Invio: annulla") % human(round(left)),
                         "icon": "chronometer", "relevance": 0.9, "exact": True})
         if not out:
-            out.append({"id": "none", "text": "Scrivi per esempio: timer 10 min tè",
-                        "subtext": "Nessun timer attivo", "icon": "chronometer", "relevance": 0.6, "exact": True})
+            out.append({"id": "none", "text": trad("Scrivi per esempio: timer 10 min tè"),
+                        "subtext": trad("Nessun timer attivo"), "icon": "chronometer", "relevance": 0.6, "exact": True})
     return out
 
 
 SHOTS = [
     (("testo", "ocr", "copia testo", "leggi testo", "testo schermo"), "shot:text",
-     "Copia il testo da una zona dello schermo", "Seleziona la zona, poi in Spectacle: Estrai testo",
+     trad("Copia il testo da una zona dello schermo"), trad("Seleziona la zona, poi in Spectacle: Estrai testo"),
      "edit-select-text"),
     (("screenshot", "schermata", "screen"), "shot:region",
-     "Cattura una zona dello schermo", "Poi puoi annotarla, copiarla o salvarla", "spectacle"),
+     trad("Cattura una zona dello schermo"), trad("Poi puoi annotarla, copiarla o salvarla"), "spectacle"),
     (("registra", "registra schermo", "registrazione", "video schermo"), "shot:record",
-     "Registra una zona dello schermo", "Invio: scegli la zona e parte la registrazione", "media-record"),
+     trad("Registra una zona dello schermo"), trad("Invio: scegli la zona e parte la registrazione"), "media-record"),
 ]
 
 
@@ -802,12 +807,12 @@ def run(match_id):
             esiti = comandi.esegui(acts)
             zitti = ("luminosita", "volume", "muto", "power", "nota", "timer", "promemoria")       # si vedono o si sentono da soli
             dire = [x for x in esiti if not x[1] or len(acts) > 1 or x[0]["kind"] not in zitti]
-            dire = [x for x in dire if x[2] != "Te lo chiedo in Mocha AI."]
+            dire = [x for x in dire if x[2] != trad("Te lo chiedo in Mocha AI.")]
             if dire:
                 info = all(x[0].get("info") for x in dire)
                 male = any(not x[1] for x in dire)
                 subprocess.Popen(["notify-send", "-a", "Mocha Hover", "-i", "dialog-warning" if male else "dialog-information" if info else "dialog-ok",
-                                  "-h", "string:x-mocha-segno:" + ("attenzione" if male else "info" if info else "successo"), "-t", "8000" if info or male else "3000", "Non riuscito" if male else dire[0][0]["label"] if info else "Fatto",
+                                  "-h", "string:x-mocha-segno:" + ("attenzione" if male else "info" if info else "successo"), "-t", "8000" if info or male else "3000", trad("Non riuscito") if male else dire[0][0]["label"] if info else trad("Fatto"),
                                   "\n".join(x[2] if info else x[2].split("\n")[0] for x in dire)],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return
@@ -880,7 +885,7 @@ def serve():
 
         @dbus.service.method("org.kde.krunner1", in_signature="", out_signature="a(sss)")
         def Actions(self):
-            return [("cartella", "Mostra nella cartella", "document-open-folder")]
+            return [("cartella", trad("Mostra nella cartella"), "document-open-folder")]
 
         @dbus.service.method("org.kde.krunner1", in_signature="ss", out_signature="")
         def Run(self, match_id, action_id):

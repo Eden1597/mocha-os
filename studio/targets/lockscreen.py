@@ -5,6 +5,9 @@ shell già costruita, così il prossimo blocco usa subito i valori nuovi."""
 import json, os
 
 from .common import H, sub, write_atomic
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 SRC = H + "/.local/share/mochaglass-lockscreen"
 LOC = H + "/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen"
@@ -25,4 +28,4 @@ def apply(values, dirs=(SRC, LOC)):
         if os.path.isdir(d):
             write_atomic(os.path.join(d, NAME), text)
             done += 1
-    return "ok" if done else "saltato: schermata di blocco di Mocha OS non installata"
+    return "ok" if done else trad("saltato: schermata di blocco di Mocha OS non installata")

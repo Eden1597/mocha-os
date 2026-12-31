@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // Una pagina di Impostazioni scritta in tools/pagine: qui c'è solo il disegno.
 // I Repeater contano le righe e i delegati leggono i dati per posizione: quando la pagina si rilegge non si ricrea niente,
@@ -21,7 +22,7 @@ ColumnLayout {
 
     Campo { id: cerca; visible: !!pg.dati.cerca; Layout.fillWidth: true; esempio: pg.dati.cerca || ""; nome: esempio; onTextChanged: quando.restart()
             Timer { id: quando; interval: 250; onTriggered: api.cercaPagina(cerca.text.trim()) } }
-    Txt { visible: !pg.dati.sezioni; text: "Un momento…"; size: 14; alpha: 0.6; opacity: visible ? 1 : 0
+    Txt { visible: !pg.dati.sezioni; text: Lingua.t("Un momento…"); size: 14; alpha: 0.6; opacity: visible ? 1 : 0
           Behavior on opacity { SequentialAnimation { PauseAnimation { duration: Theme.ms(180) } NumberAnimation { duration: Theme.ms(180) } } } }
 
     Repeater {
@@ -56,7 +57,7 @@ ColumnLayout {
         }
     }
     // la pagina di KDE resta per le regolazioni rare
-    Txt { visible: !!pg.dati.completa && !!pg.dati.sezioni; Layout.topMargin: 2; text: "Apri la pagina completa di KDE  ↗"; size: 13; color: kma.containsMouse || activeFocus ? Theme.text : Theme.accent
+    Txt { visible: !!pg.dati.completa && !!pg.dati.sezioni; Layout.topMargin: 2; text: Lingua.t("Apri la pagina completa di KDE  ↗"); size: 13; color: kma.containsMouse || activeFocus ? Theme.text : Theme.accent
           activeFocusOnTab: true; Accessible.role: Accessible.Link; Accessible.name: text; Keys.onReturnPressed: api.open("kde-pagina", pg.dati.id)
           MouseArea { id: kma; anchors.fill: parent; anchors.margins: -8; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: api.open("kde-pagina", pg.dati.id) } }
 }

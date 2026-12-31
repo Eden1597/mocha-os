@@ -8,37 +8,38 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+sys.path.append(os.path.expanduser("~/.local/share/mochaglass-lingue"))
+from lingua import LINGUA, nome_giorno, trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 CACHE = os.path.join(HOME, ".cache/mochaglass-widgets/weather.json")
 CONFIG = os.path.join(HOME, ".config/mochaglass/widgets.json")
 MAX_AGE = 30 * 60
-DAYS = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"]
 
 # codici WMO -> (testo, icona di giorno, icona di notte): icone simboliche Adwaita
 FEW = ("weather-few-clouds", "weather-few-clouds-night")
 WMO = {
-    0: ("Sereno", "weather-clear", "weather-clear-night"),
-    1: ("Poco nuvoloso",) + FEW, 2: ("Parzialmente nuvoloso",) + FEW,
-    3: ("Nuvoloso", "weather-overcast", "weather-overcast"),
-    45: ("Nebbia", "weather-fog", "weather-fog"), 48: ("Nebbia", "weather-fog", "weather-fog"),
-    **{c: ("Pioviggine", "weather-showers-scattered", "weather-showers-scattered") for c in (51, 53, 55)},
-    **{c: ("Pioggia gelata", "weather-showers", "weather-showers") for c in (56, 57, 66, 67)},
-    61: ("Pioggia debole", "weather-showers", "weather-showers"),
-    63: ("Pioggia", "weather-showers", "weather-showers"),
-    65: ("Pioggia forte", "weather-showers", "weather-showers"),
-    71: ("Neve debole", "weather-snow", "weather-snow"), 73: ("Neve", "weather-snow", "weather-snow"),
-    75: ("Neve forte", "weather-snow", "weather-snow"), 77: ("Nevischio", "weather-snow", "weather-snow"),
-    80: ("Rovesci", "weather-showers-scattered", "weather-showers-scattered"),
-    81: ("Rovesci", "weather-showers", "weather-showers"), 82: ("Rovesci forti", "weather-showers", "weather-showers"),
-    85: ("Neve a tratti", "weather-snow", "weather-snow"), 86: ("Neve a tratti", "weather-snow", "weather-snow"),
-    95: ("Temporale", "weather-storm", "weather-storm"),
-    96: ("Temporale con grandine", "weather-storm", "weather-storm"),
-    99: ("Temporale con grandine", "weather-storm", "weather-storm"),
+    0: (trad("Sereno"), "weather-clear", "weather-clear-night"),
+    1: (trad("Poco nuvoloso"),) + FEW, 2: (trad("Parzialmente nuvoloso"),) + FEW,
+    3: (trad("Nuvoloso"), "weather-overcast", "weather-overcast"),
+    45: (trad("Nebbia"), "weather-fog", "weather-fog"), 48: (trad("Nebbia"), "weather-fog", "weather-fog"),
+    **{c: (trad("Pioviggine"), "weather-showers-scattered", "weather-showers-scattered") for c in (51, 53, 55)},
+    **{c: (trad("Pioggia gelata"), "weather-showers", "weather-showers") for c in (56, 57, 66, 67)},
+    61: (trad("Pioggia debole"), "weather-showers", "weather-showers"),
+    63: (trad("Pioggia"), "weather-showers", "weather-showers"),
+    65: (trad("Pioggia forte"), "weather-showers", "weather-showers"),
+    71: (trad("Neve debole"), "weather-snow", "weather-snow"), 73: (trad("Neve"), "weather-snow", "weather-snow"),
+    75: (trad("Neve forte"), "weather-snow", "weather-snow"), 77: (trad("Nevischio"), "weather-snow", "weather-snow"),
+    80: (trad("Rovesci"), "weather-showers-scattered", "weather-showers-scattered"),
+    81: (trad("Rovesci"), "weather-showers", "weather-showers"), 82: (trad("Rovesci forti"), "weather-showers", "weather-showers"),
+    85: (trad("Neve a tratti"), "weather-snow", "weather-snow"), 86: (trad("Neve a tratti"), "weather-snow", "weather-snow"),
+    95: (trad("Temporale"), "weather-storm", "weather-storm"),
+    96: (trad("Temporale con grandine"), "weather-storm", "weather-storm"),
+    99: (trad("Temporale con grandine"), "weather-storm", "weather-storm"),
 }
-PLACES = {"Rome": "Roma", "Milan": "Milano", "Naples": "Napoli", "Turin": "Torino", "Florence": "Firenze",
-          "Venice": "Venezia", "Genoa": "Genova", "London": "Londra", "Paris": "Parigi", "Berlin": "Berlino",
-          "Madrid": "Madrid", "Lisbon": "Lisbona", "Vienna": "Vienna", "Zurich": "Zurigo", "Athens": "Atene"}
+PLACES = {"Rome": trad("Roma"), "Milan": trad("Milano"), "Naples": trad("Napoli"), "Turin": trad("Torino"), "Florence": trad("Firenze"),
+          "Venice": trad("Venezia"), "Genoa": trad("Genova"), "London": trad("Londra"), "Paris": trad("Parigi"), "Berlin": trad("Berlino"),
+          "Madrid": "Madrid", "Lisbon": trad("Lisbona"), "Vienna": trad("Vienna"), "Zurich": trad("Zurigo"), "Athens": trad("Atene")}
 
 
 def place(tzname):
@@ -82,7 +83,7 @@ def summarize(j):
     days = []
     for i, (d, code, hi, lo) in enumerate(zip(j["daily"]["time"], j["daily"]["weather_code"],
                                               j["daily"]["temperature_2m_max"], j["daily"]["temperature_2m_min"])):
-        name = "Oggi" if i == 0 else DAYS[dt.date.fromisoformat(d).weekday()]
+        name = trad("Oggi") if i == 0 else nome_giorno(dt.date.fromisoformat(d).weekday(), True).capitalize()
         days.append({"name": name, "max": round(hi), "min": round(lo), "icon": icon(code)})
     code = cur["weather_code"]
     return {"temp": round(cur["temperature_2m"]), "feels": round(cur["apparent_temperature"]),
@@ -112,7 +113,7 @@ def fetch(lat, lon, units="celsius"):
 
 
 def geocode_url(name):
-    return ("https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&format=json&name="
+    return ("https://geocoding-api.open-meteo.com/v1/search?count=1&language=" + LINGUA[:2] + "&format=json&name="
             + urllib.parse.quote(name.strip()))
 
 
@@ -206,8 +207,8 @@ def reverse_name(j):
 
 
 def reverse_lookup(lat, lon, fetch_json=fetch_json):
-    url = ("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=it&lat=%.2f&lon=%.2f"
-           % (lat, lon))
+    url = ("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=%s&lat=%.2f&lon=%.2f"
+           % (LINGUA[:2], lat, lon))
     try:
         return reverse_name(fetch_json(url))
     except Exception:
@@ -219,7 +220,7 @@ def locate_named():
     if not fix:
         return None
     lat, lon = round(fix[0], 2), round(fix[1], 2)
-    return {"lat": lat, "lon": lon, "name": reverse_lookup(lat, lon) or "Qui", "accuracy": round(fix[2])}
+    return {"lat": lat, "lon": lon, "name": reverse_lookup(lat, lon) or trad("Qui"), "accuracy": round(fix[2])}
 
 
 def in_rete(percorsi=("/proc/net/route", "/proc/net/ipv6_route")):
@@ -263,7 +264,7 @@ def invecchia(data, at, now):
     days = [dict(g) for g in data.get("days", [])[max(0, via):]]
     if not days:
         return None
-    days[0]["name"] = "Oggi"
+    days[0]["name"] = trad("Oggi")
     passate = int((now - at) // 3600)
     return dict(data, days=days, hours=data.get("hours", [])[passate:], stale=True, letto=int(at))
 
@@ -285,7 +286,7 @@ def get(lat, lon, cache=CACHE, fetch=fetch, now=None, units="celsius"):
             vecchie = invecchia(c["data"], c["at"], now)
             if vecchie:
                 return vecchie
-        return {"error": "Meteo non raggiungibile"}
+        return {"error": trad("Meteo non raggiungibile")}
     os.makedirs(os.path.dirname(cache), exist_ok=True)
     with open(cache + ".tmp", "w") as fh:
         json.dump({"v": 2, "at": now, "pos": [lat, lon], "units": units, "data": data}, fh)
@@ -326,9 +327,9 @@ def set_city(name):
     try:
         w = geocode(name)
     except Exception:
-        return "errore: meteo non raggiungibile, riprova"
+        return trad("errore: meteo non raggiungibile, riprova")
     if not w:
-        return "errore: città non trovata"
+        return trad("errore: città non trovata")
     cfg["where"] = dict(w, query=name.strip())
     save_config(cfg)
     return "ok: " + w["name"]

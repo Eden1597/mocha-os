@@ -5,6 +5,9 @@ import platform
 import re
 import subprocess
 from dataclasses import dataclass
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 SETTINGS = os.path.expanduser("~/.config/mochaglass/store.json")
 COPR_RE = re.compile(r"^[A-Za-z0-9_][\w.-]*/[\w.+-]+$")
@@ -53,7 +56,7 @@ def fedora_release():
 def rpmfusion_enable_cmd(release=None):
     rel = release or fedora_release()
     if not re.fullmatch(r"\d+", rel):
-        raise ValueError("versione di Fedora non valida: %r" % rel)
+        raise ValueError(trad("versione di Fedora non valida: %r") % rel)
     base = "https://mirrors.rpmfusion.org/{0}/fedora/rpmfusion-{0}-release-%s.noarch.rpm" % rel
     install = ("dnf5 -y install %s %s" % (base.format("free"), base.format("nonfree"))
                + " && dnf5 -y install rpmfusion-free-appstream-data rpmfusion-nonfree-appstream-data")
@@ -89,13 +92,13 @@ def copr_list(repo_ids):
 
 def copr_enable_cmd(name):
     if not COPR_RE.match(name or "") or ".." in name:
-        raise ValueError("nome COPR non valido: usa proprietario/progetto")
+        raise ValueError(trad("nome COPR non valido: usa proprietario/progetto"))
     return ["pkexec", "dnf5", "-y", "copr", "enable", name]
 
 
 def copr_disable_cmd(name):
     if not COPR_RE.match(name or "") or ".." in name:
-        raise ValueError("nome COPR non valido")
+        raise ValueError(trad("nome COPR non valido"))
     return ["pkexec", "dnf5", "-y", "copr", "disable", name]
 
 
@@ -118,28 +121,28 @@ def detect(repo_ids, remotes, settings):
     rf = {"rpmfusion-free", "rpmfusion-nonfree"}
     return [
         Source("fedora", "Fedora", "rpm",
-               "I pacchetti ufficiali di Fedora, con gli aggiornamenti di sicurezza.",
+               trad("I pacchetti ufficiali di Fedora, con gli aggiornamenti di sicurezza."),
                True, "fedora" in repo_ids, toggle=False),
         Source("flathub", "Flathub", "flatpak",
-               "Il catalogo principale di app Linux in sandbox: ideale per le app desktop.",
+               trad("Il catalogo principale di app Linux in sandbox: ideale per le app desktop."),
                True, "flathub" in remotes, toggle=False),
         Source("rpmfusion", "RPM Fusion", "rpm",
-               "Software che Fedora non può distribuire: codec, VLC, OBS completo, driver, Discord.",
+               trad("Software che Fedora non può distribuire: codec, VLC, OBS completo, driver, Discord."),
                True, rf <= repo_ids, rpmfusion_enable_cmd(), setopt_cmd(RPMFUSION_REPOS, 0)),
         Source("terra", "Terra", "rpm",
-               "Repository della comunità (Fyra Labs) con app recenti non presenti in Fedora.",
+               trad("Repository della comunità (Fyra Labs) con app recenti non presenti in Fedora."),
                False, "terra" in repo_ids, terra_enable_cmd(), setopt_cmd(["terra"], 0)),
         Source("copr", "COPR", "rpm",
-               "Pacchetti preparati da singoli sviluppatori: usali solo se ti fidi dell'autore.",
+               trad("Pacchetti preparati da singoli sviluppatori: usali solo se ti fidi dell'autore."),
                False, bool(copr_list(repo_ids)), toggle=False),
         Source("appimage", "AppImage", "file",
-               "App in un solo file dal catalogo AppImageHub: nessuna sandbox, scaricate in ~/Applications.",
+               trad("App in un solo file dal catalogo AppImageHub: nessuna sandbox, scaricate in ~/Applications."),
                False, bool(settings.get("appimage"))),
         Source("github", "GitHub", "file",
-               "Strumenti pubblicati dagli sviluppatori su GitHub: Mocha Store sceglie il file giusto per Fedora. Non verificati: controlla l'autore.",
+               trad("Strumenti pubblicati dagli sviluppatori su GitHub: Mocha Store sceglie il file giusto per Fedora. Non verificati: controlla l'autore."),
                False, settings.get("github", True)),
         Source("kdestore", "KDE Store", "theme",
-               "Widget, temi, icone e colori creati dalla comunità KDE.",
+               trad("Widget, temi, icone e colori creati dalla comunità KDE."),
                False, True, toggle=False),
     ]
 

@@ -12,6 +12,9 @@ import urllib.parse
 import urllib.request
 
 import core
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import CODICE, trad  # noqa: E402
 
 FILE = os.path.join(core.CONF, "tv-piattaforme.json")
 CACHE = os.path.join(core.HOME, ".cache/mochaglass-tv/piattaforme")
@@ -84,7 +87,7 @@ def analizza_html(page, url):
 
 
 def _scarica(url, limite):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "it-IT,it;q=0.9"})
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "%s,%s;q=0.9" % (CODICE, CODICE[:2])})
     with urllib.request.urlopen(req, timeout=10) as r:
         return r.read(limite), r.geturl(), r.headers.get_content_charset() or "utf-8"
 
@@ -93,7 +96,7 @@ def analizza(link):
     """-> scheda pronta da salvare. Se la pagina non risponde si usa il nome del dominio."""
     url = normalizza(link)
     if not url:
-        raise ValueError("Questo non sembra un link")
+        raise ValueError(trad("Questo non sembra un link"))
     info, finale = {}, url
     try:
         data, finale, cs = _scarica(url, 1_500_000)
@@ -112,7 +115,7 @@ def analizza(link):
             hero = ""
     host = urllib.parse.urlsplit(url).netloc
     return {"id": url, "name": info["name"], "tint": info["tint"], "hero": hero, "ua": "chrome", "zoom": 1.25,
-            "sub": "Sul tuo server di casa" if _locale(host) else "Aggiunta da te", "custom": True,
+            "sub": trad("Sul tuo server di casa") if _locale(host) else trad("Aggiunta da te"), "custom": True,
             "drm": not _locale(host)}      # i servizi a pagamento proteggono i video (Widevine); il server di casa no
 
 

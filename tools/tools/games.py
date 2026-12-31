@@ -2,20 +2,23 @@
 import os
 import subprocess
 import time
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 
 def ago(ts):
     if not ts:
-        return "mai giocato"
+        return trad("mai giocato")
     d = int((time.time() - ts) // 86400)
-    return "oggi" if d <= 0 else "ieri" if d == 1 else ("%d giorni fa" % d if d < 30 else
-                                                          "%d mesi fa" % (d // 30) if d < 365 else "oltre un anno fa")
+    return trad("oggi") if d <= 0 else trad("ieri") if d == 1 else (trad("%d giorni fa") % d if d < 30 else
+                                                          trad("%d mesi fa") % (d // 30) if d < 365 else trad("oltre un anno fa"))
 
 
 def hours(m):
     if not m:
         return ""
-    return ("%d min" % m) if m < 60 else ("%s ore" % ("%.1f" % (m / 60)).replace(".", ",").replace(",0", ""))
+    return (trad("%d min") % m) if m < 60 else (trad("%s ore") % ("%.1f" % (m / 60)).replace(".", ",").replace(",0", ""))
 
 
 def main(cmd, args):

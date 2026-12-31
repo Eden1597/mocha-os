@@ -5,6 +5,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasma5support as MgRun
 import "common"
+import "Lingua.js" as Lingua
 
 // Concentrazione: timer delle sessioni. Il via accende la modalita' Concentrazione
 // (notifiche in silenzio), alla fine arriva un avviso e la modalita' si spegne da sola.
@@ -15,7 +16,7 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mgfocus #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
@@ -90,7 +91,7 @@ PlasmoidItem {
                 anchors.centerIn: parent; spacing: 0
                 Txt { Layout.alignment: Qt.AlignHCenter; text: root.going ? root.mmss(root.secs) : root.choice + ":00"
                       size: dial.width * 0.22; display: true; font.weight: Font.Bold; font.features: { "tnum": 1 } }
-                Txt { Layout.alignment: Qt.AlignHCenter; text: root.going ? "rimasti" : "minuti"; size: 12 * card.s; alpha: 0.6
+                Txt { Layout.alignment: Qt.AlignHCenter; text: root.going ? Lingua.t("rimasti") : Lingua.t("minuti"); size: 12 * card.s; alpha: 0.6
                       visible: parent.parent.width >= 80 }       // nell'anello piccolo resta solo il tempo
             }
         }
@@ -99,20 +100,20 @@ PlasmoidItem {
             property bool center: false
             readonly property int al: center ? Qt.AlignHCenter : Qt.AlignLeft
             spacing: 10 * card.s
-            Txt { Layout.alignment: ctl.al; text: root.going ? "Sei concentrato" : card.tall ? "Pronto a concentrarti?" : "Per quanto tempo?"; size: 16 * card.s; font.weight: Font.DemiBold }
+            Txt { Layout.alignment: ctl.al; text: root.going ? Lingua.t("Sei concentrato") : card.tall ? Lingua.t("Pronto a concentrarti?") : Lingua.t("Per quanto tempo?"); size: 16 * card.s; font.weight: Font.DemiBold }
             Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12 * card.s; alpha: 0.6
                   visible: card.tall || root.going && card.testo < 1.2          // basso: solo se ci sta
                   horizontalAlignment: ctl.center ? Text.AlignHCenter : Text.AlignLeft
-                  text: root.going ? "Notifiche in silenzio fino alla fine." : "Le notifiche si zittiscono per tutta la sessione." }
+                  text: root.going ? Lingua.t("Notifiche in silenzio fino alla fine.") : Lingua.t("Le notifiche si zittiscono per tutta la sessione.") }
             RowLayout {
                 Layout.alignment: ctl.al; visible: !root.going; spacing: 6 * card.s
                 Repeater { model: [25, 50, 90]
-                    Pill { required property int modelData; label: card.tall ? modelData + " min" : modelData; on: root.choice === modelData; onHit: root.choice = modelData } }
+                    Pill { required property int modelData; label: card.tall ? Lingua.t("%1 min", modelData) : modelData; on: root.choice === modelData; onHit: root.choice = modelData } }
             }
             Rectangle {
                 Layout.alignment: ctl.al; implicitWidth: bt.implicitWidth + 36 * card.s; implicitHeight: 36 * card.s; radius: height / 2
                 color: root.going ? Qt.rgba(1, 1, 1, 0.1) : acc.color
-                Txt { id: bt; anchors.centerIn: parent; text: root.going ? "Interrompi" : "▶  Inizia"; size: 13.5 * card.s
+                Txt { id: bt; anchors.centerIn: parent; text: root.going ? Lingua.t("Interrompi") : Lingua.t("▶  Inizia"); size: 13.5 * card.s
                       color: root.going ? "white" : "#11111b"; font.weight: Font.Bold }
                 Press { anchors.fill: parent; radius: parent.radius; pad: 0; onClicked: root.going ? root.stop() : root.start() }
             }
@@ -123,8 +124,8 @@ PlasmoidItem {
             RowLayout {
                 Layout.fillWidth: true; spacing: 8 * card.s
                 Glyph { name: "chronometer"; tint: acc.color; implicitWidth: 18 * card.s; implicitHeight: implicitWidth }
-                Txt { text: "Concentrazione"; size: 13 * card.s; alpha: 0.7; font.weight: Font.Medium; Layout.fillWidth: true }
-                Txt { text: root.st.today ? "Oggi " + root.st.today + " min" : ""; size: 12 * card.s; color: acc.color }
+                Txt { text: Lingua.t("Concentrazione"); size: 13 * card.s; alpha: 0.7; font.weight: Font.Medium; Layout.fillWidth: true }
+                Txt { text: root.st.today ? Lingua.t("Oggi %1 min", root.st.today) : ""; size: 12 * card.s; color: acc.color }
             }
             // largo: quadrante a sinistra, comandi a destra
             RowLayout {
@@ -140,7 +141,7 @@ PlasmoidItem {
                 Controls { Layout.fillWidth: true; center: true }
                 Item { Layout.fillHeight: true }
                 Txt { Layout.alignment: Qt.AlignHCenter; size: 12 * card.s; alpha: 0.6; visible: !!root.st.sessions
-                      text: root.st.sessions ? root.st.sessions + (root.st.sessions === 1 ? " sessione completa oggi" : " sessioni complete oggi") : "" }
+                      text: root.st.sessions ? root.st.sessions + (root.st.sessions === 1 ? Lingua.t(" sessione completa oggi") : Lingua.t(" sessioni complete oggi")) : "" }
             }
         }
     }

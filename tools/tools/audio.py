@@ -2,6 +2,10 @@
 import json
 import re
 import subprocess
+import os
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 
 def pactl_json(*what):
@@ -27,7 +31,7 @@ def nice(sink):
         return re.sub(r"\s+(Stereo|Analog|Digital)\b.*$", "", desc, flags=re.I) or desc, \
             "audio-headphones" if ff in ("headphone", "headset") else "audio-speakers"
     if "analog" in name:
-        return "Jack audio (cuffie o casse)", "audio-headphones"
+        return trad("Jack audio (cuffie o casse)"), "audio-headphones"
     return desc, "audio-card"
 
 
@@ -64,7 +68,7 @@ def streams():
             continue
         vol = si.get("volume", {})
         pct = int(next(iter(vol.values()), {}).get("value_percent", "0%").rstrip("%")) if vol else 0
-        out.append({"index": si["index"], "app": p.get("application.name") or p.get("media.name") or "App",
+        out.append({"index": si["index"], "app": p.get("application.name") or p.get("media.name") or trad("App"),
                     "media": p.get("media.name", ""), "icon": p.get("application.icon_name") or
                     (p.get("application.process.binary", "") or "audio-x-generic"), "volume": pct, "muted": si.get("mute", False)})
     return out

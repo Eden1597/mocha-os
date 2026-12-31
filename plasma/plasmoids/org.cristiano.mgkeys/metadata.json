@@ -1,15 +1,32 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "Utilities",
-    "Description": "Meta+/ mostra tutte le scorciatoie da tastiera, e i conflitti",
-    "Icon": "input-keyboard",
-    "Id": "org.cristiano.mgkeys",
-    "Name": "Scorciatoie (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later",
-    "FormFactors": ["horizontal", "vertical"]
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "Utilities",
+        "Description": "Meta+/ shows all keyboard shortcuts, and the conflicts",
+        "Description[it]": "Meta+/ mostra tutte le scorciatoie da tastiera, e i conflitti",
+        "Description[es]": "Meta+/ muestra todos los atajos de teclado y los conflictos",
+        "Description[de]": "Meta+/ zeigt alle Tastenkürzel und Konflikte",
+        "Description[fr]": "Meta+/ affiche tous les raccourcis clavier, et les conflits",
+        "Description[pt_BR]": "Meta+/ mostra todos os atalhos de teclado e os conflitos",
+        "Icon": "input-keyboard",
+        "Id": "org.cristiano.mgkeys",
+        "Name": "Shortcuts (Mocha OS)",
+        "Name[it]": "Scorciatoie (Mocha OS)",
+        "Name[es]": "Atajos (Mocha OS)",
+        "Name[de]": "Tastenkürzel (Mocha OS)",
+        "Name[fr]": "Raccourcis (Mocha OS)",
+        "Name[pt_BR]": "Atalhos (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later",
+        "FormFactors": [
+            "horizontal",
+            "vertical"
+        ]
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

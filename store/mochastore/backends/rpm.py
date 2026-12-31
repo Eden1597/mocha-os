@@ -1,6 +1,9 @@
 """Operazioni RPM via PackageKit (pkcon) e ricerca nei COPR via dnf5."""
 import os
 import re
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 PKG_RE = re.compile(r"^[A-Za-z0-9_+][\w.+-]*$")
 UPD_RE = re.compile(r"(\S+)\s+\((\S+)\)\s*$")
@@ -9,7 +12,7 @@ QUERY_RE = re.compile(r"^[\w.+-]{2,}$")
 
 def _pkg(offer):
     if not PKG_RE.match(offer.ref or ""):
-        raise ValueError("nome pacchetto non valido: %r" % offer.ref)
+        raise ValueError(trad("nome pacchetto non valido: %r") % offer.ref)
     return offer.ref
 
 

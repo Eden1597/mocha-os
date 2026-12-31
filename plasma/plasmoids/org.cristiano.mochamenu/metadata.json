@@ -1,15 +1,26 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "Application Launchers",
-    "Description": "Menu start in vetro: ricerca, app fissate, recenti",
-    "Icon": "view-app-grid-symbolic",
-    "Id": "org.cristiano.mochamenu",
-    "Name": "Mocha Menu",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later"
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0",
-  "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "Application Launchers",
+        "Description": "Glass start menu: search, pinned apps, recent items",
+        "Description[it]": "Menu start in vetro: ricerca, app fissate, recenti",
+        "Description[es]": "Menú de inicio de cristal: búsqueda, apps fijadas, recientes",
+        "Description[de]": "Startmenü aus Glas: Suche, angeheftete Apps, zuletzt Benutztes",
+        "Description[fr]": "Menu Démarrer en verre : recherche, applis épinglées, récents",
+        "Description[pt_BR]": "Menu iniciar em vidro: busca, apps fixados, recentes",
+        "Icon": "view-app-grid-symbolic",
+        "Id": "org.cristiano.mochamenu",
+        "Name": "Mocha Menu",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
 }

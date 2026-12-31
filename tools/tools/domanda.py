@@ -6,11 +6,14 @@
 La risposta esce su stdout. Esc o «Annulla»: niente risposta e uscita 1. Se la scheda non si apre: 3.
 """
 import sys
+import os
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 
 def leggi(args):
     """Argomenti -> dizionario per la scheda. None se non c'è niente da chiedere."""
-    d = {"titolo": "", "testo": "", "icona": "dialog-question", "azione": "Continua", "adesso": "", "scrivi": None, "voci": []}
+    d = {"titolo": "", "testo": "", "icona": "dialog-question", "azione": trad("Continua"), "adesso": "", "scrivi": None, "voci": []}
     i = 0
     while i < len(args):
         a = args[i]

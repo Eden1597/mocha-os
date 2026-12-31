@@ -1,0 +1,38 @@
+{
+ "studio/qml": [
+  "Temi",
+  "Sfondi",
+  "Generale",
+  "Schermata di blocco",
+  "Pannelli e dock",
+  "Impostazioni rapide",
+  "Menu e Hover",
+  "Modalità",
+  "Widget del desktop",
+  "Tema e finestre",
+  "Isola",
+  "Orologio della scrivania",
+  "Icone",
+  "Store e avvio",
+  "Sicurezza e rete",
+  "Check-up"
+ ],
+ "lockscreen": [
+  "dddd d MMMM",
+  "ddd d MMM",
+  "dddd d MMMM yyyy",
+  "d MMMM"
+ ],
+ "login/greeter/org/kde/breeze/components": [
+  "dddd d MMMM",
+  "ddd d MMM",
+  "dddd d MMMM yyyy",
+  "d MMMM"
+ ],
+ "widgets/org.cristiano.mgclock/contents/ui": [
+  "dddd d MMMM",
+  "ddd d MMM",
+  "dddd d MMMM yyyy",
+  "d MMMM"
+ ]
+}

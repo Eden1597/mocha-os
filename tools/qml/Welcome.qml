@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Mocha
+import "Lingua.js" as Lingua
 
 // Benvenuto in Mocha OS: intro animata, poi le prime scelte. Tutto si applica subito e si può saltare.
 Window {
@@ -9,10 +10,10 @@ Window {
     width: 1080; height: 660
     visible: true
     color: "transparent"
-    title: "Benvenuto in Mocha OS"
+    title: Lingua.t("Benvenuto in Mocha OS")
     flags: Qt.Window | Qt.FramelessWindowHint
     property int page: 0
-    readonly property var passi: ["Ciao", "Sfondo", "Scrivania", "Funzioni", "Programmi", "Altre app", "Scorciatoie", "Fatto"]
+    readonly property var passi: [Lingua.t("Ciao"), Lingua.t("Sfondo"), Lingua.t("Scrivania"), Lingua.t("Funzioni"), Lingua.t("Programmi"), Lingua.t("Altre app"), Lingua.t("Scorciatoie"), Lingua.t("Fatto")]
     readonly property bool conColonna: page > 0 && page < pages - 1       // saluto e fine restano a tutto campo
     readonly property int pages: 8
     // sfondo
@@ -43,7 +44,7 @@ Window {
     function alterna(lista, v) { return lista.indexOf(v) >= 0 ? lista.filter(x => x !== v) : lista.concat([v]) }
     function lavoro(id) { return lavori[id.toLowerCase()] || "" }
     function stato(app) { const l = lavoro(app.id)
-        return l === "attesa" ? "In attesa" : l === "installo" ? "Installazione…" : l === "errore" ? "Non riuscito" : (l === "fatto" || app.presente) ? "Installato" : "" }
+        return l === "attesa" ? Lingua.t("In attesa") : l === "installo" ? Lingua.t("Installazione…") : l === "errore" ? Lingua.t("Non riuscito") : (l === "fatto" || app.presente) ? Lingua.t("Installato") : "" }
     Component.onCompleted: { page = api.start(); api.leggiSfondi(); api.leggiStato(); api.leggiFunzioni(); api.leggiProgrammi(); api.leggiVideo() }
     onPageChanged: { if (page >= 3) api.leggiCatalogo(); if (page === 4 && !videoManca) api.leggiVideo() }
     Connections { target: api
@@ -221,8 +222,8 @@ Window {
             RowLayout { x: 20; y: 26; width: parent.width - 40; spacing: 12
                 Ico { name: "mochaglass-benvenuto"; px: 38 }
                 ColumnLayout { Layout.fillWidth: true; spacing: 0
-                    Txt { text: "Benvenuto"; size: 15; font.weight: Font.Bold }
-                    Txt { text: "Primo avvio"; size: 12; alpha: 0.65 } } }
+                    Txt { text: Lingua.t("Benvenuto"); size: 15; font.weight: Font.Bold }
+                    Txt { text: Lingua.t("Primo avvio"); size: 12; alpha: 0.65 } } }
             Column { x: 14; y: 88; width: parent.width - 28; spacing: 4
                 Repeater { model: win.passi
                     Rectangle {
@@ -262,11 +263,17 @@ Window {
                     ColumnLayout {
                         anchors.centerIn: parent; width: Math.min(parent.width, 660); spacing: 22
                         Intro { id: intro; Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 520; Layout.preferredHeight: 170 }
-                        Txt { Layout.alignment: Qt.AlignHCenter; text: "Ciao, " + api.name(); size: 32; display: true; font.weight: Font.DemiBold
+                        Txt { Layout.alignment: Qt.AlignHCenter; text: Lingua.t("Ciao, %1", api.name()); size: 32; display: true; font.weight: Font.DemiBold
                               opacity: intro.saluto; transform: Translate { y: (1 - intro.saluto) * 14 } }
                         Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 15.5; alpha: 0.7
                               opacity: intro.saluto
-                              text: "Sistemiamo un paio di cose prima di iniziare." }
+                              text: Lingua.t("Sistemiamo un paio di cose prima di iniziare.") }
+                        // le lingue di Mocha OS: la guida si riapre subito tradotta, il resto dal prossimo accesso
+                        Segmenti { readonly property var lingue: api.lingue()
+                            visible: lingue.length > 1; opacity: intro.saluto; enabled: opacity > 0.5
+                            Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 6
+                            voci: lingue.map(l => l.nome); scelta: Math.max(0, lingue.findIndex(l => l.scelta))
+                            onCambiata: i => { if (i !== scelta) api.cambiaLingua(lingue[i].id) } }
                     }
                 }
                 Pagina { id: pSfondo; i: 1
@@ -274,10 +281,10 @@ Window {
                         anchors.fill: parent; spacing: 18
                         Blocco { viva: pSfondo.viva; Layout.fillWidth: true
                             RowLayout { Layout.fillWidth: true
-                                Head { Layout.fillWidth: true; title: "Sfondo"
-                                       sub: win.estendibile ? "Hai " + (win.schermi === 2 ? "due" : win.schermi) + " schermi: lo sfondo può continuare da uno all'altro."
-                                                            : "I colori del sistema cambiano insieme allo sfondo." }
-                                Segmenti { visible: win.estendibile; voci: ["Esteso", "Ripetuto"]; scelta: win.esteso ? 0 : 1
+                                Head { Layout.fillWidth: true; title: Lingua.t("Sfondo")
+                                       sub: win.estendibile ? Lingua.t("Hai %1 schermi: lo sfondo può continuare da uno all'altro.", win.schermi === 2 ? Lingua.t("due") : win.schermi)
+                                                            : Lingua.t("I colori del sistema cambiano insieme allo sfondo.") }
+                                Segmenti { visible: win.estendibile; voci: [Lingua.t("Esteso"), Lingua.t("Ripetuto")]; scelta: win.esteso ? 0 : 1
                                     onCambiata: i => { win.esteso = i === 0; if (win.sfondo !== "") api.mettiSfondo(win.sfondo, win.esteso) } }
                             }
                         }
@@ -287,9 +294,9 @@ Window {
                                 readonly property var s: win.sfondi.find(x => x.file === win.sfondo) || null
                                 id: gs
                                 ColumnLayout { anchors { left: parent.left; right: fs.left; verticalCenter: parent.verticalCenter; margins: 22 } spacing: 4
-                                    Txt { visible: !!gs.s; text: "Scelto"; size: 13; color: Theme.alpha(Theme.crust, 0.82) }
-                                    Txt { Layout.fillWidth: true; text: gs.s ? gs.s.nome : "Scegline uno"; size: 26; display: true; font.weight: Font.Bold; color: Theme.crust }
-                                    Txt { Layout.fillWidth: true; visible: win.estendibile; wrapMode: Text.WordWrap; text: "I colori del sistema cambiano insieme allo sfondo."; size: 14; color: Theme.alpha(Theme.crust, 0.86) } }
+                                    Txt { visible: !!gs.s; text: Lingua.t("Scelto"); size: 13; color: Theme.alpha(Theme.crust, 0.82) }
+                                    Txt { Layout.fillWidth: true; text: gs.s ? gs.s.nome : Lingua.t("Scegline uno"); size: 26; display: true; font.weight: Font.Bold; color: Theme.crust }
+                                    Txt { Layout.fillWidth: true; visible: win.estendibile; wrapMode: Text.WordWrap; text: Lingua.t("I colori del sistema cambiano insieme allo sfondo."); size: 14; color: Theme.alpha(Theme.crust, 0.86) } }
                                 Image { id: fs; anchors { right: parent.right; top: parent.top; bottom: parent.bottom; margins: 12 } width: 256; asynchronous: true; sourceSize: Qt.size(512, 288)
                                         source: gs.s && gs.s.mini ? "image://round/" + gs.s.mini + "?r=0.07" : "" } } }
                         Blocco { viva: pSfondo.viva; n: 2; Layout.fillWidth: true
@@ -327,27 +334,27 @@ Window {
                 Pagina { id: pScriv; i: 2
                     ColumnLayout {
                         anchors.fill: parent; spacing: 20
-                        Blocco { viva: pScriv.viva; Layout.fillWidth: true; Head { Layout.fillWidth: true; title: "Scrivania"; sub: "Dock e widget. Puoi cambiarli quando vuoi." } }
+                        Blocco { viva: pScriv.viva; Layout.fillWidth: true; Head { Layout.fillWidth: true; title: Lingua.t("Scrivania"); sub: Lingua.t("Dock e widget. Puoi cambiarli quando vuoi.") } }
                         Blocco { viva: pScriv.viva; n: 1; Layout.fillWidth: true
                             Protagonista { Layout.fillWidth: true; sopra: "Dock"
-                                titolo: ({ evita: "Si fa da parte", sempre: "Sempre visibile" })[win.dock] || "Appare quando serve"
-                                sotto: ({ evita: "Sta in basso e si nasconde sotto le finestre.", sempre: "Resta in basso, con le app che usi." })[win.dock] || "Porta il mouse in basso per vederlo." }
+                                titolo: ({ evita: Lingua.t("Si fa da parte"), sempre: Lingua.t("Sempre visibile") })[win.dock] || Lingua.t("Appare quando serve")
+                                sotto: ({ evita: Lingua.t("Sta in basso e si nasconde sotto le finestre."), sempre: Lingua.t("Resta in basso, con le app che usi.") })[win.dock] || Lingua.t("Porta il mouse in basso per vederlo.") }
                             RowLayout {
                                 Layout.fillWidth: true; spacing: 12
                                 Repeater {
-                                    model: [["evita", "Automatico", "Si nasconde sotto le finestre"], ["sempre", "Sempre visibile", "Resta sempre in basso"],
-                                            ["nascosto", "Nascosto", "Appare col mouse in basso"]]
+                                    model: [["evita", Lingua.t("Automatico"), Lingua.t("Si nasconde sotto le finestre")], ["sempre", Lingua.t("Sempre visibile"), Lingua.t("Resta sempre in basso")],
+                                            ["nascosto", Lingua.t("Nascosto"), Lingua.t("Appare col mouse in basso")]]
                                     Scelta { required property var modelData; titolo: modelData[1]; sotto: modelData[2]; scelto: win.dock === modelData[0]
                                              onPremuta: { win.dock = modelData[0]; api.mettiDock(modelData[0]) } }
                                 }
                             }
                         }
                         Blocco { viva: pScriv.viva; n: 2; Layout.fillWidth: true
-                            Txt { text: "Widget"; size: 14; font.weight: Font.DemiBold; color: Theme.accent }
+                            Txt { text: Lingua.t("Widget"); size: 14; font.weight: Font.DemiBold; color: Theme.accent }
                             RowLayout {
                                 Layout.fillWidth: true; spacing: 12
                                 Repeater {
-                                    model: [["orologio", "Orologio", "Ora e data"], ["meteo", "Meteo", "Dove ti trovi"], ["musica", "Musica", "Brano in ascolto"]]
+                                    model: [["orologio", Lingua.t("Orologio"), Lingua.t("Ora e data")], ["meteo", Lingua.t("Meteo"), Lingua.t("Dove ti trovi")], ["musica", Lingua.t("Musica"), Lingua.t("Brano in ascolto")]]
                                     Scelta { required property var modelData; titolo: modelData[1]; sotto: modelData[2]; spunta: true
                                              scelto: win.widgetAccesi.indexOf(modelData[0]) >= 0
                                              onPremuta: { win.widgetAccesi = win.alterna(win.widgetAccesi, modelData[0])
@@ -366,7 +373,7 @@ Window {
                     RowLayout {
                         anchors.fill: parent; spacing: 34
                         Blocco { viva: pFunz.viva; Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.alignment: Qt.AlignTop; spacing: 6
-                            Head { Layout.bottomMargin: 10; title: "Funzioni" }
+                            Head { Layout.bottomMargin: 10; title: Lingua.t("Funzioni") }
                             Repeater {
                                 model: win.funzioni
                                 Rectangle {
@@ -386,8 +393,8 @@ Window {
                                         onToggled: v => { pFunz.scegli(fr.index); const o = Object.assign({}, win.accese); o[fr.modelData.id] = v; win.accese = o
                                                      api.cambiaFunzione(fr.modelData.id, v) } }
                                     Txt { visible: fr.modelData.apri; anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
-                                          text: "Configura"; size: 13; font.weight: Font.DemiBold; color: Theme.accent
-                                          Tocca { nome: "Configura " + fr.modelData.nome; anchors.fill: parent; anchors.margins: -10; cursorShape: Qt.PointingHandCursor
+                                          text: Lingua.t("Configura"); size: 13; font.weight: Font.DemiBold; color: Theme.accent
+                                          Tocca { nome: Lingua.t("Configura %1", fr.modelData.nome); anchors.fill: parent; anchors.margins: -10; cursorShape: Qt.PointingHandCursor
                                                       onClicked: { pFunz.scegli(fr.index); api.apriFunzione(fr.modelData.id) } } }
                                 }
                             }
@@ -410,7 +417,7 @@ Window {
                     ColumnLayout {
                         anchors.fill: parent; spacing: 18
                         Blocco { viva: pProg.viva; Layout.fillWidth: true
-                            Head { Layout.fillWidth: true; title: "Programmi"; sub: "Scegli quelli che ti servono, oppure vai avanti." } }
+                            Head { Layout.fillWidth: true; title: Lingua.t("Programmi"); sub: Lingua.t("Scegli quelli che ti servono, oppure vai avanti.") } }
                         Blocco { viva: pProg.viva; n: 1; Layout.fillWidth: true
                             Segmenti { voci: win.categorie.map(c => c.nome); scelta: win.categoria; onCambiata: i => win.categoria = i } }
                         Blocco { viva: pProg.viva; n: 2; Layout.fillWidth: true
@@ -422,7 +429,7 @@ Window {
                                 Repeater {
                                     model: win.categorie.length ? win.categorie[win.categoria].app : []
                                     Scelta { required property var modelData; readonly property string st: win.stato(modelData)
-                                             icona: modelData.icona; titolo: modelData.nome; sotto: st || modelData.cosa; spunta: st === "" || st === "Non riuscito"; alto: 70
+                                             icona: modelData.icona; titolo: modelData.nome; sotto: st || modelData.cosa; spunta: st === "" || st === Lingua.t("Non riuscito"); alto: 70
                                              enabled: spunta
                                              scelto: spunta && win.scelti.indexOf(modelData.id) >= 0
                                              onPremuta: win.scelti = win.alterna(win.scelti, modelData.id) }
@@ -437,17 +444,17 @@ Window {
                                 RowLayout { anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; spacing: 13
                                     Ico { name: "video-x-generic"; px: 38 }
                                     ColumnLayout { Layout.fillWidth: true; spacing: 2
-                                        Txt { text: "Altri formati video e foto"; size: 14.5; font.weight: Font.DemiBold }
-                                        Txt { Layout.fillWidth: true; size: 12; alpha: cv.st === "Non riuscito" ? 1 : 0.65; color: cv.st === "Non riuscito" ? Theme.peach : Theme.text
-                                              text: cv.st === "Non riuscito" ? "Non riuscito. Controlla la rete e riprova." : "Servono per la TV in streaming e le foto dell'iPhone. Arrivano da RPM Fusion."; elide: Text.ElideRight } }
-                                    Txt { visible: cv.st !== "" && cv.st !== "Non riuscito"; text: cv.st; size: 13; font.weight: Font.DemiBold; color: Theme.accent }
-                                    Btn { visible: cv.st === "" || cv.st === "Non riuscito"; text: cv.st === "" ? "Aggiungi" : "Riprova"; activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: text; onClicked: api.installaVideo() } } } }
+                                        Txt { text: Lingua.t("Altri formati video e foto"); size: 14.5; font.weight: Font.DemiBold }
+                                        Txt { Layout.fillWidth: true; size: 12; alpha: cv.st === Lingua.t("Non riuscito") ? 1 : 0.65; color: cv.st === Lingua.t("Non riuscito") ? Theme.peach : Theme.text
+                                              text: cv.st === Lingua.t("Non riuscito") ? Lingua.t("Non riuscito. Controlla la rete e riprova.") : Lingua.t("Servono per la TV in streaming e le foto dell'iPhone. Arrivano da RPM Fusion."); elide: Text.ElideRight } }
+                                    Txt { visible: cv.st !== "" && cv.st !== Lingua.t("Non riuscito"); text: cv.st; size: 13; font.weight: Font.DemiBold; color: Theme.accent }
+                                    Btn { visible: cv.st === "" || cv.st === Lingua.t("Non riuscito"); text: cv.st === "" ? Lingua.t("Aggiungi") : Lingua.t("Riprova"); activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: text; onClicked: api.installaVideo() } } } }
                         Item { Layout.fillHeight: true }
                         RowLayout { spacing: 14; Layout.preferredHeight: 40
                             Btn { primary: true; visible: opacity > 0; opacity: win.scelti.length > 0 ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.ms(180) } }
-                                  text: win.scelti.length === 1 ? "Installa" : "Installa " + win.scelti.length + " programmi"
+                                  text: win.scelti.length === 1 ? Lingua.t("Installa") : Lingua.t("Installa %1 programmi", win.scelti.length)
                                   onClicked: win.mettiScelti() }
-                            Txt { visible: win.installando; text: "Installazione in corso. Puoi andare avanti."; size: 13.5; alpha: 0.75 }
+                            Txt { visible: win.installando; text: Lingua.t("Installazione in corso. Puoi andare avanti."); size: 13.5; alpha: 0.75 }
                         }
                     }
                 }
@@ -456,12 +463,12 @@ Window {
                     ColumnLayout {
                         anchors.fill: parent; spacing: 18
                         Blocco { viva: pCerca.viva; Layout.fillWidth: true
-                            Head { Layout.fillWidth: true; title: "Altre app"; sub: "Cerca nel Mocha Store." } }
+                            Head { Layout.fillWidth: true; title: Lingua.t("Altre app"); sub: Lingua.t("Cerca nel Mocha Store.") } }
                         Blocco { viva: pCerca.viva; n: 1; Layout.fillWidth: true
                             Rectangle { Layout.fillWidth: true; implicitHeight: 50; radius: 25; color: win.riga; border.width: 2; border.color: campo.activeFocus ? Theme.accent : "transparent"
                                 Behavior on border.color { ColorAnimation { duration: Theme.ms(180) } }
                                 Ico { x: 18; anchors.verticalCenter: parent.verticalCenter; name: "search"; px: 20 }
-                                Txt { x: 52; anchors.verticalCenter: parent.verticalCenter; visible: campo.text === ""; text: "Cerca un'app"; size: 15; alpha: 0.6 }
+                                Txt { x: 52; anchors.verticalCenter: parent.verticalCenter; visible: campo.text === ""; text: Lingua.t("Cerca un'app"); size: 15; alpha: 0.6 }
                                 TextInput { Destro {} id: campo; objectName: "campo"; anchors.fill: parent; anchors.leftMargin: 52; anchors.rightMargin: 20; verticalAlignment: TextInput.AlignVCenter; clip: true
                                     color: Theme.text; selectionColor: Theme.accent; selectedTextColor: Theme.crust; font.family: "Inter"; font.pixelSize: Math.round(15 * Theme.testo)
                                     onAccepted: if (text.trim() === "") Qt.callLater(win.go, win.page + 1)      // vuoto: Invio va avanti. Un istante dopo, o il prossimo Invio va perso
@@ -474,9 +481,9 @@ Window {
                                         Rectangle { width: 60; height: 6; radius: 3; color: Theme.accent
                                             SequentialAnimation on x { loops: Animation.Infinite; NumberAnimation { from: -60; to: 180; duration: 1100; easing.type: Easing.InOutSine } } } }
                                     Txt { Layout.alignment: Qt.AlignHCenter; size: 14; alpha: 0.65
-                                          text: win.catalogo === "scarico" ? "Scarico l'elenco delle app" : win.catalogo === "carico" ? "Carico l'elenco delle app"
-                                              : win.catalogo === "errore" ? "L'elenco non si carica. Controlla la connessione." : campo.text.trim() !== "" && !aspetta.running ? "Nessun risultato" : "" }
-                                    Btn { Layout.alignment: Qt.AlignHCenter; visible: win.catalogo === "errore"; text: "Riprova"; onClicked: api.leggiCatalogo() } }
+                                          text: win.catalogo === "scarico" ? Lingua.t("Scarico l'elenco delle app") : win.catalogo === "carico" ? Lingua.t("Carico l'elenco delle app")
+                                              : win.catalogo === "errore" ? Lingua.t("L'elenco non si carica. Controlla la connessione.") : campo.text.trim() !== "" && !aspetta.running ? Lingua.t("Nessun risultato") : "" }
+                                    Btn { Layout.alignment: Qt.AlignHCenter; visible: win.catalogo === "errore"; text: Lingua.t("Riprova"); onClicked: api.leggiCatalogo() } }
                                 ListView { anchors.fill: parent; clip: true; spacing: 8; model: win.trovati; boundsBehavior: Flickable.StopAtBounds
                                     populate: Transition { ParallelAnimation { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.ms(240) } NumberAnimation { property: "x"; from: 24; to: 0; duration: Theme.ms(300); easing.type: Easing.OutCubic } } }
                                     delegate: Rectangle { id: ra; required property var modelData; readonly property string st: win.stato(modelData)
@@ -487,8 +494,8 @@ Window {
                                                 Txt { Layout.fillWidth: true; text: ra.modelData.nome; size: 14.5; font.weight: Font.DemiBold }
                                                 Txt { Layout.fillWidth: true; text: ra.modelData.cosa; size: 12; alpha: 0.65 } }
                                             Txt { text: ra.modelData.da; size: 12; color: Theme.accent }
-                                            Txt { visible: ra.st !== "" && ra.st !== "Non riuscito"; text: ra.st; size: 13; alpha: 0.75; Layout.leftMargin: 8 }
-                                            Btn { visible: ra.st === "" || ra.st === "Non riuscito"; primary: true; text: ra.st === "" ? "Installa" : "Riprova"; onClicked: api.installaApp(ra.modelData.id) } } } }
+                                            Txt { visible: ra.st !== "" && ra.st !== Lingua.t("Non riuscito"); text: ra.st; size: 13; alpha: 0.75; Layout.leftMargin: 8 }
+                                            Btn { visible: ra.st === "" || ra.st === Lingua.t("Non riuscito"); primary: true; text: ra.st === "" ? Lingua.t("Installa") : Lingua.t("Riprova"); onClicked: api.installaApp(ra.modelData.id) } } } }
                             }
                         }
                     }
@@ -496,15 +503,15 @@ Window {
                 Pagina { id: pTasti; i: 6
                     ColumnLayout {
                         anchors.fill: parent; spacing: 24
-                        Blocco { viva: pTasti.viva; Head { title: "Scorciatoie" } }
+                        Blocco { viva: pTasti.viva; Head { title: Lingua.t("Scorciatoie") } }
                         Blocco { viva: pTasti.viva; n: 1; Layout.fillWidth: true
                             GridLayout {
                                 Layout.fillWidth: true; columns: 2; columnSpacing: 14; rowSpacing: 12
                                 Repeater {
-                                    model: [["Alt + Spazio", "Cerca app e file"], ["Windows + /", "Tutte le scorciatoie"],
-                                            ["Windows + Z", "Riapri quello che stavi facendo"],
-                                            ["Windows + W", "Vedi tutte le finestre"], ["Windows + I", "Impostazioni"],
-                                            ["Windows + Alt + O", "Meteo e impegni di oggi"]]
+                                    model: [["Alt + Spazio", Lingua.t("Cerca app e file")], ["Windows + /", Lingua.t("Tutte le scorciatoie")],
+                                            ["Windows + Z", Lingua.t("Riapri quello che stavi facendo")],
+                                            ["Windows + W", Lingua.t("Vedi tutte le finestre")], ["Windows + I", Lingua.t("Impostazioni")],
+                                            ["Windows + Alt + O", Lingua.t("Meteo e impegni di oggi")]]
                                     Rectangle {
                                         required property var modelData
                                         Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 92; radius: 18; color: win.riga
@@ -534,13 +541,13 @@ Window {
                                     onPaint: { const c = getContext("2d"); c.reset(); if (t <= 0) return; c.lineWidth = 10; c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = Theme.crust; c.beginPath(); c.moveTo(32, 54)
                                         const a = Math.min(1, t / 0.4), b = Math.max(0, (t - 0.4) / 0.6); c.lineTo(32 + 14 * a, 54 + 14 * a); if (b > 0) c.lineTo(46 + 28 * b, 68 - 30 * b); c.stroke() } } } }
                         Blocco { viva: pFine.viva; n: 2; Layout.fillWidth: true
-                            Txt { Layout.alignment: Qt.AlignHCenter; text: "Fatto"; size: 34; display: true; font.weight: Font.DemiBold }
+                            Txt { Layout.alignment: Qt.AlignHCenter; text: Lingua.t("Fatto"); size: 34; display: true; font.weight: Font.DemiBold }
                             Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 15; alpha: 0.7
-                                  text: win.installando ? "I programmi continuano a installarsi anche se chiudi." : "Puoi riaprire questa guida dal menu." } }
+                                  text: win.installando ? Lingua.t("I programmi continuano a installarsi anche se chiudi.") : api.linguaNuova() ? Lingua.t("Esci e rientra per avere tutto il sistema nella nuova lingua.") : Lingua.t("Puoi riaprire questa guida dal menu.") } }
                         Blocco { viva: pFine.viva; n: 3; Layout.alignment: Qt.AlignHCenter
                             RowLayout { spacing: 12
                                 Btn { text: "Mocha Store"; icon: "mochaglass-store"; onClicked: api.open("store") }
-                                Btn { text: "Impostazioni"; icon: "preferences-system"; onClicked: api.open("impostazioni") } } }
+                                Btn { text: Lingua.t("Impostazioni"); icon: "preferences-system"; onClicked: api.open("impostazioni") } } }
                     }
                 }
             }
@@ -551,11 +558,11 @@ Window {
             id: piede; spacing: 8
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
             anchors.margins: 28; anchors.leftMargin: viewport.anchors.leftMargin; anchors.rightMargin: 36
-            Txt { text: "Salta"; size: 13.5; alpha: 0.6; opacity: win.page < win.pages - 1 ? 1 : 0
+            Txt { text: Lingua.t("Salta"); size: 13.5; alpha: 0.6; opacity: win.page < win.pages - 1 ? 1 : 0
                   Tocca { anchors.fill: parent; anchors.margins: -8; enabled: parent.opacity > 0; cursorShape: Qt.PointingHandCursor; onClicked: win.done() } }
             Item { Layout.fillWidth: true }
-            Btn { visible: win.page > 0; text: "Indietro"; onClicked: win.go(win.page - 1) }
-            Btn { primary: true; text: win.page === 0 ? "Inizia" : win.page === win.pages - 1 ? "Chiudi" : "Avanti"
+            Btn { visible: win.page > 0; text: Lingua.t("Indietro"); onClicked: win.go(win.page - 1) }
+            Btn { primary: true; text: win.page === 0 ? Lingua.t("Inizia") : win.page === win.pages - 1 ? Lingua.t("Chiudi") : Lingua.t("Avanti")
                   onClicked: win.page === win.pages - 1 ? win.done() : win.go(win.page + 1) }
         }
     }

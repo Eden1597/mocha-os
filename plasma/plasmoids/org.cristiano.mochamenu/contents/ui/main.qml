@@ -10,11 +10,12 @@ import org.kde.kirigami as Kirigami
 import org.kde.coreaddons as KCoreAddons
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.private.kicker as Kicker
+import "Lingua.js" as Lingua
 
 PlasmoidItem {
     id: root
     // clic destro › Personalizza: prende il posto di «Configura…» di Plasma
-    PlasmaCore.Action { id: mochaConfigura; text: "Personalizza…"; icon.name: "configure"; onTriggered: mochaApri.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Menu e Hover\" #" + Date.now()) }
+    PlasmaCore.Action { id: mochaConfigura; text: Lingua.t("Personalizza…"); icon.name: "configure"; onTriggered: mochaApri.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Menu e Hover\" #" + Date.now()) }
     P5Support.DataSource { id: mochaApri; engine: "executable"; onNewData: (s) => disconnectSource(s) }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mochaConfigura) }
 
@@ -53,8 +54,8 @@ PlasmoidItem {
     onQueryChanged: scelta = -1
 
     Plasmoid.icon: Plasmoid.configuration.icon
-    toolTipMainText: "Applicazioni"
-    toolTipSubText: "Cerca, apri e fissa le tue app"
+    toolTipMainText: Lingua.t("Applicazioni")
+    toolTipSubText: Lingua.t("Cerca, apri e fissa le tue app")
     preferredRepresentation: compactRepresentation
     switchWidth: 0
     switchHeight: 0
@@ -179,9 +180,9 @@ PlasmoidItem {
     // cosa riprendere: ultimo documento, ultimo gioco, ultima musica
     readonly property var riprendi: {
         const o = [], d = documento.item, g = mom.gioco, m = mom.musica
-        if (d) o.push({ tipo: "Documento", titolo: d.nome, sotto: d.dove, icona: d.icona, verbo: "Apri" })
-        if (g) o.push({ tipo: "Gioco · " + g.quando, titolo: g.nome, sotto: "Steam, " + g.quando, icona: "steam", immagine: g.img ? "file://" + g.img : "", verbo: "Gioca", appid: g.appid })
-        if (m) o.push({ tipo: "Musica · " + m.quando, titolo: m.titolo, sotto: m.artista, icona: "media-playback-start", immagine: m.art || "", verbo: "Ascolta" })
+        if (d) o.push({ tipo: Lingua.t("Documento"), titolo: d.nome, sotto: d.dove, icona: d.icona, verbo: Lingua.t("Apri") })
+        if (g) o.push({ tipo: "Gioco · " + g.quando, titolo: g.nome, sotto: "Steam, " + g.quando, icona: "steam", immagine: g.img ? "file://" + g.img : "", verbo: Lingua.t("Gioca"), appid: g.appid })
+        if (m) o.push({ tipo: "Musica · " + m.quando, titolo: m.titolo, sotto: m.artista, icona: "media-playback-start", immagine: m.art || "", verbo: Lingua.t("Ascolta") })
         return o
     }
     Instantiator { id: documenti; model: recentDocs; active: root.aperto || count > 0
@@ -190,7 +191,7 @@ PlasmoidItem {
         onObjectAdded: documento.leggi(); onObjectRemoved: Qt.callLater(documento.leggi) }
     QtObject { id: documento; property var item: null; function leggi() { item = documenti.count > 0 ? documenti.objectAt(0) : null } }
     function riprendiOra(r) {
-        if (r.tipo === "Documento") { launch(recentDocs, 0); return }
+        if (r.tipo === Lingua.t("Documento")) { launch(recentDocs, 0); return }
         if (r.appid) sh("xdg-open steam://rungameid/" + r.appid)
         else sh("python3 " + StandardPaths.writableLocation(StandardPaths.HomeLocation).toString().replace("file://", "") + "/.local/share/mochaglass-widgets/code/musica_app.py avvia")
         aperto = false
@@ -372,20 +373,20 @@ PlasmoidItem {
             id: menu
             PC3.MenuItem {
                 visible: tile.favId !== ""
-                text: root.favorites.isFavorite(tile.favId) ? "Rimuovi dalle fissate" : "Fissa nel menu"
+                text: root.favorites.isFavorite(tile.favId) ? Lingua.t("Rimuovi dalle fissate") : Lingua.t("Fissa nel menu")
                 icon.name: root.favorites.isFavorite(tile.favId) ? "window-unpin" : "window-pin"
                 onClicked: root.favorites.isFavorite(tile.favId) ? root.favorites.removeFavorite(tile.favId)
                                                                  : root.favorites.addFavorite(tile.favId, -1)
             }
             PC3.MenuItem {
-                text: "Apri"
+                text: Lingua.t("Apri")
                 icon.name: "system-run"
                 onClicked: root.launch(tile.srcModel, tile.idx)
             }
             PC3.MenuItem {       // un programma Windows (le sue voci le scrive mochaglass-windows/win.py)
                 readonly property string voce: { const m = /(mochawin-[A-Za-z0-9._-]+)\.desktop/.exec(tile.favId); return m ? m[1] : "" }
                 visible: voce !== ""; height: visible ? implicitHeight : 0
-                text: "Disinstalla"
+                text: Lingua.t("Disinstalla")
                 icon.name: "edit-delete"
                 onClicked: mochaApri.connectSource("python3 \"$HOME/.local/share/mochaglass-windows/win.py\" disinstalla " + voce)
             }
@@ -481,11 +482,11 @@ PlasmoidItem {
         Colonnina {
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
             accent: root.accent; fg: root.fg; scelta: root.searching ? "" : root.page
-            voci: [{ id: "home", nome: "Inizio", icona: "go-home-symbolic" },
-                   { id: "all", nome: "Tutte le app", icona: "view-app-grid-symbolic" },
-                   { id: "recenti", nome: "Recenti", icona: "chronometer-symbolic" },
-                   { id: "impostazioni", nome: "Impostazioni", icona: "configure", giu: true, azione: true },
-                   { id: "spegni", nome: "Blocca o spegni", icona: "system-shutdown-symbolic", giu: true }]
+            voci: [{ id: "home", nome: Lingua.t("Inizio"), icona: "go-home-symbolic" },
+                   { id: "all", nome: Lingua.t("Tutte le app"), icona: "view-app-grid-symbolic" },
+                   { id: "recenti", nome: Lingua.t("Recenti"), icona: "chronometer-symbolic" },
+                   { id: "impostazioni", nome: Lingua.t("Impostazioni"), icona: "configure", giu: true, azione: true },
+                   { id: "spegni", nome: Lingua.t("Blocca o spegni"), icona: "system-shutdown-symbolic", giu: true }]
             onPremuta: id => {
                 if (id === "impostazioni") { root.sh("setsid -f python3 \"$HOME/.local/share/mochaglass-tools/mt.py\" impostazioni"); root.aperto = false; return }
                 search.text = ""; root.page = id
@@ -526,21 +527,21 @@ PlasmoidItem {
                 foto: kuser.faceIconUrl; nome: kuser.fullName || kuser.loginName
                 accento: root.accent; forma: root.icone.forma || "squircle"; raggio: root.icone.raggio || 24
                 MouseArea { anchors.fill: parent; onClicked: { root.sh("setsid -f systemsettings kcm_users"); root.aperto = false } }
-                Premi { nome: "Il tuo account"; tinta: root.accent; onPremuto: { root.sh("setsid -f systemsettings kcm_users"); root.aperto = false } }
+                Premi { nome: Lingua.t("Il tuo account"); tinta: root.accent; onPremuto: { root.sh("setsid -f systemsettings kcm_users"); root.aperto = false } }
             }
                 ColumnLayout {
                     Layout.fillWidth: true; spacing: 0
                     PC3.Label {
                         Layout.fillWidth: true; elide: Text.ElideRight; color: root.fg; font.pixelSize: 24; font.weight: Font.Bold
-                        text: root.searching ? "Cerca" : root.page === "all" ? "Tutte le app" : root.page === "recenti" ? "Recenti" : root.page === "spegni" ? "Blocca o spegni"
-                            : (root.mom.saluto || "Ciao") + ", " + ((kuser.fullName || kuser.loginName).split(" ")[0])
+                        text: root.searching ? Lingua.t("Cerca") : root.page === "all" ? Lingua.t("Tutte le app") : root.page === "recenti" ? Lingua.t("Recenti") : root.page === "spegni" ? Lingua.t("Blocca o spegni")
+                            : (root.mom.saluto || Lingua.t("Ciao")) + ", " + ((kuser.fullName || kuser.loginName).split(" ")[0])
                     }
                     PC3.Label {
                         Layout.fillWidth: true; elide: Text.ElideRight; color: root.fg; opacity: 0.7; font.pixelSize: 13
-                        text: root.searching ? (resultList.count === 1 ? "1 risultato" : resultList.count > 0 ? resultList.count + " risultati" : runnerModel.querying ? "Cerco…" : "Nessun risultato")
-                            : root.page === "all" ? allGrid.count + " installate" : root.page === "recenti" ? "Gli ultimi file che hai aperto"
-                            : root.page === "spegni" ? "Per spegnere ti chiedo conferma" : oggi()
-                        function oggi() { root.aperto; const d = new Date().toLocaleDateString(Qt.locale("it_IT"), "dddd d MMMM"); return d.charAt(0).toUpperCase() + d.slice(1) }
+                        text: root.searching ? (resultList.count === 1 ? Lingua.t("1 risultato") : resultList.count > 0 ? Lingua.t("%1 risultati", resultList.count) : runnerModel.querying ? Lingua.t("Cerco…") : Lingua.t("Nessun risultato"))
+                            : root.page === "all" ? Lingua.t("%1 installate", allGrid.count) : root.page === "recenti" ? Lingua.t("Gli ultimi file che hai aperto")
+                            : root.page === "spegni" ? Lingua.t("Per spegnere ti chiedo conferma") : oggi()
+                        function oggi() { root.aperto; const d = new Date().toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("dddd d MMMM")); return d.charAt(0).toUpperCase() + d.slice(1) }
                     }
                 }
                 Rectangle {
@@ -548,7 +549,7 @@ PlasmoidItem {
                     implicitWidth: momLbl.implicitWidth + 22; implicitHeight: 28; radius: 14
                     color: Qt.alpha(root.accent, 0.18); border.width: 1; border.color: Qt.alpha(root.accent, 0.4)
                     PC3.Label { id: momLbl; anchors.centerIn: parent; color: root.fg; font.pointSize: Math.max(9, Kirigami.Theme.smallFont.pointSize)
-                                text: (root.mom.momento || "") + (root.mom.modo ? " · " + root.mom.modo : "") }
+                                text: (({ "Mattina": Lingua.t("Mattina"), "Pomeriggio": Lingua.t("Pomeriggio"), "Sera": Lingua.t("Sera"), "Notte": Lingua.t("Notte") })[root.mom.momento] || root.mom.momento || "") + (root.mom.modo ? " · " + root.mom.modo : "") }
                 }
             }
 
@@ -572,7 +573,7 @@ PlasmoidItem {
                         Layout.fillWidth: true
                         background: null
                         color: root.fg
-                        placeholderText: (elenco ? "Scrivi per cercare" : "Scrivi per cercare · Tab per tutte le app")
+                        placeholderText: (elenco ? Lingua.t("Scrivi per cercare") : Lingua.t("Scrivi per cercare · Tab per tutte le app"))
                         placeholderTextColor: Qt.alpha(root.fg, 0.5)
                         font.pointSize: Kirigami.Theme.defaultFont.pointSize + 1.5
                         selectByMouse: true
@@ -617,7 +618,7 @@ PlasmoidItem {
                         color: clrMa.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
                         Kirigami.Icon { anchors.centerIn: parent; width: 14; height: 14; source: "edit-clear-symbolic"; isMask: true; color: root.fg }
                         MouseArea { id: clrMa; anchors.fill: parent; hoverEnabled: true; onClicked: { search.text = ""; search.forceActiveFocus() } }
-                        Premi { nome: "Cancella la ricerca"; tinta: root.accent; onPremuto: { search.text = ""; search.forceActiveFocus() } }
+                        Premi { nome: Lingua.t("Cancella la ricerca"); tinta: root.accent; onPremuto: { search.text = ""; search.forceActiveFocus() } }
                     }
                 }
             }
@@ -646,8 +647,8 @@ PlasmoidItem {
                             readonly property var r: root.riprendi[0] || ({})
                             Layout.preferredWidth: 3; Layout.preferredHeight: 132; Layout.fillHeight: true
                             accent: root.accent
-                            sopra: "Riprendi"; titolo: r.titolo || ""; sotto: r.sotto || ""; icona: r.icona || ""
-                            azioni: [{ nome: r.verbo || "Apri", fai: () => root.riprendiOra(r) }]
+                            sopra: Lingua.t("Riprendi"); titolo: r.titolo || ""; sotto: r.sotto || ""; icona: r.icona || ""
+                            azioni: [{ nome: r.verbo || Lingua.t("Apri"), fai: () => root.riprendiOra(r) }]
                         }
                         ColumnLayout {
                             visible: root.riprendi.length > 1
@@ -665,7 +666,7 @@ PlasmoidItem {
                     }
 
                     SectionTitle { visible: (root.mom.app || []).length > 0; Layout.topMargin: 6
-                                   text: root.mom.inizio ? "Per iniziare" : ({ "Mattina": "Per la mattina", "Pomeriggio": "Per il pomeriggio", "Sera": "Per la sera", "Notte": "Per la notte" })[root.mom.momento] || "Per adesso" }
+                                   text: root.mom.inizio ? Lingua.t("Per iniziare") : ({ "Mattina": Lingua.t("Per la mattina"), "Pomeriggio": Lingua.t("Per il pomeriggio"), "Sera": Lingua.t("Per la sera"), "Notte": Lingua.t("Per la notte") })[root.mom.momento] || Lingua.t("Per adesso") }
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 4
@@ -694,7 +695,7 @@ PlasmoidItem {
                     }
 
                     Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.rgba(1, 1, 1, 0.07); Layout.topMargin: 2; Layout.bottomMargin: 2 }
-                    SectionTitle { text: "Fissate"; action: "Tutte le app"; onActionClicked: root.page = "all" }
+                    SectionTitle { text: Lingua.t("Fissate"); action: Lingua.t("Tutte le app"); onActionClicked: root.page = "all" }
                     GridView {
                         id: favGrid
                         Layout.fillWidth: true
@@ -717,7 +718,7 @@ PlasmoidItem {
                         PC3.Label {
                             anchors.centerIn: parent
                             visible: favGrid.count === 0
-                            text: "Clic destro su un'app → «Fissa nel menu»"
+                            text: Lingua.t("Clic destro su un'app → «Fissa nel menu»")
                             opacity: 0.6
                         }
                     }
@@ -779,7 +780,7 @@ PlasmoidItem {
                         MouseArea { id: reMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.launch(recentDocs, index) }
                         Premi { anchors.margins: 3; raggio: 11; nome: model.display || ""; tinta: root.accent; onPremuto: root.launch(recentDocs, index) }
                     }
-                    PC3.Label { anchors.centerIn: parent; visible: recentiList.count === 0; text: "Nessun file aperto di recente"; opacity: 0.6 }
+                    PC3.Label { anchors.centerIn: parent; visible: recentiList.count === 0; text: Lingua.t("Nessun file aperto di recente"); opacity: 0.6 }
                 }
 
                 // BLOCCA O SPEGNI
@@ -790,13 +791,13 @@ PlasmoidItem {
                     opacity: !root.searching && root.page === "spegni" ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: 180 * Kirigami.Units.longDuration / 250 } }
                     Protagonista {
-                        accent: root.accent; titolo: "Spegni il PC"; sotto: "Chiudi prima i file che stai scrivendo."
-                        azioni: [{ nome: "Spegni", fai: () => root.sessione("promptShutDown") }]
+                        accent: root.accent; titolo: Lingua.t("Spegni il PC"); sotto: Lingua.t("Chiudi prima i file che stai scrivendo.")
+                        azioni: [{ nome: Lingua.t("Spegni"), fai: () => root.sessione("promptShutDown") }]
                     }
                     Repeater {
-                        model: [{ nome: "Blocca", sotto: "Le app restano aperte", icona: "system-lock-screen-symbolic", cosa: "" },
-                                { nome: "Riavvia", sotto: "Spegne e riaccende", icona: "system-reboot-symbolic", cosa: "promptReboot" },
-                                { nome: "Esci", sotto: "Torna alla schermata di accesso", icona: "system-log-out-symbolic", cosa: "promptLogout" }]
+                        model: [{ nome: Lingua.t("Blocca"), sotto: Lingua.t("Le app restano aperte"), icona: "system-lock-screen-symbolic", cosa: "" },
+                                { nome: Lingua.t("Riavvia"), sotto: Lingua.t("Spegne e riaccende"), icona: "system-reboot-symbolic", cosa: "promptReboot" },
+                                { nome: Lingua.t("Esci"), sotto: Lingua.t("Torna alla schermata di accesso"), icona: "system-log-out-symbolic", cosa: "promptLogout" }]
                         Rectangle {
                             id: ses
                             required property var modelData
@@ -871,7 +872,7 @@ PlasmoidItem {
                     PC3.Label {
                         anchors.centerIn: parent
                         visible: root.searching && resultList.count === 0 && root.cercaPronta && !runnerModel.querying
-                        text: "Nessun risultato per «" + root.query + "»"
+                        text: Lingua.t("Nessun risultato per «%1»", root.query)
                         opacity: 0.6
                     }
                 }

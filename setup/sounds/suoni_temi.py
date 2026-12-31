@@ -16,6 +16,8 @@ import subprocess
 import sys
 import tempfile
 import wave
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 _qui = os.path.dirname(os.path.abspath(__file__))
 _argv, sys.argv = sys.argv, sys.argv[:1]                 # make-sounds legge le opzioni quando si carica
@@ -28,17 +30,17 @@ SR = base.SR
 # parziali: (rapporto, ampiezza, rapidita' di smorzamento); toni: semitoni rispetto al vetro
 # attacco in secondi; scivola: (rapporto iniziale, secondi); colpo: rumore del tocco; eco: riverbero
 TIMBRI = {
-    "ceramica":  dict(nome="Ceramica", parziali=[(1, 1, 1), (3.0, .28, 2.6), (4.7, .20, 4), (7.9, .07, 7)], toni=-5,
+    "ceramica":  dict(nome=trad("Ceramica"), parziali=[(1, 1, 1), (3.0, .28, 2.6), (4.7, .20, 4), (7.9, .07, 7)], toni=-5,
                       durata=.55, attacco=.002, colpo=.10, eco=.14),
-    "gocce":     dict(nome="Gocce", parziali=[(1, 1, 1), (2.0, .10, 2)], toni=0, durata=.50, attacco=.003,
+    "gocce":     dict(nome=trad("Gocce"), parziali=[(1, 1, 1), (2.0, .10, 2)], toni=0, durata=.50, attacco=.003,
                       scivola=(.62, .035), eco=.34),
-    "legno":     dict(nome="Legno", parziali=[(1, 1, 1), (3.93, .30, 4.5), (9.2, .08, 9)], toni=-12, durata=.62,
+    "legno":     dict(nome=trad("Legno"), parziali=[(1, 1, 1), (3.93, .30, 4.5), (9.2, .08, 9)], toni=-12, durata=.62,
                       attacco=.002, colpo=.16, eco=.16),
-    "onda":      dict(nome="Onda", parziali=[(1, 1, 1), (1.004, .7, 1), (2.0, .28, 1.2), (3.0, .10, 1.4)], toni=-7,
+    "onda":      dict(nome=trad("Onda"), parziali=[(1, 1, 1), (1.004, .7, 1), (2.0, .28, 1.2), (3.0, .10, 1.4)], toni=-7,
                       durata=1.25, attacco=.060, eco=.36),
-    "carillon":  dict(nome="Carillon", parziali=[(1, 1, 1), (2.0, .35, 1.4), (3.01, .22, 2), (6.2, .12, 4)], toni=5,
+    "carillon":  dict(nome=trad("Carillon"), parziali=[(1, 1, 1), (2.0, .35, 1.4), (3.01, .22, 2), (6.2, .12, 4)], toni=5,
                       durata=.85, attacco=.002, eco=.24),
-    "geometrico": dict(nome="Geometrico", parziali=[(1, 1, 1), (3, .11, 1), (5, .04, 1), (7, .02, 1)], toni=0,
+    "geometrico": dict(nome=trad("Geometrico"), parziali=[(1, 1, 1), (3, .11, 1), (5, .04, 1), (7, .02, 1)], toni=0,
                        durata=.34, attacco=.004, eco=.08),
 }
 
@@ -131,7 +133,7 @@ def installa(timbri, radice=os.path.expanduser("~/.local/share/sounds")):
                 os.makedirs(os.path.join(d, "stereo"), exist_ok=True)
                 with open(os.path.join(d, "index.theme"), "w") as fh:
                     fh.write(base.INDEX.replace("Name=Mocha OS", "Name=Mocha OS: %s%s" % (TIMBRI[t]["nome"], " (notte)" if coda else ""))
-                             .replace("Suoni di vetro in Re pentatonico, sintetizzati", "Timbro «%s», sintetizzato" % TIMBRI[t]["nome"]))
+                             .replace("Suoni di vetro in Re pentatonico, sintetizzati", trad("Timbro «%s», sintetizzato") % TIMBRI[t]["nome"]))
             lavori += [(t, e, os.path.join(radice, "mochaglass-" + t, "stereo")) for e in base.SOUNDS]
         lavori.sort(key=lambda x: -base.SOUNDS[x[1]][0])
         fatti = pool.map(_crea, lavori, chunksize=1)
@@ -145,7 +147,7 @@ if __name__ == "__main__":
         installa(a[1:] or list(TIMBRI))
         sys.exit(0)
     if len(a) < 2 or a[0] not in TIMBRI:
-        sys.exit(__doc__ + "\nTimbri: " + ", ".join(TIMBRI))
+        sys.exit(__doc__ + trad("\nTimbri: ") + ", ".join(TIMBRI))
     os.makedirs(a[1], exist_ok=True)
     with base.Pool(min(6, os.cpu_count() or 2)) as pool:
         fatti = pool.map(_crea, [(a[0], e, a[1]) for e in (a[2:] or sorted(base.SOUNDS))])

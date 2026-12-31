@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import org.kde.kirigami as Kirigami
 import "MochaStyleData.js" as MS
+import "Lingua.js" as Lingua
 
 // Mocha OS: orologio della lockscreen, regolabile da Mocha Studio.
 // Ogni valore arriva da MochaStyleData.js (st); se manca si usa il ripiego scritto qui.
@@ -152,7 +153,7 @@ ColumnLayout {
             id: dateText
             anchors.centerIn: parent
             text: {
-                const t = Qt.locale().toString(clock.now, clock.v("date_format", "dddd d MMMM"))
+                const t = Qt.locale().toString(clock.now, Lingua.t(clock.v("date_format", Lingua.t("dddd d MMMM"))))
                 return dl.cs === "upper" ? t.toUpperCase() : dl.cs === "capital" ? t.charAt(0).toUpperCase() + t.slice(1) : t
             }
             color: clock.colorFor(clock.v("date_colorMode", "accent") === "text" ? "hours" : clock.v("date_colorMode", "accent"),

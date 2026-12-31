@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // «Giornata»: in alto quello che stavi facendo, con «Riprendi»; sotto la giornata di oggi, impegni, cose da fare e musica.
 // Un riquadro senza contenuto non compare. Si apre da sola al primo accesso del mattino.
 Strumento {
     id: win
-    title: "Giornata"
+    title: Lingua.t("Giornata")
     readonly property var head: api.head()
     readonly property var r: api.ripresa()
     readonly property var g: api.giorno()
@@ -37,7 +38,7 @@ Strumento {
             // in ordine di orario, con i giorni interi in testa; ciò che è passato da più di mezz'ora lascia il posto al resto
             const metti = (i, tutto, inizio, fine, titolo) => {
                 if ((tutto || d - fine <= 1800000) && !out.some(e => e.title === titolo))
-                    out.push({ i: i, at: tutto ? 0 : inizio.getTime(), title: titolo, when: (i === 0 ? "Oggi" : "Domani") + (tutto ? "" : " alle " + Qt.formatTime(inizio, "HH:mm")) }) }
+                    out.push({ i: i, at: tutto ? 0 : inizio.getTime(), title: titolo, when: (i === 0 ? Lingua.t("Oggi") : Lingua.t("Domani")) + (tutto ? "" : Lingua.t(" alle %1", Qt.formatTime(inizio, "HH:mm"))) }) }
             for (let i = 0; i < 2; i++) {
                 const day = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i)
                 for (const e of (cal.item ? cal.item.del(day) : []))
@@ -85,7 +86,7 @@ Strumento {
             spacing: 16
             Testata {
                 id: testa
-                icona: "mochaglass-oggi"; titolo: "Giornata"
+                icona: "mochaglass-oggi"; titolo: Lingua.t("Giornata")
                 sotto: win.head.date + (win.w.text ? ", " + win.w.text.charAt(0).toLowerCase() + win.w.text.slice(1) : "")
                 onChiudi: Qt.quit()
                 Ico { visible: win.w.temp !== undefined; name: win.w.icon || "weather-none-available"; px: 36 }
@@ -101,15 +102,15 @@ Strumento {
                     Protagonista {
                         sopra: win.puoi ? win.r.sopra : ""
                         titolo: win.puoi ? win.r.titolo : win.head.hello
-                        sotto: win.puoi ? win.r.sotto : "Dopo un po' di lavoro, da qui riprendi da dove eri."
-                        Btn { visible: win.puoi; inverso: true; primary: true; text: "Riprendi"; onClicked: { api.riprendi(win.r); Qt.quit() } }
-                        Btn { inverso: true; text: win.puoi ? "Altri momenti" : "Dove eravamo"; onClicked: win.apri("dove") }
+                        sotto: win.puoi ? win.r.sotto : Lingua.t("Dopo un po' di lavoro, da qui riprendi da dove eri.")
+                        Btn { visible: win.puoi; inverso: true; primary: true; text: Lingua.t("Riprendi"); onClicked: { api.riprendi(win.r); Qt.quit() } }
+                        Btn { inverso: true; text: win.puoi ? Lingua.t("Altri momenti") : Lingua.t("Dove eravamo"); onClicked: win.apri("dove") }
                     }
                     // la giornata in una striscia: un colore per app, i vuoti sono le pause
                     ColumnLayout {
                         visible: win.t1 - win.t0 >= 600 && win.g.segments.length > 0      // appena acceso non c'è ancora niente da raccontare
                         Layout.fillWidth: true; Layout.topMargin: 4; Layout.bottomMargin: 4; spacing: 8
-                        Txt { text: "Oggi, dalle " + win.ora(win.t0) + " alle " + win.ora(win.t1) + ": " + (win.g.total || "meno di un minuto") + " al PC"; size: 13; alpha: 0.75 }
+                        Txt { text: Lingua.t("Oggi, dalle %1 alle %2: %3 al PC", win.ora(win.t0), win.ora(win.t1), win.g.total || Lingua.t("meno di un minuto")); size: 13; alpha: 0.75 }
                         Rectangle {
                             id: striscia
                             Layout.fillWidth: true; implicitHeight: 24; radius: 12; color: Qt.rgba(1, 1, 1, 0.05)
@@ -125,23 +126,23 @@ Strumento {
                         ColumnLayout {
                             visible: win.events.length > 0
                             Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.alignment: Qt.AlignTop; spacing: 8
-                            Txt { text: "Impegni"; size: 16; font.weight: Font.Bold }
+                            Txt { text: Lingua.t("Impegni"); size: 16; font.weight: Font.Bold }
                             Repeater { model: win.events
                                 Riga { required property var modelData; titolo: modelData.title; sotto: modelData.when } }
                         }
                         ColumnLayout {
                             Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.alignment: Qt.AlignTop; spacing: 8
-                            Txt { text: "Da fare"; size: 16; font.weight: Font.Bold }
+                            Txt { text: Lingua.t("Da fare"); size: 16; font.weight: Font.Bold }
                             Repeater { model: win.todo.slice(0, 2)
                                 Riga { required property var modelData; titolo: modelData.text
-                                    Btn { text: "Fatto"; size: 13; onClicked: { api.fatta(modelData.id); win.todo = api.todo() } } } }
+                                    Btn { text: Lingua.t("Fatto"); size: 13; onClicked: { api.fatta(modelData.id); win.todo = api.todo() } } } }
                             Rectangle {
                                 Layout.fillWidth: true; implicitHeight: 56; radius: 16; color: Qt.rgba(0, 0, 0, 0.25)
                                 border.width: campo.activeFocus ? 2 : 0; border.color: Theme.accent
                                 TextField {
                                     id: campo
                                     anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; leftPadding: 0
-                                    placeholderText: "Aggiungi e premi Invio"; placeholderTextColor: Theme.alpha(Theme.text, 0.6)
+                                    placeholderText: Lingua.t("Aggiungi e premi Invio"); placeholderTextColor: Theme.alpha(Theme.text, 0.6)
                                     color: Theme.text; font.family: "Inter"; font.pixelSize: Math.round(14 * Theme.testo)
                                     background: null; selectionColor: Theme.alpha(Theme.accent, 0.5); ContextMenu.menu: MenuTesto { campo: campo }
                                     onAccepted: { if (text.trim() !== "") { api.nota(text); text = ""; win.todo = api.todo() } }
@@ -150,19 +151,19 @@ Strumento {
                         }
                     }
                     Riga {
-                        visible: !!win.music.title; titolo: win.music.title || ""; sotto: win.music.artist || "Musica"
-                        Btn { text: "Ascolta"; size: 13; onClicked: { api.play(win.music.bus); Qt.quit() } }
+                        visible: !!win.music.title; titolo: win.music.title || ""; sotto: win.music.artist || Lingua.t("Musica")
+                        Btn { text: Lingua.t("Ascolta"); size: 13; onClicked: { api.play(win.music.bus); Qt.quit() } }
                     }
                     Riga {
-                        visible: win.updates > 0; titolo: win.updates === 1 ? "1 aggiornamento pronto" : win.updates + " aggiornamenti pronti"; sotto: "Installali quando vuoi"
-                        Btn { text: "Apri lo Store"; size: 13; onClicked: { api.launch("store"); Qt.quit() } }
+                        visible: win.updates > 0; titolo: win.updates === 1 ? Lingua.t("1 aggiornamento pronto") : Lingua.t("%1 aggiornamenti pronti", win.updates); sotto: Lingua.t("Installali quando vuoi")
+                        Btn { text: Lingua.t("Apri lo Store"); size: 13; onClicked: { api.launch("store"); Qt.quit() } }
                     }
                     RowLayout {
                         Layout.fillWidth: true; spacing: 12
-                        Voce { nome: "Note"; cosa: "note"; sotto: win.todo.length === 0 ? "Niente da fare" : win.todo.length === 1 ? "1 da fare" : win.todo.length + " da fare" }
-                        Voce { nome: "Settimana"; cosa: "tempo"; sotto: "Tempo d'uso" }
-                        Voce { nome: "Anno"; cosa: "iltuomocha"; sotto: "Il tuo Mocha" }
-                        Voce { nome: "Acqua e pause"; cosa: "benessere"; sotto: win.acqua }
+                        Voce { nome: Lingua.t("Note"); cosa: "note"; sotto: win.todo.length === 0 ? Lingua.t("Niente da fare") : win.todo.length === 1 ? Lingua.t("1 da fare") : Lingua.t("%1 da fare", win.todo.length) }
+                        Voce { nome: Lingua.t("Settimana"); cosa: "tempo"; sotto: Lingua.t("Tempo d'uso") }
+                        Voce { nome: Lingua.t("Anno"); cosa: "iltuomocha"; sotto: Lingua.t("Il tuo Mocha") }
+                        Voce { nome: Lingua.t("Acqua e pause"); cosa: "benessere"; sotto: win.acqua }
                     }
                 }
             }

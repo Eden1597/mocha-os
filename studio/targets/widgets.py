@@ -9,22 +9,25 @@ import json
 import os
 
 from .common import Skip, js_str, plasma, run as run_cmd
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 # (chiave, plugin, nome, larghezza, altezza)
-WIDGETS = [("weather", "org.cristiano.mgweather", "Meteo", 384, 256),
-           ("music", "org.cristiano.mgmusic", "Musica", 384, 384),
-           ("system", "org.cristiano.mgsystem", "Sistema", 384, 192),
-           ("calendar", "org.cristiano.mgcalendar", "Calendario", 512, 576),
-           ("clock", "org.cristiano.mgclock", "Orologio grande", 640, 320),
-           ("screentime", "org.cristiano.mgscreentime", "Tempo d'uso", 384, 192),
-           ("battery", "org.cristiano.mgbattery", "Batterie", 384, 192),
-           ("photos", "org.cristiano.mgphotos", "Foto", 384, 384),
-           ("focus", "org.cristiano.mgfocus", "Concentrazione", 384, 192),
-           ("games", "org.cristiano.mggames", "Giochi recenti", 384, 192),
-           ("notes", "org.cristiano.mgnotes", "Note veloci", 384, 384),
-           ("reminders", "org.cristiano.mgreminders", "Promemoria", 384, 384),
-           ("net", "org.cristiano.mgnet", "Rete", 384, 192),
-           ("countdown", "org.cristiano.mgcountdown", "Conto alla rovescia", 384, 192)]
+WIDGETS = [("weather", "org.cristiano.mgweather", trad("Meteo"), 384, 256),
+           ("music", "org.cristiano.mgmusic", trad("Musica"), 384, 384),
+           ("system", "org.cristiano.mgsystem", trad("Sistema"), 384, 192),
+           ("calendar", "org.cristiano.mgcalendar", trad("Calendario"), 512, 576),
+           ("clock", "org.cristiano.mgclock", trad("Orologio grande"), 640, 320),
+           ("screentime", "org.cristiano.mgscreentime", trad("Tempo d'uso"), 384, 192),
+           ("battery", "org.cristiano.mgbattery", trad("Batterie"), 384, 192),
+           ("photos", "org.cristiano.mgphotos", trad("Foto"), 384, 384),
+           ("focus", "org.cristiano.mgfocus", trad("Concentrazione"), 384, 192),
+           ("games", "org.cristiano.mggames", trad("Giochi recenti"), 384, 192),
+           ("notes", "org.cristiano.mgnotes", trad("Note veloci"), 384, 384),
+           ("reminders", "org.cristiano.mgreminders", trad("Promemoria"), 384, 384),
+           ("net", "org.cristiano.mgnet", trad("Rete"), 384, 192),
+           ("countdown", "org.cristiano.mgcountdown", trad("Conto alla rovescia"), 384, 192)]
 # accesi quando lo Studio li ha conosciuti (quelli gia' sul desktop il 16/12/2026)
 DEFAULT_ON = {"weather", "music", "system", "calendar", "clock", "screentime", "battery", "photos"}
 
@@ -101,9 +104,9 @@ def _save(path, data):
 def apply(values, run=plasma, cmd=run_cmd, choices_path=CHOICES, style_path=STYLE, music_path=None):
     msgs = []
     r = cmd("python3", WEATHER, "city", values.get("wid.city", "") or "", timeout=30)
-    out = (r.stdout.strip() if r else "") or "errore: meteo non raggiungibile"
-    if out.startswith("errore"):
-        msgs.append("città: " + out.split(":", 1)[1].strip())
+    out = (r.stdout.strip() if r else "") or trad("errore: meteo non raggiungibile")
+    if out.lower().startswith(("errore", trad("errore: ").split(":")[0].strip())):
+        msgs.append(trad("città: ") + out.split(":", 1)[1].strip())
     cmd("python3", WEATHER, "units", values.get("wid.units", "celsius"), timeout=15)
     cmd("python3", WEATHER, "mode", values.get("wid.locMode", "city"), timeout=15)
     # griglia: si tocca (e si riavvia Plasma) solo se cambia davvero
@@ -137,5 +140,5 @@ def apply(values, run=plasma, cmd=run_cmd, choices_path=CHOICES, style_path=STYL
                 run(script_remove(plugin))
         _save(choices_path, now)
     except Skip as e:
-        msgs.append("saltato: %s" % e)
+        msgs.append(trad("saltato: %s") % e)
     return "ok" if not msgs else "; ".join(msgs)

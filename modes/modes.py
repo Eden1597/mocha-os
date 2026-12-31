@@ -16,6 +16,8 @@ import shutil
 import subprocess
 import sys
 import time
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,16 +28,16 @@ CONFIG = os.path.join(HOME, ".config/mochaglass/modes.json")
 
 # cosa fa ogni modalita' di base; Mocha Studio (sezione Modalita') puo' cambiarlo in CONFIG
 BASE = {
-    "concentrazione": {"title": "Concentrazione", "icon": "view-visible", "dnd": True, "profile": "balanced"},
-    "gioco":          {"title": "Gioco", "icon": "input-gaming", "dnd": True, "gamemode": True,
+    "concentrazione": {"title": trad("Concentrazione"), "icon": "view-visible", "dnd": True, "profile": "balanced"},
+    "gioco":          {"title": trad("Gioco"), "icon": "input-gaming", "dnd": True, "gamemode": True,
                        "inhibit": True, "profile": "performance", "sched": "lavd"},
-    "presentazione":  {"title": "Presentazione", "icon": "video-display", "dnd": True,
+    "presentazione":  {"title": trad("Presentazione"), "icon": "video-display", "dnd": True,
                        "inhibit": True, "bright": 100},
-    "relax":          {"title": "Relax", "icon": "weather-clear-night", "profile": "power-saver",
+    "relax":          {"title": trad("Relax"), "icon": "weather-clear-night", "profile": "power-saver",
                        "night": "true", "bright": 50},
 }
 KEYS = ("dnd", "gamemode", "inhibit", "profile", "night", "bright", "sched")
-PROFILES = {"performance": "prestazioni al massimo", "power-saver": "PC silenzioso", "balanced": "profilo bilanciato"}
+PROFILES = {"performance": trad("prestazioni al massimo"), "power-saver": trad("PC silenzioso"), "balanced": trad("profilo bilanciato")}
 
 
 def describe(m):
@@ -45,18 +47,18 @@ def describe(m):
     if m.get("gamemode"):
         parts.append("GameMode")
     if m.get("inhibit"):
-        parts.append("schermo sempre acceso")
+        parts.append(trad("schermo sempre acceso"))
     if m.get("night") == "true":
-        parts.append("luce calda")
+        parts.append(trad("luce calda"))
     elif m.get("night") == "false":
-        parts.append("senza luce notturna")
+        parts.append(trad("senza luce notturna"))
     if m.get("bright"):
-        parts.append("luminosità %d%%" % m["bright"])
+        parts.append(trad("luminosità %d%%") % m["bright"])
     if m.get("sched"):
-        parts.append("scheduler veloce")
+        parts.append(trad("scheduler veloce"))
     if m.get("dnd"):
-        parts.append("niente notifiche")
-    text = ", ".join(parts) or "non cambia niente"
+        parts.append(trad("niente notifiche"))
+    text = ", ".join(parts) or trad("non cambia niente")
     return text[0].upper() + text[1:]
 
 
@@ -236,7 +238,7 @@ def hold(mode):
         import dbus
         bus = dbus.SessionBus()
         n = bus.get_object("org.freedesktop.Notifications", "/org/freedesktop/Notifications")
-        n.Inhibit("mochaglass-modes", "Modalita' " + MODES[mode]["title"], dbus.Dictionary({}, signature="sv"),
+        n.Inhibit("mochaglass-modes", trad("Modalita' ") + MODES[mode]["title"], dbus.Dictionary({}, signature="sv"),
                   dbus_interface="org.freedesktop.Notifications")
     signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))
     while True:
@@ -253,7 +255,7 @@ def sound(name):
 
 def notify(text):
     subprocess.run(["notify-send", "-a", "Mocha OS", "-i", "preferences-desktop-effects",
-                    "-t", "2500", "Modalità", text], check=False)
+                    "-t", "2500", trad("Modalità"), text], check=False)
 
 
 def start(mode, zitto=False):
@@ -280,7 +282,7 @@ def stop():
     apply(st.get("saved", {}))
     save(STATE, {})
     if st.get("mode"):
-        notify("Modalità " + MODES.get(st["mode"], {}).get("title", "") + " spenta: tutto com'era")
+        notify(trad("Modalità %s spenta: tutto com'era") % MODES.get(st["mode"], {}).get("title", ""))
         sound("mocha-mode-off")
 
 

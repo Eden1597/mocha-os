@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import Mocha
+import "Lingua.js" as Lingua
 
 // Pagina Temi: sfondo, colore, forma delle icone e suoni in un colpo solo. Logica in temi_qt.py.
 Item {
@@ -34,20 +35,20 @@ Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: 22; Layout.rightMargin: 22
                 spacing: 8
-                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.75; text: "Di notte lo sfondo è lo stesso, con altri colori." }
+                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 13; alpha: 0.75; text: Lingua.t("Di notte lo sfondo è lo stesso, con altri colori.") }
                 Btn {
-                    text: "Crea un tema"; icon: "list-add-symbolic"
+                    text: Lingua.t("Crea un tema"); icon: "list-add-symbolic"
                     enabled: !temi.busy; opacity: enabled ? 1 : 0.45
                     onClicked: temi.nuovo()
                 }
                 Item { implicitWidth: 8 }
                 Repeater {
-                    model: [[false, "Giorno"], [true, "Notte"]]
+                    model: [[false, Lingua.t("Giorno")], [true, Lingua.t("Notte")]]
                     Btn {
                         required property var modelData
                         text: modelData[1]; selected: page.notte === modelData[0]
                         activeFocusOnTab: true
-                        Accessible.role: Accessible.RadioButton; Accessible.name: "Anteprima: " + modelData[1]; Accessible.checked: selected
+                        Accessible.role: Accessible.RadioButton; Accessible.name: Lingua.t("Anteprima: %1", modelData[1]); Accessible.checked: selected
                         onClicked: page.notte = modelData[0]
                     }
                 }
@@ -85,7 +86,7 @@ Item {
                                     anchors { fill: parent; margins: 16 }
                                     visible: (page.notte ? carta.t.notte : carta.t.giorno) === ""
                                     horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; wrapMode: Text.WordWrap
-                                    text: carta.t.rotto ? "La foto non si apre più. Premi «Modifica» e scegline un'altra." : temi.attesa; size: 13; color: temi.fallite || carta.t.rotto ? Theme.peach : Theme.text
+                                    text: carta.t.rotto ? Lingua.t("La foto non si apre più. Premi «Modifica» e scegline un'altra.") : temi.attesa; size: 13; color: temi.fallite || carta.t.rotto ? Theme.peach : Theme.text
                                 }
                                 Foto { anchors.fill: parent; source: carta.t.giorno }
                                 Foto { anchors.fill: parent; source: carta.t.notte; mostra: page.notte }
@@ -110,7 +111,7 @@ Item {
                                 }
                                 Txt { Layout.fillWidth: true; elide: Text.ElideRight; text: carta.t.frase; size: 13; alpha: 0.75 }
                                 Txt { Layout.fillWidth: true; elide: Text.ElideRight; size: 12; alpha: 0.72
-                                      text: "Icone «" + carta.t.formaNome + "» · suoni «" + carta.t.suoniNome + "»" }
+                                      text: Lingua.t("Icone «%1» · suoni «%2»", carta.t.formaNome, carta.t.suoniNome) }
                             }
                             RowLayout {
                                 Layout.fillWidth: true
@@ -118,27 +119,27 @@ Item {
                                 spacing: 8
                                 Btn {
                                     Layout.fillWidth: true
-                                    text: temi.inCorso === carta.t.id ? "Applico…" : carta.inUso ? "In uso" : "Applica"
+                                    text: temi.inCorso === carta.t.id ? Lingua.t("Applico…") : carta.inUso ? Lingua.t("In uso") : Lingua.t("Applica")
                                     icon: carta.inUso && !temi.busy ? "checkmark-symbolic" : ""
                                     enabled: !temi.busy && !carta.inUso; opacity: temi.busy ? 0.45 : 1
                                     activeFocusOnTab: enabled
-                                    Accessible.role: Accessible.Button; Accessible.name: "Applica il tema " + carta.t.nome
+                                    Accessible.role: Accessible.Button; Accessible.name: Lingua.t("Applica il tema %1", carta.t.nome)
                                     onClicked: temi.applica(carta.t.id)
                                     onActiveFocusChanged: if (activeFocus) page.mostra(this)
                                 }
                                 Btn {
                                     visible: !carta.t.mio
-                                    text: "Ascolta"; icon: "audio-volume-high-symbolic"
+                                    text: Lingua.t("Ascolta"); icon: "audio-volume-high-symbolic"
                                     activeFocusOnTab: true
-                                    Accessible.role: Accessible.Button; Accessible.name: "Ascolta i suoni del tema " + carta.t.nome
+                                    Accessible.role: Accessible.Button; Accessible.name: Lingua.t("Ascolta i suoni del tema %1", carta.t.nome)
                                     onClicked: temi.suona(carta.t.suoni)
                                     onActiveFocusChanged: if (activeFocus) page.mostra(this)
                                 }
                                 Btn {
                                     visible: carta.t.mio
-                                    text: "Modifica"; icon: "document-edit-symbolic"
+                                    text: Lingua.t("Modifica"); icon: "document-edit-symbolic"
                                     enabled: !temi.busy; opacity: enabled ? 1 : 0.45
-                                    Accessible.name: "Modifica il tema " + carta.t.nome
+                                    Accessible.name: Lingua.t("Modifica il tema %1", carta.t.nome)
                                     onClicked: temi.modifica(carta.t.id)
                                     onActiveFocusChanged: if (activeFocus) page.mostra(this)
                                 }
@@ -163,20 +164,20 @@ Item {
             spacing: 12
             Txt { id: esito; Layout.fillWidth: true; elide: Text.ElideRight; size: 14
                   color: temi.errore || temi.fallite && temi.messaggio === "" ? Theme.peach : Theme.text
-                  text: temi.messaggio !== "" ? temi.messaggio : temi.fallite ? "Alcune miniature non sono riuscite. I temi si possono applicare lo stesso." : temi.tornabile ? "Il desktop di prima è salvato: puoi tornarci quando vuoi." : "" }
+                  text: temi.messaggio !== "" ? temi.messaggio : temi.fallite ? Lingua.t("Alcune miniature non sono riuscite. I temi si possono applicare lo stesso.") : temi.tornabile ? Lingua.t("Il desktop di prima è salvato: puoi tornarci quando vuoi.") : "" }
             Btn {
                 visible: temi.fallite
-                text: "Riprova"; icon: "view-refresh-symbolic"
+                text: Lingua.t("Riprova"); icon: "view-refresh-symbolic"
                 activeFocusOnTab: true
-                Accessible.role: Accessible.Button; Accessible.name: "Riprova a preparare le miniature"
+                Accessible.role: Accessible.Button; Accessible.name: Lingua.t("Riprova a preparare le miniature")
                 onClicked: temi.prepara()
             }
             Btn {
                 visible: temi.tornabile
-                text: "Torna a com'era"; icon: "edit-undo-symbolic"
+                text: Lingua.t("Torna a com'era"); icon: "edit-undo-symbolic"
                 enabled: !temi.busy; opacity: enabled ? 1 : 0.45
                 activeFocusOnTab: true
-                Accessible.role: Accessible.Button; Accessible.name: "Torna a com'era il desktop prima dei temi"
+                Accessible.role: Accessible.Button; Accessible.name: Lingua.t("Torna a com'era il desktop prima dei temi")
                 onClicked: temi.togli()
             }
         }

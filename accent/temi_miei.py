@@ -19,6 +19,9 @@ import time
 import colorazioni
 import forme
 from leggibile import leggibile
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,39 +36,39 @@ SCURA = .45                                                             # sotto 
 # foto: come si sposta la chiarezza (0..1). Di notte il chiaro scende molto; di giorno si aprono le ombre
 NOTTE = [(0, .03), (.30, .15), (.60, .30), (.85, .46), (1, .60)]
 GIORNO = [(0, .06), (.15, .30), (.35, .56), (.70, .86), (1, 1)]
-VERA = {"Lago all alba": "Lago all'alba", "Caffe e latte": "Caffè e latte"}
+VERA = {"Lago all alba": trad("Lago all'alba"), "Caffe e latte": trad("Caffè e latte")}
 
 
 def nome_sfondo(n):
-    return VERA.get(n, n)
+    return trad(VERA.get(n, n))
 
 
 # ------------------------------------------------------------------ leggere e controllare
 def controlla(d, cartella=""):
     """Un tema con solo valori che esistono, oppure ValueError. Le foto: nomi dentro `cartella`, o percorsi interi nelle bozze."""
     if not isinstance(d, dict):
-        raise ValueError("tema illeggibile")
+        raise ValueError(trad("tema illeggibile"))
     nome = " ".join(str(d.get("nome", "")).split())[:LUNGO].strip()
     t = {"nome": nome, "colore": d.get("colore", "originale"), "forma": d.get("forma", "squircle"), "suoni": d.get("suoni", "vetro"),
          "fisso": str(d.get("fisso") or "").lower(), "sfondo": "", "foto": "", "altra": "", "momento": ""}
     for k, ammessi in (("colore", colorazioni.COLORI), ("forma", forme.FORME), ("suoni", SUONI)):
         if t[k] not in ammessi:
-            raise ValueError("%s sconosciuto: %s" % (k, t[k]))
+            raise ValueError(trad("%s sconosciuto: %s") % (k, t[k]))
     if t["fisso"] and not re.fullmatch(r"#[0-9a-f]{6}", t["fisso"]):
-        raise ValueError("colore sconosciuto: " + t["fisso"])
+        raise ValueError(trad("colore sconosciuto: ") + t["fisso"])
     if d.get("foto"):
         for k in ("foto", "altra"):
             f = str(d.get(k) or "")
             if f and cartella:
                 f = os.path.join(cartella, os.path.basename(f))
             if f and not os.path.isfile(f):
-                raise ValueError("la foto dello sfondo non c'è più")
+                raise ValueError(trad("la foto dello sfondo non c'è più"))
             t[k] = f
         t["momento"] = "notte" if d.get("momento") == "notte" else "giorno"
     else:
         t["sfondo"] = d.get("sfondo", "")
         if t["sfondo"] not in colorazioni.LUCI:
-            raise ValueError("sfondo sconosciuto: %s" % t["sfondo"])
+            raise ValueError(trad("sfondo sconosciuto: %s") % t["sfondo"])
     a = d.get("accento")
     ok = isinstance(a, list) and len(a) == 2 and all(isinstance(x, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", x) for x in a)
     t["accento"] = a if ok else ["#b4befe", "#b4befe"]
@@ -78,9 +81,9 @@ def _leggi(ident):
         j = json.load(fh)
     t = controlla(j, d)
     if not t["nome"]:
-        raise ValueError("tema senza nome")
+        raise ValueError(trad("tema senza nome"))
     t.update(id=ident, mio=True, creato=j.get("creato") if isinstance(j.get("creato"), (int, float)) else 0,
-             frase="Tuo, con una tua foto" if t["foto"] else "Tuo, con lo sfondo «%s»" % nome_sfondo(t["sfondo"]))
+             frase=trad("Tuo, con una tua foto") if t["foto"] else trad("Tuo, con lo sfondo «%s»") % nome_sfondo(t["sfondo"]))
     return t
 
 
@@ -115,7 +118,7 @@ def importa(f):
     r.setAutoTransform(True)
     img = r.read()
     if img.isNull():
-        raise ValueError("questa immagine non si apre: scegline una JPG, PNG, WebP o AVIF")
+        raise ValueError(trad("questa immagine non si apre: scegline una JPG, PNG, WebP o AVIF"))
     w, h = img.width(), img.height()
     if max(w, h) > 7680:
         img = img.scaled(QSize(7680, 7680), Qt.KeepAspectRatio, Qt.SmoothTransformation)
@@ -137,9 +140,9 @@ def importa(f):
     _sfoltisci_bozze()
     dst = os.path.join(BOZZE, "foto-%s.jpg" % secrets.token_hex(6))
     if not img.save(dst, "JPG", 95):
-        raise RuntimeError("la foto non si salva: controlla lo spazio libero")
+        raise RuntimeError(trad("la foto non si salva: controlla lo spazio libero"))
     return {"file": dst, "momento": "notte" if luce_media(dst) < SCURA else "giorno",
-            "avviso": "La foto è %d×%d: sullo schermo può apparire sgranata." % (w, h) if w < 1600 or h < 900 else ""}
+            "avviso": trad("La foto è %d×%d: sullo schermo può apparire sgranata.") % (w, h) if w < 1600 or h < 900 else ""}
 
 
 def _sfoltisci_bozze(giorni=2):
@@ -258,12 +261,12 @@ def salva(d, altri, anteprime):
     """Scrive un tema nuovo, o lo stesso se `id` c'e' gia'. `altri`: i nomi gia' presi, {id: nome}. -> id"""
     ident = d.get("id") or ""
     if ident and not (ID.fullmatch(ident) and os.path.isdir(os.path.join(CARTELLA, ident))):
-        raise ValueError("questo tema non c'è più")
+        raise ValueError(trad("questo tema non c'è più"))
     t = controlla(d)
     if not t["nome"]:
-        raise ValueError("dai un nome al tema")
+        raise ValueError(trad("dai un nome al tema"))
     if any(n.casefold() == t["nome"].casefold() for i, n in altri.items() if i != ident):
-        raise ValueError("c'è già un tema che si chiama «%s»" % t["nome"])
+        raise ValueError(trad("c'è già un tema che si chiama «%s»") % t["nome"])
     nuovo, creato = not ident, time.time()
     if nuovo:
         ident = "mio-" + secrets.token_hex(4)
@@ -306,7 +309,7 @@ def _dimentica(foto, anteprime):
 
 def elimina(ident, anteprime):
     if not ID.fullmatch(ident or "") or not os.path.isdir(os.path.join(CARTELLA, ident)):
-        raise ValueError("questo tema non c'è più")
+        raise ValueError(trad("questo tema non c'è più"))
     casa = os.path.join(CARTELLA, ident)
     for f in glob.glob(os.path.join(casa, "foto-*.jpg")):
         _dimentica(f, anteprime)

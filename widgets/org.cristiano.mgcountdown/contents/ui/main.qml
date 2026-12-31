@@ -6,6 +6,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasma5support as MgRun
 import "common"
+import "Lingua.js" as Lingua
 
 // Conto alla rovescia: quanti giorni mancano alla prossima data che conta (feste italiane e le tue date:
 // compleanni, vacanze, scadenze). Piccolo: la prossima, grande. Alto: anche le successive.
@@ -16,7 +17,7 @@ PlasmoidItem {
     // prende il posto di «Configura…» di Plasma, che aprirebbe la finestra di KDE
     PlasmaCore.Action {
         id: mgConfigura
-        text: "Personalizza…"; icon.name: "configure"
+        text: Lingua.t("Personalizza…"); icon.name: "configure"
         onTriggered: mgCustomize.connectSource("python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" \"Widget del desktop\" --widget=org.cristiano.mgcountdown #" + Date.now())
     }
     Item { Component.onCompleted: Plasmoid.setInternalAction("configure", mgConfigura) }
@@ -51,8 +52,8 @@ PlasmoidItem {
 
     // suggerimento: il giorno stesso, e il giorno prima di una tua data
     readonly property var suggerimento: !prima ? null
-        : prima.giorni === 0 ? { testo: "Oggi: " + prima.nome, icona: prima.mia ? "view-calendar-birthday" : "view-calendar-holiday" }
-        : (prima.giorni === 1 && prima.mia) ? { testo: "Domani: " + prima.nome, icona: "view-calendar-birthday" } : null
+        : prima.giorni === 0 ? { testo: Lingua.t("Oggi: %1", prima.nome), icona: prima.mia ? "view-calendar-birthday" : "view-calendar-holiday" }
+        : (prima.giorni === 1 && prima.mia) ? { testo: Lingua.t("Domani: %1", prima.nome), icona: "view-calendar-birthday" } : null
 
     preferredRepresentation: fullRepresentation
     fullRepresentation: Card {
@@ -71,7 +72,7 @@ PlasmoidItem {
             RowLayout {
                 Layout.fillWidth: true; spacing: 8 * card.s
                 Glyph { name: "chronometer"; tint: acc.color; implicitWidth: 18 * card.s; implicitHeight: implicitWidth }
-                Txt { Layout.fillWidth: true; text: "Mancano"; size: 13 * card.s; alpha: 0.7; font.weight: Font.Medium }
+                Txt { Layout.fillWidth: true; text: Lingua.t("Mancano"); size: 13 * card.s; alpha: 0.7; font.weight: Font.Medium }
                 Rectangle {
                     implicitWidth: 26 * card.s; implicitHeight: implicitWidth; radius: width / 2
                     color: piu.containsMouse || root.scrivo ? Qt.alpha(acc.color, 0.35) : Qt.rgba(1, 1, 1, 0.08)
@@ -91,23 +92,23 @@ PlasmoidItem {
                         id: campo
                         anchors.fill: parent; anchors.leftMargin: 12 * card.s; anchors.rightMargin: 12 * card.s
                         background: null; color: "white"; font.pixelSize: 13 * card.s * card.testo; font.family: "Inter"
-                        placeholderText: "12/03 Compleanno di Anna"; placeholderTextColor: Qt.rgba(1, 1, 1, 0.35)
+                        placeholderText: Lingua.t("12/03 Compleanno di Anna"); placeholderTextColor: Qt.rgba(1, 1, 1, 0.35)
                         onAccepted: root.aggiungi(text)
                         Keys.onEscapePressed: root.scrivo = false
                     }
                 }
                 Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12 * card.s
                       color: root.errore ? "#f38ba8" : Qt.rgba(1, 1, 1, 0.72)
-                      text: root.errore || "Invio per salvare. Senza anno si ripete ogni anno." }
+                      text: root.errore || Lingua.t("Invio per salvare. Senza anno si ripete ogni anno.") }
             }
 
             // la prossima data, in grande
             RowLayout {
                 visible: !root.scrivo && !!root.prima; Layout.fillWidth: true; spacing: 14 * card.s
                 ColumnLayout { spacing: -4 * card.s
-                    Txt { text: root.prima ? (root.prima.giorni === 0 ? "Oggi" : root.prima.giorni) : ""
+                    Txt { text: root.prima ? (root.prima.giorni === 0 ? Lingua.t("Oggi") : root.prima.giorni) : ""
                           size: (root.prima && root.prima.giorni === 0 ? 40 : 54) * card.s; display: true; font.weight: Font.Bold; color: acc.color }
-                    Txt { visible: !!root.prima && root.prima.giorni > 0; text: root.prima && root.prima.giorni === 1 ? "giorno" : "giorni"
+                    Txt { visible: !!root.prima && root.prima.giorni > 0; text: root.prima && root.prima.giorni === 1 ? Lingua.t("giorno") : Lingua.t("giorni")
                           size: 12 * card.s; alpha: 0.6 } }
                 ColumnLayout { Layout.fillWidth: true; spacing: 2 * card.s
                     Txt { Layout.fillWidth: true; text: root.prima ? root.prima.nome : ""; size: 18 * card.s; font.weight: Font.DemiBold }

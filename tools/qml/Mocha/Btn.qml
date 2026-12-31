@@ -1,4 +1,5 @@
 import QtQuick
+import "Lingua.js" as Lingua
 
 // Pulsante a pillola: `primary` pieno d'accento, altrimenti vetro tenue.
 // Le icone a linea prendono il colore della scritta; quelle a tessera o a colori no, perché diventerebbero una sagoma piena.
@@ -29,7 +30,7 @@ Rectangle {
     }
     function tasto(e) { if (!(conferma && e.isAutoRepeat)) premi() }
     onVisibleChanged: if (!visible) sicuro = false
-    TextMetrics { id: chiede; font: scritta.font; text: "Sicuro?" }
+    TextMetrics { id: chiede; font: scritta.font; text: Lingua.t("Sicuro?") }
     TextMetrics { id: detto; font: scritta.font; text: b.conferma ? b.text : "" }      // la larghezza non cambia mentre chiede: il secondo clic cade dove il primo
     Timer { id: ripensa; interval: 3000; onTriggered: b.sicuro = false }
     activeFocusOnTab: true
@@ -50,7 +51,7 @@ Rectangle {
     Row {
         id: row; anchors.centerIn: parent; spacing: 8
         Ico { visible: b.icon !== ""; name: b.icon; px: 18; tinta: aLinea ? scritta.color : "transparent"; anchors.verticalCenter: parent.verticalCenter }
-        Txt { id: scritta; text: b.sicuro ? "Sicuro?" : b.text; textFormat: Text.PlainText; size: b.size; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter
+        Txt { id: scritta; text: b.sicuro ? Lingua.t("Sicuro?") : b.text; textFormat: Text.PlainText; size: b.size; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter
               width: Math.min(implicitWidth, Math.max(0, b.width - 24 - (b.icon !== "" ? 26 : 0))); elide: Text.ElideRight      // un nome lungo non esce dal pulsante
               color: b.inverso ? (b.pieno || b.selected ? (b.danger ? Theme.red : Theme.accent) : Theme.crust) : b.pieno ? Theme.crust : b.selected ? tinta : b.danger ? Theme.red : Theme.text }
     }

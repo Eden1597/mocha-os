@@ -14,6 +14,8 @@ import re
 import subprocess
 import sys
 import time
+sys.path.append(os.path.expanduser("~/.local/share/mochaglass-lingue"))
+from lingua import cartella, trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,7 +61,7 @@ def tip(testo, icona, etichetta="", tipo="", arg="", id=""):
 
 def durata(secs):
     m = int(secs // 60)
-    return "%d h %02d" % (m // 60, m % 60) if m >= 60 else "%d min" % m
+    return "%d h %02d" % (m // 60, m % 60) if m >= 60 else trad("%d min") % m
 
 
 def gb(kib):
@@ -107,16 +109,16 @@ def sistema(o):
     disco = os.statvfs(HOME)
     usato = 100 - 100 * disco.f_bavail / disco.f_blocks if disco.f_blocks else 0
     if usato >= 92:
-        return tip("Il disco è pieno al %d%%: liberiamo un po' di spazio?" % usato, "drive-harddisk-symbolic",
-                   "Libera spazio", "pulizia", id="disco")
+        return tip(trad("Il disco è pieno al %d%%: liberiamo un po' di spazio?") % usato, "drive-harddisk-symbolic",
+                   trad("Libera spazio"), "pulizia", id="disco")
     mem = meminfo(open("/proc/meminfo").read())
     if mem >= soglia:
         top = top_process(sh("ps", "-eo", "rss=,comm="))
-        chi = (": %s usa %s" % (top[0], gb(top[1]))) if top else ""
-        return tip("Memoria al %d%%%s" % (mem, chi), "media-flash-symbolic", "Vedi app", "monitor", "Processes", id="mem")
+        chi = (trad(": %s usa %s") % (top[0], gb(top[1]))) if top else ""
+        return tip(trad("Memoria al %d%%%s") % (mem, chi), "media-flash-symbolic", trad("Vedi app"), "monitor", "Processes", id="mem")
     t = cpu_temp()
     if t >= o.get("temperatura", 88):
-        return tip("Il processore scalda (%d °C): chiudi ciò che non usi" % t, "temperature-warm", "Vedi app", "monitor", "Processes", id="temp")
+        return tip(trad("Il processore scalda (%d °C): chiudi ciò che non usi") % t, "temperature-warm", trad("Vedi app"), "monitor", "Processes", id="temp")
     return {}
 
 
@@ -147,15 +149,15 @@ def tempo(o):
     pausa = o.get("pausa", 90) * 60
     s = seduta(now)
     if pausa and s >= pausa:
-        return tip("Sei al PC da %s: alzati 5 minuti, fa bene agli occhi" % durata(s), "chronometer",
+        return tip(trad("Sei al PC da %s: alzati 5 minuti, fa bene agli occhi") % durata(s), "chronometer",
                    id="pausa%d" % ((now - s) // 600))
     obiettivo = o.get("obiettivo", 0) * 3600
     oggi, ieri = tempo_oggi_ieri(now)
     if obiettivo and oggi >= obiettivo:
-        return tip("Hai superato le %d ore che ti eri dato per oggi" % (obiettivo // 3600), "appointment-soon")
+        return tip(trad("Hai superato le %d ore che ti eri dato per oggi") % (obiettivo // 3600), "appointment-soon")
     ora = datetime.datetime.now().hour
     if ieri and ora >= 17 and oggi < ieri * 0.7:
-        return tip("Oggi %s in meno di ieri al PC" % durata(ieri - oggi), "starred-symbolic", id="meno" + time.strftime("%F"))
+        return tip(trad("Oggi %s in meno di ieri al PC") % durata(ieri - oggi), "starred-symbolic", id="meno" + time.strftime("%F"))
     return {}
 
 
@@ -168,7 +170,7 @@ def batterie(o):
     basse = sorted((d for d in devs if d.get("pct", 100) <= soglia and not d.get("charging")), key=lambda d: d["pct"])
     if basse:
         d = basse[0]
-        return tip("%s al %d%%: mettilo in carica" % (d["name"], d["pct"]), "battery-caution", id="bat" + d["name"])
+        return tip(trad("%s al %d%%: mettilo in carica") % (d["name"], d["pct"]), "battery-caution", id="bat" + d["name"])
     return {}
 
 
@@ -189,15 +191,15 @@ def foto(o):
         return {}
     sys.path.insert(0, HERE)
     import hub
-    root = o.get("cartella") or os.path.join(HOME, "Immagini")
+    root = o.get("cartella") or cartella("PICTURES", trad("Immagini"))
     r = ricordi(hub.photos(root, limit=100000, seed=1))
     if not r:
         return {}
     anni = r[0]["anni"]
-    quando = "Un anno fa" if anni == 1 else "%d anni fa" % anni
+    quando = trad("Un anno fa") if anni == 1 else trad("%d anni fa") % anni
     n = len(r)
-    return tip("%s, oggi: %s" % (quando, "una foto" if n == 1 else "%d foto" % n), "view-calendar-day-symbolic",
-               "Guarda", "ricordi", json.dumps([{"path": f["path"], "date": f["date"]} for f in r[:30]]))
+    return tip(trad("%s, oggi: %s") % (quando, trad("una foto") if n == 1 else trad("%d foto") % n), "view-calendar-day-symbolic",
+               trad("Guarda"), "ricordi", json.dumps([{"path": f["path"], "date": f["date"]} for f in r[:30]]))
 
 
 # ------------------------------------------------------------------ Concentrazione
@@ -210,9 +212,9 @@ def concentrazione(o):
     now = datetime.datetime.now()
     mins = o.get("minuti", 25)
     if now.weekday() < 5 and 9 <= now.hour < 12 and st["today"] == 0:
-        return tip("Mattina ancora libera: %d minuti di concentrazione?" % mins, "chronometer-start", "Inizia", "focus", str(mins), id="focus-mattina" + now.strftime("%F"))
+        return tip(trad("Mattina ancora libera: %d minuti di concentrazione?") % mins, "chronometer-start", trad("Inizia"), "focus", str(mins), id="focus-mattina" + now.strftime("%F"))
     if now.weekday() < 5 and 14 <= now.hour < 17 and 0 < st["today"] < 50:
-        return tip("Oggi %d min di concentrazione: un'altra sessione?" % st["today"], "chronometer-start", "Inizia", "focus", str(mins), id="focus-pome" + now.strftime("%F"))
+        return tip(trad("Oggi %d min di concentrazione: un'altra sessione?") % st["today"], "chronometer-start", trad("Inizia"), "focus", str(mins), id="focus-pome" + now.strftime("%F"))
     return {}
 
 
@@ -231,8 +233,8 @@ def giochi(o):
     sera = datetime.datetime.now().hour >= 18 or datetime.datetime.now().weekday() >= 5
     if 2 * 86400 <= fa <= 14 * 86400 and sera:
         giorni = int(fa // 86400)
-        return tip("Non giochi a %s da %d giorni: una partita?" % (g["name"], giorni), "input-gaming-symbolic",
-                   "Gioca", "steam", str(g["appid"]))
+        return tip(trad("Non giochi a %s da %d giorni: una partita?") % (g["name"], giorni), "input-gaming-symbolic",
+                   trad("Gioca"), "steam", str(g["appid"]))
     return {}
 
 
@@ -257,10 +259,10 @@ def note(o):
     if not t:
         return {}
     n, (quando, cosa) = t
-    giorno = "oggi" if quando.date() == datetime.date.today() else \
-        "domani" if quando.date() == datetime.date.today() + datetime.timedelta(days=1) else quando.strftime("%d/%m")
-    return tip("«%s»: te lo ricordo %s alle %s?" % (cosa[:40], giorno, quando.strftime("%H:%M")), "appointment-new",
-               "Ricordamelo", "nota-promemoria", n["id"])
+    giorno = trad("oggi") if quando.date() == datetime.date.today() else \
+        trad("domani") if quando.date() == datetime.date.today() + datetime.timedelta(days=1) else quando.strftime(trad("%d/%m"))
+    return tip(trad("«%s»: te lo ricordo %s alle %s?") % (cosa[:40], giorno, quando.strftime("%H:%M")), "appointment-new",
+               trad("Ricordamelo"), "nota-promemoria", n["id"])
 
 
 # ------------------------------------------------------------------ Promemoria
@@ -269,9 +271,9 @@ def promemoria(o):
     late = [i for i in load(REMINDERS, []) if not i.get("done") and now - 86400 * 3 <= i.get("at", 0) < now - 600]
     if late:
         n = len(late)
-        return tip("Un promemoria è in ritardo: lo sposto a domani alle 9?" if n == 1 else
-                   "%d promemoria in ritardo: li sposto a domani alle 9?" % n,
-                   "appointment-missed", "Sposta", "rinvia")
+        return tip(trad("Un promemoria è in ritardo: lo sposto a domani alle 9?") if n == 1 else
+                   trad("%d promemoria in ritardo: li sposto a domani alle 9?") % n,
+                   "appointment-missed", trad("Sposta"), "rinvia")
     return {}
 
 
@@ -291,19 +293,19 @@ def orologio(opt, now=None):
     now = now or datetime.datetime.now()
     sp = load(os.path.join(HOME, ".local/state/mochaglass-tools/spegnimento.json"), None)
     if sp and sp.get("at"):
-        verbo = {"poweroff": "si spegne", "suspend": "va in sospensione", "reboot": "si riavvia"}.get(sp.get("verb"), "si spegne")
-        return tip("Il PC %s alle %s" % (verbo, sp["at"][11:16]), "system-shutdown", "Annulla", "annulla-spegni", id="spegni:" + sp["at"])
+        verbo = {"poweroff": trad("si spegne"), "suspend": trad("va in sospensione"), "reboot": trad("si riavvia")}.get(sp.get("verb"), trad("si spegne"))
+        return tip(trad("Il PC %s alle %s") % (verbo, sp["at"][11:16]), "system-shutdown", trad("Annulla"), "annulla-spegni", id="spegni:" + sp["at"])
     c = cambio_ora()
     if c:
         quando, verso = c
-        giorno = "Stanotte" if quando.date() <= now.date() + datetime.timedelta(days=1) else "Domani notte"
-        testo = ("%s torna l'ora solare: alle 3 saranno le 2, si dorme un'ora in più" if verso < 0
-                 else "%s arriva l'ora legale: alle 2 saranno le 3, un'ora di sonno in meno") % giorno
+        giorno = trad("Stanotte") if quando.date() <= now.date() + datetime.timedelta(days=1) else trad("Domani notte")
+        testo = (trad("%s torna l'ora solare: alle 3 saranno le 2, si dorme un'ora in più") if verso < 0
+                 else trad("%s arriva l'ora legale: alle 2 saranno le 3, un'ora di sonno in meno")) % giorno
         return tip(testo, "chronometer", id="ora:" + quando.date().isoformat())
     if (now.hour == 0 and now.minute >= 30) or 1 <= now.hour < 5:
         modo = load(os.path.join(HOME, ".local/state/mochaglass-mode.json"), {}).get("mode", "")
         if modo != "relax":
-            return tip("È tardi: abbasso luci e suoni con la modalità Relax?", "weather-clear-night", "Relax", "modo", "relax",
+            return tip(trad("È tardi: abbasso luci e suoni con la modalità Relax?"), "weather-clear-night", trad("Relax"), "modo", "relax",
                        id="tardi:" + now.date().isoformat())
     return {}
 
@@ -321,8 +323,8 @@ def musica(opt, now=None):
     uscita = sh("pactl", "get-default-sink").lower()
     cuffie = "bluez" in uscita or "headphone" in uscita or "headset" in uscita
     if vol >= (80 if cuffie else 95):
-        return tip("Volume al %d%%%s: lo porto al 60%% per le orecchie?" % (vol, " in cuffia" if cuffie else ""),
-                   "audio-volume-high", "Abbassa", "volume", "60", id="volume")
+        return tip(trad("Volume al %d%%%s: lo porto al 60%% per le orecchie?") % (vol, trad(" in cuffia") if cuffie else ""),
+                   "audio-volume-high", trad("Abbassa"), "volume", "60", id="volume")
     # una volta a settimana (per 20 minuti) propone il colore che segue la copertina, se è spento
     if not os.path.exists(os.path.join(CONF, "accento-musica")):
         st = os.path.join(STATE, "musica-accento.json")
@@ -331,7 +333,7 @@ def musica(opt, now=None):
             save(st, {"ultimo": now})
             ultimo = now
         if now - ultimo < 1200:
-            return tip("Il colore di Mocha può seguire la copertina del brano", "media-album-cover", "Prova", "accento-musica",
+            return tip(trad("Il colore di Mocha può seguire la copertina del brano"), "media-album-cover", trad("Prova"), "accento-musica",
                        id="accento-musica")
     return {}
 
@@ -341,9 +343,9 @@ def rete(opt):
     import hub
     r = hub.rete()
     if r["tipo"] == "nessuna":
-        return tip("Sei offline: nessuna rete collegata", "network-offline", "Reti", "reti", id="offline")
+        return tip(trad("Sei offline: nessuna rete collegata"), "network-offline", trad("Reti"), "reti", id="offline")
     if r["tipo"] == "wifi" and 0 <= r["segnale"] < 30:
-        return tip("Wi-Fi debole (%d%%): avvicinati al router o usa il cavo" % r["segnale"], "network-wireless-signal-weak",
+        return tip(trad("Wi-Fi debole (%d%%): avvicinati al router o usa il cavo") % r["segnale"], "network-wireless-signal-weak",
                    id="wifi-debole")
     return {}
 
@@ -398,8 +400,8 @@ def fai(tipo, arg=""):
         bg(*(MT + ["accento", "musica", "on"]))
     elif tipo == "rinvia":
         n = rinvia()
-        subprocess.run(["notify-send", "-a", "Promemoria", "-i", "appointment-new", "Spostati a domani",
-                        "%d promemoria: te li ricordo domani alle 9." % n])
+        subprocess.run(["notify-send", "-a", trad("Promemoria"), "-i", "appointment-new", trad("Spostati a domani"),
+                        trad("%d promemoria: te li ricordo domani alle 9.") % n])
     return 0
 
 

@@ -7,6 +7,8 @@ import online
 import sources
 import temi_qt
 import walls
+sys.path.append(os.path.abspath(__file__ + "/../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 
 class WallsBackend(QObject):
@@ -103,14 +105,14 @@ class WallsBackend(QObject):
     def setGlass(self, level):
         self._day = dict(self._day, glass=level)
         self.dayChanged.emit()
-        self._day_run("glass", level, msg="Vetro " + level)
+        self._day_run("glass", level, msg=trad("Vetro ") + level)
 
     @Slot(bool)
     def setDayBright(self, on):
         self._day = dict(self._day, bright=on)
         self.dayChanged.emit()
         self._day_run("bright", "on" if on else "off",
-                      msg="Luminosità dei monitor: " + ("segue la giornata" if on else "la regoli tu"))
+                      msg=trad("Luminosità dei monitor: ") + (trad("segue la giornata") if on else trad("la regoli tu")))
 
     @Property(str, notify=dayChanged)
     def dayInfo(self):
@@ -118,7 +120,7 @@ class WallsBackend(QObject):
         if not d["phase"]:
             return ""
         names = {"alba": "alba", "giorno": "giorno", "tramonto": "tramonto", "notte": "notte"}
-        return "Ora: %s  ·  alba %s, tramonto %s" % (names.get(d["phase"], d["phase"]), d["sunrise"], d["sunset"])
+        return trad("Ora: %s  ·  alba %s, tramonto %s") % (names.get(d["phase"], d["phase"]), d["sunrise"], d["sunset"])
 
     def _day_done(self, d):
         self._day = d
@@ -139,13 +141,13 @@ class WallsBackend(QObject):
         self._day = dict(self._day, enabled=on)
         self.dayChanged.emit()
         self._day_run("on" if on else "off",
-                      msg="Gli sfondi seguono la giornata" if on else "Sfondi di nuovo da tutta la cartella")
+                      msg=trad("Gli sfondi seguono la giornata") if on else trad("Sfondi di nuovo da tutta la cartella"))
 
     @Slot(str)
     def setDayLock(self, phase):
         self._day = dict(self._day, lock=phase)
         self.dayChanged.emit()
-        self._day_run("lock", phase, msg="Momento fisso: " + phase if phase else "Il momento segue l'ora vera")
+        self._day_run("lock", phase, msg=trad("Momento fisso: ") + phase if phase else trad("Il momento segue l'ora vera"))
 
     @Property(int, notify=rotationChanged)
     def minutes(self):
@@ -176,8 +178,8 @@ class WallsBackend(QObject):
         if not self._ometa and not self._oerr:
             return ""
         srcs = sorted({i["source"] for i in self._online})
-        txt = "%d risultati" % len(self._online) + (" da " + ", ".join(srcs) if srcs else "")
-        return txt + ("  ·  non risponde: " + self._oerr if self._oerr else "")
+        txt = trad("%d risultati") % len(self._online) + (trad(" da ") + ", ".join(srcs) if srcs else "")
+        return txt + (trad("  ·  non risponde: ") + self._oerr if self._oerr else "")
 
     @Property(bool, notify=onlineChanged)
     def onlineMore(self):
@@ -208,7 +210,7 @@ class WallsBackend(QObject):
                 items, st, errs = sources.search_all(q.get("query", ""), q, state=state, seen=seen)
                 self._onlineReady.emit(gen, items, {"state": st}, ", ".join(e.split(":")[0] for e in errs))
             except Exception as e:
-                self._onlineReady.emit(gen, [], {}, "ricerca non riuscita (%s)" % e)
+                self._onlineReady.emit(gen, [], {}, trad("ricerca non riuscita (%s)") % e)
                 return
             from concurrent.futures import ThreadPoolExecutor, as_completed
             batch = {}
@@ -284,8 +286,8 @@ class WallsBackend(QObject):
             sources._REDDIT_TOKEN.clear()
         self.keysChanged.emit()
         ok = sources.has_keys(which, sources.load_keys())
-        self._say("%s %s" % (sources.LABEL[which], "attivo: comparirà nelle prossime ricerche" if ok
-                             else ("rimosso" if not fields else "salvato, ma mancano dei campi")))
+        self._say("%s %s" % (sources.LABEL[which], trad("attivo: comparirà nelle prossime ricerche") if ok
+                             else (trad("rimosso") if not fields else trad("salvato, ma mancano dei campi"))))
 
     @Slot(str)
     def openSignup(self, which):
@@ -305,16 +307,16 @@ class WallsBackend(QObject):
             self.prefetched.emit(path, self._full[path])
             return
         self._fetching.add(path)
-        self._say("Scarico l'immagine da %s…" % it["source"])
+        self._say(trad("Scarico l'immagine da %s…") % it["source"])
 
         def work():
             try:
                 f = sources.download(dict(it, credit=""), sources.FULL_CACHE)
                 self._full[path] = f
                 self.prefetched.emit(path, f)
-                self._sayLater.emit("Pronta: %s" % it.get("res", ""))
+                self._sayLater.emit(trad("Pronta: %s") % it.get("res", ""))
             except Exception as e:
-                self._sayLater.emit("Non riesco a scaricare l'immagine: %s" % e)
+                self._sayLater.emit(trad("Non riesco a scaricare l'immagine: %s") % e)
             finally:
                 self._fetching.discard(path)
         threading.Thread(target=work, daemon=True).start()
@@ -326,7 +328,7 @@ class WallsBackend(QObject):
             self._screens = walls.screens()
         except Exception as e:  # plasmashell non raggiungibile
             self._screens = []
-            self._say("Non riesco a leggere i monitor: premi «Aggiorna» tra poco.")
+            self._say(trad("Non riesco a leggere i monitor: premi «Aggiorna» tra poco."))
             print("monitor:", e, file=sys.stderr)
         self.screensChanged.emit()
         items = walls.gallery()
@@ -361,7 +363,7 @@ class WallsBackend(QObject):
             return
         self._busy = True
         self.busyChanged.emit()
-        self._say("Applico gli sfondi…" if mode != "span" else "Preparo lo sfondo esteso…")
+        self._say(trad("Applico gli sfondi…") if mode != "span" else trad("Preparo lo sfondo esteso…"))
         scr = [dict(s) for s in self._screens]
         # {path, colore}: nostro sfondo che di giorno e di notte cambia colori (temi.py)
         coppie = {}
@@ -391,7 +393,7 @@ class WallsBackend(QObject):
                                 sources.add_credit(online.DEST, os.path.basename(dst), known[v]["credit"])
                             v = dst
                         else:
-                            self._say_later("Scarico lo sfondo da %s…" % known[v]["source"])
+                            self._say_later(trad("Scarico lo sfondo da %s…") % known[v]["source"])
                             v = sources.download(known[v])
                         w = walls.small_warning(v, mode, scr if k == "all" else
                                                 [x for x in scr if str(x["id"]) == k])
@@ -403,9 +405,9 @@ class WallsBackend(QObject):
                 else:
                     res = walls.apply(mode, picks2, scr)
                     subprocess.run([sys.executable, temi_qt.MOTORE, "scelto"], capture_output=True, timeout=120)
-                msg = ("ok|" + "; ".join(warn)) if res else "niente da applicare"
+                msg = ("ok|" + "; ".join(warn)) if res else trad("niente da applicare")
             except Exception as e:
-                msg = "errore: %s" % e
+                msg = trad("errore: %s") % e
             self._applied.emit(msg, was_rot)
         threading.Thread(target=work, daemon=True).start()
 
@@ -416,12 +418,12 @@ class WallsBackend(QObject):
         if msg.startswith("ok|"):
             msg, warn = "ok", msg[3:]
         if msg == "ok":
-            self._say(("Attenzione: " + warn + ". " if warn else "Sfondi applicati: accento e schermata di blocco si aggiornano da soli.")
-                      + (" Rotazione automatica spenta." if was_rot else ""))
-        elif msg == "niente da applicare":
-            self._say("Scegli prima uno sfondo")
+            self._say((trad("Attenzione: ") + warn + ". " if warn else trad("Sfondi applicati: accento e schermata di blocco si aggiornano da soli."))
+                      + (trad(" Rotazione automatica spenta.") if was_rot else ""))
+        elif msg == trad("niente da applicare"):
+            self._say(trad("Scegli prima uno sfondo"))
         else:
-            self._say("Non sono riuscito ad applicare gli sfondi (%s)" % msg)
+            self._say(trad("Non sono riuscito ad applicare gli sfondi (%s)") % msg)
         try:
             self._screens = walls.screens()
             self.screensChanged.emit()
@@ -453,7 +455,7 @@ class WallsBackend(QObject):
         self.rotationChanged.emit()
         if self._on_rotation:
             self._on_rotation(self._rot["enabled"])
-        self._say("Rotazione automatica %s" % ("accesa: ogni %d min" % self._rot["minutes"] if self._rot["enabled"] else "spenta"))
+        self._say(trad("Rotazione automatica %s") % (trad("accesa: ogni %d min") % self._rot["minutes"] if self._rot["enabled"] else trad("spenta")))
 
     _sayLater = Signal(str)
 

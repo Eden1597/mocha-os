@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "."
+import "Lingua.js" as Lingua
 
 ColumnLayout {
     id: page
@@ -31,7 +32,7 @@ ColumnLayout {
         QQC2.TextField {
             id: filter
             Layout.preferredWidth: 260
-            placeholderText: "Cerca nel KDE Store…"
+            placeholderText: Lingua.t("Cerca nel KDE Store…")
             color: Theme.text
             onAccepted: page.browse()
         }
@@ -44,13 +45,13 @@ ColumnLayout {
             anchors.centerIn: parent
             spacing: 12
             Kirigami.Icon { anchors.horizontalCenter: parent.horizontalCenter; width: 64; height: 64; source: "applications-graphics-symbolic"; color: win.accent; isMask: true }
-            QQC2.Label { anchors.horizontalCenter: parent.horizontalCenter; text: "Il catalogo del KDE Store viene scaricato quando lo apri."; color: Theme.subtext }
-            GlassButton { anchors.horizontalCenter: parent.horizontalCenter; primary: true; text: "Mostra i più apprezzati"; onClicked: page.browse() }
+            QQC2.Label { anchors.horizontalCenter: parent.horizontalCenter; text: Lingua.t("Il catalogo del KDE Store viene scaricato quando lo apri."); color: Theme.subtext }
+            GlassButton { anchors.horizontalCenter: parent.horizontalCenter; primary: true; text: Lingua.t("Mostra i più apprezzati"); onClicked: page.browse() }
         }
     }
     QQC2.BusyIndicator { visible: page.started && store.kdeLoading; running: visible; Layout.alignment: Qt.AlignHCenter }
     QQC2.Label { visible: store.kdeError !== ""; text: store.kdeError; color: Theme.peach; Layout.leftMargin: 28 }
-    GlassButton { visible: store.kdeError !== "" && !store.kdeLoading; Layout.leftMargin: 28; text: "Riprova"; onClicked: page.browse() }
+    GlassButton { visible: store.kdeError !== "" && !store.kdeLoading; Layout.leftMargin: 28; text: Lingua.t("Riprova"); onClicked: page.browse() }
     GridView {
         id: grid
         visible: page.started
@@ -78,7 +79,7 @@ ColumnLayout {
                         Image { anchors.fill: parent; source: modelData.preview; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 520 }
                     }
                     QQC2.Label { text: modelData.name; color: Theme.text; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
-                    QQC2.Label { text: "di " + modelData.author + (modelData.score ? "  ·  ★ " + (modelData.score / 10).toFixed(1).replace(".", ",") : ""); color: Theme.overlay; font.pointSize: 9; elide: Text.ElideRight; Layout.fillWidth: true }
+                    QQC2.Label { text: (modelData.score ? Lingua.t("di %1  ·  ★ %2", modelData.author, (modelData.score / 10).toFixed(1).replace(".", ",")) : Lingua.t("di %1", modelData.author)); color: Theme.overlay; font.pointSize: 9; elide: Text.ElideRight; Layout.fillWidth: true }
                     Item { Layout.fillHeight: true }
                     RowLayout {
                         QQC2.ComboBox {
@@ -89,7 +90,7 @@ ColumnLayout {
                         }
                         Item { visible: modelData.downloads.length <= 1; Layout.fillWidth: true }
                         GlassButton {
-                            text: scheda.job ? "In corso…" : "Installa"
+                            text: scheda.job ? Lingua.t("In corso…") : Lingua.t("Installa")
                             enabled: modelData.downloads.length > 0 && !scheda.job
                             implicitHeight: 30
                             onClicked: store.kdeInstall(page.kind, modelData.id, dl.visible ? dl.currentIndex : 0)

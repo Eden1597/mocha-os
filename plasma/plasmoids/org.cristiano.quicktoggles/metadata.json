@@ -1,14 +1,28 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "System Information",
-    "Description": "Interruttori rapidi in vetro, da personalizzare",
-    "Icon": "preferences-system",
-    "Id": "org.cristiano.quicktoggles",
-    "Name": "Impostazioni rapide (Mocha OS)",
-    "Version": "1.0",
-    "License": "GPL-3.0-or-later"
-  },
-  "KPackageStructure": "Plasma/Applet",
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Quick glass switches you can customize",
+        "Description[it]": "Interruttori rapidi in vetro, da personalizzare",
+        "Description[es]": "Interruptores rápidos de cristal, personalizables",
+        "Description[de]": "Schnelle Schalter aus Glas, frei anpassbar",
+        "Description[fr]": "Interrupteurs rapides en verre, personnalisables",
+        "Description[pt_BR]": "Interruptores rápidos em vidro, personalizáveis",
+        "Icon": "preferences-system",
+        "Id": "org.cristiano.quicktoggles",
+        "Name": "Quick settings (Mocha OS)",
+        "Name[it]": "Impostazioni rapide (Mocha OS)",
+        "Name[es]": "Ajustes rápidos (Mocha OS)",
+        "Name[de]": "Schnelleinstellungen (Mocha OS)",
+        "Name[fr]": "Réglages rapides (Mocha OS)",
+        "Name[pt_BR]": "Configurações rápidas (Mocha OS)",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

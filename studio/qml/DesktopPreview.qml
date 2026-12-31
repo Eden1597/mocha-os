@@ -1,6 +1,7 @@
 import QtQuick
 import Qt5Compat.GraphicalEffects
 import org.kde.kirigami as Kirigami
+import "Lingua.js" as Lingua
 
 // Anteprima del desktop (schermo virtuale 1280×800 rimpicciolito): sfondo, barra in alto e dock
 // disegnati dai valori della bozza. I pannelli a comparsa (Impostazioni rapide, menu, ecc.)
@@ -71,7 +72,7 @@ Item {
             Island {
                 anchors.centerIn: parent
                 implicitW: clockT.implicitWidth + 20
-                Text { id: clockT; anchors.centerIn: parent; text: new Date().toLocaleString(Qt.locale("it_IT"), "ddd d MMM  hh:mm"); color: topBar.fg; font.pixelSize: 13; font.weight: Font.DemiBold }
+                Text { id: clockT; anchors.centerIn: parent; text: new Date().toLocaleString(Qt.locale(Lingua.regione), Lingua.t("ddd d MMM  hh:mm")); color: topBar.fg; font.pixelSize: 13; font.weight: Font.DemiBold }
             }
             Row {
                 anchors.right: parent.right; anchors.rightMargin: 12 + dp.v("top.paddingX", 0)

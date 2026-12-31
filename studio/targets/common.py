@@ -1,5 +1,8 @@
 """Strumenti comuni alle destinazioni: script Plasma, kwriteconfig, colori, scrittura atomica."""
 import json, os, re, subprocess
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import trad  # noqa: E402
 
 H = os.path.expanduser("~")
 
@@ -12,11 +15,11 @@ def plasma(js):
     """Esegue uno script nella shell di Plasma; restituisce ciò che lo script stampa.
     Usa D-Bus di Qt: il testo arriva com'è (gdbus lo interpreterebbe come GVariant)."""
     if "\n" in js:
-        raise ValueError("gli script Plasma non possono contenere a capo")
+        raise ValueError(trad("gli script Plasma non possono contenere a capo"))
     from PySide6.QtDBus import QDBusConnection, QDBusMessage
     bus = QDBusConnection.sessionBus()
     if not bus.isConnected():
-        raise Skip("sessione D-Bus non disponibile")
+        raise Skip(trad("sessione D-Bus non disponibile"))
     msg = QDBusMessage.createMethodCall("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript")
     msg.setArguments([js])
     rep = bus.call(msg, timeout=20000)

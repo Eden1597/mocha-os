@@ -11,6 +11,9 @@ import sys
 
 import core
 from tools import incolla, snippets
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+import frasi  # noqa: E402
+from lingua import trad  # noqa: E402
 
 QUANTE = 30
 MT = [sys.executable, os.path.join(core.HERE, "mt.py")]
@@ -47,8 +50,8 @@ def righe(q, copie, frasi):
     """Le righe della lista, già divise: prima le copie, poi le frasi. `n` è il posto nell'elenco da cui vengono."""
     parole = q.lower().split()
     va = lambda *t: all(any(p in x.lower() for x in t) for p in parole)
-    a = [{"tipo": "copia", "n": i, "testo": corta(x), "sotto": "", "gruppo": "Copiati di recente"} for i, x in enumerate(copie) if va(x)]
-    b = [{"tipo": "frase", "n": i, "testo": corta(snippets.expand(f["text"])) or "Vuota: scrivila con Gestisci", "sotto": f["code"], "gruppo": "Frasi pronte"}
+    a = [{"tipo": "copia", "n": i, "testo": corta(x), "sotto": "", "gruppo": trad("Copiati di recente")} for i, x in enumerate(copie) if va(x)]
+    b = [{"tipo": "frase", "n": i, "testo": corta(snippets.expand(f["text"])) or trad("Vuota: scrivila con Gestisci"), "sotto": f["code"], "gruppo": trad("Frasi pronte")}
          for i, f in enumerate(frasi) if va(f["code"], f["text"], f.get("note") or "")]
     return (a if parole else a[:3]) + b
 
@@ -64,7 +67,7 @@ def main(cmd, args):
         def dati(self):
             f = [{"nome": x["nome"], "i": i} for i, x in enumerate(d["forme"])]
             if d.get("traduci"):
-                f.append({"nome": "Traduci", "i": len(d["forme"])})
+                f.append({"nome": trad("Traduci"), "i": len(d["forme"])})
             return {"titolo": corta(d["titolo"], 34), "tipo": d["tipo"], "forme": f}
 
         @Slot(str, result="QVariantList")

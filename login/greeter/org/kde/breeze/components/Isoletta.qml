@@ -1,4 +1,5 @@
 import QtQuick
+import "Lingua.js" as Lingua
 
 // L'isola a riposo: stesse misure di quella vera (vedi anche Continuo.qml nel blocco e lo Splash).
 Rectangle {
@@ -14,8 +15,8 @@ Rectangle {
         id: testo
         anchors.centerIn: parent
         text: Qt.formatTime(r.ora, "HH:mm")
-            + (r.stile === "oragiorno" ? "  " + r.ora.toLocaleDateString(Qt.locale(), "ddd d")
-             : r.stile === "oradata" ? "  " + r.ora.toLocaleDateString(Qt.locale(), "d MMM") : "")
+            + (r.stile === "oragiorno" ? "  " + r.ora.toLocaleDateString(Qt.locale(), Lingua.t("ddd d"))
+             : r.stile === "oradata" ? "  " + r.ora.toLocaleDateString(Qt.locale(), Lingua.t("d MMM")) : "")
         color: "#cdd6f4"
         font.family: "Inter Display"; font.pixelSize: 17; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
     }

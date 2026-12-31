@@ -83,6 +83,10 @@ Recommends:     qt6-qtwebengine
 # il solo pacchetto della lingua non porta il programma
 Recommends:     tesseract
 Recommends:     tesseract-langpack-ita
+Recommends:     (tesseract-langpack-spa if langpacks-core-es)
+Recommends:     (tesseract-langpack-deu if langpacks-core-de)
+Recommends:     (tesseract-langpack-fra if langpacks-core-fr)
+Recommends:     (tesseract-langpack-por if langpacks-core-pt_BR)
 Recommends:     ocrmypdf
 Recommends:     poppler-utils
 Recommends:     ghostscript

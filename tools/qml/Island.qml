@@ -4,6 +4,7 @@ import QtQuick.Effects
 import org.kde.layershell as LayerShell
 import Mocha
 import "segni.js" as Segni
+import "Lingua.js" as Lingua
 
 // Mocha Island: un'unica isola nera in alto al centro che cambia forma con quello che succede,
 // disegnata come nella presentazione di Mocha OS. A riposo e' l'orologio; poi musica, timer,
@@ -21,8 +22,8 @@ QtObject {
     readonly property var pages: (st.isola && st.isola.schede) || ["calendario"]
     property string page: ""
     readonly property string curPage: pages.indexOf(page) >= 0 ? page : (pages.length ? pages[0] : "")
-    readonly property var pageInfo: ({ calendario: ["Calendario", "view-calendar"], meteo: ["Meteo", "weather-few-clouds"],
-        media: ["Media", "media-playback-start"], scorciatoie: ["Scorciatoie", "edit-paste"], comandi: ["Comandi", "configure"] })
+    readonly property var pageInfo: ({ calendario: [Lingua.t("Calendario"), "view-calendar"], meteo: [Lingua.t("Meteo"), "weather-few-clouds"],
+        media: [Lingua.t("Media"), "media-playback-start"], scorciatoie: [Lingua.t("Scorciatoie"), "edit-paste"], comandi: [Lingua.t("Comandi"), "configure"] })
     property int hot: 0               // pulsanti sotto il mouse (il clic sull'isola non deve scattare)
     property bool open: false
     onOpenChanged: if (!open) { typing = false; hot = 0 }
@@ -55,39 +56,39 @@ QtObject {
         if (!on("musica")) s.music = null
         // un telefono sta usando mouse e tastiera: viene prima di tutto
         if (s.telecomando) out.push({ key: "tele", kind: "generic", icon: "smartphone", color: Theme.red, dot: true,
-            text: s.telecomando, sub: "Comanda il PC", short: "", actions: [{ label: "Scollega", kind: "ponte-scollega", arg: "" }] })
+            text: s.telecomando, sub: Lingua.t("Comanda il PC"), short: "", actions: [{ label: Lingua.t("Scollega"), kind: "ponte-scollega", arg: "" }] })
         if (s.webcam) out.push({ key: "webcam", kind: "generic", icon: "camera-web", color: Theme.red, dot: true,
-            text: s.webcam, sub: "Fa da webcam", short: "", actions: [{ label: "Ferma", kind: "ponte-webcam", arg: "" }] })
+            text: s.webcam, sub: Lingua.t("Fa da webcam"), short: "", actions: [{ label: Lingua.t("Ferma"), kind: "ponte-webcam", arg: "" }] })
         if (s.shutdown) out.push({ key: "sd", kind: "timer", segno: "spegnimento", icon: "system-shutdown", color: Theme.red, label: s.shutdown.verb,
-            text: s.shutdown.verb + " tra " + fmt(s.shutdown.end - root.now), short: fmt(s.shutdown.end - root.now),
-            actions: [{ label: "Annulla", kind: "shutdown-cancel", arg: "" }] })
+            text: Lingua.t("%1 tra %2", s.shutdown.verb, fmt(s.shutdown.end - root.now)), short: fmt(s.shutdown.end - root.now),
+            actions: [{ label: Lingua.t("Annulla"), kind: "shutdown-cancel", arg: "" }] })
         // la tua registrazione (Spectacle): cronometro e «Ferma»; le altre app che vedono lo schermo restano un avviso
         const altri = (s.screen || []).filter(x => x.toLowerCase().indexOf("spectacle") < 0)
-        if (s.recStart) out.push({ key: "myrec", kind: "timer", icon: "media-record", color: Theme.red, label: "Registrazione",
-            text: "Registrazione · " + fmt(root.now - s.recStart), short: fmt(root.now - s.recStart),
-            actions: [{ label: "Ferma", kind: "rec-stop", arg: "" }] })
+        if (s.recStart) out.push({ key: "myrec", kind: "timer", icon: "media-record", color: Theme.red, label: Lingua.t("Registrazione"),
+            text: Lingua.t("Registrazione · %1", fmt(root.now - s.recStart)), short: fmt(root.now - s.recStart),
+            actions: [{ label: Lingua.t("Ferma"), kind: "rec-stop", arg: "" }] })
         if (altri.length) out.push({ key: "rec", kind: "generic", icon: "media-record", color: Theme.red, dot: true,
-            text: altri.join(", "), sub: "Sta vedendo lo schermo", short: "", actions: [] })
+            text: altri.join(", "), sub: Lingua.t("Sta vedendo lo schermo"), short: "", actions: [] })
         if ((s.mic && s.mic.length) || (s.cam && s.cam.length)) {
             let who = (s.cam || []).concat((s.mic || []).filter(a => (s.cam || []).indexOf(a) < 0))
-            let what = s.cam.length && s.mic.length ? "Webcam e microfono" : s.cam.length ? "Webcam" : "Microfono"
+            let what = s.cam.length && s.mic.length ? Lingua.t("Webcam e microfono") : s.cam.length ? "Webcam" : Lingua.t("Microfono")
             out.push({ key: "mic", kind: "generic", icon: s.cam.length ? "camera-web" : (s.muted ? "microphone-sensitivity-muted" : "audio-input-microphone"),
                 color: s.cam.length ? Theme.green : (s.muted ? Theme.overlay : Theme.yellow), dot: !s.muted,
-                text: who.slice(0, 2).join(", ") || "Un'app", sub: what + (s.muted && s.mic.length ? " · muto" : " in uso"), short: "",
-                actions: s.mic.length ? [{ label: s.muted ? "Riattiva" : "Silenzia", kind: "mute", arg: "" }] : [] })
+                text: who.slice(0, 2).join(", ") || Lingua.t("Un'app"), sub: what + (s.muted && s.mic.length ? Lingua.t(" · muto") : Lingua.t(" in uso")), short: "",
+                actions: s.mic.length ? [{ label: s.muted ? Lingua.t("Riattiva") : Lingua.t("Silenzia"), kind: "mute", arg: "" }] : [] })
         }
         for (let t of (s.timers || [])) out.push({ key: "t" + t.unit, kind: "timer", segno: "timer", icon: "alarm-symbolic", color: root.acc, label: t.label,
-            text: t.label + " · " + fmt(t.end - root.now), short: fmt(t.end - root.now), actions: [{ label: "Ferma", kind: "timer-cancel", arg: t.unit }] })
+            text: t.label + " · " + fmt(t.end - root.now), short: fmt(t.end - root.now), actions: [{ label: Lingua.t("Ferma"), kind: "timer-cancel", arg: t.unit }] })
         if (s.conv) out.push({ key: "conv", kind: "generic", icon: "view-refresh", color: root.acc, text: s.conv.text + (s.conv.p > 0 ? " → " + s.conv.sub : ""),
             sub: s.conv.p > 0 ? "" : s.conv.sub + "…", short: s.conv.p > 0 ? Math.round(s.conv.p * 100) + "%" : "", progress: s.conv.p > 0 ? s.conv.p : undefined,
-            busy: !(s.conv.p > 0), actions: [{ label: "Annulla", kind: "conv-stop", arg: "" }] })
-        if (s.custodia) out.push({ key: "custodia", kind: "generic", icon: "mochaglass-custodia", color: root.acc, text: "Copio i tuoi file", sub: "Custodia",
+            busy: !(s.conv.p > 0), actions: [{ label: Lingua.t("Annulla"), kind: "conv-stop", arg: "" }] })
+        if (s.custodia) out.push({ key: "custodia", kind: "generic", icon: "mochaglass-custodia", color: root.acc, text: Lingua.t("Copio i tuoi file"), sub: Lingua.t("Custodia"),
             short: s.custodia.p > 0 ? Math.round(s.custodia.p * 100) + "%" : "", progress: s.custodia.p > 0 ? s.custodia.p : undefined, busy: !(s.custodia.p > 0),
-            actions: [{ label: "Apri", kind: "custodia-apri", arg: "" }] })
+            actions: [{ label: Lingua.t("Apri"), kind: "custodia-apri", arg: "" }] })
         if (s.download) out.push({ key: "dl", kind: "generic", icon: "folder-download", color: root.acc, busy: true,
-            text: s.download.name, short: "", sub: "Download · " + s.download.size + (s.download.count > 1 ? " · altri " + (s.download.count - 1) : ""), actions: [] })
-        if (s.done) out.push({ key: "done", kind: "fatto", icon: "emblem-ok-symbolic", segno: "download", anima: true, color: Theme.green, text: "Download finito", sub: s.done.name, short: "",
-            actions: [{ label: "Apri", kind: "open", arg: s.done.path }, { label: "Mostra", kind: "show", arg: s.done.path }] })
+            text: s.download.name, short: "", sub: Lingua.t("Download · %1", s.download.size) + (s.download.count > 1 ? " · altri " + (s.download.count - 1) : ""), actions: [] })
+        if (s.done) out.push({ key: "done", kind: "fatto", icon: "emblem-ok-symbolic", segno: "download", anima: true, color: Theme.green, text: Lingua.t("Download finito"), sub: s.done.name, short: "",
+            actions: [{ label: Lingua.t("Apri"), kind: "open", arg: s.done.path }, { label: Lingua.t("Mostra"), kind: "show", arg: s.done.path }] })
         if (s.music) out.push({ key: "music", kind: "music", icon: "media-playback-start", art: s.music.art, color: root.acc, eq: s.music.playing,
             text: s.music.title, sub: s.music.artist, short: "", music: s.music,
             actions: [{ label: "", icon: "media-skip-backward", kind: "Previous", arg: s.music.bus },
@@ -121,8 +122,8 @@ QtObject {
     readonly property string restText: {
         const st = root.rest.stile || "oragiorno"
         let parts = st === "punto" ? [] : [root.hhmm]
-        if (st === "oragiorno") parts.push(root.clock.toLocaleDateString(Qt.locale(), "ddd d"))
-        if (st === "oradata") parts.push(root.clock.toLocaleDateString(Qt.locale(), "d MMM"))
+        if (st === "oragiorno") parts.push(root.clock.toLocaleDateString(Qt.locale(), Lingua.t("ddd d")))
+        if (st === "oradata") parts.push(root.clock.toLocaleDateString(Qt.locale(), Lingua.t("d MMM")))
         if (root.rest.meteo && root.st.isola && root.st.isola.meteo) parts.push(root.st.isola.meteo.temp + "°")
         if (root.st.isola && root.st.isola.modalita) parts.push(root.st.isola.modalita)
         if (root.nextEvent) parts.push(root.nextEvent.length > 28 ? root.nextEvent.slice(0, 27) + "…" : root.nextEvent)
@@ -215,7 +216,7 @@ QtObject {
         api.notifReply(n.id, text)
         root.dismissNote()
         root.flash = { key: "reply" + Date.now(), kind: "generic", icon: "mail-reply-sender", anima: true, sopra: true, color: root.acc,
-            text: "Risposta inviata", sub: n.title || "", short: "", until: Date.now() + 2200, actions: [] }
+            text: Lingua.t("Risposta inviata"), sub: n.title || "", short: "", until: Date.now() + 2200, actions: [] }
         flashEnd.interval = 2300; flashEnd.restart()
     }
     property Timer _noteEnd: Timer { id: noteEnd; interval: 7000
@@ -259,7 +260,7 @@ QtObject {
         function onVolume(v, muted, label) {
             if (!root.on("volume")) return
             root.flash = { key: "vol", kind: "generic", icon: muted || v === 0 ? "audio-volume-muted" : v < 34 ? "audio-volume-low" : v < 67 ? "audio-volume-medium" : "audio-volume-high",
-                color: v > 100 ? Theme.yellow : root.acc, text: label, short: muted ? "Muto" : v + "%", progress: muted ? 0 : v / 100,
+                color: v > 100 ? Theme.yellow : root.acc, text: label, short: muted ? Lingua.t("Muto") : v + "%", progress: muted ? 0 : v / 100,
                 until: Date.now() + 1600, actions: [] }
             flashEnd.interval = 1700; flashEnd.restart()
         }
@@ -430,7 +431,7 @@ QtObject {
                 RowLayout {
                     visible: root.pages.length > 1; Layout.fillWidth: true; spacing: 10
                     Txt { text: (root.pageInfo[root.curPage] || [""])[0]; size: 20; display: true; font.weight: Font.Bold; color: root.ink }
-                    Txt { Layout.fillWidth: true; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: 2; size: 13; color: root.sub; text: root.maiuscola(root.clock.toLocaleDateString(Qt.locale(), "dddd d MMMM")) }
+                    Txt { Layout.fillWidth: true; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: 2; size: 13; color: root.sub; text: root.maiuscola(root.clock.toLocaleDateString(Qt.locale(), Lingua.t("dddd d MMMM"))) }
                 }
                 Agenda { Layout.fillWidth: true; active: root.open && root.curPage === "calendario"; visible: root.curPage === "calendario" }
                 WeatherPage { Layout.fillWidth: true; visible: root.curPage === "meteo" }
@@ -481,7 +482,7 @@ QtObject {
                 keys: ["text/uri-list"]
                 onEntered: (drag) => { if (!drag.hasUrls) { drag.accepted = false; return }
                     root.open = false; if (root.note && !root.note.urgent && !root.note.resta) root.dismissNote()
-                    root.flash = { key: "lascia", sopra: true, kind: "generic", icon: "document-import", color: root.acc, text: "Lascia qui", sub: "Converti o tieni nello scaffale",
+                    root.flash = { key: "lascia", sopra: true, kind: "generic", icon: "document-import", color: root.acc, text: Lingua.t("Lascia qui"), sub: Lingua.t("Converti o tieni nello scaffale"),
                                    short: "", until: Date.now() + 60000, actions: [] } }
                 onExited: if (root.flash && root.flash.key === "lascia") root.flash = null
                 onDropped: (drop) => { root.flash = null; api.drop(drop.urls.map(u => u.toString())); drop.accept(Qt.CopyAction); root.open = true; closeTimer.interval = 6000; closeTimer.restart() }
@@ -585,8 +586,8 @@ QtObject {
                     x: 54; y: (body.visible ? body.y + body.height : title.y + title.height) + 16; spacing: 10
                     readonly property var model: {
                         const a = (root.view.actions || []).slice()
-                        if (!a.length && root.view.hasDefault) a.push({ key: "default", label: "Apri" })
-                        return a.length > 2 ? a : a.length ? a.concat([{ key: "dismiss", label: "Più tardi" }]) : []
+                        if (!a.length && root.view.hasDefault) a.push({ key: "default", label: Lingua.t("Apri") })
+                        return a.length > 2 ? a : a.length ? a.concat([{ key: "dismiss", label: Lingua.t("Più tardi") }]) : []
                     }
                     visible: model.length > 0 && !root.replying
                     Repeater {
@@ -618,7 +619,7 @@ QtObject {
                         verticalAlignment: TextInput.AlignVCenter
                         color: root.ink; font.pixelSize: 14; selectionColor: root.acc; clip: true
                         Txt { anchors.verticalCenter: parent.verticalCenter; visible: !input.text && !input.activeFocus
-                              text: "Scrivi la risposta…"; size: 14; color: root.sub }
+                              text: Lingua.t("Scrivi la risposta…"); size: 14; color: root.sub }
                         Keys.onReturnPressed: root.sendReply(text)
                         Keys.onEnterPressed: root.sendReply(text)
                         Keys.onEscapePressed: { root.replying = false; text = ""; root.notePaused = false; root.conta() }
@@ -763,8 +764,8 @@ QtObject {
         readonly property date guarda: scelto || root.clock
         readonly property date month: new Date(root.clock.getFullYear(), root.clock.getMonth() + shift, 1)
         spacing: 14
-        function quando(e) { return (scelto ? (e.allDay ? "Tutto il giorno" : "") : e.day === 0 ? "Oggi" : e.day === 1 ? "Domani" : root.maiuscola(new Date(e.at).toLocaleDateString(Qt.locale(), "dddd d")))
-                                    + (e.allDay ? "" : (scelto ? "" : " alle ") + Qt.formatTime(new Date(e.at), "HH:mm")) + (e.reminder ? ", promemoria" : "") }
+        function quando(e) { return (scelto ? (e.allDay ? Lingua.t("Tutto il giorno") : "") : e.day === 0 ? Lingua.t("Oggi") : e.day === 1 ? Lingua.t("Domani") : root.maiuscola(new Date(e.at).toLocaleDateString(Qt.locale(), Lingua.t("dddd d"))))
+                                    + (e.allDay ? "" : (scelto ? "" : Lingua.t(" alle ")) + Qt.formatTime(new Date(e.at), "HH:mm")) + (e.reminder ? Lingua.t(", promemoria") : "") }
         function key(d) { return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate() }
         function load() {
             if (!active) return
@@ -795,9 +796,9 @@ QtObject {
 
         Pieno {
             readonly property var e: ag.events[0] || null
-            sopra: e ? ag.quando(e) : ag.scelto ? root.maiuscola(ag.guarda.toLocaleDateString(Qt.locale(), "dddd d MMMM")) : "Prossimi giorni"
-            titolo: e ? e.title : ag.scelto ? "Niente in programma" : "Nessun impegno"
-            Tasto { testo: "Apri il calendario"; forte: true; onClicked: { api.openCalendar(""); root.open = false } }
+            sopra: e ? ag.quando(e) : ag.scelto ? root.maiuscola(ag.guarda.toLocaleDateString(Qt.locale(), Lingua.t("dddd d MMMM"))) : Lingua.t("Prossimi giorni")
+            titolo: e ? e.title : ag.scelto ? Lingua.t("Niente in programma") : Lingua.t("Nessun impegno")
+            Tasto { testo: Lingua.t("Apri il calendario"); forte: true; onClicked: { api.openCalendar(""); root.open = false } }
         }
         RowLayout {
         Layout.fillWidth: true; spacing: 18
@@ -806,7 +807,7 @@ QtObject {
             Layout.alignment: Qt.AlignTop; Layout.fillWidth: false; Layout.rightMargin: 14; spacing: 6
             RowLayout {
                 Layout.fillWidth: true
-                Txt { Layout.fillWidth: true; text: ag.month.toLocaleDateString(Qt.locale(), "MMMM yyyy"); size: 14; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
+                Txt { Layout.fillWidth: true; text: ag.month.toLocaleDateString(Qt.locale(), Lingua.t("MMMM yyyy")); size: 14; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
                 Repeater { model: [["‹", -1], ["›", 1]]
                     Rectangle { required property var modelData; width: 26; height: 26; radius: 13
                         color: am.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
@@ -845,8 +846,8 @@ QtObject {
         ColumnLayout {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.alignment: Qt.AlignTop; spacing: 8
             Txt { text: ag.guarda.toLocaleDateString(Qt.locale(), "dddd"); size: 13; color: root.acc; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
-            Txt { text: ag.guarda.toLocaleDateString(Qt.locale(), "d MMMM"); size: 26; font.weight: Font.Bold }
-            Txt { visible: ag.events.length < 2; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: ag.events.length === 1 ? "Poi sei libero" : ""; size: 12; alpha: 0.6 }
+            Txt { text: ag.guarda.toLocaleDateString(Qt.locale(), Lingua.t("d MMMM")); size: 26; font.weight: Font.Bold }
+            Txt { visible: ag.events.length < 2; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: ag.events.length === 1 ? Lingua.t("Poi sei libero") : ""; size: 12; alpha: 0.6 }
             Repeater {
                 model: ag.events.slice(1)
                 RowLayout {
@@ -856,8 +857,8 @@ QtObject {
                     ColumnLayout { Layout.fillWidth: true; spacing: 0
                         Txt { Layout.fillWidth: true; text: modelData.title; size: 13; font.weight: Font.DemiBold }
                         Txt { size: 12; alpha: 0.6
-                              text: (ag.scelto ? (modelData.allDay ? "Tutto il giorno" : "") : modelData.day === 0 ? "Oggi" : modelData.day === 1 ? "Domani" : root.maiuscola(new Date(modelData.at).toLocaleDateString(Qt.locale(), "dddd")))
-                                    + (modelData.allDay ? "" : (ag.scelto ? "" : " · ") + Qt.formatTime(new Date(modelData.at), "HH:mm")) + (modelData.reminder ? " · promemoria" : "") } }
+                              text: (ag.scelto ? (modelData.allDay ? Lingua.t("Tutto il giorno") : "") : modelData.day === 0 ? Lingua.t("Oggi") : modelData.day === 1 ? Lingua.t("Domani") : root.maiuscola(new Date(modelData.at).toLocaleDateString(Qt.locale(), "dddd")))
+                                    + (modelData.allDay ? "" : (ag.scelto ? "" : " · ") + Qt.formatTime(new Date(modelData.at), "HH:mm")) + (modelData.reminder ? Lingua.t(" · promemoria") : "") } }
                 }
             }
             Item { Layout.fillHeight: true }
@@ -892,11 +893,11 @@ QtObject {
         readonly property real ampio: w && w.days && w.days.length ? Math.max(1, Math.max(...w.days.map(d => d.max)) - basso) : 1
         readonly property var w: (root.st.isola && root.st.isola.meteoPieno) || null
         spacing: 10
-        Txt { visible: !parent.w; Layout.alignment: Qt.AlignHCenter; text: "Meteo non ancora disponibile"; size: 13; alpha: 0.6 }
+        Txt { visible: !parent.w; Layout.alignment: Qt.AlignHCenter; text: Lingua.t("Meteo non ancora disponibile"); size: 13; alpha: 0.6 }
         Pieno {
             visible: !!wp.w
-            icona: wp.w ? wp.w.icon : ""; sopra: "Adesso"; titolo: wp.w ? wp.w.temp + "°, " + wp.w.text.toLowerCase() : ""
-            sotto: wp.w ? "Percepita " + wp.w.feels + "°, umidità " + wp.w.humidity + "%, vento " + wp.w.wind + " km/h" : ""
+            icona: wp.w ? wp.w.icon : ""; sopra: Lingua.t("Adesso"); titolo: wp.w ? wp.w.temp + "°, " + wp.w.text.toLowerCase() : ""
+            sotto: wp.w ? Lingua.t("Percepita %1°, umidità %2%, vento %3 km/h", wp.w.feels, wp.w.humidity, wp.w.wind) : ""
         }
         Row { visible: !!parent.w; Layout.alignment: Qt.AlignHCenter; spacing: 4
             Repeater { model: parent.parent.w ? parent.parent.w.hours : []
@@ -928,14 +929,14 @@ QtObject {
         readonly property var m: root.st.music || null
         spacing: 12
         Txt { visible: !parent.m; Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 8; Layout.bottomMargin: 8
-              text: "Niente in riproduzione"; size: 13; alpha: 0.6 }
+              text: Lingua.t("Niente in riproduzione"); size: 13; alpha: 0.6 }
         Pieno {
             visible: !!mp.m
             icona: "media-playback-start"; immagine: mp.m && mp.m.art ? mp.m.art : ""
-            sopra: mp.m && mp.m.playing ? "In riproduzione" : "In pausa"; titolo: mp.m ? mp.m.title : ""; sotto: mp.m ? mp.m.artist || "" : ""
-            Tasto { testo: "Precedente"; icona: "media-skip-backward-symbolic"; onClicked: api.action("Previous", root.st.music.bus) }
-            Tasto { testo: mp.m && mp.m.playing ? "Pausa" : "Riprendi"; forte: true; icona: mp.m && mp.m.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; onClicked: api.action("PlayPause", root.st.music.bus) }
-            Tasto { testo: "Successivo"; icona: "media-skip-forward-symbolic"; onClicked: api.action("Next", root.st.music.bus) }
+            sopra: mp.m && mp.m.playing ? Lingua.t("In riproduzione") : Lingua.t("In pausa"); titolo: mp.m ? mp.m.title : ""; sotto: mp.m ? mp.m.artist || "" : ""
+            Tasto { testo: Lingua.t("Precedente"); icona: "media-skip-backward-symbolic"; onClicked: api.action("Previous", root.st.music.bus) }
+            Tasto { testo: mp.m && mp.m.playing ? Lingua.t("Pausa") : Lingua.t("Riprendi"); forte: true; icona: mp.m && mp.m.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; onClicked: api.action("PlayPause", root.st.music.bus) }
+            Tasto { testo: Lingua.t("Successivo"); icona: "media-skip-forward-symbolic"; onClicked: api.action("Next", root.st.music.bus) }
         }
         RowLayout { visible: !!parent.m && parent.m.length > 0; Layout.fillWidth: true; spacing: 10
             Txt { Layout.preferredWidth: mp.m && mp.m.length >= 3600 ? 54 : 40; horizontalAlignment: Text.AlignRight; text: mp.tempo(mp.pos); size: 12; color: root.sub; font.features: { "tnum": 1 } }
@@ -955,14 +956,14 @@ QtObject {
     component ShortcutsPage: GridLayout {
         columns: 4; rowSpacing: 8; columnSpacing: 8
         Repeater {
-            model: [["edit-copy", "Copia", "key", "copia"], ["edit-paste-symbolic", "Incolla", "key", "incolla"],
-                    ["edit-cut", "Taglia", "key", "taglia"], ["klipper-symbolic", "Appunti", "appunti", ""],
-                    ["view-refresh", "Converti copiato", "converti", ""], ["edit-select-text", "Testo dallo schermo", "ocr", ""],
-                    ["camera-photo-symbolic", "Cattura", "cattura", ""], ["media-record", "Registra schermo", "registra", ""],
-                    ["mochaglass-cattura-lunga", "Cattura lunga", "mt", "cattura-lunga"], ["mochaglass-sottotitoli", "Sottotitoli", "mt", "sottotitoli"],
-                    ["zoom-select", "Mocha Lens", "lens", ""], ["edit-paste-in-place-symbolic", "Incolla come…", "incolla", ""], ["insert-text", "Frasi pronte", "frasi", ""],
-                    ["smiley", "Emoji", "emoji", ""], ["view-pim-notes", "Note", "note", ""],
-                    ["color-picker-symbolic", "Contagocce", "mt", "colore"], ["speedometer", "Perché è lento?", "mt", "lento"], ["question", "Perché non si apre", "mt", "perche"]]
+            model: [["edit-copy", Lingua.t("Copia"), "key", "copia"], ["edit-paste-symbolic", Lingua.t("Incolla"), "key", "incolla"],
+                    ["edit-cut", Lingua.t("Taglia"), "key", "taglia"], ["klipper-symbolic", Lingua.t("Appunti"), "appunti", ""],
+                    ["view-refresh", Lingua.t("Converti copiato"), "converti", ""], ["edit-select-text", Lingua.t("Testo dallo schermo"), "ocr", ""],
+                    ["camera-photo-symbolic", Lingua.t("Cattura"), "cattura", ""], ["media-record", Lingua.t("Registra schermo"), "registra", ""],
+                    ["mochaglass-cattura-lunga", Lingua.t("Cattura lunga"), "mt", "cattura-lunga"], ["mochaglass-sottotitoli", Lingua.t("Sottotitoli"), "mt", "sottotitoli"],
+                    ["zoom-select", "Mocha Lens", "lens", ""], ["edit-paste-in-place-symbolic", Lingua.t("Incolla come…"), "incolla", ""], ["insert-text", Lingua.t("Frasi pronte"), "frasi", ""],
+                    ["smiley", "Emoji", "emoji", ""], ["view-pim-notes", Lingua.t("Note"), "note", ""],
+                    ["color-picker-symbolic", Lingua.t("Contagocce"), "mt", "colore"], ["speedometer", Lingua.t("Perché è lento?"), "mt", "lento"], ["question", Lingua.t("Perché non si apre"), "mt", "perche"]]
             Tile { required property var modelData; Layout.fillWidth: true
                 icon: modelData[0]; label: modelData[1]
                 onClicked: { api.quick(modelData[2], modelData[3]); if (modelData[2] !== "converti") root.open = false } }
@@ -1010,16 +1011,16 @@ QtObject {
         }
         GridLayout {
             Layout.fillWidth: true; columns: 4; rowSpacing: 8; columnSpacing: 8
-            Tile { Layout.fillWidth: true; icon: "notifications-disabled"; label: "Non disturbare"; on: !!(root.st.isola && root.st.isola.dnd)
+            Tile { Layout.fillWidth: true; icon: "notifications-disabled"; label: Lingua.t("Non disturbare"); on: !!(root.st.isola && root.st.isola.dnd)
                    onClicked: api.quick("cmd", on ? "disattiva non disturbare" : "attiva non disturbare") }
-            Tile { Layout.fillWidth: true; icon: "redshift-status-on"; label: "Luce notturna"; on: !!(root.st.isola && root.st.isola.notte)
+            Tile { Layout.fillWidth: true; icon: "redshift-status-on"; label: Lingua.t("Luce notturna"); on: !!(root.st.isola && root.st.isola.notte)
                    onClicked: api.quick("cmd", on ? "spegni la luce notturna" : "accendi la luce notturna") }
-            Tile { Layout.fillWidth: true; icon: "audio-volume-muted"; label: "Muto"; on: !!(root.st.isola && root.st.isola.muto)
+            Tile { Layout.fillWidth: true; icon: "audio-volume-muted"; label: Lingua.t("Muto"); on: !!(root.st.isola && root.st.isola.muto)
                    onClicked: api.quick("cmd", on ? "togli il muto" : "muto") }
-            Tile { Layout.fillWidth: true; icon: "system-lock-screen-symbolic"; label: "Blocca"; onClicked: { root.open = false; api.quick("cmd", "blocca lo schermo") } }
-            Tile { Layout.fillWidth: true; icon: "chronometer-start"; label: "Timer 5 min"; onClicked: api.quick("cmd", "timer 5 minuti") }
-            Tile { Layout.fillWidth: true; icon: "chronometer-start"; label: "Timer 25 min"; onClicked: api.quick("cmd", "timer 25 minuti") }
-            Tile { Layout.fillWidth: true; icon: "system-suspend-symbolic"; label: "Sospendi"; onClicked: { root.open = false; api.quick("cmd", "sospendi") } }
+            Tile { Layout.fillWidth: true; icon: "system-lock-screen-symbolic"; label: Lingua.t("Blocca"); onClicked: { root.open = false; api.quick("cmd", "blocca lo schermo") } }
+            Tile { Layout.fillWidth: true; icon: "chronometer-start"; label: Lingua.t("Timer 5 min"); onClicked: api.quick("cmd", "timer 5 minuti") }
+            Tile { Layout.fillWidth: true; icon: "chronometer-start"; label: Lingua.t("Timer 25 min"); onClicked: api.quick("cmd", "timer 25 minuti") }
+            Tile { Layout.fillWidth: true; icon: "system-suspend-symbolic"; label: Lingua.t("Sospendi"); onClicked: { root.open = false; api.quick("cmd", "sospendi") } }
             Tile { Layout.fillWidth: true; icon: "help-hint"; label: "Mocha AI"; onClicked: { root.open = false; api.quick("ai", "") } }
         }
         // scrivi un comando: lo fa subito se lo capisce, altrimenti lo chiede a Mocha AI
@@ -1031,7 +1032,7 @@ QtObject {
                 anchors.fill: parent; anchors.leftMargin: 18; anchors.rightMargin: 18
                 verticalAlignment: TextInput.AlignVCenter; color: root.ink; font.pixelSize: 14; selectionColor: root.acc; clip: true
                 Txt { anchors.verticalCenter: parent.verticalCenter; visible: !cmdIn.text && !cmdIn.activeFocus
-                      text: "Scrivi: «timer 10 minuti», «20 dollari in euro», «5 miglia»"; size: 13; color: root.sub }
+                      text: Lingua.t("Scrivi: «timer 10 minuti», «20 dollari in euro», «5 miglia»"); size: 13; color: root.sub }
                 function go() { if (text.trim()) api.quick("cmd", text.trim()); text = ""; root.typing = false; focus = false }
                 Keys.onReturnPressed: go()
                 Keys.onEnterPressed: go()

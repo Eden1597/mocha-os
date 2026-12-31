@@ -1,9 +1,24 @@
 [Desktop Entry]
 Type=Application
-Name=Riepilogo della settimana
+Name=Week in review
+Name[it]=Riepilogo della settimana
+Name[es]=Resumen de la semana
+Name[de]=Wochenrückblick
+Name[fr]=Bilan de la semaine
+Name[pt_BR]=Resumo da semana
 NoDisplay=true
-Keywords=settimana;riepilogo;
-Comment=Il tempo davanti allo schermo degli ultimi 7 giorni
+Keywords=week;summary;
+Keywords[it]=settimana;riepilogo;
+Keywords[es]=semana;resumen;
+Keywords[de]=woche;rückblick;
+Keywords[fr]=semaine;bilan;
+Keywords[pt_BR]=semana;resumo;
+Comment=Screen time over the last 7 days
+Comment[it]=Il tempo davanti allo schermo degli ultimi 7 giorni
+Comment[es]=El tiempo ante la pantalla de los últimos 7 días
+Comment[de]=Die Bildschirmzeit der letzten 7 Tage
+Comment[fr]=Le temps d'écran des 7 derniers jours
+Comment[pt_BR]=O tempo de tela dos últimos 7 dias
 Icon=mochaglass-riepilogo
 Exec=python3 @MOCHAOS_HOME@/.local/share/mochaglass-tools/mt.py riepilogo
 Categories=Utility;Qt;KDE;

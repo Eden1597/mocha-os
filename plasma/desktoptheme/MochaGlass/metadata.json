@@ -1,13 +1,22 @@
 {
-  "KPlugin": {
-    "Authors": [{ "Name": "Cristiano Fareri" }],
-    "Category": "Plasma Theme",
-    "Description": "Vetro Catppuccin con angoli arrotondati, abbinato a Darkly",
-    "EnabledByDefault": true,
-    "Id": "MochaGlass",
-    "License": "GPLv2",
-    "Name": "Mocha OS",
-    "Version": "1.0"
-  },
-  "X-Plasma-API": "5.0"
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cristiano Fareri"
+            }
+        ],
+        "Category": "Plasma Theme",
+        "Description": "Catppuccin glass with rounded corners, matched with Darkly",
+        "Description[it]": "Vetro Catppuccin con angoli arrotondati, abbinato a Darkly",
+        "Description[es]": "Cristal Catppuccin con esquinas redondeadas, a juego con Darkly",
+        "Description[de]": "Catppuccin-Glas mit runden Ecken, passend zu Darkly",
+        "Description[fr]": "Verre Catppuccin aux coins arrondis, assorti à Darkly",
+        "Description[pt_BR]": "Vidro Catppuccin com cantos arredondados, combinando com o Darkly",
+        "EnabledByDefault": true,
+        "Id": "MochaGlass",
+        "License": "GPLv2",
+        "Name": "Mocha OS",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "5.0"
 }

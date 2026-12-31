@@ -3,13 +3,14 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.layershell as LayerShell
 import Mocha
+import "Lingua.js" as Lingua
 
 // Mixer di vetro in alto a destra: uscita audio, volume generale e volume di ogni app.
 Window {
     id: win
     width: 420; height: Math.min(720, body.implicitHeight + 56)
     color: "transparent"
-    title: "Mixer audio"
+    title: Lingua.t("Mixer audio")
     LayerShell.Window.scope: "mochaglass-mixer"
     LayerShell.Window.wantsToBeOnActiveScreen: true
     LayerShell.Window.layer: LayerShell.Window.LayerTop
@@ -67,7 +68,7 @@ Window {
             id: body
             anchors.left: parent.left; anchors.right: parent.right
             spacing: 12
-            Txt { text: "Uscita audio"; size: 13; alpha: 0.6; font.weight: Font.Medium }
+            Txt { text: Lingua.t("Uscita audio"); size: 13; alpha: 0.6; font.weight: Font.Medium }
             Repeater {
                 id: righeUscite
                 model: win.outs.length      // le righe restano, cambiano i valori: chi usa la tastiera non perde il punto
@@ -89,13 +90,13 @@ Window {
                 visible: win.def !== null
                 Layout.fillWidth: true; spacing: 10
                 Ico { name: win.def && win.def.muted ? "audio-volume-muted" : "audio-volume-high"; px: 20
-                      Tocca { nome: win.def && win.def.muted ? "Riattiva l'audio" : "Silenzia"; anchors.fill: parent; onClicked: api.muteSink(win.def.index, !win.def.muted) } }
+                      Tocca { nome: win.def && win.def.muted ? Lingua.t("Riattiva l'audio") : Lingua.t("Silenzia"); anchors.fill: parent; onClicked: api.muteSink(win.def.index, !win.def.muted) } }
                 Slide { Layout.fillWidth: true; value: win.def ? win.def.volume : 0; onMoved: api.setSinkVolume(win.def.index, value) }
                 Txt { text: win.def ? win.def.volume + "%" : ""; size: 13; alpha: 0.7; Layout.preferredWidth: 40 }
             }
             Rectangle { Layout.fillWidth: true; height: 1; color: Qt.rgba(1, 1, 1, 0.08); visible: win.apps.length > 0 }
-            Txt { visible: win.apps.length > 0; text: "App"; size: 13; alpha: 0.6; font.weight: Font.Medium }
-            Txt { visible: win.apps.length === 0; text: "Nessuna app sta riproducendo audio."; size: 13; alpha: 0.6 }
+            Txt { visible: win.apps.length > 0; text: Lingua.t("App"); size: 13; alpha: 0.6; font.weight: Font.Medium }
+            Txt { visible: win.apps.length === 0; text: Lingua.t("Nessuna app sta riproducendo audio."); size: 13; alpha: 0.6 }
             Repeater {
                 id: righeApp
                 model: win.apps.length      // le righe restano, cambiano i valori: chi usa la tastiera non perde il punto
@@ -106,8 +107,8 @@ Window {
                         Layout.fillWidth: true; spacing: 10
                         Ico { name: modelData.icon || ""; px: 20 }
                         Txt { Layout.fillWidth: true; text: modelData.app + (modelData.media && modelData.media !== modelData.app ? " · " + modelData.media : ""); size: 13 }
-                        Txt { text: modelData.muted ? "muto" : (modelData.volume || 0) + "%"; size: 12; alpha: 0.7
-                              Tocca { id: muto; nome: (modelData.muted ? "Riattiva " : "Silenzia ") + modelData.app; anchors.fill: parent; onClicked: api.muteStream(modelData.index, !modelData.muted) } }
+                        Txt { text: modelData.muted ? Lingua.t("muto") : (modelData.volume || 0) + "%"; size: 12; alpha: 0.7
+                              Tocca { id: muto; nome: (modelData.muted ? Lingua.t("Riattiva ") : Lingua.t("Silenzia ")) + modelData.app; anchors.fill: parent; onClicked: api.muteStream(modelData.index, !modelData.muted) } }
                     }
                     Slide { id: corsa; Layout.fillWidth: true; value: modelData.volume || 0; onMoved: api.setStreamVolume(modelData.index, value) }
                 }

@@ -94,7 +94,7 @@
         return ds.length ? ds[ds.length - 1] : null;
     }
     // il pulsante principale di una scheda: Riprendi / Riproduci / Guarda (o il link al lettore)
-    const PLAY_TXT = /^\s*(riprendi|riproduci|guarda|play|resume|continua|continue|watch)/i;
+    const PLAY_TXT = /^\s*(riprendi|riproduci|guarda|play|resume|continua|continue|watch|reproducir|ver|seguir viendo|abspielen|ansehen|fortsetzen|weiter|lecture|lire|regarder|reprendre|assistir|continuar|retomar)/i;
     function playButton(box) {
         const els = candidates().filter(e => inside(box, e));
         return els.find(e => /play|resume/i.test(e.getAttribute("data-uia") || "")) ||
@@ -141,7 +141,7 @@
         const r = el.getBoundingClientRect();
         return (el.getAttribute("data-uia") || el.getAttribute("aria-label") || el.id || el.tagName) + "@" + Math.round(r.left) + "," + Math.round(r.top);
     }
-    const NO_COOKIE = /^(continua senza accettare|rifiuta( tutt[oi])?|solo (i )?necessari|reject( all)?|decline|continue without accepting|accetta (solo )?(i )?cookie strettamente)\b.{0,14}$/i;
+    const NO_COOKIE = /^(continua senza accettare|rifiuta( tutt[oi])?|solo (i )?necessari|reject( all)?|decline|continue without accepting|rechazar( tod[oa]s?)?|continuar sin aceptar|s[oó]lo (las )?necesarias|(alle )?ablehnen|nur (notwendige|erforderliche)|(tout )?refuser( tout)?|continuer sans accepter|(rejeitar|recusar)( tud[oa]| todos)?|continuar sem aceitar|accetta (solo )?(i )?cookie strettamente)\b.{0,14}$/i;
     function move(dir, area) {
         let box = modal();
         if (area && !(box && inside(area, box))) box = area;
@@ -354,7 +354,7 @@
             if (document.fullscreenElement) { document.exitFullscreen(); return true; }
             const box = modal();
             if (box) {
-                const x = box.querySelector('[data-uia*="close"], [aria-label*="lose"], [aria-label*="hiudi"], button[class*="close"]');
+                const x = box.querySelector('[data-uia*="close"], [aria-label*="lose"], [aria-label*="hiudi"], [aria-label*="errar"], [aria-label*="chlie"], [aria-label*="ermer"], [aria-label*="echar"], button[class*="close"]');
                 if (x) x.click();
                 else document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true }));
                 setTimeout(() => { if (beforeModal && beforeModal.isConnected && visible(beforeModal)) focusOn(beforeModal);

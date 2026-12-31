@@ -8,14 +8,14 @@ import time
 
 import core
 from tools import sessions
+import sys
+sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+from lingua import scrivi_data, trad  # noqa: E402
 
 SCREEN_DIR = os.path.join(core.HOME, ".local/state/mochaglass-screentime")
 POSTI = os.path.join(core.HOME, ".local/state/mochaglass-auto/posti")        # li scrive mochaglass-auto
 NOTES = os.path.join(core.HOME, ".local/share/mochaglass-notes/note.json")
 PALETTE = ["#89b4fa", "#a6e3a1", "#f9e2af", "#cba6f7", "#94e2d5", "#fab387", "#f5c2e7", "#74c7ec", "#b4befe", "#eba0ac"]
-GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"]
-MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre",
-        "novembre", "dicembre"]
 
 
 # ------------------------------------------------------------------ logica (testata)
@@ -25,7 +25,7 @@ def color_for(app):
 
 def durata(s):
     m = int(s) // 60
-    return "" if not m else "%d min" % m if m < 60 else "%d h %02d min" % (m // 60, m % 60)
+    return "" if not m else trad("%d min") % m if m < 60 else "%d h %02d min" % (m // 60, m % 60)
 
 
 def bounds(day):
@@ -115,7 +115,8 @@ def day_data(offset=0):
              [s["start"] for s in segs] + [s["end"] for s in segs] + [f["t"] for f in files] +
              [m["t"] for m in music] + [n["t"] for n in notes]]
     lo, hi = hours_span(times, datetime.datetime.now().hour if offset == 0 else None)
-    label = "Oggi" if offset == 0 else "Ieri" if offset == 1 else "%s %d %s" % (GIORNI[day.weekday()], day.day, MESI[day.month - 1])
+    label = trad("Oggi") if offset == 0 else trad("Ieri") if offset == 1 else scrivi_data(day, giorno_settimana=True)
+    label = label[0].upper() + label[1:]
     total = sum(s["end"] - s["start"] for s in segs)
     return {"label": label, "date": day.isoformat(), "dayStart": a, "from": lo, "to": hi, "segments": segs,
             "files": files, "music": music, "notes": notes, "offset": offset,
@@ -134,7 +135,7 @@ def riapri(offset, a, b, apps, files):
     running = {w["app"] for w in sessions.windows()}
     started = [x for x in sessions.to_launch([{"app": x} for x in apps], running) if sessions.launch_app(x)]
     n = len(started) + len([f for f in files if os.path.exists(f)])
-    core.osd("Riapro quel momento" if n else "Era già tutto aperto", "view-history")
+    core.osd(trad("Riapro quel momento") if n else trad("Era già tutto aperto"), "view-history")
 
 
 def demo_data(offset=0):
@@ -145,12 +146,12 @@ def demo_data(offset=0):
     segs = [("org.mozilla.firefox", "Firefox", "firefox", 8.6, 10.1), ("org.kde.kate", "Kate", "kate", 10.1, 11.4),
             ("org.telegram.desktop", "Telegram", "org.telegram.desktop", 11.4, 11.8), ("org.mozilla.firefox", "Firefox", "firefox", 11.8, 13.0),
             ("steam", "Steam", "steam", 14.5, 16.8), ("org.kde.dolphin", "Dolphin", "system-file-manager", 17.0, 17.6)]
-    d = {"label": "Oggi", "date": "", "dayStart": a, "from": 8, "to": 19, "offset": 0, "total": "7 h 12 min", "hasHistory": True,
+    d = {"label": trad("Oggi"), "date": "", "dayStart": a, "from": 8, "to": 19, "offset": 0, "total": "7 h 12 min", "hasHistory": True,
          "segments": [{"app": k, "name": n, "icon": i, "start": h(x), "end": h(y), "color": color_for(k)} for k, n, i, x, y in segs],
          "files": [{"path": "/tmp/x", "name": "Relazione.odt", "t": h(10.3), "icon": "application-vnd.oasis.opendocument.text"},
                    {"path": "/tmp/y", "name": "foto.jpg", "t": h(17.2), "icon": "image-jpeg"}],
-         "music": [{"t": h(x), "title": "Brano", "artist": "Artista", "art": ""} for x in (9.0, 9.3, 9.6, 15.0)],
-         "notes": [{"t": h(11.0), "text": "Chiamare il dentista", "done": False}]}
+         "music": [{"t": h(x), "title": trad("Brano"), "artist": trad("Artista"), "art": ""} for x in (9.0, 9.3, 9.6, 15.0)],
+         "notes": [{"t": h(11.0), "text": trad("Chiamare il dentista"), "done": False}]}
     return d
 
 
@@ -192,7 +193,7 @@ def main(cmd, args):
         @Slot(result="QVariantList")
         def sessions(self):
             return [{"key": s["key"], "name": s["name"], "n": len(s.get("windows", [])),
-                     "when": time.strftime("%d/%m %H:%M", time.localtime(s.get("saved", 0)))} for s in sessions.sessions()]
+                     "when": time.strftime(trad("%d/%m %H:%M"), time.localtime(s.get("saved", 0)))} for s in sessions.sessions()]
 
         @Slot(str)
         def saveSession(self, name):
