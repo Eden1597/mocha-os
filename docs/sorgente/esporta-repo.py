@@ -275,7 +275,7 @@ def main():
     repo = os.path.abspath(os.path.expanduser(sys.argv[1]))
     os.makedirs(repo, exist_ok=True)
     # si rifà tutto tranne .git e i file scritti a mano nella radice
-    tieni = {".git", "README.md", "README.en.md", "LICENSE", ".gitignore", "INSTALL.md", "CREDITI.md"}
+    tieni = {".git", "README.md", "README.it.md", "LICENSE", ".gitignore", "INSTALL.md", "CREDITI.md"}
     for x in os.listdir(repo):
         if x not in tieni:
             p = os.path.join(repo, x)

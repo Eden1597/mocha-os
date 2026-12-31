@@ -1,0 +1,67 @@
+<div align="center">
+
+<br>
+
+<img src="docs/immagini/logo.svg" width="88" alt="">
+
+<h1>Mocha OS</h1>
+
+<a href="README.md">English</a> &nbsp;·&nbsp; <b>Italiano</b>
+
+Il sistema operativo di tutti i giorni, come il caffè.
+
+<sub>Basato su Fedora e KDE Plasma</sub>
+<br>
+<sub>Un progetto di <b>Cristiano Fareri</b></sub>
+
+<br>
+
+<img src="docs/immagini/hover.webp" width="100%" alt="Hover, la ricerca di Mocha OS, trova i documenti di un viaggio e poi prepara un timer di cinque minuti">
+
+</div>
+
+<br>
+
+## Cos'è
+
+Mocha OS è un sistema operativo per l'uso quotidiano, in italiano. Sotto c'è Fedora Linux, con le sue app e i suoi aggiornamenti. Sopra ci sono un desktop curato e una serie di strumenti pensati insieme, che si usano tutti allo stesso modo.
+
+## L'obiettivo
+
+Un computer alla portata di tutti. Chi arriva su Linux per la prima volta trova spesso complicate cose che non dovrebbero esserlo: installare un programma, collegare un dispositivo, capire perché qualcosa non va. Mocha OS vuole renderle semplici, senza bisogno del terminale.
+
+Il nome viene da qui: il caffè è una cosa di tutti i giorni, e anche un sistema operativo dovrebbe esserlo.
+
+## Gli strumenti principali
+
+| Strumento | A cosa serve |
+|:--|:--|
+| **Hover** | Cerca app e file, fa i conti, imposta timer e promemoria |
+| **Mocha Store** | Le app di Fedora, Flathub e GitHub in un posto solo |
+| **Programmi Windows** | Installa e apre i programmi fatti per Windows |
+| **Salute** | Dice come sta il PC e sistema quello che può |
+| **Telefono** | Porta l'iPhone sullo schermo del PC e scambia foto e file |
+| **Mocha AI** | Un assistente che risponde e agisce sul PC, solo se lo si vuole |
+| **Mocha TV** | Giochi, film e serie a tutto schermo, dal divano |
+| **Giornata** | Impegni, note e lavori lasciati a metà in una pagina |
+
+<br>
+
+<img src="docs/immagini/strumenti.webp" width="100%" alt="La finestra degli strumenti: Salute, Pulizia, Note e altri nello stesso elenco">
+
+<br>
+
+## Per saperne di più
+
+- [Versioni](https://github.com/Eden1597/mocha-os/releases): i file da scaricare e le novità di ognuna
+- [Installazione](INSTALL.md): come installarlo, aggiornarlo e toglierlo
+- [Registro delle modifiche](CHANGELOG.md)
+- [Crediti](CREDITI.md): i progetti su cui si appoggia, con autori e licenze
+
+<br>
+
+---
+
+<sub>**Mocha OS è un progetto creato da Cristiano Fareri.** Copyright © 2026 Cristiano Fareri. Codice distribuito con licenza [GPL-3.0-or-later](LICENSE); le parti prese da altri progetti restano dei loro autori, con la loro licenza.</sub>
+
+<sub>Mocha OS non è fornito né assistito dal Progetto Fedora. La versione originale di Fedora® si scarica da [fedoraproject.org](https://fedoraproject.org/). Fedora è un marchio registrato di Red Hat, Inc.</sub>

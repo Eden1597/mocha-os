@@ -6,62 +6,62 @@
 
 <h1>Mocha OS</h1>
 
-<b>Italiano</b> &nbsp;·&nbsp; <a href="README.en.md">English</a>
+<b>English</b> &nbsp;·&nbsp; <a href="README.it.md">Italiano</a>
 
-Il sistema operativo di tutti i giorni, come il caffè.
+The everyday operating system, just like coffee.
 
-<sub>Basato su Fedora e KDE Plasma</sub>
+<sub>Based on Fedora and KDE Plasma</sub>
 <br>
-<sub>Un progetto di <b>Cristiano Fareri</b></sub>
+<sub>A project by <b>Cristiano Fareri</b></sub>
 
 <br>
 
-<img src="docs/immagini/hover.webp" width="100%" alt="Hover, la ricerca di Mocha OS, trova i documenti di un viaggio e poi prepara un timer di cinque minuti">
+<img src="docs/immagini/hover.webp" width="100%" alt="Hover, the Mocha OS search, finds the documents for a trip and then sets a five-minute timer">
 
 </div>
 
 <br>
 
-## Cos'è
+## What it is
 
-Mocha OS è un sistema operativo per l'uso quotidiano, in italiano. Sotto c'è Fedora Linux, con le sue app e i suoi aggiornamenti. Sopra ci sono un desktop curato e una serie di strumenti pensati insieme, che si usano tutti allo stesso modo.
+Mocha OS is an operating system for everyday use. Its interface is in Italian. Underneath is Fedora Linux, with its apps and its updates. On top are a carefully made desktop and a set of tools designed together, which all work the same way.
 
-## L'obiettivo
+## The goal
 
-Un computer alla portata di tutti. Chi arriva su Linux per la prima volta trova spesso complicate cose che non dovrebbero esserlo: installare un programma, collegare un dispositivo, capire perché qualcosa non va. Mocha OS vuole renderle semplici, senza bisogno del terminale.
+A computer within everyone's reach. People new to Linux often struggle with things that shouldn't be hard: installing a program, connecting a device, finding out why something isn't working. Mocha OS aims to make them simple, with no need for the terminal.
 
-Il nome viene da qui: il caffè è una cosa di tutti i giorni, e anche un sistema operativo dovrebbe esserlo.
+That is where the name comes from: coffee is an everyday thing, and an operating system should be too.
 
-## Gli strumenti principali
+## Main tools
 
-| Strumento | A cosa serve |
+| Tool | What it does |
 |:--|:--|
-| **Hover** | Cerca app e file, fa i conti, imposta timer e promemoria |
-| **Mocha Store** | Le app di Fedora, Flathub e GitHub in un posto solo |
-| **Programmi Windows** | Installa e apre i programmi fatti per Windows |
-| **Salute** | Dice come sta il PC e sistema quello che può |
-| **Telefono** | Porta l'iPhone sullo schermo del PC e scambia foto e file |
-| **Mocha AI** | Un assistente che risponde e agisce sul PC, solo se lo si vuole |
-| **Mocha TV** | Giochi, film e serie a tutto schermo, dal divano |
-| **Giornata** | Impegni, note e lavori lasciati a metà in una pagina |
+| **Hover** | Finds apps and files, does sums, sets timers and reminders |
+| **Mocha Store** | Apps from Fedora, Flathub and GitHub in one place |
+| **Programmi Windows** (Windows programs) | Installs and opens programs made for Windows |
+| **Salute** (Health) | Tells you how the PC is doing and fixes what it can |
+| **Telefono** (Phone) | Shows your iPhone on the PC screen and exchanges photos and files |
+| **Mocha AI** | An assistant that answers and acts on the PC, only if you want it |
+| **Mocha TV** | Games, films and series in full screen, from the sofa |
+| **Giornata** (Day) | Appointments, notes and unfinished work on one page |
 
 <br>
 
-<img src="docs/immagini/strumenti.webp" width="100%" alt="La finestra degli strumenti: Salute, Pulizia, Note e altri nello stesso elenco">
+<img src="docs/immagini/strumenti.webp" width="100%" alt="The tools window: Health, Cleanup, Notes and others in the same list">
 
 <br>
 
-## Per saperne di più
+## Learn more
 
-- [Versioni](https://github.com/Eden1597/mocha-os/releases): i file da scaricare e le novità di ognuna
-- [Installazione](INSTALL.md): come installarlo, aggiornarlo e toglierlo
-- [Registro delle modifiche](CHANGELOG.md)
-- [Crediti](CREDITI.md): i progetti su cui si appoggia, con autori e licenze
+- [Releases](https://github.com/Eden1597/mocha-os/releases): the files to download and what's new in each version
+- [Installation](INSTALL.md): how to install, update and remove it (in Italian)
+- [Changelog](CHANGELOG.md) (in Italian)
+- [Credits](CREDITI.md): the projects it builds on, with authors and licences (in Italian)
 
 <br>
 
 ---
 
-<sub>**Mocha OS è un progetto creato da Cristiano Fareri.** Copyright © 2026 Cristiano Fareri. Codice distribuito con licenza [GPL-3.0-or-later](LICENSE); le parti prese da altri progetti restano dei loro autori, con la loro licenza.</sub>
+<sub>**Mocha OS is a project created by Cristiano Fareri.** Copyright © 2026 Cristiano Fareri. The code is released under the [GPL-3.0-or-later](LICENSE) licence; parts taken from other projects remain the property of their authors, under their own licences.</sub>
 
-<sub>Mocha OS non è fornito né assistito dal Progetto Fedora. La versione originale di Fedora® si scarica da [fedoraproject.org](https://fedoraproject.org/). Fedora è un marchio registrato di Red Hat, Inc.</sub>
+<sub>Mocha OS is not provided or supported by the Fedora Project. The original version of Fedora® can be downloaded from [fedoraproject.org](https://fedoraproject.org/). Fedora is a registered trademark of Red Hat, Inc.</sub>
