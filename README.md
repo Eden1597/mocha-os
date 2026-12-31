@@ -6,6 +6,8 @@
 
 <h1>Mocha OS</h1>
 
+<b>Italiano</b> &nbsp;·&nbsp; <a href="README.en.md">English</a>
+
 Il sistema operativo di tutti i giorni, come il caffè.
 
 <sub>Basato su Fedora e KDE Plasma</sub>

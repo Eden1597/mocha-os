@@ -9,7 +9,7 @@ QUI=$(dirname "$(readlink -f "$0")")
 REPO="$HOME/Progetti/mocha-os"
 SH="$HOME/.local/share"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-for f in README.md LICENSE .gitignore INSTALL.md CREDITI.md; do cp "$REPO/$f" "$T/"; done
+for f in README.md README.en.md LICENSE .gitignore INSTALL.md CREDITI.md; do cp "$REPO/$f" "$T/"; done
 echo "Raccolgo i file…"
 python3 "$SH/mochaglass-docs/esporta-repo.py" "$T" >"$T.log" 2>&1 || { tail -5 "$T.log"; exit 1; }
 rm -f "$T.log"
