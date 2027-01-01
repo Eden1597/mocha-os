@@ -53,6 +53,50 @@ class WeatherTest(unittest.TestCase):
         W.get(41.9, 12.5, cache=p, fetch=fetch, now=1000 + 3600)
         self.assertEqual(len(calls), 2)
 
+    def in_lingua(self, l):
+        """weather.py come parte quando la lingua scelta è l (i moduli si caricano da capo, poi torna tutto com'era)."""
+        prima, lang = sys.modules.pop("lingua", None), {k: os.environ.pop(k, None) for k in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG")}
+        os.environ["LANG"] = l
+        try:
+            return load("weather")
+        finally:
+            sys.modules.pop("lingua", None)
+            if prima:
+                sys.modules["lingua"] = prima
+            for k, v in lang.items():
+                os.environ.pop(k, None)
+                if v is not None:
+                    os.environ[k] = v
+
+    def test_cambio_lingua(self):
+        p = os.path.join(tempfile.mkdtemp(), "w.json")
+        W.get(41.9, 12.5, cache=p, fetch=lambda *a: SAMPLE, now=1000)
+        def boom(*a): raise OSError("rete")
+        D = self.in_lingua("de_DE.UTF-8")
+        s = D.get(41.9, 12.5, cache=p, fetch=boom, now=1060)               # cache fresca: niente rete
+        self.assertEqual(s["text"], "Bewölkt")
+        self.assertEqual([g["name"] for g in s["days"]][:2], ["Heute", "So"])
+        c = json.load(open(p))                                              # l'isola legge il file da sé
+        self.assertEqual((c["lingua"], c["at"], c["data"]["text"]), ("de", 1000, "Bewölkt"))
+        E = self.in_lingua("en_US.UTF-8")
+        v = E.get(41.9, 12.5, cache=p, fetch=boom, now=1000 + 86400)        # senza rete, previsioni di ieri
+        self.assertEqual((v["text"], v["days"][0]["name"], v["days"][1]["name"]), ("Cloudy", "Today", "Mon"))
+        # un file di prima, senza lingua: si rilegge
+        json.dump({"v": 2, "at": 1000, "pos": [41.9, 12.5], "data": {"text": "Sereno", "days": [{"name": "Oggi"}]}}, open(p, "w"))
+        self.assertEqual(E.get(41.9, 12.5, cache=p, fetch=lambda *a: SAMPLE, now=1001)["text"], "Cloudy")
+
+    def test_nome_del_posto(self):
+        E = self.in_lingua("en_US.UTF-8")
+        citta = lambda u: {"results": [{"name": "Rome", "latitude": 34.2, "longitude": -85.1}, {"name": "Rome", "latitude": 41.89, "longitude": 12.51}]}
+        w = {"name": "Roma", "lat": 41.89, "lon": 12.51, "query": "Roma, Lazio, Italia|41.89|12.51"}
+        E.nome_tradotto(w, citta); self.assertEqual((w["name"], w["lingua"]), ("Rome", "en"))
+        a = {"name": "Roma", "lat": 41.89, "lon": 12.51, "at": 1}
+        def boom(u): raise OSError("rete")
+        E.nome_tradotto(a, boom); self.assertEqual(a["name"], "Roma"); self.assertNotIn("lingua", a)
+        E.nome_tradotto(a, lambda u: {"address": {"city": "Rome"}}); self.assertEqual(a["name"], "Rome")
+        q = {"name": "Qui", "lat": 1, "lon": 2, "at": 1}
+        E.nome_tradotto(q, boom); self.assertEqual((q["name"], q["lingua"]), ("Here", "en"))
+
     def test_offline_keeps_last(self):
         p = os.path.join(tempfile.mkdtemp(), "w.json")
         W.get(41.9, 12.5, cache=p, fetch=lambda *a: SAMPLE, now=0)

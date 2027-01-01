@@ -60,6 +60,7 @@ def crea(app, eng):
 
     class Ospite(QObject):
         cambiata = Signal()
+        nomiCambiati = Signal()                             # la lingua è cambiata
 
         def __init__(self):
             super().__init__(app)
@@ -68,7 +69,7 @@ def crea(app, eng):
             self.sotto = None                               # finestra chiusa con un lavoro a metà: finisce nascosta, poi si esce
 
         # ---- per il QML
-        @Property("QVariantList", constant=True)
+        @Property("QVariantList", notify=nomiCambiati)
         def voci(self):
             return [{"id": i, "title": n, "icon": "mochaglass-" + ic, "parole": p} for i, n, ic, p in VOCI]
 
@@ -90,6 +91,14 @@ def crea(app, eng):
                 self._scambia(comando)
                 return True
             return self._avvia(comando, [])
+
+        def lingua_cambiata(self):
+            """I nomi nella colonna subito; lo strumento aperto si rilegge nella stessa finestra, se non sta lavorando o scrivendo."""
+            self.nomiCambiati.emit()
+            i = self.pagine[self.ora]["item"] if self.ora in self.pagine else None
+            if i and self.ora not in RESTANO and not i.property("occupato") and not i.property("suUnFile"):
+                self._avvia(self.ora, [])
+            self.cambiata.emit()
 
         def _sul_file(self, comando):
             i = self.pagine[comando]["item"] if comando in self.pagine else None

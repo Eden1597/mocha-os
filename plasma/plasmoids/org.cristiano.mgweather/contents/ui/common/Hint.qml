@@ -44,7 +44,10 @@ Item {
         ds.connectSource("python3 " + q(script) + " " + chiave + " " + q(JSON.stringify(opt)) + " #lettura")      // nome fisso: Plasma non dimentica i nomi già usati
     }
     Timer { interval: h.intervallo * 1000; running: h.acceso && h.chiave !== ""; repeat: true; onTriggered: h.controlla() }
-    Timer { interval: 4000 + Math.random() * 4000; running: true; onTriggered: h.controlla() }
+    Timer { interval: 4000 + Math.random() * 4000; running: true; onTriggered: { h.avviato = true; h.controlla() } }
+    property bool avviato: false
+    readonly property string lingua: Qt.uiLanguage         // cambiata: il suggerimento si riscrive subito
+    onLinguaChanged: if (avviato) controlla()
     onOptChanged: controlla()
 
     onAttualeChanged: {

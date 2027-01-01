@@ -15,10 +15,11 @@ import sys
 import threading
 import time
 
-from PySide6.QtCore import QCoreApplication, QObject, Signal, Slot
+from PySide6.QtCore import QObject, Signal, Slot
 
 import core
 sys.path.append(os.path.abspath(__file__ + "/../../../mochaglass-lingue"))
+import lingua  # noqa: E402
 from lingua import LINGUA, trad  # noqa: E402
 
 SEEN = os.path.join(core.CONF, "benvenuto-visto")
@@ -109,9 +110,6 @@ GIOCO_SPENTO = os.path.join(core.CONF, "gioco-auto-spento")          # lo legge 
 WIDGET = {"orologio": "org.cristiano.mgclock", "meteo": "org.cristiano.mgweather", "musica": "org.cristiano.mgmusic"}
 NOMI = {"Lago all alba": trad("Lago all'alba"), "Caffe e latte": trad("Caffè e latte")}      # come si leggono, non come si chiamano i file
 DOCK = {"evita": "dodgewindows", "sempre": "none", "nascosto": "autohide"}
-
-
-LINGUA_NUOVA = "MOCHA_LINGUA_NUOVA"            # nella guida riaperta dopo aver cambiato lingua
 
 
 def _walls():
@@ -283,11 +281,11 @@ class Api(QObject):
 
     @Slot(result=bool)
     def linguaNuova(self):
-        return bool(os.environ.get(LINGUA_NUOVA))
+        return lingua.CAMBIATA
 
     @Slot(str)
     def cambiaLingua(self, ident):
-        """La salva per il prossimo accesso e riapre la guida già in quella lingua."""
+        """La salva e la annuncia: questa guida e le altre finestre aperte cambiano da sole (viva.py)."""
         from tools.pagine.base import Errore, scrivi
         codice = next((l["codice"] for l in lingue() if l["id"] == ident), "")
         if not codice:
@@ -298,10 +296,11 @@ class Api(QObject):
         except Errore as e:
             core.notify(trad("La lingua non è cambiata"), str(e))
             return
-        env = {k: v for k, v in os.environ.items() if not k.startswith("LC_")}
-        env.update({"LANG": codice + ".UTF-8", "LANGUAGE": ident, LINGUA_NUOVA: ident})
-        subprocess.Popen(["setsid", "-f"] + MT + ["benvenuto"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        QCoreApplication.quit()
+        lingua.annota(ident, codice + ".UTF-8")
+
+    def lingua_cambiata(self):
+        self.leggiProgrammi()
+        self.leggiSfondi()
 
     def _dietro(self, f):
         threading.Thread(target=f, daemon=True).start()

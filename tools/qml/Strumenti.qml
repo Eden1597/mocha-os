@@ -26,7 +26,7 @@ Window {
         nome: Lingua.t("Strumenti"); cerca: Lingua.t("Cerca uno strumento")
         voci: win.trovate; scelta: ospite.corrente
         onVai: id => { query = ""; ospite.vai(id) }
-        onCasa: ospite.vai(Lingua.t("oggi"))
+        onCasa: ospite.vai("oggi")
         onInvio: if (win.trovate.length) { const id = win.trovate[0].id; query = ""; ospite.vai(id) }
         Item { id: posto; anchors.fill: parent }
         Txt { visible: cornice_.query !== "" && win.trovate.length === 0; parent: cornice_; x: 40; y: 190; width: 180; size: 13; alpha: 0.75; wrapMode: Text.WordWrap; text: Lingua.t("Nessuno strumento con questo nome.") }

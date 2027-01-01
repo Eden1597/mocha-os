@@ -29,6 +29,7 @@ PlasmoidItem {
             // prima l'accento "dal vivo" (musica), altrimenti quello degli sfondi
             const dir = StandardPaths.writableLocation(StandardPaths.HomeLocation) + "/.local/share/mochaglass-accent/"
             const rd = n => { const x = new XMLHttpRequest(); x.open("GET", dir + n, false); x.send(); return (x.responseText || "").trim() }
+            Lingua.segui(StandardPaths.writableLocation(StandardPaths.RuntimeLocation))      // lingua cambiata dopo l'accesso: vale per tutta la scrivania
             let v = rd("live")
             if (!/^#[0-9a-fA-F]{6}$/.test(v)) v = rd("current")
             // Mocha OS: l'accento "respira" verso il caldo quando il PC lavora sodo (file "calore", da 0 a 1)
@@ -541,7 +542,7 @@ PlasmoidItem {
                         text: root.searching ? (resultList.count === 1 ? Lingua.t("1 risultato") : resultList.count > 0 ? Lingua.t("%1 risultati", resultList.count) : runnerModel.querying ? Lingua.t("Cerco…") : Lingua.t("Nessun risultato"))
                             : root.page === "all" ? Lingua.t("%1 installate", allGrid.count) : root.page === "recenti" ? Lingua.t("Gli ultimi file che hai aperto")
                             : root.page === "spegni" ? Lingua.t("Per spegnere ti chiedo conferma") : oggi()
-                        function oggi() { root.aperto; const d = new Date().toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("dddd d MMMM")); return d.charAt(0).toUpperCase() + d.slice(1) }
+                        function oggi() { root.aperto; const d = new Date().toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("dddd d MMMM")); return d.charAt(0).toUpperCase() + d.slice(1) }
                     }
                 }
                 Rectangle {

@@ -109,6 +109,9 @@ def data_da(titolo):
     return datetime.date(int(m.group(3)), MESI[m.group(2)], int(m.group(1)))
 
 
+USCITE = {"2026-12-30": "1.3"}      # i giorni in cui è uscita una versione: nel diario tengono il suo numero
+
+
 def leggi_novita(path=NOVITA):
     """[{data, titolo_giorno, voci:[{titolo, html, testo}]}], dal più recente."""
     giorni, g, v = [], None, None
@@ -143,7 +146,7 @@ def leggi_novita(path=NOVITA):
     out = sorted(uniti.values(), key=lambda g: g["data"], reverse=True)
     # versioni: una per giorno, in ordine
     for n, g in enumerate(reversed(out), start=1):
-        g["versione"] = "0.%d" % n
+        g["versione"] = USCITE.get(g["data"], "0.%d" % n)
     if out:      # la più recente è quella che uscirà
         out[0]["versione"] = open(os.path.expanduser("~/.local/share/mochaglass-tools/VERSIONE")).read().strip()
     return out

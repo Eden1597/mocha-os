@@ -6,7 +6,7 @@ import subprocess
 from .base import Conf, Errore, bus, cartella_conf, fai, kwin, metti, pagina, proprieta, scrivi, sh
 import sys
 sys.path.append(os.path.abspath(__file__ + "/../../../../mochaglass-lingue"))
-from lingua import cartella, trad  # noqa: E402
+from lingua import annota, cartella, trad  # noqa: E402
 
 
 # ------------------------------------------------------------------ lingua e formati
@@ -29,13 +29,14 @@ def lingua(b):
     c = Conf("plasma-localerc")
     lang = c.leggi("Formats", "LANG") or os.environ.get("LANG", "it_IT.UTF-8")
     el = [(k + ".UTF-8", t) for k, t in lingue()]
-    b.sezione("", trad("Le lingue cambiano dal prossimo accesso."))
+    b.sezione("", trad("Mocha OS cambia subito. Il resto del sistema cambia dal prossimo accesso."))
     detta = c.leggi("Translations", "LANGUAGE").split(":")[0]
 
     def cambia(v):
         scrivi("plasma-localerc", "Formats", "LANG", v)
-        scrivi("plasma-localerc", "Translations", "LANGUAGE", "pt_BR" if v.startswith("pt_BR") else v.split("_")[0])
-        return trad("Dal prossimo accesso Mocha OS sarà in «%s».") % dict(el).get(v, v)
+        ident = "pt_BR" if v.startswith("pt_BR") else v.split("_")[0]
+        scrivi("plasma-localerc", "Translations", "LANGUAGE", ident)
+        annota(ident, v)                                        # le finestre aperte cambiano da sole, e lo si vede
     b.scelta("lin", trad("Lingua"), trad("Mocha OS parla italiano, inglese, spagnolo, tedesco, francese e portoghese. Con le altre lingue i suoi strumenti restano in inglese."), next((k for k, _ in el if k.split("_")[0] == detta and k == lang), lang), el, cambia)
     b.sezione(trad("Formati"))
     for chiave, titolo in (("LC_TIME", trad("Date e ore")), ("LC_NUMERIC", trad("Numeri")), ("LC_MONETARY", trad("Valuta")), ("LC_MEASUREMENT", trad("Misure")), ("LC_PAPER", trad("Carta"))):

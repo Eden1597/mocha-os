@@ -47,6 +47,8 @@ PlasmoidItem {
     function togli(id) { src.connectSource(hub + "date togli " + id + " #" + Date.now()) }
     onOptChanged: carica()
     Component.onCompleted: carica()
+    readonly property string lingua: Lingua.lingua()      // cambiata: i testi che scrive Python si rileggono subito
+    onLinguaChanged: carica()
     // a mezzanotte (e ogni ora) i giorni scendono
     Timer { interval: 3600000; running: true; repeat: true; onTriggered: root.carica() }
 

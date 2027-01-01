@@ -2,6 +2,40 @@
 
 Every change to Mocha OS, newest first. Each day of work is a version. This is the full diary: the shorter notes of each release are in [CHANGELOG.en.md](CHANGELOG.en.md). Versione italiana: [CHANGELOG.it.md](CHANGELOG.it.md).
 
+## 1.4 — 1 January 2027
+
+### Mocha OS in six languages
+
+- **Italian, English, Spanish, German, French and Brazilian Portuguese.** Mocha OS starts in the system language, or in English if that is not one of these six.
+- **You choose the language** in the Welcome window or in Settings, System. Windows, island, menus and widgets change right away, without closing; the lock screen, sign-in, startup and KDE programs follow at the next sign-in.
+- **Everything follows the chosen language:** windows, island, widgets, Hover, menus, notices, lock screen, sign-in screen, boot menu, startup and shutdown.
+- **Hover and Mocha AI** understand commands written in any of the six languages. "Dictate anywhere" and the clock "in words" use them too.
+- **Dates, times, decimals and units** are written the way the chosen country does.
+- **The window title bar** speaks the same language, including the notices from "mocha-barra".
+
+### Drivers
+
+- **Three views:** the ones for your PC, the list of all drivers with filters, and the community alternatives, with what they are, why they exist and what to watch out for.
+
+### Installation
+
+- **One command:** if you already have Fedora KDE, you download and install Mocha OS from the terminal, in six languages. Your previous look is set aside. The same command updates an existing Mocha OS.
+- **Requirements in the guide:** minimum and recommended, with measured memory.
+- **The Welcome window** appears at the first sign-in, not from the second.
+
+### Package
+
+- **The full licenses** of KDE and Catppuccin are inside the package.
+- **Guide, credits and diary** are available in English and Italian.
+
+### Fixes
+
+- **Island:** when a file has many conversions, the buttons go on their own row and no longer cut off the text.
+- **Backup:** the button to get a file back is now called "Restore".
+- **Tools:** the button at the top left opens My day in the other languages too.
+- **Weather:** text and days follow the chosen language right away. Before, they could stay in the other one for up to half an hour.
+- **Check-up:** on PCs with an AMD processor it no longer reports "mcelog", which is only for Intel.
+
 ## 1.3 — 30 December 2026
 
 ### Dock and bars

@@ -51,7 +51,7 @@ PlasmoidItem {
         Component.onCompleted: cal.daysModel.setPluginsManager(plugins)
     }
 
-    readonly property var weekdays: [1, 2, 3, 4, 5, 6, 0].map(g => Qt.locale(Lingua.regione).dayName(g, Locale.NarrowFormat).toUpperCase())
+    readonly property var weekdays: [1, 2, 3, 4, 5, 6, 0].map(g => Qt.locale(Lingua.regione()).dayName(g, Locale.NarrowFormat).toUpperCase())
     // celle del mese: null per i giorni fuori mese (restano vuote, come nei widget moderni)
     readonly property var cells: {
         const y = view.getFullYear(), m = view.getMonth()
@@ -79,6 +79,8 @@ PlasmoidItem {
     property var events: []
     property int maxEvents: 3                 // quanti impegni ci stanno: lo decide il widget in base allo spazio
     onMaxEventsChanged: read()
+    readonly property string lingua: Lingua.lingua()      // cambiata: i testi che scrive Python si rileggono subito
+    onLinguaChanged: read()
     property var eventDays: ({})
     function read() {
         const list = [], marks = {}
@@ -102,7 +104,7 @@ PlasmoidItem {
                 // passato da più di mezz'ora: lascia il posto a quello che deve venire
                 const fine = e.endDateTime && e.endDateTime > e.startDateTime ? e.endDateTime : e.startDateTime
                 if (!e.isAllDay && new Date() - fine > 1800000) continue
-                list.push({ when: i === 0 ? Lingua.t("Oggi") : i === 1 ? Lingua.t("Domani") : day.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("ddd d MMM")),
+                list.push({ when: i === 0 ? Lingua.t("Oggi") : i === 1 ? Lingua.t("Domani") : day.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("ddd d MMM")),
                             title: e.title, time: e.isAllDay ? "" : Qt.formatTime(e.startDateTime, "HH:mm"),
                             color: e.eventColor && e.eventColor !== "" ? e.eventColor : acc.color })
             }
@@ -171,7 +173,7 @@ PlasmoidItem {
             Column {
                 id: day; anchors.left: parent.left; anchors.top: parent.top
                 Txt {
-                    text: top.shown.toLocaleDateString(Qt.locale(Lingua.regione), "dddd").toUpperCase(); color: acc.color
+                    text: top.shown.toLocaleDateString(Qt.locale(Lingua.regione()), "dddd").toUpperCase(); color: acc.color
                     size: 12 * card.s; font.weight: Font.Bold; font.letterSpacing: 1 * card.s
                 }
                 Txt { text: top.shown.getDate(); display: true; size: 50 * card.s; font.weight: Font.DemiBold; lineHeight: 0.9 }
@@ -212,7 +214,7 @@ PlasmoidItem {
             height: 24 * card.s
             Item {
                 Layout.fillWidth: true; Layout.fillHeight: true
-                Txt { id: mname; anchors.verticalCenter: parent.verticalCenter; text: root.view.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("MMMM yyyy"))
+                Txt { id: mname; anchors.verticalCenter: parent.verticalCenter; text: root.view.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("MMMM yyyy"))
                       size: 12.5 * card.s; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize; alpha: root.onToday ? 0.75 : 1 }
                 Txt { anchors.left: mname.right; anchors.leftMargin: 8 * card.s; anchors.verticalCenter: parent.verticalCenter
                       visible: !root.onToday || root.selected !== null; text: Lingua.t("Oggi"); color: acc.color; size: 12 * card.s; font.weight: Font.Bold }
@@ -279,7 +281,7 @@ PlasmoidItem {
             radius: 18 * card.s; color: Qt.rgba(1, 1, 1, 0.05)
             Column {
                 anchors.fill: parent; anchors.margins: 14 * card.s; spacing: 8 * card.s
-                Txt { text: root.selected ? root.selected.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("dddd d MMMM")) : Lingua.t("Prossimi impegni")
+                Txt { text: root.selected ? root.selected.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("dddd d MMMM")) : Lingua.t("Prossimi impegni")
                       size: 13 * card.s; font.weight: Font.DemiBold; font.capitalization: root.selected ? Font.Capitalize : Font.MixedCase }
                 Txt { visible: root.events.length === 0; width: parent.width; wrapMode: Text.WordWrap; size: 12.5 * card.s; alpha: 0.6
                       text: root.selected ? Lingua.t("Niente in programma") : Lingua.t("Nessun impegno nel prossimo mese") }

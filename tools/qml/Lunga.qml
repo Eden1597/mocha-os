@@ -64,7 +64,7 @@ Window {
                 }
                 Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; size: 12; alpha: 0.7
                       text: win.fase === "conto" ? Lingua.t("Parto fra un attimo. Poi non toccare il mouse finché scorro.")
-                            : win.fase === "lavora" ? (win.px ? Lingua.t("%1 punti finora", win.px.toLocaleString(Qt.locale(Lingua.regione), "f", 0)) : Lingua.t("Prima foto…"))
+                            : win.fase === "lavora" ? (win.px ? Lingua.t("%1 punti finora", win.px.toLocaleString(Qt.locale(Lingua.regione()), "f", 0)) : Lingua.t("Prima foto…"))
                             : win.msg || win.r.nota || (Lingua.t("%1 × %2 · salvata in Immagini", win.r.w, win.r.h)) }
                 Item { Layout.fillHeight: true }
                 Btn { visible: win.fase === "lavora"; text: Lingua.t("Basta così"); onClicked: api.ferma() }

@@ -57,6 +57,15 @@ class Pagine(QObject):
         if p:
             self.leggiPagina()
 
+    def riscrivi(self):
+        """La pagina aperta, riletta dopo un cambio di lingua: resta quella, con la stessa ricerca."""
+        p = PAGINE.get(self._id)
+        if p:
+            self._dati = dict(self._dati, **{k: p[k] for k in ("titolo", "sotto", "cerca")})
+            self._leggendo = False
+            self.paginaCambiata.emit()
+            self.leggiPagina()
+
     @Slot(str)
     def cercaPagina(self, q):
         if q != self._cerca:

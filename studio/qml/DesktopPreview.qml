@@ -72,7 +72,7 @@ Item {
             Island {
                 anchors.centerIn: parent
                 implicitW: clockT.implicitWidth + 20
-                Text { id: clockT; anchors.centerIn: parent; text: new Date().toLocaleString(Qt.locale(Lingua.regione), Lingua.t("ddd d MMM  hh:mm")); color: topBar.fg; font.pixelSize: 13; font.weight: Font.DemiBold }
+                Text { id: clockT; anchors.centerIn: parent; text: new Date().toLocaleString(Qt.locale(Lingua.regione()), Lingua.t("ddd d MMM  hh:mm")); color: topBar.fg; font.pixelSize: 13; font.weight: Font.DemiBold }
             }
             Row {
                 anchors.right: parent.right; anchors.rightMargin: 12 + dp.v("top.paddingX", 0)

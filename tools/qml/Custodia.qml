@@ -33,7 +33,7 @@ Strumento {
     Timer { interval: 3000; repeat: true; running: win.pronto && !win.lavora && win.passo < 0 && (!win.s.accesa || !win.s.collegato); onTriggered: api.leggi() }
     Timer { id: pulito; interval: 7000; onTriggered: win.avviso = "" }
     function di(t, ok) { avviso = t; bene = ok; pulito.restart() }
-    function quandoE(d) { return new Date(d).toLocaleString(Qt.locale(Lingua.regione), Lingua.t("ddd d MMMM, HH:mm")) }
+    function quandoE(d) { return new Date(d).toLocaleString(Qt.locale(Lingua.regione()), Lingua.t("ddd d MMMM, HH:mm")) }
     function peso(b) { return b < 1000 ? Lingua.misura(b + " B") : b < 1e6 ? Lingua.t("%1 KB", Math.round(b / 1000)) : b < 1e9 ? Lingua.t("%1 MB", Lingua.misura((b / 1e6).toFixed(1))) : Lingua.t("%1 GB", Lingua.misura((b / 1e9).toFixed(1))) }
     property bool tastiera: false      // cartella aperta da tastiera: il punto passa alla prima voce
     function entra(c) { lavora = true; api.apri(giorno, c) }
@@ -153,7 +153,7 @@ Strumento {
                 Txt { visible: win.versioni.length === 0; Layout.fillWidth: true; size: 14; alpha: 0.65; text: win.lavora ? Lingua.t("Cerco nelle copie…") : Lingua.t("Nelle copie questo file non c'è.") }
                 ListView { Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: contentHeight; clip: true; spacing: 8; model: win.versioni; boundsBehavior: Flickable.StopAtBounds
                     delegate: Riga { required property var modelData
-                        icona: "text-x-generic"; titolo: Lingua.t("Modificato %1", win.quandoE(modelData.quando)); sotto: win.peso(modelData.peso); tasto: Lingua.t("Riprendi")
+                        icona: "text-x-generic"; titolo: Lingua.t("Modificato %1", win.quandoE(modelData.quando)); sotto: win.peso(modelData.peso); tasto: Lingua.t("Ripristina")
                         onScelto: { win.lavora = win.impegno = true; api.riprendi(modelData.id, win.file) } } }
             }
 
@@ -179,14 +179,14 @@ Strumento {
                         model: win.cartella ? win.voci : win.radici().map(c => ({ nome: c.split("/").pop(), percorso: c, cartella: true, peso: 0, quando: "" }))
                         delegate: Riga { required property var modelData
                             icona: modelData.cartella ? "folder" : "text-x-generic"; titolo: modelData.nome; apribile: modelData.cartella && !win.lavora
-                            sotto: modelData.cartella ? "" : win.peso(modelData.peso) + " · " + win.quandoE(modelData.quando); tasto: Lingua.t("Riprendi")
+                            sotto: modelData.cartella ? "" : win.peso(modelData.peso) + " · " + win.quandoE(modelData.quando); tasto: Lingua.t("Ripristina")
                             onAperto: win.entra(modelData.percorso); onScelto: { win.lavora = win.impegno = true; api.riprendi(win.giorno, modelData.percorso) } } }
                 }
             }
             Item { visible: !win.pronto; Layout.fillWidth: true; Layout.fillHeight: true
                 Txt { anchors.centerIn: parent; text: Lingua.t("Mi preparo…"); size: 14; alpha: 0.6 } }
             RowLayout { Layout.fillWidth: true; spacing: 10; Layout.preferredHeight: 40
-                Txt { Layout.fillWidth: true; elide: Text.ElideRight; size: 13; color: win.avviso ? (win.bene ? Theme.green : Theme.peach) : Theme.text; opacity: win.avviso ? 1 : 0.6
+                Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 2; size: 13; color: win.avviso ? (win.bene ? Theme.green : Theme.peach) : Theme.text; opacity: win.avviso ? 1 : 0.6
                       text: win.avviso || (win.s.accesa && win.s.collegato && !win.chiave ? Lingua.t("Quello che riprendi arriva accanto all'originale. Non sovrascrive niente.") : "") }
                 Btn { visible: win.s.accesa && !win.file && !win.chiave; text: Lingua.t("Rivedi la chiave"); size: 13; onClicked: api.rivediChiave() }
                 Btn { visible: win.s.accesa && !win.file && !win.chiave; text: Lingua.t("Spegni"); size: 13; conferma: true; onClicked: api.spegni() } }

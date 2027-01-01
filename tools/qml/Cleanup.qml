@@ -85,7 +85,7 @@ Strumento {
                     Layout.fillWidth: true; Layout.fillHeight: true
                     onWidthChanged: win.rifai(); onHeightChanged: win.rifai()
                     NumberAnimation { id: entrata; target: strato; property: "opacity"; from: 0; to: 1; duration: Theme.ms(220); easing.type: Easing.OutCubic }
-                    Txt { anchors.centerIn: parent; visible: !win.v.c; size: 14; alpha: 0.6; text: (win.contati ? Lingua.t("Leggo le cartelle… %1 file", win.contati.toLocaleString(Qt.locale(Lingua.regione), "f", 0)) : Lingua.t("Leggo le cartelle… ")) }
+                    Txt { anchors.centerIn: parent; visible: !win.v.c; size: 14; alpha: 0.6; text: (win.contati ? Lingua.t("Leggo le cartelle… %1 file", win.contati.toLocaleString(Qt.locale(Lingua.regione()), "f", 0)) : Lingua.t("Leggo le cartelle… ")) }
                     Item { id: strato; anchors.fill: parent
                         Repeater { model: win.v.voci
                             delegate: Rectangle {

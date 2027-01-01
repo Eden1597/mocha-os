@@ -19,7 +19,7 @@ Item {
     function o(k, d) { return q.s[k] !== undefined ? q.s[k] : d }
     function pick(mode, custom, fallback) { return mode === "accent" ? acc : mode === "custom" ? custom : fallback }
     function day(d) {
-        let s = d.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t(o("date.format", Lingua.t("dddd d MMMM"))))
+        let s = d.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t(o("date.format", Lingua.t("dddd d MMMM"))))
         const c = o("date.case", "capital")
         return c === "upper" ? s.toUpperCase() : c === "normal" ? s.toLowerCase() : s.charAt(0).toUpperCase() + s.slice(1)
     }

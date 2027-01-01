@@ -121,6 +121,141 @@ class Installazione(unittest.TestCase):
         self.assertIn("'a'\\''b'", c)
 
 
+class Catalogo(unittest.TestCase):
+    FEDORA = ("akmod-nvidia|rpmfusion-nonfree-updates|Akmod package\nkmod-nvidia|rpmfusion-nonfree|x\nsteam-devices|fedora|Steam\n"
+              "atheros-firmware|fedora|Firmware for Qualcomm Atheros WiFi/Bluetooth network adapters\nlibfprint-devel|fedora|x\n")
+    TERRA = "akmod-xone|mocha-elenco-terra-0|Xbox\nopentabletdriver|mocha-elenco-terra-0|Open source tablet driver\n"
+
+    def prova(self, attivi="fedora x\nrpmfusion-free x\nrpmfusion-nonfree x\n", terra=TERRA, fedora=FEDORA, **kw):
+        from unittest import mock
+        chiesti = self.chiesti = []
+
+        def esegui(*c, **k):
+            chiesti.append(c)
+            if c[:2] == ("dnf", "repolist"):
+                return "id nome\n" + attivi
+            if c[:2] == ("dnf", "repoquery"):
+                return terra if "--repofrompath" in c else fedora
+            return "steam-devices\n" if c[0] == "rpm" else ""
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        for nome, v in (("CATALOGO", t.name + "/c/c.json"), ("KERNEL", t.name + "/c/k.json"), ("_esegui", esegui),
+                        ("rileva", lambda: [dev("usb", "045e:02fe", "Controller", driver=["usbhid"])]),
+                        ("driver_del_kernel", lambda: [["usbhid", "USB HID core driver", "Tastiere e mouse"]])):
+            p = mock.patch.object(d, nome, v)
+            p.start()
+            self.addCleanup(p.stop)
+        return d.catalogo(**kw)
+
+    def test_fonte_spenta_si_vede_e_si_installa_attivandola(self):
+        v = {x["id"]: x for x in self.prova()["voci"]}
+        self.assertEqual((v["xone"]["attivaFonte"], v["xone"]["disponibile"], v["xone"]["adatto"]), ("terra", True, True))
+        self.assertTrue(v["alt-otd"]["disponibile"])
+        self.assertIn("terra-release", d.comando_installa(v["alt-otd"]))
+        self.assertFalse(v["alt-tmff2"]["disponibile"])                 # il pacchetto non c'è: resta la pagina
+        self.assertTrue(v["alt-tmff2"]["link"])
+
+    def test_niente_doppioni_e_niente_pacchetti_tecnici(self):
+        c = self.prova()
+        ids = [x["id"] for x in c["voci"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        for no in ("pk:kmod-nvidia", "pk:akmod-nvidia", "pk:libfprint-devel", "pk:steam-devices"):
+            self.assertNotIn(no, ids)
+        v = {x["id"]: x for x in c["voci"]}
+        self.assertEqual(v["pk:atheros-firmware"]["categoria"], "Wi-Fi")
+        self.assertTrue(v["steam-devices"]["installato"])
+        self.assertTrue(v["kn:usbhid"]["inUso"])
+        self.assertEqual(c["mancano"], [])
+
+    def test_nomi_veri_di_terra(self):
+        t = "".join("%s|t|%s\n" % x for x in (
+            ("akmod-rtl8821cu", "Akmod package for rtl8821cu kernel module(s)"), ("dkms-rtl8821cu", "x"), ("kmod-rtl8821cu", "x"), ("rtl8821cu-doc", "x"),
+            ("rtl8821cu-kmod-common", "Common files for rtl8821cu"), ("hid-tmff2-akmod-modules", "x"), ("hid-tmff2", "Thrustmaster wheels"),
+            ("akmod-hid-tmff2", "Akmod package for hid-tmff2 kernel module(s)"), ("akmod-xpad-noone", "Akmod package"), ("xpad-noone", "xpad without Xbox One"),
+            ("lact-debuginfo", "x"), ("lact", "GPU")))
+        v = {x["id"]: x for x in self.prova(terra=t)["voci"] if not x["id"].startswith("kn:")}
+        self.assertEqual({i for i in v if i.startswith("pk:")}, {"pk:akmod-xpad-noone", "pk:atheros-firmware"})
+        self.assertEqual(v["pk:akmod-xpad-noone"]["spiega"], "xpad without Xbox One")
+        self.assertTrue(v["alt-tmff2"]["disponibile"] and v["alt-rtl8821cu"]["disponibile"])
+
+    def test_elenco_a_meta_non_si_ricorda(self):
+        c = self.prova(terra="")
+        self.assertEqual(c["mancano"], ["Terra (Fyra Labs)"])
+        self.assertFalse(os.path.exists(d.CATALOGO))
+        self.assertIn("steam-devices", [x["id"] for x in c["voci"]])
+
+    def test_senza_rete_restano_regole_e_kernel(self):
+        c = self.prova(terra="", fedora="")
+        self.assertEqual(c["mancano"][0], "Fedora")
+        self.assertIn("kn:usbhid", [x["id"] for x in c["voci"]])
+
+    def test_cache_finche_non_cambiano_le_fonti(self):
+        self.prova()
+        prima = sum(c[:2] == ("dnf", "repoquery") for c in self.chiesti)
+        d.catalogo()
+        self.assertEqual(sum(c[:2] == ("dnf", "repoquery") for c in self.chiesti), prima)
+
+    def test_ricerca_mette_prima_quello_del_pc(self):
+        self.prova()
+        from unittest import mock
+        with mock.patch.object(d, "CACHE", d.CATALOGO + "x"):
+            g = d.cerca("adattatore xbox", copr=False)["gruppi"]
+        self.assertEqual(g[0]["tipo"], "mio")
+        self.assertIn("xone", [v["id"] for v in g[0]["voci"]])
+        self.assertNotIn("xpadneo", [v["id"] for v in g[0]["voci"]])
+        with mock.patch.object(d, "CACHE", d.CATALOGO + "x"):
+            tutti = [v["id"] for x in d.cerca("xbox", copr=False)["gruppi"] for v in x["voci"]]
+        self.assertLessEqual({"steam-devices", "xone", "xpadneo"}, set(tutti))
+        ids = [v["id"] for x in g for v in x["voci"]]
+        self.assertEqual(len(ids), len(set(ids)))
+
+
+class Alternative(unittest.TestCase):
+    def test_ogni_scheda_dice_perche_e_a_che_cosa_stare_attenti(self):
+        for r in d.ALTERNATIVE + [x for x in d.REGOLE if x.get("perche")]:
+            for campo in ("spiega", "perche", "attenzione"):
+                self.assertTrue(r.get(campo), (r["id"], campo))
+            self.assertTrue(r["link"].startswith("https://"), r["id"])
+        ids = [r["id"] for r in d.REGOLE + d.ALTERNATIVE]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_non_entrano_nei_consigli_automatici(self):
+        nv = dev("pci", "10de:2786", "Scheda video", "0300", "AD104", ["nouveau"])
+        self.assertEqual([r["id"] for r in d.alternative_per(nv)], ["alt-nvk", "alt-lact"])
+        self.assertNotIn("alt-nvk", [r["id"] for r in d.regole_per(nv)])
+
+    def test_webcam_mac_e_volanti(self):
+        self.assertEqual([r["id"] for r in d.alternative_per(dev("pci", "14e4:1570", "Altro", "0480"))], ["alt-facetimehd"])
+        self.assertEqual([r["id"] for r in d.regole_per(dev("usb", "046d:c262", "Altro"))], [])       # G920: basta il driver incluso
+        self.assertEqual([r["id"] for r in d.alternative_per(dev("usb", "044f:b66e", "Altro"))], ["alt-tmff2"])
+
+    def test_copr_con_pacchetto_noto_installa_solo_quello(self):
+        r = [x for x in d.ALTERNATIVE if x["id"] == "alt-facetimehd"][0]
+        c = d.comando_installa(d.proposta(r, {}, set(), set()))
+        self.assertIn("dnf copr enable -y 'mulderje/facetimehd-kmod'", c)
+        self.assertIn("dnf install -y 'akmod-facetimehd' 'facetimehd-firmware'", c)
+        self.assertNotIn("$pk", c)
+
+    def test_modulo_della_comunita_firmato_con_avvio_sicuro(self):
+        c = d.comando_installa({"id": "xone", "pacchetti": ["akmod-xone"]}, "12345678")
+        self.assertLess(c.index("mokutil --import"), c.index("akmods --force"))
+
+
+class Kernel(unittest.TestCase):
+    def test_legge_moduli_e_descrizioni(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as t:
+            f = {"modules.builtin": "kernel/drivers/ata/ahci.ko\n",
+                 "modules.order": "kernel/drivers/net/wireless/intel/iwlwifi/iwlwifi.ko\nkernel/drivers/hid/hid-playstation.ko\nkernel/fs/xfs/xfs.ko\n"}
+            info = "filename:  /x/hid-playstation.ko.xz\ndescription:  HID driver for Sony DualSense\nfilename: /x/iwlwifi.ko.xz\ndescription: Intel(R) Wireless\n"
+            with mock.patch.object(d, "KERNEL", t + "/k.json"), mock.patch.object(d, "_leggi", lambda p: f.get(os.path.basename(p), "")), \
+                    mock.patch.object(d, "_esegui", lambda *a, **k: info), \
+                    mock.patch.object(d.os, "uname", lambda: mock.Mock(release="prova")):      # non le descrizioni del kernel vero
+                r = d.driver_del_kernel()
+        self.assertEqual(r, [["ahci", "", "Archiviazione"], ["hid_playstation", "HID driver for Sony DualSense", "Controller"],
+                             ["iwlwifi", "Intel(R) Wireless", "Wi-Fi"]])
+
+
 class MemoriaGrafica(unittest.TestCase):
     def test_limite_dalla_riga_di_avvio(self):
         self.assertIsNone(hw._cmdline_pagine("root=UUID=x ro quiet"))

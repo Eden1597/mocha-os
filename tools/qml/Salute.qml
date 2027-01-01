@@ -26,7 +26,7 @@ Strumento {
     Shortcut { sequence: "Escape"; enabled: win.visible; onActivated: Qt.quit() }
     Timer { id: pulito; interval: 5000; onTriggered: win.avviso = "" }
     Connections { target: api
-        function onVoci(v, g) { win.v = v; win.g = g; if (g.titolo !== Lingua.t("Controllo il PC…") && !win.pronto) win.ora = new Date().toLocaleTimeString(Qt.locale(Lingua.regione), "HH:mm") }
+        function onVoci(v, g) { win.v = v; win.g = g; if (g.titolo !== Lingua.t("Controllo il PC…") && !win.pronto) win.ora = new Date().toLocaleTimeString(Qt.locale(Lingua.regione()), "HH:mm") }
         function onFatto(frase, ok) { win.lavoro = false; win.passi = false; win.avviso = frase; win.bene = ok; if (ok) pulito.restart() }
     }
 

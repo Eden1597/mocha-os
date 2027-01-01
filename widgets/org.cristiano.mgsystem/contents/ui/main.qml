@@ -39,7 +39,7 @@ PlasmoidItem {
     Sensors.Sensor { id: freq; sensorId: "cpu/all/averageFrequency"; updateRateLimit: 3000 }
     Sensors.Sensor { id: gpuTemp; sensorId: "gpu/gpu0/temperature"; updateRateLimit: 3000 }
 
-    function gb(b) { return (b / 1073741824).toLocaleString(Qt.locale(Lingua.regione), "f", 1) }
+    function gb(b) { return (b / 1073741824).toLocaleString(Qt.locale(Lingua.regione()), "f", 1) }
     P5Support.DataSource { id: launcher; engine: "executable"; onNewData: s => disconnectSource(s) }
     function openMonitor(page) { launcher.connectSource("setsid -f plasma-systemmonitor" + (page ? " --page-name " + page : "") + " # " + Date.now()) }
 
@@ -218,7 +218,7 @@ PlasmoidItem {
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
             spacing: 8 * card.s
             Stat { s: card.s; icon: "cpu-symbolic"; label: width < 78 * card.s * card.testo ? "CPU" : Lingua.t("Processore"); value: cpu.value || 0; text: Math.round(cpu.value || 0) + "%"
-                   detail: ((freq.value || 0) / 1000).toLocaleString(Qt.locale(Lingua.regione), "f", 1) + " GHz" }
+                   detail: ((freq.value || 0) / 1000).toLocaleString(Qt.locale(Lingua.regione()), "f", 1) + " GHz" }
             Stat { s: card.s; icon: "memory"; label: Lingua.t("Memoria"); value: mem.value || 0; text: Math.round(mem.value || 0) + "%"
                    detail: Lingua.t("%1 di %2 GB", root.gb(memUsed.value || 0), Math.round((memTotal.value || 0) / 1073741824)) }
             Stat { s: card.s; icon: "drive-harddisk-symbolic"; label: Lingua.t("Disco"); value: disk.value || 0; text: Math.round(disk.value || 0) + "%"
@@ -278,7 +278,7 @@ PlasmoidItem {
                             required property var modelData
                             width: parent.width; height: 22 * card.s; spacing: 8 * card.s
                             Txt { Layout.fillWidth: true; text: modelData.name; size: 12.5 * card.s; font.weight: Font.Medium }
-                            Txt { text: Lingua.t("%1 GB", (modelData.mem / 1048576).toLocaleString(Qt.locale(Lingua.regione), "f", 1)); size: 12 * card.s; alpha: 0.6
+                            Txt { text: Lingua.t("%1 GB", (modelData.mem / 1048576).toLocaleString(Qt.locale(Lingua.regione()), "f", 1)); size: 12 * card.s; alpha: 0.6
                                   visible: modelData.mem > 1048576 / 2 }
                             Txt { Layout.preferredWidth: 44 * card.s; horizontalAlignment: Text.AlignRight
                                   text: Math.round(modelData.cpu) + "%"; size: 12.5 * card.s; font.weight: Font.DemiBold

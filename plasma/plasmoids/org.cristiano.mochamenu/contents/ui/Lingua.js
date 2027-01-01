@@ -8,32 +8,54 @@ var cataloghi = {
     fr: "{\"%1 installate\":\"%1 installées\",\"%1 risultati\":\"%1 résultats\",\"1 risultato\":\"1 résultat\",\"Applicazioni\":\"Applications\",\"Apri\":\"Ouvrir\",\"Ascolta\":\"Écouter\",\"Blocca\":\"Verrouiller\",\"Blocca o spegni\":\"Verrouiller ou éteindre\",\"Cancella la ricerca\":\"Effacer la recherche\",\"Cerca\":\"Chercher\",\"Cerca, apri e fissa le tue app\":\"Cherchez, ouvrez et épinglez vos apps\",\"Cerco…\":\"Recherche…\",\"Chiudi prima i file che stai scrivendo.\":\"Fermez d’abord les fichiers en cours d’écriture.\",\"Ciao\":\"Bonjour\",\"Clic destro su un'app → «Fissa nel menu»\":\"Clic droit sur une app → « Épingler au menu »\",\"Disinstalla\":\"Désinstaller\",\"Documento\":\"Document\",\"Esci\":\"Quitter\",\"Fissa nel menu\":\"Épingler au menu\",\"Fissate\":\"Épinglées\",\"Gioca\":\"Jouer\",\"Gioco · %1\":\"Jeu · %1\",\"Gli ultimi file che hai aperto\":\"Les derniers fichiers que vous avez ouverts\",\"Il tuo account\":\"Votre compte\",\"Impostazioni\":\"Paramètres\",\"Inizio\":\"Accueil\",\"Le app restano aperte\":\"Les apps restent ouvertes\",\"Mattina\":\"Matin\",\"Musica · %1\":\"Musique · %1\",\"Nessun file aperto di recente\":\"Aucun fichier ouvert récemment\",\"Nessun risultato\":\"Aucun résultat\",\"Nessun risultato per «%1»\":\"Aucun résultat pour « %1 »\",\"Notte\":\"Nuit\",\"Per adesso\":\"Pour maintenant\",\"Per il pomeriggio\":\"Pour l’après-midi\",\"Per iniziare\":\"Pour commencer\",\"Per la mattina\":\"Pour le matin\",\"Per la notte\":\"Pour la nuit\",\"Per la sera\":\"Pour le soir\",\"Per spegnere ti chiedo conferma\":\"Je vous demanderai de confirmer avant d’éteindre\",\"Personalizza…\":\"Personnaliser…\",\"Pomeriggio\":\"Après-midi\",\"Recenti\":\"Récents\",\"Riavvia\":\"Redémarrer\",\"Rimuovi dalle fissate\":\"Désépingler\",\"Riprendi\":\"Reprendre\",\"Scrivi per cercare\":\"Tapez pour chercher\",\"Scrivi per cercare · Tab per tutte le app\":\"Tapez pour chercher · Tab pour toutes les apps\",\"Sera\":\"Soir\",\"Spegne e riaccende\":\"Éteint et rallume\",\"Spegni\":\"Éteindre\",\"Spegni il PC\":\"Éteindre le PC\",\"Torna alla schermata di accesso\":\"Retour à l’écran de connexion\",\"Tutte le app\":\"Toutes les apps\"}",
     pt_BR: "{\"%1 installate\":\"%1 instalados\",\"%1 risultati\":\"%1 resultados\",\"1 risultato\":\"1 resultado\",\"Applicazioni\":\"Aplicativos\",\"Apri\":\"Abrir\",\"Ascolta\":\"Ouvir\",\"Blocca\":\"Bloquear\",\"Blocca o spegni\":\"Bloquear ou desligar\",\"Cancella la ricerca\":\"Limpar a busca\",\"Cerca\":\"Buscar\",\"Cerca, apri e fissa le tue app\":\"Busque, abra e fixe seus apps\",\"Cerco…\":\"Buscando…\",\"Chiudi prima i file che stai scrivendo.\":\"Feche antes os arquivos que está escrevendo.\",\"Ciao\":\"Olá\",\"Clic destro su un'app → «Fissa nel menu»\":\"Clique direito em um app → “Fixar no menu”\",\"Disinstalla\":\"Desinstalar\",\"Esci\":\"Sair\",\"Fissa nel menu\":\"Fixar no menu\",\"Fissate\":\"Fixados\",\"Gioca\":\"Jogar\",\"Gioco · %1\":\"Jogo · %1\",\"Gli ultimi file che hai aperto\":\"Os últimos arquivos que você abriu\",\"Il tuo account\":\"Sua conta\",\"Impostazioni\":\"Configurações\",\"Inizio\":\"Início\",\"Le app restano aperte\":\"Os apps continuam abertos\",\"Mattina\":\"Manhã\",\"Musica · %1\":\"Música · %1\",\"Nessun file aperto di recente\":\"Nenhum arquivo aberto recentemente\",\"Nessun risultato\":\"Nenhum resultado\",\"Nessun risultato per «%1»\":\"Nenhum resultado para “%1”\",\"Notte\":\"Noite\",\"Per adesso\":\"Para agora\",\"Per il pomeriggio\":\"Para a tarde\",\"Per iniziare\":\"Para começar\",\"Per la mattina\":\"Para a manhã\",\"Per la notte\":\"Para a madrugada\",\"Per la sera\":\"Para a noite\",\"Per spegnere ti chiedo conferma\":\"Vou pedir confirmação antes de desligar\",\"Personalizza…\":\"Personalizar…\",\"Pomeriggio\":\"Tarde\",\"Recenti\":\"Recentes\",\"Riavvia\":\"Reiniciar\",\"Rimuovi dalle fissate\":\"Desafixar\",\"Riprendi\":\"Retomar\",\"Scrivi per cercare\":\"Digite para buscar\",\"Scrivi per cercare · Tab per tutte le app\":\"Digite para buscar · Tab para todos os apps\",\"Sera\":\"Noite\",\"Spegne e riaccende\":\"Desliga e liga de novo\",\"Spegni\":\"Desligar\",\"Spegni il PC\":\"Desligar o PC\",\"Torna alla schermata di accesso\":\"Volta à tela de login\",\"Tutte le app\":\"Todos os apps\",\"dddd d MMMM\":\"dddd, d 'de' MMMM\"}"
 }
-var _sistema = Qt.locale()
-var _scelta = _scegli()
-var lingua = _scelta[0]
-// la lingua per date e numeri: quella del sistema se coincide, così restano i formati del Paese
-var regione = _scelta[1]
-var testi = lingua === "it" ? {} : JSON.parse(cataloghi[lingua])
+var _scelta = null, _viva = null, _testi = {}
 
-function _scegli() {
-    const viste = _sistema.uiLanguages || []
+// [lingua, paese per date e numeri]: il paese è quello del sistema se coincide, così restano i suoi formati
+function _scegli(viva) {
+    const s = Qt.locale()
+    const viste = viva ? [viva] : s.uiLanguages || []
     for (let i = 0; i < viste.length; i++) {
         const base = String(viste[i]).split(/[-_]/)[0]
         const l = base === "pt" ? "pt_BR" : base
-        if (nomi[l]) return [l, _sistema.name.split("_")[0] === base ? _sistema.name : nomi[l]]
+        if (nomi[l]) return [l, viva || (s.name.split("_")[0] === base ? s.name : nomi[l])]
     }
     return ["en", "en_US"]
 }
 
+// Si rilegge a ogni testo: quando la lingua cambia, cambia Qt.uiLanguage e i testi aperti si riscrivono da soli.
+// Mocha OS ci scrive «de_DE»; senza un cambio c'è il valore di Qt («de-DE») e vale la lingua del sistema.
+function _guarda() {
+    const q = String(Qt.uiLanguage || "")
+    if (q === _viva) return
+    _viva = q
+    _scelta = _scegli(/^[a-z]{2,3}_[A-Z]{2}$/.test(q) ? q : "")
+    _testi = _scelta[0] === "it" ? {} : JSON.parse(cataloghi[_scelta[0]])
+}
+
+// Per la scrivania: la lingua scelta dopo l'accesso sta nel file che scrive lingua.annota() («de de_DE.UTF-8 it_IT.UTF-8»).
+function segui(cartella) {
+    try {
+        const x = new XMLHttpRequest()
+        x.open("GET", cartella + "/mocha-lingua/scelta", false); x.send()
+        const a = (x.responseText || "").trim().split(/\s+/).map(c => c.split(/[.@]/)[0])
+        if (a.length !== 3 || a.indexOf(Qt.locale().name) < 1 || !/^[a-z]{2,3}_[A-Z]{2}$/.test(a[1])) return
+        if (Qt.uiLanguage !== a[1]) Qt.uiLanguage = a[1]
+    } catch (e) { }
+}
+
+function lingua() { _guarda(); return _scelta[0] }
+function regione() { _guarda(); return _scelta[1] }
+
 // un numero scritto col punto, con o senza unità («1.5 MB»), come si scrive in quella lingua
 function misura(s) {
-    s = String(s).replace(/(\d)\.(?=\d)/g, "$1" + Qt.locale(regione).decimalPoint)
-    return lingua === "fr" ? s.replace(/\b([kKMGT]?)B\b/g, "$1o") : s
+    s = String(s).replace(/(\d)\.(?=\d)/g, "$1" + Qt.locale(regione()).decimalPoint)
+    return lingua() === "fr" ? s.replace(/\b([kKMGT]?)B\b/g, "$1o") : s
 }
 
 // la frase nella lingua dell'utente; %1, %2… sono i valori
 function t(frase) {
-    const s = testi[frase] || frase
+    _guarda()
+    const s = _testi[frase] || frase
     if (arguments.length < 2) return s
     const v = arguments
     return s.replace(/%(\d+)/g, function (tutto, n) { return n > 0 && n < v.length ? v[n] : tutto })

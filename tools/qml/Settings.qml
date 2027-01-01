@@ -409,7 +409,7 @@ Window {
                 RowLayout { Layout.fillWidth: true; spacing: 16
                     ColumnLayout { Layout.maximumWidth: 9999; Layout.fillWidth: true; spacing: 2
                         Txt { text: Lingua.t("Colore d'accento"); size: 16; font.weight: Font.DemiBold }
-                        Txt { text: win.st.accentMode === "fixed" ? Lingua.t("Scelto da te: %1", (win.st.accent || "").toUpperCase())
+                        Txt { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: win.st.accentMode === "fixed" ? Lingua.t("Scelto da te: %1", (win.st.accent || "").toUpperCase())
                                                                   : Lingua.t("Di solito lo prende dallo sfondo. Puoi anche sceglierlo tu."); size: 13; alpha: 0.6 } }
                     Btn { text: Lingua.t("Sfondi e colori"); icon: "applications-graphics-symbolic"; onClicked: api.open("cmd", "studio") } }
                 // i colori di Mocha, piu' «dallo sfondo»: un clic e cambia tutto il sistema
@@ -593,7 +593,7 @@ Window {
             property bool avanzate: false
             property int prova: g.scelto > 0 ? g.scelto : (g.meta || 7)
             property bool lavora: false
-            function gb(b) { return Lingua.t("%1 GB", (b / gib).toLocaleString(Qt.locale(Lingua.regione), "f", b < 10 * gib ? 1 : 0).replace(/[.,]0$/, "")) }
+            function gb(b) { return Lingua.t("%1 GB", (b / gib).toLocaleString(Qt.locale(Lingua.regione()), "f", b < 10 * gib ? 1 : 0).replace(/[.,]0$/, "")) }
             function scegli(n) { lavora = true; api.setGrafica(n) }
             Connections { target: win; function onStChanged() { gm.lavora = false } }
             Timer { interval: 4000; repeat: true; running: !!gm.g.regolabile && !gm.g.attivo; onTriggered: api.rileggiGrafica() }

@@ -2,12 +2,15 @@
 
 I testi nel codice sono in italiano e passano da trad(): con un'altra lingua trad() cerca la frase
 nel catalogo (en.json, es.json, …) che sta qui accanto. Se manca, usa l'inglese; se manca anche lì,
-resta l'italiano. La lingua è quella scelta nelle Impostazioni di sistema (LANGUAGE, LANG): vale dal
-prossimo accesso. Per QML e JavaScript c'è Lingua.js, che rigenera aggiorna.py.
+resta l'italiano. La lingua è quella scelta nelle Impostazioni di sistema (LANGUAGE, LANG). Chi la cambia
+chiama annota(): fino al prossimo accesso vale quella, anche per i programmi che si aprono dopo, e le
+finestre aperte la prendono subito (viva.py). Per QML e JavaScript c'è Lingua.js, che rigenera aggiorna.py.
 """
+import ast
 import json
 import os
 import re
+import sys
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 LINGUE = {"it": "Italiano", "en": "English", "es": "Español", "de": "Deutsch", "fr": "Français", "pt_BR": "Português (Brasil)"}
@@ -63,6 +66,55 @@ def _leggi(lingua):
         return {}
 
 
+# ------------------------------------------------------------------ la lingua cambiata durante la sessione
+def segno():
+    """Il file con la lingua scelta dopo l'accesso. Sta in /run: sparisce quando si esce."""
+    d = os.environ.get("XDG_RUNTIME_DIR")
+    return os.path.join(d, "mocha-lingua", "scelta") if d else ""
+
+
+def _annotata():
+    """(lingua, codice, LANG di quando si è entrati), o None."""
+    try:
+        with open(segno(), encoding="utf-8") as f:
+            a = f.read().split()
+    except (OSError, ValueError):
+        return None
+    return a if len(a) == 3 else None
+
+
+def _accesso():
+    """LANG di quando si è entrati: chi ha già cambiato lingua la ricorda ai programmi che apre."""
+    return os.environ.get("MOCHA_LINGUA_ACCESSO") or os.environ.get("LANG") or "C"
+
+
+def annota(ident, codice):
+    """Dice a tutta Mocha OS che la lingua è cambiata: ident come in LANGUAGE («de»), codice come in LANG («de_DE.UTF-8»)."""
+    p = segno()
+    if not p:
+        return False
+    try:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p + ".nuova", "w", encoding="utf-8") as f:
+            f.write("%s %s %s\n" % (ident, codice, _accesso()))
+        os.replace(p + ".nuova", p)
+    except OSError:
+        return False
+    return True
+
+
+def _segui_segno():
+    """Un programma aperto dopo il cambio ha ancora la lingua dell'accesso: prende quella nuova. Dice se è cambiata."""
+    a = _annotata()
+    if not a or a[2] != _accesso() or (os.environ.get("LANG"), os.environ.get("LANGUAGE")) == (a[1], a[0]):
+        return False
+    os.environ.update(LANG=a[1], LANGUAGE=a[0], MOCHA_LINGUA_ACCESSO=a[2])
+    for k in ("LC_ALL", "LC_MESSAGES"):
+        os.environ.pop(k, None)
+    return True
+
+
+CAMBIATA = _segui_segno()                                       # non è quella con cui si è entrati
 LINGUA = lingua_attuale()
 
 
@@ -72,16 +124,25 @@ def _paese():
     return r[0].split("@")[0].partition("_")[2] or regioni(LINGUA)[-1].partition("_")[2]
 
 
-PAESE = _paese()
-CODICE = LINGUA.split("_")[0] + "-" + PAESE                     # «it-IT», per i siti
-OCR = {"it": "ita", "en": "eng", "es": "spa", "de": "deu", "fr": "fra", "pt_BR": "por"}[LINGUA]      # i nomi di tesseract
-# il punto o la virgola dei decimali: conta anche il Paese (Messico e Svizzera usano il punto)
-PUNTO = LINGUA == "en" or LINGUA == "es" and PAESE in ("MX", "US", "PR", "GT", "HN", "NI", "PA", "PE", "DO", "SV", "CU") or LINGUA == "de" and PAESE in ("CH", "LI")
+def _prepara():
+    global LINGUA, PAESE, CODICE, OCR, PUNTO, _giorni, _mesi, _gm, _anno, _con_giorno
+    LINGUA = lingua_attuale()
+    PAESE = _paese()
+    CODICE = LINGUA.split("_")[0] + "-" + PAESE                 # «it-IT», per i siti
+    OCR = {"it": "ita", "en": "eng", "es": "spa", "de": "deu", "fr": "fra", "pt_BR": "por"}[LINGUA]      # i nomi di tesseract
+    # il punto o la virgola dei decimali: conta anche il Paese (Messico e Svizzera usano il punto)
+    PUNTO = LINGUA == "en" or LINGUA == "es" and PAESE in ("MX", "US", "PR", "GT", "HN", "NI", "PA", "PE", "DO", "SV", "CU") or LINGUA == "de" and PAESE in ("CH", "LI")
+    _giorni, _mesi, _gm, _anno, _con_giorno = _NOMI[LINGUA]
+    nuovi = {}
+    if LINGUA != "it":
+        nuovi = _leggi("en")
+        if LINGUA != "en":
+            nuovi.update({k: v for k, v in _leggi(LINGUA).items() if v})
+    _testi.clear()
+    _testi.update(nuovi)
+
+
 _testi = {}
-if LINGUA != "it":
-    _testi = _leggi("en")
-    if LINGUA != "en":
-        _testi.update({k: v for k, v in _leggi(LINGUA).items() if v})
 
 
 def trad(testo, *valori):
@@ -178,7 +239,7 @@ _NOMI = {
     "pt_BR": ("segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado domingo",
               "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro", "{d} de {m}", "{m} de {a}", "{g}, {r}"),
 }
-_giorni, _mesi, _gm, _anno, _con_giorno = _NOMI[LINGUA]
+_prepara()
 
 
 def nome_giorno(i, corto=False):
@@ -201,8 +262,97 @@ def scrivi_data(d, anno=False, giorno_settimana=False, corto=False):
     return _con_giorno.format(g=nome_giorno(d.weekday()), r=r) if giorno_settimana else r
 
 
+# ------------------------------------------------------------------ cambio in diretta
+def aggiorna():
+    """Se la lingua è cambiata la prende e riscrive anche le costanti dei moduli già caricati. Dice se c'è stato un cambio."""
+    global CAMBIATA
+    if not _segui_segno():
+        return False
+    CAMBIATA = True
+    _prepara()
+    _rifai_costanti()
+    return True
+
+
+def _nomi(nodo):
+    """I nomi che un'istruzione usa quando viene eseguita: il corpo di una lambda no, quello si legge dopo."""
+    if isinstance(nodo, ast.Lambda):
+        return set()
+    out = {nodo.id} if isinstance(nodo, ast.Name) else set()
+    for c in ast.iter_child_nodes(nodo):
+        out |= _nomi(c)
+    return out
+
+
+def _tocca(s, sporchi):
+    """I nomi da rifare se l'istruzione dipende dalla lingua: una costante, un valore importato, una funzione registrata con un titolo."""
+    if isinstance(s, (ast.Assign, ast.AnnAssign, ast.AugAssign)) and s.value and _nomi(s.value) & sporchi:
+        return set().union(*map(_nomi, s.targets if isinstance(s, ast.Assign) else [s.target]))
+    if isinstance(s, ast.FunctionDef) and any(_nomi(x) & sporchi for x in s.decorator_list + s.args.defaults + [d for d in s.args.kw_defaults if d]):
+        return {s.name}
+    return set()
+
+
+def _da_dove(s, nome, pacchetto):
+    """Il modulo di un «from … import …», anche relativo."""
+    if not s.level:
+        return s.module
+    parti = nome.split(".")
+    return ".".join(parti[:len(parti) - s.level + pacchetto] + ([s.module] if s.module else []))
+
+
+def _rifai_costanti():
+    """`NOMI = [trad("Lavoro"), …]` si calcola quando il modulo si carica: qui si ricalcola, senza ricaricare il resto
+    (le finestre aperte usano gli oggetti del modulo di adesso). Prima si cerca che cosa dipende dalla lingua, anche
+    passando da un'importazione; poi lo si rifà una volta sola, cominciando da chi viene importato."""
+    radice, moduli = os.path.dirname(QUI) + os.sep, {}
+    for nome, m in list(sys.modules.items()):
+        f = os.path.abspath(getattr(m, "__file__", None) or "")
+        if not f.endswith(".py") or not f.startswith(radice) or nome in (__name__, "__main__"):
+            continue
+        try:
+            with open(f, encoding="utf-8") as fh:
+                moduli[nome] = (m, ast.parse(fh.read(), f).body)
+        except (OSError, SyntaxError, ValueError):
+            continue
+        for v in list(vars(m).values()):                        # le risposte tenute a mente erano nell'altra lingua
+            if callable(getattr(v, "cache_clear", None)):
+                v.cache_clear()
+    sporchi = {n: set() for n in moduli}
+    sporchi[__name__] = {k for k in globals() if k[:1] != "_" and k not in ("ast", "json", "os", "re", "sys")}
+    prende, prima = {n: set() for n in moduli}, -1
+    while prima != sum(map(len, sporchi.values())):
+        prima = sum(map(len, sporchi.values()))
+        for nome, (m, corpo) in moduli.items():
+            for s in corpo:
+                if isinstance(s, ast.ImportFrom):
+                    da = _da_dove(s, nome, hasattr(m, "__path__"))
+                    presi = {a.asname or a.name for a in s.names if a.name in sporchi.get(da, ())}
+                    sporchi[nome] |= presi
+                    if presi:
+                        prende[nome].add(da)
+                else:
+                    sporchi[nome] |= _tocca(s, sporchi[nome])
+    fatti = {__name__}
+
+    def rifai(nome):
+        if nome in fatti:
+            return
+        fatti.add(nome)
+        for altro in prende[nome]:
+            rifai(altro)
+        m, corpo = moduli[nome]
+        for s in corpo:
+            if isinstance(s, ast.ImportFrom) and {a.asname or a.name for a in s.names} & sporchi[nome] or _tocca(s, sporchi[nome]):
+                try:
+                    exec(compile(ast.Module([s], []), m.__file__, "exec"), vars(m))
+                except Exception as e:                          # meglio una parola nella lingua di prima che una finestra chiusa
+                    print("lingua:", nome, s.lineno, repr(e), file=sys.stderr)
+    for nome in moduli:
+        rifai(nome)
+
+
 if __name__ == "__main__":                                      # per gli script: lingua.py "Inviati {0} file" 3
-    import sys
     try:
         sys.stdout.write((OCR if sys.argv[1:] == ["--ocr"] else trad(sys.argv[1], *sys.argv[2:])) + "\n")
     except (IndexError, TypeError):

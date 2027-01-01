@@ -663,7 +663,7 @@
   {
    "a": "sistema",
    "n": "Driver",
-   "d": "I dispositivi collegati con il loro stato (funziona / senza driver) e i driver consigliati. Oppure descrivi un dispositivo («8BitDo Ultimate», «stampante Epson», «volante G29») e cerca in Fedora, RPM Fusion, firmware dei produttori e progetti della comunità, con i risultati divisi per tipo. Installa con un clic; avvisa da solo all'accesso se manca qualcosa d'importante (es. driver NVIDIA).",
+   "d": "Tre viste. «Per il tuo PC»: i dispositivi collegati, il loro stato (funziona / senza driver) e i driver consigliati. «Tutti i driver»: l'elenco completo di quelli installabili e di quelli già nel sistema, da filtrare per dispositivo e fonte. «Alternative della comunità»: driver scritti da volontari, con che cosa sono, perché esistono e a che cosa stare attenti. Oppure descrivi un dispositivo («8BitDo Ultimate», «stampante Epson», «volante G29») e cerca in Fedora, RPM Fusion, firmware dei produttori e progetti della comunità, con i risultati divisi per tipo. Installa con un clic; avvisa da solo all'accesso se manca qualcosa d'importante (es. driver NVIDIA).",
    "c": "Menu › Driver, oppure Hover: «driver»",
    "q": "2026-12-17",
    "nuovo": true
@@ -695,7 +695,7 @@
   {
    "a": "sistema",
    "n": "Sei lingue",
-   "d": "Mocha OS parla italiano, inglese, spagnolo, tedesco, francese e portoghese brasiliano: finestre, widget, Hover, dettatura, blocco, accesso e menu di avvio. La scelta vale dal prossimo accesso.",
+   "d": "Mocha OS parla italiano, inglese, spagnolo, tedesco, francese e portoghese brasiliano: finestre, widget, Hover, dettatura, blocco, accesso e menu di avvio. Mocha OS cambia subito, il resto del sistema dal prossimo accesso.",
    "c": "Benvenuto, oppure Impostazioni › Sistema",
    "q": "2026-12-31",
    "nuovo": true

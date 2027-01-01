@@ -6,7 +6,7 @@ QUI="$(cd "$(dirname "$0")" && pwd)"
 UTENTE="${SUDO_USER:?lancia con sudo dal tuo utente}"
 CASA="$(getent passwd "$UTENTE" | cut -d: -f6)"
 OUT="${MOCHA_OUT:-$CASA/Documenti/Mocha Glass}"
-NOME="${MOCHA_NOME:-Mocha-OS-1.3}"
+NOME="${MOCHA_NOME:-Mocha-OS-1.4}"
 REPO="$CASA/Progetti/mocha-os"
 WORK=/var/tmp/mocha-iso
 
@@ -50,6 +50,10 @@ sudo -u "$UTENTE" python3 "$QUI/controlla-iso.py" --rifai
 chiudi_anaconda
 stacca      # un tentativo interrotto può aver lasciato montata l'immagine
 rm -rf "$WORK" && mkdir -p "$WORK/repo"
+# della barra delle finestre solo la versione più nuova
+TESTATA="$(ls -v "$CASA"/Progetti/mocha-testata/rpm/mocha-testata-[0-9]*.x86_64.rpm 2>/dev/null | tail -n 1)"
+[ -n "$TESTATA" ] || { echo "Manca il pacchetto mocha-testata."; exit 1; }
+cp "$TESTATA" "$WORK/repo/"
 cp "$REPO"/build/RPMS/noarch/*.rpm "$WORK/repo/" && createrepo_c -q "$WORK/repo"
 cp "$QUI/mocha-primo-avvio.sh" "$QUI/mocha-live.sh" "$QUI/mocha-installa.sh" "$QUI/../app-nascoste.sh" "$WORK/" && cp -r "$QUI/calamares" "$QUI/avvio" "$QUI/fonti" "$WORK/"
 python3 "$QUI/risolvi.py" "$WORK/repo" || { echo "Anaconda si fermerebbe qui: la ISO non parte."; exit 1; }
@@ -70,9 +74,9 @@ echo "== 3/4 Immagine (20-60 minuti)"
 done ) &
 GUARDIA=$!
 [ "$SELINUX" != Enforcing ] || setenforce 0
-livemedia-creator --make-iso --no-virt --ks "$QUI/mocha-os.ks" --lorax-templates "$WORK/lorax" --project "Mocha OS" --releasever 1.3 \
-    --volid "Mocha-OS-1.3" --iso-only --iso-name Mocha-OS-1.3.iso --resultdir "$WORK/out" --logfile "$WORK/lmc.log"
+livemedia-creator --make-iso --no-virt --ks "$QUI/mocha-os.ks" --lorax-templates "$WORK/lorax" --project "Mocha OS" --releasever 1.4 \
+    --volid "Mocha-OS-1.4" --iso-only --iso-name Mocha-OS-1.4.iso --resultdir "$WORK/out" --logfile "$WORK/lmc.log"
 echo "== 4/4 Consegna"
-cp "$WORK/out/Mocha-OS-1.3.iso" "$OUT/$NOME.iso" && chown "$UTENTE": "$OUT/$NOME.iso"
+cp "$WORK/out/Mocha-OS-1.4.iso" "$OUT/$NOME.iso" && chown "$UTENTE": "$OUT/$NOME.iso"
 ( cd "$OUT" && sha256sum "$NOME.iso" > "$NOME.iso.sha256" && chown "$UTENTE": "$NOME.iso.sha256" )
 echo "Fatto: $OUT/$NOME.iso"

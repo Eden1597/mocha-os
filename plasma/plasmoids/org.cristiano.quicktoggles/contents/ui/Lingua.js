@@ -8,32 +8,54 @@ var cataloghi = {
     fr: "{\"%1 (fisso)\":\"%1 (fixe)\",\"%1 da leggere\":\"%1 à lire\",\"%1 g\":\"%1 j\",\"1 da leggere\":\"1 à lire\",\"Acceso\":\"Activé\",\"Acqua e pause\":\"Eau et pauses\",\"Alba\":\"Lever\",\"Alba alle %1\":\"Lever du soleil à %1\",\"Altro\":\"Autre\",\"Altro sfondo\":\"Autre fond\",\"Apri Telefono\":\"Ouvrir Téléphone\",\"Attivo\":\"Actif\",\"Avvicinalo e accendi il Bluetooth.\":\"Rapprochez-le et activez le Bluetooth.\",\"Bilanciato\":\"Équilibré\",\"Blocca\":\"Verrouiller\",\"Buio dalle %1\":\"Sombre dès %1\",\"Caffeina\":\"Caféine\",\"Caffeina (niente sospensione)\":\"Caféine (pas de veille)\",\"Cambia sfondo automaticamente (accento, icone e cursore seguono)\":\"Changer le fond automatiquement (accent, icônes et curseur suivent)\",\"Cancella\":\"Effacer\",\"Cartella degli sfondi\":\"Dossier des fonds\",\"Cavo di rete scollegato\":\"Câble réseau débranché\",\"Chiaro\":\"Clair\",\"Collega\":\"Connecter\",\"Collega il telefono\":\"Connecter le téléphone\",\"Collegato\":\"Connecté\",\"Colore attivo:\":\"Couleur active :\",\"Comandi\":\"Commandes\",\"Concentrazione\":\"Concentration\",\"Connessa\":\"Connecté\",\"Cursori:\":\"Curseurs :\",\"Disattivato\":\"Désactivé\",\"Disconnessa\":\"Déconnecté\",\"Energia\":\"Énergie\",\"Ferma\":\"Arrêter\",\"Gioco\":\"Jeu\",\"Giornata\":\"Ma journée\",\"Giorno\":\"Jour\",\"Impostazioni (Windows + I)\":\"Réglages (Windows + I)\",\"Impostazioni rapide\":\"Réglages rapides\",\"In basso:\":\"En bas :\",\"In carica. Trascina qui un file per mandarlo.\":\"En charge. Glissez un fichier ici pour l’envoyer.\",\"Lontano\":\"Loin\",\"Lontano o con il Bluetooth spento\":\"Loin ou Bluetooth désactivé\",\"Luce notturna\":\"Éclairage nocturne\",\"Luminosità\":\"Luminosité\",\"Luminosità monitor\":\"Luminosité de l’écran\",\"Manda file\":\"Envoyer un fichier\",\"Mandato\":\"Envoyé\",\"Messaggi\":\"Messages\",\"Messaggi · %1\":\"Messages · %1\",\"Messaggi, schermo, foto e file sul PC.\":\"Messages, écran, photos et fichiers sur le PC.\",\"Messaggio di %1\":\"Message de %1\",\"Metti le immagini nella cartella: ognuna esce una volta prima di ripetersi, diversa per ogni monitor.\":\"Mettez les images dans le dossier : chacune passe une fois avant de revenir, différente sur chaque écran.\",\"Microfono\":\"Micro\",\"Muto\":\"Muet\",\"Nessuna da leggere\":\"Rien à lire\",\"Nessuna notifica. Tutto tranquillo.\":\"Aucune notification. Tout est calme.\",\"Niente sospensione\":\"Pas de veille\",\"Non ancora collegato\":\"Pas encore connecté\",\"Non connesso\":\"Non connecté\",\"Non disturbare\":\"Ne pas déranger\",\"Non disturbare è acceso: le notifiche arrivano in silenzio.\":\"Ne pas déranger est activé : les notifications arrivent en silence.\",\"Notifiche\":\"Notifications\",\"Notte\":\"Nuit\",\"Ogni\":\"Toutes les\",\"Personalizza…\":\"Personnaliser…\",\"Preparo i file…\":\"Préparation des fichiers…\",\"Presentazione\":\"Présentation\",\"Prestazioni\":\"Performances\",\"Profilo energetico\":\"Profil énergétique\",\"Programmata\":\"Programmé\",\"Pulsanti azione (screenshot, impostazioni, blocca, spegni)\":\"Boutons d’action (capture, réglages, verrouiller, éteindre)\",\"Registra\":\"Enregistrer\",\"Relax\":\"Détente\",\"Rete via cavo\":\"Réseau filaire\",\"Riassumi\":\"Résumer\",\"Riassumi in poche righe queste notifiche, raggruppate per importanza, e dimmi se c'è qualcosa da fare:\\n%1\":\"Résume ces notifications en quelques lignes, par ordre d’importance, et dis-moi s’il y a quelque chose à faire :\\n%1\",\"Riattiva l'audio\":\"Réactiver le son\",\"Rilascia per mandarlo\":\"Relâchez pour l’envoyer\",\"Risparmio\":\"Économie\",\"Scegli…\":\"Choisir…\",\"Scheda del telefono (batteria, messaggi, schermo, file)\":\"Carte du téléphone (batterie, messages, écran, fichiers)\",\"Schermo\":\"Écran\",\"Screenshot\":\"Capture\",\"Scuro\":\"Sombre\",\"Segui l'accento di sistema (dagli sfondi)\":\"Suivre l’accent du système (des fonds)\",\"Sfondi\":\"Fonds d'écran\",\"Sfondi di sempre\":\"Fonds habituels\",\"Sfondi:\":\"Fonds :\",\"Spegni o esci\":\"Éteindre ou se déconnecter\",\"Spenta\":\"Désactivée\",\"Spenti\":\"Désactivés\",\"Spento\":\"Désactivé\",\"Telefono\":\"Téléphone\",\"Telefono:\":\"Téléphone :\",\"Toggle:\":\"Interrupteurs :\",\"Tramonto\":\"Coucher\",\"Trascina qui un file per mandarlo.\":\"Glissez un fichier ici pour l’envoyer.\",\"Trova\":\"Rechercher\",\"Uscita audio\":\"Sortie audio\",\"Vetro\":\"Verre\",\"Volume: %1\":\"Volume : %1\",\"Wi‑Fi attivo\":\"Wi‑Fi activé\",\"Wi‑Fi spento\":\"Wi‑Fi désactivé\",\"e altre %1…\":\"et %1 de plus…\",\"minuti\":\"minutes\"}",
     pt_BR: "{\"%1 (fisso)\":\"%1 (fixo)\",\"%1 da leggere\":\"%1 para ler\",\"%1 g\":\"%1 d\",\"1 da leggere\":\"1 para ler\",\"Acceso\":\"Ligado\",\"Acqua e pause\":\"Água e pausas\",\"Alba\":\"Nascer do sol\",\"Alba alle %1\":\"O sol nasce às %1\",\"Altro\":\"Outro\",\"Altro sfondo\":\"Outro papel de parede\",\"Apri Telefono\":\"Abrir Telefone\",\"Attivo\":\"Ativo\",\"Avvicinalo e accendi il Bluetooth.\":\"Aproxime-o e ligue o Bluetooth.\",\"Bilanciato\":\"Equilibrado\",\"Blocca\":\"Bloquear\",\"Buio dalle %1\":\"Escuro a partir das %1\",\"Caffeina\":\"Cafeína\",\"Caffeina (niente sospensione)\":\"Cafeína (sem suspensão)\",\"Cambia sfondo automaticamente (accento, icone e cursore seguono)\":\"Trocar o papel de parede automaticamente (destaque, ícones e cursor acompanham)\",\"Cancella\":\"Apagar\",\"Cartella degli sfondi\":\"Pasta dos papéis de parede\",\"Cavo di rete scollegato\":\"Cabo de rede desconectado\",\"Chiaro\":\"Claro\",\"Collega\":\"Conectar\",\"Collega il telefono\":\"Conectar o telefone\",\"Collegato\":\"Conectado\",\"Colore attivo:\":\"Cor ativa:\",\"Comandi\":\"Controles\",\"Concentrazione\":\"Foco\",\"Connessa\":\"Conectada\",\"Cursori:\":\"Controles deslizantes:\",\"Disattivato\":\"Desativado\",\"Disconnessa\":\"Desconectada\",\"Ferma\":\"Parar\",\"Gioco\":\"Jogo\",\"Giornata\":\"Meu dia\",\"Giorno\":\"Dia\",\"Impostazioni (Windows + I)\":\"Configurações (Windows + I)\",\"Impostazioni rapide\":\"Configurações rápidas\",\"In basso:\":\"Embaixo:\",\"In carica. Trascina qui un file per mandarlo.\":\"Carregando. Arraste um arquivo para cá para enviar.\",\"Lontano\":\"Longe\",\"Lontano o con il Bluetooth spento\":\"Longe ou com o Bluetooth desligado\",\"Luce notturna\":\"Luz noturna\",\"Luminosità\":\"Brilho\",\"Luminosità monitor\":\"Brilho do monitor\",\"Manda file\":\"Enviar arquivo\",\"Mandato\":\"Enviado\",\"Messaggi\":\"Mensagens\",\"Messaggi · %1\":\"Mensagens · %1\",\"Messaggi, schermo, foto e file sul PC.\":\"Mensagens, tela, fotos e arquivos no PC.\",\"Messaggio di %1\":\"Mensagem de %1\",\"Metti le immagini nella cartella: ognuna esce una volta prima di ripetersi, diversa per ogni monitor.\":\"Coloque as imagens na pasta: cada uma aparece uma vez antes de se repetir, uma diferente em cada monitor.\",\"Microfono\":\"Microfone\",\"Muto\":\"Mudo\",\"Nessuna da leggere\":\"Nada para ler\",\"Nessuna notifica. Tutto tranquillo.\":\"Nenhuma notificação. Tudo tranquilo.\",\"Niente sospensione\":\"Sem suspensão\",\"Non ancora collegato\":\"Ainda não conectado\",\"Non connesso\":\"Não conectado\",\"Non disturbare\":\"Não perturbe\",\"Non disturbare è acceso: le notifiche arrivano in silenzio.\":\"Não perturbe está ligado: as notificações chegam em silêncio.\",\"Notifiche\":\"Notificações\",\"Notte\":\"Noite\",\"Ogni\":\"A cada\",\"Personalizza…\":\"Personalizar…\",\"Preparo i file…\":\"Preparando os arquivos…\",\"Presentazione\":\"Apresentação\",\"Prestazioni\":\"Desempenho\",\"Profilo energetico\":\"Perfil de energia\",\"Programmata\":\"Programada\",\"Pulsanti azione (screenshot, impostazioni, blocca, spegni)\":\"Botões de ação (captura, configurações, bloquear, desligar)\",\"Registra\":\"Gravar\",\"Relax\":\"Relaxar\",\"Rete via cavo\":\"Rede cabeada\",\"Riassumi\":\"Resumir\",\"Riassumi in poche righe queste notifiche, raggruppate per importanza, e dimmi se c'è qualcosa da fare:\\n%1\":\"Resuma estas notificações em poucas linhas, agrupadas por importância, e diga se há algo a fazer:\\n%1\",\"Riattiva l'audio\":\"Reativar o áudio\",\"Rilascia per mandarlo\":\"Solte para enviar\",\"Risparmio\":\"Economia\",\"Scegli…\":\"Escolher…\",\"Scheda del telefono (batteria, messaggi, schermo, file)\":\"Cartão do telefone (bateria, mensagens, tela, arquivos)\",\"Schermo\":\"Tela\",\"Screenshot\":\"Captura\",\"Scuro\":\"Escuro\",\"Segui l'accento di sistema (dagli sfondi)\":\"Seguir o destaque do sistema (dos papéis de parede)\",\"Sfondi\":\"Papéis de parede\",\"Sfondi di sempre\":\"Papéis de parede de sempre\",\"Sfondi:\":\"Papéis de parede:\",\"Spegni o esci\":\"Desligar ou sair\",\"Spenta\":\"Desligada\",\"Spenti\":\"Desligados\",\"Spento\":\"Desligado\",\"Telefono\":\"Telefone\",\"Telefono:\":\"Telefone:\",\"Toggle:\":\"Botões:\",\"Tramonto\":\"Pôr do sol\",\"Trascina qui un file per mandarlo.\":\"Arraste um arquivo para cá para enviar.\",\"Trova\":\"Localizar\",\"Uscita audio\":\"Saída de áudio\",\"Vetro\":\"Vidro\",\"Wi‑Fi attivo\":\"Wi‑Fi ligado\",\"Wi‑Fi spento\":\"Wi‑Fi desligado\",\"dddd d MMMM\":\"dddd, d 'de' MMMM\",\"e altre %1…\":\"e mais %1…\",\"minuti\":\"minutos\"}"
 }
-var _sistema = Qt.locale()
-var _scelta = _scegli()
-var lingua = _scelta[0]
-// la lingua per date e numeri: quella del sistema se coincide, così restano i formati del Paese
-var regione = _scelta[1]
-var testi = lingua === "it" ? {} : JSON.parse(cataloghi[lingua])
+var _scelta = null, _viva = null, _testi = {}
 
-function _scegli() {
-    const viste = _sistema.uiLanguages || []
+// [lingua, paese per date e numeri]: il paese è quello del sistema se coincide, così restano i suoi formati
+function _scegli(viva) {
+    const s = Qt.locale()
+    const viste = viva ? [viva] : s.uiLanguages || []
     for (let i = 0; i < viste.length; i++) {
         const base = String(viste[i]).split(/[-_]/)[0]
         const l = base === "pt" ? "pt_BR" : base
-        if (nomi[l]) return [l, _sistema.name.split("_")[0] === base ? _sistema.name : nomi[l]]
+        if (nomi[l]) return [l, viva || (s.name.split("_")[0] === base ? s.name : nomi[l])]
     }
     return ["en", "en_US"]
 }
 
+// Si rilegge a ogni testo: quando la lingua cambia, cambia Qt.uiLanguage e i testi aperti si riscrivono da soli.
+// Mocha OS ci scrive «de_DE»; senza un cambio c'è il valore di Qt («de-DE») e vale la lingua del sistema.
+function _guarda() {
+    const q = String(Qt.uiLanguage || "")
+    if (q === _viva) return
+    _viva = q
+    _scelta = _scegli(/^[a-z]{2,3}_[A-Z]{2}$/.test(q) ? q : "")
+    _testi = _scelta[0] === "it" ? {} : JSON.parse(cataloghi[_scelta[0]])
+}
+
+// Per la scrivania: la lingua scelta dopo l'accesso sta nel file che scrive lingua.annota() («de de_DE.UTF-8 it_IT.UTF-8»).
+function segui(cartella) {
+    try {
+        const x = new XMLHttpRequest()
+        x.open("GET", cartella + "/mocha-lingua/scelta", false); x.send()
+        const a = (x.responseText || "").trim().split(/\s+/).map(c => c.split(/[.@]/)[0])
+        if (a.length !== 3 || a.indexOf(Qt.locale().name) < 1 || !/^[a-z]{2,3}_[A-Z]{2}$/.test(a[1])) return
+        if (Qt.uiLanguage !== a[1]) Qt.uiLanguage = a[1]
+    } catch (e) { }
+}
+
+function lingua() { _guarda(); return _scelta[0] }
+function regione() { _guarda(); return _scelta[1] }
+
 // un numero scritto col punto, con o senza unità («1.5 MB»), come si scrive in quella lingua
 function misura(s) {
-    s = String(s).replace(/(\d)\.(?=\d)/g, "$1" + Qt.locale(regione).decimalPoint)
-    return lingua === "fr" ? s.replace(/\b([kKMGT]?)B\b/g, "$1o") : s
+    s = String(s).replace(/(\d)\.(?=\d)/g, "$1" + Qt.locale(regione()).decimalPoint)
+    return lingua() === "fr" ? s.replace(/\b([kKMGT]?)B\b/g, "$1o") : s
 }
 
 // la frase nella lingua dell'utente; %1, %2… sono i valori
 function t(frase) {
-    const s = testi[frase] || frase
+    _guarda()
+    const s = _testi[frase] || frase
     if (arguments.length < 2) return s
     const v = arguments
     return s.replace(/%(\d+)/g, function (tutto, n) { return n > 0 && n < v.length ? v[n] : tutto })

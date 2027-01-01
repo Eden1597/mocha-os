@@ -22,7 +22,7 @@ Item {
     function giorno(iso) {
         if (!iso) return ""
         const d = new Date(iso + "T12:00:00")
-        return d.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("d MMMM"))
+        return d.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("d MMMM"))
     }
 
     component Card: Rectangle {
@@ -107,7 +107,7 @@ Item {
                 Toggle {
                     label: Lingua.t("Blocca pubblicità, tracciamento e siti pericolosi")
                     hint: st.adblock && st.adblock.on
-                          ? Lingua.t("%1 siti bloccati in tutto il sistema · elenco del %2, si aggiorna da solo ogni settimana", Number(st.adblock.domini).toLocaleString(Qt.locale(Lingua.regione), "f", 0), page.giorno(st.adblock.data))
+                          ? Lingua.t("%1 siti bloccati in tutto il sistema · elenco del %2, si aggiorna da solo ogni settimana", Number(st.adblock.domini).toLocaleString(Qt.locale(Lingua.regione()), "f", 0), page.giorno(st.adblock.data))
                           : Lingua.t("Spento: ogni sito si apre, anche quelli di pubblicità e malware.")
                     value: !!(st.adblock && st.adblock.on); cosa: "adblock"
                 }

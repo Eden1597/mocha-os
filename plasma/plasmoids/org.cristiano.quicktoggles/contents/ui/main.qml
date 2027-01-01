@@ -38,6 +38,7 @@ PlasmoidItem {
             // prima l'accento "dal vivo" (musica), altrimenti quello degli sfondi
             const dir = StandardPaths.writableLocation(StandardPaths.HomeLocation) + "/.local/share/mochaglass-accent/"
             const rd = n => { const x = new XMLHttpRequest(); x.open("GET", dir + n, false); x.send(); return (x.responseText || "").trim() }
+            Lingua.segui(StandardPaths.writableLocation(StandardPaths.RuntimeLocation))      // lingua cambiata dopo l'accesso: vale per tutta la scrivania
             let v = rd("live")
             if (!/^#[0-9a-fA-F]{6}$/.test(v)) v = rd("current")
             // Mocha OS: l'accento "respira" verso il caldo quando il PC lavora sodo (file "calore", da 0 a 1)
@@ -587,7 +588,7 @@ PlasmoidItem {
                 spacing: 0
                 PC3.Label { Layout.fillWidth: true; elide: Text.ElideRight; font.pixelSize: Math.round(24 * root.sv("titleScale", 1.15) / 1.15); font.weight: Font.Bold
                             text: ({ telefono: Lingua.t("Telefono"), notifiche: Lingua.t("Notifiche") })[root.page] || Lingua.t("Impostazioni rapide") }
-                PC3.Label { readonly property string d: clock.now.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("dddd d MMMM"))
+                PC3.Label { readonly property string d: clock.now.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("dddd d MMMM"))
                             Layout.fillWidth: true; elide: Text.ElideRight; opacity: 0.7; font.pixelSize: 13; font.features: { "tnum": 1 }
                             text: root.page === "notifiche" ? (avvisi.count === 0 ? Lingua.t("Nessuna da leggere") : avvisi.count === 1 ? Lingua.t("1 da leggere") : Lingua.t("%1 da leggere", avvisi.count))
                                 : root.page === "telefono" ? (!root.telC ? Lingua.t("Non ancora collegato") : root.telQui ? Lingua.t("Collegato") : Lingua.t("Lontano o con il Bluetooth spento"))

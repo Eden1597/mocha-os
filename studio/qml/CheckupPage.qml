@@ -39,7 +39,7 @@ Item {
             x: 22
             spacing: 16
             Protagonista {
-                sopra: page.r.checkedAt ? Lingua.t("Controllato alle %1", new Date(page.r.checkedAt * 1000).toLocaleTimeString(Qt.locale(Lingua.regione), "HH:mm")) : ""
+                sopra: page.r.checkedAt ? Lingua.t("Controllato alle %1", new Date(page.r.checkedAt * 1000).toLocaleTimeString(Qt.locale(Lingua.regione()), "HH:mm")) : ""
                 titolo: chk.headline
                 sotto: page.r.versions ? Lingua.t("Fedora %1, Plasma %2, kernel %3", page.r.versions.fedora, page.r.versions.plasma, page.r.versions.kernel) : ""
                 Btn { inverso: true; primary: true; text: chk.busy ? Lingua.t("Controllo…") : Lingua.t("Ricontrolla"); enabled: !chk.busy; opacity: enabled ? 1 : 0.45; onClicked: chk.refresh() }
@@ -57,7 +57,7 @@ Item {
                     spacing: 4
                     QQC2.Label {
                         font.pixelSize: 16; font.weight: Font.Bold; color: Theme.text
-                        text: (page.r.changedAt ? Lingua.t("Cosa è cambiato (%1)", new Date(page.r.changedAt * 1000).toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("d MMMM"))) : Lingua.t("Cosa è cambiato"))
+                        text: (page.r.changedAt ? Lingua.t("Cosa è cambiato (%1)", new Date(page.r.changedAt * 1000).toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("d MMMM"))) : Lingua.t("Cosa è cambiato"))
                     }
                     Repeater { model: page.r.changes || []; QQC2.Label { required property string modelData; text: "•  " + modelData } }
                 }

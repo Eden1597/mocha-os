@@ -2,6 +2,40 @@
 
 Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una versione. English: [CHANGELOG.md](CHANGELOG.md).
 
+## 1.4 — 1 gennaio 2027
+
+### Mocha OS in sei lingue
+
+- **Italiano, inglese, spagnolo, tedesco, francese e portoghese brasiliano.** Mocha OS parte nella lingua del sistema, o in inglese se non è una di queste sei.
+- **La lingua si sceglie** nel Benvenuto o in Impostazioni, Sistema. Finestre, isola, menu e widget cambiano subito, senza chiudersi; schermata di blocco, accesso, avvio e programmi di KDE dal prossimo accesso.
+- **Tutto segue la lingua scelta:** finestre, isola, widget, Hover, menu, avvisi, schermata di blocco, schermata di accesso, menu di avvio, accensione e spegnimento.
+- **Hover e Mocha AI** capiscono i comandi scritti in ognuna delle sei lingue. Anche «Detta ovunque» e l'orologio «in parole» le usano.
+- **Date, ore, decimali e misure** sono scritti come si usa nel Paese scelto.
+- **La barra delle finestre** parla la stessa lingua, compresi gli avvisi di «mocha-barra».
+
+### Driver
+
+- **Tre viste:** quelli per il tuo PC, l'elenco di tutti i driver con i filtri, e le alternative della comunità, con che cosa sono, perché esistono e a che cosa stare attenti.
+
+### Installazione
+
+- **Un solo comando:** chi ha già Fedora KDE scarica e installa Mocha OS dal terminale, in sei lingue. L'aspetto di prima viene messo da parte. Lo stesso comando aggiorna chi ha già Mocha OS.
+- **Requisiti nella guida:** minimi e consigliati, con la memoria misurata.
+- **Il Benvenuto** compare già al primo accesso, non dal secondo.
+
+### Pacchetto
+
+- **Le licenze complete** di KDE e Catppuccin sono dentro il pacchetto.
+- **Guida, crediti e diario** ci sono in inglese e in italiano.
+
+### Correzioni
+
+- **Isola:** quando un file ha tante conversioni, i pulsanti vanno su una riga loro e non tagliano più il testo.
+- **Custodia:** il pulsante per riavere un file ora si chiama «Ripristina».
+- **Strumenti:** il pulsante in alto a sinistra apre la Giornata anche nelle altre lingue.
+- **Meteo:** testo e giorni seguono subito la lingua scelta. Prima potevano restare nell'altra fino a mezz'ora.
+- **Check-up:** sui PC con processore AMD non segnala più «mcelog», che serve solo agli Intel.
+
 ## 1.3 — 30 dicembre 2026
 
 ### Dock e barre

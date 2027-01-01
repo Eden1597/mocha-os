@@ -9,7 +9,7 @@ import time
 import urllib.parse
 import urllib.request
 sys.path.append(os.path.expanduser("~/.local/share/mochaglass-lingue"))
-from lingua import LINGUA, nome_giorno, trad  # noqa: E402
+from lingua import LINGUA, di_serie, nome_giorno, trad  # noqa: E402
 
 HOME = os.path.expanduser("~")
 CACHE = os.path.join(HOME, ".cache/mochaglass-widgets/weather.json")
@@ -67,6 +67,19 @@ def icon(code, day=True):
     return (w[1] if day else w[2]) if w else "weather-severe-alert"
 
 
+def nome_del_giorno(data, i):
+    return trad("Oggi") if i == 0 else nome_giorno(dt.date.fromisoformat(data).weekday(), True).capitalize()
+
+
+def nella_lingua(data):
+    """Previsioni salvate quando il PC parlava un'altra lingua: i testi si riscrivono dal codice WMO e dalla data, senza rete."""
+    if "code" not in data or not data.get("dal"):
+        return data
+    dal = dt.date.fromisoformat(data["dal"])
+    return dict(data, text=WMO.get(data["code"], ("—",))[0],
+                days=[dict(g, name=nome_del_giorno((dal + dt.timedelta(days=i)).isoformat(), i)) for i, g in enumerate(data["days"])])
+
+
 def summarize(j):
     cur = j["current"]
     day = bool(cur.get("is_day", 1))
@@ -83,11 +96,11 @@ def summarize(j):
     days = []
     for i, (d, code, hi, lo) in enumerate(zip(j["daily"]["time"], j["daily"]["weather_code"],
                                               j["daily"]["temperature_2m_max"], j["daily"]["temperature_2m_min"])):
-        name = trad("Oggi") if i == 0 else nome_giorno(dt.date.fromisoformat(d).weekday(), True).capitalize()
-        days.append({"name": name, "max": round(hi), "min": round(lo), "icon": icon(code)})
+        days.append({"name": nome_del_giorno(d, i), "max": round(hi), "min": round(lo), "icon": icon(code)})
     code = cur["weather_code"]
     return {"temp": round(cur["temperature_2m"]), "feels": round(cur["apparent_temperature"]),
-            "text": WMO.get(code, ("—",))[0], "icon": icon(code, day), "day": day, "mood": mood(code, day),
+            "text": WMO.get(code, ("—",))[0], "code": code, "dal": (j["daily"]["time"] or [""])[0],
+            "icon": icon(code, day), "day": day, "mood": mood(code, day),
             "humidity": round(cur.get("relative_humidity_2m", 0)), "wind": round(cur.get("wind_speed_10m", 0)),
             "hours": hours, "days": days,
             "sunrise": (j["daily"].get("sunrise") or [""])[0][11:16], "sunset": (j["daily"].get("sunset") or [""])[0][11:16]}
@@ -102,9 +115,9 @@ def forecast_url(lat, lon, units="celsius"):
     return url + ("&temperature_unit=fahrenheit" if units == "fahrenheit" else "")
 
 
-def fetch_json(url):
+def fetch_json(url, timeout=15):
     req = urllib.request.Request(url, headers={"User-Agent": "mochaglass-widgets"})
-    with urllib.request.urlopen(req, timeout=15) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.load(r)
 
 
@@ -125,6 +138,14 @@ def geocode(name, fetch_json=fetch_json):
     return {"name": r["name"], "lat": round(r["latitude"], 2), "lon": round(r["longitude"], 2)}
 
 
+def _scrivi(percorso, testo):
+    """Scrive tutto o niente. Il file provvisorio ha un nome suo: al cambio di lingua scrivono insieme widget e isola."""
+    tmp = "%s.%d.tmp" % (percorso, os.getpid())
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(testo)
+    os.replace(tmp, percorso)
+
+
 def load_config():
     try:
         with open(CONFIG) as fh:
@@ -135,9 +156,7 @@ def load_config():
 
 def save_config(cfg):
     os.makedirs(os.path.dirname(CONFIG), exist_ok=True)
-    with open(CONFIG + ".tmp", "w") as fh:
-        json.dump(cfg, fh, indent=1, ensure_ascii=False)
-    os.replace(CONFIG + ".tmp", CONFIG)
+    _scrivi(CONFIG, json.dumps(cfg, indent=1, ensure_ascii=False))
 
 
 AUTO_MAX_AGE = 30 * 60
@@ -220,7 +239,8 @@ def locate_named():
     if not fix:
         return None
     lat, lon = round(fix[0], 2), round(fix[1], 2)
-    return {"lat": lat, "lon": lon, "name": reverse_lookup(lat, lon) or trad("Qui"), "accuracy": round(fix[2])}
+    return {"lat": lat, "lon": lon, "name": reverse_lookup(lat, lon) or trad("Qui"), "accuracy": round(fix[2]),
+            "lingua": LINGUA}
 
 
 def in_rete(percorsi=("/proc/net/route", "/proc/net/ipv6_route")):
@@ -233,6 +253,33 @@ def in_rete(percorsi=("/proc/net/route", "/proc/net/ipv6_route")):
             return any(r.startswith("0" * 32 + " 00 ") and r.split()[-1] != "lo" for r in fh)
     except (OSError, IndexError):
         return True
+
+
+def _breve(url):
+    return fetch_json(url, 5)
+
+
+def nome_tradotto(w, fetch_json=_breve):
+    """Il nome del posto salvato, nella lingua di adesso («Roma» -> «Rome»). Senza risposta resta com'è e si riprova la volta dopo."""
+    if w.get("lingua") == LINGUA:
+        return
+    w["name"] = di_serie(w["name"], ["Qui"])                 # il segnaposto non ha bisogno della rete
+    if w["name"] == trad("Qui"):
+        w["lingua"] = LINGUA
+    elif "query" not in w:                                   # posizione automatica
+        nome = reverse_lookup(w["lat"], w["lon"], fetch_json)
+        if nome:
+            w.update(name=nome, lingua=LINGUA)
+    else:                                                    # città scelta: la stessa, riconosciuta dalle coordinate
+        try:
+            trovate = fetch_json(geocode_url(w["name"]).replace("count=1", "count=20")).get("results") or []
+        except Exception:
+            return
+        for r in trovate:
+            if abs(r["latitude"] - w["lat"]) < 0.02 and abs(r["longitude"] - w["lon"]) < 0.02:
+                w["name"] = r["name"]
+                break
+        w["lingua"] = LINGUA
 
 
 def location(cfg, coords, tz, now=None, locate=None, rete=in_rete):
@@ -269,6 +316,11 @@ def invecchia(data, at, now):
     return dict(data, days=days, hours=data.get("hours", [])[passate:], stale=True, letto=int(at))
 
 
+def salva_cache(cache, c):
+    os.makedirs(os.path.dirname(cache), exist_ok=True)
+    _scrivi(cache, json.dumps(c))
+
+
 def get(lat, lon, cache=CACHE, fetch=fetch, now=None, units="celsius"):
     now = time.time() if now is None else now
     try:
@@ -276,8 +328,13 @@ def get(lat, lon, cache=CACHE, fetch=fetch, now=None, units="celsius"):
             c = json.load(fh)
     except (OSError, ValueError):
         c = None
-    # v=2: 12 ore, 7 giorni, pioggia e alba/tramonto (una cache vecchia si rifa')
-    if c and c.get("v") == 2 and now - c["at"] < MAX_AGE and c.get("pos") == [lat, lon] and c.get("units", "celsius") == units:
+    # v=3: testi riscrivibili in un'altra lingua (una cache vecchia si rifa')
+    if c and c.get("lingua") != LINGUA:
+        c["data"] = nella_lingua(c["data"])
+        if c.get("v") == 3:                                  # anche per chi legge il file da sé: l'isola
+            c["lingua"] = LINGUA
+            salva_cache(cache, c)
+    if c and c.get("v") == 3 and now - c["at"] < MAX_AGE and c.get("pos") == [lat, lon] and c.get("units", "celsius") == units:
         return c["data"]
     try:
         data = summarize(fetch(lat, lon, units))
@@ -287,12 +344,8 @@ def get(lat, lon, cache=CACHE, fetch=fetch, now=None, units="celsius"):
             if vecchie:
                 return vecchie
         return {"error": trad("Meteo non raggiungibile")}
-    os.makedirs(os.path.dirname(cache), exist_ok=True)
-    with open(cache + ".tmp", "w") as fh:
-        json.dump({"v": 2, "at": now, "pos": [lat, lon], "units": units, "data": data}, fh)
-    os.replace(cache + ".tmp", cache)
+    salva_cache(cache, {"v": 3, "at": now, "pos": [lat, lon], "units": units, "lingua": LINGUA, "data": data})
     return data
-
 
 def coords():
     sys.path.insert(0, os.path.join(HOME, ".local/share/mochaglass-accent"))
@@ -321,7 +374,7 @@ def set_city(name):
         return "ok: " + cfg["where"]["name"]
     exact = parse_place(name)
     if exact:
-        cfg["where"] = dict(exact, query=name.strip())
+        cfg["where"] = dict(exact, query=name.strip(), lingua=LINGUA)
         save_config(cfg)
         return "ok: " + exact["name"]
     try:
@@ -330,7 +383,7 @@ def set_city(name):
         return trad("errore: meteo non raggiungibile, riprova")
     if not w:
         return trad("errore: città non trovata")
-    cfg["where"] = dict(w, query=name.strip())
+    cfg["where"] = dict(w, query=name.strip(), lingua=LINGUA)
     save_config(cfg)
     return "ok: " + w["name"]
 
@@ -362,9 +415,7 @@ def lock_snapshot(w, path=LOCK_JS, now=None):
     snap["at"] = int((now if now is not None else time.time()) * 1000)
     text = ".pragma library\n// scritto dal widget meteo Mocha OS per la vista a riposo della lockscreen\nvar w = %s;\n" % (
         json.dumps(snap, ensure_ascii=False))
-    with open(path + ".tmp", "w", encoding="utf-8") as fh:
-        fh.write(text)
-    os.replace(path + ".tmp", path)
+    _scrivi(path, text)
     return True
 
 
@@ -384,9 +435,13 @@ if __name__ == "__main__":
         print(set_units(sys.argv[2] if len(sys.argv) > 2 else "celsius"))
     else:
         cfg = load_config()
-        before = json.dumps(cfg.get("auto"), sort_keys=True)
+        posti = lambda: json.dumps([cfg.get("auto"), cfg.get("where")], sort_keys=True)
+        before = posti()
+        for w in (cfg.get("auto") if cfg.get("mode") == "auto" else None, cfg.get("where")):
+            if w and in_rete():
+                nome_tradotto(w)
         lat, lon, name = location(cfg, coords, tzname())
-        if json.dumps(cfg.get("auto"), sort_keys=True) != before:
+        if posti() != before:
             save_config(cfg)
         out = dict(get(lat, lon, units=cfg.get("units", "celsius")), place=name)
         print(json.dumps(out, ensure_ascii=False))

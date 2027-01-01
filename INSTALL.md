@@ -2,37 +2,73 @@
 
 *[Italiano](INSTALL.it.md)*
 
-You need **Fedora 45** and **KDE Plasma 6.8**. There is no ISO to download yet.
+If you already have Fedora KDE you install Mocha OS with one command. The same command updates an existing Mocha OS.
 
-If you already have Mocha OS you update with one file and one command, without reinstalling: both are on the page of each [version](https://github.com/Eden1597/mocha-os/releases).
+## What PC you need
 
-## With the RPM package
+| | Minimum | Recommended |
+|---|---|---|
+| **System** | 64-bit Fedora 45 KDE (x86_64), Plasma 6.8 | the same, up to date |
+| **Processor** | 2 cores, 2 GHz | 4 cores, 2 GHz |
+| **Memory** | 4 GB | 8 GB |
+| **Disk** | 5 GB free to add Mocha OS to Fedora, 20 GB to install everything from the ISO | 40 GB, to leave room for apps and files |
+| **Intel graphics** | 5th generation Core (Broadwell, 2014) | same as the minimum |
+| **AMD graphics** | Radeon HD 7750 (GCN, 2012) | same as the minimum |
+| **NVIDIA graphics** | GeForce GTX 745 or 750 (Maxwell, 2014) | GeForce GTX 1650 or RTX 2060 and later (Turing) |
+| **Windows games** | Vulkan 1.4, with Mesa 25.1 or NVIDIA 575.51.02 | same as the minimum |
+| **Screen** | 1024 × 768 | 1920 × 1080 |
 
-The packages are not published yet: first you [build](#building-the-packages) them, then you install them from the repository folder.
+Computers with an ARM processor (Apple M1 and later, Snapdragon) are not supported.
+
+### Measured memory
+
+Mocha OS 1.4 in a virtual machine with 4 cores. "In use" means Firefox with five pages, the file manager, a text editor, Settings and the music player open together.
+
+| PC memory | Used at rest | Used in use | Moved to swap, in use | Apps closed for lack of memory |
+|---|---|---|---|---|
+| 8 GB | 1832 MB | 3114 MB | 0 MB | none |
+| 4 GB | 1829 MB | 3027 MB | 10 MB | none |
+| 3 GB | 1803 MB | 2334 MB | 1013 MB | none |
+| 2 GB | 1409 MB | 1713 MB | 1699 MB | none |
+
+With 3 GB or less the system starts, but it keeps moving data out of memory: that is why the minimum is 4 GB. With 2 cores and 4 GB the memory used is the same (3041 MB in use).
+
+Fedora with KDE and Mocha OS take 7.4 GB on disk after the first sign-ins. Mocha OS alone adds 0.5.
+
+### Where these numbers come from
+
+- **Measured in a virtual machine:** memory and disk space.
+- **From the official Fedora 45 requirements:** processor and minimum screen. The recommended screen is the first common size where every Mocha OS window opens at full size (the largest is 1320 × 880).
+- **From the list of cards the drivers support** (Mesa, NVIDIA and DXVK): graphics and Vulkan.
+- **Our choice:** the recommended 40 GB.
+- **Tested on a real PC:** just one, with a Ryzen 7 8745HS, a Radeon 780M and 16 GB. We have not tested the older cards in the table yet.
+
+## On a Fedora you already use
+
+You need **Fedora 45 with KDE Plasma**. Open the terminal, paste this command and press Enter:
 
 ```bash
-sudo dnf install ./build/RPMS/noarch/mocha-os-1.3-1.fc45.noarch.rpm ./build/RPMS/noarch/mocha-os-login-1.3-1.fc45.noarch.rpm
+bash <(curl -fsSL https://raw.githubusercontent.com/Eden1597/mocha-os/main/installa.sh)
 ```
 
-Then log out and back in: at the first sign-in `mochaos-aggiorna` copies Mocha OS into your home folder
-(`~/.local/share/mochaglass-*`) and turns on its services.
+Before changing anything it says what it will do and asks you to confirm. Then it downloads Mocha OS, checks that the file is the right one and asks for your password. When it is done, restart the PC.
 
-If Plasma already has a look of its own, it stays. To get Mocha OS's bar, widgets and colors (it saves a copy of yours first):
+- **Your files and apps stay.**
+- **The desktop gets the Mocha OS look** from the first sign-in. A copy of the previous one stays in `~/.local/state/mochaos/aspetto-precedente/prima-di-mocha`.
+- **Your keyboard shortcuts stay**, except the ones Mocha OS needs.
+- **Two software sources are added** from outside Fedora, on Copr: Darkly, the window style, and Panel Colorizer, the glass of the bars.
 
-```bash
-mochaos-aggiorna --inizio
-```
+To keep the look you have, add `--keep-look` at the end of the command. You can switch to the Mocha OS one later with `mochaos-aggiorna --inizio`.
 
-- **`mocha-os`**: all of Mocha OS. The code lives in the home folder because its parts write the colors, themes and presets they generate there. The package keeps a reference copy in `/usr/share/mochaos/payload`.
-- **`mocha-os-login`** (optional): the sign-in screen that looks like the lock screen. It follows the first user's lock screen by itself.
+If you want to read the script before running it, here it is: [installa.sh](installa.sh).
 
 ### Language
 
-Mocha OS speaks Italian, English, Spanish, German, French and Brazilian Portuguese. It starts in the system language, or in English if that is not one of the six. You choose it in the Welcome window or in Settings › System; it applies from the next sign-in.
+Mocha OS speaks Italian, English, Spanish, German, French and Brazilian Portuguese. It starts in the system language, or in English if that is not one of the six. You choose it in the Welcome window or in Settings › System: Mocha OS changes right away, the rest of the system at the next sign-in.
 
 ### Updates
 
-With a new package (`sudo dnf upgrade`, or from the Store and the updates widget if it comes from a Copr repository), `mochaos-aggiorna` brings the new version into the home folder:
+To move to a new version, run the installation command again. Then, at the first sign-in, `mochaos-aggiorna` brings the new version into the home folder:
 
 | The file in the home folder… | What happens |
 |---|---|
@@ -78,7 +114,7 @@ If the red line is different, do not use this fix.
 
 ### Uninstalling
 
-`sudo dnf remove mocha-os mocha-os-login` removes the system part. The files in the home folder stay: they belong to the user.
+`sudo dnf remove mocha-os mocha-os-login mocha-testata` removes the system part. The files in the home folder stay: they belong to the user.
 
 ## Building the packages
 
@@ -93,7 +129,7 @@ The version is the latest one in CHANGELOG.it.md. The packages end up in `build/
 
 The scripts in `setup/` (with `sudo`, to be read first) turn on the protections in "Security and network" and other system settings.
 
-**Performance** (already included in the ISO): `sudo bash ~/.local/share/mochaglass-fixes/sistema/installa-sistema.sh` turns on zram compressed memory, a suitable disk scheduler, NTSYNC and GameMode, and the fast sched_ext scheduler used by Game mode.
+**Performance**: `sudo bash ~/.local/share/mochaglass-fixes/giro-prestazioni-utility.sh` tunes the compressed memory and installs the fast sched_ext scheduler used by Game mode.
 
 ## What is still experimental
 

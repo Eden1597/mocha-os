@@ -63,8 +63,8 @@ class Costruttore:
     def cursore(self, ident, titolo, sotto, valore, minimo, massimo, passo, fai, unita="", **k):
         return self._riga("cursore", ident, titolo, sotto, fai, valore=valore, min=minimo, max=massimo, passo=passo, unita=unita, **k)
 
-    def testo(self, ident, titolo, sotto, valore, fai, esempio="", segreto=False, bottone=trad("Salva"), **k):
-        return self._riga("testo", ident, titolo, sotto, fai, valore=valore or "", esempio=esempio, segreto=segreto, bottone=bottone, **k)
+    def testo(self, ident, titolo, sotto, valore, fai, esempio="", segreto=False, bottone="", **k):
+        return self._riga("testo", ident, titolo, sotto, fai, valore=valore or "", esempio=esempio, segreto=segreto, bottone=bottone or trad("Salva"), **k)
 
     def info(self, titolo, valore, sotto="", **k):
         return self._riga("info", "", titolo, sotto, None, valore=str(valore), **k)

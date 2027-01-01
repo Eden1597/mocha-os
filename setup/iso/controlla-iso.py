@@ -238,7 +238,7 @@ def main():
         ("mancano i menu di avvio", all(os.path.exists(os.path.join(QUI, "grub/grub2-%s.cfg" % g)) for g in ("efi", "bios"))),
     ) if not buono], "installatore e menu di avvio")
     if "--veloce" not in a:
-        nomi = [p for p in pacchetti_ks() if not p.startswith("mocha-os")]
+        nomi = [p for p in pacchetti_ks() if not p.startswith(("mocha-os", "mocha-testata"))]      # questi li costruiamo noi
         r = sh("dnf", "-q", "repoquery", "--available", "--qf", "%{name}\n", *nomi)
         trovati = set(r.stdout.split())
         esito(["pacchetto inesistente: " + p for p in nomi if p not in trovati] if trovati else ["dnf non risponde: " + r.stderr[-200:]],

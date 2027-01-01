@@ -158,12 +158,13 @@ def write_accent_env(mode, color=None, path=ACCENT_ENV):
 class Api(Pagine):
     stateChanged = Signal()
     resultsChanged = Signal()
+    categoriesChanged = Signal()                # la lingua è cambiata
     _bg = Signal(str, object)
 
     def __init__(self, start=""):
         super().__init__()
         sys.path.insert(0, MODES_DIR)
-        self._cats = [dict(c, items=available(c["items"])) for c in CATEGORIES]
+        self._cats, self._cercato = self._categorie(), ""
         self._state = {}
         self._results = []
         # pagina sconosciuta: si apre la home, non una finestra vuota
@@ -172,7 +173,20 @@ class Api(Pagine):
         self.refresh()
 
     # ---- dati per il QML ----
-    @Property(str, constant=True)
+    @staticmethod
+    def _categorie():
+        return [dict(c, items=available(c["items"])) for c in CATEGORIES]
+
+    def lingua_cambiata(self):
+        """Nomi, pagina aperta e stato del PC nella lingua nuova, con la finestra dov'è."""
+        self._cats = self._categorie()
+        self.categoriesChanged.emit()
+        if self._cercato:
+            self.find(self._cercato)
+        self.riscrivi()
+        self.refresh()
+
+    @Property(str, notify=categoriesChanged)
     def categories(self):
         return json.dumps(self._cats, ensure_ascii=False)
 
@@ -195,6 +209,7 @@ class Api(Pagine):
 
     @Slot(str)
     def find(self, q):
+        self._cercato = q
         self._results = search(q, self._cats)
         self.resultsChanged.emit()
 

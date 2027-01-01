@@ -4,6 +4,7 @@
   mt.py driver --controlla   controllo silenzioso (all'accesso): avvisa solo se manca qualcosa d'importante
   mt.py driver --elenco      stampa i dispositivi e i consigli (prova)
   mt.py driver --cerca TESTO stampa i risultati della ricerca (prova)
+  mt.py driver --catalogo    conta tutti i driver disponibili, per fonte e categoria (prova)
 
 I risultati sono divisi per tipo:
   funziona   il dispositivo ha già il suo driver
@@ -12,6 +13,10 @@ I risultati sono divisi per tipo:
   firmware   aggiornamenti firmware dei produttori (LVFS, fwupd)
   comunita   repository della comunità (Terra, Copr): non verificati da Fedora
   app        programmi per configurare il dispositivo
+  kernel     driver già dentro il sistema: si attivano da soli quando colleghi il dispositivo
+
+La finestra ha tre viste: i dispositivi di questo PC, il catalogo di tutti i driver (anche delle fonti non ancora
+attive) e le alternative della comunità, che dicono che cosa sono, perché sono nate e a che cosa stare attenti.
 """
 import glob
 import json
@@ -34,19 +39,21 @@ RELEASE = subprocess.run(["rpm", "-E", "%fedora"], capture_output=True, text=Tru
 
 TIPI = [("funziona", trad("Funziona già")), ("ufficiale", trad("Driver ufficiali Fedora")), ("rpmfusion", trad("Driver RPM Fusion")),
         ("firmware", trad("Aggiornamenti firmware")), ("comunita", trad("Driver della comunità (non verificati)")),
-        ("app", trad("App di configurazione"))]
+        ("app", trad("App di configurazione")), ("kernel", trad("Già inclusi nel sistema"))]
 
 # --------------------------------------------------------------------------- fonti
 FONTI = {
     "rpmfusion-free": {
         "nome": "RPM Fusion Free", "repo": "rpmfusion-free",
+        "elenco": ["https://download1.rpmfusion.org/free/fedora/%s/Everything/$basearch/os/", "https://download1.rpmfusion.org/free/fedora/updates/$releasever/$basearch/"],
         "attiva": "dnf install -y https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-%s.noarch.rpm" % RELEASE},
     "rpmfusion-nonfree": {
         "nome": "RPM Fusion Nonfree", "repo": "rpmfusion-nonfree",
+        "elenco": ["https://download1.rpmfusion.org/nonfree/fedora/%s/Everything/$basearch/os/", "https://download1.rpmfusion.org/nonfree/fedora/updates/$releasever/$basearch/"],
         "attiva": "dnf install -y https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-%s.noarch.rpm "
                   "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-%s.noarch.rpm" % (RELEASE, RELEASE)},
     "terra": {
-        "nome": "Terra (Fyra Labs)", "repo": "terra",
+        "nome": "Terra (Fyra Labs)", "repo": "terra", "elenco": ["https://repos.fyralabs.com/terra$releasever"],
         "attiva": "dnf install -y --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release\n"
                   # Terra divide Darkly in pacchetti diversi da quelli in uso: senza questo si bloccano tutti gli aggiornamenti
                   "dnf5 config-manager setopt 'terra.excludepkgs=darkly*'"},
@@ -103,10 +110,16 @@ REGOLE = [
     {"id": "xone", "titolo": trad("Adattatore wireless Xbox (dongle)"), "tipo": "comunita", "fonte": "terra",
      "pacchetti": ["akmod-xone", "xone-firmware"], "quando": {"usb": ["045e:02e6", "045e:02fe", "045e:02f9", "045e:091e"]},
      "parole": ["xbox wireless adapter", "dongle xbox", "adattatore xbox", "xone"],
-     "spiega": trad("Il driver per il dongle USB dei controller Xbox, che Linux da solo non riconosce.")},
+     "spiega": trad("Il driver per il dongle USB dei controller Xbox, che Linux da solo non riconosce."),
+     "perche": trad("Il driver incluso in Linux (xpad) non gestisce il ricevitore wireless e non conosce tutti gli accessori Xbox One e Series. Un gruppo di appassionati ne ha scritto uno che segue il protocollo di Microsoft."),
+     "attenzione": trad("Spegne il driver xpad: i controller Xbox 360 smettono di funzionare finché non aggiungi il pacchetto xpad-noone."),
+     "link": "https://github.com/dlundqvist/xone"},
     {"id": "xpadneo", "titolo": trad("Controller Xbox via Bluetooth"), "tipo": "comunita", "fonte": "terra",
      "pacchetti": ["akmod-xpadneo"], "quando": {}, "parole": ["xbox bluetooth", "xbox series", "xbox one", "xpadneo"],
-     "spiega": trad("Vibrazione, batteria e tasti corretti per i controller Xbox collegati in Bluetooth.")},
+     "spiega": trad("Vibrazione, batteria e tasti corretti per i controller Xbox collegati in Bluetooth."),
+     "perche": trad("Il driver incluso segue i controller Xbox soprattutto via cavo. Questo è nato come progetto universitario per farli funzionare bene in Bluetooth, grilletti che vibrano compresi."),
+     "attenzione": trad("Serve solo in Bluetooth. I controller Series X e S vogliono un Bluetooth con BLE e possono avere ritardi."),
+     "link": "https://github.com/atar-axis/xpadneo"},
     {"id": "solaar", "titolo": trad("Solaar: ricevitori e periferiche Logitech"), "tipo": "app", "pacchetti": ["solaar"],
      "quando": {"usb": ["046d:c52b", "046d:c534", "046d:c539", "046d:c547", "046d:c548", "046d:c53f"]},
      "parole": ["logitech", "unifying", "bolt", "mx master", "mx keys", "lightspeed"],
@@ -116,21 +129,33 @@ REGOLE = [
      "spiega": trad("DPI, tasti e luci dei mouse da gioco (Logitech G, SteelSeries, Roccat…).")},
     {"id": "openrazer", "titolo": trad("OpenRazer: periferiche Razer"), "tipo": "comunita", "fonte": "terra",
      "pacchetti": ["openrazer-meta"], "quando": {"usb": ["1532"]}, "parole": ["razer", "chroma", "deathadder", "blackwidow"],
-     "spiega": trad("Luci, DPI e batteria delle periferiche Razer.")},
+     "spiega": trad("Luci, DPI e batteria delle periferiche Razer."),
+     "perche": trad("Razer pubblica il suo programma solo per Windows e Mac. Gli appassionati hanno ricostruito il modo in cui parlano le periferiche, per regolarle anche da Linux."),
+     "attenzione": trad("Mouse e tastiera funzionano anche senza: serve per luci, DPI e batteria. I modelli appena usciti possono mancare."),
+     "link": "https://openrazer.github.io"},
     {"id": "openrgb", "titolo": trad("OpenRGB: luci RGB"), "tipo": "app", "pacchetti": ["openrgb"], "quando": {},
      "parole": ["rgb", "led", "corsair", "aura", "asus rgb", "luci"], "spiega": trad("Controlla le luci di tastiere, ventole e schede madri.")},
-    {"id": "volanti", "titolo": trad("Volanti Logitech e Thrustmaster"), "tipo": "comunita", "fonte": "terra",
-     "pacchetti": ["oversteer", "akmod-new-lg4ff"], "quando": {"usb": ["046d:c24f", "046d:c260", "046d:c266", "046d:c262", "044f"]},
-     "parole": ["volante", "wheel", "g29", "g920", "g923", "thrustmaster", "fanatec", "pedaliera"],
-     "spiega": trad("Force feedback completo e regolazione di rotazione e pedali.")},
+    {"id": "volanti", "titolo": trad("Volanti Logitech (new-lg4ff)"), "tipo": "comunita", "fonte": "terra",
+     "pacchetti": ["oversteer", "akmod-new-lg4ff"], "quando": {"usb": ["046d:c24f", "046d:c260", "046d:c266", "046d:c267", "046d:c29b", "046d:c299", "046d:c29a", "046d:c298"]},
+     "parole": ["volante", "wheel", "g25", "g27", "g29", "g923", "driving force", "pedaliera"],
+     "spiega": trad("Force feedback completo e regolazione di rotazione e pedali."),
+     "perche": trad("Il driver incluso riproduce solo la forza costante. Questo aggiunge quasi tutti gli altri effetti, come molle, attriti e vibrazioni, che molti simulatori usano."),
+     "attenzione": trad("È sperimentale. Non serve al G920 e al G923 per Xbox, che usano già il driver incluso."),
+     "link": "https://github.com/berarma/new-lg4ff"},
     {"id": "hplip", "titolo": trad("Stampanti e scanner HP"), "tipo": "ufficiale", "pacchetti": ["hplip", "hplip-gui"],
      "quando": {"usb": ["03f0"]}, "parole": ["hp", "deskjet", "laserjet", "officejet", "envy", "stampante hp"],
      "spiega": trad("Driver completi e strumenti HP (livelli d'inchiostro, scanner).")},
     {"id": "brother", "titolo": trad("Stampanti laser Brother"), "tipo": "ufficiale", "pacchetti": ["printer-driver-brlaser"],
-     "quando": {"usb": ["04f9"]}, "parole": ["brother", "hl-", "dcp-", "mfc-"], "spiega": trad("Driver libero per molte laser Brother.")},
+     "quando": {"usb": ["04f9"]}, "parole": ["brother", "hl-", "dcp-", "mfc-"], "spiega": trad("Driver libero per molte laser Brother."),
+     "perche": trad("Molte laser Brother economiche non capiscono i linguaggi di stampa comuni, e i driver aperti che c'erano non bastavano. Questo è stato scritto per loro e arriva con gli aggiornamenti di Fedora."),
+     "attenzione": trad("Copre molte laser in bianco e nero, non tutti i modelli. Scanner e fax restano fuori."),
+     "link": "https://github.com/pdewacht/brlaser"},
     {"id": "gutenprint", "titolo": trad("Stampanti Canon, Epson e altre"), "tipo": "ufficiale", "pacchetti": ["gutenprint-cups"],
      "quando": {"usb": ["04a9", "04b8"]}, "parole": ["canon", "epson", "pixma", "ecotank", "stampante", "printer"],
-     "spiega": trad("Centinaia di stampanti a getto d'inchiostro. Molte stampanti recenti funzionano anche senza driver (IPP Everywhere).")},
+     "spiega": trad("Centinaia di stampanti a getto d'inchiostro. Molte stampanti recenti funzionano anche senza driver (IPP Everywhere)."),
+     "perche": trad("Molti produttori non facevano driver per Linux, o stampavano male le foto. Gutenprint è nato per avere stampe di qualità su centinaia di modelli."),
+     "attenzione": trad("Se la stampante è recente, prova prima senza: spesso funziona già da sola."),
+     "link": "https://gimp-print.sourceforge.io"},
     {"id": "scanner", "titolo": trad("Scanner"), "tipo": "ufficiale", "pacchetti": ["sane-backends", "skanpage"], "quando": {"categoria": trad("Scanner")},
      "parole": ["scanner", "scansione", "scansionare"], "spiega": trad("Driver degli scanner e Skanpage per acquisire documenti.")},
     {"id": "impronte", "titolo": trad("Lettore di impronte"), "tipo": "ufficiale", "pacchetti": ["fprintd", "fprintd-pam"],
@@ -141,6 +166,91 @@ REGOLE = [
      "spiega": trad("Permette a OBS e alle app del telefono di comparire come webcam.")},
     {"id": "input-remapper", "titolo": trad("Input Remapper: tasti personalizzati"), "tipo": "app", "pacchetti": ["input-remapper"], "quando": {},
      "parole": ["rimappare", "remap", "macro", "tasti personalizzati"], "spiega": trad("Cambia la funzione di tasti di mouse, tastiere e controller.")},
+]
+
+# --------------------------------------------------------------------------- alternative della comunità
+# Driver che qualcuno ha scritto al posto di quello incluso o di quello del produttore. Stessi campi delle regole, più:
+# perche     perché esiste: che cosa mancava
+# attenzione che cosa può andare storto
+# link       la pagina del progetto
+# verifica   si può installare solo se il pacchetto si trova davvero in una fonte; altrimenti resta la pagina
+# Non entrano nei consigli automatici: si vedono sotto al dispositivo e nella loro vista.
+ALTERNATIVE = [
+    {"id": "alt-nvk", "titolo": trad("Nouveau e NVK: driver NVIDIA libero"), "tipo": "ufficiale", "categoria": trad("Scheda video"),
+     "pacchetti": ["mesa-vulkan-drivers"], "quando": {"pci": "10de", "classe": "03"}, "parole": ["nvidia", "geforce", "nouveau", "nvk"],
+     "spiega": trad("Il driver aperto per le schede NVIDIA, già incluso in Fedora: lo usi finché non installi quello ufficiale."),
+     "perche": trad("Quello di NVIDIA è chiuso e va ricostruito a ogni aggiornamento del sistema. Questo lo sviluppa la comunità dentro Linux, quindi funziona da subito e non si rompe con gli aggiornamenti."),
+     "attenzione": trad("Nei giochi è più lento di quello ufficiale e non ha CUDA."), "link": "https://docs.mesa3d.org/drivers/nvk.html"},
+    {"id": "alt-mesa-git", "titolo": trad("Mesa in anteprima (mesa-git)"), "tipo": "comunita", "categoria": trad("Scheda video"),
+     "pacchetti": [], "quando": {"pci": ["1002", "8086"], "classe": "03"}, "parole": ["mesa", "radeon", "amd", "intel"],
+     "spiega": trad("La versione in sviluppo dei driver grafici AMD e Intel, ricostruita a ogni modifica da un volontario."),
+     "perche": trad("Serve a chi ha una scheda appena uscita, o un gioco corretto da poco, e non vuole aspettare la versione stabile."),
+     "attenzione": trad("Sostituisce la grafica di tutto il sistema: se una versione è difettosa, lo schermo può restare nero. Per questo non lo installo io."),
+     "link": "https://copr.fedorainfracloud.org/coprs/xxmitsu/mesa-git/"},
+    {"id": "alt-lact", "titolo": trad("LACT: regola la scheda video"), "tipo": "comunita", "fonte": "terra", "categoria": trad("Scheda video"),
+     "pacchetti": ["lact"], "verifica": True, "quando": {"pci": ["1002", "10de"], "classe": "03"}, "parole": ["radeon", "amd", "nvidia", "ventole", "overclock", "lact"],
+     "spiega": trad("Un pannello per ventole, consumi e frequenze della scheda video."),
+     "perche": trad("Il pannello di AMD esiste solo per Windows. Le regolazioni però ci sono anche nel driver di Linux: mancava una finestra per usarle."),
+     "attenzione": trad("Alzare frequenze e tensioni può bloccare il PC. Ventole e consumi si toccano con meno rischi."), "link": "https://github.com/ilya-zlobintsev/LACT"},
+    {"id": "alt-tmff2", "titolo": trad("Volanti Thrustmaster (hid-tmff2)"), "tipo": "comunita", "fonte": "terra", "categoria": trad("Controller"),
+     "pacchetti": ["akmod-hid-tmff2"], "verifica": True, "quando": {"usb": ["044f:b66e", "044f:b66d", "044f:b66f", "044f:b696", "044f:b669"]},
+     "parole": ["thrustmaster", "t300", "t248", "volante", "wheel"],
+     "spiega": trad("Force feedback per i volanti T300RS e T248. Altri modelli, come TX e T128, sono in prova."),
+     "perche": trad("Thrustmaster non fa driver per Linux e quello incluso non muove questi volanti."),
+     "attenzione": trad("Il volante deve avere il firmware 31 o più nuovo, che si aggiorna solo da Windows."), "link": "https://github.com/Kimplul/hid-tmff2"},
+    {"id": "alt-fanatec", "titolo": trad("Volanti Fanatec (hid-fanatecff)"), "tipo": "comunita", "fonte": "terra", "categoria": trad("Controller"),
+     "pacchetti": ["akmod-hid-fanatecff"], "verifica": True, "quando": {"usb": ["0eb7"]}, "parole": ["fanatec", "csl", "podium", "volante", "wheel"],
+     "spiega": trad("Force feedback, luci e display delle basi Fanatec, come CSL Elite e CSL DD."),
+     "perche": trad("Fanatec non fa un driver per Linux: lo hanno scritto i giocatori di simulatori."),
+     "attenzione": trad("La base deve essere in modalità PC. Le basi Podium e ClubSport sono ancora in prova."), "link": "https://github.com/gotzl/hid-fanatecff"},
+    {"id": "alt-joycond", "titolo": trad("joycond: Joy-Con in coppia"), "tipo": "comunita", "fonte": "terra", "categoria": trad("Controller"),
+     "pacchetti": ["joycond"], "verifica": True, "quando": {"usb": ["057e:2009", "057e:2006", "057e:2007", "057e:200e"]},
+     "parole": ["joycon", "joy-con", "nintendo", "switch"],
+     "spiega": trad("Unisce due Joy-Con in un solo controller, oppure li tiene separati."),
+     "perche": trad("Il driver incluso vede ogni Joy-Con come un controller a parte: mancava chi li mettesse insieme."),
+     "attenzione": trad("Con Steam spesso non serve: li unisce già da solo."), "link": "https://github.com/DanielOgorchock/joycond"},
+    {"id": "alt-otd", "titolo": trad("OpenTabletDriver: tavolette grafiche"), "tipo": "comunita", "fonte": "terra", "categoria": trad("Tastiere e mouse"),
+     "pacchetti": ["opentabletdriver"], "verifica": True, "quando": {"usb": ["256c", "28bd", "056a", "5543"]},
+     "parole": ["tavoletta", "tablet", "huion", "xp-pen", "xppen", "wacom", "gaomon"],
+     "spiega": trad("Un solo programma per tavolette di molte marche, con area attiva, pressione e tasti regolabili."),
+     "perche": trad("Ogni marca ha il suo programma, spesso solo per Windows, e quello incluso in Linux ha poche regolazioni."),
+     "attenzione": trad("Prende il posto del driver incluso: se la tavoletta va già bene, non ti serve."), "link": "https://opentabletdriver.net"},
+    {"id": "alt-logiops", "titolo": trad("LogiOps: mouse Logitech MX"), "tipo": "app", "categoria": trad("Tastiere e mouse"),
+     "pacchetti": ["logiops"], "verifica": True, "quando": {"usb": ["046d:c52b", "046d:c548"]}, "parole": ["logitech", "mx master", "logiops"],
+     "spiega": trad("Gesti, rotella e tasti dei mouse MX, scritti in un file di configurazione."),
+     "perche": trad("Logi Options+ esiste solo per Windows e Mac. Questo fa le stesse cose da Linux."),
+     "attenzione": trad("Non ha una finestra: si regola scrivendo un file. Se non ti va, usa Solaar."), "link": "https://github.com/PixlOne/logiops"},
+    {"id": "alt-ckb", "titolo": trad("ckb-next: tastiere e mouse Corsair"), "tipo": "app", "categoria": trad("Tastiere e mouse"),
+     "pacchetti": ["ckb-next"], "verifica": True, "quando": {"usb": ["1b1c"]}, "parole": ["corsair", "icue", "k70", "k95"],
+     "spiega": trad("Luci, macro e profili delle periferiche Corsair."),
+     "perche": trad("Il programma di Corsair, iCUE, esiste solo per Windows e Mac."),
+     "attenzione": trad("I modelli più recenti possono non comparire."), "link": "https://github.com/ckb-next/ckb-next"},
+    {"id": "alt-rtl8821cu", "titolo": trad("Wi-Fi USB Realtek 8821CU"), "tipo": "comunita", "fonte": "terra", "categoria": "Wi-Fi",
+     "pacchetti": ["akmod-rtl8821cu"], "verifica": True, "quando": {"usb": ["0bda:c811", "0bda:c820", "0bda:c821", "0bda:b820", "0bda:c82b"]},
+     "parole": ["realtek", "rtl8821", "rtl8811", "8821cu", "8811cu"],
+     "spiega": trad("Il driver di Realtek per gli adattatori Wi-Fi con chip 8811CU e 8821CU, tenuto in vita dalla comunità."),
+     "perche": trad("Per anni Linux non ha avuto un driver per questi chip, e Realtek non aggiorna il suo per i sistemi nuovi."),
+     "attenzione": trad("Oggi quello incluso di solito basta: provalo solo se la connessione cade o è molto lenta."), "link": "https://github.com/morrownr/8821cu-20210916"},
+    {"id": "alt-facetimehd", "titolo": trad("Webcam dei MacBook (facetimehd)"), "tipo": "comunita", "categoria": "Webcam",
+     "pacchetti": ["akmod-facetimehd", "facetimehd-firmware"], "copr": "mulderje/facetimehd-kmod", "verifica": True, "quando": {"pci": "14e4:1570"}, "parole": ["facetime", "macbook", "webcam mac"],
+     "spiega": trad("Fa funzionare la webcam FaceTime HD dei MacBook con processore Intel."),
+     "perche": trad("Apple non ha mai pubblicato le specifiche di questa webcam: il driver è stato ricostruito studiando quello del Mac."),
+     "attenzione": trad("Installa anche il firmware di Apple. La sospensione può dare problemi."), "link": "https://github.com/patjak/facetimehd"},
+    {"id": "alt-validity", "titolo": trad("Impronte Validity e Synaptics (python-validity)"), "tipo": "comunita", "categoria": trad("Altro"),
+     "pacchetti": [], "quando": {"usb": ["138a:0090", "138a:0097", "138a:009d", "06cb:009a"]}, "parole": ["impronta", "impronte", "fingerprint", "validity", "synaptics", "thinkpad"],
+     "spiega": trad("Fa funzionare i lettori di impronte di alcuni ThinkPad, come il T480."),
+     "perche": trad("Il produttore non ha mai fatto un driver per Linux: questo è stato ricostruito osservando quello di Windows."),
+     "attenzione": trad("È un prototipo e prende il posto del servizio impronte di Fedora: i passaggi sono sulla pagina."), "link": "https://github.com/uunicorn/python-validity"},
+    {"id": "alt-displaylink", "titolo": trad("DisplayLink: schermi e dock via USB"), "tipo": "comunita", "categoria": trad("Scheda video"),
+     "pacchetti": [], "quando": {"usb": ["17e9"]}, "parole": ["displaylink", "dock", "docking", "schermo usb", "evdi"],
+     "spiega": trad("Accende gli schermi collegati a dock e adattatori USB con chip DisplayLink."),
+     "perche": trad("Il produttore prepara il driver solo per Ubuntu: la comunità lo riconfeziona per Fedora."),
+     "attenzione": trad("Contiene una parte chiusa del produttore e dopo un aggiornamento del sistema può fermarsi per qualche giorno."), "link": "https://github.com/displaylink-rpm/displaylink-rpm"},
+    {"id": "alt-zenpower", "titolo": trad("zenpower: sensori dei processori Ryzen"), "tipo": "comunita", "fonte": "terra", "categoria": trad("Sensori"),
+     "pacchetti": ["akmod-zenpower3"], "verifica": True, "quando": {}, "parole": ["ryzen", "zenpower", "temperatura", "sensori"],
+     "spiega": trad("Mostra temperatura, tensione e consumo dei processori AMD Ryzen."),
+     "perche": trad("Il driver incluso (k10temp) dice solo la temperatura: chi regola il PC voleva anche tensioni e consumi."),
+     "attenzione": trad("Prende il posto di k10temp e non conosce i Ryzen più recenti."), "link": "https://github.com/DeeDeeRanged/zenpower3"},
 ]
 
 GENERICHE = {"usbhid", "hub", "usb", "usbfs", "pcieport", "shpchp"}
@@ -269,8 +379,10 @@ def _corrisponde(regola, d):
     if not q:
         return False
     ven, prod = d["id"].split(":")
-    if "pci" in q and (d["bus"] != "pci" or q["pci"] != ven):
-        return False
+    if "pci" in q:
+        codici = [q["pci"]] if isinstance(q["pci"], str) else q["pci"]
+        if d["bus"] != "pci" or not any(d["id"] == c if ":" in c else ven == c for c in codici):
+            return False
     if "classe" in q and not d.get("classe", "").startswith(q["classe"]):
         return False
     if "chip" in q and not re.search(q["chip"], d.get("chip", "")):
@@ -295,6 +407,15 @@ def regole_per(d):
     return [r for r in trovate if r["id"] not in tolte]
 
 
+def alternative_per(d):
+    return [r for r in ALTERNATIVE if _corrisponde(r, d)]
+
+
+def _adatte(disp):
+    """Gli id delle regole e delle alternative che riguardano i dispositivi di questo PC."""
+    return {r["id"] for d in disp for r in regole_per(d) + alternative_per(d)}
+
+
 def _cache_pacchetti(nomi, forza=False):
     """{nome: repo} per i pacchetti delle regole, dai repository attivi (in cache per un giorno)."""
     try:
@@ -316,41 +437,56 @@ def _cache_pacchetti(nomi, forza=False):
     return repo
 
 
-def proposta(regola, repo_pacchetti, gia, attivi):
+def proposta(regola, repo_pacchetti, gia, attivi, adatto=None):
     """La regola diventa una voce installabile: dove sta, se serve attivare una fonte, se è già installata."""
     pk = regola["pacchetti"]
+    if "fonti" in regola:                          # riga del catalogo: la fonte si conosce già
+        repo_pacchetti = regola["fonti"]
     repo = next((repo_pacchetti[p] for p in pk if p in repo_pacchetti), "")
     fonte = None
     if not repo and regola.get("fonte"):
         f = FONTI[regola["fonte"]]
         if f["repo"] not in attivi:
             fonte = regola["fonte"]
+    if repo in FONTI and FONTI[repo]["repo"] not in attivi:      # letta nell'elenco di una fonte non ancora attiva
+        fonte = repo
     # fonte attiva ma elenchi non leggibili (primo avvio senza rete): si propone lo stesso
     disponibile = bool(repo) or bool(fonte) or (not repo_pacchetti and bool(regola.get("fonte")))
+    if regola.get("verifica"):
+        disponibile = bool(repo) or bool(regola.get("copr"))
+    if not pk:
+        disponibile = False
     tipo = regola["tipo"] if regola["tipo"] == "app" else (tipo_da_repo(repo) if repo else regola["tipo"])
     return {"id": regola["id"], "titolo": regola["titolo"], "tipo": tipo, "pacchetti": pk, "scambia": regola.get("scambia", ""), "spiega": regola.get("spiega", ""),
             "nota": regola.get("nota", ""), "repo": repo, "attivaFonte": fonte or "",
-            "nomeFonte": FONTI[fonte]["nome"] if fonte else "", "installato": all(p in gia for p in pk),
-            "disponibile": disponibile}
+            "nomeFonte": FONTI[fonte]["nome"] if fonte else "", "installato": bool(pk) and all(p in gia for p in pk),
+            "disponibile": disponibile, "adatto": adatto, "categoria": regola.get("categoria", ""),
+            "copr": regola.get("copr", ""), "perche": regola.get("perche", ""), "attenzione": regola.get("attenzione", ""),
+            "link": regola.get("link", "")}
+
+
+def _ordine():
+    return [trad("Scheda video"), "Wi-Fi", trad("Rete"), "Bluetooth", trad("Audio"), trad("Controller"), trad("Tastiere e mouse"), "Webcam",
+            trad("Fotocamera"), trad("Stampante"), trad("Scanner"), trad("Archiviazione"), trad("Wireless"), trad("Sensori"), trad("Altro")]
 
 
 def panoramica():
     """Dispositivi con i loro consigli, per la finestra e per il controllo all'accesso."""
     disp = rileva()
-    per = [(d, regole_per(d)) for d in disp]
-    tutte = {r["id"]: r for _, rr in per for r in rr}
+    per = [(d, regole_per(d), alternative_per(d)) for d in disp]
+    tutte = {r["id"]: r for _, rr, aa in per for r in rr + aa}
     nomi = sorted({p for r in tutte.values() for p in r["pacchetti"]})
     repo = _cache_pacchetti(nomi)
     gia = installati(nomi)
     attivi = repo_attivi()
-    prop = {k: proposta(r, repo, gia, attivi) for k, r in tutte.items()}
+    prop = {k: proposta(r, {**_noti(), **repo}, gia, attivi, True) for k, r in tutte.items()}
     out = []
-    for d, rr in per:
+    for d, rr, aa in per:
         d = dict(d)
+        d["alternative"] = [prop[r["id"]] for r in aa]
         d["consigli"] = [prop[r["id"]] for r in rr]
         out.append(d)
-    ordine = [trad("Scheda video"), "Wi-Fi", trad("Rete"), "Bluetooth", trad("Audio"), trad("Controller"), trad("Tastiere e mouse"), "Webcam",
-              trad("Fotocamera"), trad("Stampante"), trad("Scanner"), trad("Archiviazione"), trad("Wireless"), trad("Sensori"), trad("Altro")]
+    ordine = _ordine()
     out.sort(key=lambda d: (ordine.index(d["categoria"]) if d["categoria"] in ordine else 99, d["nome"]))
     return out
 
@@ -372,6 +508,220 @@ def importanti(pan):
             if c["id"].startswith("nvidia") or c["id"] in ("broadcom-wl", "xone", "video-amd", "video-intel", "codec") or not d["funziona"]:
                 out.append({"dispositivo": d["nome"], **c})
     return out
+
+
+# --------------------------------------------------------------------------- catalogo di tutti i driver
+CATALOGO = os.path.join(HOME, ".cache/mochaos/driver-catalogo.json")
+KERNEL = os.path.join(HOME, ".cache/mochaos/driver-kernel.json")
+# i nomi dei pacchetti che portano un driver, un firmware o il programma che regola un dispositivo
+NOMI_DRIVER = """akmod-* kmod-* dkms-* *-dkms xorg-x11-drv-* *-firmware *-firmware-* *-microcode* microcode_ctl b43-* broadcom-wl*
+mesa-*-drivers* libva-*-driver* intel-media-driver intel-compute-runtime intel-opencl rocm-opencl nvidia-driver* nvidia-settings*
+libfprint* fprintd printer-driver-* gutenprint-cups hplip hplip-gui splix ptouch-driver pnm2ppa foomatic-db* epson-inkjet-printer-* c2esp
+sane-backends sane-backends-drivers-* sane-airscan libsane-* iscan* epsonscan2* libwacom opentabletdriver* input-remapper
+steam-devices xone* xpadneo* xpad-noone* joycond* openrazer* oversteer new-lg4ff* ckb-next piper solaar logiops openrgb* liquidctl
+coolercontrol lact* asusctl* supergfxctl* system76-power* nbfc-linux iio-sensor-proxy displaylink* evdi* v4l2loopback*
+ipu6-* usbio-* surface-dtx-daemon iptsd libratbag-ratbagd bolt fwupd alsa-firmware""".split()
+NON_DRIVER = re.compile(r"-(devel|debuginfo|debugsource|docs?|static|tests?|libs|javadoc|selinux|filesystem|kmodsrc|akmod-modules|kmod-common|power)$|^kmod-(libs|devel-matched)$")
+CATEGORIE_NOMI = [
+    (r"fprint|fingerprint|libfprint", "Altro"),
+    (r"printer|gutenprint|hplip|foomatic|splix|ptouch|pnm2ppa|\bcups\b|c2esp", "Stampante"),
+    (r"scanner|\bsane|iscan|epsonscan", "Scanner"),
+    (r"webcam|camera|ipu[67]|v4l2|uvc|facetime|ivsc", "Webcam"),
+    (r"xbox|gamepad|joystick|joycon|joy-con|\bwheel|xone|xpad|lg4ff|tmff|fanatec|oversteer|steam-devices|game ?controller", "Controller"),
+    (r"wi-?fi|wireless|wlan|802\.11|iwlwifi|iwlegacy|broadcom-wl|b43|ath\d+k|atheros|brcmfmac|rtl8\d|rtw8|mt7\d|libertas|zd1211|ipw2", "Wi-Fi"),
+    (r"bluetooth|\bbt\b|bluez|btusb", "Bluetooth"),
+    (r"nvidia|nouveau|mesa|vulkan|opencl|libva|vaapi|amdgpu|radeon|\bgpu|intel-media|drv-(intel|amd|ati|vesa|fbdev|qxl|vmware|dummy|openchrome)|displaylink|evdi|lact|supergfx|graphics", "Scheda video"),
+    (r"audio|sound|\balsa|\bsof\b|speaker|amplifier|cirrus|tas2", "Audio"),
+    (r"mouse|keyboard|touchpad|touchscreen|tablet|wacom|libratbag|piper|solaar|logiops|razer|ckb|input|libinput|synaptics|evdev", "Tastiere e mouse"),
+    (r"ethernet|\bnic\b|network|netronome|mellanox|mlxsw|liquidio|qed|bnx|r8125|r8168", "Rete"),
+    (r"raid|storage|\bssd\b|nvme|scsi|fibre channel|ql2", "Archiviazione"),
+    (r"sensor|zenpower|zenergy|hwmon|temperature|\bfan|cooler|liquidctl|nbfc|asusctl", "Sensori"),
+]
+PERCORSI_KERNEL = [
+    ("drivers/net/wireless/", "Wi-Fi"), ("drivers/bluetooth/", "Bluetooth"), ("drivers/gpu/", "Scheda video"), ("drivers/video/", "Scheda video"),
+    ("sound/", "Audio"), ("drivers/soundwire/", "Audio"), ("drivers/input/joystick/", "Controller"), ("drivers/input/", "Tastiere e mouse"),
+    ("drivers/media/", "Webcam"), ("drivers/net/", "Rete"), ("drivers/nvme/", "Archiviazione"), ("drivers/ata/", "Archiviazione"),
+    ("drivers/scsi/", "Archiviazione"), ("drivers/mmc/", "Archiviazione"), ("drivers/usb/storage/", "Archiviazione"), ("drivers/md/", "Archiviazione"),
+    ("drivers/hwmon/", "Sensori"), ("drivers/iio/", "Sensori"), ("drivers/hid/", "Tastiere e mouse"),
+]
+HID_CONTROLLER = re.compile(r"playstation|sony|nintendo|steam|microsoft|gamepad|joystick|wheel|\bff\b|force.?feedback|wiimote|shield|thrustmaster|betop|megaworld", re.I)
+
+
+def _categoria_nome(testo):
+    t = testo.lower()
+    return next((c for esp, c in CATEGORIE_NOMI if re.search(esp, t)), "Altro")
+
+
+def _scrivi_cache(percorso, dati):
+    os.makedirs(os.path.dirname(percorso), exist_ok=True)
+    with open(percorso + ".nuovo", "w") as f:
+        json.dump(dati, f)
+    os.replace(percorso + ".nuovo", percorso)
+
+
+def _leggi_cache(percorso):
+    try:
+        with open(percorso) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def driver_del_kernel():
+    """I driver già dentro il sistema in uso: [[nome, descrizione, categoria]]. In cache finché non cambia il kernel."""
+    rel = os.uname().release
+    c = _leggi_cache(KERNEL)
+    if c.get("kernel") == rel and c.get("v") == 1:
+        return c["driver"]
+    base = "/lib/modules/" + rel
+    descr, percorso = {}, {}
+    for f in ("modules.builtin", "modules.order"):
+        for l in _leggi(os.path.join(base, f)).splitlines():
+            m = re.match(r"(?:kernel/)?((?:drivers|sound)/.*/)([^/]+)\.(?:ko|o)\S*$", l)
+            if m:
+                percorso[m.group(2).replace("-", "_")] = m.group(1)
+    try:
+        with open(os.path.join(base, "modules.builtin.modinfo"), "rb") as f:
+            for x in f.read().split(b"\0"):
+                m = re.match(rb"([^.]+)\.description=(.*)", x, re.S)
+                if m:
+                    descr.setdefault(m.group(1).decode(errors="replace").replace("-", "_"), m.group(2).decode(errors="replace"))
+    except OSError:
+        pass
+    nomi = sorted(n for n in percorso if n not in descr)
+    for i in range(0, len(nomi), 300):
+        ora = ""
+        for l in _esegui("/usr/sbin/modinfo", "-k", rel, *nomi[i:i + 300], timeout=60).splitlines():
+            if l.startswith("filename:"):
+                ora = re.sub(r"\.ko.*$", "", os.path.basename(l[9:].strip())).replace("-", "_")
+            elif l.startswith("description:") and ora:
+                descr.setdefault(ora, l[12:].strip())
+    out = []
+    for n, p in sorted(percorso.items()):
+        testo = re.sub(r"\s+", " ", descr.get(n, "")).strip()
+        cat = next((c for pre, c in PERCORSI_KERNEL if p.startswith(pre)), "Altro")
+        if p.startswith("drivers/hid/") and HID_CONTROLLER.search(n + " " + testo):
+            cat = "Controller"
+        out.append([n, testo, cat])
+    if descr:                                       # senza descrizioni qualcosa è andato storto: la prossima volta si riprova
+        _scrivi_cache(KERNEL, {"kernel": rel, "v": 1, "driver": out})
+    return out
+
+
+def _righe_pacchetti(testo):
+    out = {}
+    for l in testo.splitlines():
+        p = l.split("|", 2)
+        if len(p) == 3 and p[0] and not NON_DRIVER.search(p[0]):
+            out[p[0]] = [p[1], p[2].strip()]
+    return out
+
+
+def _interroga(*opzioni):
+    """I driver di una fonte. Gli «akmod-x» hanno tutti la stessa descrizione vuota: si prende quella di «x»."""
+    def chiedi(nomi):
+        return _esegui("dnf", "repoquery", "--quiet", *opzioni, "--arch", "%s,noarch" % os.uname().machine, "--latest-limit", "1",
+                       "--qf", "%{name}|%{repoid}|%{summary}\n", *nomi, timeout=240)
+    out = _righe_pacchetti(chiedi(NOMI_DRIVER))
+    basi = {n: n.split("-", 1)[1] for n in out if n.startswith("akmod-")}
+    if basi:
+        testi = {}
+        for l in chiedi(sorted({x for b in basi.values() for x in (b, b + "-kmod-common")})).splitlines():
+            n, _, resto = l.partition("|")
+            testi[n] = resto.partition("|")[2].strip()
+        for n, b in basi.items():
+            testo = testi.get(b) or testi.get(b + "-kmod-common")
+            if testo:
+                out[n][1] = testo
+    return out
+
+
+def _fonte_spenta(chiave):
+    """I driver di una fonte non ancora attiva: si legge il suo elenco, senza aggiungerla al sistema."""
+    out = {}
+    for n, url in enumerate(FONTI[chiave]["elenco"]):
+        for quale in (("releases/" + RELEASE, "development/" + RELEASE) if "%s" in url else ("",)):
+            rid = "mocha-elenco-%s-%d" % (chiave, n)
+            r = _interroga("--repofrompath", "%s,%s" % (rid, url % quale if quale else url), "--repo", rid)
+            if r:
+                out.update({nome: [chiave, v[1]] for nome, v in r.items()})
+                break
+    return out
+
+
+def _pacchetti_catalogo(forza=False):
+    """{"pacchetti": {nome: [fonte, descrizione]}, "mancano": [fonti non lette]}. In cache per un giorno."""
+    attivi = repo_attivi()
+    c = _leggi_cache(CATALOGO)
+    if not forza and c.get("v") == 1 and c.get("release") == RELEASE and c.get("attivi") == sorted(attivi) and time.time() - c.get("t", 0) < 86400:
+        return c
+    pacchetti, mancano = {}, []
+    for chiave, f in FONTI.items():
+        if f["repo"] in attivi:
+            continue
+        r = _fonte_spenta(chiave)
+        if not r:
+            mancano.append(f["nome"])
+        pacchetti.update(r)
+    r = _interroga()
+    if not r:
+        mancano.insert(0, "Fedora")
+    pacchetti.update(r)                             # se c'è in più fonti vale quella già attiva
+    dati = {"v": 1, "t": time.time(), "release": RELEASE, "attivi": sorted(attivi), "pacchetti": pacchetti, "mancano": mancano}
+    if r and not mancano:                           # un elenco a metà non si ricorda: la prossima volta si riprova
+        _scrivi_cache(CATALOGO, dati)
+    return dati
+
+
+def _noti():
+    """{pacchetto: fonte} dall'ultimo catalogo letto: dice se un'alternativa si trova davvero, anche in una fonte spenta."""
+    c = _leggi_cache(CATALOGO)
+    return {n: v[0] for n, v in c.get("pacchetti", {}).items()} if c.get("release") == RELEASE else {}
+
+
+def catalogo(rete=True, forza=False):
+    """Tutti i driver: {"voci": [...], "categorie": [...], "mancano": [...], "completo": bool}.
+    rete=False: solo quello che si sa subito (regole, kernel e ultimo elenco), per non lasciare la finestra vuota."""
+    if rete:
+        c = _pacchetti_catalogo(forza)
+    else:
+        c = _leggi_cache(CATALOGO)
+        if c.get("release") != RELEASE:
+            c = {}
+    pacchetti = c.get("pacchetti", {})
+    attivi, disp = repo_attivi(), rileva()
+    adatte = _adatte(disp)
+    fonti = {n: v[0] for n, v in pacchetti.items()}
+    curate = REGOLE + ALTERNATIVE
+    gia = installati(sorted(set(pacchetti) | {p for r in curate for p in r["pacchetti"]}))
+    voci, visti = [], set()
+    for r in curate:
+        v = proposta(r, fonti, gia, attivi, r["id"] in adatte)
+        v["categoria"] = v["categoria"] or trad(CATEGORIA_REGOLE.get(r["id"], "Altro"))
+        voci.append(v)
+        visti.update(r["pacchetti"])
+    voci.sort(key=lambda v: not v["adatto"])       # prima quelli per questo PC
+    for n, (fonte, testo) in sorted(pacchetti.items()):
+        # di «x» contano «akmod-x» (si ricostruisce a ogni kernel), non «kmod-x», «dkms-x» e il pacchetto comune «x»
+        base = re.sub(r"^(kmod|dkms)-", "", n)
+        if n in visti or "akmod-" + base in pacchetti or re.match(r"kmod-.*\d+\.\d+\.\d+-", n):
+            continue
+        voci.append(proposta({"id": "pk:" + n, "titolo": n, "tipo": tipo_da_repo(fonte), "pacchetti": [n], "spiega": testo,
+                              "categoria": trad(_categoria_nome(n + " " + testo)), "fonti": {n: fonte}}, {}, gia, attivi))
+    usati = {l.split()[0] for l in _leggi("/proc/modules").splitlines() if l.strip()} | {x.replace("-", "_") for d in disp for x in d["driver"]}
+    for n, testo, cat in driver_del_kernel():
+        voci.append({"id": "kn:" + n, "titolo": testo or n, "tipo": "kernel", "pacchetti": [n], "spiega": "", "nota": "", "repo": "",
+                     "attivaFonte": "", "nomeFonte": "", "installato": False, "disponibile": False, "inUso": n in usati,
+                     "adatto": n in usati, "categoria": trad(cat), "perche": "", "attenzione": "", "link": "", "copr": ""})
+    presenti = {v["categoria"] for v in voci}
+    return {"voci": voci, "categorie": [c for c in _ordine() if c in presenti], "mancano": c.get("mancano", []), "completo": rete}
+
+
+CATEGORIA_REGOLE = {
+    "nvidia": "Scheda video", "nvidia-580": "Scheda video", "nvidia-470": "Scheda video", "broadcom-wl": "Wi-Fi", "video-intel": "Scheda video",
+    "video-amd": "Scheda video", "codec": "Scheda video", "steam-devices": "Controller", "xone": "Controller", "xpadneo": "Controller",
+    "solaar": "Tastiere e mouse", "piper": "Tastiere e mouse", "openrazer": "Tastiere e mouse", "volanti": "Controller", "hplip": "Stampante",
+    "brother": "Stampante", "gutenprint": "Stampante", "scanner": "Scanner", "v4l2loopback": "Webcam", "input-remapper": "Tastiere e mouse"}
 
 
 # --------------------------------------------------------------------------- ricerca a parole
@@ -442,21 +792,22 @@ def cerca(testo, copr=True):
         return {"gruppi": [], "dispositivi": []}
     voci = []
     # 1. regole che parlano di questo (marche, categorie)
-    regole = [r for r in REGOLE if any(k in t for k in r["parole"])]
+    regole = [r for r in REGOLE + ALTERNATIVE if any(k in t for k in r["parole"]) or any(re.search(r"\b" + re.escape(w), k) for w in parole if len(w) >= 3 for k in r["parole"])]
     tolte = {r["sostituisce"] for r in regole if r.get("sostituisce")} if any(
         k in t for r in regole if r.get("sostituisce") for k in r["parole"]) else set()
     regole = [r for r in regole if r["id"] not in tolte]
     nomi = sorted({p for r in regole for p in r["pacchetti"]})
     repo = _cache_pacchetti(nomi) if nomi else {}
-    gia, attivi = installati(nomi), repo_attivi()
-    voci += [proposta(r, repo, gia, attivi) for r in regole]
+    gia, attivi, collegati = installati(nomi), repo_attivi(), rileva()
+    adatte = _adatte(collegati)
+    voci += [proposta(r, {**_noti(), **repo}, gia, attivi, r["id"] in adatte) for r in regole]
     # 2. dispositivi collegati che corrispondono: ti dico se funzionano già
-    disp = [d for d in rileva() if any(w in d["nome"].lower() for w in parole if len(w) >= 3)]
+    disp = [d for d in collegati if any(w in d["nome"].lower() for w in parole if len(w) >= 3)]
     for d in disp:
         if d["funziona"]:
             voci.insert(0, {"id": "ok:" + d["id"], "titolo": d["nome"], "tipo": "funziona",
                             "spiega": trad("Collegato e già riconosciuto (driver: %s).") % ", ".join(d["driver"]),
-                            "nota": "", "pacchetti": [], "installato": True, "disponibile": False})
+                            "nota": "", "pacchetti": [], "installato": True, "disponibile": False, "adatto": True})
     # 3. pacchetti col nome giusto, 4. firmware, 5. Copr
     visti = {p for v in voci for p in v.get("pacchetti", [])}
     famiglie = [re.sub(r"^(akmod|kmod)-|-cuda$", "", p) for p in visti]
@@ -471,9 +822,11 @@ def cerca(testo, copr=True):
     if copr:
         if parole:
             voci += cerca_copr(parole[0])         # la prima parola distintiva: di solito la marca
-    gruppi = []
+    # quello che riguarda i dispositivi collegati sta per primo e da solo; il resto è diviso per tipo
+    mie = [v for v in voci if v.get("adatto") or v["tipo"] == "firmware"]
+    gruppi = [{"tipo": "mio", "titolo": trad("Per il tuo PC"), "voci": mie}] if mie else []
     for tipo, titolo in TIPI:
-        g = [v for v in voci if v["tipo"] == tipo]
+        g = [v for v in voci if v["tipo"] == tipo and v not in mie]
         if g:
             gruppi.append({"tipo": tipo, "titolo": titolo, "voci": g})
     return {"gruppi": gruppi, "dispositivi": disp}
@@ -511,6 +864,7 @@ def comando_installa(voce, codice_mok=""):
             proprietario = "group_" + proprietario[1:]
         rid = "copr:copr.fedorainfracloud.org:%s:%s" % (proprietario, progetto)
         passi.append("dnf copr enable -y %s" % _q(voce["copr"]))
+    if voce.get("copr") and not voce.get("pacchetti"):
         # i nomi dei pacchetti non si sanno prima: si installano quelli del progetto (senza -devel, -debug…)
         passi.append("pk=$(dnf repoquery --quiet --repo %s --qf '%%{name}\\n' | grep -vE -- '-(devel|debuginfo|debugsource|doc|docs|static)$' | sort -u)"
                      % _q(rid))
@@ -522,7 +876,7 @@ def comando_installa(voce, codice_mok=""):
                      % (_q(voce["scambia"]), _q(voce["scambia"]), _q(voce["pacchetti"][0]), _q(voce["pacchetti"][0])))
     elif voce.get("pacchetti"):
         passi.append("dnf install -y %s" % " ".join(_q(p) for p in voce["pacchetti"]))
-    if voce.get("id", "").startswith("nvidia"):
+    if any(p.startswith("akmod-") for p in voce.get("pacchetti") or []):
         # con l'avvio sicuro serve una chiave registrata: il codice si riscrive nella schermata blu al riavvio
         if codice_mok:
             k = "/etc/pki/akmods/certs/public_key.der"
@@ -597,6 +951,18 @@ def main(cmd, args):
                 print("   %s%s — %s" % (v["titolo"], " (installato)" if v.get("installato") else "", v["spiega"][:90]))
         return 0
 
+    if "--catalogo" in args:
+        from collections import Counter
+        c = catalogo(forza="--forza" in args)
+        print("%d driver; fonti non lette: %s" % (len(c["voci"]), ", ".join(c["mancano"]) or "nessuna"))
+        for chiave in ("tipo", "categoria"):
+            print("  " + ", ".join("%s %d" % x for x in Counter(v[chiave] for v in c["voci"]).most_common()))
+        for v in c["voci"]:
+            if v["perche"]:
+                print("  %-52s %-10s %s%s" % (v["titolo"][:52], v["repo"] or "-", "si installa" if v["disponibile"] else "solo la pagina",
+                                             " (per questo PC)" if v["adatto"] else ""))
+        return 0
+
     import threading
     from PySide6.QtCore import QObject, Signal, Slot
     import core
@@ -604,12 +970,21 @@ def main(cmd, args):
     class Api(QObject):
         pronto = Signal("QVariantList")
         risultati = Signal(str, "QVariantMap")
+        tutti = Signal("QVariantMap")
         riga = Signal(str)
         finito = Signal(bool, str)
 
         @Slot()
         def carica(self):
             threading.Thread(target=lambda: self.pronto.emit(panoramica()), daemon=True).start()
+
+        @Slot(bool)
+        def catalogo(self, forza):
+            def lavora():
+                if not forza:
+                    self.tutti.emit(catalogo(rete=False))                 # subito quello che si sa già
+                self.tutti.emit(catalogo(forza=forza))                    # poi gli elenchi aggiornati delle fonti
+            threading.Thread(target=lavora, daemon=True).start()
 
         @Slot(str)
         def cerca(self, testo):
@@ -627,7 +1002,7 @@ def main(cmd, args):
                     import secrets
                     codice = "".join(secrets.choice("0123456789") for _ in range(8))
                     cmdl = ["pkexec", "/bin/bash", "-c", comando_installa(voce, codice)]
-                mok = False
+                mok, p = False, None
                 try:
                     p = subprocess.Popen(cmdl, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                     for l in p.stdout:
@@ -645,7 +1020,7 @@ def main(cmd, args):
                            "poi «Continue», «Yes» e scrivi questo codice: %s (segnatelo ora). Infine «Reboot».") % codice)
                 elif ok:
                     msg = voce.get("nota") or trad("Installato. Se il dispositivo non risponde, scollegalo e ricollegalo.")
-                elif p.returncode in (126, 127):
+                elif p and p.returncode in (126, 127):
                     msg = trad("Annullato: serve la password.")
                 else:
                     msg = trad("Non è andata: guarda le righe qui sopra.")

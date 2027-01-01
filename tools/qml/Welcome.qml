@@ -26,7 +26,7 @@ Window {
     property string dock: "evita"
     property var widgetAccesi: ["orologio", "meteo", "musica"]
     // funzioni
-    property var funzioni: api.funzioni()
+    property var funzioni: { Lingua.lingua(); return api.funzioni() }      // si rilegge quando cambia la lingua
     property var accese: ({})
     property int funzione: 0
     // programmi
@@ -268,8 +268,8 @@ Window {
                         Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 15.5; alpha: 0.7
                               opacity: intro.saluto
                               text: Lingua.t("Sistemiamo un paio di cose prima di iniziare.") }
-                        // le lingue di Mocha OS: la guida si riapre subito tradotta, il resto dal prossimo accesso
-                        Segmenti { readonly property var lingue: api.lingue()
+                        // le lingue di Mocha OS: la guida e gli strumenti cambiano subito, il resto del sistema dal prossimo accesso
+                        Segmenti { readonly property var lingue: { Lingua.lingua(); return api.lingue() }
                             visible: lingue.length > 1; opacity: intro.saluto; enabled: opacity > 0.5
                             Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 6
                             voci: lingue.map(l => l.nome); scelta: Math.max(0, lingue.findIndex(l => l.scelta))
@@ -543,7 +543,7 @@ Window {
                         Blocco { viva: pFine.viva; n: 2; Layout.fillWidth: true
                             Txt { Layout.alignment: Qt.AlignHCenter; text: Lingua.t("Fatto"); size: 34; display: true; font.weight: Font.DemiBold }
                             Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; size: 15; alpha: 0.7
-                                  text: win.installando ? Lingua.t("I programmi continuano a installarsi anche se chiudi.") : api.linguaNuova() ? Lingua.t("Esci e rientra per avere tutto il sistema nella nuova lingua.") : Lingua.t("Puoi riaprire questa guida dal menu.") } }
+                                  text: win.installando ? Lingua.t("I programmi continuano a installarsi anche se chiudi.") : Lingua.lingua() && api.linguaNuova() ? Lingua.t("Esci e rientra per avere tutto il sistema nella nuova lingua.") : Lingua.t("Puoi riaprire questa guida dal menu.") } }
                         Blocco { viva: pFine.viva; n: 3; Layout.alignment: Qt.AlignHCenter
                             RowLayout { spacing: 12
                                 Btn { text: "Mocha Store"; icon: "mochaglass-store"; onClicked: api.open("store") }

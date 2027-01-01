@@ -27,8 +27,8 @@ Item {
             id: ora
             anchors.centerIn: parent
             text: Qt.formatTime(c.clock.now, "HH:mm")
-                + (Isola.stile === "oragiorno" ? "  " + c.clock.now.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("ddd d"))
-                 : Isola.stile === "oradata" ? "  " + c.clock.now.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("d MMM")) : "")
+                + (Isola.stile === "oragiorno" ? "  " + c.clock.now.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("ddd d"))
+                 : Isola.stile === "oradata" ? "  " + c.clock.now.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("d MMM")) : "")
             color: "#cdd6f4"
             font.family: "Inter Display"; font.pixelSize: 17; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
         }

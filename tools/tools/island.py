@@ -1316,6 +1316,16 @@ def main(cmd, args):
             import comandi
             return comandi._modes()
 
+        def meteo_letto(self):
+            """Le ultime previsioni, scritte dal widget. Se sono ancora in un'altra lingua le fa riscrivere (weather.py), al massimo ogni 10 minuti."""
+            c = core.load_json(os.path.join(core.HOME, ".cache/mochaglass-widgets/weather.json"), {})
+            if c and c.get("lingua") != LINGUA:
+                chiesto, prg = getattr(self, "_meteo_chiesto", ("", 0)), os.path.join(core.HOME, ".local/share/mochaglass-widgets/code/weather.py")
+                if (chiesto[0] != LINGUA or time.time() - chiesto[1] > 600) and os.path.exists(prg):
+                    self._meteo_chiesto = (LINGUA, time.time())
+                    subprocess.Popen(["setsid", "-f", sys.executable, prg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return c.get("data") or {}
+
         # --- preferenze dell'isola (Mocha Studio › Isola): cosa mostrare, cosa vedere a riposo, aspetto
         def prefs(self):
             c = self.conf
@@ -1323,7 +1333,7 @@ def main(cmd, args):
                    "aspetto": dict(ISLAND_LOOK, **c.get("aspetto", {}))}
             if out["riposo"].get("meteo"):
                 try:
-                    d = core.load_json(os.path.join(core.HOME, ".cache/mochaglass-widgets/weather.json"), {}).get("data") or {}
+                    d = self.meteo_letto()
                     if "temp" in d:
                         out["meteo"] = {"temp": d["temp"], "icon": d.get("icon", "")}
                 except Exception:
@@ -1332,7 +1342,7 @@ def main(cmd, args):
             out["schede"] = [k for k in ISLAND_PAGE_ORDER if sc.get(k)]
             if sc.get("meteo"):
                 try:
-                    d = core.load_json(os.path.join(core.HOME, ".cache/mochaglass-widgets/weather.json"), {}).get("data") or {}
+                    d = self.meteo_letto()
                     if "temp" in d:
                         out["meteoPieno"] = {k: d.get(k) for k in ("temp", "feels", "text", "icon", "humidity", "wind",
                                                                     "sunrise", "sunset")}

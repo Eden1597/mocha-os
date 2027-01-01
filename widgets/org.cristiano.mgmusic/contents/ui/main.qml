@@ -43,6 +43,8 @@ PlasmoidItem {
     property string dove: ""                // dove si apre un brano della ricerca
     property string confMusica: "?"
     property int giri: 0
+    readonly property string lingua: Lingua.lingua()      // cambiata: i testi che scrive Python si rileggono subito
+    onLinguaChanged: giri = 59
     property string errore: ""
     property bool starting: false
     function sh(x) { return "'" + String(x).replace(/'/g, "'\\''") + "'" }

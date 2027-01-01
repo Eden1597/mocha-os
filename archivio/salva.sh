@@ -6,10 +6,10 @@
 set -euo pipefail
 trap 'echo "Interrotto alla riga $LINENO: non ho caricato niente."' ERR
 QUI=$(dirname "$(readlink -f "$0")")
-REPO="$HOME/Progetti/mocha-os"
+REPO="${MOCHA_REPO:-$HOME/Progetti/mocha-os}"       # un'altra copia dell'archivio, per preparare senza pubblicare
 SH="$HOME/.local/share"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-for f in README.md README.it.md LICENSE .gitignore INSTALL.md INSTALL.it.md CREDITS.md CREDITS.it.md CHANGELOG.md LICENSES; do cp -r "$REPO/$f" "$T/"; done
+for f in README.md README.it.md LICENSE .gitignore INSTALL.md INSTALL.it.md CREDITS.md CREDITS.it.md CHANGELOG.md installa.sh LICENSES; do [ -e "$REPO/$f" ] || continue; cp -r "$REPO/$f" "$T/"; done
 echo "Raccolgo i file…"
 python3 "$SH/mochaglass-docs/esporta-repo.py" "$T" >"$T.log" 2>&1 || { tail -5 "$T.log"; exit 1; }
 rm -f "$T.log"
@@ -37,6 +37,7 @@ if [ -n "${SOLO_PROVA:-}" ]; then diff -rq --exclude=.git --exclude=build "$REPO
 rsync -a --delete --exclude=/.git --exclude=/build "$T/" "$REPO/"
 cd "$REPO"
 git add -A
+[ -z "${SENZA_PUBBLICARE:-}" ] || { echo "Preparato in $REPO, senza salvare né pubblicare."; exit 0; }
 if git diff --cached --quiet; then echo "Niente di nuovo da salvare."; else
   git commit -q -m "${1:-Salvataggio del $(date '+%d/%m/%Y, %H:%M')}"
 fi

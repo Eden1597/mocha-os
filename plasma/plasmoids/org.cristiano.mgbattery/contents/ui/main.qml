@@ -24,6 +24,8 @@ PlasmoidItem {
     Accent { id: acc }
     readonly property string hub: "python3 '" + Qt.resolvedUrl("../code/hub.py").toString().replace("file://", "") + "' "
     property var devices: []
+    readonly property string lingua: Lingua.lingua()      // cambiata: i testi che scrive Python si rileggono subito
+    onLinguaChanged: if (devices.length) { const s = root.hub + "batterie"; src.disconnectSource(s); src.connectSource(s) }
 
     P5Support.DataSource {
         id: src; engine: "executable"; interval: 60000

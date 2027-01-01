@@ -30,6 +30,8 @@ rx={"chiave privata":rb"-----BEGIN [A-Z ]*PRIVATE KEY","token":rb"\b(gh[opsu]_[A
 "parola assegnata":rb"(?i)\b(password|passwd|api_?key|secret|token)\b[\"']?\s*[:=]\s*[\"'][^\"'\s{}$%<]{10,}[\"']","coordinate":rb"(?i)\b(lat|latitude)\b[\"']?\s*[:=]\s*-?\d{2}\.\d{3,}",
 "cookie Netflix":rb"(?:Secure)?Netflix[I]d\b","IP di casa":rb"\b192\.168\.\d{1,3}\.\d{1,3}\b"}
 rx={k:re.compile(v) for k,v in rx.items()}
+# le voci dei cataloghi delle lingue che traducono la parola «Password»: visti e innocui
+tradotte={x.encode() for x in ('Password": "Contraseña"','password": "Passwortfeld"')}
 t=collections.defaultdict(list); n=0
 def guarda(d,nome):
     if d[:15]==b"SQLite format 3": t["archivio SQLite"].append(nome)
@@ -37,7 +39,7 @@ def guarda(d,nome):
         i=d.find(v)
         if i>=0: t[k].append("%s:%d"%(nome,d.count(b"\n",0,i)+1))
     for k,r in rx.items():
-        for m in list(r.finditer(d))[:3]: t[k].append("%s:%d"%(nome,d.count(b"\n",0,m.start())+1))
+        for m in [m for m in r.finditer(d) if m.group(0) not in tradotte][:3]: t[k].append("%s:%d"%(nome,d.count(b"\n",0,m.start())+1))
 for d,ds,fs in os.walk(R):
     ds[:]=[x for x in ds if x!=".git"]
     for f in fs:

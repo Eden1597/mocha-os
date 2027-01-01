@@ -1,5 +1,5 @@
 [kwin]
-MochaGlassFrost=Meta+Alt+F,none,Mocha OS: vetro appannato sulle finestre dietro
+MochaGlassFrost=Meta+Alt+F,none,Mocha OS: Glass Frost
 Window Above Other Windows=Meta+Shift+T,none,Tieni la finestra sopra le altre
 
 [services][org.kde.krunner.desktop]

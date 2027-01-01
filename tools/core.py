@@ -336,6 +336,8 @@ def run(qml, api=None, layer=False, props=None, web=False, fine=None, da_sola=Fa
     if not eng.rootObjects():
         sys.exit(1)
     run.engine = eng
+    from viva import Viva
+    Viva(eng, (run.ospite if strumento else api).lingua_cambiata if hasattr(run.ospite if strumento else api, "lingua_cambiata") else None)
     if strumento:
         run.ospite.win = eng.rootObjects()[0]
         if not run.ospite.monta(qml, api, props, fine):

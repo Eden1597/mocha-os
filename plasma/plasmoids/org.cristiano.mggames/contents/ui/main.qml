@@ -26,6 +26,8 @@ PlasmoidItem {
     Accent { id: acc }
     readonly property string hub: "python3 '" + Qt.resolvedUrl("../code/hub.py").toString().replace("file://", "") + "' "
     property var games: []
+    readonly property string lingua: Lingua.lingua()      // cambiata: i testi che scrive Python si rileggono subito
+    onLinguaChanged: if (games.length) { const s = root.hub + "giochi"; src.disconnectSource(s); src.connectSource(s) }
 
     P5Support.DataSource {
         id: src; engine: "executable"; interval: 300000
@@ -37,7 +39,7 @@ PlasmoidItem {
     function ago(ts) {
         if (!ts) return Lingua.t("mai giocato")
         const d = Math.floor((Date.now() / 1000 - ts) / 86400)
-        return d <= 0 ? Lingua.t("giocato oggi") : d === 1 ? Lingua.t("giocato ieri") : d < 30 ? Lingua.t("giocato %1 giorni fa", d) : Lingua.t("giocato a %1", Qt.formatDate(new Date(ts * 1000), "MMMM"))
+        return d <= 0 ? Lingua.t("giocato oggi") : d === 1 ? Lingua.t("giocato ieri") : d < 30 ? Lingua.t("giocato %1 giorni fa", d) : Lingua.t("giocato a %1", new Date(ts * 1000).toLocaleDateString(Qt.locale(Lingua.regione()), "MMMM"))
     }
 
     // copertina verticale (o il titolo su un fondo d'accento se Steam non l'ha scaricata)

@@ -26,6 +26,8 @@ PlasmoidItem {
     onExpandedChanged: if (expanded && !visto) check()
     readonly property int total: rpm + flatpak
     property string accent: Kirigami.Theme.highlightColor
+    readonly property string lingua: Lingua.lingua()      // cambiata: i testi che scrive Python si rileggono subito
+    onLinguaChanged: if (error !== "") check()
 
     preferredRepresentation: compactRepresentation
     Plasmoid.icon: "mochaglass-store"

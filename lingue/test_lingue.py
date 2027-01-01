@@ -83,6 +83,10 @@ ALTROVE = ("avvio-sorgenti/make-boot-theme.py", "accent/accento_serie.py", "acce
            "tools/keys.py", "tools/core.py", "widgets/code/hub.py", "plasma/plasmoids/", "lingue/", "lockscreen/shell/")
 
 
+# i nomi delle categorie nelle tabelle dei Driver: li traduce chi le legge, con trad(...)
+CATEGORIE_DRIVER = {"Altro", "Archiviazione", "Controller", "Rete", "Scanner", "Scheda video", "Sensori", "Stampante", "Tastiere e mouse"}
+
+
 def frasi_nude():
     """(file, riga, testo): i testi del catalogo scritti nel codice senza passare dalla traduzione."""
     note = json.load(open(os.path.join(QUI, "en.json"), encoding="utf-8"))
@@ -112,7 +116,8 @@ def frasi_nude():
                 if isinstance(x, ast.Dict):
                     salta |= {id(k) for k in x.keys if k}
             for x in ast.walk(albero):
-                if isinstance(x, ast.Constant) and isinstance(x.value, str) and x.value in note and id(x) not in salta:
+                if isinstance(x, ast.Constant) and isinstance(x.value, str) and x.value in note and id(x) not in salta \
+                        and not (rel == "tools/tools/driver.py" and x.value in CATEGORIE_DRIVER):
                     yield rel, x.lineno, x.value
 
 

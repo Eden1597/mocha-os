@@ -27,7 +27,7 @@ MOCHA_UNITS = {
     "mochaglass-accent.path": trad("accento dagli sfondi"),
     "mochaglass-accent-listen.service": trad("accento dagli sfondi"),
     "mochaglass-lockscreen.path": trad("schermata di blocco"),
-    "mochaglass-daycycle.timer": "giornata",
+    "mochaglass-daycycle.timer": trad("giornata"),
 }
 
 
@@ -222,7 +222,9 @@ def read_last_snapshot():
 def failed(user=False):
     out = sh("systemctl", *(["--user"] if user else []), "--failed", "--no-legend", "--plain")
     # le app aperte da te sono unità «app-…»: una chiusa male non è un servizio che non parte
-    return [u for u in (l.split()[0] for l in out.splitlines() if l.strip()) if not u.startswith("app-")]
+    # mcelog legge gli errori dei processori Intel: con un AMD si ferma sempre, e non è un guasto
+    return [u for u in (l.split()[0] for l in out.splitlines() if l.strip())
+            if not u.startswith("app-") and not (u == "mcelog.service" and "AuthenticAMD" in sh("cat", "/proc/cpuinfo"))]
 
 
 def unit_states():

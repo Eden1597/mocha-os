@@ -1,4 +1,4 @@
-# Mocha OS 1.3 — immagine live installabile (Fedora 45 KDE + Mocha OS + Calamares)
+# Mocha OS 1.4 — immagine live installabile (Fedora 45 KDE + Mocha OS + Calamares)
 # lingua di partenza: quella vera si sceglie nel menu di avvio (mocha-live.sh) e poi nell'installatore
 lang en_US.UTF-8 --addsupport=it_IT.UTF-8,es_ES.UTF-8,de_DE.UTF-8,fr_FR.UTF-8,pt_BR.UTF-8
 keyboard --vckeymap=us --xlayouts=us
@@ -55,6 +55,7 @@ calamares
 # Mocha OS e ciò che le serve
 mocha-os
 mocha-os-login
+mocha-testata
 darkly
 plasma-panel-colorizer
 python3-pyside6
@@ -289,12 +290,12 @@ V="$(sed -n 's/^VERSION_ID="\{0,1\}\([0-9]*\).*/\1/p' /usr/lib/os-release)"
 [ -n "$V" ] || exit 1
 cat > /usr/lib/os-release.nuovo <<R
 NAME="Mocha OS"
-VERSION="1.3"
+VERSION="1.4"
 ID=mochaos
 ID_LIKE=fedora
 VERSION_ID=$V
 PLATFORM_ID="platform:f$V"
-PRETTY_NAME="Mocha OS 1.3"
+PRETTY_NAME="Mocha OS 1.4"
 LOGO=mochaglass-benvenuto
 DEFAULT_HOSTNAME="mocha-os"
 R

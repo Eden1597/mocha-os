@@ -42,7 +42,7 @@ Item {
             Column {
                 visible: qp.v("showTitle", true); spacing: 2
                 Text { text: Lingua.t("Impostazioni rapide"); color: qp.text; font.weight: Font.Bold; font.pixelSize: 22 * qp.v("titleScale", 1.15) / 1.15 }
-                Text { readonly property string dd: new Date().toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("dddd d MMMM"))
+                Text { readonly property string dd: new Date().toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("dddd d MMMM"))
                        text: dd.charAt(0).toUpperCase() + dd.slice(1) + ", " + Qt.formatTime(new Date(), "HH:mm"); color: qp.text; opacity: 0.7; font.pixelSize: 12 }
             }
             Rectangle {  // il volume, in evidenza

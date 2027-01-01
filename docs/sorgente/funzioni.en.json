@@ -439,7 +439,7 @@
   },
   "Driver": {
    "n": "Drivers",
-   "d": "Connected devices with their state (works / no driver) and the recommended drivers. Or describe a device (“8BitDo Ultimate”, “Epson printer”, “G29 wheel”) and search Fedora, RPM Fusion, manufacturers' firmware and community projects, with the results sorted by type. Installs with one click; tells you by itself at sign-in if something important is missing (NVIDIA drivers, for example).",
+   "d": "Three views. “For your PC”: connected devices, their state (works / no driver) and the recommended drivers. “All drivers”: the full list of those you can install and those already in the system, to filter by device and source. “Community alternatives”: drivers written by volunteers, with what they are, why they exist and what to watch out for. Or describe a device (“8BitDo Ultimate”, “Epson printer”, “G29 wheel”) and search Fedora, RPM Fusion, manufacturers' firmware and community projects, with the results sorted by type. Installs with one click; tells you by itself at sign-in if something important is missing (NVIDIA drivers, for example).",
    "c": "Menu › Drivers, or Hover: “drivers”"
   },
   "Memoria grafica": {
@@ -459,7 +459,7 @@
   },
   "Sei lingue": {
    "n": "Six languages",
-   "d": "Mocha OS speaks English, Italian, Spanish, German, French and Brazilian Portuguese: windows, widgets, Hover, dictation, lock and sign-in screens and boot menu. The choice applies from the next sign-in.",
+   "d": "Mocha OS speaks English, Italian, Spanish, German, French and Brazilian Portuguese: windows, widgets, Hover, dictation, lock and sign-in screens and boot menu. Mocha OS changes right away, the rest of the system at the next sign-in.",
    "c": "Welcome, or Settings › System"
   }
  }

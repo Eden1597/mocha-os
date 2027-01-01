@@ -103,7 +103,7 @@ ColumnLayout {
             Cursore { id: cu; nome: r.d.titolo; Layout.fillWidth: true; Layout.minimumWidth: 80; Layout.preferredWidth: 220; Layout.maximumWidth: 220; valore: Number(r.d.valore) || 0; min: r.d.min || 0; max: r.d.max || 100; passo: r.d.passo || 1
                       onScelto: v => api.fai(r.d.id, JSON.stringify(v)) }
             Txt { Layout.preferredWidth: Math.max(92, implicitWidth); horizontalAlignment: Text.AlignRight; size: 13; font.features: { "tnum": 1 }
-                  text: Number(cu.mostrato).toLocaleString(Qt.locale(Lingua.regione), "f", cu.mostrato % 1 ? 1 : 0) + (r.d.unita || "") } } }
+                  text: Number(cu.mostrato).toLocaleString(Qt.locale(Lingua.regione()), "f", cu.mostrato % 1 ? 1 : 0) + (r.d.unita || "") } } }
     Component { id: cTesto
         RowLayout { id: ct; spacing: 8
             readonly property string iniziale: r.d.valore || ""

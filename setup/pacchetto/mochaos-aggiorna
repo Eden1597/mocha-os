@@ -53,6 +53,9 @@ ASPETTO = ["plasma-org.kde.plasma.desktop-appletsrc", "plasmashellrc", "kdegloba
            "ksplashrc", "kscreenlockerrc", "darklyrc", "kdedefaults", "mochaglass/studio", "mochaglass/isola.json",
            "mochaglass/orologio.json", "mochaglass/icone.json", "mochaglass/widget-stile.json",
            "mochaglass/widget-scelte.json", "mochaglass/wallpapers.json", "mochaglass/wallpaper-keys.json"]
+# chi mette Mocha OS su una Fedora che usa già, e sceglie l'aspetto di Mocha: qui le voci di partenza si aggiungono alle sue
+DA_UNIRE = ["kglobalshortcutsrc", "krunnerrc", "plasmanotifyrc"]
+ASPETTO_CHIESTO = os.path.join(HOME, ".config/mochaos/aspetto-di-mocha")       # lo scrive installa.sh
 # il tema scelto: senza, Studio offrirebbe «Torna a com'era» sopra un aspetto già azzerato
 STATO_TEMA = ["mochaglass-tema.json", "mochaglass-coppia.json"]
 
@@ -82,7 +85,7 @@ def impronta_file(p):
 
 
 def e_codice(rel):
-    if rel.endswith("/splash/Dati.js"):            # lo riscrive splash-dati.py a ogni accesso: è un dato, non una modifica a mano
+    if rel.endswith(("/splash/Dati.js", "/splash/Accent.js")):      # li riscrivono splash-dati.py e il colore scelto: sono dati, non modifiche a mano
         return False
     n = os.path.basename(rel)
     return n.endswith(CODICE) or n in CODICE
@@ -186,6 +189,56 @@ def aggiorna(prova=False, tentativi=3):
         return aggiorna(prova, tentativi - 1)
 
 
+def unisci_ini(mio, di_partenza):
+    """Le voci di partenza dentro il file di chi usa il PC: cambiano o si aggiungono solo quelle, il resto resta com'è."""
+    righe, gruppo, voci = mio.splitlines(), "", {}
+    for r in di_partenza.splitlines():
+        if r.startswith("["):
+            gruppo = r.strip()
+        elif "=" in r and not r.startswith("#"):
+            voci.setdefault(gruppo, {})[r.split("=", 1)[0]] = r
+    for g, v in voci.items():
+        if g and g not in [r.strip() for r in righe]:
+            righe += ["", g]
+        inizio = [r.strip() for r in righe].index(g) + 1 if g else 0
+        fine = next((i for i in range(inizio, len(righe)) if righe[i].startswith("[")), len(righe))
+        for k, r in v.items():
+            i = next((i for i in range(inizio, fine) if righe[i].split("=", 1)[0] == k), None)
+            if i is None:
+                righe.insert(inizio, r)
+                fine += 1
+            else:
+                righe[i] = r
+    return "\n".join(righe).strip("\n") + "\n"
+
+
+def aspetto_di_mocha():
+    """Al primo accesso dopo installa.sh, prima che partano KWin e la barra: mette da parte l'aspetto di KDE, così quello di
+    Mocha OS arriva come su un PC nuovo. La copia resta in ~/.local/state/mochaos/aspetto-precedente/prima-di-mocha."""
+    if os.environ.get("MOCHAOS_DA_ACCESSO") != "1" or not os.path.exists(ASPETTO_CHIESTO) or not os.path.isdir(PREDEFINITI):
+        return False
+    copia = os.path.join(STATO_DIR, "aspetto-precedente", "prima-di-mocha")
+    if not os.path.isdir(copia):                         # se ci si era fermati a metà, la copia buona è la prima
+        provvisoria = copia + ".nuova"
+        shutil.rmtree(provvisoria, ignore_errors=True)
+        os.makedirs(provvisoria)
+        for rel in ASPETTO + DA_UNIRE:
+            copia_di_sicurezza(rel, provvisoria)
+        os.rename(provvisoria, copia)
+    for rel in ASPETTO:
+        p = os.path.join(HOME, ".config", rel)
+        if os.path.isdir(p) and not os.path.islink(p):
+            shutil.rmtree(p)
+        elif os.path.lexists(p):
+            os.remove(p)
+    for rel in DA_UNIRE:
+        p, src = os.path.join(HOME, ".config", rel), os.path.join(PREDEFINITI, ".config", rel)
+        if os.path.isfile(p) and os.path.isfile(src):
+            scrivi(p, unisci_ini(leggi(p).decode("utf-8", "surrogateescape"), contenuto(src).decode()).encode("utf-8", "surrogateescape"), 0o600)
+    os.remove(ASPETTO_CHIESTO)
+    return True
+
+
 def _aggiorna(prova=False):
     ver = versione_sistema()
     if ver is None or not os.path.isdir(PAYLOAD):
@@ -194,6 +247,8 @@ def _aggiorna(prova=False):
     if os.path.exists(SVILUPPO):
         print("Modalità sviluppo (%s): non tocco nulla." % SVILUPPO)
         return 0
+    if not prova:
+        aspetto_di_mocha()
     stato = carica_stato()
     vecchi = stato["file"]
     prima_volta = stato["versione"] is None
@@ -263,7 +318,8 @@ def _aggiorna(prova=False):
         json.dump({"versione": ver, "aggiornato": time.strftime("%Y-%m-%d %H:%M:%S"), "file": nuovi}, f, indent=0)
     os.replace(tmp, STATO)
     vecchia = stato["versione"]
-    if (vecchia == "1.0" and ver != "1.0" or vecchia in ("1.1", "1.2") and ver not in ("1.0", "1.1", "1.2")) \
+    if (vecchia == "1.0" and ver != "1.0" or vecchia in ("1.1", "1.2") and ver not in ("1.0", "1.1", "1.2")
+            or vecchia == "1.3" and ver not in ("1.0", "1.1", "1.2", "1.3")) \
             and not os.path.exists(da_passare()):       # uno già in attesa parte da più indietro: resta quello
         with open(da_passare(), "w") as f:
             f.write("%s\n%s\n" % (ver, vecchia))
@@ -462,8 +518,11 @@ def da_passare():
 
 
 def gruppi_da_passare(segno):
-    """Chi arriva dalla 1.1 o dalla 1.2 ha già le misure nuove: gli mancano solo le pillole e il dock che si ritirano."""
+    """Chi arriva dalla 1.1 o dalla 1.2 ha già le misure nuove: gli mancano solo le pillole e il dock che si ritirano.
+    Chi arriva dalla 1.3 ha già tutto: resta solo da guardare se Merkuro, arrivato adesso, ha acceso la posta."""
     vecchia = segno.split()[1:2]
+    if vecchia == ["1.3"]:
+        return {}
     return PASSAGGIO if vecchia in ([], ["1.0"]) else {g: PASSAGGIO[g] for g in ("pillole", "attenzione")}
 
 
@@ -474,6 +533,12 @@ def passaggio(attesa=90):
     with open(da_passare()) as f:
         segno = f.read()
     gruppi = gruppi_da_passare(segno)
+    if not gruppi:
+        quando = os.path.getmtime(da_passare())
+        os.remove(da_passare())
+        time.sleep(20)
+        senza_posta(quando, segna=False)
+        return 0
     copia = os.path.join(STATO_DIR, "aspetto-precedente", "prima-della-" + (segno.split() or ["1.1"])[0])
     if not os.path.isdir(copia):
         for rel in ASPETTO:
@@ -622,10 +687,11 @@ for (var i = 0; i < p.length; i++) {
 """
 
 
-def senza_posta(adesso=None):
+def senza_posta(adesso=None, segna=True):
     """Solo al primo accesso: KDE mette da solo «Contatti» di Merkuro nel vassoio, e quello tiene acceso tutto il motore di
     posta e calendario (circa 120 MB) anche a chi non lo usa. Lo toglie e lo spegne; Merkuro lo riaccende quando serve.
-    A chi aggiorna, «adesso» è il momento dell'aggiornamento: quello che è nato dopo non è suo."""
+    A chi aggiorna, «adesso» è il momento dell'aggiornamento: quello che è nato dopo non è suo.
+    Senza «segna» non accende i promemoria a chi ha già i dati: dalla 1.3 possono venire da questo stesso giro, non dall'uso."""
     segno = os.path.join(HOME, ".config/mochaglass/promemoria")
     if os.path.exists(segno) or os.path.exists(os.path.join(HOME, ".cache/KDE/merkuro.calendar")):
         return False
@@ -636,8 +702,9 @@ def senza_posta(adesso=None):
         except (OSError, ValueError, subprocess.SubprocessError):
             nata = 0
         if (adesso or time.time()) - nata > 900:                        # c'era già prima di Mocha OS: è di chi usa il PC, non si tocca
-            os.makedirs(os.path.dirname(segno), exist_ok=True)
-            open(segno, "w").close()
+            if segna:
+                os.makedirs(os.path.dirname(segno), exist_ok=True)
+                open(segno, "w").close()
             return False
     sh("busctl", "--user", "call", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript", "s", CONTATTI_JS)
     time.sleep(2)
@@ -761,6 +828,8 @@ def main():
         sh("systemctl", "--user", "start", "--no-block", *da_attivare())
         pannelli()
         senza_posta()
+        # la guida è arrivata ad accesso già iniziato: senza questo comparirebbe solo la volta dopo («primo» la apre una volta sola)
+        sh("systemctl", "--user", "start", "--no-block", "app-mochaglass\\x2dbenvenuto@autostart.service")
         return 0
     if "--passaggio" in a:
         return passaggio()

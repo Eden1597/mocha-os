@@ -122,8 +122,8 @@ QtObject {
     readonly property string restText: {
         const st = root.rest.stile || "oragiorno"
         let parts = st === "punto" ? [] : [root.hhmm]
-        if (st === "oragiorno") parts.push(root.clock.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("ddd d")))
-        if (st === "oradata") parts.push(root.clock.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("d MMM")))
+        if (st === "oragiorno") parts.push(root.clock.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("ddd d")))
+        if (st === "oradata") parts.push(root.clock.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("d MMM")))
         if (root.rest.meteo && root.st.isola && root.st.isola.meteo) parts.push(root.st.isola.meteo.temp + "°")
         if (root.st.isola && root.st.isola.modalita) parts.push(root.st.isola.modalita)
         if (root.nextEvent) parts.push(root.nextEvent.length > 28 ? root.nextEvent.slice(0, 27) + "…" : root.nextEvent)
@@ -431,7 +431,7 @@ QtObject {
                 RowLayout {
                     visible: root.pages.length > 1; Layout.fillWidth: true; spacing: 10
                     Txt { text: (root.pageInfo[root.curPage] || [""])[0]; size: 20; display: true; font.weight: Font.Bold; color: root.ink }
-                    Txt { Layout.fillWidth: true; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: 2; size: 13; color: root.sub; text: root.maiuscola(root.clock.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("dddd d MMMM"))) }
+                    Txt { Layout.fillWidth: true; Layout.alignment: Qt.AlignBottom; Layout.bottomMargin: 2; size: 13; color: root.sub; text: root.maiuscola(root.clock.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("dddd d MMMM"))) }
                 }
                 Agenda { Layout.fillWidth: true; active: root.open && root.curPage === "calendario"; visible: root.curPage === "calendario" }
                 WeatherPage { Layout.fillWidth: true; visible: root.curPage === "meteo" }
@@ -443,22 +443,32 @@ QtObject {
                 Repeater {
                     readonly property var voci: root.items.filter(i => !(root.curPage === "media" && i.key === "music"))   // il brano è già nella scheda
                     model: root.flash ? [root.flash].concat(voci) : voci
-                    delegate: RowLayout {
+                    delegate: GridLayout {
+                        id: voce
                         required property var modelData
-                        Layout.fillWidth: true; spacing: 12
+                        // tanti pulsanti (le conversioni di un file) stringerebbero il testo: vanno su una riga loro
+                        readonly property real serve: { let t = 0; for (let i = 0; i < tasti.count; i++) { const p = tasti.itemAt(i); if (p) t += p.implicitWidth + 12 } return Math.max(0, t - 12) }
+                        readonly property bool sotto: width > 0 && serve > width * 0.55
+                        Layout.fillWidth: true; columnSpacing: 12; rowSpacing: 10; columns: 3
                         Glyph { item: modelData; px: 36 }
                         ColumnLayout {
                             Layout.fillWidth: true; spacing: 1
                             Txt { Layout.fillWidth: true; text: modelData.text; size: 14; font.weight: Font.Bold; color: root.ink; font.features: { "tnum": 1 } }
                             Txt { Layout.fillWidth: true; visible: !!modelData.sub; text: modelData.sub || ""; size: 12; color: root.sub }
                         }
-                        Repeater {
-                            model: modelData.actions
-                            delegate: Pill {
-                                required property var modelData
-                                label: modelData.label || ""; icon: modelData.icon || ""
-                                // prima chiudo la scheda, con tutto già da parte: chiudendosi porta via anche questo pulsante
-                                onClicked: { const m = modelData, r = root, a = api; if (r.flash && r.flash.kind === "generic" && r.flash.until) r.flash = null; a.action(m.kind, m.arg) }
+                        Flow {
+                            visible: tasti.count > 0; spacing: voce.sotto ? 8 : 12
+                            Layout.row: voce.sotto ? 1 : 0; Layout.column: voce.sotto ? 1 : 2; Layout.columnSpan: voce.sotto ? 2 : 1
+                            Layout.fillWidth: voce.sotto; Layout.preferredWidth: voce.sotto ? -1 : Math.ceil(voce.serve); Layout.alignment: Qt.AlignVCenter
+                            Repeater {
+                                id: tasti
+                                model: voce.modelData.actions
+                                delegate: Pill {
+                                    required property var modelData
+                                    label: modelData.label || ""; icon: modelData.icon || ""
+                                    // prima chiudo la scheda, con tutto già da parte: chiudendosi porta via anche questo pulsante
+                                    onClicked: { const m = modelData, r = root, a = api; if (r.flash && r.flash.kind === "generic" && r.flash.until) r.flash = null; a.action(m.kind, m.arg) }
+                                }
                             }
                         }
                     }
@@ -764,7 +774,7 @@ QtObject {
         readonly property date guarda: scelto || root.clock
         readonly property date month: new Date(root.clock.getFullYear(), root.clock.getMonth() + shift, 1)
         spacing: 14
-        function quando(e) { return (scelto ? (e.allDay ? Lingua.t("Tutto il giorno") : "") : e.day === 0 ? Lingua.t("Oggi") : e.day === 1 ? Lingua.t("Domani") : root.maiuscola(new Date(e.at).toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("dddd d"))))
+        function quando(e) { return (scelto ? (e.allDay ? Lingua.t("Tutto il giorno") : "") : e.day === 0 ? Lingua.t("Oggi") : e.day === 1 ? Lingua.t("Domani") : root.maiuscola(new Date(e.at).toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("dddd d"))))
                                     + (e.allDay ? "" : (scelto ? "" : Lingua.t(" alle ")) + Qt.formatTime(new Date(e.at), "HH:mm")) + (e.reminder ? Lingua.t(", promemoria") : "") }
         function key(d) { return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate() }
         function load() {
@@ -796,7 +806,7 @@ QtObject {
 
         Pieno {
             readonly property var e: ag.events[0] || null
-            sopra: e ? ag.quando(e) : ag.scelto ? root.maiuscola(ag.guarda.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("dddd d MMMM"))) : Lingua.t("Prossimi giorni")
+            sopra: e ? ag.quando(e) : ag.scelto ? root.maiuscola(ag.guarda.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("dddd d MMMM"))) : Lingua.t("Prossimi giorni")
             titolo: e ? e.title : ag.scelto ? Lingua.t("Niente in programma") : Lingua.t("Nessun impegno")
             Tasto { testo: Lingua.t("Apri il calendario"); forte: true; onClicked: { api.openCalendar(""); root.open = false } }
         }
@@ -807,7 +817,7 @@ QtObject {
             Layout.alignment: Qt.AlignTop; Layout.fillWidth: false; Layout.rightMargin: 14; spacing: 6
             RowLayout {
                 Layout.fillWidth: true
-                Txt { Layout.fillWidth: true; text: ag.month.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("MMMM yyyy")); size: 14; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
+                Txt { Layout.fillWidth: true; text: ag.month.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("MMMM yyyy")); size: 14; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
                 Repeater { model: [["‹", -1], ["›", 1]]
                     Rectangle { required property var modelData; width: 26; height: 26; radius: 13
                         color: am.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
@@ -817,7 +827,7 @@ QtObject {
             }
             Grid {
                 columns: 7; columnSpacing: 2; rowSpacing: 2
-                Repeater { model: [1, 2, 3, 4, 5, 6, 0].map(g => Qt.locale(Lingua.regione).dayName(g, Locale.NarrowFormat).toUpperCase())
+                Repeater { model: [1, 2, 3, 4, 5, 6, 0].map(g => Qt.locale(Lingua.regione()).dayName(g, Locale.NarrowFormat).toUpperCase())
                     Txt { required property string modelData; width: 38; horizontalAlignment: Text.AlignHCenter; text: modelData; size: 12; alpha: 0.6; font.weight: Font.DemiBold } }
                 Repeater {
                     model: 42
@@ -845,8 +855,8 @@ QtObject {
         // giorno e prossimi impegni
         ColumnLayout {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.alignment: Qt.AlignTop; spacing: 8
-            Txt { text: ag.guarda.toLocaleDateString(Qt.locale(Lingua.regione), "dddd"); size: 13; color: root.acc; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
-            Txt { text: ag.guarda.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("d MMMM")); size: 26; font.weight: Font.Bold }
+            Txt { text: ag.guarda.toLocaleDateString(Qt.locale(Lingua.regione()), "dddd"); size: 13; color: root.acc; font.weight: Font.DemiBold; font.capitalization: Font.Capitalize }
+            Txt { text: ag.guarda.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("d MMMM")); size: 26; font.weight: Font.Bold }
             Txt { visible: ag.events.length < 2; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: ag.events.length === 1 ? Lingua.t("Poi sei libero") : ""; size: 12; alpha: 0.6 }
             Repeater {
                 model: ag.events.slice(1)
@@ -857,7 +867,7 @@ QtObject {
                     ColumnLayout { Layout.fillWidth: true; spacing: 0
                         Txt { Layout.fillWidth: true; text: modelData.title; size: 13; font.weight: Font.DemiBold }
                         Txt { size: 12; alpha: 0.6
-                              text: (ag.scelto ? (modelData.allDay ? Lingua.t("Tutto il giorno") : "") : modelData.day === 0 ? Lingua.t("Oggi") : modelData.day === 1 ? Lingua.t("Domani") : root.maiuscola(new Date(modelData.at).toLocaleDateString(Qt.locale(Lingua.regione), "dddd")))
+                              text: (ag.scelto ? (modelData.allDay ? Lingua.t("Tutto il giorno") : "") : modelData.day === 0 ? Lingua.t("Oggi") : modelData.day === 1 ? Lingua.t("Domani") : root.maiuscola(new Date(modelData.at).toLocaleDateString(Qt.locale(Lingua.regione()), "dddd")))
                                     + (modelData.allDay ? "" : (ag.scelto ? "" : " · ") + Qt.formatTime(new Date(modelData.at), "HH:mm")) + (modelData.reminder ? Lingua.t(" · promemoria") : "") } }
                 }
             }

@@ -106,7 +106,7 @@ PlasmoidItem {
                 anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; spacing: 0
                 visible: root.now !== null
                 Txt { Layout.fillWidth: true; text: root.now ? root.now.folder : ""; size: 14 * card.s; font.weight: Font.DemiBold }
-                Txt { Layout.fillWidth: true; text: root.now ? new Date(root.now.date * 1000).toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("d MMMM yyyy")) : ""; size: 12 * card.s; alpha: 0.7 }
+                Txt { Layout.fillWidth: true; text: root.now ? new Date(root.now.date * 1000).toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("d MMMM yyyy")) : ""; size: 12 * card.s; alpha: 0.7 }
             }
             ColumnLayout {
                 anchors.centerIn: parent; width: parent.width; spacing: 6 * card.s; visible: root.photos.length === 0

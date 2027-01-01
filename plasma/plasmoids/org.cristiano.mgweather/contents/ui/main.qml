@@ -44,9 +44,11 @@ PlasmoidItem {
 
     P5Support.DataSource {
         id: src; engine: "executable"
-        onNewData: (s, d) => { try { root.w = JSON.parse(d["stdout"] || "{}") } catch (e) {} ; disconnectSource(s) }
+        onNewData: (s, d) => { try { if (d["stdout"]) root.w = JSON.parse(d["stdout"]) } catch (e) {} ; disconnectSource(s) }
     }
     function refresh() { src.connectSource("python3 '" + codeDir + "weather.py' # lettura") }
+    readonly property string lingua: Lingua.lingua()      // cambiata: i testi che scrive Python si rileggono subito
+    onLinguaChanged: if (w.temp !== undefined) { refresh(); if (advice.testo) advice = Consigli.consiglio(w, new Date()) }
     P5Support.DataSource { id: launcher; engine: "executable"; onNewData: s => disconnectSource(s) }
     function openStudio() {
         launcher.connectSource("setsid -f python3 \"$HOME/.local/share/mochaglass-studio/studio.py\" 'Widget del desktop' # " + Date.now())

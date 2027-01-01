@@ -48,8 +48,8 @@ PlasmoidItem {
         if (day < 0) return Lingua.t("ieri %1", hh)
         if (day === 0) return d < now ? Lingua.t("in ritardo · %1", hh) : Lingua.t("oggi %1", hh)
         if (day === 1) return Lingua.t("domani %1", hh)
-        if (day < 7) return d.toLocaleDateString(Qt.locale(Lingua.regione), "dddd") + " " + hh
-        return d.toLocaleDateString(Qt.locale(Lingua.regione), Lingua.t("d MMM")) + " " + hh
+        if (day < 7) return d.toLocaleDateString(Qt.locale(Lingua.regione()), "dddd") + " " + hh
+        return d.toLocaleDateString(Qt.locale(Lingua.regione()), Lingua.t("d MMM")) + " " + hh
     }
 
     property var opt: ({})                  // opzioni scelte in Mocha Studio (le legge la Card)

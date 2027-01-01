@@ -128,6 +128,29 @@ VOCE = {
     "The system does not have enough working memory. At least %1 GiB is required.": "Poca memoria: servono almeno %1 GB",
     "The system is not plugged in to a power source.": "Collega l'alimentatore: se la batteria finisce, l'installazione si rovina",
     "The system is not connected to the Internet.": "Senza Internet: puoi installare lo stesso, gli aggiornamenti li fai dopo",
+    # quelle che la traduzione ufficiale non ha ancora e che si possono vedere
+    "Waiting for %n module(s)…": ["Un momento…", "Un momento…"],
+    "Running %1 operation…": "%1…",
+    "Create a swap file.": "Crea un file di scambio.",
+    "Unpack filesystems": "Copio Mocha OS",
+    "Configuring <pre>sudo</pre> users…": "Preparo gli amministratori…",
+    "Clear flags on partition <strong>%1</strong>": "Partizione <strong>%1</strong>: nessun contrassegno",
+    "Clear flags on %1MiB <strong>%2</strong> partition": "Partizione <strong>%2</strong> da %1 MiB: nessun contrassegno",
+    "Clear flags on new partition": "Nuova partizione: nessun contrassegno",
+    "Clearing flags on partition <strong>%1</strong>…": "Tolgo i contrassegni alla partizione <strong>%1</strong>…",
+    "Clearing flags on %1MiB <strong>%2</strong> partition…": "Tolgo i contrassegni alla partizione <strong>%2</strong> da %1 MiB…",
+    "Clearing flags on new partition…": "Tolgo i contrassegni alla nuova partizione…",
+    "Creating new volume group named %1…": "Nuovo gruppo di volumi %1…",
+    "Creating new volume group named <strong>%1</strong>…": "Nuovo gruppo di volumi <strong>%1</strong>…",
+    "Deactivating volume group named %1…": "Spengo il gruppo di volumi %1…",
+    "Deactivating volume group named <strong>%1</strong>…": "Spengo il gruppo di volumi <strong>%1</strong>…",
+    "Removing Volume Group named %1…": "Tolgo il gruppo di volumi %1…",
+    "Removing Volume Group named <strong>%1</strong>…": "Tolgo il gruppo di volumi <strong>%1</strong>…",
+    "Resize volume group named <strong>%1</strong> from <strong>%2</strong> to <strong>%3</strong>": "Porta il gruppo di volumi <strong>%1</strong> da <strong>%2</strong> a <strong>%3</strong>",
+    "Resizing volume group named %1 from %2 to %3…": "Porto il gruppo di volumi %1 da %2 a %3…",
+    "Select your preferred region, or use the default settings": "Scegli la regione, o lascia quella proposta",
+    "Select your preferred zone within your region": "Scegli la zona",
+    "You can fine-tune language and locale settings below": "Qui sotto puoi cambiare lingua e formati",
 }
 
 
@@ -233,7 +256,7 @@ def main():
         assenti = set(voce) - {en for _, en, _ in chiavi}
         if assenti:
             print(lingua, "frasi cambiate in Calamares, da riguardare:", *sorted(assenti), sep="\n  ")
-        tutte.update({k: [voce[k[1]]] for k in chiavi if k[1] in voce})
+        tutte.update({k: voce[k[1]] if isinstance(voce[k[1]], list) else [voce[k[1]]] for k in chiavi if k[1] in voce})
         tutte.update(precise)
         scrivi_qm(os.path.join(qui, "calamares_%s.qm" % lingua), tutte, lingua)
         print("%s: %d frasi" % (lingua, len(tutte)))

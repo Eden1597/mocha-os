@@ -84,7 +84,7 @@ Strumento {
                                torna: Lingua.t("Rimetto com'era prima dell'ultima ripresa. La barra sparisce qualche secondo.") })[win.conferma] || Lingua.t("Ci vuole qualche secondo.") }
                 RowLayout { Layout.alignment: Qt.AlignHCenter; spacing: 12
                     Btn { id: annulla; text: Lingua.t("Annulla"); onClicked: win.conferma = "" }
-                    Btn { text: ({ inizio: Lingua.t("Torna all'inizio"), riprendi: Lingua.t("Riprendi"), torna: Lingua.t("Torna a prima") })[win.conferma] || Lingua.t("Ripara"); primary: true; danger: win.conferma === "inizio"
+                    Btn { text: ({ inizio: Lingua.t("Torna all'inizio"), riprendi: Lingua.t("Ripristina"), torna: Lingua.t("Torna a prima") })[win.conferma] || Lingua.t("Ripara"); primary: true; danger: win.conferma === "inizio"
                           onClicked: {
                               const c = win.conferma; win.esito = ""; win.incorso = c === "torna" ? "riprendi" : c; win.conferma = ""
                               if (c === "riprendi") api.riprendiFile(win.file); else if (c === "torna") api.riprendiFile(""); else api.fai(c)

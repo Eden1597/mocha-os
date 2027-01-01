@@ -82,6 +82,6 @@ var DETTA = {
     }
 }
 function parole(h, m, lingua) {
-    const l = DETTA[lingua || Lingua.lingua] ? lingua || Lingua.lingua : "it"
+    const l = DETTA[lingua || Lingua.lingua()] ? lingua || Lingua.lingua() : "it"
     return DETTA[l](h, m, function (n) { return numero(n, l) })
 }

@@ -157,7 +157,7 @@ SOLO = {
         "Set flags on new partition to <strong>%1</strong>": "Nouvelle partition : drapeau <strong>%1</strong>",
         "Unpack filesystems": "Copie de Mocha OS",
     },
-    "pt_BR": {"Unpack filesystems": "Copiando o Mocha OS"},
+    "pt_BR": {"Waiting for %n module(s)…": ["Um momento…", "Um momento…"], "Unpack filesystems": "Copiando o Mocha OS"},
     "de": {"&Done": "&Fertig"},             # quella ufficiale dice «Erledigt»
 }
 MOCHA = {("calamares-sidebar", "current step", ""): ("current step", "paso actual", "aktueller Schritt", "étape actuelle", "etapa atual"),

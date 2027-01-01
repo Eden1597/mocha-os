@@ -64,6 +64,15 @@ class Passaggio(unittest.TestCase):
         for segno in ("1.3\n1.0\n", "1.1\n"):                    # il secondo è un segnaposto lasciato dalla 1.1
             self.assertEqual(agg.gruppi_da_passare(segno), agg.PASSAGGIO)
 
+    def test_dalla_13_solo_la_posta(self):
+        self.assertEqual(agg.gruppi_da_passare("1.4\n1.3\n"), {})
+        with tempfile.TemporaryDirectory() as casa, mock.patch.object(agg, "HOME", casa), mock.patch.object(agg, "sh") as sh, mock.patch.object(agg.time, "sleep"):
+            os.makedirs(os.path.join(casa, ".local/share/akonadi"))
+            self.assertFalse(agg.senza_posta(agg.time.time() + 3600, segna=False))     # dati di prima: non si tocca niente
+            self.assertFalse(os.path.exists(os.path.join(casa, ".config/mochaglass/promemoria")))
+            sh.assert_not_called()
+            self.assertTrue(agg.senza_posta(segna=False))                              # Merkuro appena arrivato
+
     def test_testata_una_volta_sola(self):
         for ora, accesa in (("org.kde.darkly", True), ("", True), ("org.kde.breeze", False)):
             with tempfile.TemporaryDirectory() as casa, mock.patch.object(agg, "STATO_DIR", casa), mock.patch.object(agg, "sh") as sh, \
@@ -115,6 +124,44 @@ class Passaggio(unittest.TestCase):
             os.remove(conf)
             os.remove(os.path.join(casa, "stato/kdeconnect-wifi"))
             self.assertTrue(agg.kdeconnect_solo_wifi())      # mai usato: parte già solo col Wi-Fi
+
+
+class SuUnaFedoraGiaUsata(unittest.TestCase):
+    def test_unisce_senza_perdere_le_scorciatoie(self):
+        mio = "[kwin]\nOverview=Meta+W,Meta+W,Panoramica\nWindow Above Other Windows=none,none,x\n\n[mia app]\nvia=F9,none,Via\n"
+        r = agg.unisci_ini(mio, "[kwin]\nWindow Above Other Windows=Meta+Shift+T,none,y\n\n[services][a.desktop]\n_launch=Alt+F2\n")
+        self.assertIn("Overview=Meta+W,Meta+W,Panoramica", r)
+        self.assertIn("via=F9,none,Via", r)
+        self.assertIn("Window Above Other Windows=Meta+Shift+T,none,y", r)
+        self.assertNotIn("none,none,x", r)
+        self.assertTrue(r.endswith("[services][a.desktop]\n_launch=Alt+F2\n"))
+        self.assertEqual(agg.unisci_ini(r, "[kwin]\nOverview=Meta+W,Meta+W,Panoramica\n"), r)
+
+    def test_aspetto_messo_da_parte(self):
+        with tempfile.TemporaryDirectory() as casa:
+            cfg, base = os.path.join(casa, ".config"), os.path.join(casa, "base")
+            segno = os.path.join(cfg, "mochaos/aspetto-di-mocha")
+            os.makedirs(os.path.dirname(segno)); os.makedirs(os.path.join(base, ".config"))
+            for n, t in (("kwinrc", "[A]\nb=1\n"), ("kglobalshortcutsrc", "[kwin]\na=1\n"), ("mochaos/aspetto-di-mocha", ""), ("plasma-localerc", "x")):
+                open(os.path.join(cfg, n), "w").write(t)
+            open(os.path.join(base, ".config/kglobalshortcutsrc"), "w").write("[kwin]\nb=2\n")
+            with mock.patch.multiple(agg, HOME=casa, STATO_DIR=os.path.join(casa, "stato"), PREDEFINITI=base, ASPETTO_CHIESTO=segno):
+                with mock.patch.dict(os.environ, {"MOCHAOS_DA_ACCESSO": "0"}):
+                    self.assertFalse(agg.aspetto_di_mocha())                    # solo all'accesso, mai a scrivania aperta
+                with mock.patch.dict(os.environ, {"MOCHAOS_DA_ACCESSO": "1"}):
+                    self.assertTrue(agg.aspetto_di_mocha())
+                    self.assertFalse(agg.aspetto_di_mocha())
+            self.assertFalse(os.path.exists(os.path.join(cfg, "kwinrc")))
+            self.assertTrue(os.path.exists(os.path.join(cfg, "plasma-localerc")))
+            self.assertEqual(open(os.path.join(casa, "stato/aspetto-precedente/prima-di-mocha/.config/kwinrc")).read(), "[A]\nb=1\n")
+            self.assertEqual(sorted(open(os.path.join(cfg, "kglobalshortcutsrc")).read().split()), ["[kwin]", "a=1", "b=2"])
+
+
+class DatiRiscritti(unittest.TestCase):
+    def test_il_colore_dell_accesso_non_e_una_modifica_a_mano(self):
+        base = ".local/share/plasma/look-and-feel/org.cristiano.mochaglass/contents/splash/"
+        for n, codice in (("Accent.js", False), ("Dati.js", False), ("Lingua.js", True), ("Splash.qml", True)):
+            self.assertEqual(agg.e_codice(base + n), codice, n)
 
 
 if __name__ == "__main__":
