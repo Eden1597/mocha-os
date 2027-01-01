@@ -55,7 +55,7 @@ That is where the name comes from: coffee is an everyday thing, and an operating
 
 - [Releases](https://github.com/Eden1597/mocha-os/releases): the files to download and what's new in each version
 - [Installation](INSTALL.md): how to install, update and remove it
-- [What's new](CHANGELOG.en.md), version by version. The full diary of the work is [in Italian](CHANGELOG.md)
+- [What's new](CHANGELOG.en.md), version by version. The [full diary of the work](CHANGELOG.md), day by day
 - [Credits](CREDITS.md): the projects it builds on, with authors and licences
 
 <br>

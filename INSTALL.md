@@ -87,7 +87,7 @@ bash setup/pacchetto/costruisci-rpm.sh "$PWD"              # needs: sudo dnf ins
 bash setup/pacchetto/costruisci-rpm.sh "$PWD" --container  # or inside a Fedora container (podman)
 ```
 
-The version is the latest one in CHANGELOG.md. The packages end up in `build/RPMS/noarch/`. The `.src.rpm` in `build/SRPMS/` is the one to upload to [Copr](https://copr.fedorainfracloud.org) to distribute updates automatically.
+The version is the latest one in CHANGELOG.it.md. The packages end up in `build/RPMS/noarch/`. The `.src.rpm` in `build/SRPMS/` is the one to upload to [Copr](https://copr.fedorainfracloud.org) to distribute updates automatically.
 
 ## Optional system parts
 

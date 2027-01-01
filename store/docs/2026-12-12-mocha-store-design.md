@@ -1,117 +1,117 @@
 # Mocha Store — design
 
-Data: 2026-12-12 · Stato: approvato dall'utente ("Ok allora procedi")
+Date: 2026-12-12 · Status: approved by the user ("Ok, go ahead then")
 
-## Perché
-Discover si può solo ricolorare, non ridisegnare, ed è stato la fonte di blocchi
-(UI ferma per minuti quando la rete cambia durante un aggiornamento). L'utente vuole
-uno store **omogeneo con lo stile Mocha Glass** (vetro Catppuccin, accento dagli
-sfondi, come Mocha Glass Studio) e che offra **più scelte**: le sorgenti più diffuse
-oggi per Fedora, in un'unica ricerca.
+## Why
+Discover can only be recolored, not redesigned, and it has been a source of freezes
+(UI stuck for minutes when the network changes during an update). The user wants
+a store that is **consistent with the Mocha Glass style** (Catppuccin glass, accent from
+the wallpapers, like Mocha Glass Studio) and that offers **more choice**: the most common
+sources for Fedora today, in a single search.
 
-## Obiettivi
-- App nuova "Mocha Store" (PySide6 + QML/Kirigami, come Studio), lanciabile dal menu.
-- Una sola ricerca su tutte le sorgenti; ogni app compare **una volta**, con pillole
-  per sorgente; l'utente sceglie da dove installare, lo store suggerisce la migliore.
-- Sezioni: Home, Esplora (categorie), Personalizza (KDE Store), Installate,
-  Aggiornamenti, Sorgenti.
-- La UI **non si blocca mai**: ogni operazione è un job asincrono con avanzamento,
-  annullabile; un cambio di rete produce un avviso e un'opzione "riprova", non un
+## Goals
+- New app "Mocha Store" (PySide6 + QML/Kirigami, like Studio), launched from the menu.
+- A single search over all the sources; every app appears **once**, with pills
+  for each source; the user chooses where to install from, the store suggests the best one.
+- Sections: Home, Explore (categories), Customize (KDE Store), Installed,
+  Updates, Sources.
+- The UI **never freezes**: every operation is an asynchronous job with progress,
+  cancellable; a network change produces a notice and a "try again" option, not a
   freeze.
-- Sorgenti attivabili con un interruttore, con descrizione in una riga e badge
-  "non ufficiale" dove serve. Aggiungere un repository chiede sempre conferma.
+- Sources can be turned on with a switch, with a one-line description and an
+  "unofficial" badge where needed. Adding a repository always asks for confirmation.
 
-## Non obiettivi
-- Snap Store (escluso: poco integrato su Fedora, duplica Flathub).
-- Sostituire/disinstallare Discover (resta come riserva).
-- Aggiornamenti firmware (fwupd) e aggiornamenti offline di sistema: v1 aggiorna
-  pacchetti e Flatpak "dal vivo"; per gli aggiornamenti di sistema che PackageKit
-  prepara offline mostra lo stato e rimanda al riavvio.
-- Recensioni/voti (ODRS): fuori v1.
+## Non-goals
+- Snap Store (excluded: poorly integrated on Fedora, duplicates Flathub).
+- Replacing/uninstalling Discover (it stays as a fallback).
+- Firmware updates (fwupd) and offline system updates: v1 updates
+  packages and Flatpaks "live"; for system updates that PackageKit
+  prepares offline it shows the status and refers to the restart.
+- Reviews/ratings (ODRS): out of v1.
 
-## Anti-obiettivi (sarebbe un fallimento anche se funziona)
-- Una finestra che si congela durante download o lettura del catalogo.
-- Installare, scaricare o aggiungere repository senza un clic esplicito dell'utente.
-- Chiedere o maneggiare la password: le autorizzazioni passano dal dialogo polkit
-  di KDE.
-- Stile diverso dal resto del sistema (colori Breeze, angoli squadrati, niente vetro).
+## Anti-goals (it would be a failure even if it works)
+- A window that freezes while downloading or reading the catalog.
+- Installing, downloading or adding repositories without an explicit click from the user.
+- Asking for or handling the password: authorizations go through KDE's polkit
+  dialog.
+- A style different from the rest of the system (Breeze colors, square corners, no glass).
 
-## Vincoli
-- Fedora 45, Plasma 6.8, Wayland, PySide6 6.11, Python 3; nessun pacchetto nuovo
-  da installare per l'app stessa (tutto già presente: AppStream-1.0, Flatpak-1.0,
+## Constraints
+- Fedora 45, Plasma 6.8, Wayland, PySide6 6.11, Python 3; no new package
+  to install for the app itself (everything already present: AppStream-1.0, Flatpak-1.0,
   PackageKitGlib-1.0 via gi, pkcon, flatpak, dnf5, kpackagetool6).
-- Accento letto da `~/.local/share/mochaglass-accent/current` (oggi #80d7f0),
-  palette Mocha (#11111b base, #181825 mantle, #cdd6f4 testo, lilla #cba6f7).
-- Download (cataloghi AppImage/KDE Store, repository, pacchetti) solo su azione
-  dell'utente nell'app.
-- Codice in `~/.local/share/mochaglass-store/` (git), launcher
+- Accent read from `~/.local/share/mochaglass-accent/current` (today #80d7f0),
+  Mocha palette (#11111b base, #181825 mantle, #cdd6f4 text, #cba6f7 lilac).
+- Downloads (AppImage/KDE Store catalogs, repositories, packages) only on the user's
+  action in the app.
+- Code in `~/.local/share/mochaglass-store/` (git), launcher
   `~/.local/share/applications/mochaglass-store.desktop`.
 
-## Approcci considerati
-1. **Ricolorare Discover** (schema colori + Kirigami theme): costo minimo, ma
-   layout, vetro ed effetti non cambiano e i blocchi restano. Scartato.
-2. **Fork/patch di Discover (C++)**: controllo totale ma build pesante, si rompe
-   a ogni aggiornamento di Plasma. Scartato.
-3. **App nuova PySide6 + QML sopra le librerie di sistema** (AppStream per il
-   catalogo, CLI `flatpak`/`pkcon`/`dnf5` in QProcess per le operazioni): stessa
-   tecnologia di Studio, stile identico, nessuna compilazione. **Scelto.**
+## Approaches considered
+1. **Recoloring Discover** (color scheme + Kirigami theme): minimal cost, but
+   layout, glass and effects do not change and the freezes remain. Rejected.
+2. **Fork/patch of Discover (C++)**: full control but a heavy build, breaks
+   at every Plasma update. Rejected.
+3. **New PySide6 + QML app on top of the system libraries** (AppStream for the
+   catalog, `flatpak`/`pkcon`/`dnf5` CLIs in QProcess for the operations): same
+   technology as Studio, identical style, no compilation. **Chosen.**
 
-## Architettura
+## Architecture
 ```
 mochastore/
-  store.py            # avvio: QGuiApplication, QQmlApplicationEngine, backend
-  catalog.py          # AppStream Pool -> App unificate (merge per id normalizzato)
-  sources.py          # definizione sorgenti, stato (dnf5 repolist / flatpak remotes)
-  jobs.py             # coda job asincroni (QProcess), progressi, annulla, rete
+  store.py            # startup: QGuiApplication, QQmlApplicationEngine, backend
+  catalog.py          # AppStream Pool -> unified apps (merge by normalized id)
+  sources.py          # source definitions, state (dnf5 repolist / flatpak remotes)
+  jobs.py             # asynchronous job queue (QProcess), progress, cancel, network
   backends/
-    flatpak.py        # install/remove/update --system, parsing avanzamento
-    rpm.py            # pkcon install/remove/update, parsing percentuali
-    appimage.py       # feed AppImageHub, download in ~/Applications, .desktop
-    kdestore.py       # API OCS di store.kde.org, install via kpackagetool6/estrazione
-  network.py          # NetworkManager D-Bus: cambio connessione -> avviso ai job
+    flatpak.py        # install/remove/update --system, progress parsing
+    rpm.py            # pkcon install/remove/update, percentage parsing
+    appimage.py       # AppImageHub feed, download to ~/Applications, .desktop
+    kdestore.py       # store.kde.org OCS API, install via kpackagetool6/extraction
+  network.py          # NetworkManager D-Bus: connection change -> notice to the jobs
 qml/  Main.qml, Sidebar, AppCard, AppPage, SourcePills, JobsDrawer, ...
-tests/                # unittest su merge catalogo, parsing progressi, sorgenti
+tests/                # unittest on catalog merge, progress parsing, sources
 ```
-- **Catalogo**: `AppStream.Pool` carica Fedora (`swcatalog`, include RPM Fusion/
-  Terra se i loro pacchetti appstream sono installati) e Flathub. Merge per id
-  normalizzato (minuscolo, senza `.desktop`). Caricato in un thread; la UI mostra
-  scheletri finché non è pronto. COPR non ha AppStream: le app COPR appaiono come
-  risultati "Pacchetti" da `dnf5 repoquery` quando si cerca.
-- **Scelta sorgente consigliata**: app desktop grafica → Flathub se disponibile,
-  altrimenti Fedora/RPM Fusion/Terra; già installata da una sorgente → quella.
-- **Job**: un job per operazione, eseguiti uno alla volta per backend; stato
-  (in coda/in corso %/fatto/errore) in un pannello a scomparsa. Timeout di rete:
-  nessun job blocca la UI; se NetworkManager segnala un cambio di connessione
-  durante un job, banner "La connessione è cambiata — Riprova / Annulla".
-- **Permessi**: operazioni di sistema via polkit (flatpak --system, pkcon, pkexec
-  dnf5 per aggiungere repo). Nessuna password nell'app.
+- **Catalog**: `AppStream.Pool` loads Fedora (`swcatalog`, including RPM Fusion/
+  Terra if their appstream packages are installed) and Flathub. Merge by normalized
+  id (lowercase, without `.desktop`). Loaded in a thread; the UI shows
+  skeletons until it is ready. COPR has no AppStream: COPR apps appear as
+  "Packages" results from `dnf5 repoquery` when searching.
+- **Choosing the suggested source**: graphical desktop app → Flathub if available,
+  otherwise Fedora/RPM Fusion/Terra; already installed from a source → that one.
+- **Jobs**: one job per operation, run one at a time per backend; status
+  (queued/in progress %/done/error) in a slide-out panel. Network timeouts:
+  no job blocks the UI; if NetworkManager reports a connection change
+  during a job, banner "The connection has changed — Try again / Cancel".
+- **Permissions**: system operations via polkit (flatpak --system, pkcon, pkexec
+  dnf5 to add repos). No password in the app.
 
-## Sorgenti (pagina Sorgenti)
-| Sorgente | Tipo | Attivazione | Note |
+## Sources (Sources page)
+| Source | Type | Activation | Notes |
 |---|---|---|---|
-| Fedora + Updates | RPM | sempre | ufficiale |
-| Flathub | Flatpak | già attiva | ufficiale per app desktop |
-| RPM Fusion Free/Nonfree | RPM | `pkexec dnf5 install rpmfusion-{free,nonfree}-release` (+ appstream-data) | codec, VLC, OBS, Discord… |
-| Terra (Fyra Labs) | RPM | `pkexec dnf5 install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release` | non ufficiale, app recenti |
-| COPR | RPM | elenco dei COPR attivi; aggiungi per nome `owner/progetto` | non ufficiale, badge |
-| AppImage (AppImageHub) | file | interruttore; scarica il feed solo all'attivazione | nessun sandbox, badge |
-| KDE Store | temi/widget | sezione Personalizza | contenuti della comunità |
+| Fedora + Updates | RPM | always | official |
+| Flathub | Flatpak | already on | official for desktop apps |
+| RPM Fusion Free/Nonfree | RPM | `pkexec dnf5 install rpmfusion-{free,nonfree}-release` (+ appstream-data) | codecs, VLC, OBS, Discord… |
+| Terra (Fyra Labs) | RPM | `pkexec dnf5 install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release` | unofficial, recent apps |
+| COPR | RPM | list of active COPRs; add by name `owner/project` | unofficial, badge |
+| AppImage (AppImageHub) | file | switch; downloads the feed only when turned on | no sandbox, badge |
+| KDE Store | themes/widgets | Customize section | community content |
 
-## Interfaccia
-- Finestra scura #11111b, sidebar #181825 con voci a pillola (accento al 22% sulla
-  voce attiva, come Studio), schede in vetro `rgba(255,255,255,0.05)` con bordo
-  `rgba(255,255,255,0.08)`, angoli 14–18 px, hover che schiarisce/solleva.
-- **Home**: banner con 3–5 app in evidenza (scelte da una lista curata, sfondo
-  sfumato accento→lilla), poi righe orizzontali per categoria.
-- **Ricerca** sempre in alto (Ctrl+F), risultati a griglia di card: icona, nome,
-  riassunto, pillole sorgente colorate (Flathub azzurro, Fedora blu, RPM Fusion
-  pesca, Terra verde, COPR giallo, AppImage lilla).
-- **Scheda app**: screenshot a carosello, descrizione, per ogni sorgente versione/
-  dimensione/licenza, pulsante Installa/Apri/Rimuovi con avanzamento inline.
-- **Aggiornamenti**: elenco unico RPM + Flatpak, "Aggiorna tutto", avvisi rete.
-- **Personalizza**: griglie per Widget, Temi globali, Icone, Colori, Cursori dal
-  KDE Store, con anteprima e Installa.
+## Interface
+- Dark window #11111b, sidebar #181825 with pill entries (accent at 22% on the
+  active entry, like Studio), glass cards `rgba(255,255,255,0.05)` with border
+  `rgba(255,255,255,0.08)`, 14–18 px corners, hover that lightens/lifts.
+- **Home**: banner with 3–5 featured apps (chosen from a curated list, background
+  fading accent→lilac), then horizontal rows by category.
+- **Search** always at the top (Ctrl+F), results in a grid of cards: icon, name,
+  summary, colored source pills (Flathub light blue, Fedora blue, RPM Fusion
+  peach, Terra green, COPR yellow, AppImage lilac).
+- **App page**: screenshot carousel, description, for each source version/
+  size/license, Install/Open/Remove button with inline progress.
+- **Updates**: a single RPM + Flatpak list, "Update all", network notices.
+- **Customize**: grids for Widgets, Global themes, Icons, Colors, Cursors from the
+  KDE Store, with preview and Install.
 
-## Lasciato al costruttore
-Dettagli di layout, animazioni, lista delle app in evidenza, euristiche di parsing
-dell'avanzamento delle CLI, cache delle icone remote.
+## Left to the builder
+Layout details, animations, list of featured apps, parsing heuristics
+for the CLIs' progress, cache of remote icons.

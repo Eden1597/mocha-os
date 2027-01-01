@@ -259,7 +259,7 @@ fi
 
 %files
 %license LICENSE LICENSES/*
-%doc README.md README.it.md CHANGELOG.md CHANGELOG.en.md INSTALL.md INSTALL.it.md CREDITS.md CREDITS.it.md docs/index.html docs/index.it.html
+%doc README.md README.it.md CHANGELOG.md CHANGELOG.it.md CHANGELOG.en.md INSTALL.md INSTALL.it.md CREDITS.md CREDITS.it.md docs/index.html docs/index.it.html
 %{_bindir}/mochaos
 %{_bindir}/mochaos-aggiorna
 %{_datadir}/plasma/look-and-feel/org.cristiano.mochaglass
@@ -307,4 +307,4 @@ fi
 
 %changelog
 * @DATA_RPM@ Mocha OS <mocha-os@users.noreply.github.com> - @VERSIONE@-1
-- Version @VERSIONE@: what's new is in /usr/share/doc/mocha-os/CHANGELOG.en.md (Italian: CHANGELOG.md)
+- Version @VERSIONE@: what's new is in /usr/share/doc/mocha-os/CHANGELOG.en.md (Italian: CHANGELOG.it.md)
