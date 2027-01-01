@@ -16,7 +16,11 @@ Il sistema operativo di tutti i giorni, come il caffè.
 
 <br>
 
-<img src="docs/immagini/hover.webp" width="100%" alt="Hover, la ricerca di Mocha OS, trova i documenti di un viaggio e poi prepara un timer di cinque minuti">
+<img src="docs/immagini/anteprima.webp" width="100%" alt="Un minuto di anteprima di Mocha OS: la ricerca, Mocha Store, Programmi Windows, Telefono, Custodia e Ripristina">
+
+<br>
+
+<sub><a href="https://github.com/Eden1597/mocha-os/raw/main/docs/immagini/anteprima.mp4">Scarica il video con l'audio</a> (58 s, 17 MB)</sub>
 
 </div>
 
