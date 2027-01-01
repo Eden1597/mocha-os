@@ -4,6 +4,16 @@
 
 There are two ways: [the ISO](#from-the-usb-stick-with-the-iso), for a PC without Fedora, or [one command](#on-a-fedora-you-already-use), if you already have Fedora KDE. The same command updates an existing Mocha OS.
 
+## Version 1.4: withdrawn
+
+It has a fault in the window frame: with some wallpapers the desktop can close while you are working. Download and installation are paused until the corrected version is ready.
+
+If you already installed it, run this command and carry on as usual. It turns off only the effect that causes the fault:
+
+```bash
+python3 ~/.local/share/mochaglass-accent/luce.py no
+```
+
 ## What PC you need
 
 | | Minimum | Recommended |
@@ -47,7 +57,7 @@ Fedora with KDE and Mocha OS take 7.4 GB on disk after the first sign-ins. Mocha
 
 For a PC without Fedora, or to try Mocha OS without installing it. **It is a test version:** on a real PC it has only been started from the stick, and installing it has only been tested in a virtual machine. Back up your files first.
 
-1. Download [Mocha-OS-1.4.iso](https://sourceforge.net/projects/mocha-os/files/1.4/Mocha-OS-1.4.iso/download) (3.8 GB) and, next to it, [its checksum](https://sourceforge.net/projects/mocha-os/files/1.4/).
+1. Download the ISO and its checksum: they will be back on [SourceForge](https://sourceforge.net/projects/mocha-os/) with the corrected version.
 2. Check the download. Open the terminal in that folder and run this command: it must say `OK`.
 
 ```bash

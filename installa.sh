@@ -7,6 +7,18 @@
 # È tutto dentro una funzione: se lo scaricamento si interrompe a metà, non parte niente.
 set -uo pipefail
 
+# 1.4 ritirata: finché non c'è la versione corretta il comando si ferma qui, senza toccare niente.
+case "${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}" in
+it*) echo "Una nuova versione di Mocha OS è in arrivo: la 1.4 è stata ritirata per un difetto. Non ho cambiato niente." ;;
+es*) echo "Pronto habrá una nueva versión de Mocha OS: la 1.4 se ha retirado por un fallo. No he cambiado nada." ;;
+de*) echo "Eine neue Version von Mocha OS ist in Arbeit: 1.4 wurde wegen eines Fehlers zurückgezogen. Es wurde nichts geändert." ;;
+fr*) echo "Une nouvelle version de Mocha OS arrive : la 1.4 a été retirée à cause d'un défaut. Rien n'a été modifié." ;;
+pt*) echo "Uma nova versão do Mocha OS está a caminho: a 1.4 foi retirada por causa de uma falha. Nada foi alterado." ;;
+*) echo "A new version of Mocha OS is on its way: 1.4 has been withdrawn because of a fault. Nothing was changed." ;;
+esac
+echo "https://github.com/Eden1597/mocha-os"
+exit 1
+
 VERSIONE=1.4
 IMPRONTA=62e63ab22657db5fd7b7c56bbf5100be9f1e061959f85f67f0fbafde445c3825
 FEDORA=45
