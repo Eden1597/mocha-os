@@ -21,9 +21,9 @@ REPO=$(cd "$REPO" && pwd)
 P="$REPO/setup/pacchetto"
 [ -f "$P/mappa.json" ] || { echo "Manca $P/mappa.json: rigenera il repository con esporta-repo.py"; exit 1; }
 
-# versione = la più recente del CHANGELOG («## 0.4 — 17 dicembre 2026»)
-VER=$(grep -m1 -oE '^## v?[0-9]+(\.[0-9]+)+' "$REPO/CHANGELOG.md" | grep -oE '[0-9]+(\.[0-9]+)+')
-[ -n "$VER" ] || { echo "Versione non trovata in CHANGELOG.md"; exit 1; }
+# versione = la più recente di CHANGELOG.it.md («## 0.4 — 17 dicembre 2026»)
+VER=$(grep -m1 -oE '^## v?[0-9]+(\.[0-9]+)+' "$REPO/CHANGELOG.it.md" | grep -oE '[0-9]+(\.[0-9]+)+')
+[ -n "$VER" ] || { echo "Versione non trovata in CHANGELOG.it.md"; exit 1; }
 DATA=$(LC_ALL=C date +"%a %b %d %Y")
 
 B="$REPO/build"

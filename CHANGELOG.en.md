@@ -1,6 +1,6 @@
 # What's new
 
-The release notes of every version, newest first. The day-by-day diary of the work is in Italian: [CHANGELOG.md](CHANGELOG.md).
+The release notes of every version, newest first. The full diary of the work, day by day, is in [CHANGELOG.md](CHANGELOG.md).
 
 ## 1.3
 

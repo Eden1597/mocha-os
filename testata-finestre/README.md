@@ -1,0 +1,9 @@
+# Mocha OS title bar (the bar at the top of app windows)
+A KWin decoration in C++ (KDecoration3), id `org.mochaos.testata`. Chosen by Cristiano on 25/12/2026.
+
+- **Build:** once, `podman build -t mocha-costruisci -f Containerfile .`, then `bash pacchetto/costruisci.sh` → `rpm/mocha-testata-*.rpm`. No compilers or password needed on the PC.
+- **Try:** `bash banco.sh base uso tema cambio guardia` (a virtual KWin; one scene at a time works better; `SCHERMI=2 … due`). `SFONDO='#f4f1ea'` for a light background.
+- **Install / go back:** `sudo dnf install rpm/…rpm && mocha-barra mocha`; `mocha-barra darkly` (from Ctrl+Alt+F3 too). Before removing the package: `mocha-barra darkly`.
+- **KDE updates:** the component is tied to libkdecorations (soname .so.6 today) and to the x86_64 architecture. The package does not declare it as a dependency, so it does not block updates. If it no longer loads, KWin uses Breeze and at sign-in `mocha-barra controlla` puts Darkly back and tells you; when the package is rebuilt, the title bar returns by itself. At every new minor version of Plasma (6.9…) the package must be rebuilt and tested again.
+- **For mocha-os:** a separate package (mocha-os is noarch), to be put in `Requires:`/Copr; in `predefiniti.py` (two places) `library=org.mochaos.testata`, `theme=Mocha OS`. Do this only once the package is published, otherwise whoever installs it sees Breeze until the first check.
+- **True light (1.1, more visible in 1.2, 30/12/2026):** a shadow opposite the light in the wallpaper and a light line on the lit side. The light is found by `mochaglass-accent/luce.py` (`si`/`no` to turn it on and off), which writes it to `~/.local/state/mochaglass-luce/luce.json`; the window position is read from the decoration's parent (the KWin window). Scenes `luce`, `luce2` (SCHERMI=2), `sblocco`, `risali`.

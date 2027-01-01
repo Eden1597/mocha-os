@@ -6,8 +6,9 @@ Fonti:
   ~/Documenti/Mocha Glass/Novità.md   il registro delle modifiche, giro per giro
 Uscite (predefinite):
   ~/Documenti/Mocha Glass/Mocha OS - Funzioni e novità.html
-  e, con --repo CARTELLA, anche docs/index.html e CHANGELOG.en.md in inglese, docs/index.it.html e CHANGELOG.md in italiano
+  e, con --repo CARTELLA, anche docs/index.html e CHANGELOG.en.md in inglese, docs/index.it.html e CHANGELOG.it.md in italiano
 In inglese: le funzioni da funzioni.en.json, le novità dalle note di ogni versione (archivio/versioni/*.en.md).
+Il diario in inglese, CHANGELOG.md, si traduce a mano da CHANGELOG.it.md: se manca un giorno o una voce lo dice alla fine.
 
 Uso: genera.py [--repo CARTELLA] [--accento #rrggbb]
 """
@@ -149,7 +150,7 @@ def leggi_novita(path=NOVITA):
 
 
 def changelog_md(giorni):
-    righe = ["# Changelog", "", "Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una versione.", ""]
+    righe = ["# Changelog", "", "Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una versione. English: [CHANGELOG.md](CHANGELOG.md).", ""]
     for g in giorni:
         righe.append("## %s — %s" % (g["versione"], g["titolo"]))
         righe.append("")
@@ -159,6 +160,17 @@ def changelog_md(giorni):
             righe.append(v["md"])          # il testo originale di Novità.md: elenchi annidati compresi
             righe.append("")
     return "\n".join(righe)
+
+
+def da_tradurre(repo):
+    """Le versioni che nel diario inglese mancano, o che hanno un numero di voci diverso da quello italiano."""
+    conti = []
+    for nome in ("CHANGELOG.it.md", "CHANGELOG.md"):
+        p = os.path.join(repo, nome)
+        pezzi = re.split(r"^## ([\d.]+) .*$", open(p, encoding="utf-8").read() if os.path.exists(p) else "", flags=re.M)
+        conti.append({v: len(re.findall(r"^(?:### |\s*- )", t, flags=re.M)) for v, t in zip(pezzi[1::2], pezzi[2::2])})
+    it, en = conti
+    return [v for v in it if en.get(v) != it[v]]
 
 
 # ------------------------------------------------------------------ pagina
@@ -216,7 +228,7 @@ def giorni_inglesi(note):
 
 
 def changelog_en(note):
-    return "\n\n".join(["# What's new", "The release notes of every version, newest first. The day-by-day diary of the work is in Italian: [CHANGELOG.md](CHANGELOG.md)."]
+    return "\n\n".join(["# What's new", "The release notes of every version, newest first. The full diary of the work, day by day, is in [CHANGELOG.md](CHANGELOG.md)."]
                        + ["## %s\n\n%s" % (v, re.sub(r"^##", "###", t, flags=re.M)) for v, t in note])
 
 
@@ -494,8 +506,10 @@ def main():
     if repo:
         os.makedirs(os.path.join(repo, "docs"), exist_ok=True)
         scrivi_repo(repo, funzioni, giorni)
-        with open(os.path.join(repo, "CHANGELOG.md"), "w", encoding="utf-8") as fh:
+        with open(os.path.join(repo, "CHANGELOG.it.md"), "w", encoding="utf-8") as fh:
             fh.write(changelog_md(giorni) + "\n")
+        for m in da_tradurre(repo):
+            print("DA TRADURRE in CHANGELOG.md:", m)
         print("repo:", repo)
 
 

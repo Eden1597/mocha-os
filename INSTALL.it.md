@@ -87,7 +87,7 @@ bash setup/pacchetto/costruisci-rpm.sh "$PWD"              # serve: sudo dnf ins
 bash setup/pacchetto/costruisci-rpm.sh "$PWD" --container  # oppure dentro un container Fedora (podman)
 ```
 
-La versione è l'ultima del CHANGELOG. I pacchetti finiscono in `build/RPMS/noarch/`. Il `.src.rpm` in `build/SRPMS/` è quello da caricare su [Copr](https://copr.fedorainfracloud.org) per distribuire gli aggiornamenti in automatico.
+La versione è l'ultima di CHANGELOG.it.md. I pacchetti finiscono in `build/RPMS/noarch/`. Il `.src.rpm` in `build/SRPMS/` è quello da caricare su [Copr](https://copr.fedorainfracloud.org) per distribuire gli aggiornamenti in automatico.
 
 ## Parti di sistema facoltative
 

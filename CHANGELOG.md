@@ -1,1001 +1,1000 @@
 # Changelog
 
-Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una versione.
+Every change to Mocha OS, newest first. Each day of work is a version. This is the full diary: the shorter notes of each release are in [CHANGELOG.en.md](CHANGELOG.en.md). Versione italiana: [CHANGELOG.it.md](CHANGELOG.it.md).
 
-## 1.3 — 30 dicembre 2026
+## 1.3 — 30 December 2026
 
-### Dock e barre
+### Dock and bars
 
-- **La dock e le barre in alto scorrono** verso il bordo quando un'app è ingrandita, e tornano allo stesso modo. Prima sparivano di netto.
-- **La dock si ritira anche se un'app chiede la tua attenzione.** Prima restava sopra l'app ingrandita.
+- **The dock and the top bars slide** towards the edge when an app is maximized, and come back the same way. Before, they vanished abruptly.
+- **The dock retracts even if an app wants your attention.** Before, it stayed on top of the maximized app.
 
-### Accesso e utenti
+### Sign-in and users
 
-- **La schermata di accesso è uguale a quella di blocco.** Dopo la password l'orologio va verso l'isola, senza più la scritta «Mocha OS».
-- **Anello vivo:** le icone degli utenti hanno la forma scelta per le icone delle app e un filo di luce che si allunga a ogni lettera della password. Se è sbagliata il filo diventa rosso, torna all'inizio e riprende il suo colore.
-- **Senza foto ci sono le iniziali,** al posto dell'omino grigio.
-- **Dopo una password sbagliata** il primo Invio con quella giusta funziona sempre, anche su un PC lento.
-- **Se la schermata di accesso ha un guasto** si apre da sola quella normale di KDE. Prima poteva restare solo lo sfondo.
-- **In Impostazioni, Sistema** c'è scritto chi ha creato Mocha OS: Cristiano Fareri.
+- **The sign-in screen matches the lock screen.** After the password the clock moves towards the island, without the “Mocha OS” text.
+- **Living ring:** user icons have the shape chosen for the app icons and a thread of light that grows with every letter of the password. If the password is wrong the thread turns red, goes back to the start and returns to its own color.
+- **Without a photo you get initials** instead of the grey figure.
+- **After a wrong password** the first Enter with the right one always works, even on a slow PC.
+- **If the sign-in screen has a fault** the normal KDE one opens by itself. Before, you could be left with just the wallpaper.
+- **Settings, System** says who created Mocha OS: Cristiano Fareri.
 
-### Una sola forma per tutto
+### One shape for everything
 
-- **Gli strumenti si aprono in una finestra sola,** con la stessa disposizione delle Impostazioni. Se chiudi mentre uno sta lavorando, finisce e ti avvisa.
-- **Menu, Hover, Impostazioni rapide, isola, Store, Studio e Benvenuto** seguono la stessa disposizione.
-- **Hover ha la forma del menu** e si apre senza lampo. Le righe dei risultati non si sovrappongono più.
-- **Luce vera:** con gli sfondi che hanno una luce, le ombre delle finestre cadono dalla parte giusta. Funziona anche sui PC installati dalla ISO, dove prima non partiva.
-- **Sblocco continuo:** l'orologio della schermata di blocco diventa quello dell'isola e le finestre tornano al loro posto.
-- **Tolte da Studio** tre regolazioni che non facevano più niente: pulsanti di accensione del menu, opacità delle schede, opacità della selezione di Hover.
+- **The tools open in a single window,** laid out like Settings. If you close it while one is working, it finishes and lets you know.
+- **Menu, Hover, Quick settings, island, Store, Studio and Welcome** follow the same layout.
+- **Hover has the shape of the menu** and opens without a flash. Result rows no longer overlap.
+- **True light:** with wallpapers that contain a light, window shadows fall on the right side. It also works on PCs installed from the ISO, where it did not start before.
+- **Continuous unlock:** the lock screen clock becomes the one in the island and the windows return to their places.
+- **Removed from Studio** three settings that no longer did anything: the menu's power buttons, card opacity, Hover selection opacity.
 
 ### Mocha AI
 
-- **Stessa forma del resto:** a sinistra la conversazione e le azioni pronte divise per argomento, con la ricerca. In basso si scrive, da qualunque pagina.
-- **Si può ricominciare** una conversazione da capo, senza chiudere la finestra.
-- **Impostazioni più chiare:** in alto che IA usi, sotto una riga per scelta, chiave e modello. Ora la chiave si può togliere e il modello può tornare automatico.
-- **Se cambi IA** mentre la finestra è aperta, se ne accorge da sola.
+- **Same shape as the rest:** on the left, the conversation and the ready-made actions grouped by topic, with search. You type at the bottom, from any page.
+- **You can start over** with a new conversation, without closing the window.
+- **Clearer settings:** at the top, which AI you use; below, one row each for choice, key and model. The key can now be removed and the model can go back to automatic.
+- **If you change AI** while the window is open, it notices by itself.
 
 ### Mocha TV
 
-- **Il film scelto riparte da solo:** TMDB aveva cambiato la sua pagina e si apriva sempre la ricerca. Ora c'è anche una seconda fonte.
-- **Le serie ripartono da dove eri:** si apre la pagina della serie e si preme «Riprendi», mai il primo episodio dell'elenco.
+- **The film you choose starts by itself again:** TMDB had changed its page and the search always opened instead. There is now a second source too.
+- **Series pick up where you were:** the series page opens and “Resume” is pressed, never the first episode in the list.
 
-### Meno lavoro per il PC
+### Less work for the PC
 
-- **Lo sfondo vivo pesa circa la metà, o meno:** con la pioggia da 76% a 40% di un core, con la neve da 88% a 29%, con le nuvole da 25% a 15%. Anche la scheda grafica lavora molto meno.
-- **Un servizio in meno:** a guardare quali app sono aperte ora ci pensa uno solo, per Modalità Gioco e profili insieme.
-- **Posta e calendario** usano meno memoria: tolti quattro account vuoti mai configurati.
-- **L'isola** carica il calendario solo quando lo apri o se mostra il prossimo impegno, e non si blocca più se il desktop è fermo.
-- **Il widget Musica** non dà più errori quando un brano non ha il testo.
-- **A monitor spenti lavora quasi niente:** l'orologio della schermata di blocco si ferma, l'isola controlla più di rado e le impostazioni rapide aspettano che torni.
-- **Isola e automatismi** pesano da tre a quattro volte meno anche mentre usi il PC: non rileggono più tutti i programmi aperti ogni pochi secondi.
-- **Il controllo degli aggiornamenti** si fa una volta sola per tutti gli strumenti che lo mostrano: prima ognuno lo ripeteva, con 440 MB di memoria ogni volta. «Controlla ora» ricontrolla sempre.
-- **KDE Connect** non tiene più il Bluetooth in ricerca continua: usa il Wi-Fi.
-- **Le impostazioni rapide** si aprono in modo più fluido, come il menu.
+- **The living wallpaper uses about half as much, or less:** from 76% to 40% of a core with rain, from 88% to 29% with snow, from 25% to 15% with clouds. The graphics card also works much less.
+- **One service fewer:** a single one now watches which apps are open, for Game mode and profiles together.
+- **Mail and calendar** use less memory: four empty accounts that had never been set up are gone.
+- **The island** loads the calendar only when you open it or when it shows the next event, and no longer freezes if the desktop is idle.
+- **The Music widget** no longer gives errors when a song has no lyrics.
+- **With the screens off it does almost nothing:** the lock screen clock stops, the island checks less often and Quick settings wait for you to come back.
+- **The island and the automations** are three to four times lighter even while you use the PC: they no longer re-read every open program every few seconds.
+- **The update check** is done once for all the tools that show it: before, each one repeated it, using 440 MB of memory every time. “Check now” always checks again.
+- **KDE Connect** no longer keeps Bluetooth searching all the time: it uses Wi-Fi.
+- **Quick settings** open more smoothly, like the menu.
 
-### Strumenti più chiari
+### Clearer tools
 
-- **«Testo rapido» ora si chiama «Frasi pronte»,** «Mixer delle app» è «Mixer audio» e le scorciatoie dicono «Windows» invece di «Meta». I nomi vecchi funzionano ancora nella ricerca.
-- **Impostazioni:** «Sottotitoli dal vivo» è in Suono; «Trasmetti alla TV», «Cattura» e «Cattura lunga» sono in Schermi.
-- **Menu più corto:** fuori le voci tecniche in inglese come Btrfs Assistant. Restano installate.
+- **“Quick text” is now called “Saved phrases”,** “App mixer” is “Audio mixer” and the shortcuts say “Windows” instead of “Meta”. The old names still work in search.
+- **Settings:** “Live captions” is under Sound; “Cast to TV”, “Capture” and “Long capture” are under Screens.
+- **Shorter menu:** technical entries such as Btrfs Assistant are gone from it. They are still installed.
 
-- **Widget:** le scritte secondarie più tenui ora si leggono meglio.
+- **Widgets:** the fainter secondary texts are now easier to read.
 
-### Installazione
+### Installation
 
-- **La chiavetta si avvia prima:** non rifà più a ogni avvio un lavoro che lasciava lo schermo nero per 22 secondi.
-- **I PC con 3 GB di memoria** si possono installare davvero: prima l'installatore li rifiutava pur dicendo che bastavano.
-- **Nel dock l'installatore ha un'icona sola,** e mentre installi non compare più il consiglio sui driver.
-- **La schermata di accesso** segue sempre il tuo colore: a volte restava lilla, anche appena installato Mocha OS.
-- **Chi installa Mocha OS e non usa il calendario** ha circa 120 MB di memoria liberi in più: posta e promemoria si accendono da soli la prima volta che apri Merkuro.
-- **Se dopo un'interruzione di corrente non si avvia,** la guida di installazione spiega come rimediare: i file restano al loro posto.
-- **Chi aggiorna dalla 1.0** trova le pillole che si ritirano e nessun resto dei servizi tolti.
+- **The USB stick starts sooner:** it no longer repeats, at every start, a job that left the screen black for 22 seconds.
+- **PCs with 3 GB of memory** can really be installed: before, the installer refused them while saying that was enough.
+- **The installer has a single icon in the dock,** and the advice about drivers no longer appears while you install.
+- **The sign-in screen** always follows your color: at times it stayed lilac, even right after installing Mocha OS.
+- **Those who install Mocha OS and do not use the calendar** have about 120 MB more free memory: mail and reminders turn on by themselves the first time you open Merkuro.
+- **If it does not start after a power cut,** the installation guide explains how to fix it: your files stay where they are.
+- **Those updating from 1.0** get the retracting pills and no leftovers from the removed services.
 
-## 0.11 — 29 dicembre 2026
+## 0.11 — 29 December 2026
 
-### Tutto lo schermo alle app
+### The whole screen for your apps
 
-- **Le tre pillole si ritirano** quando un'app è ingrandita, a schermo intero o ci passa sotto: l'app usa anche lo spazio in alto. Si riaffacciano portando il mouse sul bordo in alto, con lo sfondo pieno come l'isola.
-- **A schermo intero (giochi, film, desktop remoto) il bordo resta all'app:** nessuna pillola torna col mouse. L'isola mostra solo volume, avvisi urgenti e attività nuove, per qualche secondo.
-- **Per tornare a prima:** Mocha Studio › Pannelli e dock › Visibilità › «Sempre visibile».
+- **The three pills retract** when an app is maximized, full screen or passes under them: the app uses the space at the top too. They peek out again when you move the mouse to the top edge, with a solid background like the island.
+- **In full screen (games, films, remote desktop) the edge belongs to the app:** no pill comes back with the mouse. The island only shows volume, urgent notifications and new activities, for a few seconds.
+- **To go back to how it was:** Mocha Studio › Panels and dock › Visibility › “Always visible”.
 
-### Widget Musica
+### Music widget
 
-- **Spotify suona subito:** scegli un brano, un album o un artista dalla ricerca e parte in sottofondo, senza aprire la finestra. Prima mostrava solo la sua ricerca. Se il brano non si trova, si apre la ricerca di Spotify come prima.
-- **La ricerca resta anche mentre suona:** nel widget grande c'è una lente nell'angolo in alto a destra. Prima spariva appena partiva la musica.
-- **Per trovarlo** il widget manda titolo e artista a ListenBrainz e, se serve, a Deezer, Spotify e MusicBrainz. Non serve collegare l'account.
+- **Spotify plays right away:** choose a song, an album or an artist from the search and it starts in the background, without opening the window. Before, it only showed its own search. If the song cannot be found, Spotify's search opens as before.
+- **Search stays available while music is playing:** the large widget has a magnifying glass in the top right corner. Before, it disappeared as soon as the music started.
+- **To find the song** the widget sends title and artist to ListenBrainz and, if needed, to Deezer, Spotify and MusicBrainz. You do not need to connect your account.
 
-## 0.10 — 25 dicembre 2026
+## 0.10 — 25 December 2026
 
-### Strumenti nuovi
+### New tools
 
-- **Giornata** prende il posto di «Oggi»: impegni, note, tempo d'uso e «Riprendi» in un posto solo.
-- **Salute** riunisce controlli, driver, punti di ripristino e copie. **«Perché non si apre»** cerca il motivo quando un'app non parte.
-- **Cattura** (Windows + Alt + C): foto, video, testo, pagina intera e colore. **Appunti:** quello che hai copiato e le frasi pronte. **Schermi** ha una finestra sua.
-- **Detta ovunque** (Windows + Alt + D): parli e il testo compare dove stai scrivendo.
-- **Telefono:** ci trascini i file, li mandi anche dal tasto destro e lo usi come webcam con lo sfondo sfocato. Il driver della webcam si installa solo se lo vuoi.
-- **Il tuo Mocha in un file:** salvi aspetto e scrivania, e li riprendi su un altro PC.
-- **Menu più corto:** gli altri strumenti si trovano dentro questi e con Hover.
+- **My day** takes the place of “Today”: events, notes, screen time and “Resume” in one place.
+- **Health** brings together checks, drivers, restore points and backups. **“Why it won't open”** looks for the reason when an app does not start.
+- **Capture** (Windows + Alt + C): photo, video, text, whole page and color. **Clipboard:** what you have copied and your saved phrases. **Screens** has its own window.
+- **Dictate anywhere** (Windows + Alt + D): you speak and the text appears where you are typing.
+- **Phone:** drag files onto it, send them from the right-click menu too, and use it as a webcam with a blurred background. The webcam driver is installed only if you want it.
+- **Your Mocha in a file:** save your appearance and desktop, and restore them on another PC.
+- **Shorter menu:** the other tools are inside these ones and can be found with Hover.
 
-### Finestre e scrivania
+### Windows and desktop
 
-- **Testata delle finestre:** icona, nome dell'app e tre pulsanti tondi, con lo stesso vetro del resto. Per la barra di prima: `mocha-barra darkly`.
-- **Apertura e chiusura delle finestre:** niente lampo e niente finestra che ricompare.
-- **Tutto si usa anche da tastiera** e le scritte seguono la grandezza del testo scelta in Impostazioni.
-- **Calendario:** Merkuro. **Promemoria** che si ripetono.
-- **Uscita, riavvio e spegnimento** durano circa 5 secondi in meno. Se lo spegnimento è lento, una frase dice cosa succede.
-- **Con il disco pieno** si riesce comunque a entrare, e un avviso arriva prima.
+- **Window title bar:** icon, app name and three round buttons, with the same glass as the rest. For the previous bar: `mocha-barra darkly`.
+- **Opening and closing windows:** no flash and no window reappearing.
+- **Everything can also be used from the keyboard** and texts follow the text size chosen in Settings.
+- **Calendar:** Merkuro. **Reminders** that repeat.
+- **Signing out, restarting and shutting down** take about 5 seconds less. If shutdown is slow, a sentence says what is happening.
+- **With a full disk** you can still get in, and a warning arrives earlier.
 
-### Correzioni
+### Fixes
 
-- **La schermata di accesso** non mette più nella password lo spazio che la sveglia. La password scritta subito dopo il risveglio non va persa.
-- **Dopo il primo accesso** Alt+Spazio e le altre scorciatoie continuano a funzionare.
-- **Senza Internet** il meteo non fa più aspettare.
-- **Sfondi con #, ? o % nel nome** funzionano.
-- **Il volume** non compare più due volte e **il Contagocce** legge il colore giusto.
-- **La Custodia** funziona anche sui PC appena installati.
-- **Quando lo schermo si blocca** il risparmio energetico si accende da solo soltanto a batteria.
+- **The sign-in screen** no longer puts the space bar press that wakes it into the password. A password typed right after waking is not lost.
+- **After the first sign-in** Alt+Space and the other shortcuts keep working.
+- **Without the Internet** the weather no longer makes you wait.
+- **Wallpapers with #, ? or % in the name** work.
+- **The volume** no longer appears twice and **the Color picker** reads the right color.
+- **Backup** also works on newly installed PCs.
+- **When the screen locks** power saving turns on by itself only on battery.
 
-## 0.9 — 24 dicembre 2026
+## 0.9 — 24 December 2026
 
-### Programmi Windows
+### Windows programs
 
-- **Una finestra sola:** mostra i programmi Windows installati, con Apri, Apri cartella e Disinstalla. Ci trascini un .exe, un .msi o uno .zip per installarlo o usarlo subito. È nel menu, in Hover e in Impostazioni › App.
-- **Niente terminale:** su un PC nuovo il pulsante «Attiva» scarica Wine e chiede la password.
-- **Disinstalla funziona davvero:** controlla che il programma sia sparito e, se resta la sua cartella, propone di spostarla nel Cestino. C'è anche col tasto destro nel menu e nel dock.
-- **Cartella dei programmi a portata di mano:** «Programmi Windows» nella barra laterale di Dolphin e disco P: nelle finestre Apri e Salva di Windows, accanto a «Le tue cartelle» (D:) con Scaricati, Scrivania e le altre.
-- **Cartelle permesse:** di serie vedono Scrivania, Scaricati, Documenti, Immagini, Musica e Video. Il resto della cartella personale e gli altri dischi per loro non esistono. Possono ancora usare Internet e vedere le finestre di alcune app meno recenti.
-- **I file .iso, .zip e gli altri** restano alle app di Mocha OS: un programma Windows non può più prenderseli.
-- **La prima volta chiede:** da dove viene il file, chi dice di averlo fatto e, quando c'è, il programma equivalente per Linux.
+- **A single window:** it shows the installed Windows programs, with Open, Open folder and Uninstall. Drag an .exe, an .msi or a .zip onto it to install it or use it right away. It is in the menu, in Hover and in Settings › Apps.
+- **No terminal:** on a new PC the “Turn on” button downloads Wine and asks for the password.
+- **Uninstall really works:** it checks that the program is gone and, if its folder is left behind, offers to move it to the Trash. It is also in the right-click menu in the app menu and the dock.
+- **Program folder within reach:** “Windows programs” in Dolphin's sidebar and drive P: in the Windows Open and Save windows, next to “Your folders” (D:) with Downloads, Desktop and the others.
+- **Allowed folders:** by default they see Desktop, Downloads, Documents, Pictures, Music and Videos. The rest of your home folder and the other disks do not exist for them. They can still use the Internet and see the windows of some older apps.
+- **.iso, .zip and other files** stay with the Mocha OS apps: a Windows program can no longer take them over.
+- **It asks the first time:** where the file comes from, who claims to have made it and, when there is one, the equivalent program for Linux.
 
 ### Hover
 
-- **Programmi Windows anche da Hover:** un file .exe o .msi si apre con la finestra «Programmi Windows» e il suo avviso, come da Dolphin. Prima dava un errore.
-- **Menu del tasto destro:** si chiude insieme a Hover e si vede intero anche con un solo risultato. Il clic che lo chiude non apre più il file che c'è sotto.
-- **Niente testo deformato** quando la finestra cambia misura.
+- **Windows programs from Hover too:** an .exe or .msi file opens with the “Windows programs” window and its warning, as it does from Dolphin. Before, it gave an error.
+- **Right-click menu:** it closes together with Hover and is fully visible even with a single result. The click that closes it no longer opens the file underneath.
+- **No distorted text** when the window changes size.
 
-### Temi fatti da te
+### Themes made by you
 
-- **«Crea un tema» in Mocha Studio > Temi:** scegli nome, sfondo (uno dei nostri o una tua foto), colori dello sfondo, accento, forma delle icone e suoni, e vedi subito giorno e notte.
-- **Una foto basta:** la notte (o il giorno) si ricava dalla stessa immagine. Se vuoi puoi scegliere una seconda foto.
-- **I tuoi temi compaiono prima di quelli pronti** e si possono modificare o eliminare. Quelli pronti restano come sono.
-- **«Torna a com'era»** ritrova lo sfondo di prima anche se la sua copia non c'è più, quando l'originale è rimasto.
-- **«Salva e applica» mette subito il tuo sfondo:** prima, con un tema appena creato, poteva restare quello vecchio. Mentre un tema si applica, Mocha Studio rimanda la preparazione degli altri.
+- **“Create a theme” in Mocha Studio > Themes:** choose name, wallpaper (one of ours or your own photo), wallpaper colors, accent, icon shape and sounds, and see day and night right away.
+- **One photo is enough:** night (or day) is made from the same image. If you like, you can choose a second photo.
+- **Your themes appear before the ready-made ones** and can be edited or deleted. The ready-made ones stay as they are.
+- **“Back to how it was”** finds the previous wallpaper even if its copy is gone, as long as the original is still there.
+- **“Save and apply” sets your wallpaper right away:** before, with a theme you had just created, the old one could stay. While a theme is being applied, Mocha Studio postpones preparing the others.
 
-### Come nella presentazione
+### As in the presentation
 
-- **Barra e dock:** in alto restano le tre pillole (menu, isola, notifiche e icone). Il dock ha le proporzioni della presentazione in una misura più contenuta. Le misure si cambiano in Studio.
-- **Icone della barra sempre leggibili:** se dietro è chiaro diventano scure, se è scuro tornano chiare. Seguono lo sfondo, il giorno e la notte e la finestra che ci passa sotto. Se in Studio scegli tu il colore, resta quello.
-- **Isola più grande con musica, timer e download**, piccola quando mostra solo l'ora. Si riduce da sola solo quando sotto c'è una finestra.
-- **«Incolla come…»** riconosce le tabelle e le incolla vere, per esempio in Writer.
-- **Ricerca nei documenti:** sotto al file si legge la frase trovata. Con il pulsante accanto si apre la sua cartella.
-- **Modalità Gioco da sola:** quando parte un gioco si accende e dice cosa ha cambiato, poi torna tutto come prima.
-- **Attività** mostra le app che sta aprendo e **«Dove eravamo»** ricorda anche dov'erano le finestre.
-- **Finestre di Mocha OS:** quando le chiudi si allontanano verso il fondo.
-- **Menu di avvio:** si vedono più voci e, quando non ci stanno tutte, compare la barra di scorrimento.
-- **Cambio tema più rapido:** circa 5 secondi invece di 9 e mezzo.
-- **PC appena installati:** sfondo «Curva di luce» e colore pesca, anche nell'avvio e nell'installatore. Con un altro sfondo il colore lo decide lui. Dock con le app della presentazione, isola con la sola ora e un solo widget, l'orologio in alto a sinistra. Meteo, musica e gli altri si aggiungono da Studio. Sugli schermi piccoli il dock si riduce in proporzione. Al primo avvio la schermata di accesso non si blocca più, il «Buongiorno» non copre più il Benvenuto, Alt+Spazio apre sempre Hover e la finestra della password è sempre quella di Mocha OS.
+- **Bar and dock:** the three pills stay at the top (menu, island, notifications and icons). The dock has the proportions of the presentation in a smaller size. Sizes can be changed in Studio.
+- **Bar icons always readable:** if the background is light they turn dark, if it is dark they turn light again. They follow the wallpaper, day and night, and the window passing under them. If you choose the color in Studio, that one stays.
+- **Larger island with music, timers and downloads**, small when it only shows the time. It shrinks by itself only when there is a window underneath.
+- **“Paste as…”** recognizes tables and pastes them as real ones, for example in Writer.
+- **Searching in documents:** the phrase found is shown under the file. The button next to it opens its folder.
+- **Game mode by itself:** when a game starts it turns on and says what it changed, then everything goes back to how it was.
+- **Activities** shows the apps it is opening and **“Where was I”** also remembers where the windows were.
+- **Mocha OS windows:** when you close them they move away into the background.
+- **Boot menu:** more entries are visible and, when they do not all fit, a scroll bar appears.
+- **Faster theme change:** about 5 seconds instead of 9 and a half.
+- **Newly installed PCs:** “Curve of light” wallpaper and peach color, in the startup and the installer too. With another wallpaper, the wallpaper decides the color. Dock with the apps from the presentation, island with just the time and a single widget, the clock at the top left. Weather, music and the others can be added from Studio. On small screens the dock shrinks in proportion. On first start the sign-in screen no longer freezes, “Good morning” no longer covers Welcome, Alt+Space always opens Hover and the password window is always the Mocha OS one.
 
-### Mocha AI anche senza un'IA
+### Mocha AI even without an AI
 
-- **Azioni pronte:** musica, file, Wi-Fi, app, stato del PC, meteo e molte altre funzionano senza collegare un'IA. Le stesse valgono in Hover. Con F1 Mocha AI mostra l'elenco.
-- **Capisce anche le frasi imprecise:** «copia la fattura in Scaricati» cerca il file da solo e, se ne trova più d'uno, chiede quale. I file si possono trascinare nella finestra.
-- **Niente sorprese:** quello che non si può recuperare chiede conferma, un file con lo stesso nome non viene sostituito senza chiedere e «annulla» rimette a posto l'ultima copia.
+- **Ready-made actions:** music, files, Wi-Fi, apps, PC status, weather and many others work without connecting an AI. The same ones work in Hover. Press F1 and Mocha AI shows the list.
+- **It understands imprecise sentences too:** “copy the invoice to Downloads” finds the file by itself and, if there is more than one, asks which. You can drag files into the window.
+- **No surprises:** anything that cannot be recovered asks for confirmation, a file with the same name is not replaced without asking, and “undo” puts the last copy back.
 
-### Meno KDE in vista
+### Less KDE in sight
 
-- **Finestre dei permessi in stile Mocha:** condivisione dello schermo, permessi delle app, password del Wi-Fi e abbinamento Bluetooth. Se la nostra finestra non parte, risponde quella di KDE.
-- **Studio e Store** usano interruttori, menu e cursori di Mocha. Le domande di «Converti immagini», «Condividi» e degli strumenti PDF sono in una scheda Mocha.
-- **Tasto destro nei campi di testo:** Taglia, Copia, Incolla e Seleziona tutto.
-- **Dock, menu di Dolphin e Kate in italiano.** Kate era a metà in inglese perché il pacchetto non porta la traduzione: la nostra si toglie da sola quando arriva quella vera.
+- **Permission windows in the Mocha style:** screen sharing, app permissions, Wi-Fi password and Bluetooth pairing. If our window does not start, the KDE one answers.
+- **Studio and Store** use Mocha switches, menus and sliders. The questions of “Convert pictures”, “Share” and the PDF tools are in a Mocha card.
+- **Right click in text fields:** Cut, Copy, Paste and Select all.
+- **Dock, Dolphin menus and Kate in Italian.** Kate was half in English because the package does not include the translation: ours removes itself when the real one arrives.
 
-### Più difficile sbagliare
+### Harder to make mistakes
 
-- **«Sicuro?» prima di cancellare** note da fare, testi pronti, sessioni, chiavi e telefoni collegati. Un doppio clic non basta a confermare.
-- **Tastiera:** Tab, Invio ed Esc funzionano in tutte le finestre degli strumenti.
-- **Avvisi che dicono cosa fare:** senza Internet, con un PDF protetto o con una cartella in cui non si può scrivere. Se manca un programma c'è il pulsante «Installa».
-- **Colore d'accento sempre leggibile:** un colore fisso troppo scuro viene schiarito.
+- **“Are you sure?” before deleting** to-do notes, saved texts, sessions, keys and connected phones. A double click is not enough to confirm.
+- **Keyboard:** Tab, Enter and Esc work in all the tool windows.
+- **Messages that say what to do:** without the Internet, with a protected PDF or with a folder you cannot write to. If a program is missing there is an “Install” button.
+- **Accent color always readable:** a fixed color that is too dark is lightened.
 
-### Aggiornarsi senza reinstallare
+### Updating without reinstalling
 
-- **Un file e un comando:** chi ha già Mocha OS 1.0, 1.1 o 1.2 passa alla 1.3 e ritrova documenti, tema, sfondo, dock e widget. Le misure nuove di barra, dock e Hover arrivano da sole, tranne dove le hai cambiate tu.
+- **One file and one command:** those who already have Mocha OS 1.0, 1.1 or 1.2 move to 1.3 and keep documents, theme, wallpaper, dock and widgets. The new sizes of bar, dock and Hover arrive by themselves, except where you had changed them.
 
-### Correzioni
+### Fixes
 
-- **Programmi Windows:** nome intero e icona giusta anche per Notepad++ e per gli altri con segni particolari nel nome.
-- **L'isola** non si blocca più quando gli schermi si spengono.
-- **La schermata di blocco** consuma meno: lo sfondo animato si ferma a schermo spento.
-- **Widget:** niente più icone che diventano macchie piene, scritte più leggibili.
-- **«Giochi», «Oggi» e gli altri strumenti** hanno una schermata utile anche su un PC appena installato.
-- **PC appena installati:** la luce notturna segue di nuovo alba e tramonto, il riavvio dallo Store e i widget messi da Studio funzionano. Mancava un comando che non tutti i PC hanno. Le icone partono nella forma del tema Mocha.
-- **Testo dalle immagini e PDF da cercare:** i programmi che servono arrivano insieme a Mocha OS.
-- **«Non disturbare per un'ora»**, chiesto a Mocha AI o a Hover, si spegne da solo. Vale anche con i minuti o «fino alle 18:30».
+- **Windows programs:** full name and the right icon also for Notepad++ and others with special characters in the name.
+- **The island** no longer freezes when the screens turn off.
+- **The lock screen** uses less power: the animated wallpaper stops when the screen is off.
+- **Widgets:** no more icons turning into solid blobs, more readable texts.
+- **“Games”, “Today” and the other tools** have a useful screen even on a newly installed PC.
+- **Newly installed PCs:** night light follows sunrise and sunset again, and restarting from the Store and widgets added from Studio work. A command that not every PC has was missing. Icons start in the shape of the Mocha theme.
+- **Text from pictures and searchable PDFs:** the programs they need arrive together with Mocha OS.
+- **“Do not disturb for an hour”**, asked of Mocha AI or Hover, turns itself off. It also works with minutes or “until 18:30”.
 
-## 0.8 — 23 dicembre 2026
+## 0.8 — 23 December 2026
 
-### Per chi installa Mocha OS
+### For those who install Mocha OS
 
-- **Cattura lunga e testo rapido** funzionano subito: il pacchetto porta con sé il programma che gira la rotella e incolla.
-- **Aggiornamenti:** la prossima ISO tiene attive le fonti di Darkly (stile delle finestre) e Panel Colorizer (vetro della barra). Prima quei due pacchetti non si aggiornavano più.
-- **«App pronte dopo l'accesso» è già accesa.** Si spegne da Impostazioni › App.
-- **Acqua e pause** resta spento finché non lo accendi. Anche Telegram nascosto all'accesso, che per ora si accende solo dal terminale.
+- **Long capture and quick text** work right away: the package brings along the program that turns the wheel and pastes.
+- **Updates:** the next ISO keeps the sources of Darkly (window style) and Panel Colorizer (bar glass) active. Before, those two packages no longer updated.
+- **“Apps ready after sign-in” is already on.** Turn it off in Settings › Apps.
+- **Water and breaks** stays off until you turn it on. So does Telegram hidden at sign-in, which for now can only be turned on from the terminal.
 
-- **Video e foto in ogni formato:** i codec non saranno nella ISO, per via dei brevetti. Li aggiunge un clic nel Benvenuto, alla pagina Programmi, oppure Driver.
-- **Marchi di Fedora:** nella ricetta della ISO i pacchetti con nome e logo di Fedora sono sostituiti da quelli neutri. L'avviso che Mocha OS non è fornito né assistito dal Progetto Fedora sta nell'installatore, in Impostazioni › Sistema e nella pagina del progetto.
+- **Video and photos in every format:** the codecs will not be in the ISO, because of patents. One click adds them in Welcome, on the Programs page, or in Drivers.
+- **Fedora trademarks:** in the ISO recipe the packages with Fedora's name and logo are replaced with the neutral ones. The notice that Mocha OS is not provided or supported by the Fedora Project is in the installer, in Settings › System and on the project page.
 
-### Lo schermo dell'iPhone sul PC
+### The iPhone screen on the PC
 
-- **Lo vedi e lo comandi:** da Telefono premi «Schermo e controllo», poi sull'iPhone «Duplica schermo». Un clic è un tocco nello stesso punto, la rotella scorre, il clic destro tiene premuto, la tastiera scrive.
-- **Fluido:** con la scheda video AMD di questo PC resta quasi sempre a 60 immagini al secondo.
-- **Quando qualcosa manca lo dice:** Bluetooth spento o non adatto, codec da installare, clic che non arrivano. Con l'iPhone in orizzontale un pulsante scambia i lati.
-- **Adesso è nel pacchetto,** per chiunque installi Mocha OS. Ricevitore, Bluetooth e porte del firewall si accendono solo mentre la finestra è aperta.
-- **Che cosa serve:** PC e iPhone nella stessa rete. Per comandarlo, un Bluetooth adatto e, nell'Accessibilità dell'iPhone, Zoom acceso e AssistiveTouch spento. I film protetti restano neri.
-- **Da sapere:** finché la finestra è aperta, chi è nella stessa rete vede il PC fra gli schermi disponibili. Aprila in una rete di cui ti fidi.
+- **See it and control it:** in Phone press “Screen and control”, then “Screen Mirroring” on the iPhone. A click is a tap in the same spot, the wheel scrolls, a right click holds, the keyboard types.
+- **Smooth:** with this PC's AMD graphics card it stays at 60 frames per second almost all the time.
+- **It says when something is missing:** Bluetooth off or not suitable, codecs to install, clicks that do not arrive. With the iPhone in landscape a button swaps the sides.
+- **It is now in the package,** for anyone who installs Mocha OS. Receiver, Bluetooth and firewall ports turn on only while the window is open.
+- **What you need:** PC and iPhone on the same network. To control it, suitable Bluetooth and, in the iPhone's Accessibility settings, Zoom on and AssistiveTouch off. Protected films stay black.
+- **Good to know:** while the window is open, anyone on the same network sees the PC among the available screens. Open it on a network you trust.
 
-### Impostazioni senza cambiare finestra
+### Settings without changing window
 
-- **48 pagine** che prima aprivano quelle di KDE ora sono dentro Impostazioni, con lo stesso stile: rete, Bluetooth, schermi, energia, finestre, tastiera, mouse, stampanti e altre.
-- **Restano a KDE** quelle dove un errore costa caro o che qui non si possono provare: schermata di accesso, password e altri utenti, account online, calibrazione dei colori, tavolette grafiche.
+- **48 pages** that used to open the KDE ones are now inside Settings, in the same style: network, Bluetooth, screens, power, windows, keyboard, mouse, printers and others.
+- **Left to KDE** are those where a mistake is costly or that cannot be tested here: sign-in screen, password and other users, online accounts, color calibration, drawing tablets.
 
-### Cambiare tema senza scatti
+### Changing theme without stutters
 
-- **Prima si prepara, poi cambia tutto insieme.** Compare «Preparo il tema…» e, quando è tutto pronto, una lama di luce scopre sfondo, colori, icone e barra nello stesso momento, su ogni monitor. Vale anche per «Torna a com'era».
-- **Più veloce:** circa 8 secondi invece di oltre 15; la prima volta di ogni tema può volerci qualche secondo in più. Per circa 5 secondi lo schermo resta fermo e non prende clic.
-- **Se qualcosa si blocca** il caricamento sparisce da solo.
-- **Icone:** nel cambio di tema passano con la luce; se cambi solo la forma, nel dock si trasformano come prima.
+- **First it prepares, then everything changes together.** “Preparing the theme…” appears and, when everything is ready, a blade of light reveals wallpaper, colors, icons and bar at the same moment, on every screen. This also goes for “Back to how it was”.
+- **Faster:** about 8 seconds instead of more than 15; the first time for each theme may take a few seconds longer. For about 5 seconds the screen stays still and does not take clicks.
+- **If something gets stuck** the loading screen goes away by itself.
+- **Icons:** in a theme change they pass with the light; if you only change the shape, they morph in the dock as before.
 
-### Lo sfondo cambia come nel video
+### The wallpaper changes as in the video
 
-- Il nuovo sfondo entra dietro una **lama di luce obliqua** del colore d'accento. Vale quando scegli uno sfondo o un tema, con la rotazione e nel passaggio tra giorno e notte, che è più lento. Serve «Sfondi vivi» acceso.
+- The new wallpaper comes in behind a **slanted blade of light** in the accent color. This applies when you choose a wallpaper or a theme, with rotation, and in the change between day and night, which is slower. “Living wallpapers” must be on.
 
-### Più facile da leggere
+### Easier to read
 
-- **Niente scritte sotto i 12 punti** nei widget, in Mocha Store, in Studio, nel menu delle app e nelle Impostazioni rapide.
-- **Un solo interruttore** in tutte le finestre degli strumenti: stessa misura, e si usa anche da tastiera.
+- **No text under 12 points** in the widgets, Mocha Store, Studio, the app menu and Quick settings.
+- **One single switch** in all the tool windows: same size, and it can be used from the keyboard too.
 
-### Ancora sperimentale
+### Still experimental
 
-Queste novità sono state provate con dati e dispositivi finti, o solo per poco:
+These new features were tested with fake data and devices, or only briefly:
 
-- **Schermo e controllo dell'iPhone:** usati davvero con un solo iPhone e un solo PC (scheda video AMD). Altri iPhone, schede Intel e NVIDIA e l'iPhone in orizzontale sono da provare.
-- **Il resto di Telefono:** file, telecomando e icona sulla Home non ancora usati con un iPhone vero. Android mai provato.
-- **Pagine nuove di Impostazioni:** da provare davvero hotspot, reti nuove, stampanti e cambio di risoluzione.
-- **Menu di avvio con il mouse:** pronto, ma non attivo. È stato provato solo in una macchina virtuale.
-- **Temi, orologio, notifiche animate, acqua e pause:** controllati uno per uno nelle prove, non ancora nell'uso di tutti i giorni.
-- **Installazione:** il pacchetto si installa, si apre e si toglie su una Fedora KDE pulita in macchina virtuale. Su un secondo PC vero non ancora.
+- **iPhone screen and control:** really used with only one iPhone and one PC (AMD graphics card). Other iPhones, Intel and NVIDIA cards and the iPhone in landscape are still to be tested.
+- **The rest of Phone:** files, remote control and Home icon not yet used with a real iPhone. Android never tested.
+- **New Settings pages:** hotspot, new networks, printers and resolution changes are still to be really tested.
+- **Boot menu with the mouse:** ready, but not active. It has only been tested in a virtual machine.
+- **Themes, clock, animated notifications, water and breaks:** checked one by one in the tests, not yet in everyday use.
+- **Installation:** the package installs, opens and uninstalls on a clean Fedora KDE in a virtual machine. Not yet on a second real PC.
 
-### Telefono
+### Phone
 
-- **Al posto di «Ponte rapido»:** una finestra sola per collegare un telefono, mandargli file, aprire quelli ricevuti e scegliere chi può comandare il PC. I telefoni già collegati restano.
-- **Telecomando per ogni telefono:** ognuno ha il suo interruttore. «Scollega» ferma subito chi sta comandando, che riprende solo quando premi «Consenti» sul PC. Mai a schermo bloccato, come prima.
-- **Pagina del telefono più semplice:** Telecomando in cima, foto, file e testo subito sotto. I file scelti sul PC compaiono da soli.
-- **iPhone:** la pagina si tiene come icona sulla schermata Home, senza collegare il telefono una seconda volta.
+- **In place of “Quick bridge”:** a single window to connect a phone, send it files, open the ones you received and choose who can control the PC. Phones already connected stay connected.
+- **Remote control for each phone:** each one has its own switch. “Disconnect” immediately stops whoever is controlling, who can resume only when you press “Allow” on the PC. Never with the screen locked, as before.
+- **Simpler phone page:** Remote control at the top, photos, files and text right below. Files chosen on the PC appear by themselves.
+- **iPhone:** keep the page as an icon on the Home Screen, without connecting the phone a second time.
 
-### Temi pronti
+### Ready-made themes
 
-- **Sette temi** in Mocha Studio › Temi: Mocha, Caffè, Lago, Bosco, Oceano, Ciliegia e Mosaico. Ognuno cambia insieme sfondo, colore, forma delle icone e suoni. «Ascolta» fa sentire un suono prima di scegliere.
-- **Giorno e notte:** l'immagine resta la stessa e cambiano solo i colori. Il passaggio segue «Segui la giornata».
-- **Tornare indietro:** «Torna a com'era» rimette sfondi, icone, suoni e trasparenza di prima.
-- **Colorazioni:** in Studio › Sfondi ogni sfondo Mocha OS ha sei colorazioni. Può seguire giorno e notte, oppure restare fisso.
-- **Forme delle icone:** dieci, in Studio › Icone, uguali per tutte le app. Nel dock le icone passano da una forma all'altra. Limite noto: le finestre degli strumenti Mocha aperte nel dock cambiano forma senza animazione.
-- **Suoni:** sei timbri nuovi, ognuno con una versione più morbida per la notte.
-- **Mocha Store** ha un'icona nuova, una tazza a linea che prende il colore d'accento.
+- **Seven themes** in Mocha Studio › Themes: Mocha, Coffee, Lake, Forest, Ocean, Cherry and Mosaic. Each one changes wallpaper, color, icon shape and sounds together. “Listen” plays a sound before you choose.
+- **Day and night:** the image stays the same and only the colors change. The change follows “Follow the day”.
+- **Going back:** “Back to how it was” restores the previous wallpapers, icons, sounds and transparency.
+- **Colorways:** in Studio › Wallpapers every Mocha OS wallpaper has six colorways. It can follow day and night, or stay fixed.
+- **Icon shapes:** ten, in Studio › Icons, the same for all apps. In the dock the icons morph from one shape to another. Known limit: Mocha tool windows open in the dock change shape without animation.
+- **Sounds:** six new timbres, each with a softer version for the night.
+- **Mocha Store** has a new icon, a line-drawn cup that takes the accent color.
 
-### Apertura delle app
+### Opening apps
 
-- **La dock risponde subito:** l'icona cede appena la premi, fa un piccolo salto e poi respira finché non arriva la finestra. Se l'app non si apre, dopo 8 secondi torna ferma. Con le animazioni spente si allunga solo la pillola sotto l'icona.
-- **Prima apertura dopo l'accesso:** Mocha OS rilegge in anticipo i file di programma delle app della dock, a priorità bassissima. Non avvia le app, non apre finestre, non va in rete e non guarda i tuoi dati. La memoria usata è quella di scorta, che Linux libera da solo.
-- **Che cosa segna:** ogni 30 minuti annota quali file di programma usano le app della dock aperte in quel momento. Resta tutto sul PC, in `~/.local/state/mochaglass-pronte.json`; niente orari, documenti o contenuti. Si spegne da Impostazioni › App › «App pronte dopo l’accesso»: il timer si ferma e l’elenco viene cancellato.
-- **Telegram già pronto (spento, lo scegli tu):** con `pronte.py telegram on` parte nascosto insieme all'accesso. Resta collegato e tiene occupati circa 400 MB.
-- **Prove di Mocha OS:** i desktop virtuali non toccano più l'indice delle app di quello vero. Prima, finché uno restava aperto, Plasma teneva occupato quasi un core.
+- **The dock responds right away:** the icon gives way as soon as you press it, makes a small jump and then breathes until the window arrives. If the app does not open, after 8 seconds it goes still again. With animations off only the pill under the icon stretches.
+- **First opening after sign-in:** Mocha OS reads in advance the program files of the apps in the dock, at very low priority. It does not start the apps, open windows, go online or look at your data. The memory it uses is the spare kind, which Linux frees by itself.
+- **What it records:** every 30 minutes it notes which program files are used by the dock apps open at that moment. Everything stays on the PC, in `~/.local/state/mochaglass-pronte.json`; no times, documents or contents. Turn it off in Settings › Apps › “Apps ready after sign-in”: the timer stops and the list is deleted.
+- **Telegram already ready (off, your choice):** with `pronte.py telegram on` it starts hidden at sign-in. It stays connected and takes about 400 MB.
+- **Mocha OS tests:** the virtual desktops no longer touch the app index of the real one. Before, as long as one was left open, Plasma kept almost a whole core busy.
 
-### Notifiche con icona animata
+### Notifications with an animated icon
 
-- **Ogni avviso si anima quando arriva,** una volta sola e per meno di un secondo: la spunta si disegna, la batteria si svuota fino al livello vero, la campanella dondola, la freccia del download cade. Sedici disegni in tutto.
-- **Le altre app tengono il loro marchio:** l'icona entra intera, con un'onda del suo colore.
-- **Anche gli avvisi di Mocha OS e di KDE** (batteria, rete, disco) ora arrivano nell'isola e non più nel riquadro in alto a destra. Se l'isola si ferma, i riquadri tornano da soli.
-- **Urgenti:** restano finché non li tocchi. Se arriva altro, tornano subito dopo. Passano anche con «Non disturbare», come in KDE.
-- **Risposte:** se arriva un avviso mentre scrivi, aspetta che tu abbia finito.
-- Con le animazioni spente il disegno compare già finito. Nella cronologia le icone sono ferme.
+- **Every notification comes alive when it arrives,** only once and for less than a second: the tick draws itself, the battery drains down to its real level, the bell swings, the download arrow falls. Sixteen drawings in all.
+- **Other apps keep their own logo:** the icon comes in whole, with a wave of its color.
+- **Mocha OS and KDE notifications too** (battery, network, disk) now arrive in the island and no longer in the box at the top right. If the island stops, the boxes come back by themselves.
+- **Urgent ones:** they stay until you touch them. If something else arrives, they come back right after. They also get through “Do not disturb”, as in KDE.
+- **Replies:** if a notification arrives while you are typing, it waits for you to finish.
+- With animations off the drawing appears already finished. In the history the icons are still.
 
-### Acqua e pause
+### Water and breaks
 
-- **Due promemoria gentili:** bere un bicchiere d'acqua e alzarti un momento. Ognuno si accende per conto suo, e finché non lo fai restano spenti. Si trovano nelle Impostazioni rapide (riquadro «Acqua e pause»), nel menu e in Impostazioni › Notifiche.
-- **Tempi di partenza:** acqua ogni 90 minuti dalle 9 alle 21, pausa ogni 60 minuti davvero al PC. «Perché questi tempi» mostra le fonti. Intervallo, orari, rinvio e suono si cambiano.
-- **Quando tacciono:** film, giochi, schermo intero, presentazioni, «Non disturbare» e schermo bloccato. Se ti alzi da solo, la pausa conta lo stesso.
-- **Il vecchio invito alla pausa** si fa da parte quando accendi quello nuovo.
+- **Two gentle reminders:** drink a glass of water and get up for a moment. Each one is turned on separately, and they stay off until you do. They are in Quick settings (“Water and breaks” tile), in the menu and in Settings › Notifications.
+- **Starting times:** water every 90 minutes from 9 to 21, a break every 60 minutes actually spent at the PC. “Why these times” shows the sources. Interval, hours, snooze and sound can be changed.
+- **When they stay quiet:** films, games, full screen, presentations, “Do not disturb” and locked screen. If you get up on your own, the break counts all the same.
+- **The old invitation to take a break** steps aside when you turn on the new one.
 
-### Orologio della scrivania: digitale o analogico
+### Desktop clock: digital or analog
 
-- **Dodici modelli:** sei digitali (Classico, Torre, Schede, Capsule, Riga, Parole) e sei analogici (Vetro, Numeri, Anello, Petalo, Punti, Quadrato). Si scelgono dalle anteprime in Mocha Studio › Orologio della scrivania, o col tasto destro sull'orologio › Personalizza. Finché non scegli, resta quello di prima.
-- **Cambio dell'ora animato:** si muovono solo le cifre che cambiano, per un quarto di secondo; nell'analogico scattano le lancette. I secondi cambiano senza animazione. Si ferma con le animazioni di sistema spente, o con «Anima il cambio dell'ora».
-- **Per i temi:** il modello si indica con `clock.tipo`, `clock.digitale` e `clock.analogico`.
+- **Twelve models:** six digital (Classic, Tower, Cards, Capsules, Line, Words) and six analog (Glass, Numbers, Ring, Petal, Dots, Square). Choose them from the previews in Mocha Studio › Desktop clock, or right-click the clock › Customize. Until you choose, the previous one stays.
+- **Animated hour change:** only the digits that change move, for a quarter of a second; on the analog ones the hands jump. Seconds change without animation. It stops when system animations are off, or with “Animate the hour change”.
+- **For themes:** the model is set with `clock.tipo`, `clock.digitale` and `clock.analogico`.
 
-### Ritocchi prima della ISO
+### Touch-ups before the ISO
 
-- **Finestre su misura:** Pulizia, Note, «Perché è lento?» e Custodia sono alte quanto quello che mostrano. Sui portatili piccoli nessuna finestra esce più dallo schermo.
-- **Scritte più leggibili:** negli strumenti le più piccole passano da 11 a 12 pixel.
-- **Impostazioni:** icone a linea e di un colore solo; restano a colori quelle delle app di Mocha OS. Quelle sul fondo colorato ora si vedono bene.
-- **Finestre più rapide:** si aprono e si chiudono in circa un quinto di tempo in meno. L'isola resta com'era.
-- **Promemoria:** quando ne scade uno senti un suono, tranne con «Non disturbare».
-- **Dock di chi installa Mocha OS:** c'è Writer; Terminale e Mocha Studio restano nel menu.
-- **Controller Xbox:** attivando la fonte dei driver gli aggiornamenti di sistema non si bloccano più.
+- **Windows that fit:** Cleanup, Notes, “Why is it slow?” and Backup are as tall as what they show. On small laptops no window goes off the screen any more.
+- **More readable texts:** in the tools the smallest ones go from 11 to 12 pixels.
+- **Settings:** line icons in a single color; those of the Mocha OS apps stay in color. The ones on a colored background are now clearly visible.
+- **Faster windows:** they open and close in about a fifth less time. The island is unchanged.
+- **Reminders:** when one is due you hear a sound, except with “Do not disturb”.
+- **Dock for those who install Mocha OS:** Writer is there; Terminal and Mocha Studio stay in the menu.
+- **Xbox controllers:** turning on the driver source no longer blocks system updates.
 
-### Mocha TV: scrivere e cercare con il controller
+### Mocha TV: typing and searching with the controller
 
-- **Tastiera a schermo:** ora compare anche quando clicchi un campo col puntatore (levetta destra) e quando il campo si apre in ritardo, come le lenti di ricerca. Se la selezione è su un campo, in basso leggi «A per scrivere».
-- **Pagine di accesso:** su Netflix le frecce saltavano il campo dell'email; ora ci passano. Il campo dove scrivi non resta più coperto dalla tastiera.
-- **Password:** una terza pagina di segni (tasto «<^€») per quelli che mancavano, come < > ^ € £.
-- **Cerca un film o una serie:** le frecce non si spostavano tra i risultati né tra i servizi. Ora sì, con controller, tastiera e telefono. Lo stesso nell'elenco delle piattaforme aggiunte.
-- **Accessi in due passi:** dopo l'email e Invio, la tastiera si riapre da sola sulla password.
-- **Uscire dai servizi:** con B, dal secondo servizio aperto in poi, restava una pagina bianca. Ora si torna sempre alla schermata principale. Se il sito non risponde, basta premere B di nuovo.
+- **On-screen keyboard:** it now also appears when you click a field with the pointer (right stick) and when the field opens late, like search magnifiers. If the selection is on a field, you read “A to type” at the bottom.
+- **Sign-in pages:** on Netflix the arrows skipped the email field; now they go through it. The field you are typing in is no longer covered by the keyboard.
+- **Passwords:** a third page of symbols (“<^€” key) for the missing ones, such as < > ^ € £.
+- **Search for a film or series:** the arrows did not move between the results or the services. Now they do, with controller, keyboard and phone. The same goes for the list of added platforms.
+- **Two-step sign-ins:** after the email and Enter, the keyboard opens again by itself on the password.
+- **Leaving services:** with B, from the second service opened onwards, a blank page was left. Now you always go back to the main screen. If the site does not respond, just press B again.
 
-### Mocha TV: scrivere dal telefono
+### Mocha TV: typing from the phone
 
-- **Ricerca:** il telefono diceva sempre «Prima scegli un campo di testo sulla TV». Ora il campo viene riconosciuto.
-- **Scrittura in diretta:** quello che scrivi sul telefono compare subito sulla TV, correzioni comprese. Il pulsante «Scrivi» non serve più.
-- **Cancellare:** funziona il tasto della tastiera del telefono, e c'è un pulsante apposta che continua se lo tieni premuto. Le password restano nascoste.
+- **Search:** the phone always said “First choose a text field on the TV”. Now the field is recognized.
+- **Live typing:** what you type on the phone appears on the TV right away, corrections included. The “Write” button is no longer needed.
+- **Deleting:** the key on the phone's keyboard works, and there is a dedicated button that keeps going if you hold it. Passwords stay hidden.
 
-### Mocha TV: piattaforme e ricerca
+### Mocha TV: platforms and search
 
-- **Disney+ e Mediaset Infinity si aprono dalla scheda del film:** prima Mocha TV si bloccava mentre copiava il titolo.
-- **Il film parte da solo:** scegli il servizio dalla scheda e Mocha TV apre proprio quel film e preme «Riproduci». Se servono accesso, profilo o PIN li metti tu, poi riprende. Noleggi e acquisti si fermano sempre alla pagina del film.
-- **Togliere le piattaforme aggiunte da te:** sulla scheda premi X (△ su PlayStation), Canc o il tasto destro, due volte. Oppure usa «Aggiungi o togli piattaforme». Quelle già presenti restano.
+- **Disney+ and Mediaset Infinity open from the film's page:** before, Mocha TV froze while copying the title.
+- **The film starts by itself:** choose the service from the page and Mocha TV opens that very film and presses “Play”. If sign-in, profile or PIN are needed you enter them, then it carries on. Rentals and purchases always stop at the film's page.
+- **Removing the platforms you added:** on the card press X (△ on PlayStation), Del or the right mouse button, twice. Or use “Add or remove platforms”. The built-in ones stay.
 
-### Telecomando del PC dal telefono
+### Controlling the PC from the phone
 
-- **Sempre a portata di mano:** nella pagina che si apre sul telefono c'è il pulsante «Telecomando», anche senza Mocha TV. Muove il puntatore, scrive, cambia volume, mette in pausa e apre Mocha TV. Se Mocha TV è davanti, passa da solo ai suoi comandi.
-- **Spento finché non lo accendi:** si accende nella finestra Telefono, e KDE chiede conferma. Vale solo per i telefoni abbinati e nella rete di casa.
-- **Si vede sempre:** finché un telefono comanda il PC l'isola lo mostra, con «Scollega». A schermo bloccato si ferma.
+- **Always within reach:** the page that opens on the phone has a “Remote control” button, even without Mocha TV. It moves the pointer, types, changes the volume, pauses and opens Mocha TV. If Mocha TV is in front, it switches to its controls by itself.
+- **Off until you turn it on:** you turn it on in the Phone window, and KDE asks for confirmation. It works only for paired phones and on your home network.
+- **Always visible:** while a phone controls the PC the island shows it, with “Disconnect”. It stops when the screen is locked.
 
 ### Volume
 
-- **Tasti del volume:** dopo aver staccato e ricollegato le casse USB, il componente di KDE continuava a regolare l'uscita interna: la barra si muoveva, l'audio no. L'ho riavviato. Se ricapita, Mocha se ne accorge e lo riavvia da sola.
+- **Volume keys:** after unplugging and reconnecting the USB speakers, the KDE component kept adjusting the internal output: the bar moved, the audio did not. It has been restarted. If it happens again, Mocha notices and restarts it by itself.
 
-## 0.7 — 22 dicembre 2026
+## 0.7 — 22 December 2026
 
-### Sottotitoli dal vivo, cattura lunga, trasmetti alla TV
+### Live captions, long capture, cast to TV
 
-- **Sottotitoli dal vivo:** una striscia in basso scrive quello che si sente dal PC. Capisce da sola la lingua. Il microfono non si ascolta e niente viene salvato. Si accende e si spegne dal menu, da Hover o da Isola › Scorciatoie.
-- **Cattura lunga:** tre secondi per mettere il puntatore sulla pagina, poi scorre da sola. Esce una sola immagine, oppure un PDF. Le barre fisse non si ripetono.
-- **Trasmetti alla TV:** lo schermo del PC su una TV vicina, senza cavo. Usa il programma «Schermi di rete» di GNOME.
-- **Dettatura molto più veloce:** ora usa la scheda grafica. Una frase richiede uno o due secondi, prima anche un minuto. Dove la grafica non va, resta il processore.
+- **Live captions:** a strip at the bottom writes what you hear from the PC. It recognizes the language by itself. The microphone is not listened to and nothing is saved. Turn it on and off from the menu, from Hover or from Island › Shortcuts.
+- **Long capture:** three seconds to put the pointer on the page, then it scrolls by itself. You get a single image, or a PDF. Fixed bars are not repeated.
+- **Cast to TV:** the PC's screen on a nearby TV, without a cable. It uses GNOME's “Network Displays” program.
+- **Much faster dictation:** it now uses the graphics card. A sentence takes one or two seconds, before up to a minute. Where graphics do not work, the processor does it.
 
-### Foto dell'iPhone, mappa dello spazio, chi usa la rete
+### iPhone photos, map of your space, who is using the network
 
-- **Foto dell'iPhone:** colleghi il cavo e compare la scheda con le foto nuove. Vanno in Immagini › iPhone, una cartella per mese. Dal telefono si legge soltanto. Se il cavo si stacca, si riprende da dove era.
-- **Pulizia › Mappa:** più grande è il riquadro, più spazio occupa. Clic per entrare, clic destro per aprire la cartella. «Tutto il PC» guarda anche il sistema.
-- **Perché è lento? › Rete:** quale programma scarica o invia, e quanto. Si apre anche con un clic sul widget Rete. Quello che non si può attribuire (alcuni giochi, chiamate, certi video) compare come «Altro».
+- **iPhone photos:** plug in the cable and a card with the new photos appears. They go to Pictures › iPhone, one folder per month. The phone is only read from. If the cable comes out, it picks up where it was.
+- **Cleanup › Map:** the bigger the box, the more space it takes. Click to go in, right-click to open the folder. “The whole PC” looks at the system too.
+- **Why is it slow? › Network:** which program is downloading or sending, and how much. It also opens with a click on the Network widget. What cannot be attributed (some games, calls, certain videos) appears as “Other”.
 
-### Custodia
+### Backup
 
-- **Copie dei tuoi file** su un disco esterno: Documenti, Immagini, Scrivania e l'aspetto di Mocha OS. Sono cifrate e salvano solo le novità.
-- **Da sola:** colleghi il disco e, se l'ultima copia ha più di 20 ore, parte. L'isola mostra a che punto è.
-- **Tornare indietro:** scegli il giorno, apri le cartelle, premi Riprendi. Oppure clic destro su un file › Versioni precedenti… Quello che riprendi arriva accanto all'originale e non sovrascrive niente.
-- **Foglio di recupero:** la chiave sta nel portafoglio del PC e su un foglio da stampare. Senza chiave le copie non si aprono.
-- **Check-up** avvisa se l'ultima copia ha più di 14 giorni o se alcuni file non si possono leggere.
-- Dove: menu › Custodia, oppure Impostazioni › Sistema.
+- **Copies of your files** on an external disk: Documents, Pictures, Desktop and the look of Mocha OS. They are encrypted and only save what is new.
+- **By itself:** plug in the disk and, if the last copy is more than 20 hours old, it starts. The island shows how far along it is.
+- **Going back:** choose the day, open the folders, press Restore. Or right-click a file › Previous versions… What you restore arrives next to the original and overwrites nothing.
+- **Recovery sheet:** the key is in the PC's wallet and on a sheet to print. Without the key the copies cannot be opened.
+- **Check-up** warns you if the last copy is more than 14 days old or if some files cannot be read.
+- Where: menu › Backup, or Settings › System.
 
-### Ponte rapido e telefono come telecomando
+### Quick bridge and phone as a remote
 
-- **Ponte rapido** (menu, o Impostazioni › Rete e Internet): accendi, inquadri il codice col telefono e la pagina che si apre manda al PC foto, video, file, link e testo. Nessuna app. L'arrivo compare nell'isola; i file vanno in Scaricati › Dal telefono, testo e link sono già copiati.
-- **Prendi dal PC:** dalla stessa pagina prendi quello che hai copiato sul PC e i file nello scaffale dell'isola. Le password copiate non partono.
-- **Menu Condividi dell'iPhone:** la pagina spiega come prepararlo una volta con Comandi rapidi.
-- **Mocha TV › Usa il telefono:** inquadri il codice e il telefono fa da telecomando, piano tattile e tastiera. Quando sulla TV c'è un campo di testo, il telefono lo capisce e nasconde le password. Vale finché Mocha TV è aperta.
-- **Protezione:** spento finché non lo accendi. Risponde solo nella rete di casa scelta e solo ai telefoni abbinati. Il codice vale una volta, per due minuti. La pagina parla cifrata col PC; il comando Condividi no, e usa un indirizzo segreto.
+- **Quick bridge** (menu, or Settings › Network and Internet): turn it on, scan the code with your phone and the page that opens sends photos, videos, files, links and text to the PC. No app. Arrivals appear in the island; files go to Downloads › From phone, text and links are already copied.
+- **Take from the PC:** from the same page you get what you copied on the PC and the files in the island's shelf. Copied passwords are not sent.
+- **The iPhone's Share menu:** the page explains how to set it up once with Shortcuts.
+- **Mocha TV › Use the phone:** scan the code and the phone becomes a remote, touchpad and keyboard. When there is a text field on the TV, the phone notices and hides passwords. It lasts as long as Mocha TV is open.
+- **Protection:** off until you turn it on. It answers only on the home network you chose and only to paired phones. The code works once, for two minutes. The page talks to the PC encrypted; the Share command does not, and uses a secret address.
 
-### Due strumenti nuovi
+### Two new tools
 
-- **Incolla come… (Meta+Shift+V):** accanto al puntatore compaiono le forme utili di quello che hai copiato: senza formattazione, su una riga, elenco, maiuscole, link senza tracciamento, tabella Markdown, JSON ordinato, testo di un'immagine. Scegli con un numero. Le password non le mostra. C'è anche nell'isola, in Scorciatoie.
-- **Perché non si apre:** se un'app si chiude nei primi secondi, l'isola dice il motivo (libreria mancante, disco pieno, driver, base Flatpak…). Quando può c'è «Ripara», che chiede la password. «Dettagli» mostra cosa ha scritto l'app.
-- **Testo rapido:** dopo aver incollato, negli appunti tornano anche i file e le immagini, e una password resta segnata come tale.
+- **Paste as… (Meta+Shift+V):** next to the pointer appear the useful forms of what you copied: without formatting, on one line, list, uppercase, links without tracking, Markdown table, tidy JSON, text of an image. Choose with a number. It does not show passwords. It is also in the island, under Shortcuts.
+- **Why it won't open:** if an app closes in the first few seconds, the island says why (missing library, full disk, driver, Flatpak base…). When possible there is “Repair”, which asks for the password. “Details” shows what the app wrote.
+- **Quick text:** after pasting, files and images also return to the clipboard, and a password stays marked as such.
 
-### Terzo giro: isola, widget, avvio
+### Third round: island, widgets, startup
 
-- **Animazione di avvio:** riscritta. Prima, se la scheda video si accendeva a metà, il cerchio ripartiva dopo la firma e l'avvio restava fermo. Ora l'ordine è fisso: cerchio, poi firma «Mocha OS» (serve un comando).
-- **Isola, conversioni:** l'MP4 non funzionava, ora sì (con la scheda video, più veloce). Nuovi: PDF in immagini o testo, SVG, più foto in un PDF unico, «Più leggero». Si vede l'avanzamento e si può annullare.
-- **Isola, misure:** copi «5 miles», «72 °F», «$49.99» o «3 PM EST» e compare il valore italiano. Nei Comandi puoi scrivere «20 dollari in euro» o «20 km in miglia». I cambi sono quelli del giorno della Banca Centrale Europea.
-- **Isola, testo dallo schermo:** ora legge davvero il testo della zona scelta e lo copia. Prima faceva solo una cattura.
-- **Isola, file:** trascini un file sull'isola e scegli se convertirlo o tenerlo nello scaffale.
-- **Isola, schede:** cursori per volume e luminosità, luce notturna che si spegne anche, giorni cliccabili nel calendario, barra del brano, barre delle temperature, icone tutte uguali. Il tempo della registrazione ora scorre.
-- **Tempo d'uso:** contava anche le ore in cui eri via col PC acceso, e il consiglio diceva «sei al PC da 31 ore». Ora si ferma dopo 3 minuti senza mouse e tastiera, tranne con video, musica o giochi.
-- **Widget:** Foto con la data in italiano e senza schermate, Batterie con nomi corti, Concentrazione non esce più dal bordo.
-- **Mocha Studio › Tema e finestre:** nuovi «Angoli attivi» e «Le nuove finestre possono interromperti». Tolta una voce delle Impostazioni rapide che non faceva nulla.
+- **Startup animation:** rewritten. Before, if the graphics card came on halfway, the circle restarted after the signature and the startup stayed stuck. Now the order is fixed: circle, then the “Mocha OS” signature (needs a command).
+- **Island, conversions:** MP4 did not work, now it does (with the graphics card, faster). New: PDF to images or text, SVG, several photos in a single PDF, “Smaller”. You see the progress and can cancel.
+- **Island, measures:** copy “5 miles”, “72 °F”, “$49.99” or “3 PM EST” and the value in Italian units appears. In Controls you can type “20 dollars in euros” or “20 km in miles”. Exchange rates are the day's rates from the European Central Bank.
+- **Island, text from the screen:** it now really reads the text in the chosen area and copies it. Before, it only took a screenshot.
+- **Island, files:** drag a file onto the island and choose whether to convert it or keep it in the shelf.
+- **Island, tabs:** sliders for volume and brightness, night light that can also be turned off, clickable days in the calendar, song bar, temperature bars, matching icons. The recording time now runs.
+- **Screen time:** it also counted the hours when you were away with the PC on, and the advice said “you have been at the PC for 31 hours”. Now it stops after 3 minutes without mouse and keyboard, except with video, music or games.
+- **Widgets:** Photo with the date in Italian and without screenshots, Batteries with short names, Focus no longer goes past the edge.
+- **Mocha Studio › Theme and windows:** new “Hot corners” and “New windows can interrupt you”. Removed a Quick settings entry that did nothing.
 
-### Giro di verifica prima della ISO
+### Review round before the ISO
 
-- **Privacy:** Mocha TV finiva nel pacchetto con i cookie dei siti. Tolta da progetto e pacchetto; il controllo prima della ISO ora guarda anche i file binari.
-- **Desktop più leggero:** lo sfondo vivo si ridisegnava 240 volte al secondo. Ora 30, e si ferma se una finestra copre lo schermo. A riposo Plasma scende da circa 67% a 12% di un core, KWin da 27% a 12%.
-- **Impostazioni rapide:** da chiuse leggono solo ciò che si vede nella barra (prima circa 40 comandi ogni 8 secondi). All'apertura non aspettano più il telefono.
-- **Memoria:** a PC fermo Plasma cresceva di circa 3 MB al minuto, per colpa delle Impostazioni rapide. Ora resta quasi ferma.
-- **Mocha TV, controller:** tastiera a schermo (si apre con A su un campo di testo, anche nei siti), puntatore con la levetta destra, Y per il video a tutto schermo, croce tenuta premuta che ripete.
-- **Mocha TV, siti:** negli avvisi dei cookie si parte dal pulsante che rifiuta. Sistemati Mediaset Infinity e Twitch.
-- **Mocha TV, Netflix e simili:** se manca Widevine si installa da lì con un sì. Se il PC non sa leggere un video, lo dice.
-- **Widget musica:** sceglie da solo l'app installata. Dalla ricerca, Deezer apre il brano e Spotify la sua ricerca già scritta; le altre app passano da YouTube Music nel browser.
-- **Mocha Studio:** menu diviso in Aspetto, Scrivania e Sistema, con icone tutte diverse. L'anteprima «Tema e finestre» ora segue davvero le tue scelte.
-- **Testi tagliati:** nomi interi nelle Impostazioni rapide («Non disturbare», «Luce notturna»), nel menu e in Mocha Studio.
-- **Impostazioni:** titoli e pulsanti di nuovo allineati ai bordi; un indirizzo sbagliato apre la home, non una pagina vuota.
-- **Strumenti:** stessa X per chiudere ovunque, animazioni con le stesse durate, descrizioni e parole chiave per trovarli dal menu. Tolto il doppione «Riepilogo della settimana» (è in «Tempo d'uso»). «Oggi» di notte dice «Buonanotte».
-- **Velocità delle animazioni:** «Lentezza animazioni» di Mocha Studio ora vale anche per strumenti, Store, widget, menu e Impostazioni rapide. A zero le animazioni di apertura e passaggio si spengono (restano le rotelle di attesa). Un'app già aperta la segue dalla volta dopo.
-- **Sfondo vivo:** a tratti scopriva una striscia scura sul bordo destro. Ora il margine basta sempre.
-- **Mixer e Rinomina:** testo in fondo non più tagliato; il contatore dei numeri ha lo stile di Mocha.
-- **Avvio:** quando la schermata iniziale si blocca, si chiude in 7 secondi invece di 22 (serve il comando del mattino).
-- **Prossima ISO:** decodifica video per schede AMD e Intel già inclusa.
+- **Privacy:** Mocha TV ended up in the package with the sites' cookies. Removed from project and package; the check before the ISO now looks at binary files too.
+- **Lighter desktop:** the living wallpaper redrew itself 240 times per second. Now 30, and it stops if a window covers the screen. When idle, Plasma drops from about 67% to 12% of a core, KWin from 27% to 12%.
+- **Quick settings:** when closed they only read what is visible in the bar (before, about 40 commands every 8 seconds). On opening they no longer wait for the phone.
+- **Memory:** with the PC idle Plasma grew by about 3 MB per minute, because of Quick settings. Now it stays almost still.
+- **Mocha TV, controller:** on-screen keyboard (opens with A on a text field, on websites too), pointer with the right stick, Y for full-screen video, holding the D-pad repeats.
+- **Mocha TV, websites:** in cookie notices you start from the reject button. Fixed Mediaset Infinity and Twitch.
+- **Mocha TV, Netflix and similar:** if Widevine is missing it can be installed from there with a yes. If the PC cannot play a video, it says so.
+- **Music widget:** it chooses the installed app by itself. From the search, Deezer opens the song and Spotify its own search already filled in; the other apps go through YouTube Music in the browser.
+- **Mocha Studio:** menu divided into Appearance, Desktop and System, with all different icons. The “Theme and windows” preview now really follows your choices.
+- **Cut texts:** full names in Quick settings (“Do not disturb”, “Night light”), in the menu and in Mocha Studio.
+- **Settings:** titles and buttons aligned to the edges again; a wrong address opens the home, not an empty page.
+- **Tools:** same X to close everywhere, animations with the same durations, descriptions and keywords to find them from the menu. Removed the duplicate “Week in review” (it is in “Screen time”). At night “Today” says “Good night”.
+- **Animation speed:** Mocha Studio's animation slowness setting now also applies to tools, Store, widgets, menu and Quick settings. At zero, opening and hover animations turn off (waiting spinners stay). An app that is already open follows it from the next time.
+- **Living wallpaper:** at times it uncovered a dark strip on the right edge. Now the margin is always enough.
+- **Mixer and Rename:** text at the bottom no longer cut off; the number counter has the Mocha style.
+- **Startup:** when the splash screen gets stuck, it closes in 7 seconds instead of 22 (needs the morning command).
+- **Next ISO:** video decoding for AMD and Intel cards already included.
 
 ---
 
-## 0.6 — 21 dicembre 2026
+## 0.6 — 21 December 2026
 
-### Prova della ISO in macchina virtuale
+### ISO trial in a virtual machine
 
-La ISO di prova è stata installata su un disco finto, dall'inizio alla fine. Le correzioni qui sotto valgono dalla prossima ISO.
+The trial ISO was installed on a fake disk, from start to finish. The fixes below apply from the next ISO.
 
-- **Installatore:** il pulsante «Installa» ora apre davvero l'installatore. Disco in Btrfs come previsto, avvio creato correttamente, riepilogo in italiano, copia più leggera.
-- **Disco cifrato:** l'installazione si fermava subito; la causa era la misura dei settori.
-- **Durante la prova** lo schermo non si blocca più e il PC non si sospende.
-- **Avvio:** menu e logo di Mocha OS anche nella ISO. Sistemati la cornice della voce scelta e i colori delle icone.
-- **Schermata di accesso:** sfondo e colori di Mocha già al primo avvio. L'orologio si adatta agli schermi piccoli, dove prima spariva.
-- **Icone:** nel pacchetto mancava metà del tema, quindi le app avevano le icone originali.
-- **Programmi:** tolti dalla ISO posta, giochi e doppioni che arrivavano da Fedora KDE. Circa 900 MB in meno da scaricare.
-- **Primo accesso:** sparito un avviso d'errore; il logo di caricamento ha lo stesso colore dell'avvio.
-- **Meteo:** se la rete non è ancora pronta riprova dopo 20 secondi, non dopo 10 minuti.
-- **Sfondi vivi:** senza accelerazione grafica restano fermi, così il PC non rallenta.
-- **Tastiera italiana** anche nella console di testo.
-- **Primo accesso:** a volte barra e dock nascevano squadrati e la scrivania nera. Ora un controllo rimette ciò che manca.
-- **PC vecchi con BIOS:** l'installatore preparava il disco nel formato sbagliato per l'avvio.
-- **Menu di avvio:** il nome «Mocha OS (Linux …)» resta anche dopo gli aggiornamenti del kernel.
-- **Più utenti:** l'orologio della schermata di accesso si vede anche con due o tre persone.
-- **Disco cifrato:** all'avvio la password si chiede in italiano.
-- **Installatore:** corretta una frase italiana sbagliata nel riepilogo delle partizioni.
-- **Aggiornamenti:** al primo accesso l'avviso compare una volta sola, nell'isola.
-- **Aggiornamenti di Mocha:** se arrivano a sessione aperta, la home si aggiorna solo a installazione finita.
+- **Installer:** the “Install” button now really opens the installer. Btrfs disk as planned, boot created correctly, summary in Italian, lighter copy.
+- **Encrypted disk:** the installation stopped right away; the cause was the sector size.
+- **During the trial** the screen no longer locks and the PC does not suspend.
+- **Boot:** Mocha OS menu and logo in the ISO too. Fixed the frame of the selected entry and the icon colors.
+- **Sign-in screen:** Mocha wallpaper and colors from the first start. The clock adapts to small screens, where it used to disappear.
+- **Icons:** half of the theme was missing from the package, so apps had their original icons.
+- **Programs:** removed from the ISO mail, games and duplicates that came from Fedora KDE. About 900 MB less to download.
+- **First sign-in:** an error message is gone; the loading logo has the same color as the startup.
+- **Weather:** if the network is not ready yet it retries after 20 seconds, not after 10 minutes.
+- **Living wallpapers:** without graphics acceleration they stay still, so the PC does not slow down.
+- **Italian keyboard** in the text console too.
+- **First sign-in:** at times bar and dock came up square and the desktop black. A check now puts back what is missing.
+- **Old PCs with BIOS:** the installer prepared the disk in the wrong format for booting.
+- **Boot menu:** the name “Mocha OS (Linux …)” stays even after kernel updates.
+- **Several users:** the sign-in screen clock is also visible with two or three people.
+- **Encrypted disk:** at startup the password is asked in Italian.
+- **Installer:** corrected a wrong Italian sentence in the partition summary.
+- **Updates:** at first sign-in the notice appears only once, in the island.
+- **Mocha updates:** if they arrive while you are signed in, the home folder is updated only once the installation is finished.
 
-### Clic destro, nuovo Benvenuto, prova live e installatore
+### Right click, new Welcome, live trial and installer
 
-- **Clic destro:** «Sfondo e aspetto…», «Personalizza…» su widget, dock e pannelli e le voci che portavano alle impostazioni di KDE ora aprono Mocha Studio o le Impostazioni di Mocha OS, già nel punto giusto. Le pagine KDE restano da «Tutte le impostazioni KDE».
-- **«Imposta come sfondo»** in Dolphin non spegne più gli sfondi vivi.
-- **Benvenuto:** finestra piena nel colore dell'accento, con animazioni. Con due monitor propone già gli sfondi estesi.
-- **Funzioni:** sfondi vivi, Mocha TV, isola, colore dalla musica, giorno e notte e modalità Gioco si accendono o spengono da lì. Mocha AI e programmi Windows si configurano.
-- **Programmi:** 40 suggerimenti in sette categorie, nessuno già spuntato. Poi una ricerca nel Mocha Store con «Installa» accanto a ogni app.
-- **ISO, sessione live:** si apre con «Prova» o «Installa»; l'installatore resta nel dock.
-- **ISO, installatore:** colori di Mocha OS, sfondi che scorrono durante la copia, Italia già selezionata, una sola password.
-- **iPhone e AirPlay:** il nome del PC è quello di chi lo usa, non più fisso.
-- **Versione:** la prima uscita è Mocha OS 1.0. Si legge in Impostazioni, nel terminale e nell'installatore.
-- **Prova in macchina virtuale:** pronti il comando per la ISO di prova e la macchina virtuale con un disco finto. La ISO non è ancora stata creata.
-- **Creazione della ISO:** trovate le fonti dei pacchetti che restavano spente, più spazio per l'immagine, nessun file scritto sul PC. Se un tentativo viene interrotto, quello dopo riparte pulito. Risolti anche l'errore sull'utente amministratore e un controllo finale sbagliato.
-- Video in questa cartella: «Intro» e «Live e installazione».
+- **Right click:** “Wallpaper and look…”, “Customize…” on widgets, dock and panels, and the entries that led to KDE settings now open Mocha Studio or Mocha OS Settings, already in the right place. The KDE pages are still under “All KDE settings”.
+- **“Set as wallpaper”** in Dolphin no longer turns off living wallpapers.
+- **Welcome:** full window in the accent color, with animations. With two screens it already suggests extended wallpapers.
+- **Features:** living wallpapers, Mocha TV, island, color from music, day and night and Game mode can be turned on or off from there. Mocha AI and Windows programs can be set up.
+- **Programs:** 40 suggestions in seven categories, none already ticked. Then a search in Mocha Store with “Install” next to each app.
+- **ISO, live session:** it opens with “Try it” or “Install”; the installer stays in the dock.
+- **ISO, installer:** Mocha OS colors, wallpapers scrolling during the copy, Italy already selected, a single password.
+- **iPhone and AirPlay:** the PC's name is that of the person using it, no longer fixed.
+- **Version:** the first release is Mocha OS 1.0. You can read it in Settings, in the terminal and in the installer.
+- **Trial in a virtual machine:** ready are the command for the trial ISO and the virtual machine with a fake disk. The ISO has not been created yet.
+- **Creating the ISO:** found the package sources that stayed off, more space for the image, no files written on the PC. If an attempt is interrupted, the next one starts clean. Also solved the error about the administrator user and a wrong final check.
+- Videos in this folder: “Intro” and “Live and installation”.
 
-### Tutto pronto per la ISO (che non è ancora stata creata)
+### Everything ready for the ISO (which has not been created yet)
 
-- **Primo avvio deciso insieme:** sfondo «Notte di luna», barra in alto, dock in basso e tre widget (orologio, meteo, musica). Si adatta da solo a qualunque schermo.
-- **Benvenuto rifatto.** Il logo si disegna da solo e si può saltare.
-- **Nuovo «Ripristina Mocha OS»** nel menu, con tre livelli:
-  - «Ripara»: rimette a posto i file di Mocha OS e lascia le tue scelte.
-  - «Torna all'inizio»: aspetto e scrivania come al primo avvio, con una copia di quello che avevi.
-  - «Torna indietro»: annulla gli ultimi aggiornamenti del sistema.
-  - Su questo PC i primi due sono spenti, perché qui Mocha OS si sviluppa.
-- **Nella ISO:** i 12 sfondi nuovi e i programmi essenziali. Steam, Telegram e gli altri si scelgono nel Benvenuto.
-- **Corretti i pezzi che sarebbero mancati:** alcuni strumenti, le icone, i suoni e parte dei servizi non finivano nella ISO.
-- **Meta+/ e Hover** ora funzionano anche su altri PC: prima usavano un numero valido solo su questo.
-- **Nessun dato tuo nella ISO.** Un controllo automatico (`controlla-iso.py`) lo verifica ogni volta, insieme a file mancanti, servizi e pacchetti.
-- **Mocha Studio:** la modalità Concentrazione torna a usare il profilo energetico bilanciato.
-- **Crediti:** elencati autori e licenze di icone, cursori, dock e barra.
+- **First start decided together:** “Moonlit night” wallpaper, bar at the top, dock at the bottom and three widgets (clock, weather, music). It adapts by itself to any screen.
+- **Welcome redone.** The logo draws itself and can be skipped.
+- **New “Restore Mocha OS”** in the menu, with three levels:
+  - “Repair”: puts Mocha OS files back in place and leaves your choices.
+  - “Back to the start”: appearance and desktop as on first start, with a copy of what you had.
+  - “Go back”: undoes the latest system updates.
+  - On this PC the first two are off, because Mocha OS is developed here.
+- **In the ISO:** the 12 new wallpapers and the essential programs. Steam, Telegram and the others are chosen in Welcome.
+- **Fixed the pieces that would have been missing:** some tools, the icons, the sounds and part of the services did not end up in the ISO.
+- **Meta+/ and Hover** now work on other PCs too: before, they used a number valid only on this one.
+- **None of your data in the ISO.** An automatic check (`controlla-iso.py`) verifies it every time, together with missing files, services and packages.
+- **Mocha Studio:** Focus mode uses the balanced power profile again.
+- **Credits:** authors and licenses of icons, cursors, dock and bar listed.
 
-## 0.5 — 18 dicembre 2026
+## 0.5 — 18 December 2026
 
-### Mocha TV: cerca un film o una serie
+### Mocha TV: search for a film or series
 
-- Nuova scheda **«Cerca un film o una serie»** nella riga «Guarda»: scrivi un titolo e vedi locandine, trama e voto.
-- Scegli un titolo e Mocha TV ti dice **dove guardarlo in Italia** (abbonamento, gratis, noleggio, acquisto). Invio sul servizio lo apre già sulla ricerca giusta (Netflix, Prime Video, RaiPlay, YouTube). Per Disney+ e Mediaset il titolo viene copiato: basta incollarlo.
-- Usa il catalogo di TMDB, solo servizi legali. La prima volta chiede una chiave gratuita di TMDB, che resta solo sul PC.
-- Si usa tutto con tastiera o controller.
+- New card **“Search for a film or series”** in the “Watch” row: type a title and see posters, plot and rating.
+- Choose a title and Mocha TV tells you **where to watch it in Italy** (subscription, free, rental, purchase). Enter on the service opens it already on the right search (Netflix, Prime Video, RaiPlay, YouTube). For Disney+ and Mediaset the title is copied: just paste it.
+- It uses TMDB's catalog, legal services only. The first time it asks for a free TMDB key, which stays only on the PC.
+- Everything can be used with keyboard or controller.
 
-### Mocha TV: aggiungi una piattaforma con un link
+### Mocha TV: add a platform with a link
 
-- Nuova scheda **«Aggiungi una piattaforma»**: incolli un link (es. crunchyroll.com, hbomax.com, oppure 192.168.1.20:8096 per un server di casa come Jellyfin) e Mocha TV ne trova da sola nome, colore e immagine.
-- La piattaforma compare nella riga «Guarda» e si apre dentro Mocha TV. Se un film è disponibile lì, la ricerca la propone.
-- Dalla stessa schermata puoi rinominarle o toglierle.
+- New card **“Add a platform”**: paste a link (e.g. crunchyroll.com, hbomax.com, or 192.168.1.20:8096 for a home server such as Jellyfin) and Mocha TV finds its name, color and image by itself.
+- The platform appears in the “Watch” row and opens inside Mocha TV. If a film is available there, the search suggests it.
+- From the same screen you can rename or remove them.
 
-- **Mocha TV: le login non si perdono più**. Col cambio di nome da «Mocha Glass» a «Mocha OS» il motore web salvava in una cartella nuova e vuota. Ora le login stanno in una cartella fissa (`~/.local/share/mochaglass-tv/web`) che non dipende dal nome; le login vecchie e quelle fatte dopo il cambio sono state unite.
-- **Mocha TV**: le pagine pubblicitarie di altri siti che provano ad aprirsi (anche con un clic qualsiasi) vengono ignorate; si resta sul sito che stai guardando. I login di Google, Disney, Apple, Amazon e Microsoft restano permessi.
-- **Blocco pubblicità**: lo script `adblock-popup.sh` (da lanciare con sudo) aggiunge l'elenco HaGeZi delle pagine pubblicitarie a comparsa e installa uBlock Origin in Firefox, per le finestre pubblicitarie aperte dagli script.
-- **Meta+/** (pannello delle scorciatoie): sulla tastiera italiana la barra è Maiusc+7, quindi la combinazione non arrivava mai. Ora funziona anche **Meta+Maiusc+7**.
-- **Sfondo vivo**: lo zoom e lo scivolamento dell'immagine girano sul thread grafico. Prima si fermavano per un attimo ogni volta che Plasma era occupato con altro (i piccoli scatti di mezzo secondo); ora sono anche più fluidi.
-- **Isola › Converti copiato**: oltre a numeri, misure e colori converte anche i **file copiati**: immagini (PNG, JPG, WEBP, PDF), audio (MP3, WAV, FLAC, OGG), video (MP4, WEBM, GIF, solo audio MP3) e documenti (PDF, DOCX, ODT, XLSX, PPTX…). Il file nuovo nasce accanto all'originale, con i pulsanti Apri e Mostra.
-- **Orologio**: l'anteprima in Studio non sparisce più dopo qualche modifica. L'ombra viene disegnata in modo che si ricrei da sola; stessa correzione nel widget sul desktop, che poteva sparire spegnendo e riaccendendo il monitor.
-- **Widget Musica**: quando Flow era chiuso il brano scelto spesso non partiva (la richiesta arrivava prima che Flow fosse pronto). Ora riprova finché la musica parte davvero. Flow si avvia del tutto nascosto: non si vede più nemmeno l'animazione di riduzione a icona.
-- **Menu in alto a sinistra**: si apre in 10-30 ms invece di 150-400 ms. La sua finestra copriva tutto lo schermo (2560×1440) e andava preparata a ogni apertura; ora copre solo l'area del menu. Resta più lenta solo la prima apertura dopo l'avvio.
+- **Mocha TV: sign-ins are no longer lost**. With the change of name from “Mocha Glass” to “Mocha OS” the web engine saved to a new, empty folder. Now sign-ins are in a fixed folder (`~/.local/share/mochaglass-tv/web`) that does not depend on the name; the old sign-ins and those made after the change have been merged.
+- **Mocha TV**: advertising pages from other sites that try to open (even with any click) are ignored; you stay on the site you are watching. Google, Disney, Apple, Amazon and Microsoft sign-ins are still allowed.
+- **Ad blocking**: the `adblock-popup.sh` script (to be run with sudo) adds HaGeZi's list of pop-up advertising pages and installs uBlock Origin in Firefox, for ad windows opened by scripts.
+- **Meta+/** (shortcuts panel): on the Italian keyboard the slash is Shift+7, so the combination never arrived. Now **Meta+Shift+7** works too.
+- **Living wallpaper**: the image's zoom and drift run on the graphics thread. Before, they stopped for a moment every time Plasma was busy with something else (the small half-second stutters); now they are also smoother.
+- **Island › Convert copied**: besides numbers, measures and colors it also converts **copied files**: images (PNG, JPG, WEBP, PDF), audio (MP3, WAV, FLAC, OGG), video (MP4, WEBM, GIF, MP3 audio only) and documents (PDF, DOCX, ODT, XLSX, PPTX…). The new file is created next to the original, with Open and Show buttons.
+- **Clock**: the preview in Studio no longer disappears after a few changes. The shadow is drawn so that it recreates itself; same fix in the desktop widget, which could disappear when turning the screen off and on.
+- **Music widget**: when Flow was closed the chosen song often did not start (the request arrived before Flow was ready). Now it retries until the music really starts. Flow starts completely hidden: you no longer even see the minimize animation.
+- **Top left menu**: it opens in 10-30 ms instead of 150-400 ms. Its window covered the whole screen (2560×1440) and had to be prepared at every opening; now it only covers the menu area. Only the first opening after startup is still slower.
 
-## 0.4 — 17 dicembre 2026
+## 0.4 — 17 December 2026
 
-### Sera: Mocha OS ha una licenza (GPL-3.0)
+### Evening: Mocha OS has a license (GPL-3.0)
 
-- **Scelta la licenza GNU GPL versione 3 o successiva**, la stessa famiglia di KDE e di quasi tutto ciò su cui si basa Mocha.
-  - In pratica: chiunque può usare, studiare, modificare e ridistribuire Mocha OS, ma chi ne distribuisce una versione modificata deve lasciarla libera allo stesso modo e pubblicarne il codice.
-- Nel repository c'è ora il file `LICENSE` con il testo completo, e il README spiega la licenza in poche righe.
-- Il pacchetto RPM (0.4) e tutti i widget di Mocha riportano la nuova licenza. I pezzi presi da altri tengono la loro: login derivato da Breeze (LGPL) e colori Catppuccin (MIT).
-- **Ancora niente è stato pubblicato su GitHub:** lo facciamo insieme quando vuoi.
+- **The GNU GPL version 3 or later was chosen**, the same family as KDE and almost everything Mocha is based on.
+  - In practice: anyone can use, study, modify and redistribute Mocha OS, but whoever distributes a modified version must leave it free in the same way and publish its code.
+- The repository now has the `LICENSE` file with the full text, and the README explains the license in a few lines.
+- The RPM package (0.4) and all Mocha widgets carry the new license. Pieces taken from others keep theirs: sign-in derived from Breeze (LGPL) and Catppuccin colors (MIT).
+- **Nothing has been published on GitHub yet:** we will do it together when you want.
 
-### Pomeriggio: la memoria grafica si regola, consigli in tutti i widget e due widget nuovi
+### Afternoon: graphics memory can be adjusted, suggestions in all the widgets and two new widgets
 
-- **Memoria grafica nelle Impostazioni** (Sistema). Ora non solo la vedi: decidi quanta RAM può prendere la grafica integrata.
-  - Tre scelte: «Automatica» (metà della RAM, come prima), «Più grafica» (per giochi pesanti), «Massima» (per IA e grafica 3D). In «Opzioni avanzate» il valore preciso, GB per GB.
-  - Almeno 4 GB restano sempre ai programmi, e la grafica prende la memoria solo quando le serve.
-  - Vale dal riavvio. La prima volta serve attivarla con la password (`grafica-setup.sh`), poi basta la finestra password di Mocha.
-  - La piccola parte riservata dal BIOS (0,5 GB) si cambia solo dal BIOS: la scheda spiega dove.
-- **Consigli intelligenti anche in Orologio e Musica**, così tutti i widget del desktop ne hanno:
-  - Orologio: spegnimento programmato (con «Annulla»), cambio dell'ora legale, modalità Relax se si fa tardi;
-  - Musica: volume troppo alto (soprattutto in cuffia), colore che segue la copertina.
-- **Due widget nuovi, da provare** (si tolgono da Mocha Studio › Widget del desktop):
-  - **Rete**: velocità di download e upload in tempo reale, con il grafico dell'ultimo minuto. Avvisa se sei offline o se il Wi-Fi è debole;
-  - **Conto alla rovescia**: quanti giorni mancano a Natale, Pasqua e alle tue date. Con «+» ne aggiungi una scrivendo «12/03 Compleanno di Anna».
-- Il video accelerato per la scheda AMD si installa con un comando (vedi resoconto) o da Driver.
+- **Graphics memory in Settings** (System). Now you do not just see it: you decide how much RAM the integrated graphics can take.
+  - Three choices: “Automatic” (half of the RAM, as before), “More graphics” (for heavy games), “Maximum” (for AI and 3D graphics). The exact value, GB by GB, is under “Advanced options”.
+  - At least 4 GB always stay with the programs, and graphics take the memory only when they need it.
+  - It applies from the next restart. The first time it must be enabled with the password (`grafica-setup.sh`), then Mocha's password window is enough.
+  - The small part reserved by the BIOS (0.5 GB) can only be changed from the BIOS: the card explains where.
+- **Smart suggestions in Clock and Music too**, so all the desktop widgets have them:
+  - Clock: scheduled shutdown (with “Cancel”), daylight saving change, Relax mode if it gets late;
+  - Music: volume too high (especially with headphones), color that follows the cover.
+- **Two new widgets, to be tried** (they can be removed from Mocha Studio › Desktop widgets):
+  - **Network**: download and upload speed in real time, with a graph of the last minute. It tells you if you are offline or if the Wi-Fi is weak;
+  - **Countdown**: how many days to Christmas, Easter and your own dates. With “+” you add one by typing “12/03 Anna's birthday”.
+- Accelerated video for the AMD card is installed with a command (see report) or from Drivers.
 
-### Mattina: Mocha OS per tutti i PC (Intel, NVIDIA) e il nuovo strumento Driver
+### Morning: Mocha OS for every PC (Intel, NVIDIA) and the new Drivers tool
 
-- **Nuovo strumento: Driver** (menu, oppure «driver» in Hover).
-  - Mostra i dispositivi collegati, divisi per tipo, con lo stato «Funziona» o «Senza driver» e i driver consigliati.
-  - Puoi anche **descrivere un dispositivo** («8BitDo Ultimate», «stampante Epson», «volante G29»): cerca nelle fonti e divide i risultati in driver ufficiali Fedora, RPM Fusion, aggiornamenti firmware, driver della comunità (segnalati come non verificati, con una conferma in più) e app di configurazione.
-  - Installa con un clic, passando dalla finestra password di Mocha. Se serve, attiva da solo la fonte giusta (per esempio RPM Fusion).
-  - Per le schede **NVIDIA** sceglie la versione giusta del driver (recente, oppure i rami per le schede 2012-2018). Se l'avvio sicuro è attivo, ti dà il codice da scrivere nella schermata blu al riavvio.
-- **Avviso all'accesso.** Qualche minuto dopo l'accesso Mocha controlla i dispositivi e avvisa una sola volta se manca qualcosa d'importante: driver NVIDIA, Wi-Fi Broadcom, video accelerato. Su questo PC propone il video accelerato completo per la scheda AMD (decodifica H.264/H.265).
-- **Mocha non dipende più da AMD.** Prima su Intel e NVIDIA alcune cose non andavano:
-  - «Perché è lento?» mostrava la grafica sempre a 0%: ora legge NVIDIA, e dove il driver non lo dice scrive «n/d»;
-  - Mocha AI leggeva solo le temperature AMD;
-  - le Impostazioni ripulivano bene solo il nome delle schede AMD (ora anche PC con due schede);
-  - lo script dell'avvio fluido forzava il driver AMD: ora usa quello della scheda presente.
-- **La ISO è pronta per ogni PC.** Contiene già le fonti RPM Fusion, solo configurate e senza driver non liberi preinstallati, più gli strumenti per firmware, avvio sicuro e controller.
-- **Memoria video, chiarimento.** La grafica integrata tiene per sé solo 0,5 GB. Gli altri fino a 7,5 GB li usa soltanto quando servono, poi li restituisce. Con una scheda video separata non toglie nulla alla RAM.
+- **New tool: Drivers** (menu, or “drivers” in Hover).
+  - It shows the connected devices, divided by type, with the status “Works” or “No driver” and the recommended drivers.
+  - You can also **describe a device** (“8BitDo Ultimate”, “Epson printer”, “G29 wheel”): it searches the sources and divides the results into official Fedora drivers, RPM Fusion, firmware updates, community drivers (marked as unverified, with an extra confirmation) and configuration apps.
+  - It installs with one click, through Mocha's password window. If needed, it turns on the right source by itself (for example RPM Fusion).
+  - For **NVIDIA** cards it chooses the right driver version (recent, or the branches for 2012-2018 cards). If secure boot is on, it gives you the code to type in the blue screen at restart.
+- **Notice at sign-in.** A few minutes after sign-in Mocha checks the devices and tells you just once if something important is missing: NVIDIA driver, Broadcom Wi-Fi, accelerated video. On this PC it suggests full accelerated video for the AMD card (H.264/H.265 decoding).
+- **Mocha no longer depends on AMD.** Before, on Intel and NVIDIA some things did not work:
+  - “Why is it slow?” always showed graphics at 0%: now it reads NVIDIA, and where the driver does not say, it writes “n/a”;
+  - Mocha AI only read AMD temperatures;
+  - Settings only cleaned up the name of AMD cards properly (now PCs with two cards too);
+  - the smooth startup script forced the AMD driver: now it uses the one for the card that is there.
+- **The ISO is ready for every PC.** It already contains the RPM Fusion sources, only configured and without non-free drivers preinstalled, plus the tools for firmware, secure boot and controllers.
+- **Video memory, a clarification.** Integrated graphics keep only 0.5 GB for themselves. The rest, up to 7.5 GB, they use only when needed, then give back. With a separate graphics card nothing is taken from the RAM.
 
-### Mattina: Spotlight diventa Hover, con il clic destro
+### Morning: Spotlight becomes Hover, with the right click
 
-- **Nuovo nome: Hover.** La ricerca che si apre con Alt+Spazio si chiama ora Hover in tutto Mocha OS: Studio (sezione «Menu e Hover»), benvenuto, impostazioni, suggerimenti di Mocha AI, note, promemoria, notifiche e documentazione. Anche i nomi interni sono cambiati (widget, effetto di KWin, cartella degli appunti, emoji e timer). La scorciatoia resta Alt+Spazio e le tue impostazioni restano com'erano.
-- **Vai dove sta il file.** Clic destro su un file o una cartella tra i risultati:
-  - **Apri** (Invio);
-  - **Mostra nella cartella** (Ctrl+Invio): si apre Dolphin nella cartella che lo contiene, con il file già selezionato;
-  - **Copia percorso**: il percorso completo finisce negli appunti.
-- **Pacchetto RPM costruito.** Con rpm-build installato sono nati i pacchetti `mocha-os` e `mocha-os-login`, più il sorgente da caricare su Copr. Sono in `~/Progetti/mocha-os/build/`. Corretto anche il collegamento alla libreria della schermata di accesso, che nel pacchetto puntava alla cartella sbagliata.
+- **New name: Hover.** The search that opens with Alt+Space is now called Hover throughout Mocha OS: Studio (“Menu and Hover” section), welcome, settings, Mocha AI suggestions, notes, reminders, notifications and documentation. The internal names have changed too (widget, KWin effect, notes folder, emoji and timer). The shortcut is still Alt+Space and your settings are as they were.
+- **Go where the file is.** Right-click a file or folder in the results:
+  - **Open** (Enter);
+  - **Show in folder** (Ctrl+Enter): Dolphin opens in the folder that contains it, with the file already selected;
+  - **Copy path**: the full path goes to the clipboard.
+- **RPM package built.** With rpm-build installed, the `mocha-os` and `mocha-os-login` packages were born, plus the source to upload to Copr. They are in `~/Progetti/mocha-os/build/`. Also fixed the link to the sign-in screen's library, which pointed to the wrong folder in the package.
 
-### Mattina: Mocha OS diventa un pacchetto installabile
+### Morning: Mocha OS becomes an installable package
 
-- **Pacchetto RPM pronto da costruire.** Mocha OS si potrà installare e aggiornare come un qualsiasi programma di Fedora, con due pacchetti:
-  - `mocha-os`: tutto il sistema;
-  - `mocha-os-login`: la schermata di accesso, facoltativa.
-- **Aggiornamenti che rispettano le tue modifiche.** A ogni accesso il nuovo programma `mochaos-aggiorna` porta la versione nuova nella home. Le preferenze e i preset che hai cambiato restano tuoi. Se hai modificato a mano un file di codice, viene sostituito ma la copia vecchia viene conservata. Se arriva un aggiornamento mentre sei al computer, compare un avviso.
-- **Questo PC non viene toccato.** Qui c'è la versione «di sviluppo» (il file `~/.config/mochaos/sviluppo`), quindi anche installando il pacchetto `mochaos-aggiorna` non cambierà nulla.
-- **Per costruirlo** serve `rpm-build`: `sudo dnf install rpm-build systemd-rpm-macros`, poi `bash ~/Progetti/mocha-os/setup/pacchetto/costruisci-rpm.sh`. In alternativa, senza password, si può costruire in un container Fedora con l'opzione `--container`.
-- **Repository più completo e più pulito.** L'esportazione per GitHub lasciava fuori per errore lo strumento delle scorciatoie, il widget Tasti e i temi di Steam. Ora li include, mentre esclude le immagini e i file di stato personali (colore attuale, ritagli dello sfondo). Il percorso della tua home nei file è sostituito da un segnaposto, e il CHANGELOG mantiene gli elenchi annidati.
+- **RPM package ready to build.** Mocha OS can be installed and updated like any Fedora program, with two packages:
+  - `mocha-os`: the whole system;
+  - `mocha-os-login`: the sign-in screen, optional.
+- **Updates that respect your changes.** At every sign-in the new `mochaos-aggiorna` program brings the new version into your home folder. The preferences and presets you changed stay yours. If you edited a code file by hand, it is replaced but the old copy is kept. If an update arrives while you are at the computer, a notice appears.
+- **This PC is not touched.** The “development” version is here (the `~/.config/mochaos/sviluppo` file), so even installing the package `mochaos-aggiorna` will change nothing.
+- **To build it** you need `rpm-build`: `sudo dnf install rpm-build systemd-rpm-macros`, then `bash ~/Progetti/mocha-os/setup/pacchetto/costruisci-rpm.sh`. Alternatively, without a password, it can be built in a Fedora container with the `--container` option.
+- **A more complete and cleaner repository.** The export for GitHub mistakenly left out the shortcuts tool, the Keys widget and the Steam themes. Now it includes them, while it leaves out images and personal state files (current color, wallpaper crops). The path of your home folder in the files is replaced with a placeholder, and the CHANGELOG keeps nested lists.
 
-### Mattina: il menu si apre all'istante
+### Morning: the menu opens instantly
 
-- **Via il blocco all'apertura del menu.** A ogni apertura il menu ricostruiva da capo l'elenco di tutte le app installate, e per circa due decimi di secondo la barra restava ferma prima che partisse l'animazione. Ora l'elenco si aggiorna da solo quando installi o togli un'app, e a menu chiuso. L'animazione parte in circa 10 millesimi di secondo invece di oltre 200.
-- **Niente scatti a metà animazione.** La sezione «Riprendi» veniva ricostruita a ogni apertura proprio mentre il menu si allargava; ora si aggiorna solo se è cambiato qualcosa. Anche la «foto» della capsula non viene più scattata durante l'animazione (vale anche per i toggle).
-- **KWin più tranquillo.** L'effetto delle finestre segnalava migliaia di errori all'ora mentre muovevi il mouse, e il vetro appannato poteva non accorgersi della finestra sotto il puntatore. Corretto.
+- **No more freeze when opening the menu.** At every opening the menu rebuilt from scratch the list of all installed apps, and for about two tenths of a second the bar stayed still before the animation started. Now the list updates itself when you install or remove an app, with the menu closed. The animation starts in about 10 thousandths of a second instead of over 200.
+- **No stutters halfway through the animation.** The “Resume” section was rebuilt at every opening just as the menu was widening; now it updates only if something has changed. The “photo” of the capsule is also no longer taken during the animation (this goes for the toggles too).
+- **A quieter KWin.** The window effect reported thousands of errors per hour while you moved the mouse, and the frosted glass might not notice the window under the pointer. Fixed.
 
-### Notte: pagina delle funzioni, changelog e preparazione per GitHub
+### Night: features page, changelog and preparation for GitHub
 
-- **Nuova pagina «Mocha OS - Funzioni e novità.html»** (in questa cartella). Ha tre schede:
-  - **Funzioni**: tutte le 69 funzioni divise in 10 aree, con ricerca, filtri e scorciatoie;
-  - **Novità**: questo registro, giorno per giorno, con un numero di versione per ogni giorno (oggi v0.4);
-  - **Da attivare**: i comandi ancora da lanciare, con il pulsante «Copia».
-  Si rigenera con `python3 ~/.local/share/mochaglass-docs/genera.py`, e ogni nuova voce di questo file ci finisce da sola.
-- **Password di sistema più leggera.** L'agente sempre attivo ora occupa 32 MB invece di 223. La finestra si carica solo quando serve e resta pronta per due minuti.
-- **Menu più pulito.** Nascoste 21 voci doppie o tecniche: Wine, strumenti di debug, l'installatore del disco live e simili. Le app restano installate. Per rimetterle: `bash ~/.local/share/mochaglass-fixes/app-nascoste.sh --ripristina`. Lo script del mattino propone anche di togliere davvero le quattro più inutili; chiede conferma prima.
-- **Repository per GitHub pronto in `~/Progetti/mocha-os`.** Contiene solo codice e temi di Mocha: niente dati personali, cache, video o chiavi, né i widget di altri autori. Ci sono anche README, istruzioni di installazione, CHANGELOG e la pagina delle funzioni. **Non è stato pubblicato né salvato con commit.** Prima di pubblicarlo vanno guardati `PRIVACY-CHECK.md` e la licenza da scegliere. Si aggiorna con `python3 ~/.local/share/mochaglass-docs/esporta-repo.py ~/Progetti/mocha-os`.
+- **New page “Mocha OS - Funzioni e novità.html”** (in this folder). It has three tabs:
+  - **Features**: all 69 features divided into 10 areas, with search, filters and shortcuts;
+  - **What's new**: this log, day by day, with a version number for each day (today v0.4);
+  - **To activate**: the commands still to be run, with a “Copy” button.
+  It is regenerated with `python3 ~/.local/share/mochaglass-docs/genera.py`, and every new entry in this file ends up there by itself.
+- **Lighter system password.** The always-on agent now takes 32 MB instead of 223. The window loads only when needed and stays ready for two minutes.
+- **Cleaner menu.** 21 duplicate or technical entries hidden: Wine, debugging tools, the live disk installer and similar. The apps are still installed. To bring them back: `bash ~/.local/share/mochaglass-fixes/app-nascoste.sh --ripristina`. The morning script also offers to really remove the four most useless ones; it asks for confirmation first.
+- **Repository for GitHub ready in `~/Progetti/mocha-os`.** It contains only Mocha's code and themes: no personal data, cache, videos or keys, nor other authors' widgets. There are also a README, installation instructions, CHANGELOG and the features page. **It has not been published or committed.** Before publishing it, `PRIVACY-CHECK.md` and the license to choose must be looked at. It is updated with `python3 ~/.local/share/mochaglass-docs/esporta-repo.py ~/Progetti/mocha-os`.
 
-### Notte: menu e toggle si aprono prima
+### Night: menu and toggles open sooner
 
-- **Partenza immediata.** All'apertura il menu e i toggle aspettavano una «foto» della pillola, fino a un decimo di secondo: ora ne tengono una pronta e partono subito. La foto si rinnova da sola dopo ogni chiusura.
-- **Niente doppia dissolvenza.** KWin aggiungeva la sua dissolvenza sopra la nostra espansione, e il pannello sembrava partire in ritardo. Ora le finestre di Mocha che si animano da sole (menu, toggle, password di sistema, attività) non la ricevono più.
-- **Scorciatoia più leggera.** Con Alt+F1 Plasma creava di nascosto il suo riquadro standard prima di aprire il nostro: ora il widget gestisce la scorciatoia direttamente e quel riquadro non c'è più.
+- **Immediate start.** On opening, the menu and the toggles waited for a “photo” of the pill, up to a tenth of a second: now they keep one ready and start right away. The photo renews itself after every closing.
+- **No double fade.** KWin added its own fade on top of our expansion, and the panel seemed to start late. Now the Mocha windows that animate themselves (menu, toggles, system password, activities) no longer get it.
+- **Lighter shortcut.** With Alt+F1 Plasma secretly created its standard box before opening ours: now the widget handles the shortcut directly and that box is gone.
 
-### Notte: addio alle ultime finestre di KDE
+### Night: farewell to the last KDE windows
 
-- **Finestra della password di sistema in stile Mocha.** Quando un programma chiede i permessi (installare, cambiare impostazioni) ora compare una scheda di vetro al centro, con la tua foto, il campo a pillola e «Autorizza». Se sbagli trema e te lo dice; Esc annulla; «Dettagli» mostra quale programma chiede cosa. La password la controlla sempre il sistema: la finestra la passa e basta. Se un giorno non dovesse partire, torna da sola quella di KDE.
-- **Il portafoglio KDE non chiede più nulla.** Si apre da solo con l'accesso e resta aperto fino allo spegnimento.
-- **Schermata di accesso uguale alla schermata di blocco.** Stesso orologio grande di Mocha (con le impostazioni dello Studio), stesso campo password, pulsanti di vetro. Si allinea da sola quando cambi orologio, colori o sfondo della lockscreen. Si attiva con un solo comando (password): `sudo bash ~/.local/share/mochaglass-fixes/mattina.sh`, che attiva anche gli interruttori di «Sicurezza e rete». Se qualcosa non va, la schermata standard torna da sola; per tornare indietro a mano: lo stesso comando con `--ripristina-accesso`.
+- **System password window in the Mocha style.** When a program asks for permission (to install, to change settings) a glass card now appears in the center, with your photo, the pill-shaped field and “Authorize”. If you get it wrong it shakes and tells you; Esc cancels; “Details” shows which program is asking for what. The password is always checked by the system: the window just passes it on. If one day it should not start, the KDE one comes back by itself.
+- **The KDE wallet no longer asks for anything.** It opens by itself at sign-in and stays open until shutdown.
+- **Sign-in screen identical to the lock screen.** Same large Mocha clock (with the Studio settings), same password field, glass buttons. It aligns itself when you change the lock screen's clock, colors or wallpaper. It is activated with a single command (password): `sudo bash ~/.local/share/mochaglass-fixes/mattina.sh`, which also activates the “Security and network” switches. If something goes wrong, the standard screen comes back by itself; to go back by hand: the same command with `--ripristina-accesso`.
 
-### Notte: icone per gli strumenti di Mocha
+### Night: icons for the Mocha tools
 
-**Ogni strumento di Mocha OS ha la sua icona**, nello stesso stile della «M» delle Impostazioni e della «✦» di Mocha AI: tessera scura, bordo e simbolo nel colore d'accento. Quando cambi accento, cambiano anche loro. Sono 23 disegni originali, ad esempio:
-- Studio: pennello;
-- Contagocce: pipetta con goccia;
-- Pulizia: scopa;
-- Perché è lento?: tachimetro;
-- Tempo d'uso: clessidra;
-- Oggi: calendario;
-- Schermi: due monitor;
-- Mixer: cursori;
-- Giochi: controller;
-- Il tuo Mocha: coppa;
-- Mocha TV, Mocha Lens, Note, Testo rapido e gli altri.
+**Every Mocha OS tool has its own icon**, in the same style as the Settings “M” and the Mocha AI “✦”: dark tile, border and symbol in the accent color. When you change accent, they change too. They are 23 original drawings, for example:
+- Studio: brush;
+- Color picker: dropper with a drop;
+- Cleanup: broom;
+- Why is it slow?: speedometer;
+- Screen time: hourglass;
+- Today: calendar;
+- Screens: two monitors;
+- Mixer: sliders;
+- Games: controller;
+- Your Mocha: trophy;
+- Mocha TV, Mocha Lens, Notes, Quick text and the others.
 
-Si vedono nel menu, in Spotlight, nel dock, nelle Impostazioni di Mocha e sulla finestra dello Studio.
+They are visible in the menu, in Spotlight, in the dock, in Mocha Settings and on the Studio window.
 
-### Notte: Sicurezza e rete nello Studio
+### Night: Security and network in Studio
 
-**Nuova pagina «Sicurezza e rete» in Mocha Studio.** Tutte le protezioni in un posto, con interruttori al posto dei comandi da terminale:
-- **Blocco pubblicità e siti dannosi**: acceso o spento, quanti siti blocca e di quando è l'elenco, «Aggiorna ora», e i **siti consentiti** da scrivere in un riquadro (se un sito non funziona per colpa del blocco);
-- **Firewall**: acceso o spento, e cosa lasciare entrare: telefono (KDE Connect) e AirPlay;
-- **Accesso remoto (SSH)**: acceso o spento;
-- in **Opzioni avanzate**: aggiornamenti di sicurezza automatici (solo correzioni di sicurezza, mai riavvii da soli) e **backup dei tuoi file** con Déjà Dup (disco esterno o Google Drive).
+**New “Security and network” page in Mocha Studio.** All the protections in one place, with switches instead of terminal commands:
+- **Ad and harmful site blocking**: on or off, how many sites it blocks and how old the list is, “Update now”, and the **allowed sites** to write in a box (if a site does not work because of the blocking);
+- **Firewall**: on or off, and what to let in: phone (KDE Connect) and AirPlay;
+- **Remote access (SSH)**: on or off;
+- under **Advanced options**: automatic security updates (security fixes only, never restarts on its own) and **backup of your files** with Déjà Dup (external disk or Google Drive).
 
-Ogni cambio chiede la password nella finestra di sistema, poi per 5 minuti non la richiede. Per attivare la pagina serve una volta `sicurezza-setup.sh` (password). Lo stato si vede già anche prima.
+Every change asks for the password in the system window, then does not ask for it again for 5 minutes. To activate the page `sicurezza-setup.sh` is needed once (password). The status can already be seen before that.
 
-### Notte: sesto giro
+### Night: sixth round
 
-**Registrare lo schermo, solo il riquadro che scegli.** Puoi avviarla da tre punti:
-- il pulsante **Registra** nei toggle in alto a destra;
-- la scheda Scorciatoie dell'isola;
-- i tasti **Meta+Maiusc+R**.
+**Record the screen, only the area you choose.** You can start it from three places:
+- the **Record** button in the toggles at the top right;
+- the island's Shortcuts tab;
+- the **Meta+Shift+R** keys.
 
-Disegni il riquadro col mouse e, appena lasci, la registrazione parte. Mentre registra, l'isola mostra un cronometro rosso con **Ferma**, e nei toggle il pulsante diventa «Ferma». Il video va in Video › Screencast e si apre in Spectacle, pronto da tagliare o condividere.
+Draw the area with the mouse and, as soon as you let go, the recording starts. While it records, the island shows a red stopwatch with **Stop**, and in the toggles the button becomes “Stop”. The video goes to Videos › Screencasts and opens in Spectacle, ready to cut or share.
 
-**Menu e toggle si aprono come l'isola.** La capsula del pannello diventa il pannello: parte dalla pillola com'è, con le sue icone, si allarga sopra la barra senza sovrapposizioni e alla chiusura torna capsula.
+**Menu and toggles open like the island.** The panel's capsule becomes the panel: it starts from the pill as it is, with its icons, widens over the bar without overlaps and on closing becomes a capsule again.
 
-**Widget più intelligenti.** Ogni widget ora può darti un suggerimento al momento giusto: una capsula di vetro che sale dal fondo del widget, con un pulsante, e sparisce dopo 20 secondi.
+**Smarter widgets.** Every widget can now give you a suggestion at the right moment: a glass capsule that rises from the bottom of the widget, with a button, and disappears after 20 seconds.
 
-| Widget | Il suggerimento |
+| Widget | The suggestion |
 |---|---|
-| Calendario | «Tra 12 min: riunione»; la sera, a che ora parte domani |
-| Sistema | memoria quasi piena (e quale app la usa), disco pieno con «Libera spazio», processore caldo |
-| Tempo d'uso | «Sei al PC da 1 h 30: alzati 5 minuti»; quanto meno di ieri; un limite di ore se lo vuoi |
-| Batterie | «iPhone al 15%: mettilo in carica» |
-| Foto | «Un anno fa, oggi: 4 foto», con «Guarda» |
-| Concentrazione | se la mattina è ancora libera, propone una sessione |
-| Giochi | se non giochi da qualche giorno, la sera propone di riprendere |
-| Note | se una nota ha una data («chiamare Marco domani alle 9»), propone il promemoria |
-| Promemoria | quelli in ritardo si spostano a domani alle 9 con un clic |
+| Calendar | “In 12 min: meeting”; in the evening, what time tomorrow starts |
+| System | memory almost full (and which app uses it), full disk with “Free up space”, hot processor |
+| Screen time | “You have been at the PC for 1 h 30: get up for 5 minutes”; how much less than yesterday; a limit of hours if you want it |
+| Batteries | “iPhone at 15%: charge it” |
+| Photo | “A year ago today: 4 photos”, with “Watch” |
+| Focus | if the morning is still free, it suggests a session |
+| Games | if you have not played for a few days, in the evening it suggests picking up again |
+| Notes | if a note has a date (“call Marco tomorrow at 9”), it suggests the reminder |
+| Reminders | overdue ones move to tomorrow at 9 with one click |
 
-In Studio › Widget del desktop ogni widget ha ora la sua sezione: l'interruttore dei suggerimenti e una o due regolazioni (quando avvisare, ogni quanto cambiare foto, quale cartella di foto, quanto dura una sessione…). Il resto sta in «Opzioni avanzate».
+In Studio › Desktop widgets every widget now has its own section: the suggestions switch and one or two settings (when to warn, how often to change photo, which photo folder, how long a session lasts…). The rest is under “Advanced options”.
 
-### Notte: quinto giro
+### Night: fifth round
 
-**Widget Musica, ricerca vera.** Le due scritte sotto «Niente in riproduzione» non ci sono più. La lente apre una finestra di ricerca che interroga da sola il catalogo musicale (lo stesso di Flow). I risultati sono divisi in Brani, Album, Playlist e Artisti, con le copertine. Un clic e il brano parte in Flow, che resta in sottofondo ridotto a icona, anche se era chiuso. La lente c'è anche mentre suona un altro brano.
+**Music widget, real search.** The two texts under “Nothing playing” are gone. The magnifying glass opens a search window that queries the music catalog by itself (the same one as Flow). The results are divided into Songs, Albums, Playlists and Artists, with covers. One click and the song starts in Flow, which stays in the background, minimized, even if it was closed. The magnifying glass is also there while another song is playing.
 
-**Sfondi Mocha OS, rifatti da zero.** Ora sono generati dalla scheda video: disegnati al doppio della risoluzione e poi ridotti a 4K (3840×2160), nitidi e senza bande. Sono sette stili, ciascuno con e senza logo:
-- Seta: drappo di raso;
-- Dune: deserto al tramonto;
-- Vetro: forme lucide iridescenti;
-- Vette: montagne di notte con la luna;
-- Marmo: inchiostri con venature dorate;
-- Scia: fili di luce a lunga esposizione;
-- Nebulosa.
+**Mocha OS wallpapers, redone from scratch.** They are now generated by the graphics card: drawn at twice the resolution and then reduced to 4K (3840×2160), sharp and without banding. There are seven styles, each with and without the logo:
+- Silk: satin drape;
+- Dunes: desert at sunset;
+- Glass: glossy iridescent shapes;
+- Peaks: mountains at night with the moon;
+- Marble: inks with golden veins;
+- Trail: long-exposure threads of light;
+- Nebula.
 
-I vecchi sono in archivio.
+The old ones are in the archive.
 
-**Schermata di blocco.** A riposo l'orologio sta esattamente dove l'hai messo. Quando compare l'accesso e l'orologio coprirebbe avatar e password, scivola sopra di essi e si rimpicciolisce quanto basta. Quando torna a riposo, rientra al suo posto.
+**Lock screen.** At rest the clock is exactly where you put it. When the sign-in appears and the clock would cover avatar and password, it slides above them and shrinks just enough. When it goes back to rest, it returns to its place.
 
-**Menu «Momenti» (in alto a sinistra).** Ti saluta in base all'ora e contiene:
-- **Riprendi**: l'ultimo file, l'ultimo gioco Steam e l'ultimo brano, a un clic;
-- **Per la sera / la notte…**: le app che usi di più a quell'ora del giorno, imparate da come usi il PC;
-- **Fissate**;
-- la **ricerca in basso**: scrivi e basta, Tab apre tutte le app.
+**“Moments” menu (top left).** It greets you according to the time and contains:
+- **Resume**: the last file, the last Steam game and the last song, one click away;
+- **For the evening / the night…**: the apps you use most at that time of day, learned from how you use the PC;
+- **Pinned**;
+- the **search at the bottom**: just type, Tab opens all the apps.
 
-**Apertura come l'isola.** Il menu e i toggle non usano più il riquadro di Plasma. La forma nasce dalla capsula del pulsante e si allarga come l'isola, in larghezza e in altezza; alla chiusura torna capsula. I pannelli in alto hanno ora lo stesso aspetto dell'isola: vetro scuro, bordo d'accento, alti uguali. Si regola in Studio › Pannelli e dock.
+**Opens like the island.** The menu and the toggles no longer use the Plasma box. The shape is born from the button's capsule and widens like the island, in width and height; on closing it becomes a capsule again. The top panels now have the same look as the island: dark glass, accent border, equal heights. It can be adjusted in Studio › Panels and dock.
 
-**App più belle al posto di quelle vecchie** (script da lanciare con la password, `app-nuove.sh`):
+**Nicer apps in place of the old ones** (script to be run with the password, `app-nuove.sh`):
 
-| Prima | Ora |
+| Before | Now |
 |---|---|
 | KWrite | Kate |
 | Dragon | Haruna |
 | KCalc | Kalk |
-| KOrganizer e KAddressBook | Merkuro, che usa gli stessi dati: il calendario Google resta |
+| KOrganizer and KAddressBook | Merkuro, which uses the same data: the Google calendar stays |
 
-Via anche KFind e il Centro aiuto. Gwenview, Okular, Spectacle, Ark e Dolphin restano: sono già i migliori.
+KFind and the Help Center are gone too. Gwenview, Okular, Spectacle, Ark and Dolphin stay: they are already the best.
 
-## 0.3 — 16 dicembre 2026
+## 0.3 — 16 December 2026
 
-### Notte: quarto giro
+### Night: fourth round
 
-**Avvio.** I monitor si spegnevano e riaccendevano a metà avvio perché il driver della scheda video arrivava tardi: la schermata di avvio partiva su un'immagine provvisoria e poi cambiava. L'animazione invece veniva tagliata: la chiusura della schermata si bloccava e dopo 6 secondi veniva interrotta di forza. Lo script `avvio-fluido.sh` (va lanciato con la password) carica il driver subito e lascia all'animazione il tempo di finire.
+**Startup.** The screens turned off and on halfway through startup because the graphics card driver arrived late: the startup screen began on a temporary image and then changed. The animation, instead, was cut short: closing the screen got stuck and after 6 seconds it was forcibly stopped. The `avvio-fluido.sh` script (to be run with the password) loads the driver right away and gives the animation time to finish.
 
-**Memoria.** A sistema fermo i processi di Mocha OS e Plasma occupano circa 1,1 GB. Il resto del «3 GB» è memoria della scheda video presa dalla RAM (circa 0,5–1 GB), più la cache del sistema, che si libera da sola. Cosa ho cambiato:
-- Mocha Store e Mocha Studio si aprono una volta sola: se sono già aperti, tornano davanti. Prima ogni clic apriva un'altra copia dello Store da circa 500 MB.
-- Plasma e KWin sprecano meno memoria per la frammentazione col tempo.
+**Memory.** With the system idle, the Mocha OS and Plasma processes take about 1.1 GB. The rest of the “3 GB” is graphics card memory taken from the RAM (about 0.5–1 GB), plus the system cache, which frees itself. What changed:
+- Mocha Store and Mocha Studio open only once: if they are already open, they come back to the front. Before, every click opened another copy of the Store of about 500 MB.
+- Plasma and KWin waste less memory through fragmentation over time.
 
-**Blocco pubblicità per tutto il sistema.** Lo script `protezione-rete.sh` (va lanciato con la password) blocca circa 80.000 domini di pubblicità e malware per ogni browser e app. L'elenco si aggiorna da solo ogni settimana. Un sito non va? Aggiungilo in `/etc/mochaos-adblock/consentiti.txt`.
+**Ad blocking for the whole system.** The `protezione-rete.sh` script (to be run with the password) blocks about 80,000 advertising and malware domains for every browser and app. The list updates itself every week. A site does not work? Add it to `/etc/mochaos-adblock/consentiti.txt`.
 
-**Sicurezza.** Lo stesso script chiude il firewall: prima erano aperte tutte le porte dalla 1025 in su. Ora restano aperti solo il telefono (KDE Connect) e AirPlay. Toglie anche SSH, che non usavi, e la risposta ai nomi chiesti dagli altri PC della rete.
+**Security.** The same script closes the firewall: before, all ports from 1025 up were open. Now only the phone (KDE Connect) and AirPlay stay open. It also removes SSH, which you were not using, and the answer to names asked for by other PCs on the network.
 
-**Terminale: Kitty al posto di Ghostty.** Kitty viene dall'archivio ufficiale di Fedora, quindi è stabile. Ha il cursore animato: scivola quando scrivi, cancelli o vai a capo, e lampeggia sfumando. Ha gli stessi colori, la stessa trasparenza e lo stesso accento. Va installato con `terminale-kitty.sh` (password).
+**Terminal: Kitty in place of Ghostty.** Kitty comes from Fedora's official archive, so it is stable. It has an animated cursor: it glides when you type, delete or start a new line, and blinks with a fade. It has the same colors, the same transparency and the same accent. It is installed with `terminale-kitty.sh` (password).
 
-**Poche opzioni, il resto in «Opzioni avanzate».** In ogni gruppo di Mocha Studio restano visibili solo 2–5 regolazioni essenziali. Le altre stanno chiuse sotto «Opzioni avanzate» e si aprono con un clic: vale per tutte le sezioni. Il numero accanto dice anche quante ne hai cambiate. La ricerca continua a trovare tutto. L'orologio della scrivania ora ha 10 opzioni visibili invece di 25, e ha finalmente l'anteprima.
+**Few options, the rest under “Advanced options”.** In every Mocha Studio group only 2–5 essential settings stay visible. The others are closed under “Advanced options” and open with a click: this goes for all sections. The number next to it also says how many you have changed. Search still finds everything. The desktop clock now has 10 visible options instead of 25, and finally has a preview.
 
-**Widget Musica.** Quando non suona niente:
-- ▶ avvia l'app musicale scelta in sottofondo, ridotta a icona (per te Flow);
-- 🔍 cerca un brano: Spotify cerca direttamente; Flow non accetta ricerche da altre app, quindi si apre con il testo già copiato da incollare;
-- l'ultimo pulsante apre l'app.
+**Music widget.** When nothing is playing:
+- ▶ starts the chosen music app in the background, minimized (Flow for you);
+- 🔍 searches for a song: Spotify searches directly; Flow does not accept searches from other apps, so it opens with the text already copied, ready to paste;
+- the last button opens the app.
 
-L'app si sceglie in Studio › Widget del desktop › Musica.
+The app is chosen in Studio › Desktop widgets › Music.
 
-**Widget Meteo.** Un clic mostra un consiglio animato in base al tempo, all'ora e alla stagione: «Porta l'ombrello», «Ottimo per una passeggiata!», ecc. Le animazioni sono pioggia, neve, lampi, sole che pulsa, stelle o nuvole che ondeggiano. Un altro clic mostra i prossimi giorni.
+**Weather widget.** A click shows an animated piece of advice based on the weather, the time and the season: “Take an umbrella”, “Great for a walk!”, etc. The animations are rain, snow, lightning, a pulsing sun, stars or swaying clouds. Another click shows the next days.
 
-**Sfondi Mocha OS.** Sei sfondi fatti apposta, ciascuno con e senza logo: Aurora, Vetro, Onde, Mocha, Notte, Linee (3840×2160). Li trovi in Studio › Sfondi, nel nuovo gruppo «Mocha OS». Il pulsante per prendere un'immagine dal PC ora c'è davvero: «Dal tuo PC…» in alto e «Scegli dal PC…» su ogni monitor.
+**Mocha OS wallpapers.** Six wallpapers made on purpose, each with and without the logo: Aurora, Glass, Waves, Mocha, Night, Lines (3840×2160). You find them in Studio › Wallpapers, in the new “Mocha OS” group. The button to take an image from the PC is now really there: “From your PC…” at the top and “Choose from the PC…” on each screen.
 
-### Notte: Ghostty non si apriva
+### Night: Ghostty did not open
 
-Il terminale funzionava, ma dal menu, dal dock e con Ctrl+Alt+T non compariva nessuna finestra. Il sistema si rifiutava di avviarlo, per un'incompatibilità tra questa versione di Ghostty e la versione nuova di systemd. Ho aggiunto una regola che lo fa partire nel modo classico. Ho anche sistemato Ctrl+Alt+T, che era registrata senza tasti. Ora si apre da tutte e tre le parti.
+The terminal worked, but from the menu, from the dock and with Ctrl+Alt+T no window appeared. The system refused to start it, because of an incompatibility between this version of Ghostty and the new version of systemd. A rule was added that starts it the classic way. Ctrl+Alt+T, which was registered without keys, was fixed too. Now it opens from all three places.
 
-### Notte: terzo giro
+### Night: third round
 
-**Karere non parte più all'avvio.** Lo apri tu quando vuoi. Ho tolto l'avvio automatico sia dal desktop sia dall'impostazione interna dell'app.
+**Karere no longer starts at startup.** You open it when you want. Autostart was removed both from the desktop and from the app's internal setting.
 
-**Icone delle app rifatte.** Vale per le app senza un'icona fatta apposta, come Flow. Il colore principale del logo ora diventa la forma intera (squircle, cerchio o la forma che hai scelto) e il simbolo ci sta sopra, come nell'esempio di qBittorrent. Se il logo non ha un colore principale netto, il simbolo va su una tessera chiara. Nessuna app ha più il bordo colorato: o tutte o nessuna, e ora è nessuna.
+**App icons redone.** This applies to apps without an icon made on purpose, such as Flow. The logo's main color now becomes the whole shape (squircle, circle or the shape you chose) and the symbol sits on it, as in the qBittorrent example. If the logo has no clear main color, the symbol goes on a light tile. No app has a colored border any more: either all or none, and now it is none.
 
-**Stile dei widget: poche scelte con anteprima.** In Studio → «Widget del desktop» ora ci sono:
-- **Quali widget**: tutti e 12, con un interruttore ciascuno. Acceso lo aggiunge in un posto libero, spento lo toglie.
-- **Stile**: Vetro scuro, Vetro chiaro, Colore (tinta d'accento), Pieno, Nudo (solo il contenuto, senza riquadro).
-- **Trasparenza**, **Angoli** e **Ombra**.
-- **Un widget diverso dagli altri**: se vuoi, puoi dare a un solo widget uno stile suo.
+**Widget style: few choices with a preview.** In Studio → “Desktop widgets” there are now:
+- **Which widgets**: all 12, with a switch each. On adds it in a free spot, off removes it.
+- **Style**: Dark glass, Light glass, Color (accent tint), Solid, Bare (only the content, without the box).
+- **Transparency**, **Corners** and **Shadow**.
+- **One widget different from the others**: if you like, you can give a single widget a style of its own.
 
-A destra c'è l'anteprima sul tuo sfondo, che cambia mentre regoli. Le vecchie opzioni sparse sono state tolte.
+On the right is the preview on your wallpaper, which changes as you adjust. The old scattered options have been removed.
 
-**Studio molto più veloce.**
-- Apertura: da circa 2,3 secondi a circa mezzo secondo.
-- Cambio di scheda: da fino a 6 secondi a meno di mezzo secondo.
-- Il motivo: a ogni cambio, Studio ricopiava da Python l'elenco intero delle circa 500 impostazioni, e ogni riga creava tutti i tipi di controllo (cursore, interruttore, menu, colore…) anche se ne mostrava uno solo. Ora l'elenco si legge una volta sola e ogni riga crea solo il controllo che serve.
+**A much faster Studio.**
+- Opening: from about 2.3 seconds to about half a second.
+- Changing tab: from up to 6 seconds to less than half a second.
+- The reason: at every change, Studio copied from Python the whole list of about 500 settings, and every row created all the types of control (slider, switch, menu, color…) even though it showed only one. Now the list is read only once and every row creates only the control it needs.
 
-**Il nome ora è «Mocha OS».** «Mocha Glass Studio» diventa «Mocha Studio», e «Mocha Glass» diventa «Mocha OS» ovunque si vede: menu delle app, notifiche, widget, Alt+Tab, suoni, tema dell'editor, profilo predefinito di Studio. Il vetro resta uno degli stili disponibili.
-- Le cartelle interne (`mochaglass-…`) restano com'erano, per non rompere niente.
-- Restano col vecchio nome il tema di avvio (serve la password per cambiarlo) e questa cartella dei documenti.
-- Copia dei file com'erano prima del cambio: `mochaglass-archivio/nome-mocha-glass-*.tar.gz`.
+**The name is now “Mocha OS”.** “Mocha Glass Studio” becomes “Mocha Studio”, and “Mocha Glass” becomes “Mocha OS” everywhere it is visible: app menu, notifications, widgets, Alt+Tab, sounds, editor theme, default Studio profile. Glass remains one of the available styles.
+- The internal folders (`mochaglass-…`) stay as they were, so as not to break anything.
+- The startup theme (the password is needed to change it) and this documents folder keep the old name.
+- Copy of the files as they were before the change: `mochaglass-archivio/nome-mocha-glass-*.tar.gz`.
 
-### Notte: secondo giro di segnalazioni
+### Night: second round of reports
 
-**Comandi senza IA.** Spotlight e Mocha AI capiscono da soli, senza chiedere all'IA, le azioni sul sistema:
-- luminosità e volume, anche detti in modo vago: «abbassa la luminosità» = −15%, «abbassa molto» = −40%, «un po'» = −8%; «volume al 30», «muto»;
-- riavvia, spegni, esci (con 30 secondi per annullare), sospendi, blocca lo schermo;
-- cerca un file o una cartella, apri un percorso (es. `~/Documenti`);
-- note, timer, promemoria, Non disturbare, luce notturna, modalità, concentrazione, aprire un'app;
-- più azioni insieme: «ricordami di andare dal dentista domani alle 9 e abbassa la luminosità al 40%».
+**Commands without AI.** Spotlight and Mocha AI understand actions on the system by themselves, without asking the AI:
+- brightness and volume, even said vaguely: “lower the brightness” = −15%, “lower it a lot” = −40%, “a little” = −8%; “volume to 30”, “mute”;
+- restart, turn off, sign out (with 30 seconds to cancel), suspend, lock the screen;
+- find a file or a folder, open a path (e.g. `~/Documenti`);
+- notes, timers, reminders, Do not disturb, night light, modes, focus, opening an app;
+- several actions together: “remind me to go to the dentist tomorrow at 9 and lower the brightness to 40%”.
 
-In Spotlight compare come primo risultato («Promemoria domani alle 09:00… · Luminosità al 40%»): Invio e lo fa. Mocha AI risponde in un attimo. L'IA serve solo per il resto.
+In Spotlight it appears as the first result (“Reminder tomorrow at 09:00… · Brightness to 40%”): Enter and it does it. Mocha AI answers in an instant. The AI is needed only for the rest.
 
-**Isola a schede.** Aprendo l'isola ci sono le schede **Calendario**, **Meteo** (ore e prossimi giorni), **Media**, **Scorciatoie** (copia, incolla, taglia, appunti, converti il testo copiato, testo dallo schermo, cattura, registra, Mocha Lens, frasi pronte, emoji, note) e **Comandi** (Non disturbare, luce notturna, muto, blocca, luminosità e volume ±, timer, sospendi, Mocha AI, più un campo dove scrivere un comando). In Mocha Studio › Isola scegli quali schede vuoi.
+**Island with tabs.** Opening the island you find the tabs **Calendar**, **Weather** (hours and next days), **Media**, **Shortcuts** (copy, paste, cut, clipboard, convert the copied text, text from the screen, capture, record, Mocha Lens, saved phrases, emoji, notes) and **Controls** (Do not disturb, night light, mute, lock, brightness and volume ±, timer, suspend, Mocha AI, plus a field to type a command). In Mocha Studio › Island you choose which tabs you want.
 
-**Widget: tutti in Studio.** In Mocha Studio › Widget del desktop ci sono tutti i 12 widget di Mocha: accendine o spegnine uno e solo quello viene aggiunto (in un posto libero) o tolto, gli altri restano dove sono. Puoi anche regolare l'aspetto di tutti (opacità, colore d'accento, angoli, ombra, bordo) o di uno solo. Tasto destro su un widget › **Personalizza questo widget…** apre lo Studio nel punto giusto.
+**Widgets: all in Studio.** In Mocha Studio › Desktop widgets there are all 12 Mocha widgets: turn one on or off and only that one is added (in a free spot) or removed, the others stay where they are. You can also adjust the look of all of them (opacity, accent color, corners, shadow, border) or of just one. Right-click a widget › **Customize this widget…** opens Studio in the right place.
 
-**Icone: si adattano solo quelle senza un'icona fatta apposta.** Steam, lo Store e le icone del tema restano come sono. Ora vengono messe su una tessera solo Flow (il logo rettangolare rosso), Gemini e ArtCraft. In Studio › Icone puoi sempre scegliere «Tutte le app».
+**Icons: only those without an icon made on purpose are adapted.** Steam, the Store and the theme's icons stay as they are. Now only Flow (the red rectangular logo), Gemini and ArtCraft are put on a tile. In Studio › Icons you can always choose “All apps”.
 
-**Terminale: Ghostty.** Ghostty è un terminale moderno e veloce, con lo stesso vetro sfocato e gli stessi colori di Mocha (segue l'accento). Si installa con `sudo bash ~/.local/share/mochaglass-fixes/terminale-ghostty.sh`, che toglie anche Konsole, Ptyxis («Terminale») e Kitty, lo mette nel dock al posto di Konsole e gli assegna Ctrl+Alt+T. Dolphin resta: per Mocha non c'è niente di meglio.
+**Terminal: Ghostty.** Ghostty is a modern, fast terminal, with the same blurred glass and the same colors as Mocha (it follows the accent). It is installed with `sudo bash ~/.local/share/mochaglass-fixes/terminale-ghostty.sh`, which also removes Konsole, Ptyxis (“Terminal”) and Kitty, puts it in the dock in place of Konsole and gives it Ctrl+Alt+T. Dolphin stays: there is nothing better for Mocha.
 
-**Memoria.** Il sistema da solo, senza app aperte, ora usa circa 1,1 GB di programmi (prima ~1,5 GB); con la parte del kernel e della scheda video si arriva intorno ai 2 GB. Tolti: KRunner (il vecchio cercatore, 385 MB: Spotlight non lo usa), tre servizi del colorizzatore dei pannelli che Mocha non usa, ~190 MB di memoria video dell'isola, l'avvio automatico di Gemini. Karere (WhatsApp, ~800 MB) resta all'avvio per non perdere i messaggi.
+**Memory.** The system alone, without open apps, now uses about 1.1 GB for programs (before ~1.5 GB); with the kernel's and graphics card's share it comes to around 2 GB. Removed: KRunner (the old search, 385 MB: Spotlight does not use it), three services of the panel colorizer that Mocha does not use, ~190 MB of the island's video memory, Gemini's autostart. Karere (WhatsApp, ~800 MB) still starts at startup so as not to miss messages.
 
-### Sera: correzioni e personalizzazioni (le tue segnalazioni)
+### Evening: fixes and customizations (your reports)
 
-**Riavvio che si blocca.** I log dicono cosa succedeva: dopo un riavvio la schermata di caricamento non si chiudeva e teneva occupata la scheda video, quindi la schermata di accesso non arrivava mai. In più, al riavvio Mocha ridisegnava la schermata di avvio (1-2 minuti a schermo fermo). La correzione va lanciata una volta: `sudo bash ~/.local/share/mochaglass-fixes/riavvio-sicuro.sh`. Dopo, se la schermata di caricamento si inceppa viene chiusa da sola, e il ridisegno dell'avvio si fa in sottofondo, non più allo spegnimento.
+**Restart getting stuck.** The logs say what was happening: after a restart the loading screen did not close and kept the graphics card busy, so the sign-in screen never arrived. Besides, at restart Mocha redrew the startup screen (1-2 minutes with the screen still). The fix must be run once: `sudo bash ~/.local/share/mochaglass-fixes/riavvio-sicuro.sh`. After that, if the loading screen jams it is closed by itself, and redrawing the startup is done in the background, no longer at shutdown.
 
-**Sfondo che spariva.** Non era il riavvio: il riordino automatico di «Scaricati» spostava l'immagine dello sfondo in Scaricati/Immagini. Ora non sposta più i file che usi come sfondo o schermata di blocco, e lo sfondo vivo riprova da solo se l'immagine non si apre. Lo sfondo è stato rimesso.
+**Disappearing wallpaper.** It was not the restart: the automatic tidying of “Downloads” moved the wallpaper image to Downloads/Pictures. Now it no longer moves the files you use as wallpaper or lock screen, and the living wallpaper retries by itself if the image does not open. The wallpaper has been put back.
 
-**Meno memoria.** Lo sfondo vivo teneva in memoria due foto e una tela enorme per monitor anche quando non servivano; l'immagine del profilo nel menu era caricata a grandezza piena; i servizi di Mocha ora restituiscono la memoria libera. Plasma è sceso da circa 560 a circa 410-440 MB, l'isola da 150 a 130 MB. La parte più grande dei 4 GB all'avvio però non è di Mocha: Karere (WhatsApp) ≈ 830 MB, Gemini ≈ 420 MB, Claude ≈ 1 GB.
+**Less memory.** The living wallpaper kept two photos and a huge canvas per screen in memory even when they were not needed; the profile picture in the menu was loaded at full size; Mocha's services now give free memory back. Plasma went down from about 560 to about 410-440 MB, the island from 150 to 130 MB. But the largest part of the 4 GB at startup is not Mocha's: Karere (WhatsApp) ≈ 830 MB, Gemini ≈ 420 MB, Claude ≈ 1 GB.
 
-**Rispondere dall'isola.** «Rispondi» ora apre un campo di testo dentro l'isola: scrivi e premi Invio.
-- App con risposta rapida (Telegram, KDE Connect, Thunderbird…): la risposta arriva davvero all'app, senza aprirla.
-- Karere e le altre app WhatsApp: l'isola apre la chat del messaggio e scrive la risposta per te.
+**Replying from the island.** “Reply” now opens a text field inside the island: type and press Enter.
+- Apps with quick reply (Telegram, KDE Connect, Thunderbird…): the reply really reaches the app, without opening it.
+- Karere and the other WhatsApp apps: the island opens the chat of the message and writes the reply for you.
 
-**Scegli cosa mostra l'isola** (Mocha Studio › **Isola**): notifiche, musica, timer, download, microfono/webcam, volume, testo copiato, spegnimento programmato; a riposo solo l'ora, ora e giorno, ora e data o un puntino, più secondi, meteo, prossimo impegno e modalità attiva; opacità, bordo e apertura al passaggio del mouse.
+**Choose what the island shows** (Mocha Studio › **Island**): notifications, music, timers, downloads, microphone/webcam, volume, copied text, scheduled shutdown; at rest only the time, time and day, time and date or a dot, plus seconds, weather, next event and active mode; opacity, border and opening on mouse hover.
 
-**Orologio della scrivania personalizzabile** (Mocha Studio › **Orologio della scrivania**), come quello della schermata di blocco: carattere, spessore, grandezza, 12/24 ore, secondi, ore e minuti uno sopra l'altro, colori di ore e minuti (anche nel colore d'accento), data sopra o sotto con formato e maiuscole, allineamento, ombra, bagliore, sfondo di vetro. I cambi si vedono in due secondi.
+**Customizable desktop clock** (Mocha Studio › **Desktop clock**), like the one on the lock screen: font, weight, size, 12/24 hours, seconds, hours and minutes one above the other, colors of hours and minutes (in the accent color too), date above or below with format and capitals, alignment, shadow, glow, glass background. Changes are visible in two seconds.
 
-**Icone tutte nello stesso stile** (Mocha Studio › **Icone**): forma squircle, quadrato arrotondato (con l'arrotondamento che vuoi, fino al cerchio), cerchio o originale; per tutte le app o solo per quelle senza un'icona adatta. Le icone senza fondo finiscono su una tessera scura, nel colore d'accento, chiara o del loro colore; le app senza nessuna icona ricevono una tessera con l'iniziale. Valgono in dock, menu e Spotlight e si aggiornano da sole quando installi un'app o cambi accento. Ora è attiva la squircle.
+**Icons all in the same style** (Mocha Studio › **Icons**): squircle, rounded square (with the rounding you want, up to a circle), circle or original shape; for all apps or only for those without a suitable icon. Icons without a background end up on a dark tile, in the accent color, light or in their own color; apps without any icon get a tile with the initial. They apply in dock, menu and Spotlight and update themselves when you install an app or change accent. The squircle is now active.
 
-**Mocha Store › GitHub.** Accanto a ogni progetto compaiono i sistemi per cui pubblica file (Linux, Windows, macOS, Android). «Installa» c'è solo se esiste davvero un file installabile su questo PC; altrimenti c'è il motivo («Solo Windows», «Nessuna versione da scaricare»…). La casella **Solo installabili** nasconde gli altri.
+**Mocha Store › GitHub.** Next to each project you see the systems it publishes files for (Linux, Windows, macOS, Android). “Install” is there only if a file that can be installed on this PC really exists; otherwise there is the reason (“Windows only”, “No version to download”…). The **Installable only** box hides the others.
 
-**Mocha Windows** (programmi Windows): doppio clic su un `.exe` o `.msi`. Dal 24 dicembre 2026 c'è la finestra «Programmi Windows», vedi in alto.
+**Mocha Windows** (Windows programs): double click on an `.exe` or `.msi`. Since 24 December 2026 there is the “Windows programs” window, see above.
 
 ---
 
-## 0.2 — 14 dicembre 2026
+## 0.2 — 14 December 2026
 
-### Pomeriggio: l'OS come nel video, più IA e GitHub nello Store
+### Afternoon: the OS as in the video, more AIs and GitHub in the Store
 
-**Mocha AI con l'IA che preferisci.** Oltre a Claude ora puoi usare **ChatGPT (OpenAI), Gemini, Mistral, DeepSeek, Grok, Groq, OpenRouter**, un'IA **sul PC** (Ollama o LM Studio, senza chiave e senza internet) o un servizio compatibile a tua scelta. In Impostazioni › **Mocha AI** scegli il fornitore, incolli la chiave (resta solo sul PC) e scegli il modello. Gli strumenti (Non disturbare, luminosità, modalità, app…) funzionano con tutti; nella chat compaiono come etichette, es. «Non disturbare · acceso».
+**Mocha AI with the AI you prefer.** Besides Claude you can now use **ChatGPT (OpenAI), Gemini, Mistral, DeepSeek, Grok, Groq, OpenRouter**, an AI **on the PC** (Ollama or LM Studio, without a key and without the Internet) or a compatible service of your choice. In Settings › **Mocha AI** you choose the provider, paste the key (it stays only on the PC) and choose the model. The tools (Do not disturb, brightness, modes, apps…) work with all of them; in the chat they appear as labels, e.g. “Do not disturb · on”.
 
-**Mocha Store cerca anche su GitHub.** Quando cerchi qualcosa, sotto le app di Fedora, Flathub, COPR ecc. compaiono i progetti GitHub con stelle e descrizione: **Installa** sceglie da solo il file giusto per Fedora (pacchetto .rpm, poi Flatpak, AppImage o programma da riga di comando in ~/.local/bin) e **Rimuovi** lo toglie. Si può spegnere da Sorgenti. Senza account GitHub si possono fare circa 10 ricerche al minuto. Se le app trovate sono poche, i risultati di GitHub salgono subito sotto.
+**Mocha Store searches GitHub too.** When you search for something, under the apps from Fedora, Flathub, COPR etc. appear GitHub projects with stars and description: **Install** chooses by itself the right file for Fedora (.rpm package, then Flatpak, AppImage or command-line program in ~/.local/bin) and **Remove** takes it away. It can be turned off in Sources. Without a GitHub account you can do about 10 searches per minute. If few apps are found, the GitHub results move up right below.
 
-**Notifiche: «Rispondi».** Per le app che offrono la risposta rapida (es. Telegram, messaggi di KDE Connect, ZapZap/WhatsApp, Thunderbird) l'isola mostra **Rispondi**, che apre la chat giusta. Scrivere la risposta dentro l'isola non è possibile: Plasma non permette ad altri programmi di consegnare le risposte.
+**Notifications: “Reply”.** For apps that offer quick reply (e.g. Telegram, KDE Connect messages, ZapZap/WhatsApp, Thunderbird) the island shows **Reply**, which opens the right chat. Writing the reply inside the island is not possible: Plasma does not allow other programs to deliver replies.
 
-**Come nel video:**
-- **Orologio grande sulla scrivania** (ora + «Lunedì 14 dicembre») sopra meteo e musica.
-- **Spotlight** risponde con Mocha AI direttamente nella finestra: scrivi «?» e la domanda, Invio; un secondo Invio continua in Mocha AI.
-- I file trovati «dentro» i documenti mostrano dove: «contiene «fattura» · Documenti › Casa».
-- **Colore d'accento** in Impostazioni › Aspetto: «A» = automatico dallo sfondo, oppure uno dei sei colori.
-- **Dock**: Dolphin, Konsole, KWrite, Mocha Store, Firefox, Impostazioni e Mocha AI; Impostazioni e Mocha AI hanno icone nuove nel colore d'accento.
-- **Pulizia**: «1 scelto» (prima diceva «1 scelti»). «Perché è lento?»: sistemati i colori dello stato che non comparivano.
+**As in the video:**
+- **Large clock on the desktop** (time + “Monday 14 December”) above weather and music.
+- **Spotlight** answers with Mocha AI right in the window: type “?” and the question, Enter; a second Enter continues in Mocha AI.
+- Files found “inside” documents show where: “contains “invoice” · Documents › Home”.
+- **Accent color** in Settings › Appearance: “A” = automatic from the wallpaper, or one of the six colors.
+- **Dock**: Dolphin, Konsole, KWrite, Mocha Store, Firefox, Settings and Mocha AI; Settings and Mocha AI have new icons in the accent color.
+- **Cleanup**: “1 chosen” now uses the right Italian singular (before, “1 scelti”). “Why is it slow?”: fixed the status colors that did not appear.
 
-**Video di presentazione v3** (1 min e 52 s): nuove scene **Mocha Store** (ricerca, risultato da GitHub, installazione) e **Manutenzione** (Pulizia e «Perché è lento?»), testi identici a quelli veri, «La tua IA» in «E molto altro».
+**Presentation video v3** (1 min 52 s): new scenes **Mocha Store** (search, result from GitHub, installation) and **Maintenance** (Cleanup and “Why is it slow?”), texts identical to the real ones, “Your AI” in “And much more”.
 
-### Mattina: Island e Mocha TV come nella presentazione
+### Morning: Island and Mocha TV as in the presentation
 
-**Mocha Island** ora è identica al filmato: pillola nera con bordo nel colore d'accento, ora e giorno in italiano, copertina e barre per la musica, anello che gira per il timer, passaggi morbidi tra uno stato e l'altro.
-- **Le notifiche arrivano nell'isola**, con l'icona dell'app, il testo e i loro pulsanti (es. *Rispondi*, *Più tardi*). Toccandole si apre l'app. Restano di più se sono urgenti e non spariscono finché ci tieni sopra il mouse. Mentre è attivo, i popup di Plasma per quelle app vengono spenti; si torna come prima da Impostazioni › Notifiche › **Notifiche nell'isola**.
-- Con **Non disturbare** acceso le notifiche restano silenziose anche nell'isola.
-- L'isola **non sparisce più** quando un monitor va in standby o si scollega: si sposta da sola sullo schermo principale e torna al suo posto.
+**Mocha Island** is now identical to the video: black pill with a border in the accent color, time and day in Italian, cover and bars for music, spinning ring for the timer, soft transitions between one state and another.
+- **Notifications arrive in the island**, with the app's icon, the text and their buttons (e.g. *Reply*, *Later*). Touching them opens the app. They stay longer if they are urgent and do not disappear while you keep the mouse over them. While it is active, Plasma's popups for those apps are turned off; go back to how it was from Settings › Notifications › **Notifications in the island**.
+- With **Do not disturb** on, notifications stay silent in the island too.
+- The island **no longer disappears** when a screen goes to standby or is disconnected: it moves by itself to the main screen and goes back to its place.
 
-**Mocha TV** rifatta come nella presentazione: titolo grande dell'elemento scelto, sfondo che sfuma dall'immagine del gioco, righe di copertine che scorrono.
-- Riga **Recenti** in alto con le ultime cose aperte.
-- **I tuoi video** si guardano dentro Mocha TV, con anteprime; Invio pausa, ← → per tornare indietro o andare avanti, ↑↓ volume, Home per uscire. Se un formato non si apre, parte il lettore predefinito.
-- **Controller** usabile anche senza Steam: croce o levetta per muoversi, A apre, B torna indietro, tasto Guida torna a Mocha TV.
-- Netflix, Prime Video, Disney+ e Mediaset Infinity si aprono nella **finestra TV**; quando la chiudi (Alt+F4 o tasto Guida) torni da solo a Mocha TV.
-- Per guardarli **dentro** Mocha TV serve il modulo Widevine di Google: `python3 ~/.local/share/mochaglass-tools/mt.py tv widevine` lo scarica dal canale ufficiale (lo stesso di Firefox), ne controlla la firma e lo installa.
+**Mocha TV** redone as in the presentation: large title of the selected item, background fading from the game's image, scrolling rows of covers.
+- **Recent** row at the top with the last things opened.
+- **Your videos** are watched inside Mocha TV, with previews; Enter pauses, ← → to go back or forward, ↑↓ volume, Home to leave. If a format does not open, the default player starts.
+- **Controller** usable even without Steam: D-pad or stick to move, A opens, B goes back, the Guide button returns to Mocha TV.
+- Netflix, Prime Video, Disney+ and Mediaset Infinity open in the **TV window**; when you close it (Alt+F4 or Guide button) you are back in Mocha TV.
+- To watch them **inside** Mocha TV you need Google's Widevine module: `python3 ~/.local/share/mochaglass-tools/mt.py tv widevine` downloads it from the official channel (the same as Firefox), checks its signature and installs it.
 
-### Notte: il grande giro
+### Night: the big round
 
-**L'isola è diventata l'orologio.** In alto al centro ora c'è sempre una pillola con l'ora: cliccala e si apre il mese, con i pallini nei giorni con impegni, gli appuntamenti del giorno e i promemoria. Quando c'è un'attività (musica, timer, download, registrazione…) l'isola mostra quella e l'ora si sposta a destra. Il vecchio orologio di KDE nel pannello è stato tolto.
+**The island has become the clock.** At the top center there is now always a pill with the time: click it and the month opens, with dots on days with events, the day's appointments and the reminders. When there is an activity (music, timer, download, recording…) the island shows that and the time moves to the right. The old KDE clock in the panel has been removed.
 
-**Niente più tremolio** aprendo il calendario o i menu in alto: i popup ora compaiono solo in dissolvenza e il vetro dietro le finestre non si accende e spegne più quando un popup prende il fuoco.
+**No more flicker** when opening the calendar or the top menus: popups now only fade in and the glass behind the windows no longer turns on and off when a popup takes the focus.
 
-**Mocha AI** (Windows + X): l'assistente del sistema, fatto con Claude. Risponde in italiano e fa le cose per te: modalità, Non disturbare, luminosità, volume, luce notturna, promemoria, sessioni di concentrazione, aprire app e impostazioni, cercare file, dire perché il PC è lento. Lo trovi anche:
-- in Spotlight: scrivi **«?»** e la domanda;
-- nell'isola: copi un testo lungo e compaiono **Riassumi / Traduci / Correggi**;
-- in Dolphin: tasto destro su un documento, un PDF o un'immagine › **Chiedi a Mocha AI**;
-- nel Centro di controllo: **Riassumi** le notifiche.
-Usa il tuo **abbonamento a Claude** passando da Claude Code: niente chiave API e nessun costo in più (conta nei limiti d'uso dell'abbonamento). Può usare il computer solo attraverso gli strumenti di Mocha: ogni altro comando viene rifiutato. Se un giorno smette di rispondere, apri Claude e rifai l'accesso. In Impostazioni › **Mocha AI** puoi passare a una chiave API, se mai ti servisse.
+**Mocha AI** (Windows + X): the system's assistant, made with Claude. It answers in Italian and does things for you: modes, Do not disturb, brightness, volume, night light, reminders, focus sessions, opening apps and settings, finding files, saying why the PC is slow. You also find it:
+- in Spotlight: type **“?”** and the question;
+- in the island: copy a long text and **Summarize / Translate / Correct** appear;
+- in Dolphin: right-click a document, a PDF or an image › **Ask Mocha AI**;
+- in the Control Center: **Summarize** the notifications.
+It uses your **Claude subscription** through Claude Code: no API key and no extra cost (it counts towards the subscription's usage limits). It can use the computer only through Mocha's tools: any other command is refused. If one day it stops answering, open Claude and sign in again. In Settings › **Mocha AI** you can switch to an API key, should you ever need it.
 
-**Mocha Lens** (Windows + Shift + X): selezioni un pezzo di schermo e chiedi cosa c'è, lo traduci o ne estrai il testo.
+**Mocha Lens** (Windows + Shift + X): select a piece of the screen and ask what it is, translate it or extract its text.
 
-**Centro di controllo**: ora ha le **notifiche recenti** (apri, chiudi, cancella, riassumi) e i pulsanti per Mocha AI e per le nuove Impostazioni.
+**Control Center**: it now has the **recent notifications** (open, close, delete, summarize) and the buttons for Mocha AI and the new Settings.
 
-**Mocha TV**: dal menu, a tutto schermo, da usare dal divano con frecce e Invio (o col controller via Steam): giochi con le copertine, siti di streaming, i tuoi video, Steam Big Picture, modalità Gioco, musica, spegnimento.
+**Mocha TV**: from the menu, full screen, to use from the sofa with arrows and Enter (or with the controller through Steam): games with covers, streaming sites, your videos, Steam Big Picture, Game mode, music, shutdown.
 
-**Sfondi vivi** (Impostazioni › Aspetto): lo sfondo si muove piano e segue il meteo vero: ombre di nuvole, pioggia, neve, nebbia, lampi nei temporali, stelle nelle notti serene, una lama di luce nei giorni di sole. Per vedere un effetto subito: `python3 ~/.local/share/mochaglass-accent/vivi.py prova neve` (anche pioggia, temporale, nebbia, nuvole, stelle, sole). Si ferma da solo in modalità Gioco e Presentazione. Rotazione, Studio e colore d'accento funzionano come prima.
+**Living wallpapers** (Settings › Appearance): the wallpaper moves slowly and follows the real weather: cloud shadows, rain, snow, fog, lightning in storms, stars on clear nights, a blade of light on sunny days. To see an effect right away: `python3 ~/.local/share/mochaglass-accent/vivi.py prova neve` (neve is snow; also pioggia, temporale, nebbia, nuvole, stelle, sole). It stops by itself in Game and Presentation mode. Rotation, Studio and accent color work as before.
 
-**Suoni Mocha 2**: ogni modalità ha il suo accordo, la fine della concentrazione ha la sua melodia, Mocha AI e Lens hanno un tocco leggero. Dalle 21 alle 7 parte da solo il tema **notte**, più morbido.
+**Mocha sounds 2**: every mode has its own chord, the end of focus has its own melody, Mocha AI and Lens have a light touch. From 21 to 7 the softer **night** theme starts by itself.
 
-**Profili per app** (Impostazioni › App): OBS accende la Presentazione, Zoom/Teams la Concentrazione, Kodi/Stremio il Relax; chiusa l'app torna tutto com'era. Se una modalità l'hai accesa tu, resta la tua.
+**App profiles** (Settings › Apps): OBS turns on Presentation, Zoom/Teams Focus, Kodi/Stremio Relax; when the app closes everything goes back to how it was. If you turned on a mode yourself, yours stays.
 
-**Ricerca dentro i file**: in Spotlight scrivi **«dentro …»** e trovi i documenti che contengono quella parola (ora indicizzati anche Scaricati e Scrivania). In Dolphin ci sono i luoghi **Sfondi** e **Schermate**.
+**Search inside files**: in Spotlight type **“inside …”** and find the documents that contain that word (Downloads and Desktop are now indexed too). Dolphin has the places **Wallpapers** and **Screenshots**.
 
-**Il tuo Mocha**: dal menu, l'anno in numeri, una scheda alla volta: ore al PC, app preferite, musica, giochi, concentrazione, promemoria, sfondi.
+**Your Mocha**: from the menu, the year in numbers, one card at a time: hours at the PC, favorite apps, music, games, focus, reminders, wallpapers.
 
-**Video di presentazione**: «Mocha OS - presentazione.mp4» in questa cartella (80 secondi, 1080p, musica originale).
+**Presentation video**: “Mocha OS - presentazione.mp4” in this folder (80 seconds, 1080p, original music).
 
-**ISO di Mocha OS (in preparazione)**: gli script sono pronti in `~/.local/share/mochaglass-fixes/iso/`. La ISO contiene Mocha OS ripulito dai dati personali; installazione grafica con Calamares in stile Mocha e Benvenuto al primo avvio. Manca solo la costruzione (scarica ~3-4 GB, chiede la password).
+**Mocha OS ISO (in preparation)**: the scripts are ready in `~/.local/share/mochaglass-fixes/iso/`. The ISO contains Mocha OS cleaned of personal data; graphical installation with Calamares in the Mocha style and Welcome on first start. Only building it is missing (downloads ~3-4 GB, asks for the password).
 
-**L'isola sul monitor giusto**: ora sta sul monitor principale (quello di destra). Per spostarla sull'altro: **clic destro sull'isola**, e se lo ricorda.
+**The island on the right screen**: it is now on the main screen (the right-hand one). To move it to the other one: **right-click the island**, and it remembers.
 
-**Mocha TV, streaming dentro l'app**: YouTube (versione TV, si comanda con le frecce), RaiPlay e Twitch si guardano dentro Mocha TV; gli accessi restano salvati. Per tornare alle righe: tasto **Home** o il pulsante «← Mocha TV» che compare muovendo il mouse. Netflix, Prime Video, Disney+ e Mediaset Infinity usano una protezione (Widevine) che il motore web di Mocha TV non ha: si aprono nella **finestra TV di Firefox**, a tutto schermo e senza barre, con un profilo separato. La prima volta Firefox scarica da solo il componente per i contenuti protetti. Si chiude con Alt+F4.
+**Mocha TV, streaming inside the app**: YouTube (TV version, controlled with the arrows), RaiPlay and Twitch are watched inside Mocha TV; sign-ins stay saved. To go back to the rows: **Home** key or the “← Mocha TV” button that appears when you move the mouse. Netflix, Prime Video, Disney+ and Mediaset Infinity use a protection (Widevine) that Mocha TV's web engine does not have: they open in **Firefox's TV window**, full screen and without bars, with a separate profile. The first time Firefox downloads the component for protected content by itself. Close it with Alt+F4.
 
-Sistemato anche: le Impostazioni non restano più ferme 15 secondi quando il gestore dello scheduler (scx_loader) non risponde.
+Also fixed: Settings no longer stay stuck for 15 seconds when the scheduler manager (scx_loader) does not respond.
 
-### Widget che si adattano allo spazio
+### Widgets that adapt to the space
 
-Ingrandisci un widget (in modalità modifica, trascinando il bordo) e mostra più cose invece di ingrandirsi e basta.
-Sulla griglia del desktop: **6×3** è la forma di sempre, **6×6** è quella grande, **12×6** quella larga.
-- **Musica**: grande = copertina grande, titolo, album e comandi. Più alto (6×9) o largo (12×6) = anche il **testo che scorre con la canzone** (clic su una riga per saltare lì).
-- **Meteo**: grande = percepita, umidità, vento, **alba e tramonto**, **12 ore con la probabilità di pioggia** e **7 giorni**.
-- **Sistema**: grande = **andamento degli ultimi 2 minuti** (processore, memoria, rete) e i **programmi che consumano di più adesso**.
-- **Tempo d'uso**: grande = anello grande, **la giornata ora per ora** e **tutte le app** con la loro barra.
-- **Calendario**: più alto = più impegni; largo = il mese a sinistra e **l'agenda** dei prossimi giorni a destra.
+Enlarge a widget (in edit mode, dragging the edge) and it shows more things instead of just getting bigger.
+On the desktop grid: **6×3** is the usual shape, **6×6** the large one, **12×6** the wide one.
+- **Music**: large = big cover, title, album and controls. Taller (6×9) or wider (12×6) = also the **lyrics scrolling with the song** (click a line to jump there).
+- **Weather**: large = feels like, humidity, wind, **sunrise and sunset**, **12 hours with the chance of rain** and **7 days**.
+- **System**: large = **trend of the last 2 minutes** (processor, memory, network) and the **programs using the most right now**.
+- **Screen time**: large = big ring, **the day hour by hour** and **all the apps** with their bar.
+- **Calendar**: taller = more events; wide = the month on the left and the next days' **agenda** on the right.
 
-### Mocha OS ovunque
+### Mocha OS everywhere
 
-- **Informazioni sul sistema** (Impostazioni) ora dice **Mocha OS**, con il logo nel colore d'accento.
-- **Riepilogo nel terminale** (`fastfetch`): logo Mocha OS e colori dell'accento (prima aveva i colori di un altro tema).
-- **Avvio**: tolta la scritta "Mocha Glass" in basso. ⚠️ Serve lanciarla una volta tu: `sudo bash ~/.local/share/mochaglass-fixes/avvio-senza-scritta.sh`
-- **Menu di avvio (GRUB)**: le voci si chiamano **Mocha OS (Linux X.Y.Z)** e **Mocha OS (ripristino)**, anche dopo gli aggiornamenti del kernel. ⚠️ Da lanciare una volta: `sudo bash ~/.local/share/mochaglass-fixes/avvio-mocha-os.sh` (con `annulla` alla fine torni ai nomi di Fedora).
+- **System information** (Settings) now says **Mocha OS**, with the logo in the accent color.
+- **Summary in the terminal** (`fastfetch`): Mocha OS logo and accent colors (before, it had the colors of another theme).
+- **Startup**: removed the "Mocha Glass" text at the bottom. ⚠️ You need to run it once: `sudo bash ~/.local/share/mochaglass-fixes/avvio-senza-scritta.sh`
+- **Boot menu (GRUB)**: the entries are called **Mocha OS (Linux X.Y.Z)** and **Mocha OS (recovery)**, even after kernel updates. ⚠️ To be run once: `sudo bash ~/.local/share/mochaglass-fixes/avvio-mocha-os.sh` (with `annulla` at the end you go back to Fedora's names).
 
-### Impostazioni nuove, in stile Mocha OS
+### New Settings, in the Mocha OS style
 
-**Windows + I** (o «Impostazioni» nel menu) apre le Impostazioni di Mocha OS: barra laterale con 11 categorie (Rete e Internet, Suono, Schermi, Aspetto, Notifiche, Energia, Tastiera e mouse, App, Account e privacy, Sistema, Accessibilità) e ricerca che capisce anche senza accenti («luminosita»).
-- In ogni pagina, prima i **comandi rapidi** (Wi-Fi, Bluetooth, volume, microfono, luminosità, luce notturna, non disturbare, prestazioni, modalità…), poi le **pagine complete** (↗ apre la pagina KDE, › apre uno strumento Mocha).
-- **Sistema** mostra la scheda del PC: processore, grafica, memoria, disco, da quanto è acceso.
-- Le impostazioni KDE originali restano a un clic: «Tutte le impostazioni KDE» in fondo alla barra laterale. Per tornare a quelle di prima, cancella `~/.local/share/applications/systemsettings.desktop`.
+**Windows + I** (or “Settings” in the menu) opens Mocha OS Settings: sidebar with 11 categories (Network and Internet, Sound, Screens, Appearance, Notifications, Power, Keyboard and mouse, Apps, Account and privacy, System, Accessibility) and a search that understands words without accents too.
+- On every page, first the **quick controls** (Wi-Fi, Bluetooth, volume, microphone, brightness, night light, do not disturb, performance, modes…), then the **full pages** (↗ opens the KDE page, › opens a Mocha tool).
+- **System** shows the PC's card: processor, graphics, memory, disk, how long it has been on.
+- The original KDE settings are still one click away: “All KDE settings” at the bottom of the sidebar. To go back to the previous ones, delete `~/.local/share/applications/systemsettings.desktop`.
 
-### Cinque widget nuovi (cerca «Mocha OS» in «Aggiungi oggetti»)
+### Five new widgets (search “Mocha OS” in “Add widgets”)
 
-- **Promemoria**: le cose da ricordare con la spunta; scrivi «domani alle 9 chiama…» direttamente nel widget. Sono gli stessi di «ricordami» in Spotlight.
-- **Giochi recenti**: copertine Steam, un clic e il gioco parte. Grande: l'ultimo gioco in evidenza con «Gioca».
-- **Foto**: le foto di Immagini (senza schermate) una dopo l'altra con dissolvenza; rotella = prossima, clic = apri. Finché non ci sono foto mostra gli sfondi.
-- **Batterie**: mouse, cuffie e controller Bluetooth, telefono con KDE Connect.
-- **Concentrazione**: timer da 25, 50 o 90 minuti; accende la modalità Concentrazione (notifiche in silenzio) e la spegne a fine sessione, con un avviso. Conta i minuti fatti oggi.
+- **Reminders**: the things to remember with a tick; type “tomorrow at 9 call…” right in the widget. They are the same as “remind me” in Spotlight.
+- **Recent games**: Steam covers, one click and the game starts. Large: the last game in the spotlight with “Play”.
+- **Photo**: the photos in Pictures (without screenshots) one after another with a fade; wheel = next, click = open. Until there are photos it shows the wallpapers.
+- **Batteries**: Bluetooth mouse, headphones and controllers, phone with KDE Connect.
+- **Focus**: 25, 50 or 90-minute timer; it turns on Focus mode (notifications silenced) and turns it off at the end of the session, with a notice. It counts the minutes done today.
 
-### Benvenuto in Mocha OS
+### Welcome to Mocha OS
 
-Una guida di cinque pagine: scorciatoie, app di Mocha OS (si aprono con un clic), widget. Compare da sola al prossimo accesso, una volta; poi la trovi nel menu come «Benvenuto in Mocha OS».
+A five-page guide: shortcuts, Mocha OS apps (they open with a click), widgets. It appears by itself at the next sign-in, once; then you find it in the menu as “Welcome to Mocha OS”.
 
 ---
 
-### 14 dicembre 2026 — Video di presentazione v2
+### 14 December 2026 — Presentation video v2
 
-- Nuovo filmato `Mocha OS - presentazione.mp4` (92 s, 1080p 60 fps, ~84 MB): pagine simulate dal vivo (Island, Spotlight, Mocha AI, Impostazioni, Mocha TV), camera animata, musica originale.
-- Controllo qualità fotogramma per fotogramma: niente bordi neri negli zoom, sfondi senza gradini di colore, codifica ad alta qualità (SSIM 0,99 rispetto all'originale senza perdita).
-- Sorgenti in `~/.local/share/mochaglass-promo/v2/` (rigenerabile con `finale.sh`).
+- New video `Mocha OS - presentazione.mp4` (92 s, 1080p 60 fps, ~84 MB): pages simulated live (Island, Spotlight, Mocha AI, Settings, Mocha TV), animated camera, original music.
+- Frame-by-frame quality check: no black edges in the zooms, backgrounds without color steps, high-quality encoding (SSIM 0.99 compared with the lossless original).
+- Sources in `~/.local/share/mochaglass-promo/v2/` (can be regenerated with `finale.sh`).
 
-### 14 dicembre 2026 – Sera
+### 14 December 2026 – Evening
 
-- **Menu di avvio (GRUB) nuovo**: logo Mocha OS, pannello di vetro con icone per ogni voce, conto alla rovescia, voci in italiano («Impostazioni del firmware (UEFI)», «Riavvia», «Spegni»). Si annulla con `sudo bash ~/.local/share/mochaglass-fixes/boot/menu-avvio.sh --ripristina`.
-- **Dettatura vocale** in Mocha AI e in Spotlight (microfono o Ctrl+D), tutta sul PC. Si attiva da Impostazioni › Mocha AI › Dettatura vocale › Attiva (scarica motore e modello italiano, ~500 MB).
-- **Mocha TV**: Widevine installato (Netflix, Prime Video, Disney+ dentro Mocha TV).
-- **Isola**: ombra sfumata vera al posto dell'alone scuro a gradino; «Testo copiato» ha l'icona di copia invece della «ⓘ».
-- **Impostazioni**: icone della barra laterale tutte nello stesso stile monocromatico; Mocha AI con l'icona ✦; riga «Dettatura vocale».
-- **Tempo d'uso / La tua settimana**: niente più «Agente di autenticazione di PolicyKit» né voci strane («15»); le finestre di Mocha sono raccolte in «Strumenti di Mocha».
-- **Oggi**: copertina del brano nella scheda Musica; durante il controllo aggiornamenti non dice più «Il sistema è a posto».
-- **Finestre di Mocha**: il contenuto entra con una breve salita in dissolvenza; pulsante di chiusura uguale ovunque (Note, Settimana, USB, Anteprima, Rinomina).
-- Benvenuto: tolta la parola «vetro».
-- **Spotlight**: i risultati entrano con una breve dissolvenza, uno dopo l'altro.
-- **Pannello rapido**: Mocha AI e «Riassumi» con l'icona ✦ al posto della «ⓘ».
-- **Mocha TV**: i giochi senza copertina verticale mostrano l'immagine grande del gioco invece di un riquadro vuoto.
-- **Icone**: «Impostazioni di debug KDE» e «Navigatore journald» ora hanno l'icona nello stile del tema; tolta dal menu la voce dell'installer («Installa il sistema»), che serve solo nella ISO.
-- **Mocha TV, siti di streaming con tastiera e controller**: in Netflix, Prime Video, Disney+ e gli altri le frecce (o croce/levetta) spostano una cornice d'accento tra i titoli, Invio/A apre, Esc/B chiude l'anteprima o torna alla pagina prima (ed esce solo alla fine); Home/Guida torna a Mocha TV. Mentre il video va a tutto schermo le frecce restano al sito (avanti/indietro, volume). Backspace non chiude più il sito, così si può scrivere nella ricerca.
-- **Mocha TV**: le anteprime che partono da sole (trailer in cima, video nella scheda del titolo) non bloccano più le frecce; solo il lettore vero si tiene le frecce. Niente più mini anteprime aperte dalla selezione.
-- **Mocha TV**: aprendo un titolo la selezione va subito su «Riprendi»/«Riproduci»: basta un secondo Invio (o A) per far partire il video.
-- **Mocha TV, pulsanti del lettore**: durante un video, freccia giù (o su) mostra la barra in basso e seleziona Pausa; sinistra/destra tra i pulsanti (−10, +10, Episodi, Sottotitoli…), Invio li preme, Esc/B torna al video. La barra resta visibile finché la usi.
-- **Mocha TV**: corretto il lettore di Netflix: i pulsanti della barra si cercano in tutto il lettore (prima solo nel riquadro del video, dove non ci sono). Mocha TV muove davvero il puntatore per tenere la barra visibile.
-- **Mocha TV**: nel lettore di Netflix il contenitore grande quanto lo schermo non «copre» più i pulsanti: ora si selezionano Pausa, −10, +10, Prossimo, Episodi, Sottotitoli.
-- **Mocha TV**: un gruppo che contiene più pulsanti (la barra del lettore di Netflix) non si seleziona più al posto dei pulsanti; la navigazione entra anche nei lettori «incapsulati» come quello di Disney+.
-- **Mocha TV**: nel lettore la pagina non scorre più quando ti muovi tra i pulsanti (prima il video «scappava» oltre la pagina); nelle altre pagine scorre solo se il titolo scelto è fuori dallo schermo.
-- **Dove eravamo / Sessioni**: «Riapri questo momento» e le sessioni salvate avviano le app vere (prima aprivano pagine di errore in Firefox); niente più finestre di sistema tra le app del momento; le app già aperte non si raddoppiano.
-- **Correzione importante**: le app aperte dagli strumenti di Mocha (immagini da «Dove eravamo», file, link, app da «Riapri questo momento», dall'isola…) non ereditano più le impostazioni dei pannelli di Mocha: prima, ad esempio, Gwenview si apriva senza bordi e incollato a tutto il monitor.
-- **Mocha TV e controller**: il controller funziona anche con Steam aperto (prima veniva ignorato); sul Pro Controller Nintendo A conferma e B torna indietro, come su Switch. **Mocha TV si apre da sola** quando colleghi o accendi un controller (non se è già aperta, se stai giocando o se lo schermo è bloccato). Per spegnerla: `python3 ~/.local/share/mochaglass-tools/mt.py tv controller spento` (riaccendi con `acceso`).
+- **New boot menu (GRUB)**: Mocha OS logo, glass panel with an icon for each entry, countdown, entries in Italian (UEFI firmware settings, Restart, Turn off). Undo it with `sudo bash ~/.local/share/mochaglass-fixes/boot/menu-avvio.sh --ripristina`.
+- **Voice dictation** in Mocha AI and in Spotlight (microphone or Ctrl+D), all on the PC. Turn it on from Settings › Mocha AI › Voice dictation › Turn on (downloads engine and Italian model, ~500 MB).
+- **Mocha TV**: Widevine installed (Netflix, Prime Video, Disney+ inside Mocha TV).
+- **Island**: a real soft shadow in place of the stepped dark halo; “Text copied” has the copy icon instead of the “ⓘ”.
+- **Settings**: sidebar icons all in the same monochrome style; Mocha AI with the ✦ icon; “Voice dictation” row.
+- **Screen time / Your week**: no more “PolicyKit authentication agent” or odd entries (“15”); Mocha windows are grouped under “Mocha tools”.
+- **Today**: song cover in the Music card; while checking for updates it no longer says that the system is fine.
+- **Mocha windows**: the content comes in with a short rise and fade; same close button everywhere (Notes, Week, USB, Preview, Rename).
+- Welcome: removed the word “glass”.
+- **Spotlight**: results come in with a short fade, one after another.
+- **Quick panel**: Mocha AI and “Summarize” with the ✦ icon in place of the “ⓘ”.
+- **Mocha TV**: games without a vertical cover show the game's large image instead of an empty box.
+- **Icons**: “KDE debug settings” and “journald browser” now have an icon in the theme's style; removed from the menu the installer entry (“Install the system”), which is only needed in the ISO.
+- **Mocha TV, streaming sites with keyboard and controller**: in Netflix, Prime Video, Disney+ and the others the arrows (or D-pad/stick) move an accent frame between titles, Enter/A opens, Esc/B closes the preview or goes back to the previous page (and leaves only at the end); Home/Guide returns to Mocha TV. While the video goes full screen the arrows belong to the site (forward/back, volume). Backspace no longer closes the site, so you can type in the search.
+- **Mocha TV**: previews that start by themselves (trailer at the top, video in the title's page) no longer block the arrows; only the real player keeps the arrows. No more mini previews opened by the selection.
+- **Mocha TV**: opening a title, the selection goes straight to “Resume”/“Play”: a second Enter (or A) is enough to start the video.
+- **Mocha TV, player buttons**: during a video, arrow down (or up) shows the bar at the bottom and selects Pause; left/right between the buttons (−10, +10, Episodes, Subtitles…), Enter presses them, Esc/B goes back to the video. The bar stays visible as long as you use it.
+- **Mocha TV**: fixed the Netflix player: the bar's buttons are looked for in the whole player (before, only in the video box, where they are not). Mocha TV really moves the pointer to keep the bar visible.
+- **Mocha TV**: in the Netflix player the screen-sized container no longer “covers” the buttons: now Pause, −10, +10, Next, Episodes, Subtitles can be selected.
+- **Mocha TV**: a group containing several buttons (the Netflix player's bar) is no longer selected in place of the buttons; navigation also enters “encapsulated” players such as Disney+'s.
+- **Mocha TV**: in the player the page no longer scrolls when you move between the buttons (before, the video “ran away” past the page); on other pages it scrolls only if the chosen title is off screen.
+- **Where was I / Sessions**: “Reopen this moment” and saved sessions start the real apps (before, they opened error pages in Firefox); no more system windows among the moment's apps; apps already open are not duplicated.
+- **Important fix**: apps opened by Mocha's tools (images from “Where was I”, files, links, apps from “Reopen this moment”, from the island…) no longer inherit the settings of Mocha's panels: before, for example, Gwenview opened without borders and stuck to the whole screen.
+- **Mocha TV and controller**: the controller works even with Steam open (before, it was ignored); on the Nintendo Pro Controller A confirms and B goes back, as on the Switch. **Mocha TV opens by itself** when you connect or turn on a controller (not if it is already open, if you are playing or if the screen is locked). To turn this off: `python3 ~/.local/share/mochaglass-tools/mt.py tv controller spento` (turn it back on with `acceso`).
 
-## 0.1 — 13 dicembre 2026
+## 0.1 — 13 December 2026
 
-### Aspetto
+### Appearance
 
-- **Avvio del desktop** con la schermata Mocha Glass nel colore dell'accento.
-- **Arrivederci**: allo spegnimento o al riavvio il logo si ricompone al contrario.
-- **Schermata di blocco "ambiente"**: quando il PC è bloccato e fermo mostra meteo e brano in ascolto.
-- **Finestre**: si aprono crescendo dal punto del clic, con un lampo di luce; quelle dietro diventano smerigliate (Meta+Alt+F per spegnere/accendere).
-- **Scuoti una finestra** e le altre si riducono a icona; scuotila di nuovo e tornano.
-- **L'accento "respira"**: si scalda verso il rosa quando il processore lavora tanto (`mt accento respira off` per spegnerlo).
-- **Accento dalla musica**: se vuoi, il colore segue la copertina del brano.
-- **Notifiche** con entrata a rimbalzo e **bordo di luce** del colore dell'app che le manda.
-- **Stessi colori ovunque**: terminale, Konsole, VS Code, Firefox (anche la pagina nuova scheda), Telegram, ZapZap, Okular, l'editor di testo KDE, MangoHud.
-- **Steam e Big Picture** con il tema Mocha Glass (Millennium) e il bagliore delle copertine.
-- **Vassoio di sistema** ripulito dalle icone inutili.
+- **Desktop startup** with the Mocha Glass screen in the accent color.
+- **Goodbye**: at shutdown or restart the logo puts itself back together in reverse.
+- **"Ambient" lock screen**: when the PC is locked and idle it shows the weather and the song playing.
+- **Windows**: they open growing from the point of the click, with a flash of light; those behind become frosted (Meta+Alt+F to turn it off/on).
+- **Shake a window** and the others are minimized; shake it again and they come back.
+- **The accent "breathes"**: it warms towards pink when the processor is working hard (`mt accento respira off` to turn it off).
+- **Accent from music**: if you like, the color follows the song's cover.
+- **Notifications** that bounce in, with an **edge of light** in the color of the app that sends them.
+- **Same colors everywhere**: terminal, Konsole, VS Code, Firefox (the new tab page too), Telegram, ZapZap, Okular, the KDE text editor, MangoHud.
+- **Steam and Big Picture** with the Mocha Glass theme (Millennium) and the glow of the covers.
+- **System tray** cleaned of useless icons.
 
-### Mocha Island (la pillola in alto al centro)
+### Mocha Island (the pill at the top center)
 
-- Mostra musica, timer, download, microfono/fotocamera in uso, registrazione dello schermo, spegnimento programmato.
-- Sostituisce l'avviso del volume.
-- **Appunti che capiscono**: se copi un'email, un IBAN, un colore, un telefono, un indirizzo, un codice di spedizione o un conto, propone l'azione giusta.
-- **Scaffale**: linguetta sul bordo destro dove parcheggiare file trascinandoli dentro e fuori.
+- It shows music, timers, downloads, microphone/camera in use, screen recording, scheduled shutdown.
+- It replaces the volume indicator.
+- **A clipboard that understands**: if you copy an email, an IBAN, a color, a phone number, an address, a tracking code or a sum, it suggests the right action.
+- **Shelf**: a tab on the right edge where you can park files by dragging them in and out.
 
-### Strumenti nuovi (con scorciatoia)
+### New tools (with shortcuts)
 
-| Cosa | Come si apre |
+| What | How to open it |
 |---|---|
-| Oggi (saluto, meteo, impegni, promemoria, da fare) | Meta+Alt+O, e da solo al primo accesso del mattino |
-| Dove eravamo (la giornata su una linea del tempo) | Meta+Z |
-| Testo rapido (frasi e dati che scrivi spesso) | Meta+Alt+T, oppure `;codice` in Spotlight |
-| Perché è lento? (chi usa processore, memoria, disco) | Meta+Esc (il Monitor di sistema KDE ora è Ctrl+Shift+Esc) |
-| Note veloci | Meta+Alt+N |
-| Contagocce | Meta+Shift+C |
-| Mocha Giochi | Meta+Shift+G |
-| Schermi | Meta+Shift+P |
-| Mixer audio / uscita audio successiva | Meta+Alt+M / Meta+Alt+A |
-| Attività (Lavoro, Studio, Serata) | Meta+Alt+W |
-| Finestra sempre in primo piano | Meta+Shift+T |
-| Pulizia (cosa occupa spazio) | Spotlight: «pulizia» |
-| Tempo d'uso e riepilogo della settimana | Spotlight o widget |
-| Guida alle scorciatoie | Meta+/ |
+| Today (greeting, weather, events, reminders, to do) | Meta+Alt+O, and by itself at the first sign-in of the morning |
+| Where was I (the day on a timeline) | Meta+Z |
+| Quick text (phrases and details you type often) | Meta+Alt+T, or `;codice` in Spotlight (the phrase's code after the semicolon) |
+| Why is it slow? (who uses processor, memory, disk) | Meta+Esc (the KDE System Monitor is now Ctrl+Shift+Esc) |
+| Quick notes | Meta+Alt+N |
+| Color picker | Meta+Shift+C |
+| Mocha Games | Meta+Shift+G |
+| Screens | Meta+Shift+P |
+| Audio mixer / next audio output | Meta+Alt+M / Meta+Alt+A |
+| Activities (Work, Study, Evening) | Meta+Alt+W |
+| Window always on top | Meta+Shift+T |
+| Cleanup (what takes up space) | Spotlight: “cleanup” |
+| Screen time and week in review | Spotlight or widget |
+| Shortcut guide | Meta+/ |
 
-### Spotlight (Alt+Spazio): cose che ora capisce
+### Spotlight (Alt+Space): things it now understands
 
-- «ricordami domani alle 9 di chiamare Luca» → promemoria nel calendario, in Oggi e con avviso all'ora giusta.
-- «nota …», «timer 10 minuti», «spegni tra 1 ora» / «annulla spegnimento».
-- «salva sessione Lavoro» e «sessioni» per riaprire finestre e file com'erano.
-- «lavoro», «studio», «serata», «giochi», «schermi», «accento musica», «dove eravamo».
-- Appunti recenti, emoji con `:`, testo da screenshot, registrazione dello schermo.
+- “remind me tomorrow at 9 to call Luca” → reminder in the calendar, in Today and with a notice at the right time.
+- “note …”, “timer 10 minutes”, “turn off in 1 hour” / “cancel shutdown”.
+- “save session Work” and “sessions” to reopen windows and files as they were.
+- “work”, “study”, “evening”, “games”, “screens”, “accent music”, “where was I”.
+- Recent clipboard items, emoji with `:`, text from a screenshot, screen recording.
 
-### File e documenti (tasto destro in Dolphin)
+### Files and documents (right click in Dolphin)
 
-- **Immagini**: imposta come sfondo, converti, riduci peso, copia il testo dell'immagine.
-- **PDF**: unisci, dividi, estrai pagine, ruota, riduci peso, rendi ricercabile, firma con la tua firma. L'originale non viene mai toccato.
-- **Condividi** con KDE Connect o LocalSend.
-- **Scaricati** ordinati per tipo da soli (non cancella mai niente).
+- **Pictures**: set as wallpaper, convert, reduce size, copy the text in the picture.
+- **PDF**: merge, split, extract pages, rotate, reduce size, make searchable, sign with your signature. The original is never touched.
+- **Share** with KDE Connect or LocalSend.
+- **Downloads** sorted by type by themselves (never deletes anything).
 
-### Automatismi (lavorano da soli)
+### Automations (they work by themselves)
 
-- **Modalità Gioco** automatica quando avvii un gioco Steam, con lo scheduler veloce.
-- **Risparmio energetico** a schermo bloccato, e al rientro torna il profilo di prima (anche dopo un riavvio).
-- **Orari**: Concentrazione lun-ven 9-13, Relax 22-6.
-- **Cuffie Bluetooth**: l'audio passa a loro quando le colleghi.
-- **Pause gentili** dopo tanto tempo al PC.
-- **Avvisi**: chiavette USB, riepilogo della domenica sera, promemoria.
-- **Guardiano degli aggiornamenti**: dopo ogni aggiornamento rimette a posto temi e Steam.
+- **Automatic Game mode** when you start a Steam game, with the fast scheduler.
+- **Power saving** with the screen locked, and when you come back the previous profile returns (even after a restart).
+- **Times**: Focus Mon-Fri 9-13, Relax 22-6.
+- **Bluetooth headphones**: audio switches to them when you connect them.
+- **Gentle breaks** after a long time at the PC.
+- **Notices**: USB sticks, Sunday evening summary, reminders.
+- **Update guardian**: after every update it puts themes and Steam back in order.
 
-### Widget sul desktop
+### Widgets on the desktop
 
-- Tempo d'uso, note, aggiornamenti, meteo: tutti in vetro e con l'accento del momento.
+- Screen time, notes, updates, weather: all in glass and with the accent of the moment.
 
-### Prestazioni e sicurezza del sistema
+### System performance and security
 
-- **Memoria compressa più efficiente** (zram zstd) e gestione della memoria adatta a 16 GB.
-- **Scheduler veloce per i giochi** (si accende solo in modalità Gioco).
-- **Avvio più rapido**: il menu di avvio è nascosto (tieni Shift per vederlo).
-- **Controllo mensile dell'integrità del disco**, con il risultato nel check-up.
-- **Copia di sicurezza** del sistema prima di ogni modifica importante.
-- **Pulizia del sistema**: tolti servizi e app inutili (segnalazione errori, ecc.).
-- **Profilo energetico** diverso per ogni modalità.
+- **More efficient compressed memory** (zram zstd) and memory management suited to 16 GB.
+- **Fast scheduler for games** (turns on only in Game mode).
+- **Faster startup**: the boot menu is hidden (hold Shift to see it).
+- **Monthly disk integrity check**, with the result in the check-up.
+- **Backup** of the system before every important change.
+- **System cleanup**: useless services and apps removed (error reporting, etc.).
+- **Power profile** different for each mode.
 
-### Da fare a mano (facoltativo)
+### To do by hand (optional)
 
-- **BIOS**: attivare **Fast Boot** e, se vuoi più memoria video, **UMA a 4 GB**.
+- **BIOS**: turn on **Fast Boot** and, if you want more video memory, **UMA at 4 GB**.
 
-### Non ancora visti dal vivo
+### Not yet seen live
 
-- Smerigliatura e apertura delle finestre, "scuoti", isola sullo schermo vero: se qualcosa non convince, dimmelo.
-
+- Frosting and opening of windows, "shake", island on the real screen: if something is not convincing, tell me.
