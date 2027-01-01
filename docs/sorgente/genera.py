@@ -109,7 +109,7 @@ def data_da(titolo):
     return datetime.date(int(m.group(3)), MESI[m.group(2)], int(m.group(1)))
 
 
-USCITE = {"2026-12-30": "1.3"}      # i giorni in cui è uscita una versione: nel diario tengono il suo numero
+USCITE = {"2026-12-30": "1.3", "2027-01-01": "1.4"}      # i giorni in cui è uscita una versione: nel diario tengono il suo numero
 
 
 def leggi_novita(path=NOVITA):

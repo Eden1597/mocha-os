@@ -16,9 +16,11 @@ The everyday operating system, just like coffee.
 
 <br>
 
-<b>A new version is on its way.</b>
+<a href="https://sourceforge.net/projects/mocha-os/files/1.4.1/Mocha-OS-1.4.1.iso/download"><img src="docs/immagini/scarica.en.png" width="220" alt="Download the ISO"></a>
+
+<sub>Version 1.4.1, for testing · 3.8 GB · <a href="INSTALL.md#from-the-usb-stick-with-the-iso">How to use it</a></sub>
 <br>
-<sub>Version 1.4 has been withdrawn because of a fault in the window frame. <a href="INSTALL.md#version-14-withdrawn">Already installed it?</a></sub>
+<sub>Already on Fedora KDE? <a href="INSTALL.md#on-a-fedora-you-already-use">One command</a> is enough</sub>
 
 <br>
 

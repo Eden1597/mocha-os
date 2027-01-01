@@ -533,11 +533,11 @@ void Testata::ombra()
             const float nx = float(n.x() * verso / (Meta + 1)), ny = float(n.y() * verso / (Meta + 1)), base = 0.35f * float(1 - verso);
             for (int j = std::max(0, su.y()); j < std::min(Tot, Tot + su.y()); ++j) {
                 auto riga = reinterpret_cast<QRgb *>(img.scanLine(j));
-                const float *da = &v[(j - su.y()) * Tot - su.x()];
+                const int da = (j - su.y()) * Tot - su.x(); // da solo può essere negativo: si legge solo sommato a i
                 const float inizio = base - (j - Tot / 2) * ny + (Tot / 2) * nx;
                 for (int i = std::max(0, su.x()); i < std::min(Tot, Tot + su.x()); ++i) {
                     // da che parte sta questo punto: 1 verso la luce, 0 di lato e dietro
-                    const float peso = std::min(1.0f, inizio - i * nx), a = da[i] * quanto * peso;
+                    const float peso = std::min(1.0f, inizio - i * nx), a = v[da + i] * quanto * peso;
                     if (a < 0.002f) {
                         continue;
                     }

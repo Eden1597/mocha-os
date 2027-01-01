@@ -2,6 +2,13 @@
 
 Tutte le modifiche di Mocha OS, dalla più recente. Ogni giorno di lavoro è una versione. English: [CHANGELOG.md](CHANGELOG.md).
 
+## 1.4.1 — 2 gennaio 2027
+
+### Finestre
+
+- **Il desktop non si chiude più** quando si apre o si sposta una finestra con gli sfondi che hanno un sole o una luna, come Colline al tramonto. Il difetto era nella cornice delle finestre della 1.3 e della 1.4.
+- **Aggiornamenti:** chi passa dalla 1.4 tiene barra e dock come li ha messi.
+
 ## 1.4 — 1 gennaio 2027
 
 ### Mocha OS in sei lingue

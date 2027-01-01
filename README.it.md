@@ -16,9 +16,11 @@ Il sistema operativo di tutti i giorni, come il caffè.
 
 <br>
 
-<b>Una nuova versione è in arrivo.</b>
+<a href="https://sourceforge.net/projects/mocha-os/files/1.4.1/Mocha-OS-1.4.1.iso/download"><img src="docs/immagini/scarica.png" width="220" alt="Scarica la ISO"></a>
+
+<sub>Versione 1.4.1, di prova · 3,8 GB · <a href="INSTALL.it.md#dalla-chiavetta-con-la-iso">Come si usa</a></sub>
 <br>
-<sub>La 1.4 è stata ritirata per un difetto della cornice delle finestre. <a href="INSTALL.it.md#versione-14-ritirata">L'hai già installata?</a></sub>
+<sub>Hai già Fedora KDE? Basta <a href="INSTALL.it.md#su-una-fedora-che-usi-già">un comando</a></sub>
 
 <br>
 

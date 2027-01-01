@@ -9,10 +9,10 @@ sidebar: qml,left        # calamares-sidebar.qml, in questa cartella
 strings:
     productName:         Mocha OS
     shortProductName:    Mocha OS
-    version:             "1.4"
-    shortVersion:        "1.4"
-    versionedName:       Mocha OS 1.4
-    shortVersionedName:  Mocha OS 1.4
+    version:             "1.4.1"
+    shortVersion:        "1.4.1"
+    versionedName:       Mocha OS 1.4.1
+    shortVersionedName:  Mocha OS 1.4.1
     bootloaderEntryName: Mocha OS
     productUrl:          ""
     supportUrl:          ""

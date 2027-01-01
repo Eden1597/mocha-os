@@ -4,16 +4,6 @@
 
 Ci sono due strade: [la ISO](#dalla-chiavetta-con-la-iso), per un PC senza Fedora, oppure [un solo comando](#su-una-fedora-che-usi-già), se hai già Fedora KDE. Lo stesso comando aggiorna un Mocha OS già installato.
 
-## Versione 1.4: ritirata
-
-Ha un difetto nella cornice delle finestre: con alcuni sfondi il desktop può chiudersi mentre lavori. Download e installazione sono fermi finché non è pronta la versione corretta.
-
-Se l'hai già installata, lancia questo comando e continua a usarla come prima. Spegne solo l'effetto che causa il difetto:
-
-```bash
-python3 ~/.local/share/mochaglass-accent/luce.py no
-```
-
 ## Che PC serve
 
 | | Minimo | Consigliato |
@@ -55,13 +45,13 @@ Fedora con KDE e Mocha OS occupano 7,4 GB sul disco dopo i primi accessi. Mocha 
 
 ## Dalla chiavetta, con la ISO
 
-Per un PC senza Fedora, o per provare Mocha OS senza installarlo. **È una versione di prova:** su un PC vero è stata solo avviata da chiavetta, e l'installazione è stata provata solo in macchina virtuale. Prima fai una copia dei tuoi file.
+Per un PC senza Fedora, o per provare Mocha OS senza installarlo. **È una versione di prova:** su un PC vero è stata avviata da chiavetta solo la ISO di prima, la 1.4, e l'installazione è stata provata solo in macchina virtuale. Prima fai una copia dei tuoi file.
 
-1. Scarica la ISO e la sua impronta: tornano su [SourceForge](https://sourceforge.net/projects/mocha-os/) con la versione corretta.
+1. Scarica [Mocha-OS-1.4.1.iso](https://sourceforge.net/projects/mocha-os/files/1.4.1/Mocha-OS-1.4.1.iso/download) (3,8 GB) e, nella stessa cartella, [la sua impronta](https://sourceforge.net/projects/mocha-os/files/1.4.1/).
 2. Controlla il file scaricato. Apri il terminale in quella cartella e lancia questo comando: deve rispondere `OK`.
 
 ```bash
-sha256sum -c Mocha-OS-1.4.iso.sha256
+sha256sum -c Mocha-OS-1.4.1.iso.sha256
 ```
 
 3. Scrivi la ISO su una chiavetta da almeno 8 GB con [Fedora Media Writer](https://fedoraproject.org/workstation/download) («Seleziona file .iso»). **Tutto quello che c'è sulla chiavetta viene cancellato.**

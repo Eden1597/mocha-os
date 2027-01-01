@@ -65,7 +65,9 @@ class Passaggio(unittest.TestCase):
             self.assertEqual(agg.gruppi_da_passare(segno), agg.PASSAGGIO)
 
     def test_dalla_13_solo_la_posta(self):
-        self.assertEqual(agg.gruppi_da_passare("1.4\n1.3\n"), {})
+        for segno in ("1.4\n1.3\n", "1.4.1\n1.3\n", "1.4.1\n1.4\n", "1.5\n1.4.1\n"):
+            self.assertEqual(agg.gruppi_da_passare(segno), {})
+        self.assertEqual(list(agg.gruppi_da_passare("1.4.1\n1.1\n")), ["pillole", "attenzione"])
         with tempfile.TemporaryDirectory() as casa, mock.patch.object(agg, "HOME", casa), mock.patch.object(agg, "sh") as sh, mock.patch.object(agg.time, "sleep"):
             os.makedirs(os.path.join(casa, ".local/share/akonadi"))
             self.assertFalse(agg.senza_posta(agg.time.time() + 3600, segna=False))     # dati di prima: non si tocca niente

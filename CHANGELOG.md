@@ -2,6 +2,13 @@
 
 Every change to Mocha OS, newest first. Each day of work is a version. This is the full diary: the shorter notes of each release are in [CHANGELOG.en.md](CHANGELOG.en.md). Versione italiana: [CHANGELOG.it.md](CHANGELOG.it.md).
 
+## 1.4.1 — 2 January 2027
+
+### Windows
+
+- **The desktop no longer closes** when you open or move a window with wallpapers that have a sun or a moon, such as Hills at sunset. The fault was in the window frame of 1.3 and 1.4.
+- **Updates:** coming from 1.4, the bar and the dock stay the way you set them.
+
 ## 1.4 — 1 January 2027
 
 ### Mocha OS in six languages
