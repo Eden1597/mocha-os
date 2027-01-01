@@ -2,7 +2,7 @@
 
 *[English](INSTALL.md)*
 
-Chi ha già Fedora KDE installa Mocha OS con un comando. Lo stesso comando aggiorna chi ha già Mocha OS.
+Ci sono due strade: [la ISO](#dalla-chiavetta-con-la-iso), per un PC senza Fedora, oppure [un solo comando](#su-una-fedora-che-usi-già), se hai già Fedora KDE. Lo stesso comando aggiorna un Mocha OS già installato.
 
 ## Che PC serve
 
@@ -42,6 +42,22 @@ Fedora con KDE e Mocha OS occupano 7,4 GB sul disco dopo i primi accessi. Mocha 
 - **Dall'elenco delle schede seguite dai driver** (Mesa, NVIDIA e DXVK): schede video e Vulkan.
 - **Scelta nostra:** i 40 GB consigliati.
 - **Provato su un PC vero:** uno solo, con Ryzen 7 8745HS, Radeon 780M e 16 GB. Le schede più vecchie della tabella non le abbiamo ancora provate.
+
+## Dalla chiavetta, con la ISO
+
+Per un PC senza Fedora, o per provare Mocha OS senza installarlo. **È una versione di prova:** su un PC vero è stata solo avviata da chiavetta, e l'installazione è stata provata solo in macchina virtuale. Prima fai una copia dei tuoi file.
+
+1. Scarica [Mocha-OS-1.4.iso](https://sourceforge.net/projects/mocha-os/files/1.4/Mocha-OS-1.4.iso/download) (3,8 GB) e, nella stessa cartella, [la sua impronta](https://sourceforge.net/projects/mocha-os/files/1.4/).
+2. Controlla il file scaricato. Apri il terminale in quella cartella e lancia questo comando: deve rispondere `OK`.
+
+```bash
+sha256sum -c Mocha-OS-1.4.iso.sha256
+```
+
+3. Scrivi la ISO su una chiavetta da almeno 8 GB con [Fedora Media Writer](https://fedoraproject.org/workstation/download) («Seleziona file .iso»). **Tutto quello che c'è sulla chiavetta viene cancellato.**
+4. Avvia il PC dalla chiavetta, scegli la lingua e poi «Prova»: il disco non viene toccato. «Installa» apre l'installatore.
+
+Con l'avvio sicuro acceso il menu della chiavetta è di solo testo: è normale.
 
 ## Su una Fedora che usi già
 

@@ -16,6 +16,14 @@ Il sistema operativo di tutti i giorni, come il caffè.
 
 <br>
 
+<a href="https://sourceforge.net/projects/mocha-os/files/1.4/Mocha-OS-1.4.iso/download"><img src="docs/immagini/scarica.png" width="220" alt="Scarica la ISO"></a>
+
+<sub>Versione 1.4, di prova · 3,8 GB · <a href="INSTALL.it.md#dalla-chiavetta-con-la-iso">Come si usa</a></sub>
+<br>
+<sub>Hai già Fedora KDE? Basta <a href="INSTALL.it.md#su-una-fedora-che-usi-già">un comando</a></sub>
+
+<br>
+
 <img src="docs/immagini/anteprima.webp" width="100%" alt="Un minuto di anteprima di Mocha OS: la ricerca, Mocha Store, Programmi Windows, Telefono, Custodia e Ripristina">
 
 </div>
@@ -24,7 +32,7 @@ Il sistema operativo di tutti i giorni, come il caffè.
 
 ## Cos'è
 
-Mocha OS è un sistema operativo per l'uso quotidiano. Parla italiano, inglese, spagnolo, tedesco, francese e portoghese brasiliano. Sotto c'è Fedora Linux, con le sue app e i suoi aggiornamenti. Sopra ci sono un desktop curato e una serie di strumenti pensati insieme, che si usano tutti allo stesso modo.
+Mocha OS è una distribuzione Linux per l'uso quotidiano, gratuita e a codice aperto. Parla italiano, inglese, spagnolo, tedesco, francese e portoghese brasiliano. Sotto ci sono Fedora Linux e il desktop KDE Plasma, con le loro app e i loro aggiornamenti. Sopra ci sono un aspetto curato e una serie di strumenti pensati insieme, che si usano tutti allo stesso modo.
 
 ## L'obiettivo
 
@@ -53,6 +61,7 @@ Il nome viene da qui: il caffè è una cosa di tutti i giorni, e anche un sistem
 
 ## Per saperne di più
 
+- [Mocha OS su SourceForge](https://sourceforge.net/projects/mocha-os/): la ISO, la sua impronta e il codice sorgente
 - [Versioni](https://github.com/Eden1597/mocha-os/releases): i file da scaricare e le novità di ognuna
 - [Installazione](INSTALL.it.md): come installarlo, aggiornarlo e toglierlo
 - [Registro delle modifiche](CHANGELOG.it.md)

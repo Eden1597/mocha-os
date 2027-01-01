@@ -16,6 +16,14 @@ The everyday operating system, just like coffee.
 
 <br>
 
+<a href="https://sourceforge.net/projects/mocha-os/files/1.4/Mocha-OS-1.4.iso/download"><img src="docs/immagini/scarica.en.png" width="220" alt="Download the ISO"></a>
+
+<sub>Version 1.4, for testing · 3.8 GB · <a href="INSTALL.md#from-the-usb-stick-with-the-iso">How to use it</a></sub>
+<br>
+<sub>Already on Fedora KDE? <a href="INSTALL.md#on-a-fedora-you-already-use">One command</a> is enough</sub>
+
+<br>
+
 <img src="docs/immagini/anteprima.en.webp" width="100%" alt="A one-minute preview of Mocha OS: search, Mocha Store, Windows programs, Phone, Backup and Restore">
 
 </div>
@@ -24,7 +32,7 @@ The everyday operating system, just like coffee.
 
 ## What it is
 
-Mocha OS is an operating system for everyday use. Its interface speaks English, Italian, Spanish, German, French and Brazilian Portuguese. Underneath is Fedora Linux, with its apps and its updates. On top are a carefully made desktop and a set of tools designed together, which all work the same way.
+Mocha OS is a free, open-source Linux distribution for everyday use. Its interface speaks English, Italian, Spanish, German, French and Brazilian Portuguese. Underneath are Fedora Linux and the KDE Plasma desktop, with their apps and updates. On top are a carefully made look and a set of tools designed together, which all work the same way.
 
 ## The goal
 
@@ -53,6 +61,7 @@ That is where the name comes from: coffee is an everyday thing, and an operating
 
 ## Learn more
 
+- [Mocha OS on SourceForge](https://sourceforge.net/projects/mocha-os/): the ISO, its checksum and the source code
 - [Releases](https://github.com/Eden1597/mocha-os/releases): the files to download and what's new in each version
 - [Installation](INSTALL.md): how to install, update and remove it
 - [What's new](CHANGELOG.en.md), version by version. The [full diary of the work](CHANGELOG.md), day by day

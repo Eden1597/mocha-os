@@ -2,7 +2,7 @@
 
 *[Italiano](INSTALL.it.md)*
 
-If you already have Fedora KDE you install Mocha OS with one command. The same command updates an existing Mocha OS.
+There are two ways: [the ISO](#from-the-usb-stick-with-the-iso), for a PC without Fedora, or [one command](#on-a-fedora-you-already-use), if you already have Fedora KDE. The same command updates an existing Mocha OS.
 
 ## What PC you need
 
@@ -42,6 +42,22 @@ Fedora with KDE and Mocha OS take 7.4 GB on disk after the first sign-ins. Mocha
 - **From the list of cards the drivers support** (Mesa, NVIDIA and DXVK): graphics and Vulkan.
 - **Our choice:** the recommended 40 GB.
 - **Tested on a real PC:** just one, with a Ryzen 7 8745HS, a Radeon 780M and 16 GB. We have not tested the older cards in the table yet.
+
+## From the USB stick, with the ISO
+
+For a PC without Fedora, or to try Mocha OS without installing it. **It is a test version:** on a real PC it has only been started from the stick, and installing it has only been tested in a virtual machine. Back up your files first.
+
+1. Download [Mocha-OS-1.4.iso](https://sourceforge.net/projects/mocha-os/files/1.4/Mocha-OS-1.4.iso/download) (3.8 GB) and, next to it, [its checksum](https://sourceforge.net/projects/mocha-os/files/1.4/).
+2. Check the download. Open the terminal in that folder and run this command: it must say `OK`.
+
+```bash
+sha256sum -c Mocha-OS-1.4.iso.sha256
+```
+
+3. Write the ISO to a USB stick of at least 8 GB with [Fedora Media Writer](https://fedoraproject.org/workstation/download) ("Select .iso file"). **Everything on the stick is erased.**
+4. Start the PC from the stick, choose the language, then "Try it": the disk is not touched. "Install" opens the installer.
+
+If Secure Boot is on, the stick's menu is text only: that is normal.
 
 ## On a Fedora you already use
 
